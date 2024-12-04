@@ -9,7 +9,6 @@ import postAssetListRequest from "@core/services/executionService/assetListReque
 import { setAssetList } from "../store/workspaceSlice";
 
 const useHarmonicsOutputDataModel = (props) => {
-    const [isAssetDialogOpened, setIsAssetDialogOpened] = useState(false);
     const dispatch = useDispatch();
     const [searchParams] = useSearchParams();
     const { instance } = useMsal();
@@ -40,18 +39,7 @@ const useHarmonicsOutputDataModel = (props) => {
         })
     }, [currentWorkSpaceId, taskInstanceId, instance]);
 
-    const onDownloadClick = () => {
-        setIsAssetDialogOpened(true);
-    }
-
-    const closeAsset = () => {
-        setIsAssetDialogOpened(false);
-    }
-
     return {
-        closeAsset,
-        onDownloadClick,
-        isAssetDialogOpened,
         numberOfFiles,
         assetList,
         isLoading

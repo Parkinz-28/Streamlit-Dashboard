@@ -104,7 +104,7 @@ const TaskHistoryView = (props) => {
 
     const renderDiscardDraft = (task) => {
         return (
-            <div className={styling. TaskHistorySectionStyle}>
+            <div className={styling.TaskHistorySectionStyle}>
                 <HvTypography className={styling.TaskHistoryToolStyle} variant="vizTextDisabled">
                     <img alt="" className={styling.deleteIcon} src={ICONS.DELETEFILE} />
                 </HvTypography>
@@ -126,7 +126,7 @@ const TaskHistoryView = (props) => {
         return (
             <div className={styling.sectionStyle}>
                 <HvTypography className={styling.toolStyle} variant="vizTextDisabled">
-                            <Edit />
+                <img alt="Reset to defualt icon" src={ICONS.RESET_TO_DEFUALT} />
                 </HvTypography>
                 { renderUserName(task) }
                 { renderTaskDate(task) }

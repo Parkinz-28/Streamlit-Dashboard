@@ -17,9 +17,7 @@ const useDownloadAssetDialog = (props) => {
     const { t } = useTranslation();
     const { displayErrorSnackBar } = useSnackBarService();
     const [searchParams] = useSearchParams();
-    const [isAssetDialogOpened, setIsAssetDialogOpened] = useState(false);
     const [assetList, setAssetList] = useState([]);
-    const [asset, setAsset] = useState(null);
     const [selectedAssets, setSelectedAssets] = useState([]);
     const [isLoading, setIsLoading] = useState(false);
     
@@ -90,7 +88,7 @@ const useDownloadAssetDialog = (props) => {
 
 
     return {
-        onDownloadCloseClick, isAssetDialogOpened, setIsAssetDialogOpened, onDownloadClick, assetList, setAssetList, asset, setAsset, selectedAssets, setSelectedAssets, fileExport, isLoading, setIsLoading
+        onDownloadCloseClick, onDownloadClick, assetList, selectedAssets, fileExport, isLoading, setIsLoading
     };
 }
 

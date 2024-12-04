@@ -10,8 +10,7 @@ import {
   UNPIN_PROJECT,
   UPDATE_PROJECT_STATUS,
 } from "@core/services/dataService/projects/mutations";
-import { EDIT_PROJECT, PROJECT_INFO, MEMBER, DUPLICATE_PROJECT, ACTIVE, ARCHIVED, ARCHIVE, UNARCHIVE, ROLE_PRIVILEGES } from "@core/constants";
-import { CARD_TAG_MAX_LENGTH } from "@core/config";
+import { EDIT_PROJECT, PROJECT_INFO, DUPLICATE_PROJECT, ACTIVE, ARCHIVED, ARCHIVE, UNARCHIVE } from "@core/constants";
 import {
   GET_PROJECT_DETAILS
 } from "@core/services/dataService/projects/queries";
@@ -28,13 +27,9 @@ const useProjectCard = () => {
   const Navigate = useNavigate();
   const { t } = useTranslation();
   const { instance } = useMsal();
-  const [open, setOpen] = useState([]);
+  const [open] = useState([]);
   const [anchorEl, setAnchorEl] = useState(null);
-  const [openDialog, setOpenDialog] = useState(false);
-  const [isIconDisabled, setIsIconDisabled] = useState(false);
   const [openDuplicateConfirmationDialog, setOpenDuplicateConfirmationDialog] = useState(false);
-  const [projectRoles, setProjectRoles] = useState("");
-  const [applicationRoles, setApplicationRoles] = useState("")
   const roles = useSelector((appSlice) => appSlice.appPrivileges);
   const [openEditProject, setOpenEditProject] = useState(false);
   const [openProjectInfo, setOpenProjectInfo] = useState(false);
@@ -55,15 +50,6 @@ const useProjectCard = () => {
   
   const [updateProjectStatus] = useMutation(UPDATE_PROJECT_STATUS)
 
-  useEffect(() => {
-    if (roles?.application.length > 0) {
-      setApplicationRoles(roles?.application)
-    }
-    if (roles?.projects.length > 0) {
-      setProjectRoles(roles?.projects)
-    }
-  }, [roles]);
-
   const openPanel = (event, item, data, isPinnedClicked, setIsPinnedClicked) => {
      event.stopPropagation();
     /**
@@ -80,7 +66,6 @@ const useProjectCard = () => {
         .then(res => { setSelectedProjectData(res?.data?.project[0]); setOpenEditProject(true); })
       refetch();
     }
-    setOpenDialog(item.id === MEMBER ? true : null)
 
     if (item.id === DUPLICATE_PROJECT) {
       setOpenDuplicateConfirmationDialog(true);
@@ -145,7 +130,6 @@ const useProjectCard = () => {
    * pinning the Project
    */
   const pinningProject = (projectData, isPinnedClicked, setIsPinnedClicked) => {
-    setIsIconDisabled(true);
     const getPinProjectResponse = pinProjects({
       variables: {
         projectid: projectData?.project_id
@@ -165,28 +149,11 @@ const useProjectCard = () => {
   };
 
   /**
-  * Function to close the Project Member dialog
-  */
-  const closeMemberDialog = () => {
-    setOpenDialog(false)
-  }
-
-  /**
    * Displaying expert group popup
    */
   const handleGroups = (event, label, data) => {
     Navigate(`/${ROUTECONSTANT.ProjectLanding}/${data?.project_id}`);
   };
-
-
-  const tagEllipsis = (tagData) => {
-    return tagData.length < CARD_TAG_MAX_LENGTH ? tagData : tagData.substr(0, CARD_TAG_MAX_LENGTH) + "..."
-  }
-
-  const closeEditProject = () => {
-    setOpenEditProject(false);
-    setOpenProjectInfo(false);
-  }
 
   const dataPinnedProject = (data) => {
     return data?.pinned_projects !== undefined &&
@@ -199,19 +166,10 @@ const useProjectCard = () => {
     unPinnningProject,
     pinningProject,
     open,
-    setOpen,
     openPanel,
     anchorEl,
     setAnchorEl,
-    openDialog,
-    setOpenDialog,
-    closeMemberDialog,
-    tagEllipsis,
-    isIconDisabled,
-    projectRoles,
-    applicationRoles,
     openEditProject,
-    closeEditProject,
     selectedProjectData,
     handleCreateProjectDialog,
     handleGroups,

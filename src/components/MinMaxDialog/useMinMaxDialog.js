@@ -169,6 +169,11 @@ const useMinMaxDialog = (props) => {
 
     //resetting error message for task instance dropdown
     resetField('taskInstances');
+
+    //reset parameters
+    if (parameterGroups?.length) {
+      setParameterGroups([])
+    }
   };
 
   /**

@@ -27,7 +27,6 @@ const useProjectDashboard = () => {
   const [selectedStudies, setSelectedStudies] = useState();
   const [openEditProject, setOpenEditProject] = useState(false);
   const [selectedProjectData, setSelectedProjectData] = useState({});
-  const [currentProjectStatus, setCurrentProjectStatus] = useState(null);
   const [getAllProjectId] = useLazyQuery(GET_ALL_PROJECT_ID, { fetchPolicy: 'no-cache' });
   const [isDetailsUpdated, setIsDetailsUpdated] = useState(false);
   const [openStageWindow, setOpenStageWindow] = useState(false);
@@ -42,7 +41,6 @@ const useProjectDashboard = () => {
 
   const workSpaceId = useSelector((state) => state.workSpaceSaveInfo?.workSpaceId);
   const projectInfo = useSelector((state) => state.workspaceStore.selectedProject);
-  const roles = useSelector((appSlice) => appSlice.appPrivileges);
   const projectRole = useSelector((store) => store.permissionsStore.projectRole);
 
   const [auditTracing] = useMutation(AUDIT_TRACING);
@@ -90,7 +88,6 @@ const useProjectDashboard = () => {
               projectStage: res?.data?.project[0]?.project_stage
             })
           );
-          setCurrentProjectStatus(res?.data?.project[0]?.status);
           const selectedStudyData = [];
           res?.data?.project?.[0]?.selected_studies?.forEach(element => {
             for(let i = 0; i < res?.data?.study?.length; i++){
@@ -260,22 +257,17 @@ const useProjectDashboard = () => {
     projectInfo,
     openEditProject,
     handleCreateProjectDialog,
-    setOpenEditProject,
     handleProjectConfig,
     selectedProjectData,
     openPanel,
-    currentProjectStatus,
-    roles,
     openStageWindow,
     openStagePopUp,
     setOpenStageWindow,
     viewPublish,
     redirectToAllProject,
-    handleLeaveProject,  
     handleProjectMember,
     openProjectMemberWindow,
     closeMemberDialog,
-    urlProjectId,
     isProjectMember,
     projectRole
   };

@@ -12,9 +12,14 @@ import {
 import { pythonUtilityApiRequest } from "@core/services/authService/authConfig";
 import { getToken } from "@core/services/authService/authService";
 import useSnackBarService from "@core/utilities/useSnackBarService";
+import useMetaDataService from "@core/utilities/useMetaDataService";
 
 const useCurrentSharing = (props) => {
   const { displayErrorSnackBar } = useSnackBarService();
+  const inputMetaData = useSelector(
+    (state) => state.workspaceStore.canvas.selectedNode.InputMetadata
+  );
+  const { resolveValue } = useMetaDataService(inputMetaData);
   const dispatch = useDispatch();
   const { instance } = useMsal();
   const [energyFactor, setEnergyFactor] = useState(0);
@@ -23,15 +28,22 @@ const useCurrentSharing = (props) => {
   );
   const [displayEnergyFactor,setDisplayEnergyFactor] = useState(false);
   const [displayEnergyFactorErrorMessage,setDisplayEnergyFactorErrorMessage] = useState("");
-  const tempInputMetaData = useSelector(
-    (state) => state.workspaceStore.canvas.selectedNode.InputMetadata
-  );
   useEffect(() => {
     if(!checkEmptyval(currentSharingParam)){
       setDisplayEnergyFactor(true);
+      const [_arresterType,_columnsSIPL,_cordCurrentSIPL,_energyFactor] = currentSharingParam;
       getToken(instance, pythonUtilityApiRequest).then((data) => {
         let token = data?.accessToken;
-        getCurrentShare(tempInputMetaData, currentSharingParam, token).then((response) => {
+        const payload = {
+          ArresterType: { value: _arresterType?.value?.value },
+          columnsSIPL: { value: _columnsSIPL?.value?.value!== "" ? parseFloat(resolveValue(_columnsSIPL?.value?.value)) : 0 },
+          energyFactor: { value: parseFloat(_energyFactor?.value?.value) },
+          CordCurrentSIPL: {
+            value: _cordCurrentSIPL?.value?.value !== "" ? parseFloat(resolveValue(_cordCurrentSIPL?.value?.value)) : 0
+          }
+        }
+
+        getCurrentShare(payload, token).then((response) => {
           if (response?.data?.error) {
             displayErrorSnackBar(response?.data?.error);
           } else {

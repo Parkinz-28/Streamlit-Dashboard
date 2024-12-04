@@ -13,7 +13,8 @@ import {
   HvButton,
   theme,
   HvInput,
-  HvLoading
+  HvLoading,
+  HvDropdown
 } from "@hitachivantara/uikit-react-core";
 import { Accordion, AccordionDetails, AccordionSummary } from "@mui/material";
 import { css } from '@emotion/css';
@@ -62,7 +63,8 @@ const styles = {
   contentBox: css({
     marginTop: "0px",
     overflowY: "scroll",
-    height: "56vh",
+    minHeight: '400px',
+    maxHeight: '56vh',
     padding: '16px 0 0 0',
   }),
   dialogSubTitle: css({
@@ -74,9 +76,8 @@ const styles = {
   }),
   dialogTitle: css({
     flex: "none !important",
-    padding: "20px 0 20px 0",
-    margin: "0px 20px 0px 20px",
-    borderBottom: `3px solid ${theme.colors.atmo2}`,
+    padding: "20px",
+    borderBottom: `3px solid ${theme.colors.atmo2}`
   }),
   dropDownContainer: css({
     paddingRight: "4px"
@@ -114,7 +115,10 @@ const styles = {
   accordionHeader: css({
     margin: "0 !important",
     padding: "0px 16px 16px 16px",
-    boxShadow: "none"
+    boxShadow: "none",
+    '&:before':{
+      height: '0px'
+    }
   }),
   checkBox: css({
     borderTop: `1px solid ${theme.colors.atmo4}`,
@@ -362,13 +366,13 @@ const MinMaxDialogView = (props) => {
                     )}
                   />
                 </HvGrid>
-                {taskSelected && (
+                {
                   <HvGrid item xs={6} className={styling.inputTagContainer}>
                     <Controller
                       name="taskInstances"
                       control={control}
                       render={({ field: { name } }) => (
-                        <HvDropdownWrapper {...AccessData.selectParameters}
+                        <HvDropdown
                         name={name}
                         id="SubTask-Selection"
                         aria-label="Single selection"
@@ -384,11 +388,12 @@ const MinMaxDialogView = (props) => {
                           onTaskInstanceChange(_evt);
                           setSearchText('');
                         }}
+                        disabled={!taskSelected}
                       />
                     )}
                     />
                   </HvGrid>
-                )}
+                }
               </HvGrid>
 
             <HvGrid container className={`${styling.marginTopZero} ${styling.titleSearchSection}`}>

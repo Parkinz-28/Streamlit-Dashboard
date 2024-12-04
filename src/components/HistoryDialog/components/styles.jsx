@@ -84,7 +84,6 @@ export const styles = {
     display: "flex",
   }),
   toolStyle: css({
-    margin: "0px 0px 7px 10px",
     display: "flex",
   }),
   toolStyleNoUser: css({

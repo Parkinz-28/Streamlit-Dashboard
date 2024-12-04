@@ -183,8 +183,10 @@ function useTemplateMain() {
       setState(prevState => ({
         ...prevState,
         enable: true,
-        selectedTemplate: value.template_id
-      }));
+        selectedTemplate: value.template_id,
+        previousValueID: -1
+      }),
+    );
     } else if (item.id === EDIT_TEMPLATE_POPUP) {
       // Handle edit action
       setState(prevState => ({

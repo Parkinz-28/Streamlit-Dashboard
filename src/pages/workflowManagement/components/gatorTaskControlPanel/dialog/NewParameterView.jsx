@@ -91,7 +91,7 @@ const styles ={
       position: "relative",
       overflowY: "scroll",
       "& .HvListContainer-root":{
-        maxHeight: "nones"
+        maxHeight: "none"
       }
     },
   }),

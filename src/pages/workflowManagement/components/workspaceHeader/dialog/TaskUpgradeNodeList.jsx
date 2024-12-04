@@ -22,6 +22,9 @@ const styles = {
       marginBottom: 0,
     },
   }),
+  timeAgoStyle: css({
+    marginLeft: "8px"
+  }),
   alignListSubElement: css({
     display: "flex",
     alignItems: "center",
@@ -84,7 +87,7 @@ const TaskUpgradeNodeList = (props) => {
               )}
             </div>
           </HvListItem>
-          <HvTypography variant="vizTextDisabled">
+          <HvTypography variant="vizTextDisabled" className={styling.timeAgoStyle}>
             <HvTimeAgo
               timestamp={new Date(task.release_date).getTime()}
               justText

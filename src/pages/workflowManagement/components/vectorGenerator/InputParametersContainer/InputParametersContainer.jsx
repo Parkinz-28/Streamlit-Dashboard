@@ -12,11 +12,12 @@ import {
 import InputParameterDropDown from "../InputParameterDropDown/InputParameterDropDown";
 import InputParameterValue from "../InputParameterValue/InputParameterValue";
 import { resolveAlias } from "../vectorGeneratorUtil";
-import {  FLOAT, ALIAS_START } from "@core/constants";
+import {  FLOAT } from "@core/constants";
 import { ICONS } from "@assets/icons/icons";
 import { HvButtonWrapper } from "@core/controls/Wrappers";
 import { AccessData } from "@core/controlAccessIds";
 import { css } from "@emotion/css";
+import { hasBinding } from "@core/utilities/metaDataUtilities";
 
 const styles = {
   parameterMainContainer: css({
@@ -115,7 +116,7 @@ const InputParametersContainer = (props) => {
         : [];
       const displayInputValues = parameterValues?.map(
         (parameterValue, index) => {
-          const isBinding = parameterValue?.toString()?.includes(ALIAS_START);
+          const isBinding = hasBinding(parameterValue);
           let paramterType = FLOAT;
           let parameterTypeObj = proptsInputParameterWithType.filter((item) => {
             return item.name === parameterName;

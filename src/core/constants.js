@@ -551,12 +551,11 @@ export const IS_LOGGED_IN = 'isLoggedIn';
 export const ARRESTER_BLOCK_SELECTION = "Selected arrester block combination";
 export const BOOLEAN = "boolean";
 export const PROJECT_HISTORY = "Project History";
-export const CTL_HARMONICS_TASKID = [46, 50];
+export const CTL_HARMONICS_TASKID = [46, 50, 86];
 export const CTL_PRE_PROCESSING_TASKID =49;
 export const VERSION_HISTORY = "versionHistory";
 export const TASK_HISTORY = "taskHistory";
 export const NO_TAG = "No Tag";
-export const HARMONICS_STUDY = 'Harmonics';
 export const COPY_NODE="copyNode";
 export const STATION_SELECTION="stationSelection";
 export const DELETE_EDIT_PUBLIC_TEMPLATE = "DELETE_EDIT_PUBLIC_TEMPLATE";
@@ -706,3 +705,4 @@ export const aliasPrefixMap = {
   'V': 'aliases',
   'N': 'nodeAliases',
 }
+export const FORMULA_VARIABLE_INPUT_ID = "formula-variable-input";

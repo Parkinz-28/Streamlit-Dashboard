@@ -41,7 +41,6 @@ const useComputingTaskControlPanel = (props) => {
 
   const getNodes = useSelector((workspaceManagementSlice)=> workspaceManagementSlice.workSpaceSaveInfo.reactFlowInstance.getNodes);
 
-  const showFormulaIcon = useSelector((state) => state.workSpaceSaveInfo.showFormulaIcon);
   const outdatedPopup = useSelector((store) => store.workSpaceSaveInfo.outdatedPopup);
   const workspaceOutdated = useSelector((store) => store.workSpaceSaveInfo.workspaceOutdated);
   const updatedAt = useSelector((store) => store.workSpaceSaveInfo.workspaceUpdatedAt);
@@ -83,10 +82,8 @@ const useComputingTaskControlPanel = (props) => {
 
   const controlPanelData = useSelector((appstore) => appstore.arresterTableStore.controlPanelData);
   const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
-  const formulaExpressions = useSelector((state) => state.formulasStore.expressions);
   const currentStatus = useSelector((store) => store.arresterTableStore.currentStatus);
   const initArresterData = useSelector((store) => store.arresterTableStore.initArresterInputData);
-  const isAggregatorPanelDirty = useSelector((state) => state.gatorStore.IsAggreInputDirty);
   
   const { loading, generateArresterData } = useGenerateArresterData();
   const initialData = { "input": {}, "output": {} };
@@ -116,6 +113,7 @@ const useComputingTaskControlPanel = (props) => {
   const [executionStatus, setExecutionStatus] = useState(taskExecutionStatus.NotStarted); 
   const [isAssetDialogOpened, setIsAssetDialogOpened] = useState(false);
   const [versionNum, setVersionNum] = useState(); 
+  const [isDecommissioned, setIsDecommissioned] = useState(false);
 
   const taskInstanceId = searchParams?.get(ID);
 
@@ -359,8 +357,9 @@ const useComputingTaskControlPanel = (props) => {
     if (res?.data?.get_task_instance_data?.length !== 0 && res?.data?.get_task_instance_data) {
       isInstanceData = true;
       responseData = res?.data?.get_task_instance_data[0];
+      setIsDecommissioned(responseData?.task?.is_decommisioned)
       setVersionNum(responseData)
-       enableOrDisableParameters(res?.data?.get_task_instance_data[0], isInstanceData);
+      enableOrDisableParameters(res?.data?.get_task_instance_data[0], isInstanceData);
       setInputMetaData(Object.keys(responseData?.in_metadata).length > 0 ? responseData?.in_metadata : initialInputMetaData);
     } else if (!res?.data?.fn_discard_draft && res?.data?.fn_new_calculation && res?.data?.fn_new_calculation?.length !== 0) {
       responseData = res?.data?.fn_new_calculation[0];
@@ -470,21 +469,15 @@ const useComputingTaskControlPanel = (props) => {
      * To Open the MinMax Dialog on Add Parameters click
   */
   const onAddParameterClick = () => {
+    if (isDecommissioned) {
+      return displayErrorSnackBar(t("DecommissionedErrorMsg"));
+    }
     setOpenMinMaxDialog(true);
   }
 
   const onGenerateTableClick = () => {
     setShowArresterTable(true);
   }
-
-  const handleSaveConfirmation = () => {
-    if(arresterTaskIdExists(studyResourceGroupId)){
-      setShowArresterTable(true);
-    }else{
-      setOpenMinMaxDialog(true);
-    }
-  }
-
 
   /**
      * To Close the MinMax Dialog
@@ -684,8 +677,8 @@ const useComputingTaskControlPanel = (props) => {
     handlePanelClose, handleExpandPanel, handleClickInfoEnter, handleClickInfoLeave,
     loadingInOut, loadingOut, executionStatus, checkIsValid,
     isVectorValidationRequired, showHideVectorGenerator, handleShowHideVectorGenerator, inputMetaData, setInputMetaData, newCalculateButtonVisible,
-    setNewCalculateButtonVisible, handlePanelResponseData, isLoading, setIsLoading, onAddParameterClick, openMinMaxDialog, closeMinMaxDialog, handleSaveConfirmation, 
-    showOutputToggle, handleApiResponse, outputToggle, setOutputToggle, outputUpdate, setOutputUpdate, setShowOutputToggle, showFormulaDialog, setShowFormulaDialog, showArresterTable, handleArresterTableDialogPopup, handleFormulaDialogResults, isOtherEquipmentsOrPhVoltageTask, formulaExpressions, showFormulaIcon, displayFormulaDialogWindow, requiredVariableDetails,nodeStatus,onGenerateTableClick,handleArresterTableDialog,
+    setNewCalculateButtonVisible, handlePanelResponseData, isLoading, setIsLoading, onAddParameterClick, openMinMaxDialog, closeMinMaxDialog, 
+    showOutputToggle, handleApiResponse, outputToggle, setOutputToggle, outputUpdate, setOutputUpdate, setShowOutputToggle, showFormulaDialog, setShowFormulaDialog, showArresterTable, handleArresterTableDialogPopup, handleFormulaDialogResults, isOtherEquipmentsOrPhVoltageTask, displayFormulaDialogWindow, requiredVariableDetails,nodeStatus,onGenerateTableClick,handleArresterTableDialog,
     loading,
     isInputsHasAnyValidationErrors, outputToggleValue, isFormulaGenerated,
     inputMetaDataDetails, hasFormulaErrors, setIsDiscard, autoBindClickHandler, versionNum,
@@ -694,10 +687,8 @@ const useComputingTaskControlPanel = (props) => {
     handleOpenDownloadAsset,
     fileCount,
     setSearchParams,
-    searchParams,
     taskId,
     isArchivedOrPublished,
-    isAggregatorPanelDirty,
     studyResourceGroupId,
     taskName,
     description,

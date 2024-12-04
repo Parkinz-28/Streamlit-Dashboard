@@ -31,7 +31,7 @@ import {
 import { projectStatus } from "@core/enums";
 import { v4 as uuidv4 } from "uuid";
 import { CreateNewProject } from "@pages/projectManagement/components";
-import { PROJECT_HISTORY, PENDING_VISIBILITY, HARMONICS_STUDY, ARCHIVED ,UNARCHIVE, EXIT_PROJECT, OWNER} from "@core/constants";
+import { PROJECT_HISTORY, PENDING_VISIBILITY, ARCHIVED ,UNARCHIVE, EXIT_PROJECT, OWNER} from "@core/constants";
 import SelectStageDialog from "./dialog/SelectStageDialog";
 import ProjectMemberDialog from "./dialog/ProjectMemberDialog";
 import { AccessData } from "@core/controlAccessIds";
@@ -516,7 +516,7 @@ const ProjectDashboard = (props) => {
                   <HvCardContent id="card-content" className={classes.cardContentStyle}>
                     
                     {
-                      item?.short_name === HARMONICS_STUDY ? <HvTypography className={classes.emptyName}></HvTypography>
+                      item?.short_name === item.name ? <HvTypography className={classes.emptyName}></HvTypography>
                       :
                     <HvTypography
                       variant="label"

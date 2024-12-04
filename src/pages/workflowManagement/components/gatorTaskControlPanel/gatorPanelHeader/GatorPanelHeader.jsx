@@ -49,11 +49,12 @@ const styles = {
     maxWidth: "100%",
   }),
   calculateAlign: css({
+    gap:"16px",
     marginLeft: "auto",
     display: "flex",
+    marginRight :"16px"
   }),
   validationErrorStyle: css({
-    marginRight: "5px",
     backgroundColor: theme.colors.negative_20,
     "&:hover": {
       backgroundColor: theme.colors.negative_20,
@@ -109,8 +110,6 @@ const styles = {
     margin: '15px 0 0 5px'
   }),
   controlPanelButtonStyle:css({
-    marginLeft: "5px",
-    marginRight: "5px",
     border: `1px solid ${theme.colors.secondary}`,
     "&:first-child": {
       marginRight: "5px"
@@ -119,6 +118,12 @@ const styles = {
   disableButton: css({
     filter: "opacity(0.5)"
   }),
+  panelHeaderStyles : css({
+    display : "flex" , 
+    alignItems : "center" , 
+    gap: "8px"
+  }
+  )
 };
 
 function GatorPanelHeader({
@@ -151,9 +156,7 @@ resetAggregatorTable
   const aggInstanceId = selectedTaskNodeDetails?.data?.aggregator_instance_id;
   const tableId = selectedTaskNodeDetails?.data?.tableId;
   const pulledVersion = useSelector((state) => state.gatorStore.gatorPulledWorkspaceVersion);
-
   const [getPulledData] = useMutation(COPY_DATA_MASTER_TO_LOCAL);
-
   const isAggregatorPanelDirty = useSelector((state) => state.gatorStore.IsAggreInputDirty);
   const getWorkSpaceSaveInfo = createSelector( (state)=> state.workSpaceSaveInfo, (store)=>({
     outdatedPopup : store?.outdatedPopup,
@@ -184,7 +187,7 @@ resetAggregatorTable
   const { displayResetConfirmation } = useConfirmationService();
 
   const openResetConfirmation = () => {
-    displayResetConfirmation({ titleId: "ResetAggregatorTittle", message: "ResetAggregatorConfirmation", submitButtonText: "Reset", onSubmitCallBackFn: () => { handleResetButton(); }});
+    displayResetConfirmation({ titleId: "ResetAggregatorTitle", message: "ResetAggregatorConfirmation", submitButtonText: "Reset", onSubmitCallBackFn: () => { handleResetButton(); }});
   }
 
   const handleResetButton = () => {
@@ -362,7 +365,8 @@ resetAggregatorTable
       {/* right side items */}
       <div className={classes.calculateAlign}>
         {isInputsHasAnyValidationErrors && (
-          <HvButtonWrapper 
+          <div>
+               <HvButtonWrapper 
             {...AccessData.inputPanelAccess} 
             accessType={AccessType.visibility} 
             variant="semantic" 
@@ -372,9 +376,11 @@ resetAggregatorTable
               {t("ValidationError")}
             </HvTypography>
           </HvButtonWrapper>
+          </div>
         )}
         {!isLoading && !readOnly && (
           <>
+            <div className = {classes.panelHeaderStyles}>
             <HvButtonWrapper {...AccessData.inputPanelAccess}
               id="resetToDefualt-btn"
               onClick={() => { openResetConfirmation() }}
@@ -389,11 +395,12 @@ resetAggregatorTable
               id="add-param-btn"
               onClick={() => { addRowClickHandler() }}
               variant="secondarySubtle"
-              className={classes.controlPanelButtonStyle}
+              className={classes.controlPanelButtonStyle }
               startIcon={<img alt="" src={ICONS.ROWADDGATOR} />}
             >
               {t("AddParameter")}
             </HvButtonWrapper>
+
             <HvButtonWrapper {...AccessData.inputPanelAccess}
               id="addColumn-btn"
               onClick={() => { addColumnClickHandler() }}
@@ -403,17 +410,16 @@ resetAggregatorTable
             >
               {t("AddColumn")}
             </HvButtonWrapper>
-            <HvButton variant="semantic" className={classes.splitter} />
+            </div>
+            <div className = {classes.panelHeaderStyles} >
             <AutoBindAndFormulas 
               autoBindClickHandler={autoBindClickHandler}
               readOnly={readOnly}
             />
-            <HvButton
-              variant="semantic"
-              className={classes.splitter}
-            />
+            </div>
           </>
         )}
+        <div className = {classes.panelHeaderStyles} >
         {!isLoading && !unEditable &&
           (readOnly ? (
             <HvButtonWrapper {...AccessData.inputPanelAccess}
@@ -435,6 +441,7 @@ resetAggregatorTable
               {t("Done")}
             </HvButtonWrapper>
           ))}
+        </div>
         {!isLoading && !isViewerRole &&
           !isProjectArchived && !isPublished &&
           selectedTaskNodeDetails?.type === taskNodeTypes.integrator &&
@@ -524,9 +531,7 @@ resetAggregatorTable
             <Info />
           </HvButton>
         }
-        <div
-          className={classes.splitter}
-        />
+        <div className = {classes.panelHeaderStyles} >
         { !isLoading && toShowHistoryDropdown() }
         <HvButton
           onClick={() => handleExpandPanel(!panelToggle)}
@@ -538,7 +543,8 @@ resetAggregatorTable
             src={panelToggle ? ICONS.COLLAPSE : ICONS.EXPAND}
             alt="toggle"
           />
-        </HvButton>
+        </HvButton> 
+
         <HvTooltip
           placement="bottom"
           title={
@@ -554,6 +560,7 @@ resetAggregatorTable
             <Close />
           </HvButton>
         </HvTooltip>
+        </div>
       </div>
       {openNewDataView && pulledStatus === integratorStatus.Outdated &&
         <NewDataDialogView

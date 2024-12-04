@@ -1,6 +1,7 @@
 import { createSlice } from "@reduxjs/toolkit";
-import { ALIAS_END, ALIAS_START, LIPL, SIPL, SIPLANDLIPLINITIALSTATE } from "@core/constants";
+import { LIPL, SIPL, SIPLANDLIPLINITIALSTATE } from "@core/constants";
 import { handleAutoBinding, validateAllVariables } from './formulas.utilities';
+import { extractAliasName } from "@core/utilities/metaDataUtilities";
 
 const defaultExpressions = {
   SIPL: SIPLANDLIPLINITIALSTATE,
@@ -147,7 +148,7 @@ export const formulasSlice = createSlice({
       state.isFromulaFormDirty = false;
     },
     deleteFormulaBindingAlias: (state, action) => {
-      const aliasKey = action.payload.replace(ALIAS_START,"").replace(ALIAS_END,"");
+      const aliasKey = extractAliasName(action.payload);
       delete state.aliases[aliasKey];
     }
   },

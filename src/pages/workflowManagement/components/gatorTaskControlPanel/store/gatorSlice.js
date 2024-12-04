@@ -4,7 +4,7 @@ import {
     updateErrorsWhileDeletion,
     getUpdatedAliases
 } from "./gator.utils";
-import { ALIAS_END, ALIAS_START } from "@core/constants";
+import { extractAliasName, hasBinding } from "@core/utilities/metaDataUtilities";
 
 const initialState = {
     gatorRenderData: null,
@@ -121,9 +121,9 @@ export const gatorSlice = createSlice({
         // if so, we must first delete that old binding properly
         // TO-DO: do we even need this check? It seems like all the relevant values in state will be overwritten properly anyway
         const currentValue = state.gatorDataValues[groupKey].value;
-        const doesBindingAlreadyExist = currentValue?.toString().includes(ALIAS_START);
+        const doesBindingAlreadyExist = hasBinding(currentValue);
         if (doesBindingAlreadyExist) {
-          const currentBindingKey = currentValue.replace(ALIAS_START, '').replace(ALIAS_END, '');
+          const currentBindingKey = extractAliasName(currentValue);
           removeBindingValue(state, groupKey, currentBindingKey);
         }
   

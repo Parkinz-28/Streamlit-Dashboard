@@ -28,7 +28,6 @@ const useSaveDraft = (props) => {
   const workSpaceId = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.workSpaceId);
   const updatedAt = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.workspaceUpdatedAt);
   const triggerSaveControlPanel = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workspaceStore.canvas?.selectedNode?.triggerSaveControlPanel || false);
-  const nodeStatus = useSelector((state) => state.workspaceStore.canvas.selectedNode.nodeStatus);
 
   const { t } = useTranslation();
   const dispatch = useDispatch();
@@ -100,7 +99,7 @@ const useSaveDraft = (props) => {
   };
 
   return {
-    handleSaveDraftClick, isDirty, buttonLoader, nodeStatus
+    handleSaveDraftClick, isDirty, buttonLoader
   }
 
 };

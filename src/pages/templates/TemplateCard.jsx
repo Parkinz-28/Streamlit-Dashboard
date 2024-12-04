@@ -103,13 +103,13 @@ const styles = {
     }),
     root: css({
         position: "relative",
-        top: "5px",
         "& .HvPanel-root": {
             width: "131px",
             paddingTop: "20px"
         },
     }),
     tooltipValue: css({
+        minWidth:"32px",
         maxHeight: "250px",
         overflow: "auto",
         position: "relative",
@@ -168,19 +168,23 @@ const TemplateCard = ({ templateData, search, handleClick, handleToggle, editTem
                                 <div className={classes.bottomSection}>
                                     <div className={classes.templateNameContainer}>
                                         <HvTypography
+                                            id={"template_name"}
                                             variant="label"
                                             className={classes.templateName}
                                         >
                                             {data?.template_name}
                                         </HvTypography>
                                     </div>
+                                    <div>
                                     <HvTooltip
+                                        id={"template_desctiption"}
                                         placement="right"
                                         className={classes.tooltipValue}
                                         title={<HvTypography>{data?.template_desc}</HvTypography>}
                                     >
                                         <img alt="" src={ICONS.INFO} />
                                     </HvTooltip>
+                                    </div>
                                     <HvDropDownMenuWrapper {...AccessData.templateMoreOption} accessType={AccessType.visibility}
                                         orAccess={(isStandard && isCreator(data?.status))}
                                         placement="left"

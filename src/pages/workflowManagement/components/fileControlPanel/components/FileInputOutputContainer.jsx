@@ -1,20 +1,20 @@
 import React from "react";
 import fileInputOutputStyles from "../styles/FileInputOutputStyles";
 import FileInputSectionView from "./FileInputSectionView";
-import FileMergerOutputSectionView from "./FileMergerOutputSectionView";
+import FileOutputSectionView from "./FileOutputSectionView";
 
 /**
  * This is the input/output wrapper section view used in file control panel.
  */
-const FileInputOutputView = () => {
+const FileInputOutputContainer = () => {
   const classes = fileInputOutputStyles;
 
   return (
     <div className={classes.inputOutputContainer}>
       <FileInputSectionView />
-      <FileMergerOutputSectionView />
+      <FileOutputSectionView />
     </div>
   );
 };
 
-export default FileInputOutputView;
+export default FileInputOutputContainer;

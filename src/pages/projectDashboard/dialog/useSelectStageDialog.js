@@ -24,7 +24,6 @@ const useSelectStageDialog = (props) => {
   const projectInfo = useSelector(
     (state) => state.workspaceStore.selectedProject
   );
-  const roles = useSelector((appSlice) => appSlice.appPrivileges);
   const { data } = useQuery(GET_ALL_STAGES);
   const [getPublishedStudyData] = useLazyQuery(GET_PUBLISHED_STUDIES, {fetchPolicy: 'no-cache'});
   const [publishedStudyData, setPublishedStudyData] = useState('');
@@ -142,13 +141,11 @@ const useSelectStageDialog = (props) => {
         setValue,
         errors,
         selectedDropdownValue,
-        setSelectedDropdownValue,
         handleSelection,
         control,
         parseStatus,
         parseStatusMessage,
         setIsDirty,
-        roles,
         publishedStudyData,
         setNoteValue
     }
