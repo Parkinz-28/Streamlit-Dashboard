@@ -481,8 +481,8 @@ query GetLastAuditSeenCanvas($workspaceId: Int!) {
   }
 }`;
 
-export const GET_TASK_LIST = gql`query GetWorkspaceTasks($p_workspace_id: Int!) {
-  get_workspace_tasks(args: { p_workspace_id: $p_workspace_id }) {
+export const GET_TASK_LIST = gql`query GetWorkspaceTasks($p_workspace_id: Int!, $p_task_id: Int!) {
+  get_workspace_tasks(args: { p_workspace_id: $p_workspace_id, p_task_id: $p_task_id }) {
     workspace_id
     task_name
     tasks
