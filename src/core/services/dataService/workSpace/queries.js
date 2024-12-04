@@ -143,6 +143,10 @@ export const GET_TASK_DETAILS = gql`query GetTaskInstanceData($workspace_id: Int
   }
   possible_sources: fn_get_sources(args: {workspace_id: $workspace_id, task_id: $task_id, task_instance_id: $task_instance_id}) {
     task_instance_id
+    node{
+      label
+      station
+    }
   }
   }`
 
