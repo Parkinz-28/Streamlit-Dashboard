@@ -702,25 +702,22 @@ export const getMetaDataKey = (inputMetaDataDetails) => {
 };
 
 // method setup all the data which is required for node data binding
-export const setupNodeBindingData = (nodeData) => {
-  const { 
-    boundpath, sourceParamValue, sourceParamUnitValue, sourceNodeId, origin, sourceParamName,
-    inputMetaDataDetails, bindingItemValue, parameterDetails 
-  } = nodeData;
-
+export const setupNodeBindingData = ({ sourceParamValue, sourceParamUnitValue, sourceNodeId, sourceParamterOrigin,
+  sourceParameterPath, sourceParameterName, inputMetaDataDetails, bindingItemValue,
+  targetParameterDetails }) => {
   const allBindingKeys = inputMetaDataDetails?.aliases ? Object.keys(inputMetaDataDetails.aliases) : [];
   const editBindingKey = bindingItemValue ? bindingItemValue.replace(/\[\[|\]\]/g, "") : "";
-  
+
   // creating metadata key (ex: v1)
   let metaDataKey = getMetaDataKey(inputMetaDataDetails);
-  
+
   // checking whether current binding key already exists in aliases data ( edit flow )
   if (allBindingKeys.includes(editBindingKey)) {
     metaDataKey = editBindingKey;
   }
 
   // creating aliases data for input
-  const sourceValue = 
+  const sourceValue =
     sourceParamValue === EMPTY_VAL || sourceParamValue === null
       ? null
       : (sourceParamValue.includes(",") || sourceParamValue.includes(";") || isNaN(sourceParamValue))
@@ -729,12 +726,12 @@ export const setupNodeBindingData = (nodeData) => {
 
   const aliasesData = {
     sourceNodeId: parseInt(sourceNodeId),
-    path: boundpath,
+    path: sourceParameterPath,
     sourceValue,
-    origin,
+    origin: sourceParamterOrigin,
     sourceUnit: sourceParamUnitValue,
-    valueType: parameterDetails?.value?.value_type,
-    name: sourceParamName
+    valueType: targetParameterDetails?.value?.value_type,
+    name: sourceParameterName
   };
 
   // create meta data value ex: [[v1]]

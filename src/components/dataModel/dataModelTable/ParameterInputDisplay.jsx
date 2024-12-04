@@ -44,6 +44,7 @@ import styles from "./styles";
 import { HvInputWrapper, HvButtonWrapper, HvTypographyWrapper } from "@core/controls/Wrappers";
 import { AccessData, AccessType } from "@core/controlAccessIds";
 import useControlPermissionService from "@core/controls/useControlPermissionService";
+import useHandleTaskNodeBindNavigation from "./useHandleTaskNodeBindNavigation";
 
 function ParameterInputDisplay(props) {
   const styling = styles;
@@ -95,6 +96,8 @@ function ParameterInputDisplay(props) {
     outdatedPopup,
     setSourceNodeId,
     sourceNodeId,
+    workSpaceNodes,
+    handleBinidngBtnClick
   } = useParameterInputDisplay(props);
 
   const isexcutionSuccessorFailed = props.nodeStatus === taskExecutionStatus.Success || props.nodeStatus === taskExecutionStatus.Failed;

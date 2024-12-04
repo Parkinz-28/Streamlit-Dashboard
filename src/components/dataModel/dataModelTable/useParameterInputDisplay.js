@@ -129,13 +129,13 @@ const useParameterInputDisplay = (props) => {
   };
 
   const boundDataCallBack = (
-    boundpath,
+    sourceParameterPath,
     sourceParamValue,
     sourceParamUnitValue,
     sourceNodeId,
-    origin,
+    sourceParamterOrigin,
     setButtonLoader,
-    name
+    sourceParameterName
   ) => {
     if (!isVectorValidationRequired) {
       isVectorValidationRequired = parameterDetails?.value?.InputParameterDimensionType === '1D' ||  parameterDetails?.value?.InputParameterDimensionType === '2D'
@@ -150,12 +150,12 @@ const useParameterInputDisplay = (props) => {
       sourceParamValue,
       sourceParamUnitValue,
       sourceNodeId,
-      origin,
-      boundpath,
-      name,
+      sourceParamterOrigin,
+      sourceParameterPath,
+      sourceParameterName,
       inputMetaDataDetails,
       bindingItemValue: bindingItemData?.value?.value,
-      parameterDetails
+      targetParameterDetails: parameterDetails
     };
     const {newMetaDataValue,metaDataKey,aliasesData} = setupNodeBindingData(nodeData)
     setTimeout(() => {

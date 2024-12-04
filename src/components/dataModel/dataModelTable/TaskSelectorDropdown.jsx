@@ -9,24 +9,49 @@ import { CIRCULAR_CONNECTION, SOURCENODEID } from "@core/constants";
 import { resolveAliases } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
 import { HvButton } from "@hitachivantara/uikit-react-core";
 import useHandleTaskNodeBindNavigation from "./useHandleTaskNodeBindNavigation";
-
+import { useLazyQuery } from "@apollo/client";
+import { GET_NODE_SELECTOR_BINDING_OPTIONS } from "@core/services/dataService/workSpace/queries";
+import { createSelector } from "@reduxjs/toolkit";
+import { useEffect } from "react";
 
 function TaskSelectorDropdown({nodeFilterParams, parameterKey, groupKey, parameterDetails, initInputKeys}) {
- 
+
+  const workspaceId = useSelector((state)=>state.workSpaceSaveInfo.workSpaceId);
+  const [nodeSelectorBindingOptions] = useLazyQuery(GET_NODE_SELECTOR_BINDING_OPTIONS, {
+    fetchPolicy: "no-cache",
+  });
+
   const dispatch = useDispatch();
   const styling = styles;
   const workSpaceNodes = useSelector((state) => state.workspaceStore.canvas.workSpace.Nodes)
 
-  
+  // add condition for node_id and targetNodeId
   const taskNodeOptions = workSpaceNodes.filter((node) => {
    return nodeFilterParams.includes(node.data.taskType) 
   })
-
-  const inputMetaDataDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.InputMetadata);
+  const getWorkSpaceStoreData = createSelector((state)=> state.workspaceStore.canvas.selectedNode, (selectedNodeData)=> ({
+    inputMetaDataDetails: selectedNodeData.InputMetadata,
+    targetNodeId: selectedNodeData?.nodeDetails?.data?.id
+  })); 
+  const {inputMetaDataDetails, targetNodeId} = useSelector(getWorkSpaceStoreData);
 
   const selectedNodeId = resolveAliases(initInputKeys.value, inputMetaDataDetails, SOURCENODEID)
   const { validateAndNavigateToNode } = useHandleTaskNodeBindNavigation({inputMetaDataDetails, workSpaceNodes})
   
+  useEffect(() => {
+    nodeSelectorBindingOptions({
+        variables: { "workspaceid": workspaceId , "p_target_task_instance_id" : targetNodeId,"p_node_selector_filter": nodeFilterParams, "p_option_code": "binding"}
+    },
+    {
+      fetchPolicy: 'network-only'
+    }).then((res) => {
+      if(res){
+       const dropdownBindingOptions = res?.data?.fn_get_node_selector_binding_options;
+       console.log(dropdownBindingOptions, 'dropdownBindingOptions')
+      }
+    });
+    }, [])
+
   const hasBinding = (item) => { //need to check
     return (
       item?.isFormulaGenerated ||
@@ -37,17 +62,16 @@ function TaskSelectorDropdown({nodeFilterParams, parameterKey, groupKey, paramet
 
   const onTaskNodeSelection = (selectedNode) => {
     const sourceNodeId = selectedNode.id;
-
     const nodeData = { // need to check
       sourceParamValue : null,
       sourceParamUnitValue : null,
       sourceNodeId,
-      origin : "input",
-      boundpath : "RtotTMax",
-      sourceParamName : "R tot max",
+      sourceParamterOrigin,
+      sourceParameterPath,
+      sourceParameterName,
       inputMetaDataDetails,
       bindingItemValue: initInputKeys?.value,
-      parameterDetails
+      targetParameterDetails: parameterDetails
     }
 
     const {newMetaDataValue, metaDataKey, aliasesData} = setupNodeBindingData(nodeData)
