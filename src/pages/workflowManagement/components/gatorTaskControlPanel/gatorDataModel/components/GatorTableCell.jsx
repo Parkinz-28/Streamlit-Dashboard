@@ -7,7 +7,6 @@ import {
   SOURCENODEID,
   AGGREGATOR,
   FLOAT,
-  ALIAS_START, ALIAS_END,
 } from "@core/constants";
 import { isSourceNodeAvailable, resolveAliases, getAliasesData } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
 import {
@@ -23,6 +22,7 @@ import useSnackBarService from "@core/utilities/useSnackBarService";
 import { isDimensionsAllowed, getMetaDataKey } from "@core/utilities/dataModelUtilities";
 import DataBindingView from "@components/dataModel/dataBinding/DataBindingView";
 import BindingCellRender from './BindingCellRender';
+import { extractAliasName, wrapAlias } from '@core/utilities/metaDataUtilities';
 
 const styles = {
   tableRow: css({
@@ -195,9 +195,7 @@ function GatorTableCell({
     dispatch(
         removeBindingValueInControlPanel({
             groupKey: colAndRow,
-            valueToBeDeleted: bindingItemData?.value.value
-                ?.replace(ALIAS_START, "")
-                .replace(ALIAS_END, ""),
+            valueToBeDeleted: extractAliasName(bindingItemData?.value.value),
         })
     );
     setBindingItemData({});
@@ -232,7 +230,7 @@ function GatorTableCell({
     }
     else {
       let allBindingKeys = Object.keys(inputMetaDataDetails?.aliases)
-      const editBindingKey = bindingItemData?.value?.value?.split("[[").join("").split("]]").join("")
+      const editBindingKey = extractAliasName(bindingItemData?.value?.value)
 
       let metaDataKey = getMetaDataKey(inputMetaDataDetails);
 
@@ -255,7 +253,7 @@ function GatorTableCell({
       };
 
       const newValue = {
-        value: `[[${metaDataKey}]]`
+        value: wrapAlias(metaDataKey)
       };
       setButtonLoader(false);
       dispatch(

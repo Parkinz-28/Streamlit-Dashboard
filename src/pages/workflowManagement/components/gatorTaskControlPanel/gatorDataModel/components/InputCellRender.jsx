@@ -17,7 +17,7 @@ import { AccessData, AccessType } from "@core/controlAccessIds";
 import { updatevalues } from "../../store/gatorSlice";
 import { getParsedValues } from "@core/utilities/dataModelUtilities";
 import { taskNodeTypes, integratorStatus } from "@core/enums";
-import { resolveAlias } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
+import useMetaDataService from "@core/utilities/useMetaDataService";
 import { css } from '@emotion/css';
 import PropTypes from 'prop-types';
 
@@ -28,12 +28,12 @@ const styles = {
     paddingBottom: "10px",
   }),
   bodyStyles: css({
-    border: `1px solid ${theme.colors.acce3}`,
+    border: `1px solid ${theme.colors.brand}`,
     display: "flex",
     marginBottom: "5px",
   }),
   bodyTextStyles: css({
-    color: theme.colors.acce3,
+    color: theme.colors.brand,
     padding: "5px",
   }),
   modelInputStylePublished: css({
@@ -59,6 +59,7 @@ const styles = {
         height: 29,
         marginTop: 1,
         backgroundColor: theme.colors.positive_20,
+        border: "none", // override during upgrade need to remove after complete
       },
     },
     "& .HvBaseInput-readOnly": {
@@ -91,6 +92,7 @@ const styles = {
         height: 29,
         marginTop: 1,
         backgroundColor: theme.colors.warning_20,
+        border: "none", // override during upgrade need to remove after complete
       },
     },
     "& .HvBaseInput-readOnly": {
@@ -155,12 +157,14 @@ const styles = {
       "& .HvBaseInput-inputRoot": {
         height: 29,
         marginTop: 1,
+        border: "none", // override during upgrade need to remove after complete
       },
     },
     "& .HvBaseInput-readOnly": {
       "& .HvBaseInput-inputRootFocused": {
         boxShadow: "none",
         outline: "none",
+        border: "none", // override during upgrade need to remove after complete
       },
     },
     "& .HvBaseInput-inputRootFocused": {
@@ -247,7 +251,8 @@ function InputCellRender({
   const data = useSelector((state) => state.gatorStore.gatorDataValues ? state.gatorStore.gatorDataValues[cellKey] : null);
   const isPublished = useSelector((store) => store.workspaceStore.isPublished);
   const inputMetaDataDetails = useSelector((state) => state.gatorStore.InputMetadata);
-  const resolvedValue = resolveAlias(data?.value, inputMetaDataDetails?.aliases, true);
+  const { resolveValue  } = useMetaDataService(inputMetaDataDetails);
+  const resolvedValue = resolveValue(data?.value, true);
 
   const [openLargeView, setOpenLargeView] = useState(false);
 
