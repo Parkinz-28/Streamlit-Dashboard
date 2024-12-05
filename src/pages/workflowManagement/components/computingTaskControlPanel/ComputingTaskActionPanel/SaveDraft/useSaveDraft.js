@@ -21,7 +21,6 @@ const useSaveDraft = (props) => {
 
   const inputMetadata = useSelector((state) => state.workspaceStore.canvas.selectedNode?.InputMetadata);
   const taskId = useSelector((state) => state.workspaceStore.canvas.selectedNode?.nodeDetails?.data?.taskId);
-  const aliases = useSelector((state) => state.workspaceStore.canvas.selectedNode?.InputMetadata?.aliases);
   const inputJsonb = useSelector((state) => state.workspaceStore.canvas.selectedNode?.Input?.Input_jsonb);
   const isDirty = useSelector((state) => state.workspaceStore.canvas?.selectedNode?.Input.IsInputDirty);
   const initInputValues = useSelector((state) => state.workspaceStore.canvas.selectedNode?.Input.initInputValues);
@@ -48,7 +47,7 @@ const useSaveDraft = (props) => {
     setButtonLoader(true);
     props.setIsDiscard(false);
     const isTSE_Node = TSE_TASK_IDS.includes(taskId)
-    let cleanedInputData = cleanInput(JSON.parse(JSON.stringify(inputJsonb)), false, aliases);
+    let cleanedInputData = cleanInput(JSON.parse(JSON.stringify(inputJsonb)), false, inputMetadata);
     const inputTSEDataModel = isTSE_Node ? cleanedInputData : null; 
     updateDraftData({
       variables: {

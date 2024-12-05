@@ -304,7 +304,7 @@ const useTSETaskControlPanel = (props) => {
     if (isDirty){
       dispatch(callSaveDraft());
     }
-    let cleanedInputData = cleanInput(JSON.parse(JSON.stringify(inputJsonb)), false, inputMetadata?.aliases);
+    let cleanedInputData = cleanInput(JSON.parse(JSON.stringify(inputJsonb)), false, inputMetadata);
     const inputTSEDataModel = TSE_TASK_IDS.includes(taskId) ? cleanedInputData : null; 
    await markAsCompleted({
       variables:{

@@ -366,7 +366,6 @@ const useDataBinding = (props) => {
                 value_type: props.valueType,
                 option_code: BINDING,
                 target_node_id: parseFloat(targetNodeId),
-                target_node_metadata: inputMetaDataDetails,
                 source_node_ids: "{"+parseFloat(selectedTaskDetails?.id)+"}"
               },
             },

@@ -8,7 +8,7 @@ import { useLazyQuery, useMutation, useSubscription } from "@apollo/client";
 import { GET_TASK_DETAILS, GET_TASK_DETAILS_OUTPUT } from "@core/services/dataService/workSpace/queries";
 import { GET_NODE_STATUS_ID } from "@core/services/dataService/workSpace/subscription.js";
 import { taskExecutionStatus, projectStatus } from "@core/enums";
-import { validateVectorGenerator, updateParameterValues, resolveAliases, getModifiedMetaData } from '../vectorGenerator/vectorGeneratorUtil';
+import { validateVectorGenerator, updateParameterValues, getModifiedMetaData } from '../vectorGenerator/vectorGeneratorUtil';
 import { DISCARD_DRAFT_CHANGES } from "@core/services/dataService/workSpace/mutations";
 import { SIPL, LIPL, OTHER_EQUIPMENTS_PH_PH_GROUP_IDS, NULL_BINDING, AC_DC_ARRESTER_AND_MCP_CREEPAGE_GROUP_IDS, AC_DC_ARRESTOR_GROUP_IDS, SINGLE_SPACE, UNDER_SCORE, DEFAULTVECTORTABNAME, EMPTY_VALUE, ID, AC_DC_ARRESTOR_TASKIDS, CONTEXT_CLICKED_FLAG } from "@core/constants";
 import { setToggleTableArresterWindow } from "./ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
@@ -25,6 +25,7 @@ import { setTaskComponentName } from "@components/HistoryDialog/store/projectHis
 import { enableOrDisableParameters, generateQuery, removeAllSelection } from "../store/store.utils";
 import { createSelector } from "@reduxjs/toolkit";
 import gql from "graphql-tag"
+import metaDataService from "@core/utilities/metaDataService";
 import useDataProcessing from "../../../../customHooks/useDataProcessing";
 
 const useComputingTaskControlPanel = (props) => { 
@@ -63,6 +64,7 @@ const useComputingTaskControlPanel = (props) => {
   const sipl_and_lipl_inputs = useSelector((state) => state.workspaceStore.canvas.selectedNode?.Input?.Input_jsonb?.sipl_and_lipl_inputs);
   const initValues = useSelector((state) => state.workspaceStore.canvas.selectedNode.Input.initInputValues);
   const isDirty = useSelector((state) => state.workspaceStore.canvas?.selectedNode?.Input.IsInputDirty);
+  const { resolve } = metaDataService(inputMetaDataDetails);
 
   const getNodeDetails = createSelector((state)=> state.workspaceStore.canvas.selectedNode?.nodeDetails,(nodeDetails)=> ({
       label: nodeDetails.data?.label,
@@ -487,23 +489,11 @@ const useComputingTaskControlPanel = (props) => {
   }
 
   function checkIsNullBindingOrEmptyValue(){
-    const UcresolvedVal = resolveAliases(
-      ucValue,
-      inputMetaDataDetails,
-      "sourceValue"
-    );
+    const UcresolvedVal = resolve(ucValue);
 
-    const ccovResolvedValue = resolveAliases(
-      ccovValue,
-      inputMetaDataDetails,
-      "sourceValue"
-    );
+    const ccovResolvedValue = resolve(ccovValue);
 
-    const dcovResolvedValue = resolveAliases(
-      dcovValue,
-      inputMetaDataDetails,
-      "sourceValue"
-    );
+    const dcovResolvedValue = resolve(dcovValue);
     return (ucValue === EMPTY_VALUE || ccovValue === EMPTY_VALUE || dcovValue === EMPTY_VALUE || 
     (ucBinding && (UcresolvedVal === null || UcresolvedVal === EMPTY_VALUE)) || 
     (ccovBinding && (ccovResolvedValue === null || ccovResolvedValue === EMPTY_VALUE)) ||

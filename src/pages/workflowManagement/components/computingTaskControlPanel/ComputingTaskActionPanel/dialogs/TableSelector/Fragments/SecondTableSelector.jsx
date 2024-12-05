@@ -34,7 +34,7 @@ import { HvButtonWrapper, HvInputWrapper, HvRadioWrapper } from "@core/controls/
 import { AccessData, AccessType } from "@core/controlAccessIds";
 import useControlPermissionService from "@core/controls/useControlPermissionService";
 import { css } from "@emotion/css";
-import useMetaDataService from "@core/utilities/useMetaDataService";
+import metaDataService from "@core/utilities/metaDataService";
 
 const styles = {
   firstLayout: css({
@@ -351,7 +351,7 @@ const SecondTableSelector = (props) => {
   );
   const { getControlPermissionWithoutContextOutdated } = useControlPermissionService();
   const inputMetaData = useSelector((state) => state.workspaceStore.canvas.selectedNode.InputMetadata); 
-  const { resolveValue } = useMetaDataService(inputMetaData);
+  const { resolve } = metaDataService(inputMetaData);
   const hasAccess = getControlPermissionWithoutContextOutdated(AccessData.arresterTableAccess.accessId)
   const getArresterTableData = generateArresterData?.Arrester_Table;
   let indexColumn = 0;
@@ -562,7 +562,7 @@ const SecondTableSelector = (props) => {
                     inputProps={{ autocomplete: "off" }}
                     id="second-table-arrester"
                     label={<HvTypography className={classes.displayName}>{e?.displayName}</HvTypography>}
-                    value={resolveValue(e?.value?.value)}
+                    value={resolve(e?.value?.value)}
                     classes={{
                       label: `${classes.label}`,
                       input: `${e.groupKey === ENERGYFACTOR || isArchivedOrPublished ||  props.isViewerRole ? classes.readonlyInput : classes.input}`,

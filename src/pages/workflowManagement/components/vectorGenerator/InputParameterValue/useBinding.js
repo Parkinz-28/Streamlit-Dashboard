@@ -7,10 +7,11 @@ import { CIRCULAR_CONNECTION, EMPTY_VAL, SOURCENODEID, ID, CONTEXT_CLICKED_FLAG 
 import { convertBindingValueToString } from "@core/utilities/misc";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { getParameterByName } from "@core/utilities/dataModelUtilities";
-import { resolveParamValues, addBindingToMetaData, getAliasesData, resolveAliases, isSourceNodeAvailable } from '../vectorGeneratorUtil';
+import { addBindingToMetaData, getAliasesData, isSourceNodeAvailable } from '../vectorGeneratorUtil';
 import useConfirmationService from "@core/utilities/useConfirmationService";
 import { setSelectedNodeDetails } from "@pages/workflowManagement/components/store/workspaceSlice";
 import { wrapAlias } from "@core/utilities/metaDataUtilities";
+import metaDataService from "@core/utilities/metaDataService";
 
 const useBinding = (props) => {
     const { displayDefaultConfirmation } = useConfirmationService();
@@ -39,6 +40,7 @@ const useBinding = (props) => {
         };
     });
     const dispatch = useDispatch();
+    const { resolve } = metaDataService(inputMetaData);
     const isDirty = useSelector((state) => state.workspaceStore.canvas?.selectedNode?.Input.IsInputDirty)
     const getNodes = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.reactFlowInstance?.getNodes);
     const currentWorkSpaceId = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.workSpaceId);
@@ -66,7 +68,7 @@ const useBinding = (props) => {
             setButtonLoader(false);
             if (checkCircular === "false" || checkCircular === null) {
                 props.setIsFormDirty(true);
-                let resolvedparamValues = resolveParamValues(vectorGeneratorSource[selectedParameterName]?.values, inputMetaData?.aliases)
+                let resolvedparamValues = resolve(vectorGeneratorSource[selectedParameterName]?.values)
                 resolvedparamValues[selectedIndex] = sourceParamValue;
               
                 const bindingKey = addBindingToMetaData(inputMetaData, setInputMetaData, path, sourceNodeId, sourceParamValue, sourceParamUnitValue, selectedParameterName, "", origin, name)
@@ -84,7 +86,7 @@ const useBinding = (props) => {
     };
 
     const closingBindingPopup = (parameterValue) => {
-        const aliaseData = getAliasesData(parameterValue, props.inputMetaData);
+        const aliaseData = resolve(parameterValue);
         const result = getNodes()?.find((data) => {
             return data?.id == aliaseData?.sourceNodeId;
         });
@@ -95,7 +97,7 @@ const useBinding = (props) => {
     }
 
     const boundedVectorValue = (parameterValue) => {
-        const aliaseData = getAliasesData(parameterValue, props.inputMetaData);
+        const aliaseData = resolve(parameterValue);
         const result = getNodes()?.find((data) => {
             return data?.id == aliaseData?.sourceNodeId;
         });
@@ -106,7 +108,7 @@ const useBinding = (props) => {
     const handleBindNavigation = (e, parameterValue, index) => {
         sessionStorage.removeItem(CONTEXT_CLICKED_FLAG)
         let nodes = getNodes();
-        let sourceNodeId = resolveAliases(parameterValue, props.inputMetaData, SOURCENODEID);
+        let sourceNodeId = resolve(parameterValue, { resolveKey: SOURCENODEID });
         let isSourceNodeUndefined = isSourceNodeAvailable(sourceNodeId, nodes);
         if (props.isFormDirty||isDirty) {
             if (isSourceNodeUndefined) {
@@ -126,7 +128,7 @@ const useBinding = (props) => {
     const handleBindingRightClick = (e, parameterName, index, parameterValue) => {
         e.preventDefault();
         let nodes = getNodes();
-        let sourceNodeId = resolveAliases(parameterValue, props.inputMetaData, SOURCENODEID);
+        let sourceNodeId = resolve(parameterValue, { resolveKey: SOURCENODEID });
         let isSourceNodeUndefined = isSourceNodeAvailable(sourceNodeId, nodes);
         if (isSourceNodeUndefined) {
             setDisplayEdit(false);

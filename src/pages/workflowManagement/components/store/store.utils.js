@@ -1,13 +1,15 @@
 import { isDimensionsAllowed, hasCommaOrSemiColon, getValidationRuleErrors, getValidationRuleErrorsForMMT } from "@core/utilities/dataModelUtilities";
-import { GUIUNIT, SOURCENODEID, OBJECT, MODEL_KEYS, FLOAT, COMPLEX, ERRORS_MESSAGES, AGGREGATOR, SOURCEVALUE, MMT_TASKID, VALUE, EMPTY_VAL, TEXTBOX, AC_DC_ARRESTOR_TASKIDS, MANDATORY_PARAMETER_ARRESTER, ARRESTER_INFO, ALIAS_NAME, PATH, TSE_TASK_IDS, ARRESTERTABLE, isenabled, isrequired, options, PARAMETER_KEY_MAX, PARAMETER_KEY_MIN, PARAMETER_KEY_STEP, PARAMETER_KEY_Q, PARAMETER_KEY_P } from '@core/constants';
+import { GUIUNIT, SOURCENODEID, OBJECT, MODEL_KEYS, FLOAT, COMPLEX, ERRORS_MESSAGES, AGGREGATOR, MMT_TASKID, VALUE, EMPTY_VAL, TEXTBOX, AC_DC_ARRESTOR_TASKIDS, MANDATORY_PARAMETER_ARRESTER, ARRESTER_INFO, ALIAS_NAME, PATH, TSE_TASK_IDS, ARRESTERTABLE, isenabled, isrequired, options, PARAMETER_KEY_MAX, PARAMETER_KEY_MIN, PARAMETER_KEY_STEP, PARAMETER_KEY_Q, PARAMETER_KEY_P } from '@core/constants';
 import { isVectorSizeValid, resetRowsandColumns} from "@core/utilities/vectorValidation";
 import { convertBindingValueToString, convertVectorArrayToString, hasAnEntry } from '@core/utilities/misc';
-import { resolveAliases, isSourceNodeAvailable, validateVectorGenerator } from "../vectorGenerator/vectorGeneratorUtil";
+import { isSourceNodeAvailable, validateVectorGenerator } from "../vectorGenerator/vectorGeneratorUtil";
 import jsonLogic from "json-logic-js-enhanced";
 import { taskExecutionStatus, messageKeys } from "@core/enums";
 import { hasBinding } from "@core/utilities/metaDataUtilities";
+import metaDataService from "@core/utilities/metaDataService";
 
 export const updateAllParameterErrors = (NodeObj, isVectorValidationRequired, selectedNode, Nodes, aliasError, flatJsonInput) => {
+  const { resolve } = metaDataService(selectedNode?.InputMetadata);
   if (selectedNode?.nodeDetails) {
     let hasAnyError = false;
     let isVectorSizeErrorFound = false;
@@ -29,14 +31,10 @@ export const updateAllParameterErrors = (NodeObj, isVectorValidationRequired, se
                 paramObj[paramkey].hasOwnProperty(MODEL_KEYS.ValidationRules)
               ) {
                 const validatableObj = { ...paramObj[paramkey], value: flatJsonInput[pkey][paramkey], isBinding: flatJsonInput[pkey]?.isBinding ? flatJsonInput[pkey]?.isBinding : false, isFormulaGenerated: flatJsonInput[pkey]?.isFormulaGenerated ?? false };
-                let sourceNodeId = resolveAliases(validatableObj.value, selectedNode?.InputMetadata, SOURCENODEID);
+                let sourceNodeId = resolve(validatableObj.value, { resolveKey: SOURCENODEID });
                 let isSourceNodeUndefined = validatableObj.isBinding && !(selectedNode?.nodeStatus === taskExecutionStatus?.Success || selectedNode?.nodeStatus === taskExecutionStatus?.Failed) ? isSourceNodeAvailable(sourceNodeId, Nodes) : false;
                 if (validatableObj?.isBinding) {
-                  const resolvedValue = resolveAliases(
-                    validatableObj.value,
-                    selectedNode.InputMetadata,
-                    SOURCEVALUE
-                  );
+                  const resolvedValue = resolve(validatableObj.value);
                   validatableObj.value = convertBindingValueToString(resolvedValue);
                   //commeted the below line because isBinding is getting false while calculating the node
                   //validatableObj.isBinding = false;
@@ -86,11 +84,7 @@ export const updateAllParameterErrors = (NodeObj, isVectorValidationRequired, se
             valueObject = getValidatableObj(valueObject, VALUE,flatJsonInput[pkey]);
           }
           if (valueObject?.isBinding) {
-            valueObject.value = resolveAliases(
-              flatJsonInput[pkey]?.value,
-              selectedNode.InputMetadata,
-              SOURCEVALUE
-            );
+            valueObject.value = resolve(flatJsonInput[pkey]?.value);
           }
           let errors = getValidationRuleErrorsForMMT(
             valueObject,
@@ -132,6 +126,7 @@ export const updateAllParameterErrors = (NodeObj, isVectorValidationRequired, se
 };
 
 export const updateBindingErrors = (NodeObj, isVectorValidationRequired, selectedNode, Nodes, initValuesJson) => {
+  const { resolve } = metaDataService(selectedNode.InputMetadata);
   if (selectedNode?.nodeDetails && (!AC_DC_ARRESTOR_TASKIDS.includes(selectedNode?.nodeDetails?.data?.taskId))) {
     const isAggregator = selectedNode?.nodeDetails?.data?.taskType?.toString() === AGGREGATOR[1];
     const isTSENode = TSE_TASK_IDS.includes(selectedNode?.nodeDetails?.data?.taskId);
@@ -152,8 +147,8 @@ export const updateBindingErrors = (NodeObj, isVectorValidationRequired, selecte
                   if (paramObj[paramkey].hasOwnProperty(MODEL_KEYS.ValidationRules)) {
                     delete paramObj[MODEL_KEYS.Errors];
                     const validatableObj = getValidatableObj(paramObj, VALUE, initValuesJson);
-                    let sourceNodeId = resolveAliases(validatableObj.value, selectedNode.InputMetadata, SOURCENODEID)
-                    validatableObj.value = resolveAliases(validatableObj.value, selectedNode.InputMetadata, SOURCEVALUE)
+                    let sourceNodeId = resolve(validatableObj.value, { resolveKey: SOURCENODEID })
+                    validatableObj.value = resolve(validatableObj.value)
                     let isSourceNodeUndefined = validatableObj.isBinding && !(selectedNode?.nodeStatus === taskExecutionStatus?.Success || selectedNode?.nodeStatus === taskExecutionStatus?.Failed) ? isSourceNodeAvailable(sourceNodeId, Nodes) : false;
                     let errors = getValidationRuleErrors(
                       selectedNode,
@@ -192,7 +187,7 @@ export const updateBindingErrors = (NodeObj, isVectorValidationRequired, selecte
         ) {
           delete general_inputs[paramkey][MODEL_KEYS.Errors];
           const validatableObj = { ...general_inputs[paramkey]?.value, value: initValuesJson[pkey]?.value };
-          validatableObj.value = resolveAliases(validatableObj.value, selectedNode.InputMetadata, SOURCEVALUE)
+          validatableObj.value = resolve(validatableObj.value)
           let errors = getValidationRuleErrors(
             selectedNode,
             validatableObj,
@@ -219,7 +214,7 @@ export const updateBindingErrors = (NodeObj, isVectorValidationRequired, selecte
         ) {
           delete sipl_lipl_inputs[paramkey][MODEL_KEYS.Errors];
           const validatableObj = { ...sipl_lipl_inputs[paramkey]?.value, value: initValuesJson[pkey]?.value };
-          validatableObj.value = resolveAliases(validatableObj.value, selectedNode.InputMetadata, SOURCEVALUE)
+          validatableObj.value = resolve(validatableObj.value)
           let errors = getValidationRuleErrors(
             selectedNode,
             validatableObj,
@@ -274,14 +269,11 @@ export const updateErrorsWhileDeletion = (
 };
 
 const validateVectorSizeValidaion = (props, selectedNode) => {
+  const { resolve } = metaDataService(selectedNode.InputMetadata);
     let isVectorSizeErrorFound = false;
     let prop = { ...props };
     if (prop?.isBinding && hasBinding(prop?.value)) {
-      const resolvedValue = resolveAliases(
-        prop.value,
-        selectedNode.InputMetadata,
-        SOURCEVALUE
-      );
+      const resolvedValue = resolve(prop.value);
       prop.value = convertBindingValueToString(resolvedValue);
     }
     const stringValue = convertVectorArrayToString(prop?.value);
@@ -377,13 +369,10 @@ const isEnabledTextBox = (prop) => {
 }
 
 const isEligibleVectorProperty = (props, selectedNode) => {
+  const { resolve } = metaDataService(selectedNode.InputMetadata);
     let prop = { ...props };
     if (prop?.isBinding && hasBinding(prop?.value)) {
-      const resolvedValue = resolveAliases(
-        prop.value,
-        selectedNode.InputMetadata,
-        SOURCEVALUE
-      );
+      const resolvedValue = resolve(prop.value);
       prop.value = convertBindingValueToString(resolvedValue);
     }
     let enable = isEnabledTextBox(prop)
@@ -431,6 +420,7 @@ export const getValidatableObj = (paramObject, valueKey,initParamObject) => {
   return { ...paramObject, value: initParamObject[valueKey], isBinding: initParamObject.isBinding, isFormulaGenerated: initParamObject.isFormulaGenerated};
 }
 export const handleErrors = (paramObject, valueKey, selectedNode, parameterKey, initParamObject) => {
+  const { resolve } = metaDataService(selectedNode.InputMetadata);
     let errors;
     const isVectorValidationRequired = isDimensionsAllowed(selectedNode?.additional_configuration);
     if(selectedNode?.nodeDetails){
@@ -444,7 +434,7 @@ export const handleErrors = (paramObject, valueKey, selectedNode, parameterKey, 
         
     const validatableObj = getValidatableObj(paramObject[valueKey], valueKey,initParamObject);
     if (validatableObj?.isBinding) {
-        validatableObj.value = resolveAliases(initParamObject.value, selectedNode.InputMetadata, SOURCEVALUE)
+        validatableObj.value = resolve(initParamObject.value)
     }
     if (validatableObj?.isFormulaGenerated){
         validatableObj.value = parseFloat(selectedNode?.InputMetadata?.formulas[parameterKey]?.value)
@@ -453,7 +443,7 @@ export const handleErrors = (paramObject, valueKey, selectedNode, parameterKey, 
     if(MMT_TASKID.includes(selectedNode?.nodeDetails?.data?.taskId)){
       let valueObject = {...paramObject[VALUE]};
         if(valueObject?.isBinding){
-            valueObject.value = resolveAliases(initParamObject.value, selectedNode.InputMetadata, SOURCEVALUE);
+            valueObject.value = resolve(initParamObject.value);
         }
         errors = getValidationRuleErrorsForMMT(
           validatableObj, {...paramObject[MODEL_KEYS.TolPctMax], value: initParamObject.tolPctMax}, {...paramObject[MODEL_KEYS.TolPctMin], value: initParamObject.tolPctMin}, 
@@ -562,11 +552,12 @@ export const conditionalRenderingFunction = (item, updateObj, result, inputMetaD
 };
 
  export const resolveInput = (inputObject, inputMetaData) => {
+  const { resolve } = metaDataService(inputMetaData);
    const object = JSON.parse(JSON.stringify(inputObject));
    for (const key in object) {
      const paramValueObj = object[key];
      if (paramValueObj?.[MODEL_KEYS.isBinding]) {
-       const resolvedBindingValue = resolveAliases(paramValueObj?.value, inputMetaData, "sourceValue");
+       const resolvedBindingValue = resolve(paramValueObj?.value);
        if (resolvedBindingValue === EMPTY_VAL) {
          paramValueObj.value = "";
        } else {
@@ -765,12 +756,9 @@ export const isCTLModulationParameter = (parameterKey, initValues, selectedNode)
   };
 
   const getValueOrResolveValue = (initValues) => {
+    const { resolve } = metaDataService(selectedNode.InputMetadata);
     if(initValues?.isBinding) {
-      let resolvedValue = resolveAliases(
-        initValues?.value,
-        selectedNode.InputMetadata,
-        SOURCEVALUE
-      )
+      let resolvedValue = resolve(initValues?.value)
       return getParsedValueForFileEstimate(JSON.parse(JSON.stringify(resolvedValue)))
     } else {
       return getParsedValueForFileEstimate(initValues?.value)

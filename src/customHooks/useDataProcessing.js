@@ -24,11 +24,11 @@ import {
 } from "@core/utilities/arresterTableUtilities";
 import {
   getParameterVectors,
-  resolveParamValues,
   validateVectorGenerator,
 } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
 import { setPropValue } from "@core/utilities/dataModelUtilities";
 import { taskExecutionStatus } from "@core/enums";
+import metaDataService from "@core/utilities/metaDataService";
 
 const useDataProcessing = () => {
   const dispatch = useDispatch();
@@ -39,6 +39,7 @@ const useDataProcessing = () => {
   let currentSharingFilterData = []; 
 
   const processResponseData = (responseData, isArresterTaskNode, isInstanceData = false) => {
+    const { resolve } = metaDataService(responseData?.in_metadata);
     const [input, output, current_status, currentTaskId] = [responseData?.in_data_model, responseData?.out_data_model, responseData?.current_status, responseData?.task_id];
     const isUnintialized = UN_INITIALIZED_STATES.includes(current_status);
 
@@ -83,10 +84,8 @@ const useDataProcessing = () => {
       let vectorGeneratorSourceCopy = { ...(responseData?.in_metadata?.vectorGeneratorSource?.[DEFAULTVECTORTABNAME] ?? {}) }
       Object.keys(vectorGeneratorSourceCopy).forEach((key) => {
         const parameterValues = vectorGeneratorSourceCopy[key]?.values;
-        vectorGeneratorSourceCopy[key].values = resolveParamValues(
-          parameterValues,
-          responseData?.in_metadata.aliases
-        ).map((value) =>
+        vectorGeneratorSourceCopy[key].values = resolve(parameterValues)
+        .map((value) =>
           value === EMPTY_VAL || value === null ? EMPTY_VAL : value
         );
       });

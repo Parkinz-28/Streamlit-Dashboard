@@ -17,7 +17,7 @@ import {
   processObjectToArray,
 } from "@core/utilities/arresterTableUtilities";
 import { closeAutoBind, displayAutoBind } from '@components/dataModel/autoBind/store/autoBindSlice';
-import { isSourceNodeAvailable, resolveAliases, getAliasesData } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
+import { isSourceNodeAvailable, getAliasesData } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
 import { updateArresterTableData,setSelectedNodeDetails, updateNodeStatusObject } from "@pages/workflowManagement/components/store/workspaceSlice";
 import {
   addArresterTableRecord,
@@ -41,7 +41,7 @@ import {
 } from "@pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
 import useConfirmationService from "@core/utilities/useConfirmationService";
 import useDisplayMessage from "@components/dataModel/autoBind/autobind.utils";
-import useMetaDataService from "@core/utilities/useMetaDataService";
+import metaDataService from "@core/utilities/metaDataService";
 import { extractAliasName, hasBinding, wrapAlias } from "@core/utilities/metaDataUtilities";
 
 const useArresterTable = (props) => {
@@ -102,7 +102,7 @@ const useArresterTable = (props) => {
   let parameters = processObjectToArray(arrestInputJSON);
   let filter = [];
   let errorParamKey = [];
-  const { resolveValue } = useMetaDataService(tempInputMetaData);
+  const { resolve } = metaDataService(tempInputMetaData);
   //This function is to check validation of each parameter in the First Table Arrester
   const checkValidationRules = (selectedNode, item, index) => {
     let errors = getValidationRuleErrors(selectedNode, item);
@@ -126,7 +126,7 @@ const useArresterTable = (props) => {
         if (parameter.hasOwnProperty(VALUE)) {
           if (initArresterInputData[key].isBinding) {
             if (key != DCOV){
-              let resolvedValue = resolveValue(initArresterInputData[key]?.value);
+              let resolvedValue = resolve(initArresterInputData[key]?.value);
             errors = getValidationRuleErrors(selectedNode,{...parameter.value,value:resolvedValue});
          } } else {
             errors = getValidationRuleErrors(selectedNode,{...parameter?.value,value : initArresterInputData[key]?.value});
@@ -173,7 +173,7 @@ const useArresterTable = (props) => {
 
   //This function is to send the flattenJson to payload and get the response from api
   const onGenerateClick = () => {
-    let payload = flattenJSON(arrestInputJSON, tempInputMetaData?.aliases, initArresterInputData);
+    let payload = flattenJSON(arrestInputJSON, tempInputMetaData, initArresterInputData);
     if (errorParamKey.length === 0) {
       dispatch(setIsLoading(true));
       dispatch(setInsertValueButtonDisable(false));
@@ -310,7 +310,7 @@ const useArresterTable = (props) => {
   const handleBindingRightClick = (evt, obj, item) => {
     evt.preventDefault();
     let nodes = getNodes();
-    let sourceNodeId = resolveAliases(obj[item?.groupKey]?.value,tempInputMetaData, SOURCENODEID);
+    let sourceNodeId = resolve(obj[item?.groupKey]?.value, { resolveKey : SOURCENODEID});
     let isSourceNodeUndefined = isSourceNodeAvailable(sourceNodeId, nodes);
     if (isSourceNodeUndefined) {
       setDisplayEdit(false);
@@ -362,7 +362,7 @@ const useArresterTable = (props) => {
 
   const handleBindingNavigation = (item) => {
     let nodes = getNodes();
-    let sourceNodeId = resolveAliases(item, tempInputMetaData, SOURCENODEID);
+    let sourceNodeId = resolve(item, {resolveKey:SOURCENODEID});
     let isSourceNodeUndefined = isSourceNodeAvailable(sourceNodeId, nodes);
     setBindingItem(item);
     if ( isDirty || isDirtyArresterTable) {
