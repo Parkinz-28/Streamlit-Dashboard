@@ -3,8 +3,6 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { useMsal } from "@azure/msal-react";
 import { useSelector, useDispatch } from 'react-redux';
 import { useLazyQuery, useSubscription } from "@apollo/client";
-import { useTranslation } from "react-i18next";
-
 import useConfirmationService from "@core/utilities/useConfirmationService";
 import ROUTECONSTANT from "@core/routeConstants";
 import { handleLogout } from "@core/services/authService/authService";
@@ -25,7 +23,6 @@ import useControlPermissionService from "@core/controls/useControlPermissionServ
 import { AccessData } from "@core/controlAccessIds";
 
 const useAppBar = () => {
-  const { t } = useTranslation();
   const location = useLocation();
   const Navigate = useNavigate();
   const { instance } = useMsal();
@@ -121,7 +118,7 @@ const useAppBar = () => {
       sessionStorage.setItem(SELECTED_VERSION, NO_STORAGE_VERSION);
       dispatch(setWorkspaceId(null));
     }
-    document.title = t('Gridstar');
+    document.title = `${import.meta.env.REACT_APP_NAME} ${import.meta.env.REACT_APP_ENV_NAME}`;
   };
 
   const handleConfirmationWindow = () => {
@@ -195,7 +192,7 @@ const useAppBar = () => {
   
   useEffect(() => {
     if (projectDetail?.project_name || param[1] === ROUTECONSTANT.WORKSPACE) {
-      document.title = `${t('Gridstar')} - ${projectDetail?.project_name}`
+      document.title = `${import.meta.env.REACT_APP_NAME} ${import.meta.env.REACT_APP_ENV_NAME} - ${projectDetail?.project_name}`
     }
     dispatch(setWorkspaceUsedBy(value));
   }, [projectDetail?.project_name]);

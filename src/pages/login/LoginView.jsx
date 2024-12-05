@@ -33,7 +33,7 @@ const styles = {
     objectPosition: "center",
     paddingTop: '40px'
   }),
-  middlePadding: css({ padding: "17% 0% 5% 0%" }),
+  middlePadding: css({ padding: "15% 0% 5% 0%" }),
   loginButton: css({ height: "5%", padding: "5px 20px 5px 20px" }),
   buttonTextStyle: css({ color: `${theme.colors.atmo1}` }),
   welcomeContaner: css({
@@ -52,7 +52,7 @@ const styles = {
     fontWeight: 400,
     lineHeight: '21px',
     color: theme.colors.secondary,
-    margin: '20px 0 0 30px',
+    margin: '20px 0 0 0px',
     display:'flex',
     alignItems:'center'
   }),
@@ -67,7 +67,26 @@ const styles = {
   hitachiNextLogoContainer: css({
     display: "flex",
     justifyContent:"center"
-  })
+  }) , 
+  welcomeContent : css({
+    display:"flex" ,
+    flexDirection : "column" , 
+    justifyContent : "center" ,
+    alignItems : "center" ,
+  }) ,
+  titleStyle: css({ 
+    padding: "20px 0px 10px 0px" ,
+    letterSpacing:"0.36px" ,
+    lineHeight : "48px" , 
+    fontWeight  :"400" ,
+  }
+  ),
+  imageStyle : css({
+     width :"100%" ,
+  }),
+  pictureStyle : css({
+    width:"75%"  
+  }),
 };
 
 function LoginView() {
@@ -92,8 +111,22 @@ function LoginView() {
           textAlign="center"
           className={pageStyles.welcomeContaner}
         >
-          <div>
-            <img alt="" src={ICONS.WELCOMICON} />
+          <div className={pageStyles.welcomeContent} >
+             {/* The <picture> tag is used to define multiple image source for responsice design.
+              The <source> tag specifies the path to the icon.  
+              The fallback <img> tag ensure a default icon is displayed */}
+            <picture className={pageStyles.pictureStyle} >
+                <source srcSet={ICONS[`WELCOME${import.meta.env.REACT_APP_ENV_NAME.toUpperCase()}`]} />
+                <img className={pageStyles.imageStyle} src={ICONS.WELCOME} alt=""/>
+            </picture>
+    
+             <HvTypography
+              className={pageStyles.titleStyle}
+              variant="title1"
+              id="loginLabel"
+            >
+             {t("LogoLabel")}
+            </HvTypography>
             <HvTypography
               className={pageStyles.middlePadding}
               variant="xxsTitle"
