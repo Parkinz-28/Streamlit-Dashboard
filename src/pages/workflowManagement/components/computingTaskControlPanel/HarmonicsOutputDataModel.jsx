@@ -5,7 +5,7 @@ import { HvTypography, theme, HvLoading } from "@hitachivantara/uikit-react-core
 import { taskExecutionStatus } from "@core/enums";
 import { ICONS } from "@assets/icons/icons";
 import { Doc } from "@hitachivantara/uikit-react-icons";
-import { MAT_FILES } from "@core/constants";
+import { HARMONICS_FILE_EXT } from "@core/constants";
 import { css } from "@emotion/css";
 
 const styles = {
@@ -68,7 +68,7 @@ function HarmonicsOutputDataModel(props) {
 
   const isCalculated = Object.values(taskExecutionStatus).includes(props.executionStatus);
 
-  const fileNames = assetList?.filter(item => item?.fileName?.endsWith(MAT_FILES));
+  const fileNames = assetList?.filter(item => HARMONICS_FILE_EXT.some(extension => item?.fileName?.endsWith(extension)));
   const MultipleFiles = numberOfFiles === 0 ? t('SingleFile') :t('MoreFileFiles');
   const displayFileCount = numberOfFiles !== undefined ? `(${numberOfFiles} ${MultipleFiles})` : '';
   const calculateGenerateAssetText = t("CalculateToGenerateAssets");
