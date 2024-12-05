@@ -615,7 +615,6 @@ export const workspaceSlice = createSlice({
     },
     setNodeExecutionStatus: (state, action) => {
       state.canvas.selectedNode.nodeStatus = action.payload;
-      state.canvas.selectedNode.Input.IsInputDirty = false;
     },
     updateVectorDetailsInInput: (state, action) => {
       const { initValues, inputMetaData } = action.payload;
