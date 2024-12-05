@@ -8,7 +8,7 @@ import {
   AGGREGATOR,
   FLOAT,
 } from "@core/constants";
-import { isSourceNodeAvailable, resolveAliases, getAliasesData } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
+import { isSourceNodeAvailable } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
 import {
   HvTypography,
   theme,
@@ -147,12 +147,12 @@ function GatorTableCell({
   const workSpaceNodes = useSelector((state) => state.workspaceStore.canvas.workSpace.Nodes);
   const availableNodesForBinding = workSpaceNodes?.filter((e) => e?.id !== selectedTaskNodeDetails?.id);
 
-  const srcNodeId = resolveAliases(data?.value, inputMetaDataDetails, SOURCENODEID);
+  const srcNodeId = resolve(data?.value, { resolveKey: SOURCENODEID });
   const isSourceNodeUndefined = isSourceNodeAvailable(srcNodeId, availableNodesForBinding);
 
   //get source node path 
   const sourceNodeDetails = (item) => {
-    const aliaseData = getAliasesData(item?.value, inputMetaDataDetails);
+    const aliaseData = resolve(item?.value);
     const result = workSpaceNodes?.find((data) => {
         return data?.id == aliaseData?.sourceNodeId;
     });

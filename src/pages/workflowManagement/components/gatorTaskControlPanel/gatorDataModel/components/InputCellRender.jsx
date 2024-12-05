@@ -17,7 +17,7 @@ import { AccessData, AccessType } from "@core/controlAccessIds";
 import { updatevalues } from "../../store/gatorSlice";
 import { getParsedValues } from "@core/utilities/dataModelUtilities";
 import { taskNodeTypes, integratorStatus } from "@core/enums";
-import useMetaDataService from "@core/utilities/useMetaDataService";
+import metaDataService from "@core/utilities/metaDataService";
 import { css } from '@emotion/css';
 import PropTypes from 'prop-types';
 
@@ -251,8 +251,8 @@ function InputCellRender({
   const data = useSelector((state) => state.gatorStore.gatorDataValues ? state.gatorStore.gatorDataValues[cellKey] : null);
   const isPublished = useSelector((store) => store.workspaceStore.isPublished);
   const inputMetaDataDetails = useSelector((state) => state.gatorStore.InputMetadata);
-  const { resolveValue  } = useMetaDataService(inputMetaDataDetails);
-  const resolvedValue = resolveValue(data?.value, true);
+  const { resolve  } = metaDataService(inputMetaDataDetails);
+  const resolvedValue = resolve(data?.value, {addNullIfNoValue:true});
 
   const [openLargeView, setOpenLargeView] = useState(false);
 
