@@ -47,7 +47,9 @@ function ProjectCard({
   allProjectsRefetch,
   studiesData,
   assignedToYouProjectsRefetch,
-  projectRole
+  projectRole,
+  index,
+  display_section
 }) {
   const { t } = useTranslation();
   const {
@@ -387,7 +389,7 @@ function ProjectCard({
                   <HvDropDownMenuWrapper {...AccessData.projectCardMoreOption}
                   className={pageStyles.moreActionsButton}
                   key={data?.project_name}
-                  id={data?.project_name}
+                  id={display_section + "-projectcard-dropdownmenu-"+ index}
                   placement="left"
                   onClick={(e, item) => {
                     openPanel(e,item, data, isPinnedClicked, setIsPinnedClicked)
@@ -491,7 +493,9 @@ ProjectCard.propTypes = {
       background_color: PropTypes.string,
     }),
     projectRole: PropTypes.string
-  })
+  }),
+  index: PropTypes.number,
+  display_section: PropTypes.string
 };
 
 ProjectCard.defaultProps = {};
