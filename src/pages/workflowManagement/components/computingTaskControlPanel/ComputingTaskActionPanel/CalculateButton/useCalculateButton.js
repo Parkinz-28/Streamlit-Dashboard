@@ -1,5 +1,5 @@
 
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
@@ -7,19 +7,16 @@ import { useMsal } from "@azure/msal-react";
 import { useMutation, useLazyQuery } from "@apollo/client";
 import { taskExecutionStatus, projectStatus } from "@core/enums";
 import { EXPORT_TO_CSV, DOWNLOAD_ASSETS, TASK_HISTORY, EXPAND, HISTORY, ID } from "@core/constants";
-import { clearInputFlatJson } from "@core/utilities/clearInput";
 import useSnackBarService from "@core/utilities/useSnackBarService";
-import { getMaxRowsAndColumns } from "@core/utilities/vectorValidation";
 import { getToken } from "@core/services/authService/authService";
-import { postQueueExecutionRequest } from "@core/services/executionService/queueExecutionRequest";
 import { REQUEST_CANCELLATION, SAVE_DRAFT_NEW_CALCULATION, TASK_INSTANCE_HISTORY } from "@core/services/dataService/workSpace/mutations";
 import { utilityServiceApiRequest } from "@core/services/authService/authConfig";
-import { resetCalculationTrigger, setNodeExecutionStatus, setControlPanelDirty, callSaveDraft } from "@pages/workflowManagement/components/store/workspaceSlice";
+import { callSaveDraft } from "@pages/workflowManagement/components/store/workspaceSlice";
 import { setWorkspaceUpdatedAt } from "@pages/workflowManagement/workspaceManagementSlice";
 import { openProjectHistoryDialog, setOpenTaskHistoryView, setTaskData, setTaskResponse, setTaskInitialData, setTaskLastSeen, setHistoryTitle } from "@components/HistoryDialog/store/projectHistorySlice";
 import { formulaEvaluationWrapperRequest } from "@core/services/executionService/formulaEvaluationRequest";
-import { formatInputMetaData } from "../../../vectorGenerator/vectorGeneratorUtil";
 import { GET_LAST_AUDIT_SEEN } from "@core/services/dataService/workSpace/queries";
+import useDataProcessing from "@customHooks/useDataProcessing";
 
 const useCalculateButton = (props) => {
   const { instance } = useMsal();
@@ -41,12 +38,9 @@ const useCalculateButton = (props) => {
   const updatedAt = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.workspaceUpdatedAt);
   const workspaceOutdated = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.workspaceOutdated);
   const currentWorkSpaceId = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.workSpaceId);
-  const initValues = useSelector((state) => state.workspaceStore.canvas.selectedNode.Input.initInputValues);
-  const inputJsonb = useSelector((state) =>state.workspaceStore.canvas.selectedNode?.Input?.Input_jsonb);
   const numberOfFiles = useSelector((state) => state.workspaceStore.canvas.selectedNode.Input?.numberOfFiles);
   const isDirty = useSelector((state) => state.workspaceStore.canvas?.selectedNode?.Input.IsInputDirty);
   const isInputsHasAnyValidationErrors = useSelector((state) => state.workspaceStore.canvas.selectedNode?.Input?.isInputsHasAnyValidationErrors);
-  const inputMetaDataDetails = useSelector((store) => store.workspaceStore.canvas.selectedNode?.InputMetadata);
   const {taskId, taskName, studyResourceGroupId} = useSelector((store) => {
     const nodeDetails = store.workspaceStore.canvas.selectedNode.nodeDetails;
     return {
@@ -56,36 +50,30 @@ const useCalculateButton = (props) => {
     };
   });
   const isPublished = useSelector((state) => state.workspaceStore.isPublished);
-  const shouldTriggerCalculation = useSelector((state) => state.workspaceStore.shouldTriggerCalculation);
   const currentProjectStatus = useSelector((state) => state.workspaceStore.selectedProject.projectStatus);
   const isAggregatorPanelDirty = useSelector((state) => state.gatorStore.IsAggreInputDirty);
   const isArchivedOrPublished = currentProjectStatus === projectStatus.Archived.toUpperCase() || workspaceOutdated === projectStatus.Archived.toUpperCase()|| isPublished;
   const taskInstanceId = searchParams?.get(ID);
   const expandParamLabel = searchParams?.get(EXPAND);
   const historyParamId = searchParams?.get(HISTORY);
+  const { handlePanelResponseData } = useDataProcessing();
+  const updatedNodeStatus = useSelector((state) => state.workspaceStore.nodeStatusObject?.[taskInstanceId])
 
   useEffect(() => {
-    if (props?.executionStatus == taskExecutionStatus.Queued
-      || props?.executionStatus == taskExecutionStatus.Calculating) {
+    setExecutionStatus(updatedNodeStatus)
+    if (updatedNodeStatus == taskExecutionStatus.Queued
+      || updatedNodeStatus == taskExecutionStatus.Calculating
+      || updatedNodeStatus == taskExecutionStatus.Initiated) {
       setCalculating(true);
     } else {
       setCalculating(false);
     }
-    setExecutionStatus(props?.executionStatus);
-    dispatch(setNodeExecutionStatus(props?.executionStatus));
-    if (props.executionStatus === taskExecutionStatus.Success || props.executionStatus === taskExecutionStatus.Failed) {
+    if (updatedNodeStatus === taskExecutionStatus.Success || updatedNodeStatus === taskExecutionStatus.Failed) {
       props.setNewCalculateButtonVisible(true);
     } else {
       props.setNewCalculateButtonVisible(false);
     }
-  }, [props?.executionStatus]);
-
-  useEffect(() => {
-    if (shouldTriggerCalculation) {
-      onCalculate();
-      dispatch(resetCalculationTrigger());
-    }
-  }, [shouldTriggerCalculation])
+  }, [updatedNodeStatus])
 
   useEffect(() => {
     if (isInputsHasAnyValidationErrors) {
@@ -154,12 +142,6 @@ const useCalculateButton = (props) => {
     }
   }
 
-  const setCalculateFailedState = () => {
-    displayErrorSnackBar(t("FailedToCalculate"))
-    setCalculating(false);
-    setExecutionStatus(taskExecutionStatus.FailedToInitiate);
-  }
-
   const enableInputControlPanel = () => {
     setCalculateClicked(false);
     props.setNewCalculateButtonVisible(false);
@@ -186,43 +168,11 @@ const useCalculateButton = (props) => {
         displayErrorSnackBar(t("failedNewCalculateMessage"));
       } else {
         dispatch(setWorkspaceUpdatedAt(res?.data?.fn_new_calculation[0]?.updated_at));
-        props.handlePanelResponseData(res, null);
+        handlePanelResponseData(res, null);
       }
     }).catch(error => {
     });
   }
-
-  const onCalculate = useCallback(() => {
-    let inputMetaData = formatInputMetaData(JSON.parse(JSON.stringify(inputMetaDataDetails)));
-    let clearInput = clearInputFlatJson(JSON.parse(JSON.stringify(initValues)), JSON.parse(JSON.stringify(inputJsonb)), JSON.parse(JSON.stringify(inputMetaData)));
-    const vectorMaxValues = getMaxRowsAndColumns();
-    const payload = {
-      "workspaceId": currentWorkSpaceId,
-      "taskInstanceId": taskInstanceId,
-      "executionInputJson": clearInput?.clearedInput,
-      "InputMetadata": { ...clearInput?.metaData, vectorMaxValues },
-      "ClientUpdatedAt": updatedAt
-    }
-    setCalculating(true);
-    props.setShowOutputToggle(false);
-    setExecutionStatus(taskExecutionStatus.Initiated);
-    dispatch(setNodeExecutionStatus('Initiated'));
-    getToken(instance, utilityServiceApiRequest).then((data) => {
-      const token = data?.accessToken;
-      postQueueExecutionRequest(token, payload)
-        .then(res => {
-          dispatch(setWorkspaceUpdatedAt(res?.data?.updatedAt));
-          setExecutionStatus(taskExecutionStatus.Queued);
-          dispatch(setNodeExecutionStatus('Queued'));
-        }).catch(error => {
-          setCalculateFailedState();
-        });
-    }).catch(error => {
-      setCalculateFailedState();
-    });
-    dispatch(setControlPanelDirty(false));
-  });
-
 
   const onDownloadClick = (item) => {
     setSelectOption(item.name);

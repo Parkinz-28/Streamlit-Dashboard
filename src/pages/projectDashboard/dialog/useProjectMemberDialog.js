@@ -72,7 +72,7 @@ const useProjectMemberDialog = (props) => {
   const [unapprovedMemberList, setUnapprovedMemberList] = useState([]);
   const [toShowUpdatedMemberToaster, setToShowUpdatedMemberToaster] = useState(false);
   const { displayErrorSnackBar, displaySuccessSnackBar } = useSnackBarService();
-  const [addProjectMember] = useMutation(ADD_PROJECT_MEMBER_ROLE)
+  const [addProjectMember, { loading }] = useMutation(ADD_PROJECT_MEMBER_ROLE)
   const [getProjectMemberRole] = useLazyQuery(GET_PROJECT_MEMBER_ROLE, { fetchPolicy: 'no-cache' });
 
   const isDirty = useSelector((state) => state?.projectDetailsSaveInfo?.isMemberDialogDirty);
@@ -484,6 +484,7 @@ const useProjectMemberDialog = (props) => {
     isArchivedProject,
     searchedMemberRoleDetails,
     unapprovedMemberList,
+    loading,
     //Exporting Functions
     getAccess,
     onAddMemberClick,

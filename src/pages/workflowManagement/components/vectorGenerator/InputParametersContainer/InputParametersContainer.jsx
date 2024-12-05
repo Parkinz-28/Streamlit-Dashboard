@@ -11,13 +11,13 @@ import {
 
 import InputParameterDropDown from "../InputParameterDropDown/InputParameterDropDown";
 import InputParameterValue from "../InputParameterValue/InputParameterValue";
-import { resolveAlias } from "../vectorGeneratorUtil";
 import {  FLOAT } from "@core/constants";
 import { ICONS } from "@assets/icons/icons";
 import { HvButtonWrapper } from "@core/controls/Wrappers";
 import { AccessData } from "@core/controlAccessIds";
 import { css } from "@emotion/css";
 import { hasBinding } from "@core/utilities/metaDataUtilities";
+import metaDataService from "@core/utilities/metaDataService";
 
 const styles = {
   parameterMainContainer: css({
@@ -98,6 +98,7 @@ const InputParametersContainer = (props) => {
   const sourceParameterNames = Object.entries(vectorGeneratorSource).sort(([key1,value1],[key2,value2])=>value1?.order - value2?.order);
   const proptsInputParameterWithType = props.proptsInputParameterWithType;
   const [isFocus , setIsFocus] = useState(false);
+  const { resolve } = metaDataService(inputMetaData);
 
   const Parameters = sourceParameterNames.map(([parameterName,value], index) => {
     const isLastParameterIndex = sourceParameterNames.length - 1;
@@ -125,7 +126,7 @@ const InputParametersContainer = (props) => {
             paramterType = parameterTypeObj[0].type;
           }
           const displayValue = isBinding
-            ? resolveAlias(parameterValue, inputMetaData?.aliases)
+            ? resolve(parameterValue)
             : parameterValue;
           return (
             <>

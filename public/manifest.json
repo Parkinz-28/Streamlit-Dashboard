@@ -1,9 +1,9 @@
 {
-  "short_name": "HVDC GridStar",
-  "name": "HVDC GridStar",
+  "short_name": "$(REACT_APP_NAME) $(REACT_APP_ENV_NAME)",
+  "name": "$(REACT_APP_NAME) $(REACT_APP_ENV_NAME)",
   "icons": [
     {
-      "src": "../src/assets/icons/GridstarLogo.svg",
+      "src": "assets/manifest/Manifest_$(REACT_APP_ENV_NAME).svg",
       "sizes": "any",
       "type": "image/svg",
       "purpose": "any maskable"

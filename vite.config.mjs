@@ -1,5 +1,6 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import { viteStaticCopy } from 'vite-plugin-static-copy' ; 
 
 export default defineConfig(() => {
   return {
@@ -18,7 +19,8 @@ export default defineConfig(() => {
         { find: '@core', replacement: '/src/core' },
         { find: '@app', replacement: '/src/app' },
         { find: '@routes', replacement: '/src/routes' },
-        { find: '@redux', replacement: '/src/redux' }
+        { find: '@redux', replacement: '/src/redux' },
+        { find: '@customHooks', replacement: '/src/customHooks' }
       ],
     },
     plugins: [
@@ -36,6 +38,14 @@ export default defineConfig(() => {
           ],
         },
       }),
+      viteStaticCopy({
+        targets: [
+          {
+            src: 'src/assets/icons/envSpecific/manifest',
+            dest: 'assets'
+          }
+        ]
+      })
     ],
   };
 });

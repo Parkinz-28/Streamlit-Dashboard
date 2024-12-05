@@ -8,7 +8,9 @@ import useAggIntNodes from "./useAggIntNodes";
 import { integratorStatus } from "@core/enums";
 import { AGGREGATOR, INTEGRATOR } from "@core/constants";
 import { css } from "@emotion/css";
-import { HvTooltip, HvTypography, theme } from "@hitachivantara/uikit-react-core";
+import { theme } from "@hitachivantara/uikit-react-core";
+import NodeBadge from "../NodeBadge";
+import BadgeMessageItem from "../BadgeMessageItem";
 
 
 const AggIntNodes = (props) => {
@@ -132,22 +134,6 @@ const AggIntNodes = (props) => {
     }),
     invalidNode:css({
       border: `2px solid ${theme.colors.negative}`,
-    }),
-    outdatedNodeCircle: css({
-      position: "absolute",
-      backgroundColor: theme.colors.warning,
-      height: "12px",
-      width: "12px",
-      top: "-4px",
-      right: "-4px",
-      borderRadius: "50%",
-    }),
-    outdatedToolTipMsg: css({
-      width: "245px"
-    }),
-    outdatedMsgHeading: css({
-      color: theme.colors.warning_120,
-      marginBottom: "5px"
     })
   };
 
@@ -185,13 +171,6 @@ const AggIntNodes = (props) => {
     }
     return nodeColor;
   };
-
-  const outdatedTooltipMessage = (
-    <div className={classes.outdatedToolTipMsg}>
-      <HvTypography className={classes.outdatedMsgHeading} variant="caption1">{t("NewDataAvailable")}</HvTypography>
-      <HvTypography variant="caption2">{t("PublishedNewData")}</HvTypography>
-    </div>
-  );
 
   return (
     <>
@@ -239,9 +218,9 @@ const AggIntNodes = (props) => {
             >
               {
                 (pulledStatus === integratorStatus.Outdated || pulledStatus === integratorStatus.Available) &&
-                <HvTooltip title={outdatedTooltipMessage}>
-                  <span className={classes.outdatedNodeCircle}></span>
-                </HvTooltip>
+                <NodeBadge badgeColor={theme.colors.warning}>
+                  <BadgeMessageItem headingColor={theme.colors.warning_120} heading={t("NewDataAvailable")} text={t("PublishedNewData")} />
+                </NodeBadge>
               }
               <IntNodeSvg
                 nodeType={props?.type}

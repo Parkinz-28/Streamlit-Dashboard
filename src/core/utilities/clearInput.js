@@ -1,23 +1,24 @@
 import { convertVectorToArray } from "./misc";
 import { FLOAT, COMPLEX, OBJECT, STRING, VALUE, MODEL_KEYS, EMPTY_VAL, DEFAULTVECTORTABNAME, DROPDOWN, INF, EMPTY_VALUE, CHECKBOX, NUMBER } from "../constants";
-import { resolveAlias } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
 import { extractAliasName, hasBinding } from "./metaDataUtilities";
+import metaDataService from "./metaDataService";
 
 // clean the Input json data before save draft
-export const cleanInput = (obj, isVectorConversionRequired = false, inputMetaDataAliases) => {
+export const cleanInput = (obj, isVectorConversionRequired = false, inputMetaData) => {
+  const { resolve } = metaDataService(inputMetaData);
   Object.entries(obj).forEach(item => {
     const [key, value] = item;
     if (value['type'] === "Group") {
       delete value.nodes;
       delete value.path;
       delete value.errors;
-      cleanInput(value, isVectorConversionRequired, inputMetaDataAliases);
+      cleanInput(value, isVectorConversionRequired, inputMetaData);
     }
     else if (value['type'] === "Parameter") {
       delete value.props;
       delete value.path;
       !value?.[VALUE]?.[MODEL_KEYS.isBinding] && delete value?.errors;
-      cleanInput(value, isVectorConversionRequired, inputMetaDataAliases);
+      cleanInput(value, isVectorConversionRequired, inputMetaData);
     }
     else if (value['type'] === "Property" && !value['isBinding']) {
       if (value?.isFormulaGenerated === true) {
@@ -42,7 +43,7 @@ export const cleanInput = (obj, isVectorConversionRequired = false, inputMetaDat
         return value.value;
       }
     }
-    if (value?.[VALUE]?.['isBinding'] && resolveAlias(value?.value?.value, inputMetaDataAliases, true) !==  EMPTY_VAL) {
+    if (value?.[VALUE]?.['isBinding'] && resolve(value?.value?.value, {addNullIfNoValue:true}) !==  EMPTY_VAL) {
       delete value?.nodes;
       delete value?.['unit_conversion']?.['nodes'];
       delete value?.path;
