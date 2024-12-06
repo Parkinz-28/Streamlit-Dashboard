@@ -23,6 +23,7 @@ import { isDimensionsAllowed, getMetaDataKey } from "@core/utilities/dataModelUt
 import DataBindingView from "@components/dataModel/dataBinding/DataBindingView";
 import BindingCellRender from './BindingCellRender';
 import { extractAliasName, wrapAlias } from '@core/utilities/metaDataUtilities';
+import metaDataService from "@core/utilities/metaDataService";
 
 const styles = {
   tableRow: css({
@@ -147,6 +148,7 @@ function GatorTableCell({
   const workSpaceNodes = useSelector((state) => state.workspaceStore.canvas.workSpace.Nodes);
   const availableNodesForBinding = workSpaceNodes?.filter((e) => e?.id !== selectedTaskNodeDetails?.id);
 
+  const { resolve  } = metaDataService(inputMetaDataDetails);
   const srcNodeId = resolve(data?.value, { resolveKey: SOURCENODEID });
   const isSourceNodeUndefined = isSourceNodeAvailable(srcNodeId, availableNodesForBinding);
 

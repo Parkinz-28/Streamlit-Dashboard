@@ -226,7 +226,7 @@ BindingCellRender.propTypes = {
   getEmptyBoundedValueStyle: PropTypes.func,
   handleBindingRightClick: PropTypes.func,
   sourceNodeDetails: PropTypes.func,
-  anchorEl: PropTypes.boolean,
+  anchorEl: PropTypes.object,
   setAnchorEl: PropTypes.func,
   setOpenDataBindingDialog: PropTypes.func,
   onDeleteBindingHandler: PropTypes.func
