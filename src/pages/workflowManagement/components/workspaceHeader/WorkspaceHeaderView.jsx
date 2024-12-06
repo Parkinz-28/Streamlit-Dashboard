@@ -323,7 +323,6 @@ const WorkspaceHeaderView = (props) => {
     openExportCanvasPopup,
     closeExporCanvasWindow,
     showTemplatePopup,
-    workSpaceNodes, 
     openPublishDialog,
     handlePublishDialog,
     loader,
@@ -344,7 +343,8 @@ const WorkspaceHeaderView = (props) => {
     isWorkSpaceInitialized,
     isNodeUpgradeAvailable,
     setOpenTaskUpgradeDialog,
-    openTaskUpgradeDialog
+    openTaskUpgradeDialog,
+    workSpaceNodes
   } = useWorkspaceHeader(props);
   const { t } = useTranslation();
   const dispatch = useDispatch();

@@ -114,7 +114,7 @@ const ExportCanvas = (props) => {
     handleTransposeClick,
     isAggregatorIndeterminate,
     isAggregatorCheckboxClick,
-    workSpaceNodes
+    workSpaceNodes,
   } = useExportCanvas(props);
   const styling = styles;
   const { t } = useTranslation();
