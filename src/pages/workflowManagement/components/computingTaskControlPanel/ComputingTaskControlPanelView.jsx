@@ -96,7 +96,6 @@ function ComputingTaskControlPanelView(props) {
     setOutputToggle,
     outputUpdate,
     setOutputUpdate,
-    setShowOutputToggle,
     showFormulaDialog,
     setShowFormulaDialog,
     showArresterTable,
@@ -786,8 +785,6 @@ function ComputingTaskControlPanelView(props) {
                   )}
                 {!loadingInOut && !isLoading && (
                   <CalculateButton
-                    setOutputToggle={setOutputToggle}
-                    setShowOutputToggle={setShowOutputToggle}
                     checkIsValid={checkIsValid}
                     modelData={modelData}
                     executionStatus={executionStatus}

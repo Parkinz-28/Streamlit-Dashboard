@@ -27,7 +27,7 @@ const metaDataService = (inputMetaData) => {
 
   const getResolvedValue = (placeholder, addNullIfNoValue = false, resolveKey = SOURCEVALUE) => {
     const key = placeholder.slice(ALIAS_START.length, -ALIAS_END.length); // Removing the [[ ]]
-    const aliasObj = inputMetaData?.aliases[key] || inputMetaData?.nodeAliases[key];
+    const aliasObj = inputMetaData?.aliases?.[key] || inputMetaData?.nodeAliases?.[key];
     const placeholderValue = aliasObj ? aliasObj?.[resolveKey] : placeholder;
     if ((placeholderValue === '' || placeholderValue === null || placeholderValue === EMPTY_VAL) && addNullIfNoValue) return EMPTY_VAL;
     return placeholderValue === '' ? EMPTY_VAL : placeholderValue
