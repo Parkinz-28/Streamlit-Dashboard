@@ -32,14 +32,16 @@ const ProjectHistoryView = (props) => {
         auditLastSeen,
         nullUndefinedCheck
     } = useHistoryDialog(props);
+    
 
-    const renderAuditContent = (audit, auditDate, projectCreate, memberListUpdated) => {
+    const renderAuditContent = (audit, auditDate, projectCreate, memberListUpdated, index) => {
+        
         const auditVisibility = audit?.updated_values?.visibility;
         return (
             <>
                 {audit?.updated_values && (Object.keys(audit?.updated_values).length !== 0 || audit?.note !== null) &&
-                    <>
-                        <div className={styling.projectHistorySectionStyle}>
+                    <div id={"audit-action-"+ index}>
+                        <div id={"audit-action-"+ index +"-author-name"} className={styling.projectHistorySectionStyle}>
                             <HvTypography className={styling.projectHistoryToolStyle} variant="vizTextDisabled">
                             {audit.action === MEMBER_LEFT 
                                 ? <img alt="user-info" className={styling.memberIconStyle} src={ICONS.MEMBERS} /> 
@@ -49,7 +51,7 @@ const ProjectHistoryView = (props) => {
                                 {audit.changed_by?.given_name}  {audit.changed_by?.family_name}
                             </HvTypography>
                             <HvTypography className={styling.projectHistoryTimeStyle} variant="vizTextDisabled" >
-                                <HvTimeAgo className={styling.timeStamp} timestamp={new Date(auditDate).getTime()} id="lastactive-time" />
+                                <HvTimeAgo className={styling.timeStamp} timestamp={new Date(auditDate).getTime()} id={"audit-action-" + index + "-timestamp"} />
                             </HvTypography>
                             {audit.action == MEMBER_LEFT && <HvTypography className={styling.projectHistoryStateStyle}>
                                  { t("MemberLeft")}
@@ -125,7 +127,7 @@ const ProjectHistoryView = (props) => {
                             <CreatedHistoryView
                                 auditTracingData={audit}
                             />)}
-                    </>
+                    </div>
                 }
             </>
         )
@@ -147,7 +149,7 @@ const ProjectHistoryView = (props) => {
                         const memberListUpdated = audit?.action?.includes(MEMBERS_LIST_UPDATED)
                         return (
                             <>
-                               {renderAuditContent(audit, auditDate, projectCreate, memberListUpdated)}
+                               {renderAuditContent(audit, auditDate, projectCreate, memberListUpdated, auditData.length - auditData.indexOf(audit))}
                             </>
                         );
                     })}
@@ -160,7 +162,7 @@ const ProjectHistoryView = (props) => {
                         const memberListUpdated = audit?.action?.includes(MEMBERS_LIST_UPDATED)
                         return (
                             <>
-                                {renderAuditContent(audit, auditDate, projectCreate, memberListUpdated)}
+                                {renderAuditContent(audit, auditDate, projectCreate, memberListUpdated, auditData.length - auditData.indexOf(audit))}
                             </>
                         );
                     })}
@@ -173,7 +175,7 @@ const ProjectHistoryView = (props) => {
                         const memberListUpdated = audit?.action?.includes(MEMBERS_LIST_UPDATED)
                          return (
                             <>
-                            {renderAuditContent(audit, auditDate, projectCreate, memberListUpdated)}
+                            {renderAuditContent(audit, auditDate, projectCreate, memberListUpdated, auditData.length - auditData.indexOf(audit))}
                             </>
                             );
                     })}

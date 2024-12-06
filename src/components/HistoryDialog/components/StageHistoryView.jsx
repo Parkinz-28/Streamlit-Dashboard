@@ -69,7 +69,6 @@ const StageHistoryView = (props) => {
     const styling = styles;
     const { t } = useTranslation();
     const { uid } = uuidv4();
-
     const stageNameConversion = (word) => {
         return word?.toLowerCase().replace(/\b[a-z]/g, (match) => match.toUpperCase())
     }

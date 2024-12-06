@@ -13,7 +13,7 @@ const AddedStationHistoryView = (props) => {
 
     return (
         <>
-            {props?.auditTracingData?.updated_values?.AddedStation?.map((station, index) => {
+            {props?.auditTracingData?.updated_values?.AddedStation?.map((station) => {
                 return (
                     <>
                         <HvDialogContent className={styling.projectNameStyle}>

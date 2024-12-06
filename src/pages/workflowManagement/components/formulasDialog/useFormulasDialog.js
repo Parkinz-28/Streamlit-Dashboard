@@ -15,7 +15,6 @@ import {
   COMMA,
   SIPLANDLIPLINITIALSTATE,
   NULL_BINDING,
-  AC_DC_ARRESTER_AND_MCP_CREEPAGE_GROUP_IDS,
   EMPTY_VALUE,
   CIRCULAR_CONNECTION,
   ORIGINS,
@@ -166,16 +165,6 @@ const useFormulasDialog = (props) => {
       return confirmationMessage;
     };
   useEffect(() => {
-    let requiredDetails = [];
-    workSpaceNodes?.forEach((node) => {
-      if (
-        AC_DC_ARRESTER_AND_MCP_CREEPAGE_GROUP_IDS.includes(
-          node?.data?.study_resource_group_id
-        )
-      ) {
-        requiredDetails = [...new Set([node.data.taskId, ...requiredDetails])];
-      }
-    });
     getPredefinedVariables({
       variables: {
         "workspaceid": workSpaceSliceId || workSpaceId,

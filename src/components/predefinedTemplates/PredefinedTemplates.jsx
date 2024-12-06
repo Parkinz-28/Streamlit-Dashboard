@@ -97,7 +97,8 @@ const PredefinedTemplatesPopup = (props) => {
       "& .HvCardHeader-root":{
         padding: 8,
       },
-      display :"grid",
+      minWidth: "260px",
+      display:"grid",
       height: "215px",
       alignContent:"space-between",
 
@@ -125,18 +126,6 @@ const PredefinedTemplatesPopup = (props) => {
       gap: 16,
       display: 'grid',
       boxSizing: 'border-box',
-      "@media (min-width: 600px)":{
-        gridTemplateColumns: 'repeat(1, minmax(0, 1fr))',
-      },
-      "@media (min-width: 755px)":{
-        gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
-      },
-      "@media (min-width: 980px)":{
-        gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
-      },
-      "@media (min-width: 1180px)":{
-        gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
-      }, 
     }),
     createBlankStyle: css({
       marginRight: "10px",
@@ -286,7 +275,7 @@ const PredefinedTemplatesPopup = (props) => {
   };
   const classes = styles;
   const breakPointsArray = [
-    { minWidth: 1180, cols: 4, spacing: "md" },
+    { minWidth: 1201, cols: 4, spacing: "md" },
     { minWidth: 980, cols: 3, spacing: "md" },
     { minWidth: 755, cols: 2, spacing: "sm" },
     { minWidth: 600, cols: 1, spacing: "sm" },
