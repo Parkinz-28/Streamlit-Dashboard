@@ -8,14 +8,9 @@ import { integratorStatus, taskNodeTypes } from "@core/enums";
 import { MAX_TASK_NAME_LENGTH , NO_TAG } from "@core/constants";
 
 const TaskControlIcon = ({ Status, label, type, disabledTask, id ,station}) => {
-    const styles ={
-        outdatedStyle: css({
-            borderLeft: `3px solid ${theme.colors.warning}`,
-            display: "flex",
-            height: "20px",
-            margin: "6px 4px"
-        }),
-        latestStatus: css({
+    const styles = {
+        // latestStatus
+        greenNodeStyle: css({
             borderLeft: `3px solid ${theme.colors.positive}`,
             display: "flex",
             height: "20px",
@@ -36,20 +31,23 @@ const TaskControlIcon = ({ Status, label, type, disabledTask, id ,station}) => {
             alignItems: "center",
             justifyContent: "center",
         }),
-        NotAvailableStyle: css({
+        // NotAvailableStatus
+        darkGreyStyle: css({
             borderLeft: `3px solid ${theme.colors.secondary}`,
             display: "flex",
             height: "20px",
             margin: "6px 4px"
         }),
-        notExecutedNode: css({
+        // notExecutedNodeStatus
+        transparentNodeStyle: css({
             paddingLeft: 3,
             display: "flex",
             height: "20px",
             borderLeft: `3px solid ${theme.colors.atmo2}`,
             margin: "6px 0 0 3px"
         }),
-        excutedNode: css({
+        // excutedNodeStatus
+        blueNodeStyle: css({
             paddingLeft: 3,
             display: "flex",
             height: "20px",
@@ -106,20 +104,16 @@ const TaskControlIcon = ({ Status, label, type, disabledTask, id ,station}) => {
     const classes = styles;
     const { t } = useTranslation();
     const status = Status !== undefined ? Status : '';
-    const nodeExcutionStyle = `${(status === integratorStatus.Outdated ||
-        status === integratorStatus.Available)
-        ? classes.outdatedStyle
-        : status === integratorStatus.Latest
-            ? classes.latestStatus
-            : status === integratorStatus.NotAvailable
-                ? classes.NotAvailableStyle
-                : classes.notExecutedNode}`;
+    const latestStatusStyle = `${status === integratorStatus.Latest ? classes.greenNodeStyle : classes.transparentNodeStyle}`;
+    const nodeExcutionStyle = `${(status === integratorStatus.Outdated || status === integratorStatus.Available || status === integratorStatus.NotAvailable) ?
+        classes.darkGreyStyle :
+        latestStatusStyle}`;
 
     return (
         <div className={classes.parentBox}>
             <span
                 className={`${Status === t("Success")
-                        ? classes.excutedNode
+                        ? classes.blueNodeStyle
                         : nodeExcutionStyle
                     } ${disabledTask ? classes.disablingText : ""}`}
             > </span>
