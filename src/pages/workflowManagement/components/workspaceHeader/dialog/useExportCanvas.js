@@ -35,8 +35,8 @@ const useExportCanvas = (props) => {
         (state) => state.workspaceStore.selectedProject?.projectName
       );
 
-    const [getNodeDetails , { data: nodeName, loading: nodesLoading }] = useLazyQuery(GETNODENAME, { fetchPolicy: 'network-only' })
-    const [getAggregatorNode , { data: aggregatorNodeName, loading: aggregatorNodesLoading }] = useLazyQuery(GET_AGGREGATOR_NODE, { fetchPolicy: 'network-only' })
+    const [getNodeDetails , { data: nodeName }] = useLazyQuery(GETNODENAME, { fetchPolicy: 'network-only' })
+    const [getAggregatorNode , { data: aggregatorNodeName }] = useLazyQuery(GET_AGGREGATOR_NODE, { fetchPolicy: 'network-only' })
 
     const closeExportCanvas = () => {
         props.closeDialog();
@@ -225,13 +225,11 @@ const useExportCanvas = (props) => {
         handleSelectAll,
         selectedItems,
         nodeDetails,
-        nodesLoading,
         showAlertMsg,
         isIndeterminate,
         aggregatorNodeName,
         aggregatorCheckboxClick,
         selectedAggreItems,
-        aggregatorNodesLoading,
         handleAggrgatorSelectAll,
         isAggregatorCheckAll,
         handleSingleSelect,

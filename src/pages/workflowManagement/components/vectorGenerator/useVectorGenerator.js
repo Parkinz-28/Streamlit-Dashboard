@@ -23,7 +23,6 @@ const useVectorGenerator = (props) => {
     const [formErrors, setFormErrors] = useState({});
     const [parameterValuseErrors, setparameterValuseErrors] = useState({});
     const [hasAnyNulls, setHasAnyNulls] = useState(false);
-    const [displayPopper, setDisplayPopper] = useState(false);
     const [isFormDirty, setIsFormDirty] = useState(false)
     const [tempDeletebindings, setTempDeletebindings] = useState([]);
     
@@ -477,14 +476,11 @@ const useVectorGenerator = (props) => {
         setVectorGeneratorSource,
         validateInput,
         hasAnyNulls,
-        displayPopper,
-        setDisplayPopper,
         deleteDataBinding,
         isFormDirty,
         setIsFormDirty,
         updateAllInputsValidations,
         proptsInputParameterWithType,
-        handleDirtyCheckConfirmation,
         modelInput,
         isPublished,
         isArchivedOrPublished
