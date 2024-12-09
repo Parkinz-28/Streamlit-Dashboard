@@ -343,7 +343,7 @@ const Parameter = (props) => {
           />
         )}
 
-        {/* {parameterDetails?.value?.ui_type === "Textbox" &&
+        {parameterDetails?.value?.ui_type === "Textbox" &&
           Object.keys(initInputValues).length !== 0 && (
             <ParameterInputDisplay
               groupKey={groupKey}
@@ -355,11 +355,11 @@ const Parameter = (props) => {
               executionStatus={props.executionStatus}
               initInputKeys={initInputValues[parameterKey]}
             />
-          )} */}
+          )}
 
 
 {/* task selector ui type which is used for the task nodes which has only one default paramter */}
-{parameterDetails?.value?.ui_type === "Textbox" &&
+{/* {parameterDetails?.value?.ui_type === "Textbox" &&
           Object.keys(initInputValues).length !== 0 && (
             <TaskSelectorDropdown
               groupKey={groupKey}
@@ -368,7 +368,7 @@ const Parameter = (props) => {
               nodeFilterParams = {["Computing"]}
               initInputKeys={initInputValues[parameterKey]}
             />
-          )}
+          )} */}
 
         {parameterDetails?.value?.ui_type === DROPDOWN &&
           (!isGenralInputs &&
