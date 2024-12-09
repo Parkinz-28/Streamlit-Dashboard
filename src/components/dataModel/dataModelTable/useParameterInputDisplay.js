@@ -28,7 +28,6 @@ import {
   showVectorGenerator
 } from "@pages/workflowManagement/components/store/workspaceSlice";
 import { createSelector } from "@reduxjs/toolkit";
-import useConfirmationService from "@core/utilities/useConfirmationService";
 import metaDataService from "@core/utilities/metaDataService";
 import { extractAliasName } from "@core/utilities/metaDataUtilities";
 
