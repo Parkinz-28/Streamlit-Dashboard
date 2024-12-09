@@ -3,20 +3,20 @@ import styles from "./styles";
 import TaskControlIcon from "../TaskControlIcon/TaskControlIcon";
 import { useSelector, useDispatch } from "react-redux"
 import { ICONS } from "@assets/icons/icons";
-import { setupNodeBindingData } from "@core/utilities/dataModelUtilities";
 import { updatedBindingValueInControlPanel, setAggregatorPanelDirty, setControlPanelDirty, setSelectedNodeDetails } from "@pages/workflowManagement/components/store/workspaceSlice";
 import { CIRCULAR_CONNECTION, SOURCENODEID } from "@core/constants";
-import { resolveAliases } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
+import metaDataService from "@core/utilities/metaDataService";
 import { HvButton } from "@hitachivantara/uikit-react-core";
 import useHandleTaskNodeBindNavigation from "./useHandleTaskNodeBindNavigation";
 import { useLazyQuery } from "@apollo/client";
 import { GET_NODE_SELECTOR_BINDING_OPTIONS } from "@core/services/dataService/workSpace/queries";
 import { createSelector } from "@reduxjs/toolkit";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
 function TaskSelectorDropdown({nodeFilterParams, parameterKey, groupKey, parameterDetails, initInputKeys}) {
 
-  const workspaceId = useSelector((state)=>state.workSpaceSaveInfo.workSpaceId);
+  const workSpaceId = useSelector((state) => state.workSpaceSaveInfo?.workSpaceId);
+
   const [nodeSelectorBindingOptions] = useLazyQuery(GET_NODE_SELECTOR_BINDING_OPTIONS, {
     fetchPolicy: "no-cache",
   });
@@ -24,23 +24,24 @@ function TaskSelectorDropdown({nodeFilterParams, parameterKey, groupKey, paramet
   const dispatch = useDispatch();
   const styling = styles;
   const workSpaceNodes = useSelector((state) => state.workspaceStore.canvas.workSpace.Nodes)
-
+  const [taskNodeOptions, setTaskNodeOptions] = useState([])
   // add condition for node_id and targetNodeId
-  const taskNodeOptions = workSpaceNodes.filter((node) => {
-   return nodeFilterParams.includes(node.data.taskType) 
-  })
+
   const getWorkSpaceStoreData = createSelector((state)=> state.workspaceStore.canvas.selectedNode, (selectedNodeData)=> ({
     inputMetaDataDetails: selectedNodeData.InputMetadata,
     targetNodeId: selectedNodeData?.nodeDetails?.data?.id
   })); 
   const {inputMetaDataDetails, targetNodeId} = useSelector(getWorkSpaceStoreData);
 
-  const selectedNodeId = resolveAliases(initInputKeys.value, inputMetaDataDetails, SOURCENODEID)
+  const { resolve, setupNodeBindingData } = metaDataService(inputMetaDataDetails);
+
+  const selectedNodeId = resolve(initInputKeys.value,{resolveKey: SOURCENODEID})
+  console.log(selectedNodeId)
   const { validateAndNavigateToNode } = useHandleTaskNodeBindNavigation({inputMetaDataDetails, workSpaceNodes})
-  
+  console.log(workSpaceId,targetNodeId)
   useEffect(() => {
     nodeSelectorBindingOptions({
-        variables: { "workspaceid": workspaceId , "p_target_task_instance_id" : targetNodeId,"p_node_selector_filter": nodeFilterParams, "p_option_code": "binding"}
+        variables: { "p_workspace_id": workSpaceId , "p_target_task_instance_id" : targetNodeId,"p_node_selector_filter": "FileProducer", "p_option_code": "binding"}
     },
     {
       fetchPolicy: 'network-only'
@@ -48,11 +49,17 @@ function TaskSelectorDropdown({nodeFilterParams, parameterKey, groupKey, paramet
       if(res){
        const dropdownBindingOptions = res?.data?.fn_get_node_selector_binding_options;
        console.log(dropdownBindingOptions, 'dropdownBindingOptions')
+       const taskNodeOptions = dropdownBindingOptions.filter((node) => {
+        return  node.node_id !== targetNodeId
+       })
+       setTaskNodeOptions(taskNodeOptions)
+
       }
     });
     }, [])
 
   const hasBinding = (item) => { //need to check
+    console.log(item)
     return (
       item?.isFormulaGenerated ||
       item?.isBinding ||
@@ -61,20 +68,21 @@ function TaskSelectorDropdown({nodeFilterParams, parameterKey, groupKey, paramet
   };
 
   const onTaskNodeSelection = (selectedNode) => {
+    console.log(selectedNode, "selectedNode")
     const sourceNodeId = selectedNode.id;
     const nodeData = { // need to check
       sourceParamValue : null,
       sourceParamUnitValue : null,
       sourceNodeId,
-      sourceParamterOrigin,
-      sourceParameterPath,
-      sourceParameterName,
+      sourceParamterOrigin : selectedNode.param_for_data_binding?.origin,
+      sourceParameterPath : selectedNode.param_for_data_binding?.param_path,
+      sourceParameterName: selectedNode.param_for_data_binding?.display_name,
       inputMetaDataDetails,
       bindingItemValue: initInputKeys?.value,
       targetParameterDetails: parameterDetails
     }
 
-    const {newMetaDataValue, metaDataKey, aliasesData} = setupNodeBindingData(nodeData)
+    const { metaDataKey, aliasesData } = setupNodeBindingData(nodeData)
     const checkCircular = sessionStorage.getItem(CIRCULAR_CONNECTION); //need to remove
 
     if (checkCircular === "false" || checkCircular === null) {
@@ -84,7 +92,6 @@ function TaskSelectorDropdown({nodeFilterParams, parameterKey, groupKey, paramet
           parameterKey: parameterKey,
           valueKey: "value",
           updateKey: "value",
-          value: newMetaDataValue,
           metaDataKey: metaDataKey,
           aliasesData: aliasesData,
         })
@@ -124,18 +131,19 @@ function TaskSelectorDropdown({nodeFilterParams, parameterKey, groupKey, paramet
         variableWidth={ true }
         values={ taskNodeOptions.map((option) => {
           return {
+            id: option.node_id,
             ...option,
-            id: option.id,
             label: (
               <TaskControlIcon className={styling.taskContolIcon}
-                type={option?.type}
-                label={option?.data.label}
-                id={option.id}
-                station={option.data.station}
+                type={option?.node_type}
+                label={option?.node_label}
+                id={ option.node_id }
+                station={option.station_name}
+                status = { option.node_status }
               />
             ),
             selected:
-              option.id === selectedNodeId?.toString() &&
+              option.node_id.toString() === selectedNodeId?.toString() &&
               hasBinding(initInputKeys),
           };
         })}

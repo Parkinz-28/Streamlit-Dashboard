@@ -3,8 +3,6 @@ import { convertVectorArrayToString, splitByChar, hasAnEntry } from './misc';
 import { trimSpecialchars, getVectorType } from './vectorValidation';
 import { floatRegex, NumberwithSeparator, COMPLEXNUMBERREGEX, ExponentialRegex } from '@core/utilities/regex';
 import { vectorType, messageKeys } from "../enums";
-import { extractAliasName } from "@core/utilities/metaDataUtilities";
-import useMetaDataService from "@core/utilities/useMetaDataService";
 
 
 export const isDimensionsAllowed = (additional_configuration) => {
@@ -701,50 +699,4 @@ export const getMetaDataKey = (inputMetaDataDetails) => {
           Object.keys(inputMetaDataDetails?.aliases)?.pop()?.replace("V", "")
         ) + 1
       }`;
-};
-
-// method setup all the data which is required for node data binding
-export const setupNodeBindingData = ({ sourceParamValue, sourceParamUnitValue, sourceNodeId, sourceParamterOrigin,
-  sourceParameterPath, sourceParameterName, inputMetaDataDetails, bindingItemValue,
-  targetParameterDetails }) => {
-
-  const { getNewBindingAlias } = useMetaDataService(inputMetaDataDetails);
-  const allBindingKeys = inputMetaDataDetails?.aliases ? Object.keys(inputMetaDataDetails.aliases) : [];
-  const editBindingKey =  extractAliasName(bindingItemValue)
-
-  // creating metadata key (ex: v1)
-  let metaDataKey = getNewBindingAlias();
-
-  // checking whether current binding key already exists in aliases data ( edit flow )
-  if (allBindingKeys.includes(editBindingKey)) {
-    metaDataKey = editBindingKey;
-  }
-  
-  // creating aliases data for input
-  const sourceValue =
-    sourceParamValue === EMPTY_VAL || sourceParamValue === null
-      ? null
-      : (sourceParamValue.includes(",") || sourceParamValue.includes(";") || isNaN(sourceParamValue))
-        ? sourceParamValue
-        : parseFloat(sourceParamValue);
-
-  const aliasesData = {
-    sourceNodeId: parseInt(sourceNodeId),
-    path: sourceParameterPath,
-    sourceValue,
-    origin: sourceParamterOrigin,
-    sourceUnit: sourceParamUnitValue,
-    valueType: targetParameterDetails?.value?.value_type,
-    name: sourceParameterName
-  };
-
-  // create meta data value ex: [[v1]]
-  const newMetaDataValue = {
-    value: `[[${metaDataKey}]]`
-  };
-
-  // newMetaDataValue---> alias value ex: [[v1]]
-  // metaDataKey---> alias key ex: [[v1]]
-  // aliasesData-- > complete info regarding node and alias
-  return { newMetaDataValue, metaDataKey, aliasesData };
 };

@@ -366,12 +366,7 @@ const Parameter = (props) => {
             <TaskSelectorDropdown
               groupKey={groupKey}
               parameterKey={parameterKey}
-              keyPath={keyPath}
-              defaultValue={inputValue}
               parameterDetails={parameterDetails}
-              nodeStatus={nodeStatus}
-              displayFormulaDialogWindow={props.displayFormulaDialogWindow}
-              executionStatus={props.executionStatus}
               nodeFilterParams = {["Computing"]}
               initInputKeys={initInputValues[parameterKey]}
             />
