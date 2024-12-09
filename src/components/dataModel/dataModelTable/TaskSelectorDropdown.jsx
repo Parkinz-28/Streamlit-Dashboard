@@ -36,9 +36,7 @@ function TaskSelectorDropdown({nodeFilterParams, parameterKey, groupKey, paramet
   const { resolve, setupNodeBindingData } = metaDataService(inputMetaDataDetails);
 
   const selectedNodeId = resolve(initInputKeys.value,{resolveKey: SOURCENODEID})
-  console.log(selectedNodeId)
   const { validateAndNavigateToNode } = useHandleTaskNodeBindNavigation({inputMetaDataDetails, workSpaceNodes})
-  console.log(workSpaceId,targetNodeId)
   useEffect(() => {
     nodeSelectorBindingOptions({
         variables: { "p_workspace_id": workSpaceId , "p_target_task_instance_id" : targetNodeId,"p_node_selector_filter": "FileProducer", "p_option_code": "binding"}
@@ -48,7 +46,6 @@ function TaskSelectorDropdown({nodeFilterParams, parameterKey, groupKey, paramet
     }).then((res) => {
       if(res){
        const dropdownBindingOptions = res?.data?.fn_get_node_selector_binding_options;
-       console.log(dropdownBindingOptions, 'dropdownBindingOptions')
        const taskNodeOptions = dropdownBindingOptions.filter((node) => {
         return  node.node_id !== targetNodeId
        })
@@ -59,7 +56,6 @@ function TaskSelectorDropdown({nodeFilterParams, parameterKey, groupKey, paramet
     }, [])
 
   const hasBinding = (item) => { //need to check
-    console.log(item)
     return (
       item?.isFormulaGenerated ||
       item?.isBinding ||
@@ -68,7 +64,6 @@ function TaskSelectorDropdown({nodeFilterParams, parameterKey, groupKey, paramet
   };
 
   const onTaskNodeSelection = (selectedNode) => {
-    console.log(selectedNode, "selectedNode")
     const sourceNodeId = selectedNode.id;
     const nodeData = { // need to check
       sourceParamValue : null,
