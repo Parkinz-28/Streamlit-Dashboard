@@ -30,7 +30,6 @@ import {
   CTL_PRE_PROCESSING_TASKID,
   HARMONICS_FILE_EXT,
   DRAFT_NODE,
-  FILE_PROCESSING,
   INDEX_MATCH
 } from "@core/constants";
 import { taskExecutionStatus } from "@core/enums";
@@ -57,6 +56,7 @@ import { HvButtonWrapper } from "@core/controls/Wrappers";
 import { AccessData, AccessType } from "@core/controlAccessIds";
 import { css } from "@emotion/css";
 import AddSourceButtonView from "../fileControlPanel/components/AddSourceButtonView";
+import FileInputOutputContainer from "../fileControlPanel/components/FileInputOutputContainer";
 
 function ComputingTaskControlPanelView(props) {
   const {
@@ -614,10 +614,10 @@ function ComputingTaskControlPanelView(props) {
           onGenerateTableClick={onGenerateTableClick}
         />
       )
-    } else if (additionalConfigurationDetails?.ControlPanelType === FILE_PROCESSING) {
-      return (
-        <AddSourceButtonView />
-      )
+    } else if (additionalConfigurationDetails?.IsFileProcessor) {
+      return nodeStatus === taskExecutionStatus.Uninitialized ? 
+      (<AddSourceButtonView />) : 
+      (<FileInputOutputContainer />)
     } else {
       return renderInputOutputContainer()
     }

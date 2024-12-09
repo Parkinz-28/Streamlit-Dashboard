@@ -36,6 +36,9 @@ const metaDataService = (inputMetaData) => {
   const resolve = (value, args = {}) => {
     const { addNullIfNoValue, resolveKey } = { addNullIfNoValue : false, resolveKey : SOURCEVALUE, ...args }
     if (typeof value === STRING) {
+      const count = value.match(AliasPatternRegex).length || 0;
+      if(count === 1)
+      return getResolvedValue(value, addNullIfNoValue, resolveKey);
       return value.replace(AliasPatternRegex, match => getResolvedValue(match, addNullIfNoValue, resolveKey));
     } else if (Array.isArray(value)) {
       return value.map(item => resolve(item, {addNullIfNoValue, resolveKey}));

@@ -1,7 +1,9 @@
-import React from "react";
+import React, { useEffect } from "react";
+import { useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
 import { ICONS } from "@assets/icons/icons";
 import { defaultAppStyles } from "@core/themes/defaultAppStyles";
+import metaDataService from "@core/utilities/metaDataService";
 import { HvButton, HvInput, HvTypography } from "@hitachivantara/uikit-react-core";
 import fileInputOutputStyles from "../styles/FileInputOutputStyles";
 import SourceListDropdownView from "./SourceListDropdownView";
@@ -15,6 +17,20 @@ const FileInputSectionView = () => {
   const classes = fileInputOutputStyles;
   const appStyles = defaultAppStyles;
   const { t } = useTranslation();
+
+
+  const inDataModel = useSelector((store) => store.workspaceStore.canvas.selectedNode?.Input?.Input_jsonb);
+  const inputMetadata = useSelector((store) => store.workspaceStore.canvas.selectedNode?.InputMetadata);
+
+  const { resolve } = metaDataService(inputMetadata);
+ // console.log("inDataModel: ", inDataModel, inputMetadata)
+
+  useEffect(() => {
+    console.log("resolve: ", resolve(inDataModel?.sources));
+    console.log("inputMetadata: ", inputMetadata);
+  });
+
+  
 
   /**
    * Method to render button for edit sources
