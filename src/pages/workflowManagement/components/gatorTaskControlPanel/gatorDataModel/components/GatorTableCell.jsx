@@ -13,8 +13,8 @@ import {
   FLOAT,
   NULL
 } from "@core/constants";
-import { isSourceNodeAvailable, resolveAliases, getAliasesData } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
-import useMetaDataService from "@core/utilities/useMetaDataService";
+import { isSourceNodeAvailable, getAliasesData } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
+import metaDataService from "@core/utilities/metaDataService";
 import { updatevalues } from "../../store/gatorSlice";
 import {
   Caution,
@@ -412,7 +412,7 @@ function GatorTableCell({
 );
 const data = useSelector((state) => state.gatorStore.gatorDataValues ? state.gatorStore.gatorDataValues[cellKey] : null);
 const inputMetaDataDetails = useSelector((state) => state.gatorStore.InputMetadata);
-const { resolveValue  } = useMetaDataService(inputMetaDataDetails);
+const { resolve  } = metaDataService(inputMetaDataDetails);
   const isPublished = useSelector((store) => store.workspaceStore.isPublished);
   const selectedTaskNodeDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.nodeDetails);
   const workSpaceNodes = useSelector((state) => state.workspaceStore.canvas.workSpace.Nodes);
@@ -420,13 +420,13 @@ const { resolveValue  } = useMetaDataService(inputMetaDataDetails);
 
   const isAggregatorPanelDirtyRef = useSelectorRef((state) => state.gatorStore.IsAggreInputDirty);
 
-  const srcNodeId = resolveAliases(data?.value, inputMetaDataDetails, SOURCENODEID);
+  const srcNodeId = resolve(data?.value, { resolveKey: SOURCENODEID });
   const isSourceNodeUndefined = isSourceNodeAvailable(srcNodeId, availableNodesForBinding);
-  const resolvedValue = resolveValue(data?.value, true);
+  const resolvedValue = resolve(data?.value, {addNullIfNoValue:true});
 
   //get source node path 
   const sourceNodeDetails = (item) => {
-    const aliaseData = getAliasesData(item?.value, inputMetaDataDetails);
+    const aliaseData = resolve(item?.value);
     const result = workSpaceNodes?.find((data) => {
         return data?.id == aliaseData?.sourceNodeId;
     });

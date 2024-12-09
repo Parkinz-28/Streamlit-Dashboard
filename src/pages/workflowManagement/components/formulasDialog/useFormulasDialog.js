@@ -55,7 +55,6 @@ import {
 import {
   addDetailsToMetaData,
   getAliasesDataWithAlias,
-  resolveAliases,
   isSourceNodeAvailable
 } from "../vectorGenerator/vectorGeneratorUtil";
 import useConfirmationService from "@core/utilities/useConfirmationService";
@@ -131,6 +130,7 @@ const useFormulasDialog = (props) => {
   const currentProjectStatus = useSelector((state) => state.workspaceStore.selectedProject.projectStatus);
   const isFormulaExpressionDirty = useSelector((state) => state.formulasStore.isFromulaFormDirty);
   const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
+  const { resolve } = metaDataService(inputMetaDataDetails);
   const taskInstanceId = searchParams?.get(ID);
   const availableNodesForBinding = workSpaceNodes.filter((e) => e?.id !== taskInstanceId);
   const defaultExpressions = {
@@ -726,7 +726,7 @@ const useFormulasDialog = (props) => {
 
   const handleBindingRightClick = (evt, obj, index) => {
     evt.preventDefault();
-    let sourceNodeId = resolveAliases(obj.value, inputMetaDataDetails, SOURCENODEID);
+    let sourceNodeId = resolve(obj.value, {resolveKey:SOURCENODEID});
     let isSourceNodeUndefined = isSourceNodeAvailable(sourceNodeId, workSpaceNodes);
     if (isSourceNodeUndefined) {
       setDisplayEdit(true);
@@ -762,7 +762,7 @@ const useFormulasDialog = (props) => {
   };
 
   const handleBindingNavigation = (index, obj) => {
-    let sourceNodeId = resolveAliases(obj.value, inputMetaDataDetails, SOURCENODEID);
+    let sourceNodeId = resolve(obj.value, { resolveKey: SOURCENODEID });
     let isSourceNodeUndefined = isSourceNodeAvailable(sourceNodeId, workSpaceNodes);
     setEditOrDeleteIndex(index);
     if (formulaDirtyPopup || isDirty) {

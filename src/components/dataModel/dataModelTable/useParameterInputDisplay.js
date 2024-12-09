@@ -14,14 +14,15 @@ import {
   EMPTY_VALUE,
   Arrester_Table_First_Step,
   Arrester_Table_Second_Step,
-  INTEGRATOR
+  INTEGRATOR,
+  CONTEXT_CLICKED_FLAG,
 } from "@core/constants";
 import { convertBindingValueToString, returnStringValue } from "@core/utilities/misc";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import useGenerateArresterData from "@core/utilities/arresterTableUtilities";
-import { isDimensionsAllowed, setupNodeBindingData } from "@core/utilities/dataModelUtilities";
+import { isDimensionsAllowed } from "@core/utilities/dataModelUtilities";
 import { setData, setToggleTableArresterWindow, setInitArresterInputData } from "@pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
-import { getAliasesData, resolveAliases } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
+import { getAliasesData } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
 import {
   removeBindingValueInControlPanel,
   updatedBindingValueInControlPanel,
@@ -32,7 +33,7 @@ import {
 } from "@pages/workflowManagement/components/store/workspaceSlice";
 import { createSelector } from "@reduxjs/toolkit";
 import useConfirmationService from "@core/utilities/useConfirmationService";
-import useMetaDataService from "@core/utilities/useMetaDataService";
+import metaDataService from "@core/utilities/metaDataService";
 import { extractAliasName } from "@core/utilities/metaDataUtilities";
 
 const useParameterInputDisplay = (props) => {
@@ -83,7 +84,7 @@ const useParameterInputDisplay = (props) => {
   );
 
   const {inputMetaDataDetails, additional_configuration, panelNavigationData} = useSelector(getSelectedNode);
-  const { resolveValue, getNewBindingAlias } = useMetaDataService(inputMetaDataDetails);
+  const { resolve, setupNodeBindingData } = metaDataService(inputMetaDataDetails);
   const isProjectArchived = useSelector((state) => state.workspaceStore.selectedProject?.projectStatus === ARCHIVED);
   const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
 
@@ -115,7 +116,7 @@ const useParameterInputDisplay = (props) => {
   let isVectorValidationRequired = isDimensionsAllowed(additional_configuration);
 
   useEffect(() => {
-    const resolvedValue = resolveValue(initInputKeys?.value,true)
+    const resolvedValue = resolve(initInputKeys?.value,{addNullIfNoValue:true})
     setParameterInputVal(
       typeof initInputKeys === OBJECT
         ? returnStringValue(resolvedValue)
@@ -160,7 +161,7 @@ const useParameterInputDisplay = (props) => {
       bindingItemValue: bindingItemData?.value?.value,
       targetParameterDetails: parameterDetails
     };
-    const {newMetaDataValue,metaDataKey,aliasesData} = setupNodeBindingData(nodeData)
+    const { metaDataKey, aliasesData } = setupNodeBindingData(nodeData)
     setTimeout(() => {
       // const checkCircular = sessionStorage.getItem(CIRCULAR_CONNECTION); 
       setButtonLoader(false);
@@ -171,7 +172,6 @@ const useParameterInputDisplay = (props) => {
             parameterKey: parameterKey,
             valueKey: "value",
             updateKey: "value",
-            value: newMetaDataValue,
             metaDataKey: metaDataKey,
             aliasesData: aliasesData,
           })
@@ -318,8 +318,8 @@ const useParameterInputDisplay = (props) => {
       if (
         initParamObject?.Uc?.value !== EMPTY_VALUE &&
         (initParamObject?.Uc?.isBinding &&
-          (resolveAliases(initParamObject?.Uc?.value,inputMetaDataDetails,"sourceValue") !== null) 
-          && (resolveAliases(initParamObject?.Uc?.value,inputMetaDataDetails,"sourceValue") !== EMPTY_VALUE))
+          (resolve(initParamObject?.Uc?.value) !== null) 
+          && (resolve(initParamObject?.Uc?.value) !== EMPTY_VALUE))
       ) {
         generateArresterData(
           general_inputs,

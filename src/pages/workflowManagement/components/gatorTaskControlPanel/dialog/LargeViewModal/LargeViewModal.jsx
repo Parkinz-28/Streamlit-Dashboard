@@ -13,7 +13,7 @@ import {
 import { EMPTY_VAL } from "@core/constants";
 import { useDispatch, useSelector } from "react-redux";
 import { updatevalues } from "../../store/gatorSlice";
-import useMetaDataService from "@core/utilities/useMetaDataService";
+import metaDataService from "@core/utilities/metaDataService";
 import { HvTextAreaWrapper, HvButtonWrapper } from "@core/controls/Wrappers";
 import { AccessData, AccessType } from "@core/controlAccessIds";
 import { css } from "@emotion/css";
@@ -67,12 +67,12 @@ const LargeViewModal = (props) => {
   const { t } = useTranslation();
   const dispatch = useDispatch();
   const inputMetaDataDetails = useSelector((state) => state.gatorStore.InputMetadata);
-  const { resolveValue } = useMetaDataService(inputMetaDataDetails);
+  const { resolve } = metaDataService(inputMetaDataDetails);
   const readOnly = props.readOnly;
   const hasBinding = (item) => item?.isBinding;
   let gatorDataValues = useSelector((state) => state.gatorStore.gatorDataValues);
   const cellData = `${props?.saveGatorTableData?.column?.key}.${props?.saveGatorTableData?.param?.key}`;
-  let resolvedValue =  gatorDataValues !== null ? resolveValue(gatorDataValues[cellData]?.value, true) : null;
+  let resolvedValue =  gatorDataValues !== null ? resolve(gatorDataValues[cellData]?.value, {addNullIfNoValue:true}) : null;
   let result;
 
 const displayDefaultValue = () => {

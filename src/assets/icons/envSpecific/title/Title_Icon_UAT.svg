@@ -1,0 +1,18 @@
+<svg width="17" height="16" viewBox="0 0 17 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g clip-path="url(#clip0_41533_4436)">
+<rect x="0.0108643" y="0.00915527" width="16" height="16" rx="2" fill="#328871"/>
+<ellipse cx="12.1655" cy="2.44086" rx="1" ry="1" fill="#FBFCFC"/>
+<ellipse cx="4.67773" cy="2.34875" rx="1" ry="1" fill="#FBFCFC"/>
+<ellipse cx="2.47473" cy="9.43713" rx="1" ry="1" fill="#FBFCFC"/>
+<ellipse cx="6.42493" cy="13.8663" rx="1" ry="0.999999" fill="#FBFCFC"/>
+<ellipse cx="13.4421" cy="12.6647" rx="1" ry="1" fill="#FBFCFC"/>
+<ellipse cx="12.9233" cy="7.55267" rx="1" ry="0.999999" fill="#FBFCFC"/>
+<circle cx="9.25659" cy="7.31122" r="1" fill="#FBFCFC"/>
+<path d="M4.67544 2.44086H12.1716L2.47473 9.45561M4.67544 2.44086L2.47473 9.45561M4.67544 2.44086L6.39474 13.9946M2.47473 9.45561L6.39474 13.9946M2.47473 9.45561L13.547 12.6879M6.39474 13.9946L13.547 12.6879M6.39474 13.9946L12.9281 7.59876M13.547 12.6879L12.9281 7.59876M13.547 12.6879L9.28317 7.32367L12.9281 7.59876" stroke="#FBFCFC" stroke-width="0.7" stroke-linejoin="round"/>
+</g>
+<defs>
+<clipPath id="clip0_41533_4436">
+<rect x="0.0108643" y="0.00915527" width="16" height="16" rx="2" fill="white"/>
+</clipPath>
+</defs>
+</svg>

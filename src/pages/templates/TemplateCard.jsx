@@ -149,15 +149,16 @@ const TemplateCard = ({ templateData, search, handleClick, handleToggle, editTem
     const isCreator = (status) =>{
       return status === PENDING_PUBLIC || status === PRIVATE
     }
-
     return (
         <>
             {
                 templateData?.length > 0
                     ? <HvContainer ref={containerRef} className={classes.container}>
                         {templateData?.map((data, index) => (
-                            <HvContainer key={data?.id} className={classes.templateMain} id="templateCard">
-                                <HvTypography  className={
+                            <HvContainer key={data?.template_id} className={classes.templateMain} id={"templateCard-"+ index}>
+                                <HvTypography 
+                                id = {"template-flag-"+ index}
+                                className={
                                     PENDING_VISIBILITY.includes(data.status)
                                         ? classes.privateFlag
                                         : classes.publicFlag
@@ -168,7 +169,7 @@ const TemplateCard = ({ templateData, search, handleClick, handleToggle, editTem
                                 <div className={classes.bottomSection}>
                                     <div className={classes.templateNameContainer}>
                                         <HvTypography
-                                            id={"template_name"}
+                                            id={"template-title-"+ index}
                                             variant="label"
                                             className={classes.templateName}
                                         >
@@ -177,12 +178,12 @@ const TemplateCard = ({ templateData, search, handleClick, handleToggle, editTem
                                     </div>
                                     <div>
                                     <HvTooltip
-                                        id={"template_desctiption"}
+                                        id={"template-desctiption-"+ index}
                                         placement="right"
                                         className={classes.tooltipValue}
                                         title={<HvTypography>{data?.template_desc}</HvTypography>}
                                     >
-                                        <img alt="" src={ICONS.INFO} />
+                                        <img id={"template-infoicon-"+ index} alt="" src={ICONS.INFO} />
                                     </HvTooltip>
                                     </div>
                                     <HvDropDownMenuWrapper {...AccessData.templateMoreOption} accessType={AccessType.visibility}
@@ -191,7 +192,7 @@ const TemplateCard = ({ templateData, search, handleClick, handleToggle, editTem
                                         classes={{ root: classes.root }}
                                         disablePortal
                                         dataList={nodeDataList(data)}
-                                        id = "templateMoreDropDown"
+                                        id = {"template-dropdownmenu-"+ index}
                                         expanded={
                                             editTemplatePopup === false &&
                                             previousValueID === index

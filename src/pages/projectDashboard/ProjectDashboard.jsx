@@ -454,7 +454,7 @@ const ProjectDashboard = (props) => {
                   disablePortal={true}
                   keepOpened={false}
                   dataList={dropDownMenus}
-                  id="project-dropdown-menus"
+                  id={"inside-project-dropdown-menu"}
                 />
               </div>
             </div>

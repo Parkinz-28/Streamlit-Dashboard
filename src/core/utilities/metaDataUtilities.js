@@ -6,4 +6,4 @@ export const extractAliasName = (input) => {
     return input.replace(ALIAS_START, "").replace(ALIAS_END, "")
   return input;
 }
-export const hasBinding = (input) => { return input?.toString()?.includes(ALIAS_START) }
+export const hasBinding = (input) => { return (input ?? "").toString()?.includes(ALIAS_START) }

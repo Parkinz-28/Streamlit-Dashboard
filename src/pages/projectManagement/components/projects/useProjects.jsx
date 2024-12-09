@@ -50,8 +50,8 @@ const useProjects = ({ isPinnedClicked, setIsPinnedClicked, allProjectsRefetch, 
 
   const { data: studiesData } = useQuery(GET_ALL_STUDIES_IN_PROJECT);
 
-  const projectCardDisplay = (projectCardData, index, projectRole = "") => {
-    return <ProjectCard assignedToYouProjectsRefetch={assignedToYouProjectsRefetch} data={projectCardData} isPinnedClicked={isPinnedClicked} setIsPinnedClicked={setIsPinnedClicked} allProjectsRefetch={allProjectsRefetch} studiesData={studiesData} key= {index} projectRole={projectRole}/>
+  const projectCardDisplay = (projectCardData, index, display_section, projectRole = "") => {
+    return <ProjectCard assignedToYouProjectsRefetch={assignedToYouProjectsRefetch} data={projectCardData} isPinnedClicked={isPinnedClicked} setIsPinnedClicked={setIsPinnedClicked} allProjectsRefetch={allProjectsRefetch} studiesData={studiesData} key= {index} projectRole={projectRole} display_section = {display_section} index ={index}/>
   }
 
   const handleExpandChange = (expandedItem) => {

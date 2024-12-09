@@ -582,7 +582,7 @@ export const SAVE_DRAFT = "SAVE_DRAFT";
 export const DISCARD_DRAFT = "DISCARD_DRAFT";
 export const CALCULATED = "CALCULATED";
 export const NEW_CALCULATION = "NEW_CALCULATION";
-export const MAT_FILES = ".mat";
+export const HARMONICS_FILE_EXT = [".h5", ".mat"];
 export const PARAMETER_KEY_MAX = "m-max";
 export const PARAMETER_KEY_MIN = "m-min";
 export const PARAMETER_KEY_STEP = "mstep";
@@ -706,3 +706,13 @@ export const aliasPrefixMap = {
   'N': 'nodeAliases',
 }
 export const FORMULA_VARIABLE_INPUT_ID = "formula-variable-input";
+export const UN_INITIALIZED_STATES = [
+  "Uninitialized",
+  "NotSaved",
+  "CopiedNotSaved",
+  "New",
+];
+export const CALCULATE = "Calculate";
+export const RECALCULATE = "Recalculate";
+export const CONTEXT_CLICKED_FLAG = "contextClicked";
+export const HIDE_CALCULATE_CONTEXT_GROUPS = [10, 12, 13];

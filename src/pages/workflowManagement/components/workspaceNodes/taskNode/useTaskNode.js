@@ -1,6 +1,6 @@
 import { useEffect, useState,useRef } from "react";
 import { useSubscription } from "@apollo/client";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from 'react-router-dom';
 
@@ -9,6 +9,7 @@ import { NODE_TEXT, ID, DOT } from "@core/constants";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import useAutoSave from "@pages/workflowManagement/useAutoSave";
 import useControlPermissionService from "@core/controls/useControlPermissionService";
+import { updateNodeStatusObject } from "../../store/workspaceSlice";
 
 const useTaskNode = (props) => {
   const { displayErrorSnackBar } = useSnackBarService();
@@ -24,6 +25,8 @@ const useTaskNode = (props) => {
   const textareaRef = useRef(null);
   const [searchParams] = useSearchParams();
   const { getControlPermission } = useControlPermissionService();
+  const [statusData, setStatusData] = useState(null);
+  const dispatch = useDispatch();
 
   const workSpaceSliceInfo = useSelector(
     (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo
@@ -32,7 +35,8 @@ const useTaskNode = (props) => {
   const selectedStudyId = useSelector(
     (appStore) => appStore.predefinedTemplatesStore.selectedStudyId
   );
-  const { data: statusData, loading: statusLoading } = useSubscription(
+
+  useSubscription(
     GET_NODE_STATUS_ID,
     {
       variables: {
@@ -40,6 +44,11 @@ const useTaskNode = (props) => {
           workSpaceSliceInfo.workSpaceId || parseInt(props.data.workspaceId),
           task_instance_id: parseInt(props.id),
       },
+      onData: (res) => {
+        setStatusData(res?.data?.data);
+        const responseObject = res?.data?.data?.task_instance_execution?.[0]
+        dispatch(updateNodeStatusObject({ id: responseObject?.task_instance_id, status: responseObject?.execution_status }))
+      }
     }
   );
   const taskInstanceId = searchParams.get(ID);
@@ -160,7 +169,6 @@ const useTaskNode = (props) => {
   return {
     findDuplicateORStationTaggingError,
     statusData,
-    statusLoading,
     open,
     anchorEl,
     handleClickInfoLeave,

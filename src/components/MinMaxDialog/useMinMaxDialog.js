@@ -8,7 +8,7 @@ import { useLazyQuery } from "@apollo/client";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
 
-import { INVALID, VALID, GROUP, PARAMETER, ID, COMPLEX, STRING, MMT_TASKID } from "@core/constants";
+import { INVALID, VALID, GROUP, PARAMETER, ID, COMPLEX, STRING } from "@core/constants";
 import { getToken } from "@core/services/authService/authService";
 import { GET_TASK_DETAILS_OUTPUT, GET_TASK_LIST } from "@core/services/dataService/workSpace/queries";
 import postUpdateMinMaxToleranceRequest from "@core/services/executionService/updateMinMaxToleranceRequest";
@@ -107,6 +107,7 @@ const useMinMaxDialog = (props) => {
       {
         variables: {
             p_workspace_id: currentWorkSpaceId,
+            p_task_id: taskId
         },
       },
       {
@@ -121,7 +122,7 @@ const useMinMaxDialog = (props) => {
             taskid: d?.tasks[0]?.taskId,
             selected: false,
             tasks: d.tasks
-          })).filter((taskData)=>MMT_TASKID.indexOf(taskData?.taskid) === -1).sort((a, b) => a.label.localeCompare(b.label));
+          })).sort((a, b) => a.label.localeCompare(b.label));
           setTask(getValues);
         }else{
           setTask([]);

@@ -6,9 +6,10 @@ import { INVALID_VECTORS, BINDING_UNIQUE_VECTOR_VALUE, UNDEFINED, VECTOR_VALUE_U
 import { taskExecutionStatus, projectStatus } from "@core/enums";
 import { isFloatNumber, isValidComplexNumber, getParsedValues, getRangeCheckError } from "@core/utilities/dataModelUtilities";
 import { setControlPanelStatus } from "@pages/workflowManagement/workspaceManagementSlice";
-import { resolveAlias, getAliasesData, extractAliasKey, checkEmptyValidations, checkDuplicateValidations, getParameterVectors, getAllParametersNames, getNewParameters, isValidForm, getParameterErrorIfAny, removeFormError, resolveParamValues, dispalyNullIndicator, deleteAlias, sortVectorObject } from './vectorGeneratorUtil';
+import { getAliasesData, extractAliasKey, checkEmptyValidations, checkDuplicateValidations, getParameterVectors, getAllParametersNames, getNewParameters, isValidForm, getParameterErrorIfAny, removeFormError, dispalyNullIndicator, deleteAlias, sortVectorObject } from './vectorGeneratorUtil';
 import useConfirmationService from "@core/utilities/useConfirmationService";
 import { extractAliasName, hasBinding } from "@core/utilities/metaDataUtilities";
+import metaDataService from "@core/utilities/metaDataService";
 
 const useVectorGenerator = (props) => {
     const dispatch = useDispatch();
@@ -35,6 +36,7 @@ const useVectorGenerator = (props) => {
     const modelInput = useSelector((state) => state.workspaceStore.canvas.selectedNode?.Input?.Input_jsonb);
     const inputMetaData = useSelector((state) => state.workspaceStore.canvas.selectedNode.InputMetadata) || {};
     const currentProjectStatus = useSelector((state) => state.workspaceStore.selectedProject.projectStatus);
+    const { resolve } = metaDataService(inputMetaData);
 
     const proptsInputParameters = getAllParametersNames(modelInput, NAME);
     const proptsInputParameterWithType = getAllParametersNames(modelInput, NAMEWITHTYPE);
@@ -62,14 +64,9 @@ const useVectorGenerator = (props) => {
        updateAllInputsValidations(vectorGeneratorSource, props?.inputMetaData?.aliases);
     }
     const onPreviewClick = () => {
-        let vectorGeneratorSourceCopy = JSON.parse(JSON.stringify(vectorGeneratorSource))
-        Object.keys(vectorGeneratorSourceCopy).forEach((key) => {
-            const parameterValues = vectorGeneratorSourceCopy[key]?.values;
-            vectorGeneratorSourceCopy[key].values = resolveParamValues(
-                parameterValues,
-                props.inputMetaData.aliases
-            ).map((value) => (value === EMPTY_VAL ? EMPTY_VAL : value));
-        });
+        const { resolve } = metaDataService(props?.inputMetaData);
+        let vectorGeneratorSourceCopy = resolve(vectorGeneratorSource)
+        
         if (isValidForm(formErrors)) {
             setIsPreviewMode(true);
             const generatedVectorValues = getParameterVectors(vectorGeneratorSourceCopy)
@@ -95,11 +92,9 @@ const useVectorGenerator = (props) => {
     }
 
     const onOKClick = () => {
-        let vectorGeneratorSourceCopy = JSON.parse(JSON.stringify(vectorGeneratorSource))
-        Object.keys(vectorGeneratorSourceCopy).forEach((key) => {
-            const parameterValues = vectorGeneratorSourceCopy[key]?.values;
-            vectorGeneratorSourceCopy[key].values = resolveParamValues(parameterValues, props.inputMetaData.aliases).map((value) => value === EMPTY_VAL ? EMPTY_VAL : value)
-        });
+        const { resolve } = metaDataService(props?.inputMetaData);
+        let vectorGeneratorSourceCopy = resolve(vectorGeneratorSource)
+        
         if (isValidForm(formErrors)) {
             const updatedAliases = removeTempDeletedBindings(tempDeletebindings);
             const generatedVectorValues = getParameterVectors(vectorGeneratorSourceCopy)
@@ -286,7 +281,7 @@ const useVectorGenerator = (props) => {
                         }
     
                         if (isBinding) {
-                            const value = resolveAlias(parameter[i], inputMetaData?.aliases);
+                            const value = resolve(parameter[i]);
                             if (Array.isArray(value)) {
                                 formErrors[key] = INVALID_VECTORS;
                                 tempArray.push(i);

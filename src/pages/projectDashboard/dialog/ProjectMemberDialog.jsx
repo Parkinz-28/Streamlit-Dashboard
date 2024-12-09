@@ -55,6 +55,7 @@ const ProjectMemberDialog = (props) => {
         isArchivedProject,
         searchedMemberRoleDetails,
         unapprovedMemberList,
+        loading,
         //Importing Functions
         getAccess,
         onAddMemberClick,
@@ -560,7 +561,7 @@ const ProjectMemberDialog = (props) => {
                       >
                         {t("Cancel")}
                       </HvButton>
-                      <HvButton id="submit-btn" type="submit" variant="primary">
+                      <HvButton id="submit-btn" type="submit" variant="primary" disabled={loading}>
                         {t("Done")}
                       </HvButton>
                   </>

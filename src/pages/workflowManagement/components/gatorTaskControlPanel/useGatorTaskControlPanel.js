@@ -86,6 +86,7 @@ const useGatorTaskControlPanel = (props) => {
 
   const [saveAggregatorData, { loading: saveInProgress }] = useMutation(SAVE_AGGREGATOR_DATA, {
     onCompleted: () => {
+        setUpdateModifiedTag(isAddOrDeleteCol);
       if (markAsDoneAfterSave) {
         setMarkAsDoneAfterSave(false);
         setReadOnly(true);
@@ -137,7 +138,6 @@ const useGatorTaskControlPanel = (props) => {
   useEffect(() => {
     if (isAddOrDeleteCol) {
       dispatch(saveGatorData(saveRequestWrapper));
-      setUpdateModifiedTag(true);
     }
   }, [isAddOrDeleteCol]);
 

@@ -1,9 +1,9 @@
-import { EMPTY_VAL, ALIAS_END, ALIAS_START, aliasPrefixMap, OBJECT, STRING } from "@core/constants";
+import { EMPTY_VAL, ALIAS_END, ALIAS_START, aliasPrefixMap, OBJECT, STRING, SOURCEVALUE } from "@core/constants";
 import { aliasPrefix } from "@core/enums";
 import { AliasPatternRegex } from "./regex";
 const aliasPrefixDefaultValue = 1;
 
-const useMetaDataService = (inputMetaData) => {
+const metaDataService = (inputMetaData) => {
   
   const getNewAliasKey = (inputMetaDataDetails, _aliasPrefix) => {
     let nextValue = aliasPrefixDefaultValue;
@@ -25,32 +25,33 @@ const useMetaDataService = (inputMetaData) => {
     return getNewAliasKey(inputMetaData, aliasPrefix.N)
   }
 
-  const getResolvedValue = (placeholder, addNullIfNoValue) => {
+  const getResolvedValue = (placeholder, addNullIfNoValue = false, resolveKey = SOURCEVALUE) => {
     const key = placeholder.slice(ALIAS_START.length, -ALIAS_END.length); // Removing the [[ ]]
     const aliasObj = inputMetaData?.aliases[key] || inputMetaData?.nodeAliases[key];
-    const placeholderValue = aliasObj ? aliasObj?.sourceValue : placeholder;
+    const placeholderValue = aliasObj ? aliasObj?.[resolveKey] : placeholder;
     if ((placeholderValue === '' || placeholderValue === null || placeholderValue === EMPTY_VAL) && addNullIfNoValue) return EMPTY_VAL;
     return placeholderValue === '' ? EMPTY_VAL : placeholderValue
   }
 
-  const resolveValue = (value, addNullIfNoValue = false) => {
+  const resolve = (value, args = {}) => {
+    const { addNullIfNoValue, resolveKey } = { addNullIfNoValue : false, resolveKey : SOURCEVALUE, ...args }
     if (typeof value === STRING) {
-      return value.replace(AliasPatternRegex, match => getResolvedValue(match, addNullIfNoValue));
+      return value.replace(AliasPatternRegex, match => getResolvedValue(match, addNullIfNoValue, resolveKey));
     } else if (Array.isArray(value)) {
-      return value.map(item => resolveValue(item, addNullIfNoValue));
+      return value.map(item => resolve(item, {addNullIfNoValue, resolveKey}));
     } else if (typeof value === OBJECT && value !== null) {
       return Object.fromEntries(
-        Object.entries(value).map(([key, val]) => [key, resolveValue(val, addNullIfNoValue)])
+        Object.entries(value).map(([key, val]) => [key, resolve(val, {addNullIfNoValue, resolveKey})])
       );
     }
     return value;
   }
 
   return {
-    resolveValue,
+    resolve,
     getNewBindingAlias,
     getNewNodeAlias
   }
 };
 
-export default useMetaDataService;
+export default metaDataService;

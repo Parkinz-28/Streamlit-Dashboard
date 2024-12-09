@@ -12,14 +12,14 @@ import {
 import { pythonUtilityApiRequest } from "@core/services/authService/authConfig";
 import { getToken } from "@core/services/authService/authService";
 import useSnackBarService from "@core/utilities/useSnackBarService";
-import useMetaDataService from "@core/utilities/useMetaDataService";
+import metaDataService from "@core/utilities/metaDataService";
 
 const useCurrentSharing = (props) => {
   const { displayErrorSnackBar } = useSnackBarService();
   const inputMetaData = useSelector(
     (state) => state.workspaceStore.canvas.selectedNode.InputMetadata
   );
-  const { resolveValue } = useMetaDataService(inputMetaData);
+  const { resolve } = metaDataService(inputMetaData);
   const dispatch = useDispatch();
   const { instance } = useMsal();
   const [energyFactor, setEnergyFactor] = useState(0);
@@ -36,10 +36,10 @@ const useCurrentSharing = (props) => {
         let token = data?.accessToken;
         const payload = {
           ArresterType: { value: _arresterType?.value?.value },
-          columnsSIPL: { value: _columnsSIPL?.value?.value!== "" ? parseFloat(resolveValue(_columnsSIPL?.value?.value)) : 0 },
+          columnsSIPL: { value: _columnsSIPL?.value?.value!== "" ? parseFloat(resolve(_columnsSIPL?.value?.value)) : 0 },
           energyFactor: { value: parseFloat(_energyFactor?.value?.value) },
           CordCurrentSIPL: {
-            value: _cordCurrentSIPL?.value?.value !== "" ? parseFloat(resolveValue(_cordCurrentSIPL?.value?.value)) : 0
+            value: _cordCurrentSIPL?.value?.value !== "" ? parseFloat(resolve(_cordCurrentSIPL?.value?.value)) : 0
           }
         }
 
