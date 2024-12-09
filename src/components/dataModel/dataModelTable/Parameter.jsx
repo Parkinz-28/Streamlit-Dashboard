@@ -349,6 +349,7 @@ const Parameter = (props) => {
               groupKey={groupKey}
               parameterKey={parameterKey}
               keyPath={keyPath}
+              defaultValue={inputValue}
               parameterDetails={parameterDetails}
               nodeStatus={nodeStatus}
               displayFormulaDialogWindow={props.displayFormulaDialogWindow}
@@ -395,7 +396,7 @@ const Parameter = (props) => {
             />
           ))}
 
-        {parameterDetails?.value?.ui_type !== "Textbox" && ("guiunit" in parameterDetails ? (
+        {"guiunit" in parameterDetails ? (
           <div>
             {false ? (
               <div className={styling.textboxUnit}>
@@ -439,7 +440,7 @@ const Parameter = (props) => {
           <div className={` ${styling.emptyDropdown} ${!hasAccessPermission ? styling.cursorInput : ''} `}></div>
         ) : (
           ""
-        ))}
+        )}
 
         {"tolPctMax" in parameterDetails && (
           <div className={styling.inputPropertyMinMax}>
