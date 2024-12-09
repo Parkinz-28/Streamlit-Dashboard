@@ -37,7 +37,25 @@ mutation DeleteTask($taskId: Int!) {
 export const CREATE_FILE_TASK_DATAMODEL = gql`
 mutation CreateFileTaskDataModal($sourceNodeIds: _int4, $workspaceid: Int!, $taskInstanceId: Int!, $taskId: Int!){
   fn_create_file_task_datamodel(args: {p_source_node_ids: $sourceNodeIds, p_workspace_id: $workspaceid, p_task_instance_id: $taskInstanceId, p_task_id: $taskId}){
+    workspace_id
+    task_instance_id
+    task_id
     in_data_model
     out_data_model
+    current_status
+    updated_at
+    prev_execution_out_jsonb
+    prev_execution_status
+    in_jsonb
+    out_jsonb
+    in_metadata
+    default_value
+    is_vector_validation
+    additional_configuration
+    task{
+      task_id
+      ts_version:version
+      gs_version:revision
+      }
   }
 }`;

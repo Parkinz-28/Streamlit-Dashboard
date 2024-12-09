@@ -30,7 +30,6 @@ import {
   CTL_PRE_PROCESSING_TASKID,
   HARMONICS_FILE_EXT,
   DRAFT_NODE,
-  FILE_PROCESSING,
   INDEX_MATCH
 } from "@core/constants";
 import { taskExecutionStatus } from "@core/enums";
@@ -613,7 +612,7 @@ function ComputingTaskControlPanelView(props) {
           onGenerateTableClick={onGenerateTableClick}
         />
       )
-    } else if (additionalConfigurationDetails?.ControlPanelType === FILE_PROCESSING) {
+    } else if (additionalConfigurationDetails?.IsFileProcessor) {
       return (
         <AddSourceButtonView />
       )
