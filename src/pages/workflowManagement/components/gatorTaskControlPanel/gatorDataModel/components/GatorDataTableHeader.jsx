@@ -123,7 +123,7 @@ function GatorDataTableHeader({
                           id: "deleteCol",
                           label: (
                             <HvTypography variant="selectedNavText" className={classes.FontColStyle}>
-                              {t("DELETE_COLUMN")}
+                              {t("DeleteColumn")}
                             </HvTypography>
                           ),
                           icon: <DeleteIcon color={"#CC0000"} />,

@@ -12,7 +12,6 @@ import {
   MCA_OFF, 
   MCA_ON,
   TASK_HISTORY,
-  MMT_TASKID
 } from "@core/constants";
 import { arresterTaskIdExists } from "@core/utilities/arresterTableUtilities";
 import styled, { keyframes } from "styled-components";
@@ -76,7 +75,6 @@ function CalculateButton(props) {
     enableInputControlPanel,
     calculateClicked,
     numberOfFiles,
-    taskId,
     taskName,
     isArchivedOrPublished,
     studyResourceGroupId,
@@ -158,7 +156,7 @@ function CalculateButton(props) {
   ];
 
   const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
-  const checkedForDisable = ((arresterTaskIdExists(studyResourceGroupId) || MMT_TASKID?.includes(taskId)) && (executionStatus === "" || executionStatus === taskExecutionStatus.NotSaved)) || props.hasFormulaErrors || calculateClicked;
+  const checkedForDisable = ((arresterTaskIdExists(studyResourceGroupId) ) && (executionStatus === "" || executionStatus === taskExecutionStatus.NotSaved)) || props.hasFormulaErrors || calculateClicked;
   const copyedCheck = checkedForDisable ||  (executionStatus === taskExecutionStatus.CopiedNotSaved && copiedNodeCurrentStatus === taskExecutionStatus.Uninitialized);
   const executionStatusCheck = copyedCheck || executionStatus === taskExecutionStatus.Uninitialized || executionStatus === taskExecutionStatus.PreparationNeeded;
   const checkAllStatus = executionStatusCheck || (taskName === MCA_OFF || taskName === MCA_ON) || numberOfFiles === 0

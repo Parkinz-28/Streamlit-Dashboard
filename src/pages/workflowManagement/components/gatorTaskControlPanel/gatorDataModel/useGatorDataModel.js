@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useRef } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { setAutoScrollBar } from "../store/gatorSlice";
 import { useTranslation } from "react-i18next";
@@ -8,7 +8,6 @@ const useGatorDataModel = (props) => {
     const dispatch = useDispatch();
     const rowColAutoScroll = useRef(null);
     const gatorData = useSelector((state) => state.gatorStore.gatorRenderData);
-    const [saveGatorTableData, setSaveGatorTableData] = useState({});
     const { t } = useTranslation();
     const autoScrollBar = useSelector((state)=>state.gatorStore.autoScrollBar);
 
@@ -29,8 +28,6 @@ const useGatorDataModel = (props) => {
 
     return {
         gatorData,
-        saveGatorTableData,
-        setSaveGatorTableData,
         rowColAutoScroll,
         handleAutoBindResponse
     };

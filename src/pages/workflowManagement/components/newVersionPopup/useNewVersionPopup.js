@@ -24,7 +24,6 @@ const useNewVersionPopup = (props) => {
   const [versionValue, setVersionValue] = useState(currentWorkspaceId);
   const [versionNotes, setVersionNotes] = useState("");
   const [selectedOption, setSelectedOption] = useState(COPY);
-  const isWorkspaceOutdated = useSelector((store) => store.workspaceStore.isWorkspaceOutdated);
  
   // Function to handle option selection in the popup
   const handleOptionSelection = (option) => {
@@ -91,18 +90,13 @@ const useNewVersionPopup = (props) => {
 
   return {
     handleClose,
-    handleCreateVersion,
     showTemplatePopup,
     handleVersionChange,
     versionValue,
-    matchingWorkspace,
-    onCreateBlankClick,
     handleOptionSelection,
     handleCreateVersionAction,
     versionNotes, setVersionNotes,
-    selectedOption, setSelectedOption,
-    currentWorkspaceId,
-    isWorkspaceOutdated,
+    selectedOption,
     charCount, setCharCount, workspaceAllVersionDetails, showVersionPopup
   };
 };

@@ -192,8 +192,6 @@ const Parameter = (props) => {
       e.endsWith(DAT)
         ? e.endsWith(DAT)
         : parameterDetails[e]?.ui_type === DROPDOWN &&
-          !AC_DC_ARRESTOR_GROUP_IDS.includes(studyResourceGroupId) &&
-          !MCP_CREEPAGE_GROUP_ID?.includes(studyResourceGroupId) &&
           e === parameterKey
         ? e
         : ""

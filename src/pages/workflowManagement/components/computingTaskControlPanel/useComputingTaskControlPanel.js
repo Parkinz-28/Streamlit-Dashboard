@@ -103,7 +103,6 @@ const useComputingTaskControlPanel = (props) => {
   const [outputUpdate, setOutputUpdate] = useState(false);
   const [modelData, setModelData] = useState(initialData);
   const [displayPanel, setDisplayPanel] = useState(false);
-  const [showOutputToggle, setShowOutputToggle] = useState(false);
   const [openMinMaxDialog, setOpenMinMaxDialog] = useState(false);
   const [showArresterTable, setShowArresterTable] = useState(false);
   const [showFormulaDialog, setShowFormulaDialog] = useState(false);
@@ -113,10 +112,11 @@ const useComputingTaskControlPanel = (props) => {
   const [newCalculateButtonVisible, setNewCalculateButtonVisible] = useState(false);
   const [executionStatus, setExecutionStatus] = useState(taskExecutionStatus.NotStarted); 
   const [isAssetDialogOpened, setIsAssetDialogOpened] = useState(false);
+
   const versionNum = useSelector((state) => state.workspaceStore.canvas.selectedNode.versionDetails);
   const isDecommissioned = useSelector((state) => state.workspaceStore.canvas.selectedNode.versionDetails?.is_decommisioned ?? false);
-
-  const isVectorValidationRequired = useSelector((state) => state.workspaceStore.canvas.selectedNode.isVectorValidationRequired)
+  const isVectorValidationRequired = useSelector((state) => state.workspaceStore.canvas.selectedNode?.isVectorValidationRequired ?? false)
+  const showOutputToggle = useSelector((state) => state.workspaceStore.canvas.selectedNode?.showOutputToggle ?? false)
 
   const getArresterAliasNames = gql`
         query getArresterAliasNames {
@@ -440,6 +440,7 @@ const useComputingTaskControlPanel = (props) => {
           allAliasesData?.map((data) => (
             allSourceNodeIdArray?.push(data.sourceNodeId)
           ))
+          setIsLoading(false);
           getNodes()?.map((data)=> {
             allSourceNodeIdArray.forEach((id) => {
               if(data.id == id){
@@ -448,7 +449,6 @@ const useComputingTaskControlPanel = (props) => {
             })
           })
           if(foundNodes.length!==0)
-          setIsLoading(false);
           dispatch(setonClickDiscardButton(false));
           displaySuccessSnackBar(t("DiscardDraftMsg"));
           enableOrDisableParameters(res.data.get_task_instance_data[0]);
@@ -543,7 +543,7 @@ const useComputingTaskControlPanel = (props) => {
     loadingInOut, loadingOut, executionStatus, checkIsValid,
     isVectorValidationRequired, showHideVectorGenerator, handleShowHideVectorGenerator, inputMetaData, setInputMetaData, newCalculateButtonVisible,
     setNewCalculateButtonVisible, isLoading, setIsLoading, onAddParameterClick, openMinMaxDialog, closeMinMaxDialog, 
-    showOutputToggle, handleApiResponse, outputToggle, setOutputToggle, outputUpdate, setOutputUpdate, setShowOutputToggle, showFormulaDialog, setShowFormulaDialog, showArresterTable, handleArresterTableDialogPopup, handleFormulaDialogResults, isOtherEquipmentsOrPhVoltageTask, displayFormulaDialogWindow, requiredVariableDetails,nodeStatus,onGenerateTableClick,handleArresterTableDialog,
+    showOutputToggle, handleApiResponse, outputToggle, setOutputToggle, outputUpdate, setOutputUpdate, showFormulaDialog, setShowFormulaDialog, showArresterTable, handleArresterTableDialogPopup, handleFormulaDialogResults, isOtherEquipmentsOrPhVoltageTask, displayFormulaDialogWindow, requiredVariableDetails,nodeStatus,onGenerateTableClick,handleArresterTableDialog,
     loading,
     isInputsHasAnyValidationErrors, outputToggleValue, isFormulaGenerated,
     inputMetaDataDetails, hasFormulaErrors, setIsDiscard, autoBindClickHandler, versionNum,

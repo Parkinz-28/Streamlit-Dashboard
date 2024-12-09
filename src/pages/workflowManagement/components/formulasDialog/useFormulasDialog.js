@@ -15,7 +15,6 @@ import {
   COMMA,
   SIPLANDLIPLINITIALSTATE,
   NULL_BINDING,
-  AC_DC_ARRESTER_AND_MCP_CREEPAGE_GROUP_IDS,
   EMPTY_VALUE,
   CIRCULAR_CONNECTION,
   ORIGINS,
@@ -24,9 +23,6 @@ import {
   ID
 } from "@core/constants";
 import { projectStatus } from '@core/enums';
-import {
-  validateExpressionName,
-} from "@core/utilities/formulaDialogUtilitis";
 import { PREDEFINED_LIPL_SIPL_LIST, GET_PREDEFINED_VARIABLES } from "@core/services/dataService/workSpace/queries";;
 import { utilityServiceApiRequest } from "@core/services/authService/authConfig";
 import { stringSplitRegex, AlphaSpecialChar, specialCharacterRegex, alphanumericRegex } from "@core/utilities/regex";
@@ -43,7 +39,6 @@ import {
   updateDeletedVariableName,
   updateFormulaVariable,
   updateVariableValue,
-  updateExpressionNameError,
   loadSuggestedVariables,
   updateFormulaMetaData,
   loadInitialValues,
@@ -86,9 +81,7 @@ const useFormulasDialog = (props) => {
   const [selectedParameterFilter, setSelectedParameterFilter] = useState({ origin: ORIGINS.output, parameterKey: null });
   const [selectedOrder, setSelectedOrder] = useState("");
   const [anchorEl, setAnchorEl] = useState(null);
-  const [boundedPath, setBoundedPath] = useState({});
   const [editOrDeleteIndex, setEditOrDeleteIndex] = useState(-1);
-  const [, setNodesAvailableForBinding] = useState([]);
   const [isFormulaBinding, setIsFormulaBinding] = useState(false);
   const [tempData, setTempData] = useState(initialTempData);
   const [selectedIndex, setSelectedIndex] = useState(-1);
@@ -99,7 +92,7 @@ const useFormulasDialog = (props) => {
   const [tempExpressions, setTempExpressions] = useState();
   const [displayEdit, setDisplayEdit] = useState(true);
 
-  const { formulaVariables, formulaExpressions, formulaDirtyPopup, suggestedVariables, suggestedVariablesSource, aliasesData, isFormSubmitted } = useSelector(
+  const { formulaVariables, formulaDirtyPopup, suggestedVariables, suggestedVariablesSource, aliasesData, isFormSubmitted } = useSelector(
       (state) => {
         const store = state.formulasStore;
         return {
@@ -132,14 +125,11 @@ const useFormulasDialog = (props) => {
   const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
   const { resolve } = metaDataService(inputMetaDataDetails);
   const taskInstanceId = searchParams?.get(ID);
-  const availableNodesForBinding = workSpaceNodes.filter((e) => e?.id !== taskInstanceId);
   const defaultExpressions = {
     SIPL: SIPLANDLIPLINITIALSTATE,
     LIPL: SIPLANDLIPLINITIALSTATE,
   };
   const isArchivedOrPublished = currentProjectStatus === projectStatus.Archived.toUpperCase() || workspaceOutdated === projectStatus.Archived.toUpperCase() || isPublished;
-  let verifySiplExpressionError = formulaExpressions[SIPL]?.errors === "";
-  let verifyLiplExpressionError = formulaExpressions[LIPL]?.errors === "";
   let expressionErrorArray = [];
 
   const { loading: loadingPredefinedLiplSipl, data: predefinedLiplSiplData } =
@@ -166,16 +156,6 @@ const useFormulasDialog = (props) => {
       return confirmationMessage;
     };
   useEffect(() => {
-    let requiredDetails = [];
-    workSpaceNodes?.forEach((node) => {
-      if (
-        AC_DC_ARRESTER_AND_MCP_CREEPAGE_GROUP_IDS.includes(
-          node?.data?.study_resource_group_id
-        )
-      ) {
-        requiredDetails = [...new Set([node.data.taskId, ...requiredDetails])];
-      }
-    });
     getPredefinedVariables({
       variables: {
         "workspaceid": workSpaceSliceId || workSpaceId,
@@ -412,23 +392,11 @@ const useFormulasDialog = (props) => {
     dispatch(updateVariableValue({ Value, index, bindingKey: false }));
   };
 
-  const filteringRequiredNodes = (name) => {
-    setIsFormulaBinding(true);
-    const variabledata = suggestedVariablesSource.find((sv) => sv.variable === name);
-    if (variabledata) {
-      const taskIds = variabledata?.Predefined_variable_record.map((task) => task.task_id);
-      let outputArray = availableNodesForBinding.filter((e) => (taskIds?.includes(e?.data?.taskId)));
-      return outputArray
-    }
-  }
-
   const bindingIconClickHandler = (e) => {
     let seletedParameterName = e?.name;
     resetBindingData();
     setSelectedOrder(e?.order);
-    let requiredVariableList = suggestedVariables?.includes(e?.name) ? filteringRequiredNodes(e?.name) : availableNodesForBinding;
     setSelectedParameterName(seletedParameterName);
-    setNodesAvailableForBinding([...requiredVariableList])
     const suggestedParameter = suggestedVariablesSource.find((v) => v.variable === e?.name);
     if (suggestedParameter) {
       const paramorigin = suggestedParameter.Predefined_variable_record.length > 0 ? suggestedParameter.Predefined_variable_record[0].origin : 'output';
@@ -698,11 +666,6 @@ const useFormulasDialog = (props) => {
     setShowExpressionExpanded(false);
   };
 
-  const expressionNameOnBlurHandler = (name, key) => {
-    let errorMessage = validateExpressionName(name, formulaVariables);
-    dispatch(updateExpressionNameError({ key: key, errorMessage }));
-  };
-
   const variableNameOnBlurHandler = (Name, index) => {
     dispatch(updateFormulaVariable({ Name, index, isEntryCompleted: true }));
   };
@@ -757,8 +720,6 @@ const useFormulasDialog = (props) => {
     else {
       setSelectedParameterFilter({ origin: ORIGINS.output, parameterKey: null });
     }
-    let requiredVariableList = suggestedVariables?.includes(obj?.name) ? filteringRequiredNodes(obj?.name) : availableNodesForBinding;
-    setNodesAvailableForBinding([...requiredVariableList])
   };
 
   const handleBindingNavigation = (index, obj) => {
@@ -797,7 +758,6 @@ const useFormulasDialog = (props) => {
     setBindingItemData({});
     setSourceNodeName("");
     setSourceNodeId("");
-    setBoundedPath("");
     setUnitValue([]);
   };
 
@@ -834,13 +794,10 @@ const useFormulasDialog = (props) => {
     submitClickHandler,
     boundDataCallBack,
     resolveBoundedPath,
-    formulaExpressions,
     expressionSuggestion,
     variableSuggestions,
     expressionNameOnChangeHandler,
-    expressionNameOnBlurHandler,
     variableNameOnBlurHandler,
-    boundedPath,
     anchorEl,
     setAnchorEl,
     onEditBindingHandler,
@@ -849,8 +806,6 @@ const useFormulasDialog = (props) => {
     handleBindingNavigation,
     evaluateClickHandler,
     loadingPredefinedLiplSipl,
-    verifySiplExpressionError,
-    verifyLiplExpressionError,
     isFormulaBinding,
     getVariableSuggestions,
     suggestedVariables,
@@ -860,7 +815,7 @@ const useFormulasDialog = (props) => {
     previousValueID,
     setShowExpanded,
     aliasesData,
-    label, taskId,
+    label,
     setIsFormulaBinding,
     selectedParameterFilter,
     getExpressionSuggestions,

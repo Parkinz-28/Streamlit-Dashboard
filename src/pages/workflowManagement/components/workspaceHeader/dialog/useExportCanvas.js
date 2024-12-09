@@ -28,15 +28,16 @@ const useExportCanvas = (props) => {
     const [isAggregatorIndeterminate,setIsAggregatorIndeterminate] = useState(false);
     const [selectedAggreItems, setSelectedAggreItems] = useState();
     const [isAggregatorCheckboxClick, setIsAggregatorCheckboxClick] = useState(true)
-    const workSpaceNodes = useSelector((state) => state.workspaceStore.canvas.workSpace.Nodes);
     const projectStage = useSelector((state) => state.workspaceStore?.selectedProject?.projectStage);
 
     const projectName = useSelector(
         (state) => state.workspaceStore.selectedProject?.projectName
       );
-
-    const [getNodeDetails , { data: nodeName, loading: nodesLoading }] = useLazyQuery(GETNODENAME, { fetchPolicy: 'network-only' })
-    const [getAggregatorNode , { data: aggregatorNodeName, loading: aggregatorNodesLoading }] = useLazyQuery(GET_AGGREGATOR_NODE, { fetchPolicy: 'network-only' })
+    const getCanvasDetails = useSelector(
+        (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo
+    );  
+    const [getNodeDetails , { data: nodeName }] = useLazyQuery(GETNODENAME, { fetchPolicy: 'network-only' })
+    const [getAggregatorNode , { data: aggregatorNodeName }] = useLazyQuery(GET_AGGREGATOR_NODE, { fetchPolicy: 'network-only' })
 
     const closeExportCanvas = () => {
         props.closeDialog();
@@ -56,7 +57,7 @@ const useExportCanvas = (props) => {
             setSelectedAggreItems(aggregatorNodeName?.fn_get_aggregator_node_details)
         }
     },[aggregatorNodeName])
-
+    const workSpaceNodes = getCanvasDetails?.reactFlowInstance?.getNodes?.() ?? [];
     const handleCheckboxClick = (e, val) => {
         const initialisedNodeCB = nodeDetails?.fn_get_saved_nodes_details?.map(item => item?.execution_status !== UNINITIALISED).filter(val => val === true);
         const updatedSelectedItems = [...selectedItems];
@@ -225,13 +226,11 @@ const useExportCanvas = (props) => {
         handleSelectAll,
         selectedItems,
         nodeDetails,
-        nodesLoading,
         showAlertMsg,
         isIndeterminate,
         aggregatorNodeName,
         aggregatorCheckboxClick,
         selectedAggreItems,
-        aggregatorNodesLoading,
         handleAggrgatorSelectAll,
         isAggregatorCheckAll,
         handleSingleSelect,
@@ -240,7 +239,7 @@ const useExportCanvas = (props) => {
         handleTransposeClick,
         isAggregatorIndeterminate,
         isAggregatorCheckboxClick,
-        workSpaceNodes
+        workSpaceNodes,
     }
 }
 

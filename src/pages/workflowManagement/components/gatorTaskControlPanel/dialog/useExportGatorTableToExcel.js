@@ -117,7 +117,6 @@ const useExportGatorTableToExcel = (props) => {
     return {
         closeExportPopup,
         isCheckAll,
-        setIsCheckAll,
         isTransposeChecked,
         handleSelectAll,
         isLoading,

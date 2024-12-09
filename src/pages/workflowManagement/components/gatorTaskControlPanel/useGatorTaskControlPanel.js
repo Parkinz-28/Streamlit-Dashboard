@@ -40,7 +40,6 @@ const useGatorTaskControlPanel = (props) => {
   const [panelToggle, setPanelToggle] = useState(false);
   const [pulledStatus, setPulledStatus] = useState("");
   const [studyId, setStudyId] = useState(0);
-  const [showNewParameterDail , setNewParameterDail] = useState(false);
   const [isPublishedOutdated, setIsPublishedOutdated] = useState(false);
   const [showVersion, setShowVersion] = useState({});
   const [studyName, setStudyName] = useState('');
@@ -62,9 +61,7 @@ const useGatorTaskControlPanel = (props) => {
 
   const gatorRenderData = useSelector((state) => state.gatorStore.gatorRenderData);
   const InputMetadata = useSelector((state) => state.gatorStore.InputMetadata);
-  const pulledVersion = useSelector((state) => state.gatorStore.gatorPulledWorkspaceVersion);
   const releaseStatus = useSelector((state) => state.gatorStore.releaseStatus);
-  const releaseNotes = useSelector((state) => state.gatorStore.releaseNotes);
 
   const selectedTaskNodeDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.nodeDetails);
   const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
@@ -400,22 +397,16 @@ const useGatorTaskControlPanel = (props) => {
     toggleEdit,
     isPublished,
     pulledStatus,
-    pulledVersion,
-    releaseNotes,
     releaseStatus,
     studyId,
-    setNewParameterDail,
-    showNewParameterDail,
     isPublishedOutdated,
     showVersion,
     studyName,
     autoBindClickHandler,
     outdatedPopup,
     isCanvasLocked,
-    tableId,
     selectedTaskNodeDetails,
     isProjectArchived,
-    aggInstanceId,
     handleAutoBindResponse,
     resetAggregatorTable,
     updateModifiedTag
