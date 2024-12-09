@@ -6,7 +6,6 @@ import {
   ARCHIVED,
   ARROWDOWN,
   ARROWUP,
-  CIRCULAR_CONNECTION,
   EMPTY_VAL,
   FLOAT,
   OBJECT,
@@ -14,8 +13,7 @@ import {
   EMPTY_VALUE,
   Arrester_Table_First_Step,
   Arrester_Table_Second_Step,
-  INTEGRATOR,
-  CONTEXT_CLICKED_FLAG,
+  INTEGRATOR
 } from "@core/constants";
 import { convertBindingValueToString, returnStringValue } from "@core/utilities/misc";
 import useSnackBarService from "@core/utilities/useSnackBarService";
@@ -27,9 +25,7 @@ import {
   removeBindingValueInControlPanel,
   updatedBindingValueInControlPanel,
   setAggregatorPanelDirty,
-  setSelectedNodeDetails,
-  showVectorGenerator,
-  setControlPanelDirty
+  showVectorGenerator
 } from "@pages/workflowManagement/components/store/workspaceSlice";
 import { createSelector } from "@reduxjs/toolkit";
 import useConfirmationService from "@core/utilities/useConfirmationService";
@@ -38,7 +34,6 @@ import { extractAliasName } from "@core/utilities/metaDataUtilities";
 
 const useParameterInputDisplay = (props) => {
   const { groupKey, parameterKey, parameterDetails, initInputKeys } = props;
-  const {  displayDefaultConfirmation } = useConfirmationService();
   const [parameterInputVal, setParameterInputVal] = useState("");
   // States for dataBinding
   const [displayEdit, setDisplayEdit] = useState(true);
@@ -58,10 +53,9 @@ const useParameterInputDisplay = (props) => {
       sipl_and_lipl_inputs: nodeInput.Input_jsonb["sipl_and_lipl_inputs"],
       inputParamDetails: nodeInput.Input_jsonb,
       initParamObject: nodeInput.initInputValues,
-      isDirty: nodeInput.IsInputDirty,
     })
   );
-  const {general_inputs, sipl_and_lipl_inputs, inputParamDetails, initParamObject, isDirty} =  useSelector(getNodeInput);
+  const {general_inputs, sipl_and_lipl_inputs, inputParamDetails, initParamObject} =  useSelector(getNodeInput);
     
   const getNodeDetails = createSelector(
     (state)=> state.workspaceStore.canvas.selectedNode?.nodeDetails,
@@ -163,9 +157,7 @@ const useParameterInputDisplay = (props) => {
     };
     const { metaDataKey, aliasesData } = setupNodeBindingData(nodeData)
     setTimeout(() => {
-      // const checkCircular = sessionStorage.getItem(CIRCULAR_CONNECTION); 
       setButtonLoader(false);
-      // if (checkCircular === "false" || checkCircular === null) {
         dispatch(
           updatedBindingValueInControlPanel({
             groupKey: groupKey,
@@ -178,7 +170,6 @@ const useParameterInputDisplay = (props) => {
         );
         setOpenDataBindingDialog(false);
         setUnitValue([]);
-      // }
     }, 10);
   };
 

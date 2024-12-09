@@ -3,7 +3,7 @@ import styles from "./styles";
 import TaskControlIcon from "../TaskControlIcon/TaskControlIcon";
 import { useSelector, useDispatch } from "react-redux"
 import { ICONS } from "@assets/icons/icons";
-import { updatedBindingValueInControlPanel, setAggregatorPanelDirty, setControlPanelDirty, setSelectedNodeDetails } from "@pages/workflowManagement/components/store/workspaceSlice";
+import { updatedBindingValueInControlPanel } from "@pages/workflowManagement/components/store/workspaceSlice";
 import { CIRCULAR_CONNECTION, SOURCENODEID } from "@core/constants";
 import metaDataService from "@core/utilities/metaDataService";
 import { HvButton } from "@hitachivantara/uikit-react-core";
@@ -12,6 +12,7 @@ import { useLazyQuery } from "@apollo/client";
 import { GET_NODE_SELECTOR_BINDING_OPTIONS } from "@core/services/dataService/workSpace/queries";
 import { createSelector } from "@reduxjs/toolkit";
 import { useEffect, useState } from "react";
+import PropTypes from "prop-types";
 
 function TaskSelectorDropdown({nodeFilterParams, parameterKey, groupKey, parameterDetails, initInputKeys}) {
 
@@ -147,4 +148,14 @@ function TaskSelectorDropdown({nodeFilterParams, parameterKey, groupKey, paramet
     </div>
   );
 }
-export default TaskSelectorDropdown;
+
+TaskSelectorDropdown.propTypes = {
+    nodeFilterParams: PropTypes.array,
+    parameterKey: PropTypes.string,
+    groupKey: PropTypes.string,
+    parameterDetails: PropTypes.object,
+    initInputKeys: PropTypes.array
+};
+
+export default React.memo(TaskSelectorDropdown);
+
