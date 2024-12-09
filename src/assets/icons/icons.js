@@ -1,4 +1,3 @@
-import Logo from "./GridstarLogo.svg";
 import NoStudiesImage from "./noStudies.svg";
 import LoginPageImage from "./GridStarLanding.svg";
 import NoGroupsImage from "./noGroups.png";
@@ -169,6 +168,15 @@ import parameterLargeIcon from "./ParameterLargeIcon.svg";
 import MatHatIcon from "./MatHatIcon.svg";
 import MatHatIconWhite from "./MatHatIconWhite.svg";
 import MatHatIconBlue from "./MatHatIconBlue.svg";
+import Welcome from "./envSpecific/welcome/Welcome_.svg";
+import WelcomeDev from "./envSpecific/welcome/Welcome_Dev.svg";
+import WelcomeQA from "./envSpecific/welcome/Welcome_QA.svg";
+import WelcomeAPI from "./envSpecific/welcome/Welcome_API.svg";
+import WelcomeCSAC from "./envSpecific/welcome/Welcome_CSAC.svg" ;
+import WelcomePG from "./envSpecific/welcome/Welcome_PG.svg" ; 
+import WelcomePROD from "./envSpecific/welcome/Welcome_Prod.svg" ; 
+import WelcomeSIT from "./envSpecific/welcome/Welcome_SIT.svg" ; 
+import WelcomeUAT from "./envSpecific/welcome/Welcome_UAT.svg" ; 
 
 export const ICONS = {
   NOPARAMETERS: NoParameters,
@@ -177,7 +185,6 @@ export const ICONS = {
   COMPUTINGTASK: ComputingTask,
   WORKFLOW: WorkFlow,
   DATAMODEL: DataModel,
-  LOGO: Logo,
   NOSTUDIESIMAGE: NoStudiesImage,
   LOGINPAGEIMAGE: LoginPageImage,
   NOGROUPIMAGE: NoGroupsImage,
@@ -341,5 +348,14 @@ export const ICONS = {
   PARAMETER_LARGE_ICON: parameterLargeIcon,
   MATHATICON: MatHatIcon,
   MATHATICONWHITE: MatHatIconWhite,
-  MATHATICONBLUE: MatHatIconBlue
+  MATHATICONBLUE: MatHatIconBlue ,
+  WELCOME: Welcome ,
+  WELCOMEDEV: WelcomeDev,
+  WELCOMEQA: WelcomeQA ,
+  WELCOMEAPI : WelcomeAPI , 
+  WELCOMECSAC : WelcomeCSAC , 
+  WELCOMEPG : WelcomePG  ,  
+  WELCOMEPROD : WelcomePROD ,
+  WELCOMESIT : WelcomeSIT , 
+  WELCOMEUAT : WelcomeUAT , 
 };

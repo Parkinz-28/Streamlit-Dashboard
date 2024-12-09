@@ -26,7 +26,6 @@ const useBinding = (props) => {
     const [sourceNodeId, setSourceNodeId] = useState("");
     const [bindingItemData, setBindingItemData] = useState(null);
     const [anchorEl, setAnchorEl] = useState(null);
-    const [boundedPath, setBoundedPath] = useState({});
     const vectorGeneratorSource = props.vectorGeneratorSource;
     const inputMetaData = props.inputMetaData;
     const setInputMetaData = props.setInputMetaData;
@@ -43,7 +42,6 @@ const useBinding = (props) => {
     const { resolve } = metaDataService(inputMetaData);
     const isDirty = useSelector((state) => state.workspaceStore.canvas?.selectedNode?.Input.IsInputDirty)
     const getNodes = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.reactFlowInstance?.getNodes);
-    const currentWorkSpaceId = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.workSpaceId);
     const taskInstanceId = searchParams?.get(ID);
     const availableNodesForBinding = getNodes()?.filter((e) => e?.id !== taskInstanceId);
     const onDataBindingIconClick = (evt, parameterName, index) => {
@@ -149,7 +147,6 @@ const useBinding = (props) => {
         setBindingItemData({ ...parameter, value: parameterValues })
         setSourceNodeName(result?.data?.label)
         setSourceNodeId(result?.data?.id)
-        setBoundedPath(parameterValues?.path)
         setUnitValue([])
     }
 
@@ -167,7 +164,6 @@ const useBinding = (props) => {
         setBindingItemData({})
         setSourceNodeName('')
         setSourceNodeId('')
-        setBoundedPath('')
         setUnitValue([])
         setSourceNodeId("")
     }
@@ -191,7 +187,6 @@ const useBinding = (props) => {
         handleBindNavigation,
         handleBindingRightClick,
         selectedIndex,
-        boundedPath,
         onEditBindingHandler,
         onDeleteBindingHandler,
         boundedVectorValue,
@@ -199,7 +194,6 @@ const useBinding = (props) => {
         availableNodesForBinding,
         displayEdit,
         isViewerRole,
-        currentWorkSpaceId,
         label,
         taskId
     };

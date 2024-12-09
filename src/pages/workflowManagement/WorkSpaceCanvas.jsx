@@ -80,10 +80,6 @@ const WorkSpaceCanvas = (props) => {
         useCloseIfOutsideWindow,
         contextNode,
         paneContextHandler,
-        deleteNodeConfirmation,
-        setDeleteNodeConfirmation,
-        deletNodeConfirmation,
-        deleteNodeConfirmationClose,
         handleConfirmationModal,
         isDirty,
         displayConfirmationPopup,
@@ -319,10 +315,6 @@ const WorkSpaceCanvas = (props) => {
                                 setAnchorEl={setAnchorEl}
                                 setFontSize={setFontSize}
                                 contextNode={contextNode}
-                                setDeleteNodeConfirmation={setDeleteNodeConfirmation}
-                                deleteNodeConfirmation={deleteNodeConfirmation}
-                                deletNodeConfirmation={deletNodeConfirmation}
-                                deleteNodeConfirmationClose={deleteNodeConfirmationClose}
                                 useCloseIfOutsideWindow={useCloseIfOutsideWindow}
                                 reactFlowInstance={reactFlowInstance}
                                 displaySuccessSnackBar={displaySuccessSnackBar}
@@ -368,10 +360,6 @@ WorkSpaceCanvas.propTypes = {
     anchorEl: PropTypes.oneOfType([PropTypes.object, PropTypes.bool]),
     contextNode: PropTypes.object,
     paneContextHandler: PropTypes.func,
-    setDeleteNodeConfirmation: PropTypes.func,
-    deleteNodeConfirmation: PropTypes.bool,
-    deletNodeConfirmation: PropTypes.func,
-    deleteNodeConfirmationClose: PropTypes.func,
 };
 WorkSpaceCanvas.defaultProps = {
     ableLock: true,

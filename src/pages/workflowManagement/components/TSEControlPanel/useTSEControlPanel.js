@@ -6,21 +6,18 @@ import { createSelector } from "@reduxjs/toolkit";
 import { useLazyQuery, useMutation, useSubscription } from "@apollo/client";
 import { taskExecutionStatus, projectStatus } from "@core/enums";
 import { DEFAULTVECTORTABNAME, MARK_SUCCESS, TSE_TASK_IDS, EXPORT_TABLE_TO_EXCEL, HISTORY, EXPAND, ID, MCA } from "@core/constants";
-import { DISCARD_DRAFT_CHANGES, MARK_AS_COMPLETED, TASK_INSTANCE_HISTORY } from "@core/services/dataService/workSpace/mutations";
+import { MARK_AS_COMPLETED, TASK_INSTANCE_HISTORY } from "@core/services/dataService/workSpace/mutations";
 import { GET_TASK_DETAILS, GET_LAST_AUDIT_SEEN } from "@core/services/dataService/workSpace/queries";
 import { GET_NODE_STATUS_ID } from "@core/services/dataService/workSpace/subscription.js";
 import { cleanInput } from "@core/utilities/clearInput";
 import { setPropValue } from "@core/utilities/dataModelUtilities";
-import useSnackBarService from "@core/utilities/useSnackBarService";
 import { openProjectHistoryDialog, setOpenTaskHistoryView, setTaskData, setTaskResponse, setTaskInitialData, setTaskLastSeen, setHistoryTitle, setTaskComponentName } from "@components/HistoryDialog/store/projectHistorySlice";
 import { updateSelectedNodeInputDetails, updateTaskDetails, resetSelectedNode, setNodeExecutionStatus, initiateCalculation, resetCalculationTrigger, callSaveDraft, controlPanelClose, setSelectedNodeDetails} from "@pages/workflowManagement/components/store/workspaceSlice";
-import { setonClickDiscardButton } from "@pages/workflowManagement/workspaceManagementSlice";
 
 const useTSETaskControlPanel = (props) => {
   const dispatch = useDispatch();
   const { t } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
-  const { displaySuccessSnackBar, displayErrorSnackBar } = useSnackBarService();
 
   const [displayPanel, setDisplayPanel] = useState(false);
   const [panelToggle, setPanelToggle] = useState(false);
@@ -33,7 +30,6 @@ const useTSETaskControlPanel = (props) => {
   
   const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
   const outdatedPopup = useSelector((store) => store.workSpaceSaveInfo.outdatedPopup);
-  const updatedAt = useSelector((store) => store.workSpaceSaveInfo.workspaceUpdatedAt);
   const workspaceOutdated = useSelector((store) => store.workSpaceSaveInfo.workspaceOutdated);
   const workSpaceId = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.workSpaceId);
   
@@ -60,7 +56,6 @@ const useTSETaskControlPanel = (props) => {
 
   const [taskHistory] = useMutation(TASK_INSTANCE_HISTORY);
   const [markAsCompleted] = useMutation(MARK_AS_COMPLETED);
-  const [discardDraftChanges] = useMutation(DISCARD_DRAFT_CHANGES);
 
   const [GetLastAuditSeen] = useLazyQuery(GET_LAST_AUDIT_SEEN, { fetchPolicy: 'no-cache' });
   const [getTaskDetails, { loading: loadingInOut }] = useLazyQuery(GET_TASK_DETAILS, { fetchPolicy: 'no-cache' });
@@ -275,31 +270,6 @@ const useTSETaskControlPanel = (props) => {
     }
   }
 
-  const handleDiscardDraft = () => {
-    dispatch(setonClickDiscardButton(true));
-    setTimeout(() => {
-      setIsLoading(true);
-      discardDraftChanges({
-        variables: {
-          "workspace_id": workSpaceId,
-          "task_instance_id": taskInstanceId,
-          "client_updated_at": updatedAt
-        }
-      }).then((res) => {
-        if(res?.data?.get_task_instance_data[0]?.is_outdated){
-          displayErrorSnackBar(t("failedDiscardDraftMessage"));
-        }else{
-          props.setUpdatedAt(res?.data?.get_task_instance_data[0]?.updated_at);
-          handlePanelResponseData(res, null);
-          dispatch(updateTaskDetails(JSON.parse(JSON.stringify(res.data.get_task_instance_data[0]))));
-          setIsLoading(false);
-          dispatch(setonClickDiscardButton(false));
-          displaySuccessSnackBar(t("DiscardDraftMsg"));
-      }
-      })
-    }, 1000)
-  }
-
   const handleTSENodeClickApi = async (isMarkCompleted)=>{
     if (isDirty){
       dispatch(callSaveDraft());
@@ -361,7 +331,6 @@ const useTSETaskControlPanel = (props) => {
     isLoading,
     handleApiResponse,
     executionStatus,
-    handleDiscardDraft,
     handleMarkAsCompleted,
     isEdit,
     handleEditClick,

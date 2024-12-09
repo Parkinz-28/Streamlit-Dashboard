@@ -31,7 +31,6 @@ const useWorkspaceHeader = (props) => {
   const [openSaveTemplatePopup, setOpenSaveTemplatePopup] = useState(false);
   const [openExportCanvasPopup, setOpenExportCanvasPopup] = useState(false);
   const saveDraftAggregator = useSelector((state) => state.workspaceStore.canvas?.selectedNode?.Input.isAggregatorPanelDirty);
-  const workSpaceNodes = useSelector((state) => state.workspaceStore.canvas.workSpace.Nodes);
   const isAggregatorPanelDirty = useSelector((state) => state.gatorStore.IsAggreInputDirty);
   const [loader,setLoader] = useState(false);
   const isCanvasLocked = useSelector((store) => store.workspaceStore.isCanvasLocked);
@@ -48,7 +47,9 @@ const useWorkspaceHeader = (props) => {
   const invalidTaskDuplicateNodes = useSelector(
     (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.invalidTaskDuplicateNodes
   );
-  
+  const getCanvasDetails = useSelector(
+    (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo
+  );
   const [deleteVersion] = useMutation(DELETE_VERSION, {
     fetchPolicy: 'no-cache'
   });
@@ -68,6 +69,7 @@ const useWorkspaceHeader = (props) => {
   const { openPublishDialog, workSpaceId, allVersions, majorVersion, isCurrentVersionPublished, showVersionPopup } = useSelector(getWorkSpaceSaveInfo);
   const workSpaceDetail = allVersions?.filter(v => parseFloat(v.version_num) === parseFloat(majorVersion))[0];
   const isWorkSpaceInitialized = CURRENTSTATUS in (workSpaceDetail ?? {});
+  const workSpaceNodes = getCanvasDetails?.reactFlowInstance?.getNodes?.() ?? [];
 
   const { data: latestUpdatedWorkspaceTime } = useSubscription(
     UPDATE_TIME_SUBSCRIPTION,
@@ -473,7 +475,6 @@ const useWorkspaceHeader = (props) => {
     setOpenExportCanvasPopup,
     closeExporCanvasWindow,
     showTemplatePopup,
-    workSpaceNodes,
     openPublishDialog,
     handlePublishDialog,
     loader,
@@ -495,7 +496,8 @@ const useWorkspaceHeader = (props) => {
     isWorkSpaceInitialized,
     isNodeUpgradeAvailable: latestUpdatedWorkspaceTime?.workspace[0]?.any_changes,
     openTaskUpgradeDialog,
-    setOpenTaskUpgradeDialog
+    setOpenTaskUpgradeDialog,
+    workSpaceNodes, 
   };
 }
 export default useWorkspaceHeader;

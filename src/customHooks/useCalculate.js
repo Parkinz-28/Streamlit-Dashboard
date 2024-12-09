@@ -6,7 +6,10 @@ import { useDispatch, useSelector } from "react-redux";
 import { getToken } from "@core/services/authService/authService";
 import { utilityServiceApiRequest } from "@core/services/authService/authConfig";
 import { postQueueExecutionRequest } from "@core/services/executionService/queueExecutionRequest";
-import { setControlPanelDirty, updateNodeStatusObject } from "@pages/workflowManagement/components/store/workspaceSlice";
+import {
+  setControlPanelDirty,
+  updateNodeStatusObject,
+} from "@pages/workflowManagement/components/store/workspaceSlice";
 import { setWorkspaceUpdatedAt } from "@pages/workflowManagement/workspaceManagementSlice";
 import { useMsal } from "@azure/msal-react";
 import { taskExecutionStatus } from "@core/enums";

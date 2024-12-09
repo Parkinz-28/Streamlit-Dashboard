@@ -267,7 +267,6 @@
   "KeepData": "Yes, Keep Data",
   "DownloadAssets": "Download Assets",
   "DownloadAssetsSubTitle": "The calculation of this Task has generated these files/assets. Pick from the list below which ones you would like to download.",
-  "Gridstar": "HVDC GridStar",
   "FailedToCalculate": "Failed to Calculate",
   "WorkspaceDirtyWarningMsg": "Your input values will be unsaved if you navigate away without calculating, are you sure you would like to discard it?",
   "DirtyWarningMsg": "Your input values will be unsaved if you navigate away without saving, are you sure you would like to discard it?",
@@ -729,7 +728,7 @@
   "AggregatorResetSuccess": "Reset aggregator successful.",
   "FailedToResetAggregator": "Failed to reset aggregator table",
   "AggregatorReset": "Reset aggregator to default",
-  "DELETE_COLUMN":"Delete Column",
+  "DeleteColumn":"Delete Column",
   "DownloadAssests": "Download Assests",
   "MergedFileName": "Merged file name",
   "DecommissionedErrorMsg": "This version of the task has been decommissioned."

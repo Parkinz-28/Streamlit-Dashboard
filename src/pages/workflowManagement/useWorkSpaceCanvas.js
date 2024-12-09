@@ -202,7 +202,6 @@ const useWorkSpaceCanvas = () => {
         isAggregatorPanel: false,
     };
     const [clicked, setClicked] = useState(initialClickedData);
-    const [selectedInegratorBtnData, setSelectedInegratorBtnData] = useState({});
     const navigationNode = useSelector((state) => state.workspaceStore.setNavigationNode);
     const workSpaceUsedBy = useSelector((store) => store.workSpaceSaveInfo.workspaceUsedBy_UUID);
     const selectedNodeDetails = useSelector((store) => store.workspaceStore.canvas.selectedNode);
@@ -330,7 +329,6 @@ const useWorkSpaceCanvas = () => {
         const sourceStudyId = data?.find((item) => taskInstanceId === item?.data?.id);
         if (sourceStudyId) {
             dispatch(setSelectedNodeDetails(sourceStudyId));
-            setSelectedInegratorBtnData(sourceStudyId?.data);
         };
     };
 
@@ -1908,7 +1906,6 @@ const useWorkSpaceCanvas = () => {
         onDragOver,
         onDrop,
         isPanelOpen,
-        handleOpenPanel,
         openControlPanelClick,
         contextHandler,
         position,
@@ -1923,7 +1920,6 @@ const useWorkSpaceCanvas = () => {
         onNodeDrag,
         onPanMovement,
         openTextNode,
-        textNodeHandler,
         headerChangeHandler,
         setStudy,
         selection,
@@ -1932,7 +1928,6 @@ const useWorkSpaceCanvas = () => {
         useCloseIfOutsideWindow,
         paneContextHandler,
         contextNode,
-        copyNode,
         handleConfirmationModal,
         isDirty,
         displayConfirmationPopup,
@@ -1940,9 +1935,7 @@ const useWorkSpaceCanvas = () => {
         setClicked,
         setContextEvent,
         initialClickedData,
-        selectedInegratorBtnData,
         isAggregatorPanelOpen,
-        studyShortName,
         closAggregatorPanel,
         displaySuccessSnackBar,
         propsisProjectArchived,
@@ -1952,8 +1945,6 @@ const useWorkSpaceCanvas = () => {
         setStudyId,
         studyId,
         selectedStudies,
-        setSearchParams,
-        currentWorkspace,
         searchParams,
         selectedNode,
         reactFlowInstance,
@@ -1972,7 +1963,6 @@ const useWorkSpaceCanvas = () => {
         onSelectionContextMenu,
         allSelectedNodes,
         singleNodeSelectionRubberband,
-        addText,
         isContextOutdated,
         isWorkspaceOutdated,
         selectedNodeDetails,

@@ -81,7 +81,7 @@ const useDataProcessing = () => {
       responseData?.current_status !== taskExecutionStatus.Success &&
       responseData?.current_status !== taskExecutionStatus.Failed
     ) {
-      let vectorGeneratorSourceCopy = { ...(responseData?.in_metadata?.vectorGeneratorSource?.[DEFAULTVECTORTABNAME] ?? {}) }
+      let vectorGeneratorSourceCopy = JSON.parse(JSON.stringify(responseData?.in_metadata?.vectorGeneratorSource?.[DEFAULTVECTORTABNAME] ?? {}))
       Object.keys(vectorGeneratorSourceCopy).forEach((key) => {
         const parameterValues = vectorGeneratorSourceCopy[key]?.values;
         vectorGeneratorSourceCopy[key].values = resolve(parameterValues)

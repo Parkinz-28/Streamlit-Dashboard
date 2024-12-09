@@ -3,8 +3,8 @@ import { useDispatch, useSelector } from "react-redux";
 import { useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useMsal } from "@azure/msal-react";
-import { projectStatus, taskExecutionStatus } from "@core/enums";
 import { DEFAULT_ALIAS, ALIAS_PREFIX, SOURCENODEID, GENERAL_INPUTS, EMPTY_VAL, ERRORS, OBJECT, VALUE, FLOAT, DCOV, TEXTBOX, ID } from "@core/constants.js";
+import { projectStatus, taskExecutionStatus } from "@core/enums";
 import { convertBindingValueToString } from "@core/utilities/misc";
 import { getArresterData } from "@core/services/executionService/ArresterUtils";
 import { getToken } from "@core/services/authService/authService";
@@ -55,14 +55,12 @@ const useArresterTable = (props) => {
   const [showCurrentSharing, setShowCurrentSharing] = useState(false);
   const [energyFactor, setEnergyFactor] = useState("");
   const [displayEdit, setDisplayEdit] = useState(true);
-  const [showArresterTable, setShowArresterTable] = useState(false);
   const [openDataBindingPopup, setOpenDataBindingPopup] = useState(false);
   const [unitValue, setUnitValue] = useState([]);
   const [sourceNodeName, setSourceNodeName] = useState("");
   const [sourceNodeId, setSourceNodeId] = useState("");
   const [bindingItemData, setBindingItemData] = useState(null);
   const [anchorEl, setAnchorEl] = useState(null);
-  const [boundedPath, setBoundedPath] = useState({});
   const [bindingItem, setBindingItem] = useState(null);
 
   const workspaceOutdated = useSelector((store) => store.workSpaceSaveInfo.workspaceOutdated);
@@ -95,9 +93,8 @@ const useArresterTable = (props) => {
   const insertValueToggle = useSelector((store) => store.arresterTableStore.insertValueToggle);
   const toggleTableArresterWindow = useSelector((store) => store.arresterTableStore.toggleTableArresterWindow);
   const generateArresterData = useSelector((store) => store.arresterTableStore.generateArresterData);
-  
+
   const taskInstanceId = searchParams?.get(ID);
-  const availableNodesForBinding = getNodes()?.filter((e) => e?.id !== taskInstanceId);
   const isArchivedOrPublished = currentProjectStatus === projectStatus.Archived.toUpperCase() || workspaceOutdated === projectStatus.Archived.toUpperCase() || isPublished;
   let parameters = processObjectToArray(arrestInputJSON);
   let filter = [];
@@ -315,8 +312,6 @@ const useArresterTable = (props) => {
     if (isSourceNodeUndefined) {
       setDisplayEdit(false);
     }
-    let path = GENERAL_INPUTS + item?.groupKey;
-    setBoundedPath(path);
     setAnchorEl(evt.target.parentElement);
     const aliaseData = getAliasesData(obj[item?.groupKey]?.value, tempInputMetaData);
     const result = nodes?.find((data) => {
@@ -356,7 +351,6 @@ const useArresterTable = (props) => {
     setBindingItemData({});
     setSourceNodeName("");
     setSourceNodeId("");
-    setBoundedPath("");
     setUnitValue([]);
   };
 
@@ -491,7 +485,6 @@ const useArresterTable = (props) => {
     onEditBindingHandler,
     setAnchorEl,
     anchorEl,
-    boundedPath,
     handleBindingRightClick,
     resolveBoundedPath,
     bindingItemData,
@@ -506,10 +499,7 @@ const useArresterTable = (props) => {
     openDataBindingPopup,
     parameters,
     updateValuetoJSON,
-    flattenJSON,
     onGenerateClick,
-    showArresterTable,
-    setShowArresterTable,
     updateValueForCurrentSharingParam,
     onCloseClick,
     handleCurrentSharing,
@@ -525,7 +515,6 @@ const useArresterTable = (props) => {
     workSpaceId,
     tempInputMetaData,
     validationCheckCurrentParams,
-    availableNodesForBinding,
     initArresterInputData,
     autoBindClickHandler,
     label,

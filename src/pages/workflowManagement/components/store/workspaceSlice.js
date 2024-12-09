@@ -22,6 +22,7 @@ import { DEFAULTVECTORTABNAME, EMPTY_VAL, NULL_BINDING, EventType, MODEL_KEYS, T
 import { convertBindingValueToString } from "@core/utilities/misc";
 import { isDimensionsAllowed } from "@core/utilities/dataModelUtilities";
 import { wrapAlias } from "@core/utilities/metaDataUtilities";
+import { taskExecutionStatus } from "@core/enums";
 
 const ctlOperatingPoint = [PARAMETER_KEY_MAX,PARAMETER_KEY_MIN,PARAMETER_KEY_STEP,PARAMETER_KEY_Q,PARAMETER_KEY_P];
 const getOperatingPoint = (parameterKey)=>{
@@ -86,7 +87,8 @@ const initialState = {
       panelNavigationData:[],
       possibleSources: {},
       versionDetails: {},
-      isVectorValidationRequired: false
+      isVectorValidationRequired: false,
+      showOutputToggle: false
     },
     textNode: {
       fontSize: "",
@@ -205,6 +207,7 @@ export const workspaceSlice = createSlice({
       state.canvas.selectedNode.Input.initOutputValue = action.payload.out_jsonb;
       state.canvas.selectedNode.versionDetails = action.payload.task;
       state.canvas.selectedNode.isVectorValidationRequired = action.payload?.is_vector_validation ?? false;
+      state.canvas.selectedNode.showOutputToggle = (action.payload?.prev_execution_status === taskExecutionStatus.Success && (action.payload?.current_status === taskExecutionStatus.New || action.payload?.current_status === taskExecutionStatus.Draft || action.payload?.current_status === taskExecutionStatus.Cancelled));
       state.canvas.selectedNode.Input.isInputsHasAnyValidationErrors = false;
       state.canvas.selectedNode.Input.Input_jsonb = newInputPayload;
       state.canvas.selectedNode.panelNavigationData = getNavigationDetails(newInputPayload);
@@ -591,6 +594,9 @@ export const workspaceSlice = createSlice({
         hasAnyError;
       if (!hasAnyError) {
         state.shouldTriggerCalculation = triggerCalculate;
+        if(triggerCalculate) {
+          state.canvas.selectedNode.showOutputToggle = false
+        }
       }
       if (hasAnyError && !!setSearchParams) {
         let nodeDetails = state.canvas.selectedNode.nodeDetails

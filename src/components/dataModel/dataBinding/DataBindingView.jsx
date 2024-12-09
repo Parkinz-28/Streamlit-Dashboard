@@ -22,7 +22,6 @@ import { defaultAppStyles } from "@core/themes/defaultAppStyles";
 import {
   BIND_TASK,
   BIND_PARAM,
-  MMT_TASKID,
   MAX_TASK_DESCRIPTION_LENGTH,
   MAX_TASK_NAME_LENGTH,
   MAX_TASK_LENGTH,
@@ -38,7 +37,6 @@ import {
   taskNodeTypes,
   taskExecutionStatus,
 } from "@core/enums";
-import { arresterTaskIdExists } from "@core/utilities/arresterTableUtilities";
 import { RemoveValueUnitFromParameter } from "@core/utilities/regex";
 import { replaceNulltoItalic } from "@core/utilities/dataModelUtilities";
 import PropTypes from "prop-types";
@@ -515,10 +513,7 @@ const DataBindingView = (props) => {
   const suggestionData = (suggestionList) => {
     return suggestionList.map((arr) => {
         let isDisabled =
-          arr?.status === taskExecutionStatus.Uninitialized ||
-          ((arr?.status === taskExecutionStatus.NotSaved ||
-            arr?.status === undefined) &&
-            (arresterTaskIdExists(arr?.groupID) || MMT_TASKID?.includes(arr?.taskId)))
+          arr?.status === taskExecutionStatus.Uninitialized 
         return {
           id: arr.id,
           label: (
