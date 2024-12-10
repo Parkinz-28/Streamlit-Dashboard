@@ -123,7 +123,7 @@ const PredefinedTemplatesPopup = (props) => {
       },
     }),
     container: css({
-      gap: "10px !important",
+      gap: 16,
       display: 'grid',
       boxSizing: 'border-box',
     }),
