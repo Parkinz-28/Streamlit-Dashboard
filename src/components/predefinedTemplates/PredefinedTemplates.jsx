@@ -123,7 +123,7 @@ const PredefinedTemplatesPopup = (props) => {
       },
     }),
     container: css({
-      gap: 16,
+      gap: "10px !important",
       display: 'grid',
       boxSizing: 'border-box',
     }),
@@ -275,8 +275,8 @@ const PredefinedTemplatesPopup = (props) => {
   };
   const classes = styles;
   const breakPointsArray = [
-    { minWidth: 1201, cols: 4, spacing: "md" },
-    { minWidth: 980, cols: 3, spacing: "md" },
+    { minWidth: 1350, cols: 4, spacing: "ld" },
+    { minWidth: 1050, cols: 3, spacing: "sm" },
     { minWidth: 755, cols: 2, spacing: "sm" },
     { minWidth: 600, cols: 1, spacing: "sm" },
   ];
