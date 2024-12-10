@@ -182,8 +182,6 @@ export const UNDEFINED = "undefined";
 export const EMPTY_VECTOR_VALUES =
   "Some vectors are empty. Results may vary after dependency task(s) are recalculated.";
 export const MAX_TEXT_LIMIT = 1000;
-export const MCPCREEPAGE_ASYMMETRICAL_TASKIDS = [5,78];
-export const MCPCREEPAGE_SYMMETRICAL_TASKIDS = [6,53,77];
 export const ASYMMETRICAL = "Asymmetrical";
 export const SYMMETRICAL = "Symmetrical";
 export const DROPDOWN_VERSION = "dropDownVersion";
@@ -423,7 +421,6 @@ export const ARRESTER_BLOCK_SELECTION = "Selected arrester block combination";
 export const BOOLEAN = "boolean";
 export const PROJECT_HISTORY = "Project History";
 export const CTL_HARMONICS_TASKID = [46, 50, 86];
-export const CTL_PRE_PROCESSING_TASKID =49;
 export const VERSION_HISTORY = "versionHistory";
 export const TASK_HISTORY = "taskHistory";
 export const NO_TAG = "No Tag";
