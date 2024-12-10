@@ -2,10 +2,11 @@ import React from "react";
 import { ICONS } from "@assets/icons/icons";
 import { HvButton, HvCheckBox, HvListItem, HvTypography } from "@hitachivantara/uikit-react-core";
 import fileInputOutputStyles from "../styles/FileInputOutputStyles";
+import PropTypes from "prop-types";
 
-const InputTaskFileItem = () => {
+const InputTaskFileItem = ({name, path, size}) => {
+  //declared all predefined initial here
   const classes = fileInputOutputStyles;
-  
   const navIcon = "@";
 
   /**
@@ -22,7 +23,7 @@ const InputTaskFileItem = () => {
                 alt="doc-icon"
             />
             <HvTypography className={classes.inputFileText} variant="caption1">
-                {"filename.mat | 100KB"}
+                <b>{`${name}`}</b> | {`${size}`}
             </HvTypography>
         </HvTypography>
     );
@@ -30,9 +31,15 @@ const InputTaskFileItem = () => {
 
   return (
     <HvListItem className={classes.listItem}>
-      <HvCheckBox label={renderCheckboxLabel()} className={classes.inputItemCheckbox} />
+      <HvCheckBox value={path} label={renderCheckboxLabel()} className={classes.inputItemCheckbox} />
     </HvListItem>
   );
+};
+
+InputTaskFileItem.propTypes = {
+  name: PropTypes.string,
+  path: PropTypes.string,
+  size: PropTypes.string
 };
 
 export default InputTaskFileItem;

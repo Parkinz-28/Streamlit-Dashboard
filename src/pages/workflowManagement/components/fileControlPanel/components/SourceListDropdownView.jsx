@@ -10,16 +10,17 @@ import { HvBaseDropdown, HvButton, HvCheckBox, HvContainer, HvDialogActions, HvL
 import PropTypes from "prop-types";
 import addSourcesDropdownStyles from "../styles/AddSourcesDropdownStyles";
 
-
-
 const SourceListDropdownView = ({ buttonHeader }) => {
+  //declared all predefined initial here
   const classes = addSourcesDropdownStyles;
   const { t } = useTranslation();
   const [searchParams] = useSearchParams();
 
+  //declared all state here
   const [dropdownExpend, setDropdownExpend] = useState(false);
   const [selectedSources, setSelectedSources] = useState([]);
 
+  //declared all selector here
   const workSpaceId = useSelector((state) => state.workSpaceSaveInfo?.workSpaceId);
   const taskId = useSelector((store) => store?.workspaceStore?.canvas?.selectedNode?.nodeDetails?.data?.taskId);
   const fileSourceNodes = useSelector((state) => state.workspaceStore.canvas.selectedNode.possibleSources);
@@ -28,13 +29,18 @@ const SourceListDropdownView = ({ buttonHeader }) => {
     fetchPolicy: "no-cache",
   });
 
+  //declared all dependent initial here
   const taskInstanceId = searchParams?.get(ID);
-    
 
   const onSubmit = (e) => {
     e.preventDefault();
     CreateFileTaskDataModal({
-      variables: { "sourceNodeIds": `{${selectedSources.toString()}}`, "workspaceid": workSpaceId, "taskId": taskId, "taskInstanceId": taskInstanceId}
+      variables: { 
+        "sourceNodeIds": `{${selectedSources.toString()}}`, 
+        "workspaceid": workSpaceId, 
+        "taskId": taskId, 
+        "taskInstanceId": taskInstanceId
+      }
     },
       {
         fetchPolicy: 'network-only'
@@ -91,7 +97,7 @@ const SourceListDropdownView = ({ buttonHeader }) => {
         <HvButton id="add-source-cancel-btn" variant="secondaryGhost" onClick={toggleDropdown}>
           {t("Cancel")}
         </HvButton>
-        <HvButton id="add-source-submit-btn" type="submit" >
+        <HvButton id="add-source-submit-btn" type="submit" disabled={selectedSources?.length === 0} >
           {t("DateApplyLabel")}
         </HvButton>
       </HvDialogActions>

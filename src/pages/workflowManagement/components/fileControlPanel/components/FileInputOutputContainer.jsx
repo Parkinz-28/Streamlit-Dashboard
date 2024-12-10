@@ -7,6 +7,7 @@ import FileOutputSectionView from "./FileOutputSectionView";
  * This is the input/output wrapper section view used in file control panel.
  */
 const FileInputOutputContainer = () => {
+  //declared all predefined initial here
   const classes = fileInputOutputStyles;
 
   return (

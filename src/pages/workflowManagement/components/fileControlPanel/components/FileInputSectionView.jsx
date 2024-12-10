@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
 import { ICONS } from "@assets/icons/icons";
@@ -9,28 +9,31 @@ import fileInputOutputStyles from "../styles/FileInputOutputStyles";
 import SourceListDropdownView from "./SourceListDropdownView";
 import GeneralRow from "./GeneralRow";
 import InputTaskFileGroup from "./InputTaskFileGroup";
+import InputTaskFileItem from "./InputTaskFileItem";
 
 /**
  * Component design to render the layout of input section of file task control panel.
  */
 const FileInputSectionView = () => {
+  //declared all predefined initial here
   const classes = fileInputOutputStyles;
   const appStyles = defaultAppStyles;
   const { t } = useTranslation();
 
+  //declared all state here
+  const [sourceInputFiles, setSourceInputFiles] = useState([]);
 
+  //declared all selector here
   const inDataModel = useSelector((store) => store.workspaceStore.canvas.selectedNode?.Input?.Input_jsonb);
   const inputMetadata = useSelector((store) => store.workspaceStore.canvas.selectedNode?.InputMetadata);
-
+  
+  //declared all dependent initial here
   const { resolve } = metaDataService(inputMetadata);
- // console.log("inDataModel: ", inDataModel, inputMetadata)
 
   useEffect(() => {
-    console.log("resolve: ", resolve(inDataModel?.sources));
-    console.log("inputMetadata: ", inputMetadata);
-  });
-
-  
+    const alisedSources = resolve(inDataModel?.sources);
+    alisedSources && setSourceInputFiles([...alisedSources]);
+  }, [inDataModel]);
 
   /**
    * Method to render button for edit sources
@@ -72,8 +75,17 @@ const FileInputSectionView = () => {
       {renderInputBanner()}
       <div className={classes.inputContainer}>
         <GeneralRow />
-        <InputTaskFileGroup />
-        <InputTaskFileGroup />
+        {
+          sourceInputFiles?.map(source => (
+            <InputTaskFileGroup>
+              {
+                source?.all_files?.map(file => (
+                  <InputTaskFileItem name={file.name} path={file.path} size={file.size} />
+                ))
+              }
+            </InputTaskFileGroup>
+          ))
+        }
       </div>
     </div>
   );

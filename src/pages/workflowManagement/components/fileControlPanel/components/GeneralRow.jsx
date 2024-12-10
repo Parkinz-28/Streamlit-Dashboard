@@ -1,4 +1,5 @@
-import React from "react";
+import React, { useState } from "react";
+import { useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
 import { HvAccordion, HvInput, HvListContainer, HvListItem, HvTypography } from "@hitachivantara/uikit-react-core";
 import fileInputOutputStyles from "../styles/FileInputOutputStyles";
@@ -8,21 +9,28 @@ import fileInputOutputStyles from "../styles/FileInputOutputStyles";
  * @returns 
  */
 const GeneralRow = () => {
+  //declared all predefined initial here
   const classes = fileInputOutputStyles;
   const { t } = useTranslation();
 
-  return (
-    <HvAccordion className={classes.accordionStyle} label={t("General")} classes={{label: classes.inputRowLabel}}>
-      <HvListContainer>
-        <HvListItem className={classes.listItemGeneral}>
-          <div className={classes.itemGeneralRow}>
-            <HvTypography>{t("MergedFileName")}</HvTypography>
-            <HvInput type={"text"} className={classes.generalFileSection} defaultValue={"File Merger_A_[Date]-[time]"} />
-          </div>
-        </HvListItem>
-      </HvListContainer>
-    </HvAccordion>
-  );
+  const [fileName, setFileName] = useState("");
+
+  //declared all selector here
+  const inDataModel = useSelector((store) => store.workspaceStore.canvas.selectedNode?.Input?.Input_jsonb);
+
+  return inDataModel.hasOwnProperty("General") ?
+    (
+      <HvAccordion className={classes.accordionStyle} label={t("General")} classes={{ label: classes.inputRowLabel }}>
+        <HvListContainer>
+          <HvListItem className={classes.listItemGeneral}>
+            <div className={classes.itemGeneralRow}>
+              <HvTypography>{inDataModel?.General?.displayName}</HvTypography>
+              <HvInput className={classes.generalFileSection} onChange={(e) => setFileName(e.target.value)} defaultValue={inDataModel?.General?.default} disableClear />
+            </div>
+          </HvListItem>
+        </HvListContainer>
+      </HvAccordion>
+    ) : <></>;
 };
 
 export default GeneralRow;

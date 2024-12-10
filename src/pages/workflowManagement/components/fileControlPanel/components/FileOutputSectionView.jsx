@@ -4,12 +4,13 @@ import { ICONS } from "@assets/icons/icons";
 import { defaultAppStyles } from "@core/themes/defaultAppStyles";
 import { HvButton, HvInput, HvTypography } from "@hitachivantara/uikit-react-core";
 import fileInputOutputStyles from "../styles/FileInputOutputStyles";
-import EmptyOutputFolderView from "./EmptyOutputFolderView";
+import OutputFolder from "./OutputFolder";
 
 /**
  * Component design to render the layout of output section of file task control panel.
  */
 const FileOutputSectionView = () => {
+  //declared all predefined initial here
   const classes = fileInputOutputStyles;
   const appStyles = defaultAppStyles;
   const { t } = useTranslation();
@@ -37,7 +38,7 @@ const FileOutputSectionView = () => {
           />
         </div>
       </div>
-      <EmptyOutputFolderView />
+      {<OutputFolder />}
     </div>
   );
 };

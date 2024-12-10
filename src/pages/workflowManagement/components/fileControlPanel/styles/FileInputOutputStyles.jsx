@@ -123,7 +123,11 @@ const styles = {
     width: "260px",
     minWidth: "180px",
     borderLeft: `1px solid ${theme.colors.atmo3}`,
-    borderRight: `1px solid ${theme.colors.atmo3}`
+    borderRight: `1px solid ${theme.colors.atmo3}`,
+
+    "& .HvBaseInput-inputBorderContainer": {
+      display: "none",
+  },
   }),
   inputItemCheckbox: css({
     width: "94%"
@@ -144,7 +148,7 @@ const styles = {
     padding: "8px 10px"
   }),
   inputFileText: css({
-    fontWeight: "bold"
+    fontSize: "12px"
   }),
   inputRowLabel: css({
     fontSize: "12px",

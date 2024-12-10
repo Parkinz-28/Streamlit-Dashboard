@@ -4,6 +4,7 @@ import { HvListContainer, HvListItem, HvTypography } from "@hitachivantara/uikit
 import fileInputOutputStyles from "../styles/FileInputOutputStyles";
 
 const FileCollectorOutputSectionView = () => {
+  //declared all predefined initial here
   const classes = fileInputOutputStyles;
 
   const listOutputFiles = () => {

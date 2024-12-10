@@ -614,9 +614,9 @@ function ComputingTaskControlPanelView(props) {
         />
       )
     } else if (additionalConfigurationDetails?.IsFileProcessor) {
-      return nodeStatus === taskExecutionStatus.Uninitialized ? 
-      (<AddSourceButtonView />) : 
-      (<FileInputOutputContainer />)
+      return nodeStatus === taskExecutionStatus.Uninitialized ?
+        (<AddSourceButtonView />) :
+        (<FileInputOutputContainer />)
     } else {
       return renderInputOutputContainer()
     }
