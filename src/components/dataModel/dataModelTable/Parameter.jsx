@@ -359,8 +359,8 @@ const Parameter = (props) => {
           )}
 
 
-{/* task selector ui type which is used for the task nodes which has only one default paramter */}
-{/* {parameterDetails?.value?.ui_type === "Textbox" &&
+{/* task selector ui type which is used for the task nodes which has only one default paramter
+{ {parameterDetails?.value?.ui_type === "Textbox" &&
           Object.keys(initInputValues).length !== 0 && (
             <TaskSelectorDropdown
               groupKey={groupKey}

@@ -63,15 +63,17 @@ const metaDataService = (inputMetaData) => {
     if (allBindingKeys.includes(editBindingKey)) {
       metaDataKey = editBindingKey;
     }
-    
-    // creating aliases data for input
+
+    const validatedParamValue = (sourceParamValue.includes(",") || sourceParamValue.includes(";") || isNaN(sourceParamValue))
+                                  ? sourceParamValue
+                                  : parseFloat(sourceParamValue);
+
     const sourceValue =
       sourceParamValue === EMPTY_VAL || sourceParamValue === null
         ? null
-        : (sourceParamValue.includes(",") || sourceParamValue.includes(";") || isNaN(sourceParamValue))
-          ? sourceParamValue
-          : parseFloat(sourceParamValue);
-  
+        : validatedParamValue
+
+    // creating aliases data for input
     const aliasesData = {
       sourceNodeId: parseInt(sourceNodeId),
       path: sourceParameterPath,
