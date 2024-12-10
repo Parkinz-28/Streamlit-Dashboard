@@ -29,7 +29,6 @@ import { InputAdornment } from "@mui/material";
 import { useTranslation } from "react-i18next";
 import { orderSelectedObject } from "@core/utilities/arresterTableUtilities";
 import ParameterInputDisplay from "./ParameterInputDisplay";
-import TaskSelectorDropdown from "./TaskSelectorDropdown";
 import CheckBoxControl from "./CheckBoxControl";
 import DropDownControl from "./DropDownControl";
 import { readOnlyExecutionStatus, publishType } from "@core/enums";
