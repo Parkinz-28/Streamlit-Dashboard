@@ -5,84 +5,44 @@ export const INVALID = "invalid";
 export const EMPTY_VALUE = "";
 export const SHORT_NAME_SCHEMA = "shortName";
 export const NAME_SCHEMA = "name";
-export const DISPLAY_NAME_SCHEMA = "displayName";
-export const SYSTEM_NAME_SCHEMA = "systemName";
 export const VALID = "valid";
 export const ERROR = "error";
 export const SUCCESS = "success";
-export const SNACKBAR_TRANSITION_DURATION = 300;
 export const SNACKBAR_AUTO_HIDE_DURATION = 6000;
 export const MAX_CHAR_CTRL_PANAL_INPUT = 6;
 export const CLICK_AWAY = "clickaway";
 export const DESCRIPTION = "description";
-export const CLOSE = "close";
 export const INFO = "info";
 export const MEMBER = "member";
 export const STATION_NAME_SCHEMA = "stationName";
-export const STATION_COUNTRY_SCHEMA = "stationCountry";
 export const STATION_ENVIRONMENT_SCHEMA = "stationEnvironment";
 export const STATION_CONFIGURATION_SCHEMA = "stationConfiguration";
 export const ONSHORE = "On-Shore";
-export const STATE_SCHEMA = "state";
-export const OS_SCHEMA = "operatingSystem";
-export const APPLICATION_TYPE_SCHEMA = "applicationType";
-export const INPUT_MODEL_SCHEMA = "inputModel";
-export const INPUT_CHECK_SCHEMA = "inputCheck";
-export const OUTPUT_MODEL_SCHEMA = "outputModel";
-export const OUTPUT_CHECK_SCHEMA = "outputCheck";
-export const TIMEOUT_SCHEMA = "timeout";
-export const MEASURE_SCHEMA = "measure";
-export const MAX_TIMEOUT_LIMIT = 2147483647;
-export const MAX_DESCRIPTION_LIMIT = 500;
-export const MAX_NAME_LIMIT = 60;
-export const COMPUTING = "Computing";
-export const DATAMODEL = "Data Model";
-export const MIN_TIMEOUT_LIMIT = 1;
-export const DEFAULT_TIMEOUT_VALUE = "100";
 export const MAX_TAGS = 3;
 export const ROLE_ACCESS_APPLICATION = "Application";
-export const ROLE_ACCESS_STUDIES = "Studies";
 export const ROLE_ACCESS_STUDY = "Study";
-export const PROJECT_MANAGER = "PROJECT_MANAGER";
 export const PROJECT = "Project";
 export const EXECUTION = "Execution Settings";
 export const PROGRESS = "progress";
 export const FAIL = "fail";
-export const RESTYPE = "restype=directory";
-export const STATE = "State";
-export const SEARCH_USERS = "Search Users";
-export const SEARCH = "Search";
-export const USER_CHECKBOX_GROUP = "User CheckBox Group";
 export const SIMPLE_POPPER = "simple-popper";
 export const ACTIVE = "ACTIVE";
 export const ARCHIVED = "ARCHIVED";
 export const COMPLETED = "COMPLETED";
-export const DRAFT = "DRAFT";
-export const ON_HOLD = "ON_HOLD";
 export const FILTER_SELECTION_LIST = "filterSelectionList";
-export const TAGS_CONTAINER = "tagsContainer";
 export const USERS = "Users";
 export const DATE = "Date";
-export const TAGS = "Tags";
 export const TASK = "TASK";
-export const OBJECTS = "objects";
 export const FLIP = "flip";
 export const RIGHT_START = "right-start";
 export const VIEWPORT = "viewport";
-export const ROLE_TYPE = "role_type";
-export const ON_HOLD_ID = "onHold";
-export const RESUME = "resume";
 export const ARCHIVE = "Archive";
 export const UNARCHIVE = "unarchive";
 export const DROPDOWN = "Dropdown";
 export const STUDY = "Study";
-export const BUTTON = "button";
-export const UPLOAD_SPEED = "200000";
 export const EDIT = "Edit";
 export const DUPLICATE = "Duplicate";
 export const DELETE = "Delete";
-export const LABEL = "label";
-export const VALUETYPE = "valueType";
 export const OUTPUT = "Output";
 export const PRIVILEGES = {
   APPLICATION: {
@@ -132,40 +92,26 @@ export const ROLE_PRIVILEGES = {
   APPROVE_REJECT_VISIBILITY_REQUEST: "APPROVE_REJECT_VISIBILITY_REQUEST",  
   VIEW_ALL_PRIVATE_TEMPLATES: "VIEW_ALL_PRIVATE_TEMPLATES"
 };
-export const PROJECT_USERS = "PROJECT";
 export const DROPDOWN_MENU = "DROPDOWN_MENU";
-export const PROJECT_STATE_VERIFICATION = "{DRAFT, ACTIVE, COMPLETED, ON_HOLD}";
-export const PROJECT_ARCHIVED = "ARCHIVED";
-export const PROJECT_STATES = "states";
-export const PROJECT_TAGS = "ProjectTags";
-export const PROJECT_DISPLAY_USERS = "users";
 export const PROJECT_DATE = "date";
 export const PERMISSION_ERROR = "permission-error";
 export const EDIT_PROJECT = "editProject";
 export const PROJECT_INFO = "projectInfo";
-export const EXPORT_GROUP = "Expert Group";
-export const TENDER_GROUP = "Tender";
-export const EXECUTION_GROUP = "Execution";
 export const ENTER = "Enter";
 export const ESCAPE = "Escape";
-export const FONT_SIZE = "Font Size";
 export const MID = "mid";
 export const SMALL = "small";
 export const BIG = "big";
-export const TEXTNODE = "text node";
 export const PARAMETER = "Parameter";
 export const NODES = "nodes";
 export const PROPS = "props";
 export const GROUP = "Group";
-export const PANEL_HEADER = "panel1bh-header";
-export const PANEL_CONTENT = "panel1bh-content";
 export const BIND_TASK = "task";
 export const BIND_PARAM = "parameter";
 export const BIND_VALUE = "boundValue";
 export const EMPTY_VAL = "null";
 export const DUPLICATE_PROJECT = "duplicateProject";
 export const TASK_STATUS_FAILED = "Failed";
-export const TASK_STATUS_CALCULATING = "Calculating";
 export const NODE_TEXT = "text";
 export const NODE_TASK = "task";
 export const ROWS = {
@@ -179,18 +125,9 @@ export const GUIUNIT = "guiunit";
 export const VALUE = "value";
 export const OBJECT = "object";
 export const CHECKBOX = "Checkbox";
-export const STAGE = "Stage";
-export const UI_TYPE = "ui_type";
-export const VALUES = "values";
 export const ORDER = "order";
 export const DEFAULT_VALUE = "defaultValue";
 
-export const INITIAL_OPERATOR_VALUE = [
-  { id: "id-1", label: "*", selected: true },
-  { id: "id-2", label: "/", selected: false },
-  { id: "id-3", label: "+", selected: false },
-  { id: "id-4", label: "-", selected: false },
-];
 export const INPUT = "input";
 
 export const NEXT_NODEID = 1;
@@ -213,25 +150,18 @@ export const DEFAULTVECTORTABNAME = "tabName1";
 export const BINDING = "binding";
 export const FLOAT = "float";
 export const TEXTBOX = "Textbox";
-export const VECTOR = "vector";
 export const COMPLEX = "complex";
-export const INVALID_VALUE = "invalid value";
 export const STRING = "string";
 export const BLUR = "Blur";
 export const DOWNLOAD_ASSETS = "DownloadAssets";
 export const EXPORT_TO_CSV = "ExporttoCSV";
-export const IS_ERROR_MESSAGE = "isErrorMessages";
 export const MAX_TASK_DESCRIPTION_LENGTH = 35;
 export const MAX_TASK_NAME_LENGTH = 30;
 export const MAX_CHAR_BINDING_INPUT = 15;
 export const ID = "id";
 export const EXPAND = "expand";
 export const PAN = "pan";
-export const TARGET_UNIT_DEFAULT_VALUE = 1;
-export const INFINITY = "Infinity";
 export const MMT_TASKID = [4, 52,81];
-export const MINMAXTOLERANCES = "Min/Max and Tolerances";
-export const CUSTOM_EDGE = "customEdge";
 export const DRAFT_NODE = "Draft";
 export const INVALID_INPUT = "Enter parameter values";
 export const INVALID_PARAMETER = "Select Parameter";
@@ -249,16 +179,11 @@ export const ALIAS_END = "]]";
 export const DEFAULT_ALIAS = "V1";
 export const ALIAS_PREFIX= "V";
 export const UNDEFINED = "undefined";
-export const COPIEDNOTSAVED = "CopiedNotSaved";
 export const EMPTY_VECTOR_VALUES =
   "Some vectors are empty. Results may vary after dependency task(s) are recalculated.";
-export const ALIASES = "aliases";
 export const MAX_TEXT_LIMIT = 1000;
-export const MCPCREEPAGE_ASYMMETRICAL_TASKIDS = [5,78];
-export const MCPCREEPAGE_SYMMETRICAL_TASKIDS = [6,53,77];
 export const ASYMMETRICAL = "Asymmetrical";
 export const SYMMETRICAL = "Symmetrical";
-export const URLBLOBIMAGE = "/BlobStorage/DownloadSLDImage";
 export const DROPDOWN_VERSION = "dropDownVersion";
 export const SIPL = "SIPL";
 export const LIPL = "LIPL";
@@ -276,7 +201,6 @@ export const SYMMETRICAL_ASYMMETRICAL_ARRESTER = [
   9, 10, 14, 15, 28, 27, 25, 26, 17, 20, 21, 18, 19, 16, 22, 23, 24,
   57, 58, 62, 63, 76, 75, 73, 74, 65, 68, 69, 66, 67, 64, 70, 71, 72,
 ];
-export const VT_ASYMMETRICAL_ARRESTER = [22, 23];
 export const PREINSERTION_RESISTOR_TASKID = 29;
 export const CONVERTER_REACTOR_TASKID = 30;
 export const SMOOTHING_REACTOR_SYMMETRICAL_TASKID = 31;
@@ -292,25 +216,6 @@ export const CONVERTER_DC_BUS_TASKID = 40;
 export const DC_POLE_TASKID = 41;
 export const DC_CABLE_TERMINATION_TASKID = 42;
 export const PH_PH_VOLTAGE_TASKID = 43;
-export const OTHER_EQUIPMENTS_TASKIDS = [
-  PREINSERTION_RESISTOR_TASKID,
-  CONVERTER_REACTOR_TASKID,
-  SMOOTHING_REACTOR_SYMMETRICAL_TASKID,
-  SMOOTHING_REACTOR_ASYMMETRICAL_TASKID,
-  SMOOTHING_REACTOR_NEUTRAL_TASKID,
-  DC_DISCONNECTOR_POLES_TASKID,
-  DC_DISCONNECTOR_NEUTRAL_TASKID,
-  VALVE_ARM_TASKID,
-];
-export const PH_VOLTAGE_TASKIDS = [
-  PH_PH_VOLTAGE_TASKID,
-  DC_CABLE_TERMINATION_TASKID,
-  DC_POLE_TASKID,
-  CONVERTER_DC_BUS_TASKID,
-  CONVERTER_VALVE_BUS_TASKID,
-  CONVERTER_AC_BUS_TASKID,
-  AC_BUS_TASKID,
-];
 export const GETARRESTERTABLE_URL_ENDPOINT = "/v1.4/r1.0.0/ArresterTable";
 export const GETEXPORTTOCSV_URL_ENDPOINT =
   "/ExportParamInfoToCSV/ExportParamInfoToCSV";
@@ -330,35 +235,23 @@ export const SQUARE_BRACKET_END = "]";
 export const TILDE = "~";
 export const MISSING_VARIABLE = "Missing variable";
 export const INVALID_SYNTAX = "Invalid syntax";
-export const INTAGGNODE = "intAggNode";
 export const STUDY_MCP = "MCP";
-export const LEFT = "left";
-export const RESERVED_KEYWORD_NOT_ALLOWED = "Invalid variable name";
 export const MAX_KEYWORD = "max";
 export const MIN_KEYWORD = "min";
 export const SQRT_KEYWORD = "sqrt";
-export const ARRESTER_ASYMMETRICAL = "ASYMMETRICAL";
-export const ARRESTER_SYMMETRICAL = "SYMMETRICAL";
 export const CONFIG_TYPE = "ConfigType";
 export const CONFIGURATION = "Configuration";
-export const ENTER_EXPRESSION_NAME = "Enter Expression Name";
 export const AC_DC_ARRESTOR_GROUP_IDS = [5, 6];
 export const OTHER_EQUIPMENTS_PH_PH_GROUP_IDS = [7, 8];
 export const MCP_CREEPAGE_GROUP_ID = [4];
-export const AC_ARRESTOR_GROUP_ID = [5];
 export const AC_DC_ARRESTER_AND_MCP_CREEPAGE_GROUP_IDS = [
   ...AC_DC_ARRESTOR_GROUP_IDS,
   ...MCP_CREEPAGE_GROUP_ID,
 ];
-export const EMPTY = "empty";
-export const BASED = "based";
 export const AGGREGATOR = ["aggregator", "Aggregator"];
 export const INTEGRATOR = ["integrator", "Integrator"];
-export const ARRESTER_TYPE = "Arrester Type";
 export const PRELIMINARY = "Preliminary";
 export const APPROVED = "Approved";
-export const DRAFT_PUBLISH = "Draft";
-export const OVERRIDE = "override";
 export const CUSTOM = "Custom";
 export const PIPE = "|";
 export const COMMA = ",";
@@ -367,12 +260,9 @@ export const SIPLANDLIPLINITIALSTATE = {
   value: null,
   errors: null,
 };
-export const TARGETUNITVALUE = "targetUnitValue";
-export const UNIT_CONVERSION = "unit_conversion";
 export const NULL_BINDING = "Data binding values missing";
 export const INVALID_VARIABLE_NAME = "Invalid variable name";
 export const REQUIRED = "Required";
-export const ARRAY = "array";
 export const SINGLE_SPACE = " ";
 export const UNDER_SCORE = "_";
 export const CURRENT = "Current";
@@ -398,9 +288,6 @@ export const SESSION_EXPIRY_DURATION = 60;
 export const MINUTES_PER_HOUR = 60;
 export const MILLI_SECONDS = 1000;
 export const GENERAL_INPUTS = "general_inputs";
-export const STATUS = "status";
-export const JWT_TOKEN_MESSAGE =
-  "JWT claim does not contain x-hasura-allowed-roles";
 export const ERROR_CODE_NO_ACCESS = "/401";
 export const SORTING_PREFERENCE = "Sorting Preference";
 export const MAX_TASK_LENGTH = "32";
@@ -411,13 +298,8 @@ export const CELL = "Cell";
 export const ENERGYCOL = "EnergyCol";
 export const ORIGINAL = "original";
 export const MCT_TASKID = 45;
-export const DRAG_DROP = "dragDrop";
 export const ARROWDOWN = "ArrowDown";
 export const ARROWUP = "ArrowUp";
-export const ARROWRIGHT = "ArrowRight";
-export const ARROWLEFT = "ArrowLeft";
-export const ASCENDING = "ascending";
-export const DESCENDING = "descending";
 export const MODEL_KEYS = {
   Group: "Group",
   Parameter: "Parameter",
@@ -463,8 +345,6 @@ export const TARGET = "target";
 export const CORDCURRENTSIPL = "CordCurrentSIPL";
 export const COLUMNSIPL = "columnsSIPL";
 export const PROJECT_UNIQUENESS_CHECK = "Project name already exists";
-export const TEMPLATE_UNIQUENESS_CHECK = "template_name_unique_partial_idx";
-export const TEMPLATE_PUBLIC_UNIQUENESS_CHECK = "predefined_template_template_name_study_id_key";
 export const DCOV = "DCOV";
 export const GETEXPORTCANVAS_END_POINT =
   "/ExportCanvasToExcel/ExportCanvasToExcel";
@@ -498,19 +378,13 @@ export const SOURCE_NODE_UNDEFINED_MSG =
   "Data binding source is missing/deleted";
 export const ON_CANCEL_CONFIMATION_MESSAGE = "OnCancelConfimationMessage";
 export const CONFIRMATION = "Confirmation";
-export const ACTIVE_LABEL = "Active";
 export const MCA_OFF = "Environment-MCA Off-Shore";
 export const MCA_ON = "Environment-MCA On-Shore";
-export const CTL_RESOURCE_GROUPID = 9;
 export const TSE_TASK_IDS = [47, 48];
-export const DELETE_DEP_NODE = "deleteDependentNodeTitle";
 export const DELETE_NODE = "DeleteNodeTitle";
 export const ARRESTERTYPE = "ArresterType";
 export const GETEXPORTGATORTABLE_END_POINT =
   "/ExportGatorTablesToExcel/ExportGatorTablesToExcel";
-export const ADMINISTRATOR = "Administrator";
-export const STANDARD = "Standard";
-export const SUPER = "Super Administrator";
 export const RESTRICTED = "Restricted";
 export const EXPORT_TABLE_TO_EXCEL = "ExportTableToExcel";
 export const MARK_SUCCESS = "Success";
@@ -529,8 +403,6 @@ export const FORMULA_SPLITTING_SYMBOL = {
   openingCurlyBracket: "(",
   closingCurlyBracket: ")"
 };
-export const NO_ROLE_MESSAGE = "expected one of the values ['Administrator', 'SuperAdministrator', 'Standard', 'Restricted'] for type 'role_enum'";
-export const WAIT_FOR_INITLIZATION = "uninitialized_public_client_application: You must call and await the initialize function before attempting to call any other MSAL API";
 export const ADDPARAMSEC = "AddParamSec";
 export const GET_TSE_TABLE_END_POINT = "/ExportMCANodesToExcel/ExportMCANodesToExcel";
 export const isenabled = "isenabled";
@@ -540,19 +412,15 @@ export const FORMULA = "formula";
 export const VARIABLES = "variables";
 export const ARRESTERTABLE = "Arrester_Table";
 export const TSE_ICON_PREFIX = "TSEICON";
-export const NODE_ICON_PREFIX = "NODEICON";
 export const BLUE_ICON_PREFIX = "BLUE";
-export const WHITE = "#414141";
 export const MAIN_CIRCUIT_CONDITION = "Main Circuit equipment condition";
 export const ROOM_CONDITION = "Room Condition";
 export const BINDING_ICON_ARRESTER_GROUP_KEY = [UC,CCOV,DCOV];
-export const ADDITIONAL_BINDING_ERROR = "additionalBindingError";
 export const IS_LOGGED_IN = 'isLoggedIn';
 export const ARRESTER_BLOCK_SELECTION = "Selected arrester block combination";
 export const BOOLEAN = "boolean";
 export const PROJECT_HISTORY = "Project History";
 export const CTL_HARMONICS_TASKID = [46, 50, 86];
-export const CTL_PRE_PROCESSING_TASKID =49;
 export const VERSION_HISTORY = "versionHistory";
 export const TASK_HISTORY = "taskHistory";
 export const NO_TAG = "No Tag";
@@ -606,16 +474,13 @@ export const WORKSPACE_PUBLISHED = "WORKSPACE_PUBLISHED";
 export const WORKSPACE_CREATED = "WORKSPACE_CREATED";
 export const WORKSPACE_EDITED = ["WORKSPACE_EDITED", "RENAME_NODE", "CHANGED_NODE_POSITION", "ADD_TASK_NODE", "CHANGED_NODE_STATION_TAG","TASK_NODE_ADDED","TEXT_NODE_ADDED","TEXT_NODE_CHANGED","COPY_NODE","DELETE_NODE","WORKSPACE_DELETED"];
 export const MARK_COMPLETED = "MARK_AS_COMPLETED";
-export const BLANKCANVAS = "BLANK";
 export const COPYVERSION = "COPY_VERSION";
 export const DUPLICATEPROJECT = "DUPLICATE_PROJECT";
 export const UP = "UP";
 export const RIGHTARROW = "RIGHTARROW";
 export const DISABLED = "DISABLED";
-export const DOTTED = "DOTTED";
 export const BINDINGDOTTED = "BINDINGDOTTED";
 export const COPY_PASTE_NODE = "copy paste node";
-export const STATION_NAME_ZERO= "stationName0";
 export const STATION_ENVIRONMENT_ZERO = "stationEnvironment0";
 export const STATION_CONFIGURATION_ZERO = "stationConfiguration0";
 export const MCA = "MCA";
@@ -639,7 +504,6 @@ export const EXIT_PROJECT = "LeaveProject";
 export const OWNER_DESCRIPTION = "Owner has all the access of editor and can also edit project level elements such as configuration, members, stage etc.";
 export const EDITOR_DESCRIPTION = "Editor can edit study canvases, calculate, publish etc.";
 export const VIEWER_RESTRICTION = "Viewer can only view project and study canvases.";
-export const PROJECT_MEMBER_DESCRIPTION = "Describe the role the member has in this project.";
 export const GET_ALL_PROJECT_ROLES_SUGGESTION_ENDPOINT = "/GridstarUser/GetAllGridStarUsers";
 export const MEMBERS_LIST_UPDATED = "MEMBERS_LIST_UPDATED"
 export const MEMBER_LEFT = "MEMBER_LEFT";
@@ -659,8 +523,6 @@ export const PROJECTROLEDROPDOWN = "projectRole";
 export const ROLEDESCRIPTIONVALUE = "roleDescription";
 export const ALPHABATICAL = "Alphabetical";
 export const RECENT = "Recent"
-export const ADMIN_ROLE ="Administrator";
-export const SUPER_ROLE="SuperAdministrator";
 export const ONE_OWNER_ERROR = "Ensure the project has at least one owner";
 export const PROJECT_REQUEST_STATUS = "project_request_status";
 export const PENDING_APPROVAL = "PendingApproval";
@@ -686,7 +548,6 @@ export const ERROR_CODE_NOT_FOUND = "/404";
 export const TASK_STATUS_DUPLICATE ="duplicate";
 export const NULL = "NULL";
 export const CURRENTSTATUS = "current_status";
-export const MCA_TASK_INSTANCE_ID = [3,4];
 export const TASK_STATUS_METADETA ="metadata";
 export const PENDING = "Pending";
 export const REJECTED = "Rejected";

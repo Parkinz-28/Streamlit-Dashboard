@@ -54,6 +54,7 @@ import {
 } from "../vectorGenerator/vectorGeneratorUtil";
 import useConfirmationService from "@core/utilities/useConfirmationService";
 import { wrapAlias } from "@core/utilities/metaDataUtilities";
+import metaDataService from "@core/utilities/metaDataService";
 
 const useFormulasDialog = (props) => {
   const { displayDefaultConfirmation } = useConfirmationService();
