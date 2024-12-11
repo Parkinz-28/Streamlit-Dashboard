@@ -14,9 +14,9 @@ const useControlPermissionService = () => {
         isViewer:  appHighestRole === appRoles.Restricted || projectRole === VIEWER || projectRole === null 
     };
     const isContextOutdated = useSelector((store) => store.workSpaceSaveInfo.isContextOutdated);
- 
+    const isCanvasLocked = useSelector((store) => store.workspaceStore.isCanvasLocked);
     const getControlPermission = (accessId) => {
-        if (isContextOutdated) {
+        if (isContextOutdated || isCanvasLocked) {
             return false;
         }
         return controlPermissions?.[accessId] || false;

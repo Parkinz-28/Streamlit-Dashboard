@@ -6,8 +6,8 @@ import { createSelector } from "@reduxjs/toolkit";
 import { useMsal } from "@azure/msal-react";
 import { useLazyQuery, useMutation } from "@apollo/client";
 
-import { HISTORY, ARCHIVED, AGGREGATOR, ALIAS_PREFIX, EMPTY_VAL } from "@core/constants";
-import { aggregatorPanelStatus, projectStatus, taskNodeTypes } from "@core/enums";
+import { HISTORY, AGGREGATOR, ALIAS_PREFIX, EMPTY_VAL } from "@core/constants";
+import { aggregatorPanelStatus, taskNodeTypes } from "@core/enums";
 import { convertBindingValueToString } from "@core/utilities/misc";
 import { isDimensionsAllowed } from "@core/utilities/dataModelUtilities";
 import useSnackBarService from "@core/utilities/useSnackBarService";
@@ -52,12 +52,10 @@ const useGatorTaskControlPanel = (props) => {
   const additionalConfData = useSelector((state) => state.gatorStore.additionalConfData);
 
   const getWorkSpaceSaveInfo = createSelector( (state)=> state.workSpaceSaveInfo, (store)=>({
-      outdatedPopup : store?.outdatedPopup,
       workSpaceId : store?.workSpaceId,
-      workspaceOutdated: store?.workspaceOutdated
     })
   );
-  const {outdatedPopup, workSpaceId, workspaceOutdated} = useSelector(getWorkSpaceSaveInfo)
+  const {workSpaceId} = useSelector(getWorkSpaceSaveInfo)
 
   const gatorRenderData = useSelector((state) => state.gatorStore.gatorRenderData);
   const InputMetadata = useSelector((state) => state.gatorStore.InputMetadata);
@@ -66,12 +64,9 @@ const useGatorTaskControlPanel = (props) => {
   const selectedTaskNodeDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.nodeDetails);
   const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
   const isCanvasLocked = useSelector((store) => store.workspaceStore.isCanvasLocked);
-  const isProjectArchive = useSelector((state) => state.workspaceStore.selectedProject?.projectStatus === ARCHIVED);
 
   // conditions in which the gator cannot be editable (user does not see option to enter "edit mode")
-  const unEditable = isPublished || isViewerRole || isProjectArchive 
-    || workspaceOutdated?.toUpperCase() === projectStatus.Archived.toUpperCase() 
-    || selectedTaskNodeDetails.type !== taskNodeTypes.aggregator || isCanvasLocked;
+  const unEditable = isPublished || isViewerRole || selectedTaskNodeDetails?.type !== taskNodeTypes.aggregator || isCanvasLocked;
   // the flag that checks if the gator is currently in edit or readonly mode
   const [readOnly, setReadOnly] = useState(unEditable);
   // if for any reason, unEditable becomes true from false, then we must update the value of readOnly
@@ -120,7 +115,7 @@ const useGatorTaskControlPanel = (props) => {
   );
 
   const isVectorValidationRequired = isDimensionsAllowed(additionalConfData);
-  const isProjectArchived = isProjectArchive || workspaceOutdated?.toUpperCase() === projectStatus.Archived.toUpperCase();  
+  const isProjectArchived = isCanvasLocked;  
   const tableId = selectedTaskNodeDetails?.data?.tableId;
   const historyParamId = searchParams?.get(HISTORY);
   const aggInstanceId = selectedTaskNodeDetails?.data?.aggregator_instance_id;
@@ -403,7 +398,6 @@ const useGatorTaskControlPanel = (props) => {
     showVersion,
     studyName,
     autoBindClickHandler,
-    outdatedPopup,
     isCanvasLocked,
     selectedTaskNodeDetails,
     isProjectArchived,

@@ -5,7 +5,7 @@ import { useSearchParams } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { useMsal } from "@azure/msal-react";
 import { useMutation, useLazyQuery } from "@apollo/client";
-import { taskExecutionStatus, projectStatus } from "@core/enums";
+import { taskExecutionStatus } from "@core/enums";
 import { EXPORT_TO_CSV, DOWNLOAD_ASSETS, TASK_HISTORY, EXPAND, HISTORY, ID } from "@core/constants";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { getToken } from "@core/services/authService/authService";
@@ -36,7 +36,7 @@ const useCalculateButton = (props) => {
   const [calculateClicked, setCalculateClicked] = useState(false);
  
   const updatedAt = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.workspaceUpdatedAt);
-  const workspaceOutdated = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.workspaceOutdated);
+  const isCanvasLocked = useSelector((store) => store.workspaceStore.isCanvasLocked);
   const currentWorkSpaceId = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.workSpaceId);
   const numberOfFiles = useSelector((state) => state.workspaceStore.canvas.selectedNode.Input?.numberOfFiles);
   const isDirty = useSelector((state) => state.workspaceStore.canvas?.selectedNode?.Input.IsInputDirty);
@@ -49,9 +49,8 @@ const useCalculateButton = (props) => {
     };
   });
   const isPublished = useSelector((state) => state.workspaceStore.isPublished);
-  const currentProjectStatus = useSelector((state) => state.workspaceStore.selectedProject.projectStatus);
   const isAggregatorPanelDirty = useSelector((state) => state.gatorStore.IsAggreInputDirty);
-  const isArchivedOrPublished = currentProjectStatus === projectStatus.Archived.toUpperCase() || workspaceOutdated === projectStatus.Archived.toUpperCase()|| isPublished;
+  const isArchivedOrPublished = isCanvasLocked || isPublished;
   const taskInstanceId = searchParams?.get(ID);
   const expandParamLabel = searchParams?.get(EXPAND);
   const historyParamId = searchParams?.get(HISTORY);

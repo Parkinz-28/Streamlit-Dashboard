@@ -4,7 +4,7 @@ import { useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useMsal } from "@azure/msal-react";
 import { DEFAULT_ALIAS, ALIAS_PREFIX, SOURCENODEID, GENERAL_INPUTS, EMPTY_VAL, ERRORS, OBJECT, VALUE, FLOAT, DCOV, TEXTBOX, ID } from "@core/constants.js";
-import { projectStatus, taskExecutionStatus } from "@core/enums";
+import { taskExecutionStatus } from "@core/enums";
 import { convertBindingValueToString } from "@core/utilities/misc";
 import { getArresterData } from "@core/services/executionService/ArresterUtils";
 import { getToken } from "@core/services/authService/authService";
@@ -63,11 +63,10 @@ const useArresterTable = (props) => {
   const [anchorEl, setAnchorEl] = useState(null);
   const [bindingItem, setBindingItem] = useState(null);
 
-  const workspaceOutdated = useSelector((store) => store.workSpaceSaveInfo.workspaceOutdated);
+  const isCanvasLocked = useSelector((store) => store.workspaceStore.isCanvasLocked);
   const workSpaceId = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.workSpaceId);
   const getNodes = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.reactFlowInstance?.getNodes);
   const isPublished = useSelector((state) => state.workspaceStore.isPublished);
-  const currentProjectStatus = useSelector((state) => state.workspaceStore.selectedProject.projectStatus);
   const selectedNode = useSelector((state) => state.workspaceStore.canvas.selectedNode);
   const {label, taskId, studyResourceGroupId} = useSelector((state) => {
     const nodeDetails = state.workspaceStore.canvas.selectedNode?.nodeDetails;
@@ -95,7 +94,7 @@ const useArresterTable = (props) => {
   const generateArresterData = useSelector((store) => store.arresterTableStore.generateArresterData);
 
   const taskInstanceId = searchParams?.get(ID);
-  const isArchivedOrPublished = currentProjectStatus === projectStatus.Archived.toUpperCase() || workspaceOutdated === projectStatus.Archived.toUpperCase() || isPublished;
+  const isArchivedOrPublished = isCanvasLocked || isPublished;
   let parameters = processObjectToArray(arrestInputJSON);
   let filter = [];
   let errorParamKey = [];

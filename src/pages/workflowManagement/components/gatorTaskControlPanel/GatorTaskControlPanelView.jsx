@@ -72,7 +72,6 @@ function GatorTaskControlPanelView(props) {
     showVersion,
     studyName,
     autoBindClickHandler,
-    outdatedPopup,
     isCanvasLocked,
     selectedTaskNodeDetails,
     isProjectArchived,
@@ -96,7 +95,7 @@ function GatorTaskControlPanelView(props) {
   }
 
   
-  const bannerDisplayed = isCanvasLocked || outdatedPopup ? classes.expandedWithBanner : classes.expanded;
+  const bannerDisplayed = isCanvasLocked ? classes.expandedWithBanner : classes.expanded;
   return (
     <>
         <HvPanel

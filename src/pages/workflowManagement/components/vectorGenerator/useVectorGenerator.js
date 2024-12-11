@@ -3,7 +3,7 @@ import { useSelector, useDispatch } from "react-redux";
 import { useTranslation } from 'react-i18next';
 
 import { INVALID_VECTORS, BINDING_UNIQUE_VECTOR_VALUE, UNDEFINED, VECTOR_VALUE_UNIQUE, INVALID_INPUT,INVALID_PARAMETER , INVALID_NUMBER, DEFAULTVECTORTABNAME, FLOAT, COMPLEX, EMPTY_VAL, NAME, NAMEWITHTYPE, RANGE_CHECK, MODEL_KEYS, VALUE, STRING } from '@core/constants';
-import { taskExecutionStatus, projectStatus } from "@core/enums";
+import { taskExecutionStatus } from "@core/enums";
 import { isFloatNumber, isValidComplexNumber, getParsedValues, getRangeCheckError } from "@core/utilities/dataModelUtilities";
 import { setControlPanelStatus } from "@pages/workflowManagement/workspaceManagementSlice";
 import { getAliasesData, extractAliasKey, checkEmptyValidations, checkDuplicateValidations, getParameterVectors, getAllParametersNames, getNewParameters, isValidForm, getParameterErrorIfAny, removeFormError, dispalyNullIndicator, deleteAlias, sortVectorObject } from './vectorGeneratorUtil';
@@ -29,17 +29,16 @@ const useVectorGenerator = (props) => {
     const vectorData = useSelector((state) => state.workspaceStore.canvas.selectedNode.InputMetadata.vectorGeneratorSource?.[DEFAULTVECTORTABNAME]) || {};
     const [vectorGeneratorSource, setVectorGeneratorSource] = useState(sortVectorObject(JSON.parse(JSON.stringify({ ...vectorData}))));
     
-    const workspaceOutdated = useSelector((store) => store.workSpaceSaveInfo.workspaceOutdated);
+    const isCanvasLocked = useSelector((store) => store.workspaceStore.isCanvasLocked);
     const isPublished = useSelector((store) => store.workspaceStore.isPublished);
     const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole) || executionStatusFailed;
     const modelInput = useSelector((state) => state.workspaceStore.canvas.selectedNode?.Input?.Input_jsonb);
     const inputMetaData = useSelector((state) => state.workspaceStore.canvas.selectedNode.InputMetadata) || {};
-    const currentProjectStatus = useSelector((state) => state.workspaceStore.selectedProject.projectStatus);
     const { resolve } = metaDataService(inputMetaData);
 
     const proptsInputParameters = getAllParametersNames(modelInput, NAME);
     const proptsInputParameterWithType = getAllParametersNames(modelInput, NAMEWITHTYPE);
-    const isArchivedOrPublished = currentProjectStatus === projectStatus.Archived.toUpperCase() || workspaceOutdated === projectStatus.Archived.toUpperCase() || isPublished;
+    const isArchivedOrPublished =  isCanvasLocked || isPublished;
 
     useEffect(() => {
         validateForm();

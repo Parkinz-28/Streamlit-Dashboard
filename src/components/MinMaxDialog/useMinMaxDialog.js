@@ -39,7 +39,7 @@ const useMinMaxDialog = (props) => {
     { fetchPolicy: "no-cache" }
   );
 
-  const outdatedPopup = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.outdatedPopup);
+  const isCanvasLocked = useSelector((store) => store.workspaceStore.isCanvasLocked);
   const currentWorkSpaceId = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.workSpaceId);
   const getNodes = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.reactFlowInstance?.getNodes);
   const taskId = useSelector((state) => state.workspaceStore.canvas.selectedNode?.nodeDetails.data?.taskId);
@@ -328,7 +328,7 @@ const useMinMaxDialog = (props) => {
    * Function to close Dialog on Dirty check
    */
   const onMinMaxCloseClick = () => {
-    if (isDirty && !outdatedPopup) {
+    if (isDirty && !isCanvasLocked) {
       displayDefaultConfirmation({ message: "OnCancelConfimationMessage", onSubmitCallBackFn:() => { onConfirmationClick();} })
     } else {
       props.closeDialog();
@@ -453,7 +453,6 @@ const useMinMaxDialog = (props) => {
     parameterCheckboxChange,
     parameterLoading,
     setIsDirty,
-    outdatedPopup,
     isAllParameterSelected,
     isAllParameterCheckboxChange,
     taskLoading

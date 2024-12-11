@@ -4,11 +4,10 @@ import { useMutation,useLazyQuery } from "@apollo/client";
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { setOpenOutdatedContextPopup } from "@pages/workflowManagement/components/store/workspaceSlice";
-import { disableAllButtonsInWorkSpace,setIsPublished, setShowVersionPopup, setUpdatePullClicked } from "@pages/workflowManagement/workspaceManagementSlice";
+import { setIsPublished, setShowVersionPopup, setUpdatePullClicked } from "@pages/workflowManagement/workspaceManagementSlice";
 import { UPDATE_CONTEXT } from "@core/services/dataService/workSpace/mutations";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { useTranslation } from "react-i18next";
-import { ARCHIVED } from "@core/constants";
 
 const useOutdatedContextUpdate = (props) => {
   const { displaySuccessSnackBar } = useSnackBarService(); 
@@ -25,7 +24,6 @@ const useOutdatedContextUpdate = (props) => {
   const isPublished = useSelector((state) => state.workspaceStore.isPublished);
   const isCanvasLocked = useSelector((store) => store.workspaceStore.isCanvasLocked);
   const isEyeCanvasPublished = useSelector((store) => store.workspaceStore.isEyeCanvasPublished);
-  const isProjectArchived = useSelector((state) => state.workspaceStore.selectedProject?.projectStatus === ARCHIVED);
   const workSpaceSliceInfo = useSelector(
     (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo
 );
@@ -46,7 +44,6 @@ const useOutdatedContextUpdate = (props) => {
 
   const closeContextPopup = () => {
     dispatch(setOpenOutdatedContextPopup(false));
-    dispatch(disableAllButtonsInWorkSpace());
   };
 
   const contextUpdate = () => {
@@ -59,6 +56,7 @@ const useOutdatedContextUpdate = (props) => {
         dispatch(setUpdatePullClicked(true));
         displaySuccessSnackBar(t("ContextUpdate"));
         dispatch(setIsPublished(!workSpaceSliceInfo?.isPublished));
+        closeContextPopup();
       }
     })
     .catch(error => {
@@ -78,7 +76,6 @@ const useOutdatedContextUpdate = (props) => {
     isPublished,
     contextUpdate,
     isCanvasLocked,
-    isProjectArchived,
     handleCreateVersion,
     isViewerRole,
     isEyeCanvasPublished

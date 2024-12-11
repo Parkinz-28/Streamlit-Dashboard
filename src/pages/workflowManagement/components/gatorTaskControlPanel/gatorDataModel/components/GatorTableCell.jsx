@@ -154,9 +154,9 @@ function GatorTableCell({
 
   //get source node path 
   const sourceNodeDetails = (item) => {
-    const aliaseData = resolve(item?.value);
+    const sourceId = resolve(item?.value,{ resolveKey: SOURCENODEID });
     const result = workSpaceNodes?.find((data) => {
-        return data?.id == aliaseData?.sourceNodeId;
+        return data?.id == sourceId;
     });
     return result;
   };

@@ -11,7 +11,7 @@ import {
 } from "@hitachivantara/uikit-react-core";
 import { css } from '@emotion/css';
 import { taskExecutionStatus } from "@core/enums";
-import { OUTPUT, COMPLEX, OBJECT, EMPTY_VAL, ARCHIVED } from "@core/constants";
+import { OUTPUT, COMPLEX, OBJECT, EMPTY_VAL } from "@core/constants";
 import { getParsedValues } from "@core/utilities/dataModelUtilities";
 import { updateControlPanelValues } from "@pages/workflowManagement/components/store/workspaceSlice";
 import { useDispatch, useSelector } from "react-redux";
@@ -73,7 +73,7 @@ const EditTextModelPopUp = (props) => {
   );
 
   const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
-  const workspaceOutdated = useSelector((store) => store.workSpaceSaveInfo.workspaceOutdated);
+  const isCanvasLocked = useSelector((store) => store.workspaceStore.isCanvasLocked);
   const isReadOnly =
     props?.parameterDetails?.value?.isReadOnly ||
     nodeStatus === taskExecutionStatus.Success ||
@@ -84,7 +84,7 @@ const EditTextModelPopUp = (props) => {
     props.type === OUTPUT ||
     props?.isVectorGenerated ||
     !props.isEnabled ||
-    workspaceOutdated === ARCHIVED ||
+    isCanvasLocked ||
     isViewerRole || props.isProjectArchived;
 
   let aliaseData = null;

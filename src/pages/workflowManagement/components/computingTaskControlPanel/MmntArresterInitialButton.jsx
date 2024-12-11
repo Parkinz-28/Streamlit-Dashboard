@@ -10,7 +10,6 @@ import {
   INDEX_MATCH
 } from "@core/constants";
 import { useSelector } from "react-redux";
-import { projectStatus } from "@core/enums";
 import { arresterTaskIdExists } from "@core/utilities/arresterTableUtilities";
 import useControlPermissionService from '@core/controls/useControlPermissionService';
 import { AccessData } from '@core/controlAccessIds';
@@ -84,16 +83,15 @@ const MmntArresterInitialButton = ({
     const hasAccess = getControlPermission(AccessData.arresterTableAccess.accessId) && !isPublished;
     const additionalConfiguration = useSelector((state) => state.workspaceStore.canvas.selectedNode?.additional_configuration);
   
-    const currentProjectStatus = useSelector((state) => state.workspaceStore.selectedProject.projectStatus);
-    const workspaceOutdated = useSelector((store) => store.workSpaceSaveInfo.workspaceOutdated);
+    const isCanvasLocked = useSelector((store) => store.workspaceStore.isCanvasLocked);
   
     const classes = styles;
     const isAddParameterButtonVisible = MMT_TASKID.includes(taskId) || modelData.input === null;
     const isGenerateTableButtonVisible = arresterTaskIdExists(studyResourceGroupId);
-    const isProjectArchived = currentProjectStatus === projectStatus.Archived.toUpperCase() || workspaceOutdated === projectStatus.Archived.toUpperCase() || isPublished;
+    const isWorkSpaceLocked = isCanvasLocked || isPublished;
   
-    const tableIconAlt = isProjectArchived ? t("ArchivedTableIconAlt") : t("ActiveTableIconAlt");
-    const tableIconSrc = isProjectArchived || !hasAccess ? ICONS.TABLE : ICONS.BLUEARRESTERTABLE;
+    const tableIconAlt = isWorkSpaceLocked ? t("ArchivedTableIconAlt") : t("ActiveTableIconAlt");
+    const tableIconSrc = isWorkSpaceLocked || !hasAccess ? ICONS.TABLE : ICONS.BLUEARRESTERTABLE;
     const indexMatchType = additionalConfiguration?.ControlPanelType === INDEX_MATCH;
     const isAddParameterBtnDisabled = useSelector((state) =>  state.workspaceStore.canvas.selectedNode.possibleSources.length === 0) ;
     const isDisabled = !hasAccess || isAddParameterBtnDisabled;

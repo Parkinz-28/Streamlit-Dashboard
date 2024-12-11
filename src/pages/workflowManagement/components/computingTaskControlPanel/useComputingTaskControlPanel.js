@@ -7,7 +7,7 @@ import { useLazyQuery, useMutation, useSubscription } from "@apollo/client";
 
 import { GET_TASK_DETAILS, GET_TASK_DETAILS_OUTPUT } from "@core/services/dataService/workSpace/queries";
 import { GET_NODE_STATUS_ID } from "@core/services/dataService/workSpace/subscription.js";
-import { taskExecutionStatus, projectStatus } from "@core/enums";
+import { taskExecutionStatus } from "@core/enums";
 import { validateVectorGenerator, updateParameterValues, getModifiedMetaData } from '../vectorGenerator/vectorGeneratorUtil';
 import { DISCARD_DRAFT_CHANGES } from "@core/services/dataService/workSpace/mutations";
 import { SIPL, LIPL, OTHER_EQUIPMENTS_PH_PH_GROUP_IDS, NULL_BINDING, AC_DC_ARRESTER_AND_MCP_CREEPAGE_GROUP_IDS, AC_DC_ARRESTOR_GROUP_IDS, SINGLE_SPACE, UNDER_SCORE, DEFAULTVECTORTABNAME, EMPTY_VALUE, ID, AC_DC_ARRESTOR_TASKIDS, CONTEXT_CLICKED_FLAG } from "@core/constants";
@@ -43,8 +43,6 @@ const useComputingTaskControlPanel = (props) => {
 
   const getNodes = useSelector((workspaceManagementSlice)=> workspaceManagementSlice.workSpaceSaveInfo.reactFlowInstance.getNodes);
 
-  const outdatedPopup = useSelector((store) => store.workSpaceSaveInfo.outdatedPopup);
-  const workspaceOutdated = useSelector((store) => store.workSpaceSaveInfo.workspaceOutdated);
   const updatedAt = useSelector((store) => store.workSpaceSaveInfo.workspaceUpdatedAt);
   const isCanvasLocked = useSelector((store) => store.workspaceStore.isCanvasLocked);
   const additionalConfigurationDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.additional_configuration);
@@ -81,7 +79,6 @@ const useComputingTaskControlPanel = (props) => {
   const showHideVectorGenerator = useSelector((state) => state.workspaceStore.showVectorGenerator);
   const arresterError = useSelector((state) => state.workspaceStore.arresterError);
   const isPublished = useSelector((state) => state.workspaceStore.isPublished);
-  const currentProjectStatus = useSelector((state) => state.workspaceStore.selectedProject.projectStatus);
 
   const controlPanelData = useSelector((appstore) => appstore.arresterTableStore.controlPanelData);
   const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
@@ -145,7 +142,7 @@ const useComputingTaskControlPanel = (props) => {
       return false;
   };
 
-  const isArchivedOrPublished = currentProjectStatus === projectStatus.Archived.toUpperCase() || workspaceOutdated === projectStatus.Archived.toUpperCase() || isPublished;
+  const isArchivedOrPublished = isCanvasLocked || isPublished;
   let validateVectorGeneratorFlag = validateVectorGenerator(initValues, inputMetaDataDetails);
   const initialInputMetaData =   
       {
@@ -390,7 +387,7 @@ const useComputingTaskControlPanel = (props) => {
   }
 
   const handlePanelClose = () => {
-    if (isDirty === true && !outdatedPopup) {
+    if (isDirty === true && !isCanvasLocked) {
       props.handleConfirmationModal();
       setDisplayPanel(true);
     }
@@ -559,7 +556,6 @@ const useComputingTaskControlPanel = (props) => {
     description,
     label,
     taskInstanceId,
-    outdatedPopup,
     isCanvasLocked,
     nodeIcons,
     additionalConfigurationDetails

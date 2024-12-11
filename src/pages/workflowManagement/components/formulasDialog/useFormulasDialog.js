@@ -22,7 +22,6 @@ import {
   PREFIX_OUTPUT,
   ID
 } from "@core/constants";
-import { projectStatus } from '@core/enums';
 import { PREDEFINED_LIPL_SIPL_LIST, GET_PREDEFINED_VARIABLES } from "@core/services/dataService/workSpace/queries";;
 import { utilityServiceApiRequest } from "@core/services/authService/authConfig";
 import { stringSplitRegex, AlphaSpecialChar, specialCharacterRegex, alphanumericRegex } from "@core/utilities/regex";
@@ -109,7 +108,7 @@ const useFormulasDialog = (props) => {
     );
   const isPublished = useSelector((state) => state.workspaceStore.isPublished);
   const workSpaceId = useSelector((state) => state.workspaceStore.canvas.workSpace.workspaceId);
-  const workspaceOutdated = useSelector((store) => store.workSpaceSaveInfo.workspaceOutdated);
+  const isCanvasLocked = useSelector((store) => store.workspaceStore.isCanvasLocked);
   const workSpaceSliceId = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.workSpaceId);
   const isDirty = useSelector((state) => state.workspaceStore.canvas?.selectedNode?.Input.IsInputDirty);
   const {label, taskId} = useSelector((state) => {
@@ -121,7 +120,6 @@ const useFormulasDialog = (props) => {
   });
   const inputMetaDataDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.InputMetadata);
   const workSpaceNodes = useSelector((state) => state.workspaceStore.canvas.workSpace?.Nodes);
-  const currentProjectStatus = useSelector((state) => state.workspaceStore.selectedProject.projectStatus);
   const isFormulaExpressionDirty = useSelector((state) => state.formulasStore.isFromulaFormDirty);
   const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
   const { resolve } = metaDataService(inputMetaDataDetails);
@@ -130,7 +128,7 @@ const useFormulasDialog = (props) => {
     SIPL: SIPLANDLIPLINITIALSTATE,
     LIPL: SIPLANDLIPLINITIALSTATE,
   };
-  const isArchivedOrPublished = currentProjectStatus === projectStatus.Archived.toUpperCase() || workspaceOutdated === projectStatus.Archived.toUpperCase() || isPublished;
+  const isArchivedOrPublished = isCanvasLocked || isPublished;
   let expressionErrorArray = [];
 
   const { loading: loadingPredefinedLiplSipl, data: predefinedLiplSiplData } =
