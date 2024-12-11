@@ -66,7 +66,7 @@ const useGatorTaskControlPanel = (props) => {
   const isCanvasLocked = useSelector((store) => store.workspaceStore.isCanvasLocked);
 
   // conditions in which the gator cannot be editable (user does not see option to enter "edit mode")
-  const unEditable = isPublished || isViewerRole || selectedTaskNodeDetails.type !== taskNodeTypes.aggregator || isCanvasLocked;
+  const unEditable = isPublished || isViewerRole || selectedTaskNodeDetails?.type !== taskNodeTypes.aggregator || isCanvasLocked;
   // the flag that checks if the gator is currently in edit or readonly mode
   const [readOnly, setReadOnly] = useState(unEditable);
   // if for any reason, unEditable becomes true from false, then we must update the value of readOnly
