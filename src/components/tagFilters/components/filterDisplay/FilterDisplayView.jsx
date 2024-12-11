@@ -101,7 +101,6 @@ function FilterDisplayView(props) {
       maxHeight: "250px",
       padding: "10px",
       width: "max-content",
-      position: "absolute",
     }),
     contentGroup: css({
       maxHeight: "170px",

@@ -41,12 +41,11 @@ const useCalculateButton = (props) => {
   const numberOfFiles = useSelector((state) => state.workspaceStore.canvas.selectedNode.Input?.numberOfFiles);
   const isDirty = useSelector((state) => state.workspaceStore.canvas?.selectedNode?.Input.IsInputDirty);
   const isInputsHasAnyValidationErrors = useSelector((state) => state.workspaceStore.canvas.selectedNode?.Input?.isInputsHasAnyValidationErrors);
-  const {taskId, taskName, studyResourceGroupId} = useSelector((store) => {
+  const {taskId, taskName} = useSelector((store) => {
     const nodeDetails = store.workspaceStore.canvas.selectedNode.nodeDetails;
     return {
       taskId: nodeDetails?.data?.taskId,
       taskName: nodeDetails?.data?.taskName,
-      studyResourceGroupId: nodeDetails?.data?.study_resource_group_id
     };
   });
   const isPublished = useSelector((state) => state.workspaceStore.isPublished);
@@ -58,6 +57,7 @@ const useCalculateButton = (props) => {
   const historyParamId = searchParams?.get(HISTORY);
   const { handlePanelResponseData } = useDataProcessing();
   const updatedNodeStatus = useSelector((state) => state.workspaceStore.nodeStatusObject?.[taskInstanceId])
+  const isArresterTask = useSelector((state) => state.workspaceStore.canvas.selectedNode.additional_configuration?.isArresterTask ?? false);
 
   useEffect(() => {
     setExecutionStatus(updatedNodeStatus)
@@ -210,7 +210,7 @@ const useCalculateButton = (props) => {
 
   return {
     calculateClicked, handleCancelRunningExecution, handleCalculate, calculating, executionStatus, onDownloadClick, isDownloadDialogOpened, closeDownload, selectOption, isAssetDialogOpened, closeAsset, enableInputControlPanel,
-    numberOfFiles, taskId, taskName, isArchivedOrPublished, studyResourceGroupId
+    numberOfFiles, taskId, taskName, isArchivedOrPublished, isArresterTask
   };
 };
 

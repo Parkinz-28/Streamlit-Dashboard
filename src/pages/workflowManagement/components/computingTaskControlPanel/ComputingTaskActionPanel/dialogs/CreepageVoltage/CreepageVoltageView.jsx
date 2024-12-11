@@ -14,9 +14,7 @@ import {
 import { defaultAppStyles } from "@core/themes/defaultAppStyles";
 import SLDAsymWithLabels from "./SLDAsymWithLabels";
 import SLDSymWithLabels from "./SLDSymWithLabels";
-import { MCPCREEPAGE_ASYMMETRICAL_TASKIDS, MCPCREEPAGE_SYMMETRICAL_TASKIDS} from "@core/constants";
 import { css } from "@emotion/css";
-
 
 const styles = {
   dialogStyle: css({
@@ -55,12 +53,20 @@ const styles = {
     justifyContent: "center",
   }),
 };
+
+const COMPONENT_MAPPING = {
+  SLDSymWithLabels: SLDSymWithLabels,
+  SLDAsymWithLabels: SLDAsymWithLabels,
+};
+
 const CreepageVoltageView = (props) => {
   const { t } = useTranslation();
   const classes = styles;
   const appStyles = defaultAppStyles;
 
-  const taskId = useSelector((state) => state.workspaceStore.canvas.selectedNode?.nodeDetails?.data?.taskId);
+  // Get the component name 
+  const componentName = useSelector((state) =>state.workspaceStore.canvas.selectedNode.additional_configuration?.imagePopup?.componentName);
+  const RenderedComponent = COMPONENT_MAPPING[componentName];
   
   return (
     <>
@@ -79,8 +85,7 @@ const CreepageVoltageView = (props) => {
         </HvDialogTitle>
         <HvDialogContent className={classes.contentStyle}>
           <div className={classes.imgBoxStyle}>
-            {MCPCREEPAGE_ASYMMETRICAL_TASKIDS.includes(taskId) ? 
-              (<SLDAsymWithLabels />) :  MCPCREEPAGE_SYMMETRICAL_TASKIDS.includes(taskId) ? (<SLDSymWithLabels />)
+            {RenderedComponent ? (<RenderedComponent />) 
              : (
               <HvLoading className={classes.content} />
             )}

@@ -346,8 +346,8 @@ export const CANVAS_HISTORY = gql `mutation GetCanvasHistory($workspaceid: Int!)
 }`
 
 export const GET_MAPPING_PARAMETERS_LIST = gql `
-query GetListMappingParameter($workspaceid: Int!, $target: jsonb!, $sources: jsonb!, $source_node_ids:  _int4,$p_target_node_id:Int!,$target_node_metadata: jsonb) {
-  fn_check_circular_reference(args: {new_source_node_id: $source_node_ids, target_node_id: $p_target_node_id, target_node_metadata: $target_node_metadata, workspaceid: $workspaceid}) {
+query GetListMappingParameter($workspaceid: Int!, $target: jsonb!, $sources: jsonb!, $source_node_ids:  _int4,$p_target_node_id:Int!) {
+  fn_check_circular_reference(args: {new_source_node_id: $source_node_ids, target_node_id: $p_target_node_id, workspaceid: $workspaceid}) {
     workspace_id
   }
   fn_get_node_parameter_list_mapping(

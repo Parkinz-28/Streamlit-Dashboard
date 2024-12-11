@@ -19,7 +19,6 @@ import {
   TASK_STATUS_DUPLICATE,
   TASK_STATUS_METADETA
 } from "@core/constants";
-import { arresterTaskIdExists } from "@core/utilities/arresterTableUtilities";
 import adjustCanvasViewport from "@core/utilities/canvasViewPortAdjust";
 import { useSelector } from "react-redux";
 import { AccessData } from "@core/controlAccessIds";
@@ -295,8 +294,7 @@ const TaskNode = (props) => {
         } ${classes.nodeWrapper}`;
       break;
     case statusData?.task_instance_execution?.[0]?.execution_status ===
-      taskExecutionStatus.Draft &&
-      arresterTaskIdExists(props?.data?.study_resource_group_id):
+      taskExecutionStatus.Draft :
       className = `${classes.notExecutedStyle} ${props?.data?.id === taskInstanceId ? classes.selectedNotExecutedNode : ""
         }`;
       break;

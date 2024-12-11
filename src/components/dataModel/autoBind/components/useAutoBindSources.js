@@ -14,7 +14,7 @@ const useAutoBindSources = (props) => {
     const [anchorEl, setAnchorEl] = useState(null)
     const [hoveredRow, setHoveredRow] = useState([]);
     const [toggle, setToggle] = useState(false);
-    const { workSpaceId, TargetInstance, inputMetaDataDetails } = props;
+    const { workSpaceId, TargetInstance } = props;
     const { displayErrorSnackBar } = useSnackBarService();
     const [getMappingParameters, { loading: parametersLoading  }] = useLazyQuery(GET_MAPPING_PARAMETERS_LIST, { fetchPolicy: 'no-cache' });
     const getCanvasDetails = useSelector(
@@ -71,7 +71,6 @@ const useAutoBindSources = (props) => {
                         "sources": sourceInstances,
                         "source_node_ids":`{${sourceNodeIdsString}}`,
                         "p_target_node_id":TargetInstance?.id,
-                        "target_node_metadata": inputMetaDataDetails,
                     }
                 }, {
                     fetchPolicy: 'network-only'

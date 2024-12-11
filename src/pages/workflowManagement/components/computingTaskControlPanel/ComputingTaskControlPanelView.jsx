@@ -21,21 +21,16 @@ import {
 
 import { ICONS } from "@assets/icons/icons";
 import {
-  MCPCREEPAGE_ASYMMETRICAL_TASKIDS,
-  MCPCREEPAGE_SYMMETRICAL_TASKIDS,
   MMT_TASKID,
   DEFAULTVECTORTABNAME,
   ROLE_PRIVILEGES,
   CTL_HARMONICS_TASKID,
-  CTL_PRE_PROCESSING_TASKID,
   HARMONICS_FILE_EXT,
   DRAFT_NODE,
-  FILE_PROCESSING,
   INDEX_MATCH
 } from "@core/constants";
 import { taskExecutionStatus } from "@core/enums";
 import { checkPrivileges } from "@core/utilities/privileges";
-import { arresterTaskIdExists } from "@core/utilities/arresterTableUtilities";
 
 import { MinMaxDialogView } from "@components";
 import DataModelTable from "@components/dataModel/DataModelTable";
@@ -127,7 +122,6 @@ function ComputingTaskControlPanelView(props) {
     setSearchParams,
     taskId,
     isArchivedOrPublished,
-    studyResourceGroupId,
     taskName,
     description,
     label,
@@ -159,15 +153,14 @@ function ComputingTaskControlPanelView(props) {
   const isCurrentNodeSuccess = statusEqualityCheck(executionStatus, taskExecutionStatus.Success);
   const matFiles = fileCount?.filter(item => HARMONICS_FILE_EXT.some(extension => item?.fileName?.endsWith(extension)));
   const outPutControlPanelLoader = statusEqualityCheck(executionStatus, taskExecutionStatus.Queued) || statusEqualityCheck(executionStatus, taskExecutionStatus.Calculating) || loadingInOut || loadingOut || isLoading || outputUpdate;
-  const ifRenderVectorGeneratorButton = isVectorValidationRequired && !MMT_TASKID?.includes(taskId) && !CTL_HARMONICS_TASKID?.includes(taskId) && taskId !== CTL_PRE_PROCESSING_TASKID;
+  const ifRenderVectorGeneratorButton =additionalConfigurationDetails?.isVectorGeneratorRequired;
   const isAutoBindButtonVisible =
+        !additionalConfigurationDetails?.autoBindingNotSupported &&
         !isPublished &&
-        !arresterTaskIdExists(studyResourceGroupId) &&
         !isArchivedOrPublished &&
         !isViewerRole &&
         !isCurrentNodeSuccess &&
         !loadingInOut &&
-        !MMT_TASKID?.includes(taskId) &&
         !currentExecutingStatus(nodeStatus) &&
         !newCalculateButtonVisible;
 
@@ -407,7 +400,7 @@ function ComputingTaskControlPanelView(props) {
   const bannerDisplayed = isCanvasLocked || outdatedPopup ? classes.expandedWithBanner : classes.expanded;
 
   const renderHarmonicsOutputDataModel = () => {
-    return CTL_HARMONICS_TASKID.includes(taskId) ?
+    return additionalConfigurationDetails?.IsFileProducer ?
       <HarmonicsOutputDataModel
         executionStatus={executionStatus}
         panelToggle={panelToggle}
@@ -503,7 +496,7 @@ function ComputingTaskControlPanelView(props) {
   };
 
   const renderArresterTableButton = () => {
-    return !isArchivedOrPublished && arresterTaskIdExists(studyResourceGroupId) &&
+    return !isArchivedOrPublished && additionalConfigurationDetails?.isArresterTask &&
       (
         <HvButtonWrapper {...AccessData.inputPanelAccess} accessType={AccessType.visibility} andAccess={executionStatus === taskExecutionStatus.Success || currentExecutingStatus(nodeStatus)}
           variant="secondarySubtle"
@@ -604,7 +597,7 @@ function ComputingTaskControlPanelView(props) {
   };
 
   const renderControlPanelContent = () => {
-    if ((arresterTaskIdExists(studyResourceGroupId) || MMT_TASKID?.includes(taskId) || additionalConfigurationDetails?.ControlPanelType === INDEX_MATCH) && !isLoading && checkNodeStatus ) {
+    if ((additionalConfigurationDetails?.isArresterTask|| MMT_TASKID?.includes(taskId) || additionalConfigurationDetails?.ControlPanelType === INDEX_MATCH) && !isLoading && checkNodeStatus ) {
       return (
         <MmntArresterInitialButton
           panelToggle={panelToggle}
@@ -613,7 +606,7 @@ function ComputingTaskControlPanelView(props) {
           onGenerateTableClick={onGenerateTableClick}
         />
       )
-    } else if (additionalConfigurationDetails?.ControlPanelType === FILE_PROCESSING) {
+    } else if (additionalConfigurationDetails?.IsFileProcessor) {
       return (
         <AddSourceButtonView />
       )
@@ -760,14 +753,13 @@ function ComputingTaskControlPanelView(props) {
                       </HvTypography>
                     </HvButtonWrapper>
                   )}
-                {MCPCREEPAGE_ASYMMETRICAL_TASKIDS.includes(taskId) ||
-                  MCPCREEPAGE_SYMMETRICAL_TASKIDS.includes(taskId) ? (
+                {additionalConfigurationDetails?.imagePopup ? (
                   <HvButton
                     onClick={() => handleCreepageVoltageSLD()}
                     variant="secondaryGhost"
                     id="creepageVoltageSLDBtn"
                   >
-                    {t("creepageVoltageSLD")}
+                    {additionalConfigurationDetails?.imagePopup?.buttonName}
                   </HvButton>
                 ) : (
                   ""

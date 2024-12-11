@@ -13,7 +13,6 @@ import {
   MCA_ON,
   TASK_HISTORY,
 } from "@core/constants";
-import { arresterTaskIdExists } from "@core/utilities/arresterTableUtilities";
 import styled, { keyframes } from "styled-components";
 import useCalculateButton from "./useCalculateButton";
 import ExportToCSV from "../dialogs/ExportToCSV/ExportToCSV";
@@ -77,7 +76,7 @@ function CalculateButton(props) {
     numberOfFiles,
     taskName,
     isArchivedOrPublished,
-    studyResourceGroupId,
+    isArresterTask
   } = useCalculateButton(props);
 
   const styles = {
@@ -156,7 +155,7 @@ function CalculateButton(props) {
   ];
 
   const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
-  const checkedForDisable = ((arresterTaskIdExists(studyResourceGroupId) ) && (executionStatus === "" || executionStatus === taskExecutionStatus.NotSaved)) || props.hasFormulaErrors || calculateClicked;
+  const checkedForDisable = (isArresterTask && (executionStatus === "" || executionStatus === taskExecutionStatus.NotSaved)) || props.hasFormulaErrors || calculateClicked;
   const copyedCheck = checkedForDisable ||  (executionStatus === taskExecutionStatus.CopiedNotSaved && copiedNodeCurrentStatus === taskExecutionStatus.Uninitialized);
   const executionStatusCheck = copyedCheck || executionStatus === taskExecutionStatus.Uninitialized || executionStatus === taskExecutionStatus.PreparationNeeded;
   const checkAllStatus = executionStatusCheck || (taskName === MCA_OFF || taskName === MCA_ON) || numberOfFiles === 0
