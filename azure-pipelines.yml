@@ -134,7 +134,7 @@ stages:
 
   - stage: Build_DeployNonStandard
     displayName: "Build&DeployNonStandard"
-    condition: and(eq('${{ parameters.Deploymentype }}','NonStandard'),notIn('${{ parameters.EnvName }}', 'stage'),ne(variables['build.sourceBranch'],'refs/heads/main'))
+    condition: and(eq('${{ parameters.Deploymentype }}','NonStandard'),notIn('${{ parameters.EnvName }}', 'stage','qa'),ne(variables['build.sourceBranch'],'refs/heads/main'))
     variables:
       - ${{ if and(eq(variables['build.sourceBranch'],'refs/heads/dev'),eq(parameters.EnvName, 'test')) }}:
         - group: hvdcgridstar-${{parameters.EnvName}}
