@@ -11,8 +11,7 @@ import useHandleTaskNodeBindNavigation from "./useHandleTaskNodeBindNavigation";
 import { useLazyQuery } from "@apollo/client";
 import { GET_NODE_SELECTOR_BINDING_OPTIONS } from "@core/services/dataService/workSpace/queries";
 import { createSelector } from "@reduxjs/toolkit";
-import { useEffect, useState } from "react";
-import React from "react";
+import React, { useEffect, useState } from "react";
 import PropTypes from "prop-types";
 
 function TaskSelectorDropdown({nodeFilterParams, parameterKey, groupKey, parameterDetails, initInputKeys}) {
