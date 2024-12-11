@@ -60,11 +60,11 @@ const metaDataService = (inputMetaData) => {
     let metaDataKey = getNewBindingAlias();
   
     // checking whether current binding key already exists in aliases data ( edit flow )
-    if (allBindingKeys.includes(editBindingKey)) {
+    if (allBindingKeys?.includes(editBindingKey)) {
       metaDataKey = editBindingKey;
     }
 
-    const validatedParamValue = (sourceParamValue.includes(",") || sourceParamValue.includes(";") || isNaN(sourceParamValue))
+    const validatedParamValue = (sourceParamValue?.includes(",") || sourceParamValue?.includes(";") || isNaN(sourceParamValue))
                                   ? sourceParamValue
                                   : parseFloat(sourceParamValue);
 
