@@ -6,7 +6,7 @@ import { useLazyQuery, useSubscription } from "@apollo/client";
 import useConfirmationService from "@core/utilities/useConfirmationService";
 import ROUTECONSTANT from "@core/routeConstants";
 import { handleLogout } from "@core/services/authService/authService";
-import { setWorkspaceId, setInvalidTaskDuplicateNodes, setProjectIconClick, setAllVersions, setHomeButtonClicked, setOutdatePopup, setOutdatedPopupStatus, setWorkspaceUsedBy, resetButtons, onHomeClicked } from "@pages/workflowManagement/workspaceManagementSlice";
+import { setWorkspaceId, setInvalidTaskDuplicateNodes, setProjectIconClick, setAllVersions, setHomeButtonClicked, setWorkspaceUsedBy, onHomeClicked } from "@pages/workflowManagement/workspaceManagementSlice";
 import { GET_PROJECT_NAME } from "@core/services/dataService/workSpace/queries";
 import { ROLE_CHANGE_MESSAGE, ROLE_REMOVE_MESSAGE, EVENTS, SESSION_EXPIRY_DURATION, SELECTED_VERSION, NO_STORAGE_VERSION, IS_LOGGED_IN } from "@core/constants";
 import { minutesDiff } from "@core/utilities/dateFormatUtilities";
@@ -45,7 +45,7 @@ const useAppBar = () => {
   const [projectDetail, setProjectDetail] = useState();
   const isDirty = useSelector((state) => state.workspaceStore.canvas?.selectedNode?.Input.IsInputDirty);
   const isBannerDirty = useSelector((state) => state.workspaceStore.IsBannerSettingDirty);
-  const outdatedPopup = useSelector((store) => store.workSpaceSaveInfo.outdatedPopup);
+  const outdatedPopup = useSelector((store) => store.workspaceStore.outdatedPopup);
   const isAggregatorPanelDirty = useSelector((state) => state.gatorStore.IsAggreInputDirty);
   const projectInfo = useSelector(
     (state) => state.workspaceStore.selectedProject
@@ -110,10 +110,7 @@ const useAppBar = () => {
     } else {
       Navigate(`/${ROUTECONSTANT.PROJECT}`)
       dispatch(setAllVersions([]));
-      dispatch(setOutdatePopup(false));
-      dispatch(setOutdatedPopupStatus(false));
       dispatch(updateIsPublished(false));
-      dispatch(resetButtons());
       dispatch(setSelectedNodeDetails({}));
       sessionStorage.setItem(SELECTED_VERSION, NO_STORAGE_VERSION);
       dispatch(setWorkspaceId(null));

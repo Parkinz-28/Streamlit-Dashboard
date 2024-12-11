@@ -96,7 +96,8 @@ const useNewVersionPopup = (props) => {
     handleOptionSelection,
     handleCreateVersionAction,
     versionNotes, setVersionNotes,
-    selectedOption,
+    selectedOption, setSelectedOption,
+    currentWorkspaceId,
     charCount, setCharCount, workspaceAllVersionDetails, showVersionPopup
   };
 };

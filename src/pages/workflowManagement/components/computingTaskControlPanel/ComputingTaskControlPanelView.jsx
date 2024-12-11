@@ -126,7 +126,6 @@ function ComputingTaskControlPanelView(props) {
     description,
     label,
     taskInstanceId,
-    outdatedPopup,
     isCanvasLocked,
     nodeIcons,
     additionalConfigurationDetails
@@ -397,7 +396,7 @@ function ComputingTaskControlPanelView(props) {
         return ICONS.FORMULAICON
     }
   };
-  const bannerDisplayed = isCanvasLocked || outdatedPopup ? classes.expandedWithBanner : classes.expanded;
+  const bannerDisplayed = isCanvasLocked ? classes.expandedWithBanner : classes.expanded;
 
   const renderHarmonicsOutputDataModel = () => {
     return additionalConfigurationDetails?.IsFileProducer ?

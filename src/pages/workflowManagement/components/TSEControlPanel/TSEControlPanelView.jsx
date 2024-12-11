@@ -57,7 +57,6 @@ function TSETaskControlPanelView(props) {
     isInputsHasAnyValidationErrors,
     versionNum,
     searchParams,
-    outdatedPopup,
     isCanvasLocked,
     taskInstanceId,
     taskId,
@@ -97,7 +96,7 @@ function TSETaskControlPanelView(props) {
       )
     }
   ]
-  const bannerDisplayed = isCanvasLocked || outdatedPopup ? classes.expandedWithBanner : classes.expanded;
+  const bannerDisplayed = isCanvasLocked ? classes.expandedWithBanner : classes.expanded;
   return (
     <>
       {searchParams.get(ID) && displayPanel && (

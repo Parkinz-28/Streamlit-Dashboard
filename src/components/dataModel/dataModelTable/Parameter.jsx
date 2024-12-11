@@ -19,7 +19,6 @@ import {
   MMT_TASKID,
   OBJECT,
   MAX_CHAR_CTRL_PANAL_INPUT,
-  ARCHIVED,
   MODEL_KEYS,
   GUIUNIT,
   VALUE,
@@ -196,9 +195,7 @@ const Parameter = (props) => {
         : ""
     )
     .pop();
-  const workspaceOutdated = useSelector(
-    (store) => store.workSpaceSaveInfo.workspaceOutdated
-  );
+    const isCanvasLocked = useSelector((store) => store.workspaceStore.isCanvasLocked);
 
   const dispatch = useDispatch();
   const { t } = useTranslation();
@@ -234,18 +231,13 @@ const Parameter = (props) => {
   const isPreliminaryApproved = statuses.includes(
     selectedTaskNodeDetails?.data?.current_status
   );
-  const isProjectArchived = useSelector(
-    (state) =>
-      state.workspaceStore.selectedProject?.projectStatus === ARCHIVED
-  );
   const isPublished = useSelector((state) => state.workspaceStore.isPublished);
 
   const readOnly =
     isViewerRole ||
     isPreliminaryApproved ||
-    workspaceOutdated === ARCHIVED ||
+    isCanvasLocked ||
     currentExecutingStatus ||
-    isProjectArchived ||
     isPublished;
 
   const isFirstGreaterThanSecond = (firstValue, secondValue) => {

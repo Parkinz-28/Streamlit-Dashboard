@@ -50,9 +50,6 @@ import {
     setWorkspaceId,
     setAllVersions,
     setWorkspaceUpdatedAt,
-    setOutdatePopup,
-    setOutdatedPopupStatus,
-    resetButtons,
     setWorkSpaceChangesDoneBy,
     setReleaseNotesAndOutputStatus,
     setUpdatePullClicked,
@@ -67,9 +64,9 @@ import useSnackBarService from "@core/utilities/useSnackBarService";
 
 import { GET_PROJECT_SELECTED_STUDIES, GET_PROJECT_NAME, GET_WORKSPACE_DETAIL, GET_ALL_PROJECT_ID }
     from "@core/services/dataService/workSpace/queries.js";
-import { UPDATE_TIME_SUBSCRIPTION, CONTEXT_UPDATE_STATUS, GET_EDGES } from "@core/services/dataService/workSpace/subscription";
+import { UPDATE_TIME_SUBSCRIPTION, CONTEXT_UPDATE_STATUS, GET_EDGES, TASK_UPGRADE_PROGRESS } from "@core/services/dataService/workSpace/subscription";
 import { displayTemplates, loadSelectedStudies, resetTemplates, updateSelectedStudyId, cancelTemplate } from "@components/predefinedTemplates/store/predefinedTemplatesSlice.js";
-import { setSelectedNodeDetails, setWorkSpaceData, setControlPanelDirty, addingNodeToWorkspace, setInitialNodesData, confirmtionModalPopup, updateIsPublished, updateNavigationNodeDetails, setselectedNodeId, setArresterError, loadProjectDetails, setStationData, lockCanvasOutdated, setOpenOutdatedContextPopup, getStatusOfPublishBtnOnCanvasLoad, controlPanelOpen, controlPanelClose, resetSelectedNode, setPossibleSources, initiateCalculation, resetCalculationTrigger, resetNodeStatusObject } from "./components/store/workspaceSlice";
+import { setSelectedNodeDetails, setWorkSpaceData, setControlPanelDirty, addingNodeToWorkspace, setInitialNodesData, confirmtionModalPopup, updateIsPublished, updateNavigationNodeDetails, setselectedNodeId, setArresterError, loadProjectDetails, setStationData, setOpenOutdatedContextPopup, controlPanelOpen, controlPanelClose, resetSelectedNode, setPossibleSources, initiateCalculation, resetCalculationTrigger, resetNodeStatusObject, setOutdatePopup, setIsTaskUpgradeInProgress, setBatchUpgradeProgress, setIsContextOutdated } from "./components/store/workspaceSlice";
 import { setAggregatorPanelDirty, setGatorRenderData, setGatorValuesData } from '@pages/workflowManagement/components/gatorTaskControlPanel/store/gatorSlice';
 
 import { GET_USER_ROLE_PRIVILEGES } from "@core/services/dataService/role/queries";
@@ -84,6 +81,7 @@ import useDataProcessing from "@customHooks/useDataProcessing";
 import { GET_TASK_DETAILS } from "@core/services/dataService/workSpace/queries";
 import useCalculate from "@customHooks/useCalculate";
 import { formulaEvaluationWrapperRequest } from "@core/services/executionService/formulaEvaluationRequest";
+
 const nodeTypes = {
     text: planeTextNode,
     task: TaskNode,
@@ -103,12 +101,11 @@ const useWorkSpaceCanvas = () => {
     const workSpaceSliceInfo = useSelector(
         (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo
     );
-    const workspaceOutdated = useSelector((store) => store.workSpaceSaveInfo.workspaceOutdated);
+    const isCanvasLocked = useSelector((store) => store.workspaceStore.isCanvasLocked);
     const [selectedNode, setNode] = useState(null);
     const [multiSelectedNode,setMultiSelectedNode] = useState([])
     const [studyFlag, setStudyFlag] = useState(false);
-    const [currentProjectStatus, setCurrentProjectStatus] = useState(null);
-    const propsisProjectArchived = currentProjectStatus?.toUpperCase() === projectStatus.Archived.toUpperCase() || workspaceOutdated?.toUpperCase() === projectStatus.Archived.toUpperCase();  //TODO: update with currentProjectStatus === projectStatus.ARCHIVED
+    const currentProjectStatus = useSelector(store => store.workspaceStore.selectedProject); 
     const [studyId, setStudyId] = useState(null);
     const [getWorkspaceData, { loading: workspaceloading }] = useMutation(GET_WORKSPACE_DETAIL, {fetchPolicy: 'no-cache', refetchQueries: [{query: GET_USER_ROLE_PRIVILEGES}]});
     const [getProjectStatus] = useLazyQuery(GET_PROJECT_NAME, { fetchPolicy: 'no-cache' })
@@ -126,7 +123,7 @@ const useWorkSpaceCanvas = () => {
     const isPublishClicked = workSpaceSliceInfo.isPublished;
     const isUpdatePullClicked = workSpaceSliceInfo.updatePullClicked;
     const [selectedStudies, setSelectedStudies] = useState();
-    const outdatedPopup = useSelector((store) => store.workSpaceSaveInfo.outdatedPopup);
+    const workspaceOutdated = useSelector((store) => store.workspaceStore.workspaceOutdated);
     const [dropDownOpen,setDropDownOpen] = useState(false);
     const [dropDownOpenHeader,setDropDownOpenHeader] = useState(false);
     const { autoSaveDroppedNodeDetails, autoSaveRepositionNode, autoSaveCanvasTextNode, autoSaveCanvasStationTagging, autoSaveCopiedNodes, reloadOnApiFail } = useAutoSave();
@@ -210,11 +207,10 @@ const useWorkSpaceCanvas = () => {
     const projectVisibility = useSelector((appStore) => appStore.predefinedTemplatesStore.selectedStudies);
     const stationData = useSelector((store) => store.workspaceStore.stationData);
     const openOutdatedContextPopup = useSelector((store) => store.workspaceStore.openOutdatedContextPopup);
-    const isWorkspaceOutdated = useSelector((store) => store.workspaceStore.isWorkspaceOutdated);
     const isPanelOpen = useSelector(  (state) => state.workspaceStore.isPanelOpen);
     const shouldTriggerCalculation = useSelector((state) => state.workspaceStore.shouldTriggerCalculation);
     const nodeDetails = useSelector((state) => state?.workspaceStore?.canvas?.selectedNode?.nodeDetails)
-
+    const isTaskUpgradeInProgress = useSelector(store => store.workspaceStore.isTaskUpgradeInProgress);
     const checkToDisplayConfMessage = isAggregatorPanelDirty  ? "AggregatorDirtyWarningMsg" : "DirtyWarningMsg"
 
     useSubscription(
@@ -224,14 +220,12 @@ const useWorkSpaceCanvas = () => {
             workspace_id:
               currentWorkspace?.workspaceId || workSpaceSliceInfo.workSpaceId,
           },
-          onSubscriptionData: (result) => {
-              if(result?.subscriptionData?.data?.workspace[0]?.updated_at !== updatedAt && result?.subscriptionData?.data?.workspace[0]?.updated_by !== workSpaceUsedBy?.user_id){
-                  dispatch(setWorkSpaceChangesDoneBy({...result?.subscriptionData?.data?.workspace[0]?.updated_by_user , lastupdated_at: result?.subscriptionData?.data?.workspace[0]?.workspace_updated_at?.updated_at} ));
+          onData: (result) => {
+              if(result?.data?.data?.workspace[0]?.updated_at !== updatedAt && result?.data?.data?.workspace[0]?.updated_by !== workSpaceUsedBy?.user_id){
+                  dispatch(setWorkSpaceChangesDoneBy({...result?.data?.data?.workspace[0]?.updated_by_user , lastupdated_at: result?.data?.data?.workspace[0]?.workspace_updated_at?.updated_at} ));
                   dispatch(setOutdatePopup(true));
-                  dispatch(setOutdatedPopupStatus(true));
-                  dispatch(lockCanvasOutdated(true));
               }
-              dispatch(setInvalidTaskDuplicateNodes(result?.subscriptionData?.data?.workspace[0]?.invalid_task_nodes));
+              dispatch(setInvalidTaskDuplicateNodes(result?.data?.data?.workspace[0]?.invalid_task_nodes));
           }
         }
       );
@@ -249,15 +243,38 @@ const useWorkSpaceCanvas = () => {
           }
     });
 
-    const { data: contextOutdatedData} = useSubscription(CONTEXT_UPDATE_STATUS,
+    useSubscription(CONTEXT_UPDATE_STATUS,
         {
             variables: {
             workspaceId: workSpaceSliceInfo?.workSpaceId,
             },
+            onData:(result) => { 
+                const isContextOutdated = result.data.data?.workspace[0]?.is_context_outdated;
+                if(isContextOutdated) {
+                    dispatch(setOpenOutdatedContextPopup(true));
+                }
+            }
         }
     );
 
-    const isContextOutdated = contextOutdatedData?.workspace[0]?.is_context_outdated;
+    useSubscription(TASK_UPGRADE_PROGRESS,
+        {
+            variables:{
+                workspaceId : workSpaceSliceInfo?.workSpaceId
+            },
+            onData:(res)=>{
+                let progress =
+                  res.data.data.fn_batch_upgrade_progress[0].progress;
+                const [success_count, total_count] = progress.split("/");
+                if (success_count !== total_count) {
+                  dispatch(setBatchUpgradeProgress(progress));
+                } else {
+                  dispatch(setBatchUpgradeProgress(""));
+                  isTaskUpgradeInProgress && dispatch(setIsTaskUpgradeInProgress(false)) && getWorkspaceDetailsApi();
+                }
+            }
+        }
+    )
     const historyParamId = searchParams?.get(HISTORY);
     const expandParamLabel = searchParams?.get(EXPAND);
     const taskInstanceId = searchParams?.get(ID);
@@ -276,13 +293,11 @@ const useWorkSpaceCanvas = () => {
     }, [shouldTriggerCalculation])
 
     useEffect(() => {
-        if(isContextOutdated) {
-            dispatch(setOpenOutdatedContextPopup(true));
-            dispatch(lockCanvasOutdated(true));
-        } else {
-            dispatch(lockCanvasOutdated(false));
+        if (shouldTriggerCalculation) {
+          onCalculate();
+          dispatch(resetCalculationTrigger());
         }
-      },[isContextOutdated])
+    }, [shouldTriggerCalculation])
 
     //management functions start
     useEffect(() => {
@@ -431,12 +446,12 @@ const useWorkSpaceCanvas = () => {
                     });
                 } else {
                     dispatch(setWorkspaceId(res?.data?.get_specific_or_latest_workspace_version[0]?.workspace_id))
-                    if (currentProjectStatus && currentProjectStatus?.toUpperCase() !== projectStatus.Archived.toUpperCase()) {
+                    if (currentProjectStatus?.projectStatus && currentProjectStatus?.projectStatus?.toUpperCase() !== projectStatus.Archived.toUpperCase()) {
                         dispatch(displayTemplates(false))
                     };
                 }
                 if (res?.data?.allversions?.length === 0) {
-                    dispatch(displayTemplates(currentProjectStatus === ACTIVE));
+                    dispatch(displayTemplates(currentProjectStatus?.projectStatus === ACTIVE));
                     dispatch(cancelTemplate(false));
                     dispatch(setMajorVersion(1));
                     dispatch(setAllVersions([{ version_num: '1', display_name: '1' }]));
@@ -463,9 +478,7 @@ const useWorkSpaceCanvas = () => {
                         : Navigate(`/${ROUTECONSTANT.WORKSPACE}/${urlProjectId}/${studyShortName}/V${workSpaceSliceInfo.majorVersion}/${searchParamExpand}`)
                 }
                 dispatch(setOutdatePopup(false));
-                dispatch(setOutdatedPopupStatus(false));
-                dispatch(resetButtons());
-                dispatch(getStatusOfPublishBtnOnCanvasLoad(res?.data?.get_specific_or_latest_workspace_version[0]?.is_context_outdated))
+                dispatch(setIsContextOutdated(res?.data?.get_specific_or_latest_workspace_version[0]?.is_context_outdated))
                 if (isUpdatePullClicked) {
                     dispatch(setUpdatePullClicked(false));
                 }
@@ -475,8 +488,6 @@ const useWorkSpaceCanvas = () => {
 
     const onDiscardChangesAndRefreshClick = () => {
         dispatch(setOutdatePopup(false));
-        dispatch(setOutdatedPopupStatus(false));
-        dispatch(resetButtons());
         window.location.reload();
     };
 
@@ -486,7 +497,7 @@ const useWorkSpaceCanvas = () => {
         if (urlProjectId && studyId) {
             getWorkspaceDetailsApi();
         }
-    }, [studyId, studyFlag, studyShortName, workSpaceSliceInfo.majorVersion, isPublishClicked, workSpaceSliceInfo.overRideFlag, selectedStudies, isUpdatePullClicked, currentProjectStatus]);
+    }, [studyId, studyFlag, studyShortName, workSpaceSliceInfo.majorVersion, isPublishClicked, workSpaceSliceInfo.overRideFlag, selectedStudies, isUpdatePullClicked, currentProjectStatus?.projectStatus]);
 
     useEffect(() => {
         getProjectStatus({
@@ -511,7 +522,6 @@ const useWorkSpaceCanvas = () => {
                       projectStage: res?.data?.project[0]?.project_stage
                     })
                   );
-                    setCurrentProjectStatus(res?.data?.project[0]?.status);
                 }
             }).catch(error => {
 
@@ -561,7 +571,7 @@ const useWorkSpaceCanvas = () => {
     //management functions end
 
     useEffect(() => {
-        if (!outdatedPopup) {
+        if (!workspaceOutdated) {
             if (isDirty || isAggregatorPanelDirty) {
                 window.addEventListener("beforeunload", handleLeavePage);
             }
@@ -570,7 +580,7 @@ const useWorkSpaceCanvas = () => {
                 window.removeEventListener("beforeunload", handleLeavePage);
             };
         }
-    }, [isDirty, isPanelOpen, outdatedPopup, isAggregatorPanelDirty]);
+    }, [isDirty, isPanelOpen, workspaceOutdated, isAggregatorPanelDirty]);
 
     // function to check for dirty and display popup when user tries to refresh page
     const handleLeavePage = (e) => {
@@ -583,7 +593,7 @@ const useWorkSpaceCanvas = () => {
         if (
             workSpaceSliceInfo.projectIconClick &&
             workSpaceSliceInfo.isControlPanelChangesSaved &&
-            !outdatedPopup
+            !workspaceOutdated
         ) {
 
             displayDefaultConfirmation({ message: "UnSavedCanvas", onSubmitCallBackFn: () => { handleSaveConfirmation(); }, onCloseCallBackFn: () => { confirmationDialogClose(); } });
@@ -701,7 +711,7 @@ const useWorkSpaceCanvas = () => {
                     reactFlowInstance,
                     setTaskNodeText,
                     setTaskNodeId,
-                    isProjectArchived: propsisProjectArchived,
+                    isProjectArchived: isCanvasLocked,
                     isPublished: isPublished,
                     setOpenContext,
                     setAnchorEl,
@@ -1604,7 +1614,7 @@ const useWorkSpaceCanvas = () => {
     //taks node text handler function
     const textNodeHandler = (e, data) => {
         if (
-            !isViewerRole && !propsisProjectArchived &&
+            !isViewerRole && !isCanvasLocked &&
             !(isPublished && studyShortName === STUDY_MCP)
         ) {
             let val = e.target.value.length;
@@ -1938,7 +1948,7 @@ const useWorkSpaceCanvas = () => {
         isAggregatorPanelOpen,
         closAggregatorPanel,
         displaySuccessSnackBar,
-        propsisProjectArchived,
+        isCanvasLocked,
         isPublished,
         studyFlag,
         setStudyFlag,
@@ -1963,8 +1973,6 @@ const useWorkSpaceCanvas = () => {
         onSelectionContextMenu,
         allSelectedNodes,
         singleNodeSelectionRubberband,
-        isContextOutdated,
-        isWorkspaceOutdated,
         selectedNodeDetails,
         redirectToHome,
         onNodeDragStop,

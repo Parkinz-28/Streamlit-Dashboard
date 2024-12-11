@@ -115,8 +115,6 @@ const WorkSpaceCanvas = (props) => {
         onSelectionContextMenu,
         allSelectedNodes,
         singleNodeSelectionRubberband,
-        isContextOutdated,
-        isWorkspaceOutdated,
         onNodeDragStop,
         selectedNodeDetails,
         redirectToHome,
@@ -129,8 +127,7 @@ const WorkSpaceCanvas = (props) => {
     const wrapperRef = useRef(null);
     useCloseIfOutsideWindow(wrapperRef);
     const panOnDrag = [1, 2];
-    const outdatedPopup = useSelector((store) => store.workSpaceSaveInfo.outdatedPopup);
-    const outdatedPopupStatus = useSelector((store) => store.workSpaceSaveInfo.outdatedPopupStatus);
+    const outdatedPopup = useSelector((store) => store.workspaceStore.outdatedPopup);
     const drawerButton = useSelector((store) => store.workSpaceSaveInfo.drawerButton);
     const isCanvasLocked = useSelector(store => store.workspaceStore.isCanvasLocked);
     const { getControlPermission } = useControlPermissionService();
@@ -174,7 +171,7 @@ const WorkSpaceCanvas = (props) => {
                             <WorkspaceHeaderView
                                 setClicked={setClicked}
                                 setShowPaneContext={setShowPaneContext}
-                                isDirty={isDirty || (isAggregatorPanelDirty && !outdatedPopup)}
+                                isDirty={isDirty || (isAggregatorPanelDirty && !isCanvasLocked)}
                                 setIsDirty={() => { }}
                                 studyFlag={studyFlag}
                                 setStudyFlag={setStudyFlag}
@@ -222,7 +219,7 @@ const WorkSpaceCanvas = (props) => {
                                         onNodeDragStart={onNodeDragStart}
                                         onDrop={onDrop}
                                         onNodeContextMenu={(event, node) => {
-                                            if (isDirty || isAggregatorPanelDirty && !outdatedPopup) {
+                                            if (isDirty || isAggregatorPanelDirty && !isCanvasLocked) {
                                                 setContextEvent(event);
                                             }
                                             if (
@@ -239,7 +236,7 @@ const WorkSpaceCanvas = (props) => {
                                         onNodeDoubleClick={(event, node) => openTextNode(event, node)}
                                         onPaneContextMenu={paneContextHandler}
                                         deleteKeyCode={null}
-                                        nodesDraggable={hasAccessPermission && !isPublished && !isCanvasLocked && !outdatedPopup}
+                                        nodesDraggable={hasAccessPermission && !isPublished && !isCanvasLocked}
                                         snapToGrid={true}
                                         snapGrid={[20, 20]}
                                         panOnScroll={true}
@@ -260,7 +257,7 @@ const WorkSpaceCanvas = (props) => {
                                                     className={isPanelOpen ? classes.controlPosition : ""}
                                                     position={isPanelOpen ? "top-right" : "bottom-right"}
                                                 />
-                                                {hasAccessPermission && !propsisProjectArchived && !isPublished && !isViewerRole && !isWorkspaceOutdated && (
+                                                {hasAccessPermission && !propsisProjectArchived && !isPublished && !isViewerRole && !isCanvasLocked && (
                                                     <>
                                                     <Fab
                                                         onClick={handleOpenDrawer}
@@ -328,15 +325,15 @@ const WorkSpaceCanvas = (props) => {
                     </div>
                 </div>
             )}
-            {outdatedPopup && outdatedPopupStatus &&
+            {outdatedPopup &&
                 <OutdatedCanvasPopup
-                    open={outdatedPopup && outdatedPopupStatus}
+                    open={outdatedPopup }
                     onDiscardClick = {onDiscardChangesAndRefreshClick}
                 />
             }
             
             {
-                openOutdatedContextPopup && isContextOutdated && (
+                openOutdatedContextPopup && (
                     <OutdatedContextUpdate
                     openOutdatedContextPopup={openOutdatedContextPopup}
                     closeOutdatedContextPopup={closeContextPopup}

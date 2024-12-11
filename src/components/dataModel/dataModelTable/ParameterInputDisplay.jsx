@@ -20,7 +20,6 @@ import {
   FLOAT,
   COMPLEX,
   INPUT,
-  ARCHIVED,
   ARRESTERTABLE,
   GENERAL_INPUTS,
   BINDING_ICON_ARRESTER_GROUP_KEY,
@@ -79,20 +78,17 @@ function ParameterInputDisplay(props) {
     openArrester,
     handleArresterTableDialogPopup,
     loading,
-    isProjectArchived,
     inputMetaDataDetails,
     isPublished,
-    workspaceOutdated,
+    isCanvasLocked,
     displayEdit,
     handleShowVectorGenerator,
     initInputKeys,
-    isCanvasLocked,
     label,
     taskId,
     currentStatus,
     studyResourceGroupId,
     isViewerRole,
-    outdatedPopup,
     setSourceNodeId,
     sourceNodeId,
   } = useParameterInputDisplay(props);
@@ -100,8 +96,8 @@ function ParameterInputDisplay(props) {
   const isexcutionSuccessorFailed = props.nodeStatus === taskExecutionStatus.Success || props.nodeStatus === taskExecutionStatus.Failed;
   const currentExecutingStatus = props.nodeStatus === taskExecutionStatus.Initiated || props.nodeStatus === taskExecutionStatus.Queued || props.nodeStatus === taskExecutionStatus.Calculating;
   const isPreliminaryApproved = currentStatus === publishType.Preliminary || currentStatus === publishType.Approved;
-  const inputReadOnlyMode = isPublished || currentExecutingStatus  || isPreliminaryApproved ||  workspaceOutdated === ARCHIVED ||
-  isexcutionSuccessorFailed  || isViewerRole || isProjectArchived;
+  const inputReadOnlyMode = isPublished || currentExecutingStatus  || isPreliminaryApproved ||  isCanvasLocked ||
+  isexcutionSuccessorFailed  || isViewerRole ;
 
   const { getControlPermission } = useControlPermissionService();
   const hasAccessPermission = getControlPermission(AccessData.canvasAccess.accessId);
@@ -147,13 +143,13 @@ function ParameterInputDisplay(props) {
           <HvButtonWrapper {...AccessData.inputPanelAccess} accessType={AccessType.enablement}
             andAccess={isPublished || currentExecutingStatus || isPreliminaryApproved ||
               (initInputKeys !== null &&
-                (!parameterDetails?.value?.isEnabled ||  workspaceOutdated === ARCHIVED)) || isexcutionSuccessorFailed}
+                (!parameterDetails?.value?.isEnabled ||  isCanvasLocked )) || isexcutionSuccessorFailed}
             tabIndex={-1}
             id={props.parameterKey + "-button1"}
             variant="secondaryGhost"
             className={`${currentExecutingStatus || isPreliminaryApproved || !bindingButtonPermission ||
               ( initInputKeys !== null &&
-                (!parameterDetails?.value?.isEnabled ||  workspaceOutdated === ARCHIVED ))
+                (!parameterDetails?.value?.isEnabled ||  isCanvasLocked ))
               ? styling.opacityClass
               : ""
               } ${!bindingButtonPermission ? styling.inputCursorIconStyle : ''}`}
@@ -211,13 +207,13 @@ function ParameterInputDisplay(props) {
               onChange={(e) => {
                 if(hasAccessPermission){
                   setParameterInputVal(e?.target?.value);
-                  if(!outdatedPopup){
+                  if(!isCanvasLocked){
                     dispatch(setControlPanelDirty(true))
                   }
                 }
               }}
               onBlur={(e) => {   
-                if (hasAccessPermission && !isexcutionSuccessorFailed && !isViewerRole && !isProjectArchived && !isCanvasLocked && !isPublished) { 
+                if (hasAccessPermission && !isexcutionSuccessorFailed && !isViewerRole && !isCanvasLocked && !isPublished) { 
                   let parsedValue = e?.target?.value;
                   if (parameterDetails?.value?.value_type === COMPLEX) {
                       parsedValue = parsedValue?.replaceAll(' ', '');
@@ -398,7 +394,7 @@ function ParameterInputDisplay(props) {
           title={<HvTypography>{inputMetaDataDetails?.formulas?.[parameterDetails?.displayName]?.formula}</HvTypography>}
         >
           <HvButtonWrapper {...AccessData.inputPanelAccess} accessType={AccessType.enablement}
-            andAccess={currentExecutingStatus || outdatedPopup}
+            andAccess={currentExecutingStatus || isCanvasLocked}
             variant="secondaryGhost"
             className={
                 styling.formulabtn
@@ -458,7 +454,6 @@ function ParameterInputDisplay(props) {
           showTextModel={showTextModel}
           setShowTextModel={setShowTextModel}
           setIsDirty={props.setIsDirty}
-          isProjectArchived={isProjectArchived}
           type={INPUT}
           groupKey={props.groupKey}
           parameterKey={props.parameterKey}

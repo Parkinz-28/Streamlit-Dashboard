@@ -577,3 +577,4 @@ export const CALCULATE = "Calculate";
 export const RECALCULATE = "Recalculate";
 export const CONTEXT_CLICKED_FLAG = "contextClicked";
 export const HIDE_CALCULATE_CONTEXT_GROUPS = [10, 12, 13];
+export const TASK_UPGRADE_TYPE = ["Discontinued",'New','Add', 'Upgrade'];
