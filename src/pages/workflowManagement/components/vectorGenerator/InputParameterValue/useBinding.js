@@ -10,7 +10,7 @@ import { getParameterByName } from "@core/utilities/dataModelUtilities";
 import { addBindingToMetaData, getAliasesData, isSourceNodeAvailable } from '../vectorGeneratorUtil';
 import useConfirmationService from "@core/utilities/useConfirmationService";
 import { setSelectedNodeDetails } from "@pages/workflowManagement/components/store/workspaceSlice";
-import { wrapAlias } from "@core/utilities/metaDataUtilities";
+import { wrapAlias, extractAliasName } from "@core/utilities/metaDataUtilities";
 import metaDataService from "@core/utilities/metaDataService";
 
 const useBinding = (props) => {
@@ -55,6 +55,13 @@ const useBinding = (props) => {
         displayErrorSnackBar(errorMessage)
     }
 
+    const removeBinding = (value, inputMetaData) => {
+        const aliasKey = extractAliasName(value);
+        if (inputMetaData?.aliases?.[aliasKey]) {
+            delete inputMetaData?.aliases[aliasKey];
+        }
+    }
+
     const boundDataCallBack = (path, sourceParamValue, sourceParamUnitValue, sourceNodeId,  origin, setButtonLoader, name = "") => {
         if (isNaN(sourceParamValue) && sourceParamValue !== EMPTY_VAL) {
             displayErrorToast(t("BindingDataTypeErrorMsg"));
@@ -66,7 +73,9 @@ const useBinding = (props) => {
             setButtonLoader(false);
             if (checkCircular === "false" || checkCircular === null) {
                 props.setIsFormDirty(true);
-                let resolvedparamValues = resolve(vectorGeneratorSource[selectedParameterName]?.values)
+                const parameterValues = vectorGeneratorSource[selectedParameterName]?.values;
+                removeBinding(parameterValues[selectedIndex],inputMetaData);
+                let resolvedparamValues = resolve(parameterValues)
                 resolvedparamValues[selectedIndex] = sourceParamValue;
               
                 const bindingKey = addBindingToMetaData(inputMetaData, setInputMetaData, path, sourceNodeId, sourceParamValue, sourceParamUnitValue, selectedParameterName, "", origin, name)
