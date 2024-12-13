@@ -35,7 +35,7 @@ function OutputDataModelTable() {
 
   return (
     <>
-      {filteredGroups.length > 0 ? getAccordion() : <HvLoading style={{height: "100%"}} />}
+      {filteredGroups.length > 0 ? getAccordion() : <HvLoading style={{height: "calc(100% - 42px)"}} />}
     </>
   );
 }

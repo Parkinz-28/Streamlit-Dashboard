@@ -185,6 +185,12 @@ const styles = {
     "&:not(:last-child)": css({
       marginBottom: "0"
     })
+  }),
+  outputFileRowName: css({
+    fontSize: "12px"
+  }),
+  loader: css({
+    height: "calc(100% - 42px)"
   })
 };
 

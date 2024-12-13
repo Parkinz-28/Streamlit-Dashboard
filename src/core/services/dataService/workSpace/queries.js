@@ -148,6 +148,9 @@ export const GET_TASK_DETAILS = gql`query GetTaskInstanceData($workspace_id: Int
       station
     }
   }
+  getEditIds: view_node_data(where: {workspace_id: {_eq: $workspace_id}, task_instance_id: {_eq: $task_instance_id}}){
+    sourcenodeids
+  }
   }`
 
 export const GET_EDIT_TASK_DETAILS = gql`query GetParameterList($source_taskid: Int!, $source_taskinstanceid: Int!, $workSpaceId: Int!, $value_type: String!, $option_code: String!, $target_node_id: Int!, $source_node_ids: _int4 ) {

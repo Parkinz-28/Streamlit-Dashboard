@@ -49,7 +49,6 @@ const useComputingTaskControlPanel = (props) => {
   const isCanvasLocked = useSelector((store) => store.workspaceStore.isCanvasLocked);
   const additionalConfigurationDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.additional_configuration);
   const nodeStatus = useSelector((state) => state.workspaceStore.nodeStatusObject?.[taskInstanceId]);
-  const outputToggleValue = useSelector((state) => state.workspaceStore.canvas.selectedNode?.OutputToggle);
   const inputMetaDataDetails = useSelector((store) => store.workspaceStore.canvas.selectedNode?.InputMetadata);
   
   const isInputsHasAnyValidationErrors = useSelector((state) => state.workspaceStore.canvas.selectedNode?.Input?.isInputsHasAnyValidationErrors);
@@ -77,7 +76,6 @@ const useComputingTaskControlPanel = (props) => {
   }));
 
   const {label, description, taskId, taskName, nodeIcons, studyResourceGroupId, nodeDetails} = useSelector(getNodeDetails);
-  const fileCount = useSelector((state) => state.workspaceStore.assetList);
   const showHideVectorGenerator = useSelector((state) => state.workspaceStore.showVectorGenerator);
   const arresterError = useSelector((state) => state.workspaceStore.arresterError);
   const isPublished = useSelector((state) => state.workspaceStore.isPublished);
@@ -100,7 +98,6 @@ const useComputingTaskControlPanel = (props) => {
   const [panelToggle, setPanelToggle] = useState(false);
   const [inputMetaData, setInputMetaData] = useState({});
   const [outputToggle, setOutputToggle] = useState(false);
-  const [outputUpdate, setOutputUpdate] = useState(false);
   const [modelData, setModelData] = useState(initialData);
   const [displayPanel, setDisplayPanel] = useState(false);
   const [openMinMaxDialog, setOpenMinMaxDialog] = useState(false);
@@ -110,13 +107,11 @@ const useComputingTaskControlPanel = (props) => {
   const [formulaButtonClicked,setFormulaButtonClicked] = useState(false);
   const [requiredVariableDetails, setRequiredVariableDetails] = useState({});
   const [newCalculateButtonVisible, setNewCalculateButtonVisible] = useState(false);
-  const [executionStatus, setExecutionStatus] = useState(taskExecutionStatus.NotStarted); 
-  const [isAssetDialogOpened, setIsAssetDialogOpened] = useState(false);
+  const [executionStatus, setExecutionStatus] = useState(taskExecutionStatus.NotStarted);
 
   const versionNum = useSelector((state) => state.workspaceStore.canvas.selectedNode.versionDetails);
   const isDecommissioned = useSelector((state) => state.workspaceStore.canvas.selectedNode.versionDetails?.is_decommisioned ?? false);
-  const isVectorValidationRequired = useSelector((state) => state.workspaceStore.canvas.selectedNode?.isVectorValidationRequired ?? false)
-  const showOutputToggle = useSelector((state) => state.workspaceStore.canvas.selectedNode?.showOutputToggle ?? false)
+  const isVectorValidationRequired = useSelector((state) => state.workspaceStore.canvas.selectedNode?.isVectorValidationRequired ?? false);
 
   const getArresterAliasNames = gql`
         query getArresterAliasNames {
@@ -524,14 +519,6 @@ const useComputingTaskControlPanel = (props) => {
   const autoBindClickHandler = () =>{
     dispatch(displayAutoBind({ includeAutoSaveDraft: true }))
   }
-
-  const closeAsset = () => {
-    setIsAssetDialogOpened(false);
-  }
-
-  const handleOpenDownloadAsset = () => {
-    setIsAssetDialogOpened(true);
-  }
   
   return {
     isPublished,
@@ -543,14 +530,10 @@ const useComputingTaskControlPanel = (props) => {
     loadingInOut, loadingOut, executionStatus, checkIsValid,
     isVectorValidationRequired, showHideVectorGenerator, handleShowHideVectorGenerator, inputMetaData, setInputMetaData, newCalculateButtonVisible,
     setNewCalculateButtonVisible, isLoading, setIsLoading, onAddParameterClick, openMinMaxDialog, closeMinMaxDialog, 
-    showOutputToggle, handleApiResponse, outputToggle, setOutputToggle, outputUpdate, setOutputUpdate, showFormulaDialog, setShowFormulaDialog, showArresterTable, handleArresterTableDialogPopup, handleFormulaDialogResults, isOtherEquipmentsOrPhVoltageTask, displayFormulaDialogWindow, requiredVariableDetails,nodeStatus,onGenerateTableClick,handleArresterTableDialog,
+    handleApiResponse, outputToggle, setOutputToggle, showFormulaDialog, setShowFormulaDialog, showArresterTable, handleArresterTableDialogPopup, handleFormulaDialogResults, isOtherEquipmentsOrPhVoltageTask, displayFormulaDialogWindow, requiredVariableDetails,nodeStatus,onGenerateTableClick,handleArresterTableDialog,
     loading,
-    isInputsHasAnyValidationErrors, outputToggleValue, isFormulaGenerated,
+    isInputsHasAnyValidationErrors, isFormulaGenerated,
     inputMetaDataDetails, hasFormulaErrors, setIsDiscard, autoBindClickHandler, versionNum,
-    closeAsset,
-    isAssetDialogOpened,
-    handleOpenDownloadAsset,
-    fileCount,
     setSearchParams,
     taskId,
     isArchivedOrPublished,

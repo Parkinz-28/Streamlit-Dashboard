@@ -4,10 +4,11 @@ import { HvButton, HvCheckBox, HvListItem, HvTypography } from "@hitachivantara/
 import fileInputOutputStyles from "../styles/FileInputOutputStyles";
 import PropTypes from "prop-types";
 
-const InputTaskFileItem = ({name, path, size}) => {
+const InputTaskFileItem = ({name, path, size, onSelection}) => {
   //declared all predefined initial here
   const classes = fileInputOutputStyles;
   const navIcon = "@";
+
 
   /**
    * Method to render the label with the node of html for a checkbox in a row
@@ -31,7 +32,7 @@ const InputTaskFileItem = ({name, path, size}) => {
 
   return (
     <HvListItem className={classes.listItem}>
-      <HvCheckBox value={path} label={renderCheckboxLabel()} className={classes.inputItemCheckbox} />
+      <HvCheckBox value={path} label={renderCheckboxLabel()} className={classes.inputItemCheckbox} onChange={(event) => onSelection(event)} checked />
     </HvListItem>
   );
 };
@@ -39,7 +40,8 @@ const InputTaskFileItem = ({name, path, size}) => {
 InputTaskFileItem.propTypes = {
   name: PropTypes.string,
   path: PropTypes.string,
-  size: PropTypes.string
+  size: PropTypes.string,
+  onSelection: PropTypes.func
 };
 
 export default InputTaskFileItem;

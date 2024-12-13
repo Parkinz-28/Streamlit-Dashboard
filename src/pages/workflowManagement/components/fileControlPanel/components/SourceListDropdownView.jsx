@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from "react-i18next";
 import { useMutation } from "@apollo/client";
@@ -7,6 +7,7 @@ import { ICONS } from "@assets/icons/icons";
 import { ID } from "@core/constants";
 import { CREATE_FILE_TASK_DATAMODEL } from "@core/services/dataService/studyManagement/tasks/mutations";
 import { HvBaseDropdown, HvButton, HvCheckBox, HvContainer, HvDialogActions, HvListContainer, HvPanel, HvTypography } from "@hitachivantara/uikit-react-core";
+import { updateTaskDetails } from "@pages/workflowManagement/components/store/workspaceSlice";
 import PropTypes from "prop-types";
 import addSourcesDropdownStyles from "../styles/AddSourcesDropdownStyles";
 
@@ -15,6 +16,7 @@ const SourceListDropdownView = ({ buttonHeader }) => {
   const classes = addSourcesDropdownStyles;
   const { t } = useTranslation();
   const [searchParams] = useSearchParams();
+  const dispatch = useDispatch();
 
   //declared all state here
   const [dropdownExpend, setDropdownExpend] = useState(false);
@@ -32,8 +34,8 @@ const SourceListDropdownView = ({ buttonHeader }) => {
   //declared all dependent initial here
   const taskInstanceId = searchParams?.get(ID);
 
-  const onSubmit = (e) => {
-    e.preventDefault();
+  const onSubmit = (event) => {
+    event.preventDefault();
     CreateFileTaskDataModal({
       variables: { 
         "sourceNodeIds": `{${selectedSources.toString()}}`, 
@@ -45,7 +47,9 @@ const SourceListDropdownView = ({ buttonHeader }) => {
       {
         fetchPolicy: 'network-only'
       }).then((res) => {
+        dispatch(updateTaskDetails(JSON.parse(JSON.stringify(res?.data?.fn_create_file_task_datamodel[0]))));
         toggleDropdown();
+        console.log("response: ", res)
       });
   };
 

@@ -1,23 +1,25 @@
 import React, { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
+import { useSearchParams } from "react-router-dom";
+import { ID } from "@core/constants";
 import { ICONS } from "@assets/icons/icons";
 import { defaultAppStyles } from "@core/themes/defaultAppStyles";
 import metaDataService from "@core/utilities/metaDataService";
-import { HvButton, HvInput, HvTypography } from "@hitachivantara/uikit-react-core";
+import { HvButton, HvInput, HvLoading, HvTypography } from "@hitachivantara/uikit-react-core";
 import fileInputOutputStyles from "../styles/FileInputOutputStyles";
 import SourceListDropdownView from "./SourceListDropdownView";
 import GeneralRow from "./GeneralRow";
 import InputTaskFileGroup from "./InputTaskFileGroup";
-import InputTaskFileItem from "./InputTaskFileItem";
 
 /**
  * Component design to render the layout of input section of file task control panel.
  */
-const FileInputSectionView = () => {
+const FileInputSection = () => {
   //declared all predefined initial here
   const classes = fileInputOutputStyles;
   const appStyles = defaultAppStyles;
+  const [searchParams] = useSearchParams();
   const { t } = useTranslation();
 
   //declared all state here
@@ -28,7 +30,9 @@ const FileInputSectionView = () => {
   const inputMetadata = useSelector((store) => store.workspaceStore.canvas.selectedNode?.InputMetadata);
   
   //declared all dependent initial here
+  const taskInstanceId = searchParams?.get(ID);
   const { resolve } = metaDataService(inputMetadata);
+  const nodeStatus = useSelector((state) => state.workspaceStore.nodeStatusObject?.[taskInstanceId]);
 
   useEffect(() => {
     const alisedSources = resolve(inDataModel?.sources);
@@ -70,25 +74,20 @@ const FileInputSectionView = () => {
     );
   };
 
-  return (
+  console.log("sourceInputFiles: ", sourceInputFiles);
+  return nodeStatus ? (
     <div className={classes.input}>
       {renderInputBanner()}
       <div className={classes.inputContainer}>
         <GeneralRow />
         {
           sourceInputFiles?.map(source => (
-            <InputTaskFileGroup>
-              {
-                source?.all_files?.map(file => (
-                  <InputTaskFileItem name={file.name} path={file.path} size={file.size} />
-                ))
-              }
-            </InputTaskFileGroup>
+            <InputTaskFileGroup source={source} />
           ))
         }
       </div>
     </div>
-  );
+  ) : (<HvLoading className={classes.loader} />);
 };
 
-export default FileInputSectionView;
+export default FileInputSection;
