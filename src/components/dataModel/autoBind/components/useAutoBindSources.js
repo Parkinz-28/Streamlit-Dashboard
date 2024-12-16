@@ -99,11 +99,8 @@ const useAutoBindSources = (props) => {
     const onSourceChange = (selectedNode, precedence) => {
         setIsSourceChanged(true);
         const sourceNodeId = selectedNode?.id;
-        const reactFlowInstance = getCanvasDetails?.reactFlowInstance;
-        const allNodes = reactFlowInstance?.getNodes();
-        const targetNode = allNodes?.find((node) => node?.selected);
 
-        if (!targetNode || !sourceNodeId) {
+        if (!sourceNodeId) {
             return;
         };
         // the node object directly seems to be un-serializable due to the label elemnt (which is a react element)
