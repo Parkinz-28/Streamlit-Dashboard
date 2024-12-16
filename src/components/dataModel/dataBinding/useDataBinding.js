@@ -113,8 +113,8 @@ const useDataBinding = (props) => {
   
     const isFormulaBinding =
       props?.formulaBinding &&
-      suggestedVariables?.includes(props?.title) ||
-      selectedData?.path === props?.title;
+      (suggestedVariables?.includes(props?.title) ||
+      selectedData?.path === props?.title);
   
     const nodesDetails = isFormulaBinding ? getFormulaData(nodes) : nodes;
   

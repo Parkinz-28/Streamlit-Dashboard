@@ -559,7 +559,7 @@ const WorkspaceHeaderView = (props) => {
                   hasTooltips={true}
                   variableWidth
                   labels={{select:studyShortName}}
-                  values={selectedStudyData.map((item, index) =>
+                  values={selectedStudyData.toSorted((a, b) => a.order_ui - b.order_ui).map((item, index) =>
                   ({
                     ...item,
                     key: index,
