@@ -27,6 +27,7 @@ const useTSETaskControlPanel = (props) => {
   const [executionStatus, setExecutionStatus] = useState(taskExecutionStatus.NotStarted);
   const [openTseExportDialog, setOpenTseExportDialog] = useState(false);
   const [versionNum, setVersionNum] = useState(); 
+  const [isCalculating, setIsCalculating] = useState(false);
   
   const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
   const workSpaceId = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.workSpaceId);
@@ -289,7 +290,10 @@ const useTSETaskControlPanel = (props) => {
   }
 
   const handleMarkAsCompleted = async()=>{
-    dispatch(initiateCalculation({aliasError: false, triggerCalculate: true, setSearchParams: false}))
+  if(!isCalculating) {
+      setIsCalculating(!isInputsHasAnyValidationErrors);
+      dispatch(initiateCalculation({aliasError: false, triggerCalculate: true, setSearchParams: false}))
+    }
   }
 
   const checkIsValid = async(triggerCalculate) => {
@@ -299,6 +303,7 @@ const useTSETaskControlPanel = (props) => {
 
   const handleEditClick = async()=>{
     await handleTSENodeClickApi(false);
+    setIsCalculating(false)
   }
 
   const onDownloadClick = (item) => {
