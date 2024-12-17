@@ -52,6 +52,13 @@ mutation CreateFileTaskDataModal($sourceNodeIds: _int4, $workspaceid: Int!, $tas
     default_value
     is_vector_validation
     additional_configuration
+    task_instance{
+      task_instance_id,
+      node{
+        sourcenodeids
+        label
+      }
+    }
     task{
       task_id
       ts_version:version

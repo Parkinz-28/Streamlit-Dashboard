@@ -12,6 +12,7 @@ import { utilityServiceApiRequest } from "@core/services/authService/authConfig"
 import postAssetListRequest from "@core/services/executionService/assetListRequest";
 import fileInputOutputStyles from "../styles/FileInputOutputStyles";
 import { setAssetList } from "../../store/workspaceSlice";
+import PropTypes from "prop-types";
 
 const OutputFiles = ({executionStatus}) => {
   //declared all predefined initial here
@@ -58,45 +59,51 @@ const OutputFiles = ({executionStatus}) => {
       })
   }, [currentWorkSpaceId, taskInstanceId, instance]);
 
-  return isLoading ? <HvLoading className={classes.loader} /> :
-    isSuccessStatus && matFiles?.length > 1 ?
-      (
-        <div className={classes.collectorOutputContainer}>
-          <HvListContainer>
-            {
-              matFiles?.map((fileDetail) => (
-                <HvListItem className={classes.outputFileRow} key={fileDetail.fileName}>
-                  <img
-                    className={classes.inputDocIcon}
-                    src={ICONS.DOC_BLACK}
-                    alt="doc-icon"
-                  />
-                  <HvTypography variant="caption1" className={classes.outputFileRowName}>
-                    {`${fileDetail.fileName} | ${fileDetail.fileSize}`}
-                  </HvTypography>
-                </HvListItem>
-              ))
-            }
-          </HvListContainer>
+  const renderOutput = isSuccessStatus && matFiles?.length > 1 ?
+    (
+      <div className={classes.collectorOutputContainer}>
+        <HvListContainer>
+          {
+            matFiles?.map((fileDetail) => (
+              <HvListItem className={classes.outputFileRow} key={fileDetail.fileName}>
+                <img
+                  className={classes.inputDocIcon}
+                  src={ICONS.DOC_BLACK}
+                  alt="doc-icon"
+                />
+                <HvTypography variant="caption1" className={classes.outputFileRowName}>
+                  {`${fileDetail.fileName} | ${fileDetail.fileSize}`}
+                </HvTypography>
+              </HvListItem>
+            ))
+          }
+        </HvListContainer>
+      </div>
+    ) :
+    (
+      <div className={classes.folderOutputContent}>
+        <div className={classes.outputFileSection}>
+          <img src={isSuccessStatus ? ICONS.DOCBLUE : ICONS.DOC} alt="doc-icon" />
+          <HvTypography className={isSuccessStatus ? classes.downloadTextColor : classes.outputFolderText} variant="normalText">
+            {isSuccessStatus ? "THE MOST AMAZING FILE.FILE" : calculateGenerateAssetText}
+          </HvTypography>
+          {
+            isSuccessStatus && (
+              <HvButton className={classes.downloadButton} variant="primaryGhost">
+                {t("Download")}
+              </HvButton>
+            )
+          }
         </div>
-      ) :
-      (
-        <div className={classes.folderOutputContent}>
-          <div className={classes.outputFileSection}>
-            <img src={isSuccessStatus ? ICONS.DOCBLUE : ICONS.DOC} alt="doc-icon" />
-            <HvTypography className={isSuccessStatus ? classes.downloadTextColor : classes.outputFolderText} variant="normalText">
-              {isSuccessStatus ? "THE MOST AMAZING FILE.FILE" : calculateGenerateAssetText}
-            </HvTypography>
-            {
-              isSuccessStatus && (
-                <HvButton className={classes.downloadButton} variant="primaryGhost">
-                  {t("Download")}
-                </HvButton>
-              )
-            }
-          </div>
-        </div>
-      );
+      </div>
+    );
+
+  return isLoading ? <HvLoading className={classes.loader} /> : renderOutput;
+    
+};
+
+OutputFiles.propTypes = {
+  executionStatus: PropTypes.string
 };
 
 export default OutputFiles;

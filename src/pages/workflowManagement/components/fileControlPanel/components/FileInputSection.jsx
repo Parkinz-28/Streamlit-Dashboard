@@ -82,7 +82,7 @@ const FileInputSection = () => {
         <GeneralRow />
         {
           sourceInputFiles?.map(source => (
-            <InputTaskFileGroup source={source} />
+            <InputTaskFileGroup source={source} key={source.node_id} />
           ))
         }
       </div>
