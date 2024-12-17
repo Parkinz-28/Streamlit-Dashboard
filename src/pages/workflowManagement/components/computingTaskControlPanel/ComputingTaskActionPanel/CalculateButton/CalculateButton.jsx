@@ -124,14 +124,6 @@ function CalculateButton(props) {
   const dropDownMenus = (executionStatus === taskExecutionStatus.Success || executionStatus === taskExecutionStatus.Failed) ? 
   [
     {
-      label: t("TaskHistoryLabel"),
-      id: "TaskHistoryLabelBtn",
-      name: TASK_HISTORY,
-      icon: (
-        <div><img alt="" src={ICONS.HISTORY}></img></div>
-      )
-    },
-    {
       label: t("DownloadAssets"),
       name: DOWNLOAD_ASSETS,
       icon: <Download />,

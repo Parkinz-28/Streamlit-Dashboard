@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { useSearchParams } from 'react-router-dom';
 import { createSelector } from "@reduxjs/toolkit";
 import { useLazyQuery, useMutation, useSubscription } from "@apollo/client";
-import { taskExecutionStatus, projectStatus } from "@core/enums";
+import { taskExecutionStatus } from "@core/enums";
 import { DEFAULTVECTORTABNAME, MARK_SUCCESS, TSE_TASK_IDS, EXPORT_TABLE_TO_EXCEL, HISTORY, EXPAND, ID, MCA } from "@core/constants";
 import { MARK_AS_COMPLETED, TASK_INSTANCE_HISTORY } from "@core/services/dataService/workSpace/mutations";
 import { GET_TASK_DETAILS, GET_LAST_AUDIT_SEEN } from "@core/services/dataService/workSpace/queries";
@@ -27,15 +27,13 @@ const useTSETaskControlPanel = (props) => {
   const [executionStatus, setExecutionStatus] = useState(taskExecutionStatus.NotStarted);
   const [openTseExportDialog, setOpenTseExportDialog] = useState(false);
   const [versionNum, setVersionNum] = useState(); 
+  const [isCalculating, setIsCalculating] = useState(false);
   
   const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
-  const outdatedPopup = useSelector((store) => store.workSpaceSaveInfo.outdatedPopup);
-  const workspaceOutdated = useSelector((store) => store.workSpaceSaveInfo.workspaceOutdated);
   const workSpaceId = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.workSpaceId);
   
   const isPublished = useSelector((state) => state.workspaceStore.isPublished);
   const isCanvasLocked = useSelector((store) => store.workspaceStore.isCanvasLocked);
-  const currentProjectStatus = useSelector((state) => state.workspaceStore.selectedProject.projectStatus);
   const shouldTriggerCalculation = useSelector((state) => state.workspaceStore.shouldTriggerCalculation);
   const isDirty = useSelector((state) => state.workspaceStore.canvas?.selectedNode?.Input.IsInputDirty);
   const inputJsonb = useSelector((state) => state.workspaceStore.canvas.selectedNode?.Input?.Input_jsonb);
@@ -60,7 +58,7 @@ const useTSETaskControlPanel = (props) => {
   const [GetLastAuditSeen] = useLazyQuery(GET_LAST_AUDIT_SEEN, { fetchPolicy: 'no-cache' });
   const [getTaskDetails, { loading: loadingInOut }] = useLazyQuery(GET_TASK_DETAILS, { fetchPolicy: 'no-cache' });
 
-  const isArchivedOrPublished = currentProjectStatus === projectStatus.Archived.toUpperCase() || workspaceOutdated === projectStatus.Archived.toUpperCase() || isPublished;
+  const isArchivedOrPublished = isCanvasLocked || isPublished;
   const historyParamId = searchParams?.get(HISTORY);
   const expandParamLabel = searchParams?.get(EXPAND);
   const taskInstanceId = searchParams?.get(ID);
@@ -257,7 +255,7 @@ const useTSETaskControlPanel = (props) => {
   };
  
   const handlePanelClose = () => {
-    if (isDirty === true && !outdatedPopup) {
+    if (isDirty === true) {
       props.handleConfirmationModal();
       setDisplayPanel(true);
     }
@@ -292,7 +290,10 @@ const useTSETaskControlPanel = (props) => {
   }
 
   const handleMarkAsCompleted = async()=>{
-    dispatch(initiateCalculation({aliasError: false, triggerCalculate: true, setSearchParams: false}))
+  if(!isCalculating) {
+      setIsCalculating(!isInputsHasAnyValidationErrors);
+      dispatch(initiateCalculation({aliasError: false, triggerCalculate: true, setSearchParams: false}))
+    }
   }
 
   const checkIsValid = async(triggerCalculate) => {
@@ -302,6 +303,7 @@ const useTSETaskControlPanel = (props) => {
 
   const handleEditClick = async()=>{
     await handleTSENodeClickApi(false);
+    setIsCalculating(false)
   }
 
   const onDownloadClick = (item) => {
@@ -341,7 +343,6 @@ const useTSETaskControlPanel = (props) => {
     isInputsHasAnyValidationErrors,
     versionNum,
     searchParams,
-    outdatedPopup,
     isCanvasLocked, 
     taskInstanceId,
     taskId,

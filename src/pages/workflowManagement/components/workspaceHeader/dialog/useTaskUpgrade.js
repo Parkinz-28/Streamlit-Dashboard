@@ -1,11 +1,15 @@
 import { useState } from "react";
-import { useSelector } from "react-redux";
-import { useSubscription } from "@apollo/client";
+import { useDispatch, useSelector } from "react-redux";
+import { useMutation, useSubscription } from "@apollo/client";
 import { NODE_UPGRADE_DATA } from "@core/services/dataService/workSpace/subscription";
+import { setIsTaskUpgradeInProgress } from "../../store/workspaceSlice";
+import { NODE_UPGRADE } from "@core/services/dataService/workSpace/mutations";
+import { AGGREGATOR, TASK, TASK_UPGRADE_TYPE } from "@core/constants";
 
 const useTaskUpgrade = (props) => {
+  const dispatch = useDispatch();
   const workspaceId = useSelector((store) => store.workSpaceSaveInfo?.workSpaceId);
-
+  const [nodeUpgrade] = useMutation(NODE_UPGRADE,{fetchPolicy:'no-cache'});
   const [tasks, setTasks] = useState({});
   const totalTaskLength = Object.values(tasks).reduce((acc,val) => {
     return acc + val?.length;
@@ -39,7 +43,50 @@ const useTaskUpgrade = (props) => {
     props.setOpenTaskUpgradeDialog(false);
   };
 
-  const handleUpgradeBtnClick = () => {};
+  const handleUpgradeBtnClick = () => {
+    const payload = [];
+    Object.entries(tasks).forEach(([key,value]) => {
+      if(key === TASK_UPGRADE_TYPE[0] || key === TASK_UPGRADE_TYPE[1]){
+        let checkedValue = value?.filter((item) => item?.checked).map((data) => data.id);
+        checkedValue?.length !== 0 && payload.push({
+          changeType: key === TASK_UPGRADE_TYPE[1] ? TASK_UPGRADE_TYPE[2] : key,
+          nodeType: AGGREGATOR[0],
+          latestIds:checkedValue
+        });
+      }else{
+        let taskCheckedValue = value
+          ?.filter((item) => item?.checked && item.id && item.type === TASK)
+          .map((data) => data.id);
+        let aggCheckedValue = value
+          ?.filter(
+            (item) => item?.checked && item.id && item.type === AGGREGATOR[1]
+          )
+          .map((data) => data.id);
+        if (taskCheckedValue?.length !== 0) {
+          payload.push({
+            changeType: TASK_UPGRADE_TYPE[3],
+            nodeType: TASK,
+            latestIds: taskCheckedValue,
+          });
+        }
+        if (aggCheckedValue?.length !== 0) {
+          payload.push({
+            changeType: TASK_UPGRADE_TYPE[3],
+            nodeType: AGGREGATOR[0],
+            latestIds: aggCheckedValue,
+          });
+        }
+    }
+    });
+    nodeUpgrade({
+      variables:{
+        payload_json: payload,
+        workspaceid: workspaceId
+      }
+    })
+    dispatch(setIsTaskUpgradeInProgress(true));
+    handleCloseTaskUpgrade();
+  };
 
   const handleSelectAllCheckBoxs = (value) => {
     let updatedObj = {...tasks};

@@ -153,17 +153,17 @@ resetAggregatorTable
   const dispatch = useDispatch();
   const isInputsHasAnyValidationErrors = useSelector(state => state.gatorStore.isInputsHasAnyValidationErrors);
   const selectedTaskNodeDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.nodeDetails);
+  const workspaceOutdated = useSelector((store) => store.workspaceStore.workspaceOutdated);
   const aggInstanceId = selectedTaskNodeDetails?.data?.aggregator_instance_id;
   const tableId = selectedTaskNodeDetails?.data?.tableId;
   const pulledVersion = useSelector((state) => state.gatorStore.gatorPulledWorkspaceVersion);
   const [getPulledData] = useMutation(COPY_DATA_MASTER_TO_LOCAL);
   const isAggregatorPanelDirty = useSelector((state) => state.gatorStore.IsAggreInputDirty);
   const getWorkSpaceSaveInfo = createSelector( (state)=> state.workSpaceSaveInfo, (store)=>({
-    outdatedPopup : store?.outdatedPopup,
     workSpaceId : store?.workSpaceId,
     })
   );
-  const {outdatedPopup, workSpaceId } = useSelector(getWorkSpaceSaveInfo);
+  const { workSpaceId } = useSelector(getWorkSpaceSaveInfo);
   const [searchParams, setSearchParams] = useSearchParams();
 
   const [openPublishDialog, setPublishDialog] = useState(false);
@@ -293,7 +293,7 @@ resetAggregatorTable
   }
 
   const handlePanelClose = () => {
-    if (isAggregatorPanelDirty === true && !outdatedPopup) {
+    if (isAggregatorPanelDirty === true && !workspaceOutdated) {
       handleConfirmationModal();
       dispatch(setIsAddOrDeleteCol(false));
     }

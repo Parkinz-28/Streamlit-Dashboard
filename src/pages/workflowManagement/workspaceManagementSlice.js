@@ -1,6 +1,5 @@
 import { createSlice } from "@reduxjs/toolkit";
 import { OUTDATED, CURRENT } from "@core/constants";
-import { projectStatus } from "@core/enums";
 
 const initialState = {
   projectIconClick: false,
@@ -28,14 +27,11 @@ const initialState = {
   isCurrentVersionPublished: false,
   isAggregatorPanelOpen: false,
   homeButtonClicked: false,
-  outdatedPopup: false,
-  outdatedPopupStatus: false,
   workspaceUpdatedAt: "",
   discardOnClick: false,
   onSaveDraftClick: false,
   workspaceUsedBy_UUID: {},
   workspaceChangesDoneBy: {},
-  workspaceOutdated: "",
   releaseNotes: "",
   outputStatus: "",
   updatePullClicked: false,
@@ -144,20 +140,8 @@ export const workspaceManagementSlice = createSlice({
     setHomeButtonClicked: (state, action) => {
       state.homeButtonClicked = action.payload
     },
-    setOutdatePopup: (state,action) => {
-      state.outdatedPopup = action.payload
-    },
     setWorkspaceUpdatedAt: (state,action) => {
       state.workspaceUpdatedAt = action.payload;
-    },
-    setOutdatedPopupStatus: (state,action) => {
-      state.outdatedPopupStatus = action.payload;
-    },
-    disableAllButtonsInWorkSpace: (state,action) => {
-      state.workspaceOutdated = projectStatus.Archived.toUpperCase()
-    },
-    resetButtons: (state,action) => {
-      state.workspaceOutdated = ""
     },
     setonClickDiscardButton: (state,action) => {
       state.discardOnClick = action.payload;
@@ -216,11 +200,7 @@ export const {
   setCopiedNodeCurrentStatus,
   removeDeletedVersion,
   setHomeButtonClicked,
-  setOutdatePopup,
   setWorkspaceUpdatedAt,
-  setOutdatedPopupStatus,
-  disableAllButtonsInWorkSpace,
-  resetButtons,
   setonClickDiscardButton,
   setonClickSaveDraftButton,
   setWorkspaceUsedBy,

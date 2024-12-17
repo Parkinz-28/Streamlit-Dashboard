@@ -1,7 +1,7 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
 import PropTypes from "prop-types";
-import { MID, SMALL, MAX_TEXT_LIMIT,ARCHIVED } from "@core/constants";
+import { MID, SMALL, MAX_TEXT_LIMIT } from "@core/constants";
 import usePlaneTextNode from "./usePlaneTextNode";
 import { useSelector } from "react-redux";
 import { AccessData } from '@core/controlAccessIds';
@@ -23,10 +23,9 @@ const PlaneTextNode = (props) => {
   let textFontSize = props.data.fontSize
   let valueOfText = props.data.textValue
   const { getControlPermission } = useControlPermissionService();
-  const isProjectArchived = useSelector((state) => state.workspaceStore.selectedProject?.projectStatus === ARCHIVED);
   const isPublished = useSelector((state) => state.workspaceStore.isPublished);
   const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
-  const workspaceOutdated = useSelector((store) => store.workSpaceSaveInfo.workspaceOutdated);
+  const isCanvasLocked = useSelector((store) => store.workspaceStore.isCanvasLocked);
   const hasAccessPermission = getControlPermission(AccessData.canvasAccess.accessId);
 
   const minWidthMap = {
@@ -82,7 +81,7 @@ const PlaneTextNode = (props) => {
         defaultValue={valueOfText ? props.data.textValue : ""}
         onBlur={() => onBlurTextNode()}
         onContextMenu={(e) => e.preventDefault()}
-        onDoubleClick={() => isProjectArchived || isPublished || isViewerRole || workspaceOutdated === ARCHIVED || !hasAccessPermission ? null : onDoubleClickText()}
+        onDoubleClick={() => isPublished || isViewerRole || isCanvasLocked || !hasAccessPermission ? null : onDoubleClickText()}
         onKeyDown={(event) => onKeyDownInput(event)}
         onClick={(e) => e.preventDefault()}
       />
@@ -96,8 +95,7 @@ PlaneTextNode.propTypes = {
   fontSize: PropTypes.string,
   textNodeHandler: PropTypes.func,
   data: PropTypes.shape({
-    isPublished: PropTypes.bool,
-    isProjectArchived: PropTypes.bool
+    isPublished: PropTypes.bool
   })
 };
 

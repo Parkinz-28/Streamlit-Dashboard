@@ -139,7 +139,7 @@ function GatorTableCell({
   const { displayErrorSnackBar } = useSnackBarService();
 
   const boundFormulaValue = useSelector((state) => 
-    state.gatorStore?.InputMetadata?.formulas?.parameters?.find((parameter) => parameter?.expressionPath === cellKey)?.expressionValue
+    state.gatorStore?.InputMetadata?.formulas?.parameters?.find((parameter) => parameter?.expressionPath === cellKey)?.expressionFormula
   );
   const data = useSelector((state) => state.gatorStore.gatorDataValues ? state.gatorStore.gatorDataValues[cellKey] : null);
   const inputMetaDataDetails = useSelector((state) => state.gatorStore.InputMetadata);
@@ -154,9 +154,9 @@ function GatorTableCell({
 
   //get source node path 
   const sourceNodeDetails = (item) => {
-    const aliaseData = resolve(item?.value);
+    const sourceId = resolve(item?.value,{ resolveKey: SOURCENODEID });
     const result = workSpaceNodes?.find((data) => {
-        return data?.id == aliaseData?.sourceNodeId;
+        return data?.id == sourceId;
     });
     return result;
   };
@@ -347,6 +347,7 @@ function GatorTableCell({
     return nodeType === taskNodeTypes.integrator 
       ? null
       : <HvTypography>{boundFormulaValue}</HvTypography>
+
   }
 
 

@@ -29,6 +29,10 @@ const getOperatingPoint = (parameterKey)=>{
   if(ctlOperatingPoint.includes(parameterKey)) return parameterKey;
   return null;
 }
+const updateCanvasLocked = (state) => {
+  state.isCanvasLocked = state.isTaskUpgradeInProgress || state.workspaceOutdated || state.isContextOutdated || state.selectedProject?.projectStatus === ARCHIVED;
+}
+
 const initialState = {
   IsBannerSettingDirty: false,
   OperatingPoint: null,
@@ -123,9 +127,13 @@ const initialState = {
   openOutdatedContextPopup: false,
   isEyeCanvasPublished: false,
   assetList: [],
-  isWorkspaceOutdated: false,
+  isContextOutdated: false,     //For canvas obselete
   isPanelOpen: false,
-  nodeStatusObject: {}
+  nodeStatusObject: {},
+  outdatedPopup: false,
+  workspaceOutdated: false,
+  isTaskUpgradeInProgress: false,
+  batchUpgradeProgress: ''
 };
 
 PropTypes.checkPropTypes(
@@ -168,6 +176,7 @@ export const workspaceSlice = createSlice({
         shortName,
         projectStage
       };
+      updateCanvasLocked(state);     // setting is canvas locked if project is archived
     },
     showVectorGenerator:(state)=>{
       state.showVectorGenerator = true;
@@ -675,10 +684,7 @@ export const workspaceSlice = createSlice({
     setStationData: (state, action) => {
       state.stationData = action.payload
     },
-    lockCanvasOutdated: (state, action) => {
-      state.isCanvasLocked = action.payload
-    },
-    setOpenOutdatedContextPopup: (state, action) => {
+    setOpenOutdatedContextPopup: (state, action) => {              //managing canvas obsolete pop-up
       state.openOutdatedContextPopup = action.payload
     },
     getPublishedButtonStatus: (state, action) => {
@@ -687,8 +693,9 @@ export const workspaceSlice = createSlice({
     setAssetList: (state, action) => {
       state.assetList = action.payload
     },
-    getStatusOfPublishBtnOnCanvasLoad: (state, action) => {
-      state.isWorkspaceOutdated = action.payload
+    setIsContextOutdated: (state, action) => {        //setting if canvas is obsolete
+      state.isContextOutdated = action.payload;
+      updateCanvasLocked(state);
     },
     getFileEstimationOnCtrlPanelLoad: (state) => {
       const paramKey = Object.keys(state?.canvas?.selectedNode?.Input?.Input_jsonb?.operating_points);
@@ -707,13 +714,27 @@ export const workspaceSlice = createSlice({
     setPossibleSources: (state, action) => {
       state.canvas.selectedNode.possibleSources = action.payload;
     },
+    setOutdatePopup: (state,action) => {                      //managing canvas outdatd pop-up
+      state.outdatedPopup = action.payload;
+    },
+    isWorkSpaceOutdated: (state,action) => {            //setting if canvas is outdated
+      state.workspaceOutdated = true;
+      updateCanvasLocked(state);
+    },
+    setIsTaskUpgradeInProgress: (state,action) => {               //setting if task upgrade is in progress
+      state.isTaskUpgradeInProgress = action.payload;
+      updateCanvasLocked(state);
+    },
     updateNodeStatusObject: (state, action) => {
-      const { id, status } = action.payload
+      const { id, status } = action.payload;
       state.nodeStatusObject[id] = status;
     },
     resetNodeStatusObject: (state) => {
       state.nodeStatusObject = {};
     },
+    setBatchUpgradeProgress:(state,action) => {
+      state.batchUpgradeProgress = action.payload;
+    }
   },
 });
 
@@ -761,17 +782,20 @@ export const {
   projectConfigClickHandle,
   getCurrentProjectStatus,
   setStationData,
-  lockCanvasOutdated,
   setOpenOutdatedContextPopup,
   getPublishedButtonStatus,
   setAssetList,
-  getStatusOfPublishBtnOnCanvasLoad,
+  setIsContextOutdated,
   getFileEstimationOnCtrlPanelLoad,
   controlPanelOpen,
   controlPanelClose,
   setPossibleSources,
   updateNodeStatusObject,
   resetNodeStatusObject,
+  setIsTaskUpgradeInProgress,
+  setOutdatePopup,
+  isWorkSpaceOutdated,  
+  setBatchUpgradeProgress
 } = workspaceSlice.actions;
 
 export default workspaceSlice.reducer;

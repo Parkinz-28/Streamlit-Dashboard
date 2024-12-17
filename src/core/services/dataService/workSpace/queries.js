@@ -19,6 +19,7 @@ export const GET_PROJECT_SELECTED_STUDIES = gql`
     short_name
     study_id
     name
+    order_ui
   }
 }
 `;

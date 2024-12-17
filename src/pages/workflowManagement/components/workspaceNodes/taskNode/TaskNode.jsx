@@ -15,7 +15,6 @@ import {
   TASK_STATUS_FAILED,
   NO_TAG,
   MMT_TASKID,
-  ARCHIVED,
   TASK_STATUS_DUPLICATE,
   TASK_STATUS_METADETA
 } from "@core/constants";
@@ -80,10 +79,9 @@ const TaskNode = (props) => {
   
   const Success = statusData?.task_instance_execution?.[0]?.execution_status  === taskExecutionStatus.Success;
   const Fail = statusData?.task_instance_execution?.[0]?.execution_status === taskExecutionStatus.Failed;
-  const isProjectArchived = useSelector((state) => state.workspaceStore.selectedProject?.projectStatus === ARCHIVED);
   const isPublished = useSelector((state) => state.workspaceStore.isPublished);
   const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
-  const workspaceOutdated = useSelector((store) => store.workSpaceSaveInfo.workspaceOutdated);
+  const isCanvasLocked = useSelector((store) => store.workspaceStore.isCanvasLocked);
 
 
   const styles = {
@@ -420,7 +418,7 @@ const TaskNode = (props) => {
             adjustCanvasViewport(textareaRef, reactFlowInstance)
           }}
           readOnly={disabled}
-          onDoubleClick={() => isProjectArchived || isPublished || !getControlPermission(AccessData.editInputPopup.accessId) || isViewerRole || workspaceOutdated === ARCHIVED ? null : onDoubleClick()}
+          onDoubleClick={() => isPublished || !getControlPermission(AccessData.editInputPopup.accessId) || isViewerRole || isCanvasLocked ? null : onDoubleClick()}
           onKeyDown={(e) => handleKeyDown(e)}
           maxLength="49"
           onBlur={(e) => {

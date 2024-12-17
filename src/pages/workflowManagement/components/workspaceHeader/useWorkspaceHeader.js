@@ -4,16 +4,14 @@ import {setWorkspaceId, setInvalidTaskDuplicateNodes, setIsStudyClicked, setIsPu
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from "react-router-dom";
 import { useMutation, useSubscription, useLazyQuery } from "@apollo/client";
-
 import ROUTECONSTANT from "@core/routeConstants";
-import { DROPDOWN_VERSION, SAVE_TEMPLATE, EXPORT_CANVAS, DELETE_VERSIONS, VERSION_HISTORY, OUTDATED, ARCHIVED, ID, HISTORY, SELECTED_VERSION, NO_STORAGE_VERSION, NEW_VERSION, CURRENTSTATUS, NODE_UPGRADE } from "@core/constants";
+import { DROPDOWN_VERSION, SAVE_TEMPLATE, EXPORT_CANVAS, DELETE_VERSIONS, VERSION_HISTORY, OUTDATED, ID, HISTORY, SELECTED_VERSION, NO_STORAGE_VERSION, NEW_VERSION, CURRENTSTATUS, NODE_UPGRADE } from "@core/constants";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { displayTemplates } from '@components/predefinedTemplates/store/predefinedTemplatesSlice';
 import { DELETE_VERSION, CANVAS_HISTORY } from "@core/services/dataService/workSpace/mutations";
 import { UPDATE_TIME_SUBSCRIPTION } from "@core/services/dataService/workSpace/subscription";
-import { getPublishedButtonStatus, updateIsPublished, setSelectedNodeDetails, controlPanelClose, setControlPanelDirty } from "../store/workspaceSlice";
+import { getPublishedButtonStatus, updateIsPublished, setSelectedNodeDetails, controlPanelClose, setControlPanelDirty, setOpenOutdatedContextPopup, setOutdatePopup, setIsTaskUpgradeInProgress } from "../store/workspaceSlice";
 import { setAggregatorPanelDirty } from '@pages/workflowManagement/components/gatorTaskControlPanel/store/gatorSlice';
-import { CONTEXT_UPDATE_STATUS } from "@core/services/dataService/workSpace/subscription";
 import { GET_LAST_CANVAS_SEEN, GETNODENAME } from "@core/services/dataService/workSpace/queries";
 import { useSearchParams } from 'react-router-dom';
 import useConfirmationService from "@core/utilities/useConfirmationService";
@@ -35,13 +33,11 @@ const useWorkspaceHeader = (props) => {
   const [loader,setLoader] = useState(false);
   const isCanvasLocked = useSelector((store) => store.workspaceStore.isCanvasLocked);
   const isEyeCanvasPublished = useSelector((store) => store.workspaceStore.isEyeCanvasPublished);
-  const isProjectArchived = useSelector((state) => state.workspaceStore.selectedProject?.projectStatus === ARCHIVED);
-  const isWorkspaceOutdated = useSelector((store) => store.workspaceStore.isWorkspaceOutdated);
+  const isContextOutdated = useSelector((store) => store.workspaceStore.isContextOutdated);
   const [searchParams, setSearchParams] = useSearchParams();
   const [GetLastCanvasSeen] = useLazyQuery(GET_LAST_CANVAS_SEEN, { fetchPolicy: 'no-cache' })
   const [canvasHistory] = useMutation(CANVAS_HISTORY)
   const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
-  const updatedAt = useSelector((store) => store.workSpaceSaveInfo.workspaceUpdatedAt);
   const [ getNodeDetails ] = useLazyQuery(GETNODENAME, { fetchPolicy: 'network-only' });
   const [openTaskUpgradeDialog, setOpenTaskUpgradeDialog] = useState(false);
   const invalidTaskDuplicateNodes = useSelector(
@@ -70,7 +66,9 @@ const useWorkspaceHeader = (props) => {
   const workSpaceDetail = allVersions?.filter(v => parseFloat(v.version_num) === parseFloat(majorVersion))[0];
   const isWorkSpaceInitialized = CURRENTSTATUS in (workSpaceDetail ?? {});
   const workSpaceNodes = getCanvasDetails?.reactFlowInstance?.getNodes?.() ?? [];
-
+  const workspaceOutdated = useSelector((store) => store.workspaceStore.workspaceOutdated);
+  const isPublished = useSelector((state) => state.workspaceStore.isPublished);
+  
   const { data: latestUpdatedWorkspaceTime } = useSubscription(
     UPDATE_TIME_SUBSCRIPTION,
     {
@@ -80,26 +78,17 @@ const useWorkspaceHeader = (props) => {
     }
   );
 
-  const { data: contextOutdatedData} = useSubscription(
-    CONTEXT_UPDATE_STATUS,
-    {
-      variables: {
-        workspaceId: workSpaceId,
-      },
-    }
-  );
-
-  const isContextOutdated = contextOutdatedData?.workspace[0]?.is_context_outdated;
   const currWorkspaceIsEyeCanvas = allVersions?.find(item => item.workspace_id === workSpaceId)?.current_status === OUTDATED;
 
   const showTemplatePopup = useSelector(
     (appStore) => appStore.predefinedTemplatesStore.showTemplatePopup
   );
 
+  const isTaskUpgradeInProgress = useSelector(store => store.workspaceStore.isTaskUpgradeInProgress);
   const { displayErrorSnackBar, displaySuccessSnackBar } = useSnackBarService();
   const taskInstanceId = searchParams?.get(ID);
   const historyParamId = searchParams?.get(HISTORY);
-
+  const batchUpgradeProgress = useSelector(store => store.workspaceStore.batchUpgradeProgress);
   useEffect(() => {
     if (!props.selectedStudies) return;
 
@@ -459,6 +448,18 @@ const useWorkspaceHeader = (props) => {
     canvasResData();
   }, [historyParamId]);
 
+  const bannerAction = () => {
+    if(workspaceOutdated){ 
+      dispatch(setOutdatePopup(true))
+     }
+     if( isContextOutdated ){
+       dispatch(setOpenOutdatedContextPopup(true))
+     }
+     if(isTaskUpgradeInProgress){
+       dispatch(setIsTaskUpgradeInProgress(false)) 
+     }
+  }
+
   return {
     invalidTaskDuplicateNodes,
     handleStudyTabsChange,
@@ -482,9 +483,9 @@ const useWorkspaceHeader = (props) => {
     navigateToLandingPage,
     isCanvasLocked,
     isContextOutdated,
+    isPublished,
+    workspaceOutdated,
     isEyeCanvasPublished,
-    isProjectArchived,
-    isWorkspaceOutdated,
     saveDraftAggregator,
     isViewerRole,
     currWorkspaceIsEyeCanvas,
@@ -498,6 +499,9 @@ const useWorkspaceHeader = (props) => {
     openTaskUpgradeDialog,
     setOpenTaskUpgradeDialog,
     workSpaceNodes, 
+    isTaskUpgradeInProgress,
+    bannerAction,
+    batchUpgradeProgress
   };
 }
 export default useWorkspaceHeader;

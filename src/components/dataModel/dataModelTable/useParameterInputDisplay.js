@@ -4,7 +4,6 @@ import { useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
   AGGREGATOR,
-  ARCHIVED,
   ARROWDOWN,
   ARROWUP,
   CIRCULAR_CONNECTION,
@@ -86,18 +85,7 @@ const useParameterInputDisplay = (props) => {
 
   const {inputMetaDataDetails, additional_configuration, panelNavigationData} = useSelector(getSelectedNode);
   const { resolve, getNewBindingAlias } = metaDataService(inputMetaDataDetails);
-  const isProjectArchived = useSelector((state) => state.workspaceStore.selectedProject?.projectStatus === ARCHIVED);
   const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
-
-  const getWorkSpaceSaveInfo = createSelector(
-    (state) => state.workSpaceSaveInfo,
-    (workSpaceSaveInfo) => ({
-      workspaceOutdated: workSpaceSaveInfo.workspaceOutdated,
-      outdatedPopup: workSpaceSaveInfo.outdatedPopup,
-    })
-  );
-
-  const { workspaceOutdated, outdatedPopup} = useSelector(getWorkSpaceSaveInfo);
 
   const getWorkSpaceStore = createSelector(
     (state) => state.workspaceStore,
@@ -428,10 +416,8 @@ const useParameterInputDisplay = (props) => {
     openArrester,
     handleArresterTableDialogPopup,
     loading,
-    isProjectArchived,
     inputMetaDataDetails,
     isPublished,
-    workspaceOutdated,
     initParamObject,
     initInputKeys,
     isCanvasLocked,
@@ -439,8 +425,7 @@ const useParameterInputDisplay = (props) => {
     taskId,
     currentStatus,
     studyResourceGroupId,
-    isViewerRole,
-    outdatedPopup
+    isViewerRole
   };
 };
 export default useParameterInputDisplay;

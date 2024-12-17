@@ -1,9 +1,8 @@
 import { HvButton, HvDialog, HvDialogActions, HvDialogContent, HvDialogTitle, HvTypography, HvTimeAgo, theme } from '@hitachivantara/uikit-react-core';
 import { css } from '@emotion/css';
 import { ICONS } from '@assets/icons/icons';
-import { setControlPanelDirty } from '@pages/workflowManagement/components/store/workspaceSlice';
+import { setControlPanelDirty, isWorkSpaceOutdated, setOutdatePopup } from '@pages/workflowManagement/components/store/workspaceSlice';
 import { setAggregatorPanelDirty } from '@pages/workflowManagement/components/gatorTaskControlPanel/store/gatorSlice';
-import { disableAllButtonsInWorkSpace, setOutdatedPopupStatus } from '@pages/workflowManagement/workspaceManagementSlice';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { useDispatch, useSelector } from 'react-redux';
@@ -72,8 +71,8 @@ const OutdatedCanvasPopup = (props) => {
       dispatch(setControlPanelDirty(false));
       dispatch(setAggregatorPanelDirty(false));
     }
-    dispatch(setOutdatedPopupStatus(false));
-    dispatch(disableAllButtonsInWorkSpace());
+    dispatch(setOutdatePopup(false));
+    dispatch(isWorkSpaceOutdated(true));
   }
   return (
     <div>

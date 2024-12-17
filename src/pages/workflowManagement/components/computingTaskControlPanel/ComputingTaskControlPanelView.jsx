@@ -113,7 +113,6 @@ function ComputingTaskControlPanelView(props) {
     description,
     label,
     taskInstanceId,
-    outdatedPopup,
     isCanvasLocked,
     nodeIcons,
     additionalConfigurationDetails
@@ -381,7 +380,7 @@ function ComputingTaskControlPanelView(props) {
         return ICONS.FORMULAICON
     }
   };
-  const bannerDisplayed = isCanvasLocked || outdatedPopup ? classes.expandedWithBanner : classes.expanded;
+  const bannerDisplayed = isCanvasLocked ? classes.expandedWithBanner : classes.expanded;
 
   const renderAutoBindButton = () => {
     return isAutoBindButtonVisible &&
@@ -530,7 +529,7 @@ function ComputingTaskControlPanelView(props) {
   };
 
   const renderControlPanelContent = () => {
-    if ((additionalConfigurationDetails?.isArresterTask|| MMT_TASKID?.includes(taskId) || additionalConfigurationDetails?.ControlPanelType === INDEX_MATCH) && !isLoading && checkNodeStatus ) {
+    if ((additionalConfigurationDetails?.arresterConfiguration|| MMT_TASKID?.includes(taskId) || additionalConfigurationDetails?.ControlPanelType === INDEX_MATCH) && !isLoading && checkNodeStatus ) {
       return (
         <MmntArresterInitialButton
           panelToggle={panelToggle}

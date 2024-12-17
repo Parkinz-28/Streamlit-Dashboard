@@ -7,7 +7,6 @@ import {
   HvContainer,
   HvTypography,
   HvDropDownMenu,
-  HvBanner,
   HvGrid,
   HvBannerContent,
   HvTimeAgo,
@@ -20,21 +19,20 @@ import {Breadcrumbs} from '@mui/material';
 import useWorkspaceHeader from "./useWorkspaceHeader";
 import NewVersionPopup from "../newVersionPopup/NewVersionPopup";
 import { ICONS } from "@assets/icons/icons.js";
-import { CURRENT, OUTDATED, SAVE_TEMPLATE, EXPORT_CANVAS, DELETE_VERSIONS, ARCHIVED, AGGREGATOR, ROLE_PRIVILEGES, NODE_TASK, VERSION_HISTORY, CANVAS_OBSOLETE_WARNING, NEW_VERSION, OWNER, EDITOR, NODE_UPGRADE } from "@core/constants.js";
+import { CURRENT, OUTDATED, SAVE_TEMPLATE, EXPORT_CANVAS, DELETE_VERSIONS, AGGREGATOR, ROLE_PRIVILEGES, NODE_TASK, VERSION_HISTORY, CANVAS_OBSOLETE_WARNING, NEW_VERSION, OWNER, EDITOR, NODE_UPGRADE } from "@core/constants.js";
 import PredefinedTemplatesPopup from "@components/predefinedTemplates/PredefinedTemplates";
 import ExportCanvas from './dialog/ExportCanvas';
 import SaveTemplatePopup from '@components/saveTemplates/SaveTemplatePopup';
-import { useDispatch, useSelector } from 'react-redux';
-import { setOutdatePopup, setOutdatedPopupStatus } from '@pages/workflowManagement/workspaceManagementSlice';
+import { useSelector } from 'react-redux';
 import PublishDialogView from '../gatorTaskControlPanel/dialog/PublishModel/PublishDialogView';
 import { LoaderView } from '@components';
 import { checkPrivileges } from '@core/utilities/privileges';
-import { setOpenOutdatedContextPopup } from '../store/workspaceSlice';
 import TaskUpgrade from './dialog/TaskUpgrade';
 import { HvButtonWrapper, HvTypographyWrapper } from '@core/controls/Wrappers';
 import { AccessData } from '@core/controlAccessIds';
 import useControlPermissionService from '@core/controls/useControlPermissionService';
 import { css } from "@emotion/css";
+import WorkspaceBanner from '@components/workspaceBanner/WorkspaceBanner';
 
 const styles = {
   appBorder: css({
@@ -330,9 +328,9 @@ const WorkspaceHeaderView = (props) => {
     navigateToLandingPage,
     isCanvasLocked,
     isContextOutdated,
+    isPublished,
+    workspaceOutdated,
     isEyeCanvasPublished,
-    isProjectArchived,
-    isWorkspaceOutdated,
     isViewerRole,
     currWorkspaceIsEyeCanvas,
     allVersions,
@@ -344,10 +342,12 @@ const WorkspaceHeaderView = (props) => {
     isNodeUpgradeAvailable,
     setOpenTaskUpgradeDialog,
     openTaskUpgradeDialog,
-    workSpaceNodes
+    workSpaceNodes,
+    isTaskUpgradeInProgress,
+    bannerAction,
+    batchUpgradeProgress
   } = useWorkspaceHeader(props);
   const { t } = useTranslation();
-  const dispatch = useDispatch();
   const isWorkSpaceContainsTaskOnly = workSpaceNodes?.filter(
     (item) =>
       item?.type === NODE_TASK
@@ -357,7 +357,7 @@ const WorkspaceHeaderView = (props) => {
       item?.type === AGGREGATOR[0]
   ).length;
   const projectRole = useSelector((store) => store.permissionsStore?.projectRole);
-  const { getControlPermission, getControlPermissionWithoutContextOutdated, userRolePermissions }=useControlPermissionService();
+  const { getControlPermissionWithoutContextOutdated, userRolePermissions }=useControlPermissionService();
   const hasAccessPermission = getControlPermissionWithoutContextOutdated(AccessData.canvasAccess.accessId);
   const { isAdministrator, isSuperAdmin, isStandard } = userRolePermissions;
   const projectName = useSelector(
@@ -419,22 +419,18 @@ const WorkspaceHeaderView = (props) => {
     );
   };
   const isOwnerOrEditor = [OWNER, EDITOR]
-  const isPublished = useSelector((store) => store.workspaceStore.isPublished);
-  const workspaceOutdated = useSelector((store) => store.workSpaceSaveInfo.workspaceOutdated);
-  const outdatedPopup = useSelector((store) => store.workSpaceSaveInfo.outdatedPopup);
   const canDeleteVersion = getControlPermissionWithoutContextOutdated(AccessData.deleteVersionLabel.accessId);
   const newVersionAccess = getControlPermissionWithoutContextOutdated(AccessData.newVersionBtn.accessId);
   const canSaveTemplate =
     isSuperAdmin ||
     (isOwnerOrEditor.includes(projectRole) &&
       ((isAdministrator || isStandard) &&
-      isProjectArchived)) ||
+      isCanvasLocked)) ||
     getControlPermissionWithoutContextOutdated(
       AccessData.saveTemplateLabel.accessId
     );
 
-  const hideNodeUpgrade = (isPublished || isContextOutdated || isProjectArchived ||
-    isWorkspaceOutdated || isEyeCanvasPublished || isCanvasLocked || outdatedPopup);
+  const hideNodeUpgrade = (isPublished || isEyeCanvasPublished || isCanvasLocked);
 
   const disableExportCanvas =
     (workSpaceNodes?.length === 0 ||
@@ -446,14 +442,15 @@ const WorkspaceHeaderView = (props) => {
         ))) &&
       !(isOwnerOrEditor.includes(projectRole) &&
       ((isAdministrator || isStandard) &&
-      isProjectArchived))
+      isCanvasLocked))
 
   const dropdownList = [
     ...newVersionAccess ? [{
       label: <HvTypography id="new-version-btn" >{t("newVersion")}</HvTypography>,
       id: "new-version-btn",
       icon: <Add />,
-      name: NEW_VERSION
+      name: NEW_VERSION,
+      disabled: isTaskUpgradeInProgress
     }]:[],
     {
       label: <HvTypography id="version-history-label" >{t("VersionHistoryLabel") }</HvTypography>,
@@ -474,7 +471,7 @@ const WorkspaceHeaderView = (props) => {
       ),
       id: "delete-version-label",
       icon: <Delete color="negative" />,
-      disabled: allVersions?.length === 1 || isPublished || isWorkspaceOutdated || isEyeCanvasPublished,
+      disabled: allVersions?.length === 1 || isPublished || isEyeCanvasPublished || isCanvasLocked,
       name: DELETE_VERSIONS,
     }]:[],
     ...canSaveTemplate ? [{
@@ -494,7 +491,7 @@ const WorkspaceHeaderView = (props) => {
         style={{ width: 32, height: 32 }}
         ></img>
       ),
-      disabled: isWorkspaceOutdated,
+      disabled: isCanvasLocked,
       name: SAVE_TEMPLATE,
     }]: [],
     ...!disableExportCanvas ? [{
@@ -516,7 +513,6 @@ const WorkspaceHeaderView = (props) => {
 
   const getPrivilegesData = useSelector((appSlice) => appSlice.appPrivileges);
   const isEditWorkSpacePriv = checkPrivileges(getPrivilegesData, ROLE_PRIVILEGES.EDIT_WORKSPACE, props?.selectedStudies?.project[0]?.project_id !== undefined ? props?.selectedStudies?.project[0]?.project_id : 0);
-
   const dropdownListForViewerRole = [
     {
       label: <HvTypography>{t("VersionHistoryLabel")}</HvTypography>,
@@ -530,9 +526,9 @@ const WorkspaceHeaderView = (props) => {
 
   const getVersionDropdownStyle = () => {
     let style;
-    if (isPublished && isWorkspaceOutdated && !currWorkspaceIsEyeCanvas) {
+    if (isPublished && isContextOutdated && !currWorkspaceIsEyeCanvas) {
       style = `${classes.obsoleteDropdown}`
-    } else if (props.isProjectArchived && !outdatedPopup) {
+    } else if (props.isProjectArchived && !workspaceOutdated) {
       style = `${classes.workspaceSave} ${classes.versionDropRootList}`
     } else {
       style = `${classes.versionDropRootList}`
@@ -544,6 +540,8 @@ const WorkspaceHeaderView = (props) => {
     return item.name
   }
 
+  const bannerLabel = isContextOutdated ? CANVAS_OBSOLETE_WARNING : isTaskUpgradeInProgress && t('NodeUpgradeInpProgress',{progress: batchUpgradeProgress});
+  const bannerActionButtonLabel = isTaskUpgradeInProgress ? t("Cancel") : t("updateBtnTitle");
   return (
     <>
       <HvContainer className={classes.appBorder} disableGutters={true}>
@@ -561,7 +559,7 @@ const WorkspaceHeaderView = (props) => {
                   hasTooltips={true}
                   variableWidth
                   labels={{select:studyShortName}}
-                  values={selectedStudyData.map((item, index) =>
+                  values={selectedStudyData.toSorted((a, b) => a.order_ui - b.order_ui).map((item, index) =>
                   ({
                     ...item,
                     key: index,
@@ -579,7 +577,7 @@ const WorkspaceHeaderView = (props) => {
           </HvGrid>
           <HvGrid item xs={12} md={7} lg={8}>
             <div className={classes.workspaceDetailsRight}>
-              {!props.isProjectArchived && !outdatedPopup && !isPublished && isEditWorkSpacePriv && !isCanvasLocked ? (
+              { !isPublished && isEditWorkSpacePriv && !isCanvasLocked ? (
                 <>
                  {autoUpdateTime &&
                  <HvTypographyWrapper {...AccessData.lastSavedInfo} className={classes.autoSavedText} id= "last-saved-info">
@@ -601,7 +599,7 @@ const WorkspaceHeaderView = (props) => {
               }
               <HvDropdown
                 id="version-dropdown"
-                disabled={showTemplatePopup || (!isWorkSpaceInitialized && isProjectArchived)}
+                disabled={showTemplatePopup || (!isWorkSpaceInitialized && isCanvasLocked)}
                 className={getVersionDropdownStyle()}
                 classes={{
                   rootList: classes.dropdownListContainer,
@@ -625,7 +623,7 @@ const WorkspaceHeaderView = (props) => {
                 hasTooltips={true}
               ></HvDropdown>
               <HvDropDownMenu
-                disabled={ !isProjectArchived && showTemplatePopup || !isWorkSpaceInitialized }
+                disabled={ !props.isProjectArchived && showTemplatePopup || !isWorkSpaceInitialized }
                 dataList={isViewerRole ? dropdownListForViewerRole : dropdownList}
                 id={"app-bar-drop-down-menu"}
                 classes={{
@@ -640,11 +638,9 @@ const WorkspaceHeaderView = (props) => {
               />
               {isNodeUpgradeAvailable && !hideNodeUpgrade && <HvBadge id="badge1" label={1} className={classes.notificationIcon}/>}
 
-              {(!isProjectArchived) || (!props.isProjectArchived && isEditWorkSpacePriv && !outdatedPopup) ? (
+              {(isEditWorkSpacePriv && !isCanvasLocked) ? (
                 <>
-                   <div {...AccessData.publishStudyBtn}
-                    className={classes.splitter}
-                  />
+                   <div className={classes.splitter}/>
                   {!isPublished || isEyeCanvasPublished === true ? (
                     <HvButtonWrapper {...AccessData.publishStudyBtn} 
                       andAccess={showTemplatePopup || isCanvasLocked}
@@ -674,44 +670,15 @@ const WorkspaceHeaderView = (props) => {
           </HvGrid>
         </HvGrid>
       </HvContainer>
-      {(!isContextOutdated && (workspaceOutdated === ARCHIVED || outdatedPopup)) && (
-        <HvBanner
-          open
-          classes={{
-            root: classes.banner,
-            anchorOriginTopCenter: classes.bannerTop
-          }}
-          offset={0}
-          variant={"error"}
-          showIcon
-          customIcon={<Fail color={["brand", "secondary"]} size="s" id="Fail-Icon-Obsolete" aria-label="Error" />}
-          label={t("Outdated_Canvas")}
-          actions={[{ id: "Update", label: "Update" }]}
-          actionsPosition="bottom-right"
-          onAction={() => {
-            dispatch(setOutdatePopup(true));
-            dispatch(setOutdatedPopupStatus(true));
-          }}
-        />
-      )}
-      {(isContextOutdated && (workspaceOutdated === ARCHIVED || !outdatedPopup)) && (
-        <HvBanner
-          open
-          classes={{
-            root: classes.banner,
-            anchorOriginTopCenter: classes.bannerTop
-          }}
-          id="workspace-banner"
-          offset={0}
-          variant={isEyeCanvasPublished === true ? "default" : "error"}
-          showIcon
-          customIcon={isEyeCanvasPublished !== true ? <Fail id="fail" color={["brand", "secondary"]} size="s" aria-label="Error" /> : <Info size="s" aria-label="Info" />}
-          label={CANVAS_OBSOLETE_WARNING}
-          actions={[{ id: "Update", label: isEyeCanvasPublished === true ? "Info" : "Update" }]}
-          actionsPosition="bottom-right"
-          onAction={() => {
-            dispatch(setOpenOutdatedContextPopup(true));
-          }}
+      {(workspaceOutdated || isContextOutdated || isTaskUpgradeInProgress) && (
+        <WorkspaceBanner 
+          label = {workspaceOutdated ? t("Outdated_Canvas") : bannerLabel}
+          variant = {workspaceOutdated || (!isEyeCanvasPublished && isContextOutdated) ? "error" : "default"} 
+          customIcon = {workspaceOutdated || (!isEyeCanvasPublished && isContextOutdated) ? <Fail id="fail" color={"brand"} size="s" aria-label="Error" /> : <Info id='default-info' color={"secondary"} size="s" aria-label="Info" />} 
+          actions = {[
+            { id: "banner-action", label: isEyeCanvasPublished && isContextOutdated ? t("Info") : bannerActionButtonLabel }
+          ]}
+          onAction={bannerAction}
         />
       )}
       {invalidTaskDuplicateNodes?.length > 0 &&

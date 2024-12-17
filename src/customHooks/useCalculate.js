@@ -14,10 +14,12 @@ import { setWorkspaceUpdatedAt } from "@pages/workflowManagement/workspaceManage
 import { useMsal } from "@azure/msal-react";
 import { taskExecutionStatus } from "@core/enums";
 import useSnackBarService from "@core/utilities/useSnackBarService";
+import { useTranslation } from "react-i18next";
 
 function useCalculate() {
   const dispatch = useDispatch();
   const { instance } = useMsal();
+  const { t } = useTranslation();
   const { displayErrorSnackBar } = useSnackBarService();
 
   const inputMetaDataDetails = useSelector((store) => store.workspaceStore.canvas.selectedNode?.InputMetadata);

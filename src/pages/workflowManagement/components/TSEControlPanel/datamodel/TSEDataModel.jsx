@@ -13,7 +13,7 @@ import {
   addGroup, deleteGroup, addRule, removeRule
 } from "@pages/workflowManagement/components/store/workspaceSlice";
 import { getValueByPath } from "@pages/workflowManagement/components/store/store.utils";
-import { MODEL_KEYS, EMPTY_VALUE, OBJECT, DEFAULT_VALUE, TSEMODEL_KEYS, ARCHIVED, MARK_SUCCESS } from "@core/constants";
+import { MODEL_KEYS, EMPTY_VALUE, OBJECT, DEFAULT_VALUE, TSEMODEL_KEYS, MARK_SUCCESS } from "@core/constants";
 import DeleteConfirmatioView from "@components/appBar/component/DeleteConfirmationModal/DeleteConfirmatioView";
 import { HvButtonWrapper } from "@core/controls/Wrappers";
 import { AccessData, AccessType } from "@core/controlAccessIds";
@@ -24,8 +24,7 @@ function TSEDataModel() {
   const InputGroups = useSelector((state) => state.workspaceStore.canvas.selectedNode?.Input?.Input_jsonb);
 
   const isPublished = useSelector((state) => state.workspaceStore.isPublished);
-  const workspaceOutdated = useSelector((store) => store.workSpaceSaveInfo.workspaceOutdated);
-  const isProjectArchived = useSelector((state) => state.workspaceStore.selectedProject?.projectStatus === ARCHIVED);
+  const isCanvasLocked = useSelector((store) => store.workspaceStore.isCanvasLocked);
   const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
   const nodeStatus = useSelector(
     (state) => state.workspaceStore.canvas.selectedNode.nodeStatus
@@ -33,7 +32,7 @@ function TSEDataModel() {
   const [deleteGroupData, setDeleteGroupData] = useState({index:-1,keyPath:'',reorderGroups:false});
   const [openDeleteConfirmationModal, setOpenDeleteConfirmationModal] = useState(false);
   const makeInActive = nodeStatus === MARK_SUCCESS;
-  const makeHide = (isPublished || workspaceOutdated === ARCHIVED || isProjectArchived || isViewerRole || isProjectArchived) ;
+  const makeHide = (isPublished || isCanvasLocked || isViewerRole ) ;
 
   const getAllSubGroups = (parentObject) => {
     return Object.values(JSON.parse(JSON.stringify(parentObject))).filter((item) => item.type === MODEL_KEYS.Group);

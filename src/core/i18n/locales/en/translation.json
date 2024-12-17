@@ -721,7 +721,7 @@
   "RevisionNumber": "r{{number}}",
   "SourcesErrorMsg": "No compatible sources in canvas.",
   "PublishedNewData": "Upstream study has published new data.",
-  "ResetToDefualt": "Reset to default",
+  "ResetToDefualt": "Reset",
   "ResetAggregatorConfirmation": "Are you sure you want to reset this aggregator to its base version? Data on modified columns and parameters will be lost.",
   "ResetAggregatorTitle": "Reset aggregator?",
   "Reset": "Reset",
@@ -731,5 +731,7 @@
   "DeleteColumn":"Delete Column",
   "DownloadAssests": "Download Assests",
   "MergedFileName": "Merged file name",
-  "DecommissionedErrorMsg": "This version of the task has been decommissioned."
+  "DecommissionedErrorMsg": "This version of the task has been decommissioned.",
+  "Info":"Info",
+  "NodeUpgradeInpProgress":"Node upgrades in progress: {{progress}}"
 }

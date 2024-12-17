@@ -6,12 +6,9 @@ import { useTranslation } from 'react-i18next';
 import PropTypes from "prop-types";
 import MmntArresterButtonComp from './MmntArresterButtonComp';
 import {
-  MMT_TASKID,
   INDEX_MATCH
 } from "@core/constants";
 import { useSelector } from "react-redux";
-import { projectStatus } from "@core/enums";
-import { arresterTaskIdExists } from "@core/utilities/arresterTableUtilities";
 import useControlPermissionService from '@core/controls/useControlPermissionService';
 import { AccessData } from '@core/controlAccessIds';
 import { css } from '@emotion/css';
@@ -71,31 +68,23 @@ const MmntArresterInitialButton = ({
     onGenerateTableClick,
   }) => {
     const { t } = useTranslation();
-    const { taskId, studyResourceGroupId } = useSelector((state) => {
-      const nodeDetails = state.workspaceStore.canvas.selectedNode?.nodeDetails;
-      return {
-        taskId: nodeDetails.data?.taskId,
-        studyResourceGroupId: nodeDetails?.data?.study_resource_group_id
-      };
-    });
   
     const { getControlPermission }=useControlPermissionService();
     const isPublished = useSelector((state) => state.workspaceStore.isPublished);
     const hasAccess = getControlPermission(AccessData.arresterTableAccess.accessId) && !isPublished;
-    const additionalConfiguration = useSelector((state) => state.workspaceStore.canvas.selectedNode?.additional_configuration);
+    const additionalConfiguration = useSelector((state) => state?.workspaceStore?.canvas?.selectedNode?.additional_configuration);
   
-    const currentProjectStatus = useSelector((state) => state.workspaceStore.selectedProject.projectStatus);
-    const workspaceOutdated = useSelector((store) => store.workSpaceSaveInfo.workspaceOutdated);
+    const isCanvasLocked = useSelector((store) => store.workspaceStore.isCanvasLocked);
   
     const classes = styles;
-    const isAddParameterButtonVisible = MMT_TASKID.includes(taskId) || modelData.input === null;
-    const isGenerateTableButtonVisible = arresterTaskIdExists(studyResourceGroupId);
-    const isProjectArchived = currentProjectStatus === projectStatus.Archived.toUpperCase() || workspaceOutdated === projectStatus.Archived.toUpperCase() || isPublished;
+    const isAddParameterButtonVisible = additionalConfiguration?.isAddParameterButton || modelData.input === null;
+    const isGenerateTableButtonVisible = !!additionalConfiguration?.arresterConfiguration;
+    const isWorkSpaceLocked = isCanvasLocked || isPublished;
   
-    const tableIconAlt = isProjectArchived ? t("ArchivedTableIconAlt") : t("ActiveTableIconAlt");
-    const tableIconSrc = isProjectArchived || !hasAccess ? ICONS.TABLE : ICONS.BLUEARRESTERTABLE;
+    const tableIconAlt = isWorkSpaceLocked ? t("ArchivedTableIconAlt") : t("ActiveTableIconAlt");
+    const tableIconSrc = isWorkSpaceLocked || !hasAccess ? ICONS.TABLE : ICONS.BLUEARRESTERTABLE;
     const indexMatchType = additionalConfiguration?.ControlPanelType === INDEX_MATCH;
-    const isAddParameterBtnDisabled = useSelector((state) =>  state.workspaceStore.canvas.selectedNode.possibleSources.length === 0) ;
+    const isAddParameterBtnDisabled = useSelector((state) =>  state.workspaceStore?.canvas?.selectedNode?.possibleSources?.length === 0) ;
     const isDisabled = !hasAccess || isAddParameterBtnDisabled;
     
     let buttonProps;

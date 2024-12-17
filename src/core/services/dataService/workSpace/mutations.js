@@ -439,3 +439,11 @@ export const RESET_AGGREGATOR_DATA = gql`
   }
 }
 `
+
+export const NODE_UPGRADE = gql`mutation TriggerUpgrades($payload_json: jsonb!, $workspaceid: Int!) {
+  fn_create_node_upgrade_request(args: {payload_json: $payload_json, workspaceid: $workspaceid}) {
+    node_upgrade_status
+    trn_id
+  }
+}
+`
