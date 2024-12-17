@@ -166,7 +166,7 @@ const useCalculateButton = (props) => {
         displayErrorSnackBar(t("failedNewCalculateMessage"));
       } else {
         dispatch(setWorkspaceUpdatedAt(res?.data?.fn_new_calculation[0]?.updated_at));
-        handlePanelResponseData(res, null);
+        handlePanelResponseData(res?.data, null);
       }
     }).catch(error => {
     });

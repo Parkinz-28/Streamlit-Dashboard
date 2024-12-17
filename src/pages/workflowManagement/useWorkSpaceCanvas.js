@@ -39,6 +39,7 @@ import {
     ACTIVE,
     CALCULATE,
     CONTEXT_CLICKED_FLAG,
+    RECALCULATE,
 } from "@core/constants";
 import {
     setProjectIconClick,
@@ -80,6 +81,7 @@ import useDataProcessing from "@customHooks/useDataProcessing";
 import { GET_TASK_DETAILS } from "@core/services/dataService/workSpace/queries";
 import useCalculate from "@customHooks/useCalculate";
 import { formulaEvaluationWrapperRequest } from "@core/services/executionService/formulaEvaluationRequest";
+import useReCalculate from "@customHooks/useReCalculate";
 
 const nodeTypes = {
     text: planeTextNode,
@@ -211,6 +213,7 @@ const useWorkSpaceCanvas = () => {
     const nodeDetails = useSelector((state) => state?.workspaceStore?.canvas?.selectedNode?.nodeDetails)
     const additionalConfigurationDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.additional_configuration);    const isTaskUpgradeInProgress = useSelector(store => store.workspaceStore.isTaskUpgradeInProgress);
     const checkToDisplayConfMessage = isAggregatorPanelDirty  ? "AggregatorDirtyWarningMsg" : "DirtyWarningMsg"
+    const { initiateRecalculation } = useReCalculate(updatedAt);
 
     useSubscription(
         UPDATE_TIME_SUBSCRIPTION,
@@ -1431,7 +1434,7 @@ const useWorkSpaceCanvas = () => {
         },
       })
         .then(async (res) => {
-          await handlePanelResponseData(res, null);
+          await handlePanelResponseData(res?.data, null);
           dispatch(setPossibleSources(res?.data?.possible_sources));
           dispatch(initiateCalculation({ aliasError: false, triggerCalculate: true, setSearchParams: setSearchParams }));
         })
@@ -1460,6 +1463,11 @@ const useWorkSpaceCanvas = () => {
     const handleDropdownClick = (event, item) => {
         if (item.id === CALCULATE) {
             getTaskDetailsInOut();
+            setAnchorEl(null);
+            setOpenContext(false);
+        }
+        if (item.id === RECALCULATE) {
+            initiateRecalculation()
             setAnchorEl(null);
             setOpenContext(false);
         }

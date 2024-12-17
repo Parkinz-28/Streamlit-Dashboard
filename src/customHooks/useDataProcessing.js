@@ -104,9 +104,9 @@ const useDataProcessing = () => {
     dispatch(setNodeExecutionStatus(current_status));
   }
 
-  const handlePanelResponseData =  (res, input) => {
-    let isInstanceData = !!res?.data?.get_task_instance_data?.[0];
-    let responseData = res?.data?.get_task_instance_data?.[0] ?? res?.data?.fn_new_calculation?.[0] ?? res?.data?.fn_discard_draft?.[0] ?? null;
+  const handlePanelResponseData =  (data, input) => {
+    let isInstanceData = !!data?.get_task_instance_data?.[0];
+    let responseData = data?.get_task_instance_data?.[0] ?? data?.fn_new_calculation?.[0] ?? data?.fn_discard_draft?.[0] ?? null;
     if(responseData) {
       const resultObject = enableOrDisableParameters(responseData);
       processResponseData(resultObject, isArresterTask, isInstanceData);

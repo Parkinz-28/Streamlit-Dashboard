@@ -239,7 +239,7 @@ const useComputingTaskControlPanel = (props) => {
     }, {
       fetchPolicy: 'network-only'
     }).then((res) => {
-       const updatedData = handlePanelResponseData(res, null);
+       const updatedData = handlePanelResponseData(res?.data, null);
        setInputMetaData(Object.keys(updatedData?.in_metadata ?? {}).length ? updatedData?.in_metadata : initialInputMetaData);
        dispatch(setPossibleSources(res?.data?.possible_sources));
        if(sessionStorage.getItem(CONTEXT_CLICKED_FLAG)) {
@@ -290,7 +290,7 @@ const useComputingTaskControlPanel = (props) => {
     }, {
       fetchPolicy: 'network-only'
     }).then((res) => {
-      const updatedData = handlePanelResponseData(res, input);
+      const updatedData = handlePanelResponseData(res?.data, input);
       setInputMetaData(Object.keys(updatedData?.in_metadata ?? {}).length ? updatedData?.in_metadata : initialInputMetaData);
     }).catch((err) => {
       setModelData(initialData);
@@ -304,7 +304,7 @@ const useComputingTaskControlPanel = (props) => {
    */
 
   const handleApiResponse = (res) => {
-    const updatedData = handlePanelResponseData(res, null);
+    const updatedData = handlePanelResponseData(res?.data, null);
     setInputMetaData(Object.keys(updatedData?.in_metadata ?? {}).length ? updatedData?.in_metadata : initialInputMetaData);
   }
 
@@ -425,7 +425,7 @@ const useComputingTaskControlPanel = (props) => {
           let allSourceNodeIdArray = []
           let foundNodes = []
           dispatch(setWorkspaceUpdatedAt(res?.data?.get_task_instance_data[0]?.updated_at));
-          const updatedData = handlePanelResponseData(res, null);
+          const updatedData = handlePanelResponseData(res?.data, null);
           setInputMetaData(Object.keys(updatedData?.in_metadata ?? {}).length ? updatedData?.in_metadata : initialInputMetaData);
           allAliasesData?.map((data) => (
             allSourceNodeIdArray?.push(data.sourceNodeId)
