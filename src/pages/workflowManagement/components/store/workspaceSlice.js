@@ -17,7 +17,7 @@ import {
 } from "./store.utils";
 import { deleteKeyFromPath, handleTSERules } from "./tse.utils";
 import { DEFAULTVECTORTABNAME, EMPTY_VAL, NULL_BINDING, EventType, MODEL_KEYS, TSE_TASK_IDS, FORMULA, EMPTY_VALUE, VALUE, VARIABLES, ARCHIVED,
-  CTL_HARMONICS_TASKID, PARAMETER_KEY_MAX,PARAMETER_KEY_MIN,PARAMETER_KEY_STEP,PARAMETER_KEY_Q,PARAMETER_KEY_P, CONTEXT_CLICKED_FLAG
+ PARAMETER_KEY_MAX,PARAMETER_KEY_MIN,PARAMETER_KEY_STEP,PARAMETER_KEY_Q,PARAMETER_KEY_P, CONTEXT_CLICKED_FLAG
  } from "@core/constants";
 import { convertBindingValueToString } from "@core/utilities/misc";
 import { isDimensionsAllowed } from "@core/utilities/dataModelUtilities";
@@ -188,6 +188,7 @@ export const workspaceSlice = createSlice({
       state.canvas.selectedNode.nodeDetails = action.payload;
     },
     updateTaskDetails: (state, action) => {
+      const isFileEstimationRequired = action.payload?.additional_configuration?.isFileEstimationRequired
       let newInputPayload = action.payload.in_data_model;
       let metaDataDetails =
         action?.payload?.in_metadata &&
@@ -209,7 +210,7 @@ export const workspaceSlice = createSlice({
       // if (shouldDisable) {
       //   newInputPayload = DisableAllParameters(action.payload.in_data_model);
       // }
-      if( CTL_HARMONICS_TASKID.includes((state.canvas.selectedNode?.nodeDetails?.data?.taskId))) {
+      if(isFileEstimationRequired) {
         state.OperatingPoint = ctlOperatingPoint[0]
       }
       state.canvas.selectedNode.Input.initInputValues = action.payload.in_jsonb;
@@ -304,8 +305,7 @@ export const workspaceSlice = createSlice({
       const parameterPath = inputValues?.[parameterKey]?.path;  
       const paramObject = getValueByPath(selectedNode.Input.Input_jsonb, parameterPath);
       let initParamObject = inputValues?.[parameterKey];
-      const inputString = Array.isArray(initParamObject[valueKey]) ? convertBindingValueToString(initParamObject[valueKey]) : initParamObject[valueKey]
-      
+      const inputString = Array.isArray(initParamObject[valueKey]) ? convertBindingValueToString(initParamObject[valueKey]) : initParamObject[valueKey]   
       if (!isSame(inputString, value)) {
         state.canvas.selectedNode.Input.IsInputDirty = true;
         initParamObject[valueKey] = value;
@@ -314,7 +314,7 @@ export const workspaceSlice = createSlice({
 
       const taskId = selectedNode.nodeDetails?.data?.taskId;
 
-      if( CTL_HARMONICS_TASKID.includes(taskId)) {
+      if( action.payload?.isFileEstimationRequired) {
         const getFileNumbers = isCTLModulationParameter(parameterKey, inputValues, selectedNode);
         state.canvas.selectedNode.Input.numberOfFiles = getFileNumbers
       }

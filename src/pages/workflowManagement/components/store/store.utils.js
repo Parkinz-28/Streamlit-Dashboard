@@ -1,5 +1,5 @@
 import { isDimensionsAllowed, hasCommaOrSemiColon, getValidationRuleErrors, getValidationRuleErrorsForMMT } from "@core/utilities/dataModelUtilities";
-import { GUIUNIT, SOURCENODEID, OBJECT, MODEL_KEYS, FLOAT, COMPLEX, ERRORS_MESSAGES, AGGREGATOR, MMT_TASKID, VALUE, EMPTY_VAL, TEXTBOX, AC_DC_ARRESTOR_TASKIDS, MANDATORY_PARAMETER_ARRESTER, ARRESTER_INFO, ALIAS_NAME, PATH, TSE_TASK_IDS, ARRESTERTABLE, isenabled, isrequired, options, PARAMETER_KEY_MAX, PARAMETER_KEY_MIN, PARAMETER_KEY_STEP, PARAMETER_KEY_Q, PARAMETER_KEY_P } from '@core/constants';
+import { GUIUNIT, SOURCENODEID, OBJECT, MODEL_KEYS, FLOAT, COMPLEX, ERRORS_MESSAGES, AGGREGATOR, MMT_TASKID, VALUE, EMPTY_VAL, TEXTBOX, AC_DC_ARRESTOR_TASKIDS, MANDATORY_PARAMETER_ARRESTER, ARRESTER_INFO, ALIAS_NAME, PATH,TSE_CONTROL_PANEL, ARRESTERTABLE, isenabled, isrequired, options, PARAMETER_KEY_MAX, PARAMETER_KEY_MIN, PARAMETER_KEY_STEP, PARAMETER_KEY_Q, PARAMETER_KEY_P } from '@core/constants';
 import { isVectorSizeValid, resetRowsandColumns} from "@core/utilities/vectorValidation";
 import { convertBindingValueToString, convertVectorArrayToString, hasAnEntry } from '@core/utilities/misc';
 import { isSourceNodeAvailable, validateVectorGenerator } from "../vectorGenerator/vectorGeneratorUtil";
@@ -9,12 +9,13 @@ import { hasBinding } from "@core/utilities/metaDataUtilities";
 import metaDataService from "@core/utilities/metaDataService";
 
 export const updateAllParameterErrors = (NodeObj, isVectorValidationRequired, selectedNode, Nodes, aliasError, flatJsonInput) => {
+  
   const { resolve } = metaDataService(selectedNode?.InputMetadata);
   if (selectedNode?.nodeDetails) {
     let hasAnyError = false;
     let isVectorSizeErrorFound = false;
     const isAggregator = selectedNode?.nodeDetails?.data?.taskType?.toString() === AGGREGATOR[1];
-    const isTSENode = TSE_TASK_IDS.includes(selectedNode?.nodeDetails?.data?.taskId);
+    const isTSENode = selectedNode?.additional_configuration?.ControlPanelType   === TSE_CONTROL_PANEL;
     const isMMntNode = MMT_TASKID?.includes(selectedNode?.nodeDetails?.data?.taskId);
     resetRowsandColumns();
     const validateGroupObj = (groupObj, key) => {
@@ -129,7 +130,7 @@ export const updateBindingErrors = (NodeObj, isVectorValidationRequired, selecte
   const { resolve } = metaDataService(selectedNode.InputMetadata);
   if (selectedNode?.nodeDetails && (!AC_DC_ARRESTOR_TASKIDS.includes(selectedNode?.nodeDetails?.data?.taskId))) {
     const isAggregator = selectedNode?.nodeDetails?.data?.taskType?.toString() === AGGREGATOR[1];
-    const isTSENode = TSE_TASK_IDS.includes(selectedNode?.nodeDetails?.data?.taskId);
+    const isTSENode = selectedNode?.additional_configuration?.ControlPanelType   === TSE_CONTROL_PANEL;
     let hasAnyError = false;
     for (const key in NodeObj) {
       if (NodeObj[key]?.type === MODEL_KEYS.Group) {
@@ -425,7 +426,7 @@ export const handleErrors = (paramObject, valueKey, selectedNode, parameterKey, 
     const isVectorValidationRequired = isDimensionsAllowed(selectedNode?.additional_configuration);
     if(selectedNode?.nodeDetails){
         const isAggregator = selectedNode?.nodeDetails?.data?.taskType?.toString() === AGGREGATOR[1];
-        const isTSENode = TSE_TASK_IDS.includes(selectedNode?.nodeDetails?.data?.taskId);
+        const isTSENode = selectedNode?.additional_configuration?.ControlPanelType   === TSE_CONTROL_PANEL;
     const hasAnyDimensionErrors =
         paramObject?.hasOwnProperty(MODEL_KEYS.Errors) &&
         paramObject[MODEL_KEYS.Errors].includes(

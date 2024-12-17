@@ -1,4 +1,4 @@
-import { AC_DC_ARRESTOR_GROUP_IDS, Arrester_Table_First_Step, GENERAL_INPUTS } from '@core/constants'
+import { Arrester_Table_First_Step, GENERAL_INPUTS } from '@core/constants'
 import React, { useState } from 'react';
 import styles from './styles';
 import { useDispatch, useSelector } from 'react-redux';
@@ -18,13 +18,11 @@ const ArresterTextboxDisplay = (props) => {
   const styling = styles;
   const dispatch = useDispatch();
   const [openArrester,setOpenArrester] = useState();
-  
-  const studyResourceGroupId = useSelector((state) => state.workspaceStore.canvas.selectedNode?.nodeDetails?.data ?.study_resource_group_id);
+  const isArresterTask = useSelector((state) => !!state.workspaceStore.canvas.selectedNode.additional_configuration?.arresterConfiguration); 
   const [searchParams, setSearchParams] = useSearchParams();
   const inputParamDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.Input.Input_jsonb);
   const inputMetaDataDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.InputMetadata);
   const initParameterData = useSelector((store) => store.workspaceStore.canvas.selectedNode.Input.initInputValues);
-
   const handleArresterBtnClick = (page) => {
     if (page === t("Arrester_Table_First_Step")) {
       dispatch(setInitArresterInputData(JSON.parse(JSON.stringify(initParameterData))));
@@ -38,16 +36,15 @@ const ArresterTextboxDisplay = (props) => {
     setOpenArrester(false);
   };
 
-
   return (
     <div
       className={
-        !AC_DC_ARRESTOR_GROUP_IDS.includes(studyResourceGroupId)
-            ? styling.configTypeDropdownMCPCreep
-            : styling.textboxDropdownArrester
+        isArresterTask
+          ? styling.configTypeDropdownMCPCreep
+          : styling.textboxDropdownArrester
       }
     >
-      {AC_DC_ARRESTOR_GROUP_IDS.includes(studyResourceGroupId) &&
+      {isArresterTask &&
         <HvButton
           id={parameterKey + "-blueHighlightButton1"}
           variant="secondaryGhost" 
@@ -63,7 +60,7 @@ const ArresterTextboxDisplay = (props) => {
           }}
           startIcon={
             groupKey === GENERAL_INPUTS &&
-            AC_DC_ARRESTOR_GROUP_IDS.includes(studyResourceGroupId) && (
+            isArresterTask && (
               <img alt="" src={ICONS.BLUEARRESTERTABLE}></img>
             )
           }

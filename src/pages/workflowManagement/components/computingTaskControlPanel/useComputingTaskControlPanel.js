@@ -10,11 +10,11 @@ import { GET_NODE_STATUS_ID } from "@core/services/dataService/workSpace/subscri
 import { taskExecutionStatus } from "@core/enums";
 import { validateVectorGenerator, updateParameterValues, getModifiedMetaData } from '../vectorGenerator/vectorGeneratorUtil';
 import { DISCARD_DRAFT_CHANGES } from "@core/services/dataService/workSpace/mutations";
-import { SIPL, LIPL, OTHER_EQUIPMENTS_PH_PH_GROUP_IDS, NULL_BINDING, AC_DC_ARRESTER_AND_MCP_CREEPAGE_GROUP_IDS, AC_DC_ARRESTOR_GROUP_IDS, SINGLE_SPACE, UNDER_SCORE, DEFAULTVECTORTABNAME, EMPTY_VALUE, ID, AC_DC_ARRESTOR_TASKIDS, CONTEXT_CLICKED_FLAG } from "@core/constants";
+import { SIPL, LIPL, NULL_BINDING, SINGLE_SPACE, UNDER_SCORE, DEFAULTVECTORTABNAME, EMPTY_VALUE, ID, CONTEXT_CLICKED_FLAG } from "@core/constants";
 import { setToggleTableArresterWindow } from "./ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import useConfirmationService from "@core/utilities/useConfirmationService";
-import useGenerateArresterData, { arresterTaskIdExists } from "@core/utilities/arresterTableUtilities";
+import useGenerateArresterData from "@core/utilities/arresterTableUtilities";
 import { displayFormulaIcon, setonClickDiscardButton, setWorkspaceUpdatedAt } from "@pages/workflowManagement/workspaceManagementSlice";
 import { hideVectorGenerator, showVectorGenerator, updateFormulaVariablesInControlPanel, resetSelectedNode, updateVectorDetailsInInput, initiateCalculation, controlPanelClose, setSelectedNodeDetails, setPossibleSources, updateNodeStatusObject } from "@pages/workflowManagement/components/store/workspaceSlice";
 import { getToken } from "@core/services/authService/authService";
@@ -86,7 +86,6 @@ const useComputingTaskControlPanel = (props) => {
   
   const { loading, generateArresterData } = useGenerateArresterData();
   const initialData = { "input": {}, "output": {} };
-  const isOtherEquipmentsOrPhVoltageTask = OTHER_EQUIPMENTS_PH_PH_GROUP_IDS.includes(studyResourceGroupId);
   const isFormulaGenerated = initValues?.LIPL?.isFormulaGenerated || initValues?.SIPL?.isFormulaGenerated;
   const { displaySuccessSnackBar, displayErrorSnackBar } = useSnackBarService();
   const { instance } = useMsal();   
@@ -114,7 +113,7 @@ const useComputingTaskControlPanel = (props) => {
   const isDecommissioned = useSelector((state) => state.workspaceStore.canvas.selectedNode.versionDetails?.is_decommisioned ?? false);
   const isVectorValidationRequired = useSelector((state) => state.workspaceStore.canvas.selectedNode?.isVectorValidationRequired ?? false)
   const showOutputToggle = useSelector((state) => state.workspaceStore.canvas.selectedNode?.showOutputToggle ?? false)
-
+  const isArresterTask = useSelector((state) => !!state.workspaceStore.canvas.selectedNode.additional_configuration?.arresterConfiguration); 
   const getArresterAliasNames = gql`
         query getArresterAliasNames {
           ${generateQuery(taskId, taskInstanceId, getNodes())}
@@ -123,7 +122,7 @@ const useComputingTaskControlPanel = (props) => {
   const [arresterAliasName] = useLazyQuery(getArresterAliasNames, { fetchPolicy: 'no-cache' });
 
   const isAliasNameUnique = async () => {
-      if (AC_DC_ARRESTOR_TASKIDS.includes(taskId)) {
+      if (isArresterTask) {
           let aliasNames = [];
           let selectedNodeAliasName = initValues?.AliasName?.value?.toString().toLowerCase().trim();
           aliasNames.push(selectedNodeAliasName);
@@ -160,7 +159,7 @@ const useComputingTaskControlPanel = (props) => {
   useEffect(()=>{
     dispatch(displayFormulaIcon(false));
     return () => {
-      if(nodeStatus === taskExecutionStatus.New && arresterTaskIdExists(studyResourceGroupId)) {
+      if(nodeStatus === taskExecutionStatus.New && isArresterTask) {
         dispatch(updateNodeStatusObject({ id: taskInstanceId, status: taskExecutionStatus.PreparationNeeded}))
       }
     }
@@ -172,15 +171,9 @@ const useComputingTaskControlPanel = (props) => {
       let requiredDetails = {};
       setRequiredVariableDetails({})
       getNodes()?.forEach((node) => {
-        if (
-          AC_DC_ARRESTER_AND_MCP_CREEPAGE_GROUP_IDS.includes(
-            node?.data?.study_resource_group_id
-          )
-        ) {
+        if (additionalConfigurationDetails?.taskParamsRequiredForFormulaBinding) {
           const [value1,value2,...rest] = node && node?.data?.taskName?.split(SINGLE_SPACE)
-          const taskName = AC_DC_ARRESTOR_GROUP_IDS.includes(
-            node?.data?.study_resource_group_id
-          ) ? `${value1}_${value2}` : node?.data?.taskName.replaceAll(SINGLE_SPACE, UNDER_SCORE)
+          const taskName = additionalConfigurationDetails?.taskParamsRequiredForFormulaBinding ? `${value1}_${value2}` : node?.data?.taskName.replaceAll(SINGLE_SPACE, UNDER_SCORE)
           requiredDetails[taskName] = requiredDetails[taskName] ? [{...node},...requiredDetails[taskName]] : [{...node}]
         }
       });
@@ -264,7 +257,7 @@ const useComputingTaskControlPanel = (props) => {
   const getTaskDetailsInOut = async () => {
     setModelData(initialData);
     dispatch(resetSelectedNode());
-    if(isOtherEquipmentsOrPhVoltageTask){
+    if(additionalConfigurationDetails?.isFormulasRequired){
       await getToken(instance, utilityServiceApiRequest).then((data) => {
       const token = data?.accessToken;
       const payload = {
@@ -540,7 +533,7 @@ const useComputingTaskControlPanel = (props) => {
     loadingInOut, loadingOut, executionStatus, checkIsValid,
     isVectorValidationRequired, showHideVectorGenerator, handleShowHideVectorGenerator, inputMetaData, setInputMetaData, newCalculateButtonVisible,
     setNewCalculateButtonVisible, isLoading, setIsLoading, onAddParameterClick, openMinMaxDialog, closeMinMaxDialog, 
-    showOutputToggle, handleApiResponse, outputToggle, setOutputToggle, outputUpdate, setOutputUpdate, showFormulaDialog, setShowFormulaDialog, showArresterTable, handleArresterTableDialogPopup, handleFormulaDialogResults, isOtherEquipmentsOrPhVoltageTask, displayFormulaDialogWindow, requiredVariableDetails,nodeStatus,onGenerateTableClick,handleArresterTableDialog,
+    showOutputToggle, handleApiResponse, outputToggle, setOutputToggle, outputUpdate, setOutputUpdate, showFormulaDialog, setShowFormulaDialog, showArresterTable, handleArresterTableDialogPopup, handleFormulaDialogResults, displayFormulaDialogWindow, requiredVariableDetails,nodeStatus,onGenerateTableClick,handleArresterTableDialog,
     loading,
     isInputsHasAnyValidationErrors, outputToggleValue, isFormulaGenerated,
     inputMetaDataDetails, hasFormulaErrors, setIsDiscard, autoBindClickHandler, versionNum,

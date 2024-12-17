@@ -13,7 +13,6 @@ import {
   CONFIG_TYPE,
   NAME,
   SYMMETRICAL_ASYMMETRICAL_ARRESTER,
-  DISABLED_ARRESTORS,
   EMPTY_VAL,
   BINDING_ICON_ARRESTER_GROUP_KEY,
   FLOAT,
@@ -219,7 +218,7 @@ const FirstTableSelector = (props) => {
     setUnitValue, sourceNodeName, setSourceNodeName, bindingItemData,
     setBindingItemData, isViewerRole,
     setOpenDataBindingPopup, boundDataCallBack, resolveBoundedPath, handleBindingRightClick, anchorEl, label, taskId,
-    setAnchorEl, onEditBindingHandler, onDeleteBindingHandler, handleBindingNavigation, tempInputMetaData, initArresterInputData, autoBindClickHandler, isArchivedOrPublished } = useArresterTable(props);
+    setAnchorEl, onEditBindingHandler, onDeleteBindingHandler, handleBindingNavigation, tempInputMetaData, initArresterInputData, autoBindClickHandler, isArchivedOrPublished ,arresterTaskDetails } = useArresterTable(props);
   const isElligibleForBinding = (groupKey) => {
     return BINDING_ICON_ARRESTER_GROUP_KEY.includes(groupKey);
   };
@@ -227,12 +226,12 @@ const FirstTableSelector = (props) => {
   const renderDisabledBinding = (item) => {
    return isElligibleForBinding(item?.groupKey) ? (
      <HvButtonWrapper {...AccessData.arresterTableAccess} accessType={AccessType.enablement} 
-       andAccess={DISABLED_ARRESTORS.includes(props?.taskID)}
+       andAccess={arresterTaskDetails?.disableGeneralInputBinding}
        variant="secondaryGhost"
        icon
        onClick={() => bindingIconClickHandler(item)}
        className={
-         DISABLED_ARRESTORS.includes(props?.taskID)
+        arresterTaskDetails?.disableGeneralInputBinding
            ? styling.disabledBinding
            : ""
        }

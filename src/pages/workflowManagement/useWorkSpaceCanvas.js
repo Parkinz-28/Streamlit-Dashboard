@@ -38,7 +38,6 @@ import {
     COPY_NODES,
     ACTIVE,
     CALCULATE,
-    OTHER_EQUIPMENTS_PH_PH_GROUP_IDS,
     CONTEXT_CLICKED_FLAG,
 } from "@core/constants";
 import {
@@ -210,7 +209,7 @@ const useWorkSpaceCanvas = () => {
     const isPanelOpen = useSelector(  (state) => state.workspaceStore.isPanelOpen);
     const shouldTriggerCalculation = useSelector((state) => state.workspaceStore.shouldTriggerCalculation);
     const nodeDetails = useSelector((state) => state?.workspaceStore?.canvas?.selectedNode?.nodeDetails)
-    const isTaskUpgradeInProgress = useSelector(store => store.workspaceStore.isTaskUpgradeInProgress);
+    const additionalConfigurationDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.additional_configuration);    const isTaskUpgradeInProgress = useSelector(store => store.workspaceStore.isTaskUpgradeInProgress);
     const checkToDisplayConfMessage = isAggregatorPanelDirty  ? "AggregatorDirtyWarningMsg" : "DirtyWarningMsg"
 
     useSubscription(
@@ -1441,8 +1440,7 @@ const useWorkSpaceCanvas = () => {
 
     const getTaskDetailsInOut = async () => {
       dispatch(resetSelectedNode());
-      const isOtherEquipmentsOrPhVoltageTask = OTHER_EQUIPMENTS_PH_PH_GROUP_IDS.includes(nodeDetails?.data?.study_resource_group_id);
-      if (isOtherEquipmentsOrPhVoltageTask) {
+      if (additionalConfigurationDetails?.isFormulasRequired) {
         await getToken(instance, utilityServiceApiRequest).then((data) => {
           const token = data?.accessToken;
           const payload = {

@@ -12,6 +12,7 @@ function CheckBoxControl(props) {
   const dispatch = useDispatch();
   const { getControlPermission } = useControlPermissionService();
   const checkBoxPermission = getControlPermission(AccessData.inputPanelAccess.accessId);
+  const isFileEstimationRequired =  useSelector((state) => state.workspaceStore.canvas.selectedNode.additional_configuration?.isFileEstimationRequired ?? false);
   const styling = styles;
 
   const checkBoxChange = (value,eventType) => {
@@ -22,7 +23,8 @@ function CheckBoxControl(props) {
         valueKey: checkBoxDisplay,
         updateKey: "value",
         value: value,
-        eventType: eventType
+        eventType: eventType,
+        isFileEstimationRequired: isFileEstimationRequired
       })
     );
   };

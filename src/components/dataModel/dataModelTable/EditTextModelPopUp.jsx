@@ -74,6 +74,7 @@ const EditTextModelPopUp = (props) => {
 
   const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
   const isCanvasLocked = useSelector((store) => store.workspaceStore.isCanvasLocked);
+  const isFileEstimationRequired =  useSelector((state) => state.workspaceStore.canvas.selectedNode.additional_configuration?.isFileEstimationRequired ?? false);
   const isReadOnly =
     props?.parameterDetails?.value?.isReadOnly ||
     nodeStatus === taskExecutionStatus.Success ||
@@ -140,7 +141,8 @@ const EditTextModelPopUp = (props) => {
                   updateKey: "value",
                   keyPath: props?.keyPath + '.value.value',
                   value: formValue,
-                  eventType: evt?.type
+                  eventType: evt?.type,
+                  isFileEstimationRequired: isFileEstimationRequired
                 })
               );
             }}

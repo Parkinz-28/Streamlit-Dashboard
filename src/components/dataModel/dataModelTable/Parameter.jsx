@@ -11,7 +11,6 @@ import { ICONS } from "@assets/icons/icons";
 import styles from "./styles";
 import { updateControlPanelValues, setControlPanelDirty } from "@pages/workflowManagement/components/store/workspaceSlice";
 import {
-  AC_DC_ARRESTOR_GROUP_IDS,
   CONFIG_TYPE,
   DAT,
   DROPDOWN,
@@ -156,6 +155,7 @@ const Parameter = (props) => {
 
   const { getControlPermission } = useControlPermissionService();
   const hasAccessPermission = getControlPermission(AccessData.inputPanelAccess.accessId);
+  const isFileEstimationRequired =  useSelector((state) => state.workspaceStore.canvas.selectedNode.additional_configuration?.isFileEstimationRequired ?? false);
 
   const studyResourceGroupId = useSelector(
     (state) =>
@@ -173,6 +173,9 @@ const Parameter = (props) => {
   );
   const isViewerRole = useSelector(
     (appSlice) => appSlice.appPrivileges.isViewerRole
+  );
+  const isArresterTask = useSelector(
+    (state) => !!state.workspaceStore.canvas.selectedNode.additional_configuration?.arresterConfiguration 
   );
 
   let inputValue = initInputValues[parameterKey]?.value;
@@ -245,13 +248,12 @@ const Parameter = (props) => {
   };
 
   const isGenralInputs = groupKey === GENERAL_INPUTS.toUpperCase();
-  const isAcDcGroupIds = AC_DC_ARRESTOR_GROUP_IDS.includes(studyResourceGroupId);
   const guiunitOptions = isFirstGreaterThanSecond(
     2,
     parameterDetails[GUIUNIT]?.options?.length
   );
   const dropdownClass =
-    isGenralInputs && isAcDcGroupIds
+    isGenralInputs && isArresterTask
       ? styling.dropdownArresterProperty
       : styling.dropdownProperty;
   const parameterOption = guiunitOptions ? styling.displayArrow : "";
@@ -351,7 +353,7 @@ const Parameter = (props) => {
 
         {parameterDetails?.value?.ui_type === DROPDOWN &&
           (!isGenralInputs &&
-          !isAcDcGroupIds &&
+          !isArresterTask &&
           !paramValueKey &&
           !isMcpCreepageNode ? (
             <div className={`${styling.singleDropDown} ${!hasAccessPermission ? styling.cursorInput : ''}`}>
@@ -409,7 +411,7 @@ const Parameter = (props) => {
                   keyPath={keyPath}
                   selectedDropDownValue={initInputValues[parameterKey]?.guiunit}
                   dropDownOptions={parameterDetails["guiunit"]?.options}
-                  readOnly={readOnly || guiunitOptions || (isGenralInputs && isAcDcGroupIds)}
+                  readOnly={readOnly || guiunitOptions || (isGenralInputs && isArresterTask)}
                 />
               </div>
             )}
@@ -440,6 +442,7 @@ const Parameter = (props) => {
                       updateKey: "value",
                       value: parsedValue,
                       eventType: e?.type,
+                      isFileEstimationRequired: isFileEstimationRequired
                     })
                   );
                 }
@@ -464,6 +467,7 @@ const Parameter = (props) => {
                       updateKey: "value",
                       value: parsedValue,
                       eventType: e?.type,
+                      isFileEstimationRequired: isFileEstimationRequired
                     })
                   );
                 }

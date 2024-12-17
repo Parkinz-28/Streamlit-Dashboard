@@ -22,6 +22,7 @@ function DropDownControl(props) {
   const styling = styles;
   const { getControlPermission } = useControlPermissionService();
   const hasAccessPermission = getControlPermission(AccessData.inputPanelAccess.accessId);
+  const isFileEstimationRequired =  useSelector((state) => !!state.workspaceStore.canvas.selectedNode.additional_configuration?.isFileEstimationRequired);
   return (
     <HvDropdownWrapper {...AccessData.inputPanelAccess} accessType={AccessType.readOnly}
       andAccess={readOnly || isPublished}
@@ -46,7 +47,8 @@ function DropDownControl(props) {
             valueKey: valueKey,
             updateKey: "value",
             value: e?.label,
-            eventType: EventType.onChange
+            eventType: EventType.onChange,
+            isFileEstimationRequired: isFileEstimationRequired
         })
         );
       }}

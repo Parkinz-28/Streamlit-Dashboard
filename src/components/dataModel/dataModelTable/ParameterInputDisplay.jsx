@@ -11,7 +11,6 @@ import {
 import { DropRightXS } from "@hitachivantara/uikit-react-icons";
 import { ICONS } from "@assets/icons/icons";
 import {
-  AC_DC_ARRESTOR_GROUP_IDS,
   ARROWDOWN,
   ARROWUP,
   EMPTY_VAL,
@@ -87,10 +86,11 @@ function ParameterInputDisplay(props) {
     label,
     taskId,
     currentStatus,
-    studyResourceGroupId,
     isViewerRole,
     setSourceNodeId,
     sourceNodeId,
+    isArresterTask,
+    isFileEstimationRequired
   } = useParameterInputDisplay(props);
 
   const isexcutionSuccessorFailed = props.nodeStatus === taskExecutionStatus.Success || props.nodeStatus === taskExecutionStatus.Failed;
@@ -104,7 +104,7 @@ function ParameterInputDisplay(props) {
   const bindingButtonPermission = getControlPermission(AccessData.inputPanelAccess.accessId);
   
   const renderBindingButtonwithInput = () => {
-    const parameterOrGroupkeyCheck = (props?.parameterKey === ARRESTERTABLE || props?.groupKey === GENERAL_INPUTS) && AC_DC_ARRESTOR_GROUP_IDS.includes(studyResourceGroupId);
+    const parameterOrGroupkeyCheck = (props?.parameterKey === ARRESTERTABLE || props?.groupKey === GENERAL_INPUTS) && isArresterTask;
     
     
   return  (
@@ -199,7 +199,7 @@ function ParameterInputDisplay(props) {
                   ( isexcutionSuccessorFailed ||
                   ((parameterDetails?.isArresterTable ||
                     parameterDetails?.groupKey === GENERAL_INPUTS) &&
-                    AC_DC_ARRESTOR_GROUP_IDS.includes(studyResourceGroupId))) ? styling.fontAggItalicStyle : ""}
+                    isArresterTask)) ? styling.fontAggItalicStyle : ""}
                     ${ parameterDetails?.value?.restrictBinding && styling.wideInputBox}
                     ${parameterDetails?.displayName === ARRESTER_BLOCK_SELECTION && styling.disabledBack}
                     `}
@@ -228,7 +228,8 @@ function ParameterInputDisplay(props) {
                       valueKey: "value",
                       updateKey: "value",
                       value: parsedValue,
-                      eventType: e?.type
+                      eventType: e?.type,
+                      isFileEstimationRequired: isFileEstimationRequired
                     })
                   );
                 }

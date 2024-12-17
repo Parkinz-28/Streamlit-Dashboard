@@ -1,4 +1,4 @@
-import { EMPTY_VALUE, EMPTY_VAL, OBJECT, FORMULA_SPLITTING_SYMBOL, MCT_TASKID, TSEMODEL_KEYS } from "../constants";
+import { EMPTY_VALUE, EMPTY_VAL, OBJECT, FORMULA_SPLITTING_SYMBOL, TSEMODEL_KEYS } from "../constants";
 import { orderSelectedObject } from "./arresterTableUtilities";
 import { appRoles } from "@core/enums";
 import { hasBinding } from "./metaDataUtilities";
@@ -217,11 +217,7 @@ export const getSourceParameterDetails = (data, selectedTaskDetails, valueType) 
     const bidningStrValue = convertBindingValueToString(d.value);
     return {
       label:
-        selectedTaskDetails?.taskId === MCT_TASKID
-          ? `${displayName} (${bidningStrValue} ${
-              d.guiunit ? d.guiunit : ""
-            })`
-          : `${displayName} (${
+           `${displayName} (${
               d.value?.toString().length > 0
                 ? typeof d.value === OBJECT && !Array.isArray(d.value)
                   ? JSON.stringify(d.value)

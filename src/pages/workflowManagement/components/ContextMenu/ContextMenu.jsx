@@ -35,7 +35,6 @@ import {
   COPY_NODES,
   CALCULATE,
   RECALCULATE,
-  HIDE_CALCULATE_CONTEXT_GROUPS,
 } from "@core/constants";
 import useControlPermissionService from "@core/controls/useControlPermissionService";
 import { AccessData } from "@core/controlAccessIds";
@@ -64,10 +63,11 @@ const ContextMenu = (props) => {
   const { t } = useTranslation();
   const { autoSaveCanvasTextNode } = useAutoSave();
   const currentState = useSelector((state) => state.workspaceStore.nodeStatusObject);
+  const additionalConfigurationDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.additional_configuration);
 
   const calculateContextOptions = (id) => {
     let status = currentState[id] ?? props.contextNode?.data?.current_status ?? props.contextNode?.data?.default_status
-    if (id === -1 || HIDE_CALCULATE_CONTEXT_GROUPS.includes(props?.contextNode?.data?.study_resource_group_id)) return []
+    if (additionalConfigurationDetails?.isNonCalculatableTask) return []
     if (status === taskExecutionStatus.Success || status === taskExecutionStatus.Failed) return [{ label: t("Recalculate"), id: RECALCULATE, icon: <Play /> }]
     if (status === taskExecutionStatus.New || status === taskExecutionStatus.Draft) return [{ label: t("Calculate"), id: CALCULATE, icon: <Play /> }]
     if (status === taskExecutionStatus.Initiated || status === taskExecutionStatus.Queued || status === taskExecutionStatus.Calculating) return [{ label: t("Calculate"), id: CALCULATE, icon: <Play />, disabled: true }]

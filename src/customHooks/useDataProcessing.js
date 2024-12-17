@@ -20,7 +20,6 @@ import {
 } from "@pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
 import {
   getFilterdData,
-  arresterTaskIdExists,
 } from "@core/utilities/arresterTableUtilities";
 import {
   getParameterVectors,
@@ -33,8 +32,8 @@ import metaDataService from "@core/utilities/metaDataService";
 const useDataProcessing = () => {
   const dispatch = useDispatch();
 
-  const studyResourceGroupId = useSelector((store) => store.workspaceStore.canvas.selectedNode?.nodeDetails?.data?.study_resource_group_id);
   const initArresterData = useSelector((store) => store.arresterTableStore.initArresterInputData);
+  const isArresterTask = useSelector((state) => !!state.workspaceStore.canvas.selectedNode.additional_configuration?.arresterConfiguration); 
 
   let currentSharingFilterData = []; 
 
@@ -110,8 +109,7 @@ const useDataProcessing = () => {
     let responseData = res?.data?.get_task_instance_data?.[0] ?? res?.data?.fn_new_calculation?.[0] ?? res?.data?.fn_discard_draft?.[0] ?? null;
     if(responseData) {
       const resultObject = enableOrDisableParameters(responseData);
-      const isArresterTaskNode = arresterTaskIdExists(studyResourceGroupId);
-      processResponseData(resultObject, isArresterTaskNode, isInstanceData);
+      processResponseData(resultObject, isArresterTask, isInstanceData);
       dispatch(updateTaskDetails(resultObject));
     }
     if(input != null){

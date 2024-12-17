@@ -56,7 +56,7 @@ const useCalculateButton = (props) => {
   const historyParamId = searchParams?.get(HISTORY);
   const { handlePanelResponseData } = useDataProcessing();
   const updatedNodeStatus = useSelector((state) => state.workspaceStore.nodeStatusObject?.[taskInstanceId])
-  const isArresterTask = useSelector((state) => state.workspaceStore.canvas.selectedNode.additional_configuration?.isArresterTask ?? false);
+  const isArresterTask = useSelector((state) => !!state.workspaceStore.canvas.selectedNode.additional_configuration?.arresterConfiguration); 
 
   useEffect(() => {
     setExecutionStatus(updatedNodeStatus)

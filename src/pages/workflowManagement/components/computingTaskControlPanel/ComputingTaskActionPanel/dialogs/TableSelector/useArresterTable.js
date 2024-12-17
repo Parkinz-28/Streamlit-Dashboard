@@ -92,6 +92,8 @@ const useArresterTable = (props) => {
   const insertValueToggle = useSelector((store) => store.arresterTableStore.insertValueToggle);
   const toggleTableArresterWindow = useSelector((store) => store.arresterTableStore.toggleTableArresterWindow);
   const generateArresterData = useSelector((store) => store.arresterTableStore.generateArresterData);
+  const arresterTaskDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.additional_configuration?.arresterConfiguration)
+  
 
   const taskInstanceId = searchParams?.get(ID);
   const isArchivedOrPublished = isCanvasLocked || isPublished;
@@ -522,7 +524,8 @@ const useArresterTable = (props) => {
     insertValueToggle,
     toggleTableArresterWindow,
     generateArresterData,
-    isPublished
+    isPublished,
+    arresterTaskDetails
   };
 };
 export default useArresterTable;

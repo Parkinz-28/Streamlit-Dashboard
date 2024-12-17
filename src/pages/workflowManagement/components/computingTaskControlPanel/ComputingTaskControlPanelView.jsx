@@ -21,13 +21,10 @@ import {
 
 import { ICONS } from "@assets/icons/icons";
 import {
-  MMT_TASKID,
   DEFAULTVECTORTABNAME,
   ROLE_PRIVILEGES,
-  CTL_HARMONICS_TASKID,
   HARMONICS_FILE_EXT,
-  DRAFT_NODE,
-  INDEX_MATCH
+  DRAFT_NODE
 } from "@core/constants";
 import { taskExecutionStatus } from "@core/enums";
 import { checkPrivileges } from "@core/utilities/privileges";
@@ -96,7 +93,6 @@ function ComputingTaskControlPanelView(props) {
     showArresterTable,
     handleArresterTableDialogPopup,
     handleFormulaDialogResults,
-    isOtherEquipmentsOrPhVoltageTask,
     displayFormulaDialogWindow,
     requiredVariableDetails,
     nodeStatus,
@@ -382,7 +378,7 @@ function ComputingTaskControlPanelView(props) {
     nodeStatus === taskExecutionStatus.Success
   )
 
-  const checkInputOutputContainerRender = MMT_TASKID?.includes(taskId) &&
+  const checkInputOutputContainerRender = 
     isLoading &&
     executionStatus !== taskExecutionStatus.New &&
     executionStatus === taskExecutionStatus.Uninitialized;
@@ -468,7 +464,7 @@ function ComputingTaskControlPanelView(props) {
     return !loadingInOut &&
       // Commenting showFormulaIcon Formula for automation testing
       // showFormulaIcon &&
-      isOtherEquipmentsOrPhVoltageTask &&
+      additionalConfigurationDetails?.isFormulasRequired &&
       (
         <HvButtonWrapper {...AccessData.inputPanelAccess} accessType={AccessType.visibility} andAccess={executionStatus === taskExecutionStatus.Calculating || currentExecutingStatus(nodeStatus)}
           id="formula-btn"
@@ -495,7 +491,7 @@ function ComputingTaskControlPanelView(props) {
   };
 
   const renderArresterTableButton = () => {
-    return !isArchivedOrPublished && additionalConfigurationDetails?.isArresterTask &&
+    return !isArchivedOrPublished && !!additionalConfigurationDetails?.arresterConfiguration &&
       (
         <HvButtonWrapper {...AccessData.inputPanelAccess} accessType={AccessType.visibility} andAccess={executionStatus === taskExecutionStatus.Success || currentExecutingStatus(nodeStatus)}
           variant="secondarySubtle"
@@ -553,7 +549,7 @@ function ComputingTaskControlPanelView(props) {
             <HvTypography>{t("Outputs")}</HvTypography>
             <div className={classes.calculateAlign}>
               {
-                CTL_HARMONICS_TASKID.includes(taskId) && nodeStatus === taskExecutionStatus.Success && (
+                additionalConfigurationDetails?.IsFileProducer && (
                   <>
                     <span className={classes.fileNumber}>{matFiles?.length} files</span>
 
@@ -565,7 +561,7 @@ function ComputingTaskControlPanelView(props) {
                 )
               }
               {showOutputToggle &&
-                !(CTL_HARMONICS_TASKID.includes(taskId)) && (
+                !(additionalConfigurationDetails?.IsFileProducer) && (
                   <div className={classes.outputToggle}>
                     <HvSwitch
                       className={classes.toggleStyle}
@@ -596,7 +592,7 @@ function ComputingTaskControlPanelView(props) {
   };
 
   const renderControlPanelContent = () => {
-    if ((additionalConfigurationDetails?.arresterConfiguration|| MMT_TASKID?.includes(taskId) || additionalConfigurationDetails?.ControlPanelType === INDEX_MATCH) && !isLoading && checkNodeStatus ) {
+    if ((!!additionalConfigurationDetails?.arresterConfiguration  || additionalConfigurationDetails?.isAddParameterButton ) && !isLoading && checkNodeStatus ) {
       return (
         <MmntArresterInitialButton
           panelToggle={panelToggle}
