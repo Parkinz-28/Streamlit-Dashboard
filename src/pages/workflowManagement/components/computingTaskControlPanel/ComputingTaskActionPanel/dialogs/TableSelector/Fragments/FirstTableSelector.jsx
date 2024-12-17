@@ -12,7 +12,6 @@ import {
 import {
   CONFIG_TYPE,
   NAME,
-  SYMMETRICAL_ASYMMETRICAL_ARRESTER,
   EMPTY_VAL,
   BINDING_ICON_ARRESTER_GROUP_KEY,
   FLOAT,
@@ -218,7 +217,7 @@ const FirstTableSelector = (props) => {
     setUnitValue, sourceNodeName, setSourceNodeName, bindingItemData,
     setBindingItemData, isViewerRole,
     setOpenDataBindingPopup, boundDataCallBack, resolveBoundedPath, handleBindingRightClick, anchorEl, label, taskId,
-    setAnchorEl, onEditBindingHandler, onDeleteBindingHandler, handleBindingNavigation, tempInputMetaData, initArresterInputData, autoBindClickHandler, isArchivedOrPublished ,arresterTaskDetails } = useArresterTable(props);
+    setAnchorEl, onEditBindingHandler, onDeleteBindingHandler, handleBindingNavigation, tempInputMetaData, initArresterInputData, autoBindClickHandler, isArchivedOrPublished, additionalConfiguration ,arresterTaskDetails } = useArresterTable(props);
   const isElligibleForBinding = (groupKey) => {
     return BINDING_ICON_ARRESTER_GROUP_KEY.includes(groupKey);
   };
@@ -292,7 +291,7 @@ const FirstTableSelector = (props) => {
                 }
               >
                 {item?.value?.ui_type === DROPDOWN && item.groupKey === CONFIG_TYPE &&
-                      SYMMETRICAL_ASYMMETRICAL_ARRESTER.includes(props?.taskID) ? (
+                      !!additionalConfiguration ? (
                 <div className={styling.valueWithoutUnitStyle}>
                   <HvInputWrapper {...AccessData.arresterTableAccess} accessType={AccessType.readOnly}
                     andAccess={(isPublished)|| item.groupKey === CONFIG_TYPE}
