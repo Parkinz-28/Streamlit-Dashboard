@@ -291,7 +291,7 @@ const FirstTableSelector = (props) => {
                 }
               >
                 {item?.value?.ui_type === DROPDOWN && item.groupKey === CONFIG_TYPE &&
-                      !!additionalConfiguration ? (
+                      additionalConfiguration ? (
                 <div className={styling.valueWithoutUnitStyle}>
                   <HvInputWrapper {...AccessData.arresterTableAccess} accessType={AccessType.readOnly}
                     andAccess={(isPublished)|| item.groupKey === CONFIG_TYPE}
