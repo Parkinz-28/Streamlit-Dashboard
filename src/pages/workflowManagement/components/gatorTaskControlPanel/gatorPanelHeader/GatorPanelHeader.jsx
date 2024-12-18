@@ -343,6 +343,7 @@ resetAggregatorTable
         id="download_dropdown"
         keepOpened={false}
         dataList={isViewerRole ? dropDownMenusWhenViewer : dropDownMenus}
+        onContainerCreation={()=>{}}
         onClick={(e, item) => {
           onDownloadClick(item);
         }}
