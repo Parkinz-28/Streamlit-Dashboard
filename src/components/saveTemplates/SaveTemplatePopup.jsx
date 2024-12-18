@@ -54,11 +54,7 @@ const styles = {
   }),
   textArea:css({
     "& .HvBaseInput-input":{
-      border:`1px solid ${theme.colors.atmo3}`,
       padding: 8,
-    },
-    "& .HvBaseInput-input::placeholder":{
-      color: theme.colors.atmo4,
     },
   }),
   dialongContentBorder:css({
@@ -81,27 +77,8 @@ const styles = {
   }),
   inputStyle:css({
     "& .HvBaseInput-input":{
-      borderRadius: 2,
-      border:`1px solid ${theme.colors.atmo3}`,
       margin:0,
       padding:8,
-      "&:hover": {
-        border: `1px solid ${theme.colors.base_dark}`,
-      }
-    },
-    "& .HvBaseInput-input::placeholder":{
-      color: theme.colors.atmo4,
-    },
-    "& .HvBaseInput-invalid":{
-      "& .HvBaseInput-inputRoot": {
-        border: `1px solid ${theme.colors.negative}`,
-        "&:hover": {
-            border: `1px solid ${theme.colors.negative}`,
-        }
-      },
-    },
-    "& .HvBaseInput-inputBorderContainer": {
-      display: "none",
     },
   }),
   gridContainer:css({

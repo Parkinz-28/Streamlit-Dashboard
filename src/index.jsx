@@ -1,7 +1,7 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import { Provider } from "react-redux";
-import { ds3, HvProvider } from "@hitachivantara/uikit-react-core";
+import { HvProvider } from "@hitachivantara/uikit-react-core";
 import { createTheme } from '@mui/system';
 import { MsalProvider } from "@azure/msal-react";
 import { defaultAppTheme } from "@core/themes/defaultTheme";
@@ -18,7 +18,7 @@ const root = createRoot(container);
 root.render(
   <React.StrictMode>
     <MsalProvider instance={msalInstance}>
-      <HvProvider themes={[ds3]} colorMode='dawn' theme={defaultTheme}>
+      <HvProvider theme={defaultTheme}>
         <Provider store={store}>
           <GridstarApolloProvider
             instance={msalInstance}

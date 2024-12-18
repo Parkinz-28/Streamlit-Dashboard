@@ -47,11 +47,9 @@ const styles = {
     zIndex: "10"
   }),
   notificationIcon: css({
+    marginLeft: "-8px",
     "& .HvBadge-badge": {
       backgroundColor: theme.colors.primary,
-      zIndex: "1",
-      position: 'relative',
-      right: '8px',
   }
   }),
   dotIcon: css({
@@ -151,7 +149,7 @@ const styles = {
   }),
   versionDropDownLabel: css({
     float: "left",
-    margin: "8px 5px 5px 0"
+    margin: "4px 5px 5px 0"
   }),
   versionIcons: css({
     float: "right",
@@ -178,10 +176,6 @@ const styles = {
     "& .HvListItem-startAdornment": {
       padding: "0px"
     },
-    "& li:nth-child(3)": {
-      borderBottom: `1px solid ${theme.colors.atmo3}`,
-      paddingBottom: "2px"
-    },
   }),
   deleteVersionTextStyle: css({
     "& .HvFocus-focusDisabled": {
@@ -201,11 +195,12 @@ const styles = {
   }),
   publishButton: css({
     width: 100,
-    flex: "0 0 auto"
+    flex: "0 0 auto",
+    marginLeft: "16px",
   }),
   publishedButton: css({
-    width: 100,
-    color: theme.colors.positive
+    marginLeft: "16px",
+    flex: "0 0 auto",
   }),
   buttonStyle: css({
     fontSize: "20px",
@@ -254,7 +249,7 @@ const styles = {
     },
     "& .HvBaseDropdown-header:hover": {
       border: "none",
-      background: "rgba(65, 65, 65, 0.2)",
+      background: theme.colors.containerBackgroundHover
     },
     "& .HvDropdown-placeholder": {
       fontFamily: "Open Sans",
@@ -290,18 +285,12 @@ const styles = {
     color: theme.colors.secondary_60,
     display: "flex",
     alignItems: "center",
-    marginRight: "5px",
+    marginRight: "16px",
     lineHeight: "14px",
     letterSpacing: "0.36px",
   }),
   lastSavedText: css({
     marginRight: "4px"
-  }),
-  splitter: css({
-    borderLeft: `2px solid ${theme.colors.atmo3}`,
-    margin: "0 10px",
-    padding: 0,
-    minWidth: 2,
   }),
   formatTimeSentenceCase:css({
     textTransform: "lowercase"
@@ -559,7 +548,7 @@ const WorkspaceHeaderView = (props) => {
                   hasTooltips={true}
                   variableWidth
                   labels={{select:studyShortName}}
-                  values={selectedStudyData.toSorted((a, b) => a.order_ui - b.order_ui).map((item, index) =>
+                  values={selectedStudyData.map((item, index) =>
                   ({
                     ...item,
                     key: index,
@@ -640,7 +629,6 @@ const WorkspaceHeaderView = (props) => {
 
               {(isEditWorkSpacePriv && !isCanvasLocked) ? (
                 <>
-                   <div className={classes.splitter}/>
                   {!isPublished || isEyeCanvasPublished === true ? (
                     <HvButtonWrapper {...AccessData.publishStudyBtn} 
                       andAccess={showTemplatePopup || isCanvasLocked}
@@ -656,6 +644,7 @@ const WorkspaceHeaderView = (props) => {
                   ) : (
                     <HvButton
                       startIcon={<img src={ICONS.PUBLISHED} />}
+                      className={classes.publishedButton}
                       id={"publish-study-btn"}
                       variant="positiveGhost"
                       aria-label="Published"
@@ -730,9 +719,6 @@ WorkspaceHeaderView.propTypes = {
   dropDownOpen: PropTypes.bool,
   setDropDownOpen: PropTypes.func,
   onHomeClick:PropTypes.func
-};
-WorkspaceHeaderView.defaultProps = {
-  isProjectArchived: false,
 };
 
 export default React.memo(WorkspaceHeaderView);

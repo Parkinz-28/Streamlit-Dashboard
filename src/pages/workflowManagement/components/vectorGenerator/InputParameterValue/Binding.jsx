@@ -23,11 +23,6 @@ const styles = {
   }),
   bindingIconStyles:css({
     minWidth: 30,
-    alignItems: "center",
-    display: "flex",
-    justifyContent: "center",
-    backgroundColor: theme.colors.neutral_20,
-    textDecoration: "none",
     height: "32px",
   }),
   publishedStyle:css({
@@ -85,9 +80,10 @@ const Binding = (props) => {
             <HvTypography dangerouslySetInnerHTML={{__html: (replaceNulltoItalic(boundedVectorValue(parameterValue)))}}/>
           }
         >
-          <HvTypography
+          <HvButton
+          icon
             id="binded-ampersand"
-            variant="link"
+            variant="primaryGhost"
             className={classes.bindingIconStyles}
             onClick={(e) => {
               handleBindNavigation(e, parameterValue, index);
@@ -104,7 +100,7 @@ const Binding = (props) => {
             }}
           >
             <img alt="binded-value" src={ICONS.AMPERSAND} />
-          </HvTypography>
+          </HvButton>
         </HvTooltip>
       ) : (
        <HvButton
@@ -157,8 +153,4 @@ Binding.propTypes = {
   isProjectArchived: PropTypes.bool,
 };
 
-Binding.defaultProps = {
-  executionStatusFlag: false,
-  isProjectArchived: false,
-};
 export default React.memo(Binding);

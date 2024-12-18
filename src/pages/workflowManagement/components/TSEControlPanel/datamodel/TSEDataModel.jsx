@@ -237,8 +237,5 @@ function TSEDataModel() {
 TSEDataModel.propTypes = {
   aggregatorPanel: PropTypes.bool,
 };
-TSEDataModel.defaultProps = {
-  aggregatorPanel: false,
-};
 
 export default React.memo(TSEDataModel);

@@ -160,7 +160,6 @@ const WorkSpaceCanvas = (props) => {
                     <div
                         className={classes.visible}
                         tabIndex={0}
-                        ref={reactFlowWrapper}
                     >
                             <WorkspaceHeaderView
                                 setShowPaneContext={setShowPaneContext}
@@ -181,7 +180,7 @@ const WorkSpaceCanvas = (props) => {
                                 onHomeClick={redirectToHome}
                             />
                             
-                        <div className={classes.wrapperStyle}>
+                        <div className={classes.wrapperStyle} ref={reactFlowWrapper}>
 
                                 <div
                                     className={`${classes.flowStyle} ${isAggregatorPanelOpen ? classes.aggregatorOpened : ""
@@ -341,9 +340,6 @@ WorkSpaceCanvas.propTypes = {
     anchorEl: PropTypes.oneOfType([PropTypes.object, PropTypes.bool]),
     contextNode: PropTypes.object,
     paneContextHandler: PropTypes.func,
-};
-WorkSpaceCanvas.defaultProps = {
-    ableLock: true,
 };
 
 export default React.memo(WorkSpaceCanvas);

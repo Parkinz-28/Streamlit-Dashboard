@@ -284,9 +284,4 @@ FormulasWindow.propTypes = {
   updateFormulaWindowDisplay: PropTypes.func,
 };
 
-FormulasWindow.defaultProps = {
-  formulaWindowDisplay: true,
-  updateFormulaWindowDisplay: {},
-};
-
 export default React.memo(FormulasWindow);

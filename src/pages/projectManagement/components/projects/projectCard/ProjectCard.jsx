@@ -497,6 +497,4 @@ ProjectCard.propTypes = {
   display_section: PropTypes.string
 };
 
-ProjectCard.defaultProps = {};
-
 export default React.memo(ProjectCard);

@@ -2,7 +2,6 @@ import React from "react";
 import { useTranslation } from "react-i18next";
 import { useDispatch } from "react-redux";
 import {
-  HvBadge,
   HvOverflowTooltip,
   HvTooltip,
   HvTypography,
@@ -16,13 +15,12 @@ import {
   EMPTY_VAL,
   MIN_CHAR_INPUT_LIMIT_DMT,
   OBJECT,
-  FLOAT,
   COMPLEX,
   INPUT,
   ARRESTERTABLE,
   GENERAL_INPUTS,
   BINDING_ICON_ARRESTER_GROUP_KEY,
-  ARRESTER_BLOCK_SELECTION
+  ARRESTER_BLOCK_SELECTION,
 } from "@core/constants";
 import { taskExecutionStatus, publishType } from "@core/enums";
 import { defaultAppStyles } from "@core/themes/defaultAppStyles";
@@ -41,6 +39,7 @@ import styles from "./styles";
 import { HvInputWrapper, HvButtonWrapper, HvTypographyWrapper } from "@core/controls/Wrappers";
 import { AccessData, AccessType } from "@core/controlAccessIds";
 import useControlPermissionService from "@core/controls/useControlPermissionService";
+
 
 function ParameterInputDisplay(props) {
   const styling = styles;
@@ -123,7 +122,6 @@ function ParameterInputDisplay(props) {
             groupKey
             className={`${inputReadOnlyMode ? styling.readOnlyMode : styling.tableIconStyle}`}
             readOnly = {inputReadOnlyMode}
-            startIcon={<img alt="" src={ICONS.BLUEARRESTERTABLE} />}
             onClick={() => {
                 props?.groupKey === GENERAL_INPUTS
                 ? handleArresterBtnClick(
@@ -136,7 +134,7 @@ function ParameterInputDisplay(props) {
                 );
             }}
             focusVisibleClassName={appStyles.bindingButtonShadowStyles}
-          ></HvButtonWrapper>
+          ><img alt="" src={ICONS.BLUEARRESTERTABLE} /></HvButtonWrapper>
           ) : (
           !parameterDetails?.value?.restrictBinding && (
           <HvButtonWrapper {...AccessData.inputPanelAccess} accessType={AccessType.enablement}
@@ -326,32 +324,28 @@ function ParameterInputDisplay(props) {
   const renderVectorGeneratorButton = () => {
    return (
       <div className={styling.bindingBtn}>
-        <HvBadge
-          id="bindingAmpersandBtn"
+        <HvButtonWrapper
+          id="vectorGenBtn"
           className={
               !parameterDetails?.value?.isEnabled
               ? styling.vectoriconArchiveStyle
               : styling.vectoriconStyle
           }
-          icon={
-            <img
-              alt=""
-              src={
-                 ICONS.VECTORGENERATED
-              }                 
-            />
-          }
           onClick={() => {
               !currentExecutingStatus && parameterDetails?.value?.isEnabled &&
                 handleShowVectorGenerator(true);
               }} 
-          disabled={
-            parameterDetails.value_type !== FLOAT 
-          }
           style={{
             cursor: currentExecutingStatus ?  'not-allowed' : ''
           }}
-        ></HvBadge>
+          variant="primaryGhost"
+          startIcon={ <img
+            alt=""
+            src={
+               ICONS.VECTORGENERATED
+            }              
+          />}
+        ></HvButtonWrapper>
         <HvTooltip
           title={
             parameterInputVal?.length > MIN_CHAR_INPUT_LIMIT_DMT ? (
@@ -399,14 +393,13 @@ function ParameterInputDisplay(props) {
             className={
                 styling.formulabtn
             }
-            startIcon={
-              <img
+            onClick={() => props.displayFormulaDialogWindow()}
+          >
+            <img
                 alt="formulaIconInControlPanel"
                 src={ICONS.FORMULAICONEXECUTED}
               />
-            }
-            onClick={() => props.displayFormulaDialogWindow()}
-          />
+          </HvButtonWrapper>
         </HvTooltip>
         <HvTypography
           variant="link"
@@ -457,7 +450,7 @@ function ParameterInputDisplay(props) {
           groupKey={props.groupKey}
           parameterKey={props.parameterKey}
           value={parameterInputVal}
-          keyPath={props?.keyPath}
+          keyPath={props.keyPath}
           displayName={parameterDetails?.displayName}
           isVectorGenerated={parameterDetails?.value?.isVectorGenerated || false}
           isEnabled={parameterDetails?.value?.isEnabled}
@@ -494,7 +487,4 @@ ParameterInputDisplay.propTypes = {
   isProjectArchived: PropTypes.bool,
 };
 
-ParameterInputDisplay.defaultProps = {
-  keyPath: undefined
-};
 export default React.memo(ParameterInputDisplay);

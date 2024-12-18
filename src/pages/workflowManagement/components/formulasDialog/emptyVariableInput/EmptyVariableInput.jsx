@@ -68,8 +68,4 @@ EmptyVariableInput.propTypes = {
   isProjectArchived: PropTypes.bool,
 };
 
-EmptyVariableInput.defaultProps = {
-  currentNodeStatus: false,
-  isProjectArchived: false
-};
 export default React.memo(EmptyVariableInput);

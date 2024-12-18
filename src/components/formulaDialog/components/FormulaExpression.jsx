@@ -328,13 +328,4 @@ FormulaExpression.propTypes = {
   setAddClicked: PropTypes.func
 };
 
-FormulaExpression.defaultProps = {
-  index: 0,
-  expressionList: [],
-  expressionDetails: {},
-  isNew: false,
-  showValidationIcons: false,
-  selectedIndex: -1
-};
-
 export default React.memo(FormulaExpression);

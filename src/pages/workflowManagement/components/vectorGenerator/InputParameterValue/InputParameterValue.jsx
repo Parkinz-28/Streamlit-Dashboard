@@ -23,11 +23,10 @@ const styles = {
   }),
   parameterInputStyle: css({
     width: 120,
-    marginRight: "5px",
+    marginRight: "8px",
     marginBottom: "5px",
     display: "flex",
     height: "34px",
-    border: `1px solid ${theme.colors.atmo4}`,
     borderRadius: "2px",
   }),
   errorStyle: css({
@@ -68,12 +67,7 @@ const styles = {
       "& .HvBaseInput-inputRoot": {
         height: 32,
         marginTop: 0,
-        borderRight: `1px solid ${theme.colors.atmo4}`,
-        borderLeft: 'none',
-        borderRadius:"0px 2px 2px 0px",
         width: "50%",
-        borderTop: "none",
-        borderBottom:"none"
       },
     },
     "&:hover ": {
@@ -243,9 +237,4 @@ InputParameterValue.propTypes = {
   parameterValuseErrors: PropTypes.parameterValuseErrors,
 };
 
-InputParameterValue.defaultProps = {
-  executionStatusFlag: false,
-  isProjectArchived: false,
-  isViewerRole: false,
-};
 export default React.memo(InputParameterValue);

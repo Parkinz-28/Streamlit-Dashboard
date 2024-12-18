@@ -12,6 +12,4 @@ function UnAuthorizedView({ projectName, projectType }) {
 
 UnAuthorizedView.propTypes = {};
 
-UnAuthorizedView.defaultProps = {};
-
 export default React.memo(UnAuthorizedView);

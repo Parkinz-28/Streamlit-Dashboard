@@ -182,8 +182,4 @@ EditTextModelPopUp.propTypes = {
   isProjectArchived: PropTypes.bool,
   value: PropTypes.string
 };
-EditTextModelPopUp.defaultProps = {
-  isEnabled: false,
-  keyPath: undefined
-};
 export default React.memo(EditTextModelPopUp);

@@ -1,6 +1,6 @@
 import React from 'react';
 import { useTranslation } from "react-i18next";
-import { HvLoading, theme } from "@hitachivantara/uikit-react-core";
+import { HvLoading } from "@hitachivantara/uikit-react-core";
 import { Save } from "@hitachivantara/uikit-react-icons";
 import useSaveDraft from "./useSaveDraft";
 import { HvButtonWrapper } from '@core/controls/Wrappers';
@@ -10,9 +10,6 @@ import { css } from '@emotion/css';
 const styles = {
   loaderDisplay: css({
     padding: "0 2px 0 2px"
-  }),
-  saveDraft: css({
-    border: `1px solid ${theme.colors.secondary}`
   }),
 };
 
@@ -31,7 +28,6 @@ const SaveDraftView = (props) => {
         accessType={AccessType.enablement}
         id="my-draft-button"
         variant="secondarySubtle"
-        className={classes.saveDraft}
         startIcon={
           buttonLoader ? (
             <HvLoading

@@ -11,22 +11,17 @@ import { css } from '@emotion/css';
 import { theme } from "@hitachivantara/uikit-react-core";
 
 const styles = {
-  autoBindButton: css({
-    border: `1px solid ${theme.colors.secondary}`
-  }),
   formulaButtonStyleGenerated: css({
-    color: theme.colors.primary ,
-    border: `1px solid ${theme.colors.primary}`,
     backgroundColor: theme.colors.neutral_20 ,
-  }),
-  formulaButtonStyleNotGenerated: css({
-    color:  "",
-    border: `1px solid ${theme.colors.secondary}`,
-    backgroundColor:  "",
   }),
   formulaIconStyle: css({
     margin: "0px 10px",
   }),
+  buttonIcon: css({
+    "& .HvButton-startIcon":{
+      minWidth:"32px",
+    },
+  })
 }
 
 function AutoBindAndFormulas({
@@ -52,17 +47,17 @@ function AutoBindAndFormulas({
       <HvButtonWrapper {...AccessData.inputPanelAccess}
         id="autoBind-gators"
         onClick={() => autoBindClickHandler()}
-        variant="secondarySubtle"
-        className={classes.autoBindButton}
+        variant="secondaryGhost"
         startIcon={<img alt="" src={ICONS.AUTOBIND} />}
+        className={classes.buttonIcon}
       >
         {t("AutoBind")}
       </HvButtonWrapper>
       <HvButtonWrapper {...AccessData.inputPanelAccess}
         id="formula-btn"
         onClick={handleFormulasButtonClick}
-        variant="secondarySubtle"
-        className={isFormulaGenerated? classes.formulaButtonStyleGenerated : classes.formulaButtonStyleNotGenerated}
+        variant={isFormulaGenerated? "primaryGhost":"secondaryGhost"}
+        className={isFormulaGenerated? `${classes.formulaButtonStyleGenerated} ${classes.buttonIcon}` : classes.buttonIcon}
         startIcon={
           <img
             alt=""

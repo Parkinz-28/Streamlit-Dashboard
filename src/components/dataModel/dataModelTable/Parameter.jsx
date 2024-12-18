@@ -97,6 +97,7 @@ const ParameterDropDownControl = ({
       readOnly={readOnly}
       isEnabled={isEnabled}
       initInputValues={initInputValues}
+      variableWidth={true}
     />
   </div>
 );

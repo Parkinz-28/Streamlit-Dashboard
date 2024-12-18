@@ -38,7 +38,6 @@ const styles = {
   tableCell: css({
     display: "flex",
     width: 241,
-    justifyContent: "end"
   }),
   tableCellPublished: css({
     display: "flex",

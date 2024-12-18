@@ -54,6 +54,7 @@ function DropDownControl(props) {
       }}
       hasTooltips={true}
       title={selectedDropDownValue}
+      variableWidth = {props.variableWidth}
     />
   );
 }
@@ -61,7 +62,8 @@ function DropDownControl(props) {
 DropDownControl.propTypes = {
   keyPath: PropTypes.string,
   readOnly: PropTypes.bool,
-  isEnabled: PropTypes.bool
+  isEnabled: PropTypes.bool,
+  variableWidth: PropTypes.bool
 };
 
 export default React.memo(DropDownControl);

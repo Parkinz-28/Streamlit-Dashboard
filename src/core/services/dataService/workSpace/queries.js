@@ -15,11 +15,10 @@ export const GET_PROJECT_SELECTED_STUDIES = gql`
     selected_studies
     visibility
   }
-  study(order_by: {short_name: desc}) {
+  study(order_by: {order_ui: asc}) {
     short_name
     study_id
     name
-    order_ui
   }
 }
 `;

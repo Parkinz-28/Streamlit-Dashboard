@@ -158,7 +158,7 @@ function CalculateButton(props) {
           {!isViewerRole && props.newCalculateButtonVisible && !isArchivedOrPublished? (
             <HvButtonWrapper {...AccessData.newCalculation}
               id="new_calculation"
-              variant="secondaryGhost"
+              variant="secondarySubtle"
               startIcon={<Add />}
               aria-label={t("Add")}
               onClick={enableInputControlPanel}

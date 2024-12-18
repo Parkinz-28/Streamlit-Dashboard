@@ -37,7 +37,7 @@ const ArresterTextboxDisplay = (props) => {
   return (
     <div
       className={
-        isArresterTask
+        !isArresterTask
           ? styling.configTypeDropdownMCPCreep
           : styling.textboxDropdownArrester
       }
@@ -56,13 +56,12 @@ const ArresterTextboxDisplay = (props) => {
                 Arrester_Table_First_Step
               )
           }}
-          startIcon={
-            groupKey === GENERAL_INPUTS &&
-            isArresterTask && (
-              <img alt="" src={ICONS.BLUEARRESTERTABLE}></img>
-            )
-          }
-        ></HvButton>
+        >{
+          groupKey === GENERAL_INPUTS &&
+          isArresterTask && (
+            <img alt="" src={ICONS.BLUEARRESTERTABLE}></img>
+          )
+        }</HvButton>
     }
       <HvTypography
         id={parameterKey + "-dropdownArrester"}

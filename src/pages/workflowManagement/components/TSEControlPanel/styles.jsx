@@ -13,9 +13,9 @@ const styles = {
       width: "100%",
     }),
     expanded: css({
-      height: "calc(100vh - 111px)",
-      "@media (max-width: 900px)":{
-        height: "calc(100vh - 159px)",
+      height: "calc(100vh - 130px)",
+      "@media (max-width: 959px)":{
+        height: "calc(100vh - 179px)",
       },
     }),
     expandedWithBanner:css({

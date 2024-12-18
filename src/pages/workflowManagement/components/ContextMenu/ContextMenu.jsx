@@ -5,7 +5,6 @@ import {
   HvPanel,
   HvListItem,
   HvOverflowTooltip,
-  theme,
 } from "@hitachivantara/uikit-react-core";
 import {
   Duplicate,
@@ -143,11 +142,9 @@ const ContextMenu = (props) => {
     borderBottomList:css({
       "& li:nth-child(1)": {
         display:"flex",
-        borderBottom: `1px solid ${theme.colors.atmo3}`,
       },
       "& li:nth-child(2)": {
         display: (calculateContextOptions(props?.contextNode?.data?.id ?? -1)).length && "flex",
-        borderBottom: (calculateContextOptions(props?.contextNode?.data?.id ?? -1)).length && `1px solid ${theme.colors.atmo3}`,
       },
     }),
     hidden: css({

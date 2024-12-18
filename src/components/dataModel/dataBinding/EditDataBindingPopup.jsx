@@ -108,7 +108,4 @@ EditDataBindingPopup.propTypes = {
   displayEdit: PropTypes.bool,
 };
 
-EditDataBindingPopup.defaultProps = {
-  displayEdit: true,
-};
 export default React.memo(EditDataBindingPopup);

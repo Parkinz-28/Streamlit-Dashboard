@@ -269,9 +269,4 @@ InputParametersContainer.propTypes = {
   formErrors: PropTypes.object
 };
 
-InputParametersContainer.defaultProps = {
-  executionStatusFlag: false,
-  isProjectArchived: false,
-  isViewerRole: false,
-};
 export default React.memo(InputParametersContainer);

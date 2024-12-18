@@ -1422,6 +1422,7 @@ const useWorkSpaceCanvas = () => {
             setSearchParams({});
             setMultiSelectedNode([]);
             dispatch(controlPanelClose());
+
             reactFlowWrapper.current.focus();
     };
 
@@ -1511,7 +1512,6 @@ const useWorkSpaceCanvas = () => {
                     message: "DeleteNodeWarning",
                 });
             }
-
             reactFlowWrapper.current.focus();
         }
 

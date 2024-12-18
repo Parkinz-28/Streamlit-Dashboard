@@ -89,6 +89,4 @@ const DuplicateProjectDialogView = (props) => {
 
 DuplicateProjectDialogView.propTypes = {};
 
-DuplicateProjectDialogView.defaultProps = {};
-
 export default React.memo(DuplicateProjectDialogView);

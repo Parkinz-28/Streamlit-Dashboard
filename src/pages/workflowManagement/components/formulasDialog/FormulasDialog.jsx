@@ -270,9 +270,6 @@ const FormulasDialog = (props) => {
     variableValueBoxStyles: css({
       "& .HvBaseInput-inputRoot": {
         height: 34,
-        borderLeft: "transparent",
-        borderTopLeftRadius: "0%",
-        borderBottomLeftRadius: "0%",
       },
       "& .HvBaseInput-inputRootFocused": {
         boxShadow: "none",
@@ -322,7 +319,6 @@ const FormulasDialog = (props) => {
       borderRadius: "2px",
       borderBottomRightRadius:"0%",
       borderTopRightRadius:"0%",
-      border: `1px solid ${theme.colors.atmo4}`,
       borderRight:"transparent",
       minWidth: "-webkit-fill-available",
       height: 34,
@@ -840,10 +836,6 @@ const FormulasDialog = (props) => {
 
 FormulasDialog.propTypes = {
   currentNodeStatus: PropTypes.bool
-};
-
-FormulasDialog.defaultProps = {
-  currentNodeStatus: false,
 };
 
 export default React.memo(FormulasDialog);

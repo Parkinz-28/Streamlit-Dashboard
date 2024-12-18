@@ -75,6 +75,7 @@ const ProjectDashboard = (props) => {
       "& .HvCardContent-content:last-child": {
         padding: "10px 8px 8px 16px",
         height: 90,
+        justifyContent: "center"
       },
       "& .HvCardHeader-root": {
         padding: 8,
@@ -208,12 +209,6 @@ const ProjectDashboard = (props) => {
       fontSize: 14,
       letterSpacing: 0.36,
     }),
-    splitter: css({
-      borderLeft: `2px solid ${theme.colors.atmo3}`,
-      margin: "0 16px",
-      padding: 0,
-      minWidth: 2,
-    }),
     archiveBtn: css({
       cursor: "default",
     }),
@@ -227,7 +222,6 @@ const ProjectDashboard = (props) => {
     haveAccessPermission: css({
       fontSize: '12px',
       fontWeight: 700,
-      marginRight: '10px',
       borderRadius: "2px",
       "&:hover": {
         filter: "brightness(95%)"
@@ -256,7 +250,6 @@ const ProjectDashboard = (props) => {
       width: "150px",
       lineHeight: "33px",
       color: theme.colors.negative,
-      borderTop:  `2px solid ${theme.colors.atmo2}`,
     }),
     publishDetails: css({
       display:'flex',
@@ -307,6 +300,7 @@ const ProjectDashboard = (props) => {
     }),
     dashboardRight: css({
       display: "flex",
+      gap: "8px",
       "& .HvBaseDropdown-root":{
         "& .HvBaseDropdown-panel":{
                 width: 235
@@ -410,10 +404,6 @@ const ProjectDashboard = (props) => {
                 >
                   {t("UsersFilter")}
                 </HvButton>
-                <div
-                  className={classes.splitter}
-                  id="splitter"
-                ></div>
                 {projectInfo?.projectStatus?.toUpperCase() === projectStatus?.Archived?.toUpperCase() && (
                   <HvButton
                     className={classes.archiveBtn}
@@ -514,10 +504,6 @@ const ProjectDashboard = (props) => {
                     id="card-header"
                   ></HvCardHeader>
                   <HvCardContent id="card-content" className={classes.cardContentStyle}>
-                    
-                    {
-                      item?.short_name === item.name ? <HvTypography className={classes.emptyName}></HvTypography>
-                      :
                     <HvTypography
                       variant="label"
                       className={classes.templateName}
@@ -525,14 +511,15 @@ const ProjectDashboard = (props) => {
                     >
                       {item?.short_name}
                     </HvTypography>
+                    {
+                      item.name !== item.short_name && <HvTypography
+                        variant="captionLabel"
+                        className={classes.templateName}
+                        id="study-desc"
+                      >
+                        {item?.name}
+                      </HvTypography>
                     }
-                    <HvTypography
-                      variant="label"
-                      className={classes.templateName}
-                      id="study-desc"
-                    >
-                      {item?.name}
-                    </HvTypography>
                   </HvCardContent>
                 </HvCard>
               );

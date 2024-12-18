@@ -313,6 +313,4 @@ Projects.propTypes = {
   assignedToYouProjectsRefetch: PropTypes.func
 };
 
-Projects.defaultProps = {};
-
 export default React.memo(Projects);

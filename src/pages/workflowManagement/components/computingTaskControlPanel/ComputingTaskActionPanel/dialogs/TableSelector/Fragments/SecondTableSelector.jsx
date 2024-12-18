@@ -101,7 +101,6 @@ const styles = {
     width: 'auto',
     height: 32,
     borderRadius: 2,
-    border: `1px solid ${theme.colors.atmo4}`,
     textAlign: "right",
       marginLeft: 0,
       marginRight: 0
@@ -716,7 +715,4 @@ SecondTableSelector.propTypes = {
   handleCurrentSharing: PropTypes.func
 };
 
-SecondTableSelector.defaultProps = {
-  isViewerRole: false
-}
 export default React.memo(SecondTableSelector);

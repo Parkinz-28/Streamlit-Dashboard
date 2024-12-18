@@ -23,11 +23,9 @@ import useWorkSpaceDrawer from "./useWorkSpaceDrawer";
 import {
   AGGREGATOR,
   INTEGRATOR,
-  MAX_TASK_DRAWER_NAME_LENGTH,
   MIN_REVISION_NUMBER
 } from "@core/constants";
 import { css } from '@emotion/css';
-import DescriptionInfoToolTipDrawer from "./DescriptionInfoToolTipDrawer";
 
 const styles = {
   headerStyle: css({
@@ -69,6 +67,7 @@ const styles = {
   }),
   listStyle: css({
     display: "flex",
+    alignItems: "center",
     justifyContent: "space-between",
     height: "60px",
     "&:focus": {
@@ -152,7 +151,8 @@ const styles = {
   }),
   listItem: css({
     display: "flex",
-    alignItems: "center"
+    alignItems: "center",
+    width:"calc(100% - 32px)",
   }),
   iconStyle: css({
     marginRight: "8px",
@@ -166,7 +166,7 @@ const styles = {
     height: 32
   }),
   descriptionStyle: css({
-    width:"86%"
+    width:"80%"
   }),
   disableNode: css({
     cursor: "none",
@@ -226,6 +226,7 @@ const styles = {
   }),
   rapNameVersion: css({
     display: "flex",
+    width: "calc(100% - 72px)"
   }),
   headingStyle: css({
     marginLeft: 8,
@@ -246,9 +247,6 @@ const styles = {
     width: "calc(98vh / 2)",
     paddingTop: "16px"
   }),
-  longTaskNames:css({
-    width:150
-  })
 };
 
 const WorkspaceDrawer = (props) => {
@@ -420,10 +418,7 @@ const WorkspaceDrawer = (props) => {
                                         <div className={classes.rapNameVersion}>
                                           <HvTypography
                                             component="span"
-                                            className={`${classes.taskName} ${insideData.task_name?.length >
-                                              MAX_TASK_DRAWER_NAME_LENGTH &&
-                                              classes.longTaskNames
-                                              }`}
+                                            className={classes.taskName} 
                                           >
                                             <HvOverflowTooltip
                                               data={
@@ -468,13 +463,9 @@ const WorkspaceDrawer = (props) => {
                                       }`}
                                   >
                                     {insideData.description !== "" && (
-                                      <div
-                                        className={classes.descriptionListStyle}
-                                      >
-                                        <DescriptionInfoToolTipDrawer
-                                          data={insideData}
-                                        />
-                                      </div>
+                                      <HvTooltip title={insideData.description}>
+                                        <Info />
+                                      </HvTooltip>
                                     )}
                                   </HvListItem>
                                 </div>

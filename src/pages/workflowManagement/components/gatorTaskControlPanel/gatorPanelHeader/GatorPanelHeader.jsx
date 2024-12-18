@@ -47,14 +47,14 @@ const styles = {
     borderBottom: `2px solid ${theme.colors.atmo3}`,
     padding: "5px !important",
     maxWidth: "100%",
+    justifyContent: "space-between"
   }),
   calculateAlign: css({
     gap:"16px",
-    marginLeft: "auto",
     display: "flex",
-    marginRight :"16px"
   }),
   validationErrorStyle: css({
+    padding: "8px",
     backgroundColor: theme.colors.negative_20,
     "&:hover": {
       backgroundColor: theme.colors.negative_20,
@@ -110,10 +110,17 @@ const styles = {
     margin: '15px 0 0 5px'
   }),
   controlPanelButtonStyle:css({
-    border: `1px solid ${theme.colors.secondary}`,
+    minWidth:"32px",
     "&:first-child": {
       marginRight: "5px"
     },
+  }),
+  responsiveButton: css({
+    "@media (max-width: 1350px)": {
+      ".buttonText": {
+        display: "none"
+      }
+    }
   }),
   disableButton: css({
     filter: "opacity(0.5)"
@@ -122,8 +129,21 @@ const styles = {
     display : "flex" , 
     alignItems : "center" , 
     gap: "8px"
-  }
-  )
+  }),
+  resetButton: css({
+    minWidth: 32
+  }),
+  buttonText: css({
+    display: "inline"
+  }),
+  tooltipStyle: css({
+    "@media (max-width: 1350px)": {
+      visibility: "visible"
+    },
+    "@media (min-width: 1351px)": {
+      visibility: "hidden"
+    }
+  })
 };
 
 function GatorPanelHeader({
@@ -171,6 +191,20 @@ resetAggregatorTable
   const [openNewDataView, setOpenNewDataView] = useState(false);
   const [openNewParaView, setOpenNewParaView] = useState(false);
   const [dataType, setDataType] = useState([]);
+  const [isIconOnly, setIsIconOnly] = useState(window.innerWidth < 1350);
+
+  // Function to update the state based on screen width
+  const handleResize = () => {
+    setIsIconOnly(window.innerWidth < 1350);
+  };
+
+  // Set up event listener for screen resize
+  useEffect(() => {
+    window.addEventListener("resize", handleResize);
+    return () => {
+      window.removeEventListener("resize", handleResize);
+    };
+  }, []);
 
   const expandParamLabel = searchParams?.get(EXPAND);
   const taskInstanseID = searchParams?.get(ID);
@@ -367,12 +401,12 @@ resetAggregatorTable
       <div className={classes.calculateAlign}>
         {isInputsHasAnyValidationErrors && (
           <div>
-               <HvButtonWrapper 
+          <HvButtonWrapper 
             {...AccessData.inputPanelAccess} 
             accessType={AccessType.visibility} 
             variant="semantic" 
-            className={classes.validationErrorStyle}>
-            <Fail/>
+            className={classes.validationErrorStyle}
+            startIcon={<Fail/>}>
             <HvTypography>
               {t("ValidationError")}
             </HvTypography>
@@ -381,42 +415,50 @@ resetAggregatorTable
         )}
         {!isLoading && !readOnly && (
           <>
-            <div className = {classes.panelHeaderStyles}>
-            <HvButtonWrapper {...AccessData.inputPanelAccess}
-              id="resetToDefualt-btn"
-              onClick={() => { openResetConfirmation() }}
-              variant="secondaryGhost"
-              className={classes.resetButton}
-              disabled={!isModifiedDataModel()}
-              startIcon={<img alt="" src={ICONS.RESET_TO_DEFUALT} className={!isModifiedDataModel() && classes.disableButton} />}
-            >
-              {t("ResetToDefualt")}
-            </HvButtonWrapper>
-            <HvButtonWrapper {...AccessData.inputPanelAccess}
-              id="add-param-btn"
-              onClick={() => { addRowClickHandler() }}
-              variant="secondarySubtle"
-              className={classes.controlPanelButtonStyle }
-              startIcon={<img alt="" src={ICONS.ROWADDGATOR} />}
-            >
-              {t("AddParameter")}
-            </HvButtonWrapper>
-
-            <HvButtonWrapper {...AccessData.inputPanelAccess}
-              id="addColumn-btn"
-              onClick={() => { addColumnClickHandler() }}
-              variant="secondarySubtle"
-              className={classes.controlPanelButtonStyle}
-              startIcon={<img alt="" src={ICONS.ADDCOLUMN} />}
-            >
-              {t("AddColumn")}
-            </HvButtonWrapper>
+            <div className={classes.panelHeaderStyles}>
+              <HvTooltip classes={{tooltip:classes.tooltipStyle}} title={<HvTypography>{t("ResetToDefualt")}</HvTypography>}>
+                <HvButtonWrapper {...AccessData.inputPanelAccess}
+                  id="resetToDefualt-btn"
+                  onClick={() => { openResetConfirmation() }}
+                  variant="secondaryGhost"
+                  className={`${classes.resetButton} ${classes.responsiveButton}`}
+                  disabled={!isModifiedDataModel()}
+                  startIcon={<img alt="" src={ICONS.RESET_TO_DEFUALT} className={!isModifiedDataModel() && classes.disableButton} />}
+                  icon={isIconOnly}
+                >
+                  <span className={`${classes.buttonText} buttonText`}>{t("ResetToDefualt")}</span>
+                </HvButtonWrapper>
+              </HvTooltip>
+              <HvTooltip classes={{tooltip:classes.tooltipStyle}} title={<HvTypography>{t("AddParameter")}</HvTypography>}>
+                <HvButtonWrapper {...AccessData.inputPanelAccess}
+                  id="add-param-btn"
+                  onClick={() => { addRowClickHandler() }}
+                  variant="secondaryGhost"
+                  className={`${classes.controlPanelButtonStyle} ${classes.responsiveButton}`}
+                  startIcon={<img alt="" src={ICONS.ROWADDGATOR} />}
+                  icon={isIconOnly}
+                >
+                  <span className={`${classes.buttonText} buttonText`}>{t("AddParameter")}</span>
+                </HvButtonWrapper>
+              </HvTooltip>
+              <HvTooltip classes={{tooltip:classes.tooltipStyle}} title={<HvTypography>{t("AddColumn")}</HvTypography>}>
+                <HvButtonWrapper {...AccessData.inputPanelAccess}
+                  id="addColumn-btn"
+                  onClick={() => { addColumnClickHandler() }}
+                  variant="secondaryGhost"
+                  className={`${classes.controlPanelButtonStyle} ${classes.responsiveButton}`}
+                  startIcon={<img alt="" src={ICONS.ADDCOLUMN} />}
+                  icon={isIconOnly}
+                >
+                  <span className={`${classes.buttonText} buttonText`}>{t("AddColumn")}</span>
+                </HvButtonWrapper>
+              </HvTooltip>
             </div>
-            <div className = {classes.panelHeaderStyles} >
-            <AutoBindAndFormulas 
-              autoBindClickHandler={autoBindClickHandler}
-              readOnly={readOnly}
-            />
+            <div className={classes.panelHeaderStyles} >
+              <AutoBindAndFormulas
+                autoBindClickHandler={autoBindClickHandler}
+                readOnly={readOnly}
+              />
             </div>
           </>
         )}
@@ -426,7 +468,7 @@ resetAggregatorTable
             <HvButtonWrapper {...AccessData.inputPanelAccess}
               id={t("Edit")}
               startIcon={<Edit color={"atmo1"} />}
-              variant={"secondarySubtle"}
+              variant="secondarySubtle"
               onClick={() => toggleEdit(true)}
               key="edit"
             >

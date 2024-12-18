@@ -122,6 +122,7 @@ const styles = {
       "& .HvBaseInput-inputRoot": {
         height: 29,
         marginTop: 1,
+        border: "none" // added override during vantara upgrade need to remove later
       },
     },
     "& .HvBaseInput-readOnly": {
@@ -339,6 +340,7 @@ function InputCellRender({
   return (
     <>
       <HvButtonWrapper {...AccessData.inputPanelAccess}
+        icon
         className={getBindingButtonForInputStyle()}
         variant="secondaryGhost"
         startIcon={readOnly ? "" : <img alt="" src={ICONS.BIND} />}
