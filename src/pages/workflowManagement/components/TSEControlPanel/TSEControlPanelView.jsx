@@ -63,7 +63,6 @@ function TSETaskControlPanelView(props) {
     taskName,
     description,
     nodeDetails,
-    isArchivedOrPublished,
     checkIsValid
   } = useTSEControlPanel(props);
 
@@ -195,7 +194,7 @@ function TSETaskControlPanelView(props) {
               </div>
               <div className={classes.leftPanelHeader} >
               {!isViewerRole &&
-                !isArchivedOrPublished &&
+                !isCanvasLocked &&
                 !loadingInOut &&
                 isEdit !== true && (
                   <SaveDraftView
@@ -204,7 +203,7 @@ function TSETaskControlPanelView(props) {
                     checkIsValid={checkIsValid}
                   />
                 )}
-              {!loadingInOut && !isArchivedOrPublished && !isViewerRole && (
+              {!loadingInOut && !isCanvasLocked && !isViewerRole && (
                 <>
                   {isEdit !== true ? (
                     <HvButtonWrapper {...AccessData.inputPanelAccess}

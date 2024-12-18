@@ -140,7 +140,6 @@ const useComputingTaskControlPanel = (props) => {
       return false;
   };
 
-  const isArchivedOrPublished = isCanvasLocked || isPublished;
   let validateVectorGeneratorFlag = validateVectorGenerator(initValues, inputMetaDataDetails);
   const initialInputMetaData =   
       {
@@ -539,7 +538,6 @@ const useComputingTaskControlPanel = (props) => {
     handleOpenDownloadAsset,
     fileCount,
     taskId,
-    isArchivedOrPublished,
     studyResourceGroupId,
     taskName,
     description,

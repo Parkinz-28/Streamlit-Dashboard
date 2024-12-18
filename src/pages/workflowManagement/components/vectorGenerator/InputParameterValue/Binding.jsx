@@ -70,7 +70,7 @@ const Binding = (props) => {
     sourceNodeId,
     setSourceNodeId
   } = useBinding(props);
-  const isEditable = !props.executionStatusFlag && !props.isProjectArchived &&  !props.isPublished && !isViewerRole;
+  const isEditable = !props.executionStatusFlag && !props.isCanvasLocked && !isViewerRole;
   return (
     <>
       {hasBinding ? (
@@ -89,7 +89,7 @@ const Binding = (props) => {
               handleBindNavigation(e, parameterValue, index);
             }}
             onContextMenu={(event) => {
-              if (!isViewerRole && !props.executionStatusFlag && !props.isProjectArchived) {
+              if (!isViewerRole && !props.executionStatusFlag && !props.isCanvasLocked) {
                 handleBindingRightClick(
                   event,
                   parameterName,
@@ -150,7 +150,7 @@ const Binding = (props) => {
 };
 Binding.propTypes = {
   executionStatusFlag: PropTypes.bool,
-  isProjectArchived: PropTypes.bool,
+  isCanvasLocked: PropTypes.bool,
 };
 
 export default React.memo(Binding);

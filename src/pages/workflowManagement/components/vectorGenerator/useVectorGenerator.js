@@ -38,7 +38,6 @@ const useVectorGenerator = (props) => {
 
     const proptsInputParameters = getAllParametersNames(modelInput, NAME);
     const proptsInputParameterWithType = getAllParametersNames(modelInput, NAMEWITHTYPE);
-    const isArchivedOrPublished =  isCanvasLocked || isPublished;
 
     useEffect(() => {
         validateForm();
@@ -482,7 +481,7 @@ const useVectorGenerator = (props) => {
         proptsInputParameterWithType,
         modelInput,
         isPublished,
-        isArchivedOrPublished
+        isCanvasLocked
     };
 };
 

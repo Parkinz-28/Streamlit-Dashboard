@@ -66,7 +66,6 @@ const useArresterTable = (props) => {
   const isCanvasLocked = useSelector((store) => store.workspaceStore.isCanvasLocked);
   const workSpaceId = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.workSpaceId);
   const getNodes = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.reactFlowInstance?.getNodes);
-  const isPublished = useSelector((state) => state.workspaceStore.isPublished);
   const selectedNode = useSelector((state) => state.workspaceStore.canvas.selectedNode);
   const {label, taskId, studyResourceGroupId} = useSelector((state) => {
     const nodeDetails = state.workspaceStore.canvas.selectedNode?.nodeDetails;
@@ -95,7 +94,6 @@ const useArresterTable = (props) => {
   const additionalConfiguration = useSelector((state) => !!state?.workspaceStore?.canvas?.selectedNode?.additional_configuration?.configurationType);  
   const arresterTaskDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.additional_configuration?.arresterConfiguration)
   const taskInstanceId = searchParams?.get(ID);
-  const isArchivedOrPublished = isCanvasLocked || isPublished;
   let parameters = processObjectToArray(arrestInputJSON);
   let filter = [];
   let errorParamKey = [];
@@ -210,7 +208,7 @@ const useArresterTable = (props) => {
 
   //Confirmation pop when form is dirty
   const onCloseClick = () => {
-    if (isDirtyArresterTable && !isArchivedOrPublished && !isViewerRole) {
+    if (isDirtyArresterTable && !isCanvasLocked && !isViewerRole) {
       displayDefaultConfirmation({ message: "OnCancelConfimationMessage", onSubmitCallBackFn:() => { onConfirmationClick();} })
     } else {
       dispatch(setToggleTableArresterWindow(false));
@@ -523,7 +521,7 @@ const useArresterTable = (props) => {
     insertValueToggle,
     toggleTableArresterWindow,
     generateArresterData,
-    isPublished,
+    isCanvasLocked,
     arresterTaskDetails,
     additionalConfiguration
   };

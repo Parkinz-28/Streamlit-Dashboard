@@ -52,7 +52,6 @@ import AddSourceButtonView from "../fileControlPanel/components/AddSourceButtonV
 
 function ComputingTaskControlPanelView(props) {
   const {
-    isPublished,
     handleCloseCreepageVoltageSLD,
     creepageVoltageSLD,
     handleCreepageVoltageSLD,
@@ -111,7 +110,6 @@ function ComputingTaskControlPanelView(props) {
     fileCount,
     versionNum,
     taskId,
-    isArchivedOrPublished,
     taskName,
     description,
     label,
@@ -145,8 +143,7 @@ function ComputingTaskControlPanelView(props) {
   const ifRenderVectorGeneratorButton =additionalConfigurationDetails?.isVectorGeneratorRequired;
   const isAutoBindButtonVisible =
         !additionalConfigurationDetails?.autoBindingNotSupported &&
-        !isPublished &&
-        !isArchivedOrPublished &&
+        !isCanvasLocked &&
         !isViewerRole &&
         !isCurrentNodeSuccess &&
         !loadingInOut &&
@@ -462,7 +459,7 @@ function ComputingTaskControlPanelView(props) {
   };
 
   const renderArresterTableButton = () => {
-    return !isArchivedOrPublished && !!additionalConfigurationDetails?.arresterConfiguration &&
+    return !isCanvasLocked && !!additionalConfigurationDetails?.arresterConfiguration &&
       (
         <HvButtonWrapper {...AccessData.inputPanelAccess} accessType={AccessType.visibility} andAccess={executionStatus === taskExecutionStatus.Success || currentExecutingStatus(nodeStatus)}
           variant="secondarySubtle"
@@ -675,7 +672,7 @@ function ComputingTaskControlPanelView(props) {
                 </div>
                 <div className ={classes.leftPanelHeader} > 
                 {checkEditWorkSpacePriv &&
-                  !isArchivedOrPublished &&
+                  !isCanvasLocked &&
                   !loadingInOut && !isLoading &&
                   executionStatus === DRAFT_NODE && !checkCalculatingStatus && (
                     <HvButtonWrapper {...AccessData.controlPanelDiscardDraftBtn}
@@ -709,7 +706,7 @@ function ComputingTaskControlPanelView(props) {
                 ) : (
                   ""
                 )}
-                {!isArchivedOrPublished &&
+                {!isCanvasLocked &&
                   !loadingInOut && !isLoading &&
                   checkEditWorkSpacePriv && !checkCalculatingStatus && (
                     <SaveDraftView

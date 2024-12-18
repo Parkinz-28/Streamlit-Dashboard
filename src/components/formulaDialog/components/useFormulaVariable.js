@@ -277,7 +277,7 @@ const useFormulaVariable = (props) => {
     displayEdit,
     handleBindNavigation,
     isFormulaBinding,
-    setIsFormulaBinding,
+    setIsFormulaBinding
   };
 };
 

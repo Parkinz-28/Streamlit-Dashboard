@@ -8,7 +8,6 @@ import { HvDropdownWrapper } from "@core/controls/Wrappers";
 import { AccessData, AccessType } from "@core/controlAccessIds";
 import useControlPermissionService from "@core/controls/useControlPermissionService";
 function DropDownControl(props) {
-  const isPublished = useSelector((state) => state.workspaceStore.isPublished);
   const {
     groupKey,
     parameterKey,
@@ -25,7 +24,7 @@ function DropDownControl(props) {
   const isFileEstimationRequired =  useSelector((state) => !!state.workspaceStore.canvas.selectedNode.additional_configuration?.isFileEstimationRequired);
   return (
     <HvDropdownWrapper {...AccessData.inputPanelAccess} accessType={AccessType.readOnly}
-      andAccess={readOnly || isPublished}
+      andAccess={readOnly}
       id={parameterKey + "-dropdown1"}
       singleSelectionToggle={false}
       disabled={props?.isEnabled || !hasAccessPermission}

@@ -75,7 +75,7 @@ function CalculateButton(props) {
     calculateClicked,
     numberOfFiles,
     taskName,
-    isArchivedOrPublished,
+    isCanvasLocked,
     isArresterTask
   } = useCalculateButton(props);
 
@@ -155,7 +155,7 @@ function CalculateButton(props) {
     <>
       {!calculating && (
         <>
-          {!isViewerRole && props.newCalculateButtonVisible && !isArchivedOrPublished? (
+          {!isViewerRole && props.newCalculateButtonVisible && !isCanvasLocked? (
             <HvButtonWrapper {...AccessData.newCalculation}
               id="new_calculation"
               variant="secondarySubtle"
@@ -165,7 +165,7 @@ function CalculateButton(props) {
             >
               {t("NewCalculation")}
             </HvButtonWrapper>
-          ) : ( !isArchivedOrPublished && !isViewerRole &&
+          ) : ( !isCanvasLocked && !isViewerRole &&
             <HvButtonWrapper accessId ={AccessData.calculate.accessId} accessType={numberOfFiles === 0 ? AccessType.enablement : AccessType.visibility} andAccess={checkAllStatus}
               id="calculate"
               variant="primary"
@@ -198,7 +198,7 @@ function CalculateButton(props) {
           >
             {getExecutionMessage(executionStatus)}
           </HvButton>
-          {executionStatus === taskExecutionStatus.Calculating && !isArchivedOrPublished && (
+          {executionStatus === taskExecutionStatus.Calculating && !isCanvasLocked && (
             <HvButtonWrapper {...AccessData.cancelCalculation}
               id="cancelRunningCalculation"
               onClick={() => {

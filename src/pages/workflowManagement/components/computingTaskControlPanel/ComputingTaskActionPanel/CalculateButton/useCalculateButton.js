@@ -48,9 +48,7 @@ const useCalculateButton = (props) => {
       taskName: nodeDetails?.data?.taskName,
     };
   });
-  const isPublished = useSelector((state) => state.workspaceStore.isPublished);
   const isAggregatorPanelDirty = useSelector((state) => state.gatorStore.IsAggreInputDirty);
-  const isArchivedOrPublished = isCanvasLocked || isPublished;
   const taskInstanceId = searchParams?.get(ID);
   const expandParamLabel = searchParams?.get(EXPAND);
   const historyParamId = searchParams?.get(HISTORY);
@@ -209,7 +207,7 @@ const useCalculateButton = (props) => {
 
   return {
     calculateClicked, handleCancelRunningExecution, handleCalculate, calculating, executionStatus, onDownloadClick, isDownloadDialogOpened, closeDownload, selectOption, isAssetDialogOpened, closeAsset, enableInputControlPanel,
-    numberOfFiles, taskId, taskName, isArchivedOrPublished, isArresterTask
+    numberOfFiles, taskId, taskName, isCanvasLocked, isArresterTask
   };
 };
 

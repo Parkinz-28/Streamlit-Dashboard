@@ -32,7 +32,6 @@ const useTSETaskControlPanel = (props) => {
   const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
   const workSpaceId = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.workSpaceId);
   
-  const isPublished = useSelector((state) => state.workspaceStore.isPublished);
   const isCanvasLocked = useSelector((store) => store.workspaceStore.isCanvasLocked);
   const shouldTriggerCalculation = useSelector((state) => state.workspaceStore.shouldTriggerCalculation);
   const isDirty = useSelector((state) => state.workspaceStore.canvas?.selectedNode?.Input.IsInputDirty);
@@ -59,7 +58,6 @@ const useTSETaskControlPanel = (props) => {
   const [GetLastAuditSeen] = useLazyQuery(GET_LAST_AUDIT_SEEN, { fetchPolicy: 'no-cache' });
   const [getTaskDetails, { loading: loadingInOut }] = useLazyQuery(GET_TASK_DETAILS, { fetchPolicy: 'no-cache' });
 
-  const isArchivedOrPublished = isCanvasLocked || isPublished;
   const historyParamId = searchParams?.get(HISTORY);
   const expandParamLabel = searchParams?.get(EXPAND);
   const taskInstanceId = searchParams?.get(ID);
@@ -350,7 +348,6 @@ const useTSETaskControlPanel = (props) => {
     taskName,
     description,
     nodeDetails,
-    isArchivedOrPublished,
     checkIsValid
   };
 };

@@ -22,8 +22,6 @@ function TSEDataModel() {
   const styling = styles;
   const dispatch = useDispatch();
   const InputGroups = useSelector((state) => state.workspaceStore.canvas.selectedNode?.Input?.Input_jsonb);
-
-  const isPublished = useSelector((state) => state.workspaceStore.isPublished);
   const isCanvasLocked = useSelector((store) => store.workspaceStore.isCanvasLocked);
   const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
   const nodeStatus = useSelector(
@@ -32,7 +30,7 @@ function TSEDataModel() {
   const [deleteGroupData, setDeleteGroupData] = useState({index:-1,keyPath:'',reorderGroups:false});
   const [openDeleteConfirmationModal, setOpenDeleteConfirmationModal] = useState(false);
   const makeInActive = nodeStatus === MARK_SUCCESS;
-  const makeHide = (isPublished || isCanvasLocked || isViewerRole ) ;
+  const makeHide = (isCanvasLocked || isViewerRole) ;
 
   const getAllSubGroups = (parentObject) => {
     return Object.values(JSON.parse(JSON.stringify(parentObject))).filter((item) => item.type === MODEL_KEYS.Group);

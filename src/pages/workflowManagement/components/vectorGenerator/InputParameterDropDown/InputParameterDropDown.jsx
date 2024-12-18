@@ -40,8 +40,7 @@ const InputParameterDropDown = (props) => {
   const parameterValues = sortParameterValues(props.values);
   const {
     isLastParameter,
-    isPublished,
-    isProjectArchived,
+    isCanvasLocked,
     isViewerRole,
     executionStatusFlag,
     parameterName,
@@ -67,7 +66,7 @@ const InputParameterDropDown = (props) => {
         !isLastParameter ||
         isViewerRole ||
         executionStatusFlag ||
-        isProjectArchived ||
+        isCanvasLocked ||
         isPublished
       }
       onChange={(selectedParameter) => {
@@ -79,9 +78,8 @@ const InputParameterDropDown = (props) => {
 
 InputParameterDropDown.propTypes = {
   executionStatusFlag: PropTypes.bool,
-  isProjectArchived: PropTypes.bool,
+  isCanvasLocked: PropTypes.bool,
   isViewerRole: PropTypes.bool,
-  isPublished: PropTypes.bool,
   isLastParameter: PropTypes.bool,
 };
 

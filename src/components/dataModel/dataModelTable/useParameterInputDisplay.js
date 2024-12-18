@@ -89,15 +89,7 @@ const useParameterInputDisplay = (props) => {
   const { resolve, getNewBindingAlias } = metaDataService(inputMetaDataDetails);
   const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
 
-  const getWorkSpaceStore = createSelector(
-    (state) => state.workspaceStore,
-    (workSpaceStore) => ({
-      isPublished: workSpaceStore.isPublished,
-      isCanvasLocked: workSpaceStore.isCanvasLocked,
-    })
-  );
-
-  const {isPublished, isCanvasLocked} = useSelector(getWorkSpaceStore);
+  const isCanvasLocked= useSelector(store => store.workspaceStore.isCanvasLocked);
 
   const dispatch = useDispatch();
   const [, setSearchParams] = useSearchParams();
@@ -419,7 +411,6 @@ const useParameterInputDisplay = (props) => {
     handleArresterTableDialogPopup,
     loading,
     inputMetaDataDetails,
-    isPublished,
     initInputKeys,
     isCanvasLocked,
     label,

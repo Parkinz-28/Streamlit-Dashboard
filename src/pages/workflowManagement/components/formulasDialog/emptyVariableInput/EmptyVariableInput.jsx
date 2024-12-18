@@ -55,7 +55,7 @@ const EmptyVariableInput = (props) => {
         id="new-variable-btn"
         startIcon={<Add color={theme.colors.secondary_60} />}
         variant="primarySubtle"
-        className={props.isProjectArchived || isViewerRole || props.currentNodeStatus === taskExecutionStatus.Success || props.currentNodeStatus === taskExecutionStatus.Failed ?classes.btnDisplayNone:classes.buttonStyles} 
+        className={props.isCnavasLocked || isViewerRole || props.currentNodeStatus === taskExecutionStatus.Success || props.currentNodeStatus === taskExecutionStatus.Failed ?classes.btnDisplayNone:classes.buttonStyles} 
         onClick={props.addVariableClickHandler}
       >
           {`${t("NewVariable")}`}
@@ -65,7 +65,7 @@ const EmptyVariableInput = (props) => {
 };
 EmptyVariableInput.propTypes = {
   currentNodeStatus: PropTypes.bool,
-  isProjectArchived: PropTypes.bool,
+  isCnavasLocked: PropTypes.bool,
 };
 
 export default React.memo(EmptyVariableInput);

@@ -111,7 +111,6 @@ const ParameterToleranceInput = ({
   readOnly,
   onBlur,
   styling,
-  isPublished,
   onChange
 }) => (
   <HvTooltip
@@ -123,7 +122,7 @@ const ParameterToleranceInput = ({
       )
     }
   >
-    <HvInputWrapper {...AccessData.inputPanelAccess} accessType={AccessType.readOnly} andAccess = {isPublished || readOnly}
+    <HvInputWrapper {...AccessData.inputPanelAccess} accessType={AccessType.readOnly} andAccess = {readOnly}
       id={id}
       inputProps={{ autoComplete: "off" }}
       className={styling?.inputMinBoxContainer}
@@ -228,14 +227,12 @@ const Parameter = (props) => {
   const isPreliminaryApproved = statuses.includes(
     selectedTaskNodeDetails?.data?.current_status
   );
-  const isPublished = useSelector((state) => state.workspaceStore.isPublished);
 
   const readOnly =
     isViewerRole ||
     isPreliminaryApproved ||
     isCanvasLocked ||
-    currentExecutingStatus ||
-    isPublished;
+    currentExecutingStatus;
 
   const isFirstGreaterThanSecond = (firstValue, secondValue) => {
     return firstValue > secondValue;
@@ -421,7 +418,6 @@ const Parameter = (props) => {
               defaultValue={initInputValues[parameterKey]?.tolPctMin}
               placeholder={parameterDetails?.tolPctMin?.placeholder_text}
               readOnly={readOnly}
-              isPublished = {isPublished }
               onChange={() => dispatch(setControlPanelDirty(true))}
               onBlur={(e) => {
                 if (!readOnly) {
@@ -465,7 +461,6 @@ const Parameter = (props) => {
                 }
               }}
               styling={styling}
-              isPublished={isPublished}
             />
           </div>
         )}

@@ -7,7 +7,6 @@ import useControlPermissionService from "@core/controls/useControlPermissionServ
 import styles from "./styles";
 
 function CheckBoxControl(props) {
-  const isPublished = useSelector((state) => state.workspaceStore.isPublished);
   const { groupKey, parameterKey, checkBoxDisplay, defaultValue, currentExecutingStatus, readOnly, checkBoxEnable } = props;
   const dispatch = useDispatch();
   const { getControlPermission } = useControlPermissionService();
@@ -31,7 +30,7 @@ function CheckBoxControl(props) {
 
   return (
     <HvCheckBoxWrapper {...AccessData.inputPanelAccess} accessType={AccessType.readOnly}
-      andAccess={currentExecutingStatus || readOnly || isPublished}
+      andAccess={currentExecutingStatus || readOnly}
       id={groupKey + parameterKey + checkBoxDisplay + "-checkbox"}
       checked={defaultValue}
       className = {!checkBoxPermission ? styling.cursorInput : "" }

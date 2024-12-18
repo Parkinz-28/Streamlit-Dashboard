@@ -77,7 +77,6 @@ function ParameterInputDisplay(props) {
     handleArresterTableDialogPopup,
     loading,
     inputMetaDataDetails,
-    isPublished,
     isCanvasLocked,
     displayEdit,
     handleShowVectorGenerator,
@@ -94,8 +93,7 @@ function ParameterInputDisplay(props) {
   const isexcutionSuccessorFailed = props.nodeStatus === taskExecutionStatus.Success || props.nodeStatus === taskExecutionStatus.Failed;
   const currentExecutingStatus = props.nodeStatus === taskExecutionStatus.Initiated || props.nodeStatus === taskExecutionStatus.Queued || props.nodeStatus === taskExecutionStatus.Calculating;
   const isPreliminaryApproved = currentStatus === publishType.Preliminary || currentStatus === publishType.Approved;
-  const inputReadOnlyMode = isPublished || currentExecutingStatus  || isPreliminaryApproved ||  isCanvasLocked ||
-  isexcutionSuccessorFailed  || isViewerRole ;
+  const inputReadOnlyMode = currentExecutingStatus  || isPreliminaryApproved ||  isCanvasLocked || isexcutionSuccessorFailed  || isViewerRole ;
 
   const { getControlPermission } = useControlPermissionService();
   const hasAccessPermission = getControlPermission(AccessData.canvasAccess.accessId);
@@ -138,9 +136,7 @@ function ParameterInputDisplay(props) {
           ) : (
           !parameterDetails?.value?.restrictBinding && (
           <HvButtonWrapper {...AccessData.inputPanelAccess} accessType={AccessType.enablement}
-            andAccess={isPublished || currentExecutingStatus || isPreliminaryApproved ||
-              (initInputKeys !== null &&
-                (!parameterDetails?.value?.isEnabled ||  isCanvasLocked )) || isexcutionSuccessorFailed}
+            andAccess={isCanvasLocked || currentExecutingStatus || isPreliminaryApproved || (initInputKeys !== null && !parameterDetails?.value?.isEnabled) || isexcutionSuccessorFailed}
             tabIndex={-1}
             id={props.parameterKey + "-button1"}
             variant="secondaryGhost"
@@ -210,7 +206,7 @@ function ParameterInputDisplay(props) {
                 }
               }}
               onBlur={(e) => {   
-                if (hasAccessPermission && !isexcutionSuccessorFailed && !isViewerRole && !isCanvasLocked && !isPublished) { 
+                if (hasAccessPermission && !isexcutionSuccessorFailed && !isViewerRole && !isCanvasLocked) { 
                   let parsedValue = e?.target?.value;
                   if (parameterDetails?.value?.value_type === COMPLEX) {
                       parsedValue = parsedValue?.replaceAll(' ', '');
@@ -455,7 +451,6 @@ function ParameterInputDisplay(props) {
           isVectorGenerated={parameterDetails?.value?.isVectorGenerated || false}
           isEnabled={parameterDetails?.value?.isEnabled}
           valueType={parameterDetails?.value?.value_type}
-          isPublished={isPublished}
           parameterDetails={parameterDetails}
           inputMetaDataDetails={inputMetaDataDetails}
           initInputKeys = {initInputKeys}
@@ -483,8 +478,7 @@ ParameterInputDisplay.propTypes = {
   parameterKey: PropTypes.string,
   initInputValues: PropTypes.object,
   groupKey: PropTypes.string,
-  keyPath: PropTypes.string,
-  isProjectArchived: PropTypes.bool,
+  keyPath: PropTypes.string
 };
 
 export default React.memo(ParameterInputDisplay);

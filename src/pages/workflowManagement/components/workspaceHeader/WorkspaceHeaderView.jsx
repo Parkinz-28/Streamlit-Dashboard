@@ -419,7 +419,7 @@ const WorkspaceHeaderView = (props) => {
       AccessData.saveTemplateLabel.accessId
     );
 
-  const hideNodeUpgrade = (isPublished || isEyeCanvasPublished || isCanvasLocked);
+  const hideNodeUpgrade = (isEyeCanvasPublished || isCanvasLocked);
 
   const disableExportCanvas =
     (workSpaceNodes?.length === 0 ||
@@ -460,7 +460,7 @@ const WorkspaceHeaderView = (props) => {
       ),
       id: "delete-version-label",
       icon: <Delete color="negative" />,
-      disabled: allVersions?.length === 1 || isPublished || isEyeCanvasPublished || isCanvasLocked,
+      disabled: allVersions?.length === 1 || isEyeCanvasPublished || isCanvasLocked,
       name: DELETE_VERSIONS,
     }]:[],
     ...canSaveTemplate ? [{
@@ -566,7 +566,7 @@ const WorkspaceHeaderView = (props) => {
           </HvGrid>
           <HvGrid item xs={12} md={7} lg={8}>
             <div className={classes.workspaceDetailsRight}>
-              { !isPublished && isEditWorkSpacePriv && !isCanvasLocked ? (
+              { isEditWorkSpacePriv && !isCanvasLocked ? (
                 <>
                  {autoUpdateTime &&
                  <HvTypographyWrapper {...AccessData.lastSavedInfo} className={classes.autoSavedText} id= "last-saved-info">

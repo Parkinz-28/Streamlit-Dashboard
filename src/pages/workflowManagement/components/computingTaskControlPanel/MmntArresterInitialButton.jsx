@@ -68,21 +68,17 @@ const MmntArresterInitialButton = ({
     onGenerateTableClick,
   }) => {
     const { t } = useTranslation();
-  
-    const { getControlPermission }=useControlPermissionService();
-    const isPublished = useSelector((state) => state.workspaceStore.isPublished);
-    const hasAccess = getControlPermission(AccessData.arresterTableAccess.accessId) && !isPublished;
-    const additionalConfiguration = useSelector((state) => state?.workspaceStore?.canvas?.selectedNode?.additional_configuration);
-  
     const isCanvasLocked = useSelector((store) => store.workspaceStore.isCanvasLocked);
+    const { getControlPermission }=useControlPermissionService();
+    const hasAccess = getControlPermission(AccessData.arresterTableAccess.accessId) && !isCanvasLocked;
+    const additionalConfiguration = useSelector((state) => state?.workspaceStore?.canvas?.selectedNode?.additional_configuration);
   
     const classes = styles;
     const isAddParameterButtonVisible = additionalConfiguration?.isAddParameterButton || modelData.input === null;
     const isGenerateTableButtonVisible = !!additionalConfiguration?.arresterConfiguration;
-    const isWorkSpaceLocked = isCanvasLocked || isPublished;
   
-    const tableIconAlt = isWorkSpaceLocked ? t("ArchivedTableIconAlt") : t("ActiveTableIconAlt");
-    const tableIconSrc = isWorkSpaceLocked || !hasAccess ? ICONS.TABLE : ICONS.BLUEARRESTERTABLE;
+    const tableIconAlt = isCanvasLocked ? t("ArchivedTableIconAlt") : t("ActiveTableIconAlt");
+    const tableIconSrc = isCanvasLocked || !hasAccess ? ICONS.TABLE : ICONS.BLUEARRESTERTABLE;
     const indexMatchType = additionalConfiguration?.ControlPanelType === INDEX_MATCH;
     const isAddParameterBtnDisabled = useSelector((state) =>  state.workspaceStore?.canvas?.selectedNode?.possibleSources?.length === 0) ;
     const isDisabled = !hasAccess || isAddParameterBtnDisabled;

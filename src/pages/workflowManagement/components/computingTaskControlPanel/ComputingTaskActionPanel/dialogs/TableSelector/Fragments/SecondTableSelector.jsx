@@ -332,10 +332,10 @@ const SecondTableSelector = (props) => {
     isLoading,
     validationCheckCurrentParams,
     selectedNode,
-    isArchivedOrPublished,
     currentSharingParam,
     insertValueToggle,
-    generateArresterData
+    generateArresterData,
+    isCanvasLocked
   } = useArresterTable();
 
   const [data, setData] = useState();
@@ -344,7 +344,7 @@ const SecondTableSelector = (props) => {
   const [urefmin, setUrefmin] = useState();
   const [urefdcmin, setUrefdcmin] = useState();
   const [tableHeaderDisplayName,setTableHeaderDisplayName] = useState({});
-  const isPublished = useSelector((state) => state.workspaceStore.isPublished);
+  const isPublished = useSelector((state) => state.workspaceStore.isPublished); 
   let currentIndex = useSelector(
     (store) => store.arresterTableStore.selectedArresterTableRecord?.index
   );
@@ -553,7 +553,7 @@ const SecondTableSelector = (props) => {
                     value={resolve(e?.value?.value)}
                     classes={{
                       label: `${classes.label}`,
-                      input: `${e.groupKey === ENERGYFACTOR || isArchivedOrPublished ||  props.isViewerRole ? classes.readonlyInput : classes.input}`,
+                      input: `${e.groupKey === ENERGYFACTOR || isCanvasLocked ||  props.isViewerRole ? classes.readonlyInput : classes.input}`,
                     }}
                     className={`${e.groupKey === ENERGYFACTOR ? classes.readonly : classes.inputStyle}`}
                     disableClear={true}
@@ -565,7 +565,7 @@ const SecondTableSelector = (props) => {
                       );
                     }}
                     onBlur={(event) => {
-                      if (!isArchivedOrPublished && !props.isViewerRole && !(e.groupKey === ARRESTERTYPE || e.groupKey === ENERGYFACTOR)) {
+                      if (!isCanvasLocked && !props.isViewerRole && !(e.groupKey === ARRESTERTYPE || e.groupKey === ENERGYFACTOR)) {
                         let parsedValue = getParsedValues(event?.target?.value)
                         updateValueForCurrentSharingParam(
                           e.groupKey,

@@ -125,7 +125,7 @@ const ArresterTable = (props) => {
     currentSharingParam,
     insertValueToggle,
     toggleTableArresterWindow,
-    isPublished
+    isCanvasLocked        
   } = useArresterTable(props);
 
   return (
@@ -168,7 +168,7 @@ const ArresterTable = (props) => {
         </HvDialogContent>
         <HvDialogActions className={styling.dialogAction}>
           {toggleTableArresterWindow && (
-            <HvButtonWrapper {...AccessData.arresterTableAccess} accessType={AccessType.enablement} andAccess={isPublished} 
+            <HvButtonWrapper {...AccessData.arresterTableAccess} accessType={AccessType.enablement} andAccess={isCanvasLocked} 
               id="edit-arrester-table-btn"
               variant="secondarySubtle"
               className={styling.editButton}
@@ -184,7 +184,7 @@ const ArresterTable = (props) => {
             Cancel
           </HvButton>
           {!toggleTableArresterWindow ? (
-            <HvButtonWrapper {...AccessData.arresterTableAccess} accessType={AccessType.enablement} andAccess ={isPublished}
+            <HvButtonWrapper {...AccessData.arresterTableAccess} accessType={AccessType.enablement} andAccess ={isCanvasLocked}
               onClick={() => {
                 checkAllErrors(selectedNode);
                 onGenerateClick();
@@ -197,7 +197,7 @@ const ArresterTable = (props) => {
           ) : (
             <HvButtonWrapper {...AccessData.arresterTableAccess} 
               accessType={AccessType.enablement} 
-              andAccess ={insertValueToggle || isPublished || selectedArresterTableRecord === null}
+              andAccess ={insertValueToggle || isCanvasLocked || selectedArresterTableRecord === null}
               className={styling.buttonStyle} 
               id="insert-value-btn" 
               onClick={() => onInsertValuesClick()}>

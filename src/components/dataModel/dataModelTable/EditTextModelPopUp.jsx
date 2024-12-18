@@ -86,7 +86,7 @@ const EditTextModelPopUp = (props) => {
     props?.isVectorGenerated ||
     !props.isEnabled ||
     isCanvasLocked ||
-    isViewerRole || props.isProjectArchived;
+    isViewerRole;
 
   let aliaseData = null;
   if(props?.initInputKeys?.isBinding){
@@ -149,17 +149,17 @@ const EditTextModelPopUp = (props) => {
           >
             <HvTextAreaWrapper {...AccessData.editInputPopup}
               accessType={AccessType.readOnly}
-              andAccess={isReadOnly || props.isPublished}
+              andAccess={isReadOnly}
               name="body"
               defaultValue={displayDefaultValue}
               rows={6}
             />
           </form>
         </HvDialogContent>
-        {!props.isPublished && !isReadOnly && props?.valueType !== OBJECT ? (
+        {!isReadOnly && props?.valueType !== OBJECT ? (
           <HvDialogActions className={styling.dialogAction}>
             <HvButtonWrapper {...AccessData.editInputPopup}
-              andAccess={isReadOnly || props.isPublished}
+              andAccess={isReadOnly}
               className={styling.okBtnStyle}
               type="submit"
               form="dialog-form"
@@ -179,7 +179,6 @@ EditTextModelPopUp.propTypes = {
   isEnabled: PropTypes.bool,
   keyPath: PropTypes.string,
   parameterDetails: PropTypes.object,
-  isProjectArchived: PropTypes.bool,
   value: PropTypes.string
 };
 export default React.memo(EditTextModelPopUp);

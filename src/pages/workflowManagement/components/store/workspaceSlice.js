@@ -30,7 +30,7 @@ const getOperatingPoint = (parameterKey)=>{
   return null;
 }
 const updateCanvasLocked = (state) => {
-  state.isCanvasLocked = state.isTaskUpgradeInProgress || state.workspaceOutdated || state.isContextOutdated || state.selectedProject?.projectStatus === ARCHIVED;
+  state.isCanvasLocked = state.isTaskUpgradeInProgress || state.workspaceOutdated || state.isContextOutdated || state.selectedProject?.projectStatus === ARCHIVED || state.isPublished;
 }
 
 const initialState = {
@@ -133,7 +133,8 @@ const initialState = {
   outdatedPopup: false,
   workspaceOutdated: false,
   isTaskUpgradeInProgress: false,
-  batchUpgradeProgress: ''
+  batchUpgradeProgress: '',
+  batchUpgradeTransactionId:0
 };
 
 PropTypes.checkPropTypes(
@@ -653,6 +654,7 @@ export const workspaceSlice = createSlice({
     },
     updateIsPublished: (state, action) => {
       state.isPublished = action.payload;
+      updateCanvasLocked(state);
     },
     checkErrorOnSaveDraft: (state, action) => {
       const cleanedInput = action.payload
@@ -734,6 +736,9 @@ export const workspaceSlice = createSlice({
     },
     setBatchUpgradeProgress:(state,action) => {
       state.batchUpgradeProgress = action.payload;
+    },
+    setBatchUpgradeTransactionId:(state,action) => {
+      state.batchUpgradeTransactionId = action.payload;
     }
   },
 });
@@ -795,7 +800,8 @@ export const {
   setIsTaskUpgradeInProgress,
   setOutdatePopup,
   isWorkSpaceOutdated,  
-  setBatchUpgradeProgress
+  setBatchUpgradeProgress,
+  setBatchUpgradeTransactionId
 } = workspaceSlice.actions;
 
 export default workspaceSlice.reducer;
