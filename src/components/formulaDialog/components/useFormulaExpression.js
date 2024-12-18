@@ -169,6 +169,7 @@ const handleAutoSuggestion = (event) => {
     if (!formula || (isLastValueSymbol = checkMathemticalSymbols(
       formula.charAt(formula.length - 1)
     ))) {
+      event.stopPropagation();
       setShowAutoSuggestion(true);
       props.setSelectedIndex(props.index);
     } 

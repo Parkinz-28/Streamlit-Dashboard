@@ -585,7 +585,9 @@ const FormulasDialog = (props) => {
                     return expressionSuggestion(val, key)
                   }
                   }
-                  onClick={(e,val)=>{ getExpressionSuggestions(val,key)}}
+                  onClick={(e,val)=>{ 
+                    e.stopPropagation();
+                    getExpressionSuggestions(val,key)}}
                   disableClear
                   inputProps={{ autoComplete: "off" }}
                 ></HvInputWrapper>
