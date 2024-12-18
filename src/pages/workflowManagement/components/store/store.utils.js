@@ -58,7 +58,7 @@ export const updateAllParameterErrors = (NodeObj, isVectorValidationRequired, se
                 // handling vector size validation.
                 isVectorValidationRequired = validatableObj?.InputParameterDimensionType ==='1D' || validatableObj?.InputParameterDimensionType ==='2D' || isVectorValidationRequired;
                 if (isVectorValidationRequired && !isVectorSizeErrorFound) {
-                  isVectorSizeErrorFound = validateVectorSizeValidaion(validatableObj, selectedNode)
+                  isVectorSizeErrorFound = selectedNode?.isVectorValidationRequired && validateVectorSizeValidaion(validatableObj, selectedNode)
                 }
                 if (errors?.length) {
                   paramObj[MODEL_KEYS.Errors] = [...errors];
