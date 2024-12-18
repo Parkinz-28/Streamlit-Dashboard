@@ -575,10 +575,8 @@ resetAggregatorTable
       {openNewParaView &&
         <NewParameterView
           openNewParaView={openNewParaView}
-          setOpenNewDataView={setOpenNewDataView}
           setOpenNewParaView={setOpenNewParaView}
           dataType={dataType}
-          setDataType={setDataType}
         />
       }
       {openExportDialog && (
@@ -586,14 +584,12 @@ resetAggregatorTable
           openExportDialog={openExportDialog}
           closeExportDialog={closeDownload}
           aggregatorTaskInstanceId={aggInstanceId}
-          aggregatorTaskInstanceName={selectedTaskNodeDetails?.data?.label}
           aggregatorTableId={tableId}
         />
       )}
       {openPublishDialog && (
         <ReleaseNotesView
           openPublishDialog={openPublishDialog}
-          setPublishDialog={setPublishDialog}
           closeDialog={handlePublishDialog}
         />
       )}

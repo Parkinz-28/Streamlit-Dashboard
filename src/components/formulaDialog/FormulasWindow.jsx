@@ -35,7 +35,6 @@ function FormulasWindow(props) {
     evaluateClickHandler,
     insetValuesClickHandler,
     dropDownOptions,
-    setDropDownOptions,
     showValidationIcons,
     resetIconDisplay,
     resetParameterValues,
@@ -219,7 +218,6 @@ function FormulasWindow(props) {
                   setExpressionList={setExpressionList}
                   expressionDetails={expression}
                   dropDownOptions={dropDownOptions}
-                  setDropDownOptions={setDropDownOptions}
                   showValidationIcons={showValidationIcons}
                   resetIconDisplay={resetIconDisplay}
                   isNew={isNew}

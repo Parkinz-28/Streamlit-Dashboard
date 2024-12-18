@@ -419,7 +419,6 @@ function ProjectCard({
               <PopperComponent
                 panelOpen={open}
                 anchorEl={anchorEl}
-                setAnchorEl={setAnchorEl}
                 data={data}
               />
             </HvGrid>

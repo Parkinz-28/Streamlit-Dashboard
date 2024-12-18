@@ -1868,10 +1868,6 @@ const useWorkSpaceCanvas = () => {
         }
     }
 
-    const closeContextPopup = () => {
-        dispatch(setOpenOutdatedContextPopup(false));
-      }
-
     const onSelectionContextMenu = (e, nodes) => {
         setSingleNodeSelectionRubberband([])
         setMultiSelectedNode(nodes)
@@ -1950,20 +1946,16 @@ const useWorkSpaceCanvas = () => {
         setShowPaneContext,
         setClicked,
         setContextEvent,
-        initialClickedData,
         isAggregatorPanelOpen,
         closAggregatorPanel,
-        displaySuccessSnackBar,
         isCanvasLocked,
         isPublished,
-        studyFlag,
         setStudyFlag,
         setStudyId,
         studyId,
         selectedStudies,
         searchParams,
         selectedNode,
-        reactFlowInstance,
         workspaceloading,
         onDiscardChangesAndRefreshClick,
         isAggregatorPanelDirty,
@@ -1974,7 +1966,6 @@ const useWorkSpaceCanvas = () => {
         setDropDownOpenHeader,
         dropDownOpenHeader,
         tagStationToNodes,
-        closeContextPopup,
         openOutdatedContextPopup,
         onSelectionContextMenu,
         allSelectedNodes,

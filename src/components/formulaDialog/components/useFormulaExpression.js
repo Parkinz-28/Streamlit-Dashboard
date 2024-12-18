@@ -13,10 +13,6 @@ const useFormulaExpression = (props) => {
   const [showAutoSuggestion, setShowAutoSuggestion] = useState(false)
   const [suggestionList, setSuggestionList] = useState([]);
   const [toggle, setToggle] = useState(false);
-  const inputMetaDataDetails = useSelector(
-    (state) => state.gatorStore?.InputMetadata
-  );
-  const gatorData = useSelector((state) => state.gatorStore?.gatorRenderData);
   const isFormulaExpressionDirty = useSelector((state) => state.formulasStore.isFromulaFormDirty);
   const { t } = useTranslation();
   const dispatch = useDispatch();
@@ -210,8 +206,6 @@ const handleAutoSuggestion = (event) => {
   }
 
   return {
-    inputMetaDataDetails,
-    gatorData,
     updateDropDownValue,
     removeExpressionClickHandler,
     updateParameterFormula,

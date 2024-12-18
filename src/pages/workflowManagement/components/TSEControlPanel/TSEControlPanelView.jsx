@@ -52,7 +52,6 @@ function TSETaskControlPanelView(props) {
     isViewerRole,
     onDownloadClick,
     openTseExportDialog,
-    setOpenTseExportDialog,
     closeTseExportDialog,
     isInputsHasAnyValidationErrors,
     versionNum,
@@ -292,7 +291,6 @@ function TSETaskControlPanelView(props) {
           {openTseExportDialog && (
             <ExportTseToExcel
               openTseExportDialog={openTseExportDialog}
-              setOpenTseExportDialog={setOpenTseExportDialog}
               closeTseExportDialog={closeTseExportDialog}
               taskId={taskId}
               taskInstanceId={taskInstanceId}

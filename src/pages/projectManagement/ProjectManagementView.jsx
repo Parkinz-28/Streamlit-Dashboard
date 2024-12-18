@@ -41,7 +41,6 @@ function ProjectManagementView() {
     allProjectsCalled,
     allProjectsRefetch,
     handleChange,
-    filterStatusDetails,
     handleProjectTypeChange,
     selectProjectTypeOption,
     getSortingOptionFromLocalStorage,
@@ -264,7 +263,6 @@ function ProjectManagementView() {
             displayClearAll={displayClearAll}
             allProjectsCalled={allProjectsCalled}
             allProjectsRefetch={allProjectsRefetch}
-            filterStatusDetails={filterStatusDetails}
             assignedToYouProjectsRefetch={assignedToYouProjectsRefetch}
             allAssignedToYouProjectsData={allAssignedToYouProjectsData}
             assignedToYouProjectsCalled={assignedToYouProjectsCalled}

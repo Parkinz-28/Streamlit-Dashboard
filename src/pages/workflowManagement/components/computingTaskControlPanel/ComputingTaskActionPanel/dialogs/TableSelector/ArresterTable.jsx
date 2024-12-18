@@ -114,7 +114,6 @@ const ArresterTable = (props) => {
     onGenerateClick,
     onCloseClick,
     setEnergyFactor,
-    energyFactor,
     onInsertValuesClick,
     isLoading,
     checkAllErrors,
@@ -122,8 +121,6 @@ const ArresterTable = (props) => {
     selectedArresterTableRecord,
     isViewerRole,
     selectedNode,
-    workSpaceId,
-    label,
     studyResourceGroupId,
     currentSharingParam,
     insertValueToggle,
@@ -149,18 +146,11 @@ const ArresterTable = (props) => {
         <HvDialogContent indentContent className={styling.dialogContent}>
           {!toggleTableArresterWindow ? (
             <FirstTableSelector 
-             taskLabel={label}
-             handleArresterTableDialogPopup={props.handleArresterTableDialogPopup} 
-             setModelData={props.setModelData} 
-             modelData={props.modelData} 
-             setInputMetaData={props.setInputMetaData} 
-             inputMetaData={props.inputMetaData} 
-             workspaceId={workSpaceId} 
+             handleArresterTableDialogPopup={props.handleArresterTableDialogPopup}
              taskID={taskId} />
           ) : (
             <SecondTableSelector
               handleCurrentSharing={handleCurrentSharing}
-              energyFact={energyFactor}
               isLoading={props?.isLoading}
               groupId={studyResourceGroupId}
               isViewerRole={isViewerRole}

@@ -84,7 +84,6 @@ function ParameterInputDisplay(props) {
     handleShowVectorGenerator,
     initInputKeys,
     label,
-    taskId,
     currentStatus,
     isViewerRole,
     setSourceNodeId,
@@ -454,7 +453,6 @@ function ParameterInputDisplay(props) {
         <EditTextModelPopUp
           showTextModel={showTextModel}
           setShowTextModel={setShowTextModel}
-          setIsDirty={props.setIsDirty}
           type={INPUT}
           groupKey={props.groupKey}
           parameterKey={props.parameterKey}
@@ -462,7 +460,6 @@ function ParameterInputDisplay(props) {
           keyPath={props?.keyPath}
           displayName={parameterDetails?.displayName}
           isVectorGenerated={parameterDetails?.value?.isVectorGenerated || false}
-          targetTaskId={taskId}
           isEnabled={parameterDetails?.value?.isEnabled}
           valueType={parameterDetails?.value?.value_type}
           isPublished={isPublished}
@@ -483,10 +480,6 @@ function ParameterInputDisplay(props) {
           showArresterTable={openArrester}
           handleArresterTableDialogPopup={handleArresterTableDialogPopup}
           isLoading={loading}
-          taskLabel={label}
-          groupId={props?.groupId}
-          boundValue={props.boundValue}
-          groupKey={props?.groupKey}
         />
       )}
     </>

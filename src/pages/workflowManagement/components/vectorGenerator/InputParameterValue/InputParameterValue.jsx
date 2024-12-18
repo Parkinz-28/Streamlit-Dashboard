@@ -114,9 +114,7 @@ const InputParameterValue = (props) => {
   const vectorGeneratorSource = props.vectorGeneratorSource;
   const setVectorGeneratorSource = props.setVectorGeneratorSource;
   const setInputMetaData = props.setInputMetaData;
-  const validateInput = props.validateInput;
   const paramterType = props.paramterType;
-  const onRemoveParameterInput = props.onRemoveParameterInput;
   
   let isLastInput =
     props.vectorGeneratorSource[props.parameterName]?.values?.length - 1 ===
@@ -141,9 +139,7 @@ const InputParameterValue = (props) => {
         vectorGeneratorSource={vectorGeneratorSource}
         setVectorGeneratorSource={setVectorGeneratorSource}
         setInputMetaData={setInputMetaData}
-        validateInput={validateInput}
         modelInput={props.modelInput}
-        modelData={props.modelData}
         deleteDataBinding={props.deleteDataBinding}
         handleShowHideVectorGenerator={props.handleShowHideVectorGenerator}
         setIsFormDirty={props.setIsFormDirty}
@@ -152,7 +148,6 @@ const InputParameterValue = (props) => {
         paramterType={paramterType}
         executionStatusFlag={props.executionStatusFlag}
         isProjectArchived= {props.isProjectArchived}
-        parameterValuseErrors = {props.parameterValuseErrors} 
       />
       <HvTooltip
         title={

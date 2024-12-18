@@ -16,7 +16,6 @@ import {
   DROPDOWN,
   MCP_CREEPAGE_GROUP_ID,
   MMT_TASKID,
-  OBJECT,
   MAX_CHAR_CTRL_PANAL_INPUT,
   MODEL_KEYS,
   GUIUNIT,
@@ -25,7 +24,6 @@ import {
 } from "@core/constants";
 import { InputAdornment } from "@mui/material";
 import { useTranslation } from "react-i18next";
-import { orderSelectedObject } from "@core/utilities/arresterTableUtilities";
 import ParameterInputDisplay from "./ParameterInputDisplay";
 import CheckBoxControl from "./CheckBoxControl";
 import DropDownControl from "./DropDownControl";
@@ -177,11 +175,6 @@ const Parameter = (props) => {
   const isArresterTask = useSelector(
     (state) => !!state.workspaceStore.canvas.selectedNode.additional_configuration?.arresterConfiguration 
   );
-
-  let inputValue = initInputValues[parameterKey]?.value;
-  if (parameterDetails?.value?.value_type === OBJECT) {
-    inputValue = orderSelectedObject(initInputValues[parameterKey]?.value);
-  }
 
   let checkBoxDisplay = `${parameterKey}cb`;
   if (parameterDetails[parameterKey] !== undefined) {
@@ -342,11 +335,9 @@ const Parameter = (props) => {
               groupKey={groupKey}
               parameterKey={parameterKey}
               keyPath={keyPath}
-              defaultValue={inputValue}
               parameterDetails={parameterDetails}
               nodeStatus={nodeStatus}
               displayFormulaDialogWindow={props.displayFormulaDialogWindow}
-              executionStatus={props.executionStatus}
               initInputKeys={initInputValues[parameterKey]}
             />
           )}

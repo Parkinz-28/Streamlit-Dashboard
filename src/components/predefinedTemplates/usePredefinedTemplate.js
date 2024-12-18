@@ -13,7 +13,7 @@ import {
 import { DELETE_TEMP, EDIT_TEMPLATE } from "@core/services/dataService/workSpace/mutations";
 import { GETTEMPLATE } from "@core/services/dataService/workSpace/queries";
 import useSnackBarService from '@core/utilities/useSnackBarService';
-import {DELETE_EDIT_PUBLIC_TEMPLATE,PENDING} from '@core/constants';
+import { PENDING } from '@core/constants';
 
 const usePredefinedTemplate = () => {
   const dispatch = useDispatch();
@@ -23,7 +23,6 @@ const usePredefinedTemplate = () => {
   const predefinedTemplates = useSelector((appStore) => appStore.predefinedTemplatesStore.predefinedTemplates);
   const canCancel = useSelector((appStore) => appStore.predefinedTemplatesStore.canCancel);
   const isProjectArchived = useSelector((state) => state.workspaceStore.selectedProject?.projectStatus === 'ARCHIVED');
-  const getPrivilegesData = useSelector((appSlice) => appSlice.appPrivileges);
   const [fetchTemplate] = useLazyQuery(GETTEMPLATE, { fetchPolicy: "no-cache" });
   const [deleteTemplate] = useMutation(DELETE_TEMP);
   const [editTemplate] = useMutation(EDIT_TEMPLATE);
@@ -44,7 +43,6 @@ const usePredefinedTemplate = () => {
   const [previousValueID,setPreviousValueID] = useState(-1);
   const [isRequestApprove,setIsRequestApprove] = useState(PENDING)
   const {displaySuccessSnackBar} = useSnackBarService();
-  const disabled = getPrivilegesData.application[0].privileges.includes(DELETE_EDIT_PUBLIC_TEMPLATE)
 
   useEffect(() => {
     return () => {
@@ -203,7 +201,6 @@ const usePredefinedTemplate = () => {
     setInputChanged,
     setDesChanged,
     setIsPublicChanged,
-    disabled,
     previousValueID,
     setPreviousValueID,
     setIsRequestApprove

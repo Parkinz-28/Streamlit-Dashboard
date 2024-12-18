@@ -339,7 +339,6 @@ const useTSETaskControlPanel = (props) => {
     handleEditClick,
     onDownloadClick,
     openTseExportDialog,
-    setOpenTseExportDialog,
     closeTseExportDialog,
     isInputsHasAnyValidationErrors,
     versionNum,

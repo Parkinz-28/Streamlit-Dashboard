@@ -8,7 +8,6 @@ import { ICONS } from '@assets/icons/icons';
 import { defaultAppStyles } from '@core/themes/defaultAppStyles';
 import { setData, setToggleTableArresterWindow, setInitArresterInputData } from '@pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice';
 import ArresterTable from '@pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/ArresterTable';
-import { useSearchParams } from 'react-router-dom';
 import PropTypes from "prop-types";
 
 const ArresterTextboxDisplay = (props) => {
@@ -19,7 +18,6 @@ const ArresterTextboxDisplay = (props) => {
   const dispatch = useDispatch();
   const [openArrester,setOpenArrester] = useState();
   const isArresterTask = useSelector((state) => !!state.workspaceStore.canvas.selectedNode.additional_configuration?.arresterConfiguration); 
-  const [searchParams, setSearchParams] = useSearchParams();
   const inputParamDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.Input.Input_jsonb);
   const inputMetaDataDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.InputMetadata);
   const initParameterData = useSelector((store) => store.workspaceStore.canvas.selectedNode.Input.initInputValues);
@@ -79,8 +77,6 @@ const ArresterTextboxDisplay = (props) => {
       <ArresterTable
         showArresterTable={openArrester}
         handleArresterTableDialogPopup={handleArresterTableDialogPopup}
-        taskLabel={props?.taskLabel}
-        setSearchParams={setSearchParams}
       />
     )}
     </div>

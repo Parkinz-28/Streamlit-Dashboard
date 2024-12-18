@@ -69,11 +69,9 @@ const Binding = (props) => {
     onDeleteBindingHandler,
     boundedVectorValue,
     displayErrorToast,
-    availableNodesForBinding,
     displayEdit,
     isViewerRole,
     label,
-    taskId,
     sourceNodeId,
     setSourceNodeId
   } = useBinding(props);
@@ -128,21 +126,18 @@ const Binding = (props) => {
         <DataBindingView
           sourceNodeId={sourceNodeId}
           setSourceNodeId={setSourceNodeId}
-          isVectorBinding={true}
           setOpenDataBindingDialog={setDataBindingPopup}
           openDataBindingDialog={dataBindingPopup}
           title={selectedParameterName}
           unitValue={unitValue}
           sourceNodeName={sourceNodeName}
           setSourceNodeName={setSourceNodeName}
-          dataBindingNodes={availableNodesForBinding}
           setUnitValue={setUnitValue}
           bindingItemData={bindingItemData}
           setBindingItemData={setBindingItemData}
           boundDataCallBack={boundDataCallBack}
           aliasesData={inputMetaData}
           taskLabel={label}
-          targetTaskId={taskId}
           isVector={true}
           valueType={FLOAT}
         />

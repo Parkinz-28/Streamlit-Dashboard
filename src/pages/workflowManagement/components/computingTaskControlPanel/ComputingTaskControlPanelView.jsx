@@ -94,7 +94,6 @@ function ComputingTaskControlPanelView(props) {
     handleArresterTableDialogPopup,
     handleFormulaDialogResults,
     displayFormulaDialogWindow,
-    requiredVariableDetails,
     nodeStatus,
     onGenerateTableClick,
     setModelData,
@@ -115,7 +114,6 @@ function ComputingTaskControlPanelView(props) {
     handleOpenDownloadAsset,
     fileCount,
     versionNum,
-    setSearchParams,
     taskId,
     isArchivedOrPublished,
     taskName,
@@ -834,7 +832,6 @@ function ComputingTaskControlPanelView(props) {
           setVectorResults={handleVectorResults}
           setInputMetaData={setInputMetaData}
           inputMetaData={inputMetaData}
-          setSearchParams={setSearchParams}
           executionStatus={executionStatus}
         ></VectorGeneratorView>
       )}
@@ -842,11 +839,8 @@ function ComputingTaskControlPanelView(props) {
         <FormulasDialog
           setShowFormulaDialog={setShowFormulaDialog}
           showFormulaDialog={showFormulaDialog}
-          inputMetaData={inputMetaData}
-          modelData={modelData}
           currentNodeStatus={executionStatus}
           setFormulaDialogResults={handleFormulaDialogResults}
-          requiredVariableDetails={requiredVariableDetails}
 
         />
       )}
@@ -857,7 +851,6 @@ function ComputingTaskControlPanelView(props) {
       )}
       {showArresterTable && (
         <ArresterTable
-          setSearchParams={setSearchParams}
           showArresterTable={showArresterTable}
           handleArresterTableDialogPopup={handleArresterTableDialogPopup}
           setInputMetaData={setInputMetaData}

@@ -76,7 +76,6 @@ const WorkSpaceCanvas = (props) => {
         headerChangeHandler,
         setStudy,
         setSelection,
-        setIndex,
         useCloseIfOutsideWindow,
         contextNode,
         paneContextHandler,
@@ -88,20 +87,16 @@ const WorkSpaceCanvas = (props) => {
         setContextEvent,
         isAggregatorPanelOpen,
         closAggregatorPanel,
-        reactFlowInstance,
         propsisProjectArchived,
         isPublished,
-        studyFlag,
         setStudyFlag,
         setStudyId,
         studyId,
         selectedStudies,
-        initialClickedData,
         searchParams,
         selectedNode,
         workspaceloading,
         onDiscardChangesAndRefreshClick,
-        displaySuccessSnackBar,
         isAggregatorPanelDirty,
         taskNodeTypes,
         isViewerRole,
@@ -111,7 +106,6 @@ const WorkSpaceCanvas = (props) => {
         dropDownOpenHeader,
         tagStationToNodes,
         openOutdatedContextPopup,
-        closeContextPopup,
         onSelectionContextMenu,
         allSelectedNodes,
         singleNodeSelectionRubberband,
@@ -169,11 +163,8 @@ const WorkSpaceCanvas = (props) => {
                         ref={reactFlowWrapper}
                     >
                             <WorkspaceHeaderView
-                                setClicked={setClicked}
                                 setShowPaneContext={setShowPaneContext}
                                 isDirty={isDirty || (isAggregatorPanelDirty && !isCanvasLocked)}
-                                setIsDirty={() => { }}
-                                studyFlag={studyFlag}
                                 setStudyFlag={setStudyFlag}
                                 setStudy={setStudy}
                                 headerChangeHandler={headerChangeHandler}
@@ -182,9 +173,7 @@ const WorkSpaceCanvas = (props) => {
                                 selectedStudies={selectedStudies}
                                 setOpenDrawer={setOpenDrawer}
                                 setSelection={setSelection}
-                                setIndex={setIndex}
                                 isProjectArchived={propsisProjectArchived}
-                                initialClickedData={initialClickedData}
                                 closAggregatorPanel={closAggregatorPanel}
                                 isAggregatorPanelOpen={isAggregatorPanelOpen}
                                 dropDownOpen={dropDownOpenHeader}
@@ -313,8 +302,6 @@ const WorkSpaceCanvas = (props) => {
                                 setFontSize={setFontSize}
                                 contextNode={contextNode}
                                 useCloseIfOutsideWindow={useCloseIfOutsideWindow}
-                                reactFlowInstance={reactFlowInstance}
-                                displaySuccessSnackBar={displaySuccessSnackBar}
                                 dropDownOpen={dropDownOpen}
                                 setDropDownOpen={setDropDownOpen}
                                 tagStationToNodes={tagStationToNodes}
@@ -334,10 +321,7 @@ const WorkSpaceCanvas = (props) => {
             
             {
                 openOutdatedContextPopup && (
-                    <OutdatedContextUpdate
-                    openOutdatedContextPopup={openOutdatedContextPopup}
-                    closeOutdatedContextPopup={closeContextPopup}
-                    />
+                    <OutdatedContextUpdate />
                 )
             }
         </ReactFlowProvider>

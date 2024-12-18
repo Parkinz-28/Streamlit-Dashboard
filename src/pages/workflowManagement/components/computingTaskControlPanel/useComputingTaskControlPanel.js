@@ -104,7 +104,6 @@ const useComputingTaskControlPanel = (props) => {
   const [showFormulaDialog, setShowFormulaDialog] = useState(false);
   const [creepageVoltageSLD, setCreepageVoltageSLD] = useState(false);
   const [formulaButtonClicked,setFormulaButtonClicked] = useState(false);
-  const [requiredVariableDetails, setRequiredVariableDetails] = useState({});
   const [newCalculateButtonVisible, setNewCalculateButtonVisible] = useState(false);
   const [executionStatus, setExecutionStatus] = useState(taskExecutionStatus.NotStarted); 
   const [isAssetDialogOpened, setIsAssetDialogOpened] = useState(false);
@@ -169,7 +168,6 @@ const useComputingTaskControlPanel = (props) => {
     if(formulaButtonClicked){
       setFormulaButtonClicked(false);
       let requiredDetails = {};
-      setRequiredVariableDetails({})
       getNodes()?.forEach((node) => {
         if (additionalConfigurationDetails?.taskParamsRequiredForFormulaBinding) {
           const [value1,value2,...rest] = node && node?.data?.taskName?.split(SINGLE_SPACE)
@@ -177,7 +175,6 @@ const useComputingTaskControlPanel = (props) => {
           requiredDetails[taskName] = requiredDetails[taskName] ? [{...node},...requiredDetails[taskName]] : [{...node}]
         }
       });
-      setRequiredVariableDetails({...requiredDetails})
       setShowFormulaDialog(true)
     }
   },[formulaButtonClicked]);
@@ -533,7 +530,7 @@ const useComputingTaskControlPanel = (props) => {
     loadingInOut, loadingOut, executionStatus, checkIsValid,
     isVectorValidationRequired, showHideVectorGenerator, handleShowHideVectorGenerator, inputMetaData, setInputMetaData, newCalculateButtonVisible,
     setNewCalculateButtonVisible, isLoading, setIsLoading, onAddParameterClick, openMinMaxDialog, closeMinMaxDialog, 
-    showOutputToggle, handleApiResponse, outputToggle, setOutputToggle, outputUpdate, setOutputUpdate, showFormulaDialog, setShowFormulaDialog, showArresterTable, handleArresterTableDialogPopup, handleFormulaDialogResults, displayFormulaDialogWindow, requiredVariableDetails,nodeStatus,onGenerateTableClick,handleArresterTableDialog,
+    showOutputToggle, handleApiResponse, outputToggle, setOutputToggle, outputUpdate, setOutputUpdate, showFormulaDialog, setShowFormulaDialog, showArresterTable, handleArresterTableDialogPopup, handleFormulaDialogResults, displayFormulaDialogWindow, nodeStatus,onGenerateTableClick,handleArresterTableDialog,
     loading,
     isInputsHasAnyValidationErrors, outputToggleValue, isFormulaGenerated,
     inputMetaDataDetails, hasFormulaErrors, setIsDiscard, autoBindClickHandler, versionNum,
@@ -541,7 +538,6 @@ const useComputingTaskControlPanel = (props) => {
     isAssetDialogOpened,
     handleOpenDownloadAsset,
     fileCount,
-    setSearchParams,
     taskId,
     isArchivedOrPublished,
     studyResourceGroupId,

@@ -544,7 +544,6 @@ const ProjectDashboard = (props) => {
               selectedProjectData={selectedProjectData}
               projectId={projectInfo?.projectId}
               openEditProject={openEditProject}
-              isProjectConfigClick={true}
             />
           )}
           {openStageWindow && (

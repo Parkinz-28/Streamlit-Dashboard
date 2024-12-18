@@ -18,14 +18,9 @@ function TemplateMainPage() {
     editTemplatePopup,
     setEditTemplatePopup,
     handleClose,
-    displayTemplateError,
-    setDisplayTemplateError,
-    canCancel,
-    onCancelClick,
     handleClick,
     previousValueID,
     handleToggle,
-    disabled,
     onSubmit,
     showData,
     setInputChanged,
@@ -35,10 +30,8 @@ function TemplateMainPage() {
     enable,
     setEnable,
     handleDelete,
-    setSelectedTemplate,
     handleSearchChange,
     search,
-    handleSortChange,
     handleDropDownChange,
     selectedSortOption,
     containerRef,
@@ -70,7 +63,6 @@ function TemplateMainPage() {
         <div style={styles.contentContainer}>
           <SortSearchTemplate
             handleSearchChange={handleSearchChange}
-            handleSortChange={handleSortChange}
             handleDropDownChange={handleDropDownChange}
             selectedSortOption={selectedSortOption}
             search={search}
@@ -79,16 +71,9 @@ function TemplateMainPage() {
           <TemplateCard
             editTemplatePopup={editTemplatePopup}
             templateData={allTemplates}
-            handleClose={handleClose}
-            displayTemplateError={displayTemplateError}
-            setDisplayTemplateError={setDisplayTemplateError}
-            canCancel={canCancel}
-            onCancelClick={onCancelClick}
             handleClick={handleClick}
             previousValueID={previousValueID}
             handleToggle={handleToggle}
-            disabled={disabled}
-            setSelectedTemplate={setSelectedTemplate}
             search={search}
             containerRef={containerRef}
           />

@@ -76,7 +76,7 @@ const useParameterInputDisplay = (props) => {
     })
   );
 
-  const {label, taskType, taskId, currentStatus, studyResourceGroupId} = useSelector(getNodeDetails)
+  const {label, taskType, currentStatus, studyResourceGroupId} = useSelector(getNodeDetails)
   
   const getSelectedNode = createSelector((state) => state.workspaceStore.canvas.selectedNode,(selectedNode)=>({
       inputMetaDataDetails: selectedNode.InputMetadata,
@@ -420,11 +420,9 @@ const useParameterInputDisplay = (props) => {
     loading,
     inputMetaDataDetails,
     isPublished,
-    initParamObject,
     initInputKeys,
     isCanvasLocked,
     label,
-    taskId,
     currentStatus,
     studyResourceGroupId,
     isViewerRole,

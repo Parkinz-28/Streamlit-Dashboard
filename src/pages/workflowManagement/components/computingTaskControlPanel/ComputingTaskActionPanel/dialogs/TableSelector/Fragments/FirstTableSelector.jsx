@@ -216,7 +216,7 @@ const FirstTableSelector = (props) => {
     sourceNodeId, displayEdit, parameters, updateValuetoJSON, openDataBindingPopup, bindingIconClickHandler, unitValue,
     setUnitValue, sourceNodeName, setSourceNodeName, bindingItemData,
     setBindingItemData, isViewerRole,
-    setOpenDataBindingPopup, boundDataCallBack, resolveBoundedPath, handleBindingRightClick, anchorEl, label, taskId,
+    setOpenDataBindingPopup, boundDataCallBack, resolveBoundedPath, handleBindingRightClick, anchorEl, label,
     setAnchorEl, onEditBindingHandler, onDeleteBindingHandler, handleBindingNavigation, tempInputMetaData, initArresterInputData, autoBindClickHandler, isArchivedOrPublished, additionalConfiguration ,arresterTaskDetails } = useArresterTable(props);
   const isElligibleForBinding = (groupKey) => {
     return BINDING_ICON_ARRESTER_GROUP_KEY.includes(groupKey);
@@ -437,7 +437,6 @@ const FirstTableSelector = (props) => {
           title={bindingItemData?.groupKey}
           isAggregator={false}
           taskLabel={label}
-          targetTaskId={taskId}
           boundDataCallBack={boundDataCallBack}
           aliasesData={tempInputMetaData}
           isFirstTableSelector={true}

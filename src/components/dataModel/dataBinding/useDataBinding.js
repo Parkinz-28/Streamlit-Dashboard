@@ -276,17 +276,6 @@ const useDataBinding = (props) => {
           setIsTaskLoading(false);
   }
 
-
-  const allNodeIds = suggestionList.map((node) => {
-    return node.id;
-  })
-  const allNodes = useSelector((store) => store.workspaceStore.canvas.workSpace.Nodes);
-  const filteredNodes = allNodes.filter((node) => {
-    if (allNodeIds.includes(node.id)) {
-      return node;
-    }
-  })
-
   const getIntegratorNodeData = (arr, taskValue) => {
       getIntegratorDetails(
         {
@@ -587,7 +576,6 @@ const useDataBinding = (props) => {
     parseStatus,
     onSubmit,
     control,
-    setValue,
     targetValue,
     sourceTargetUnit,
     taskValue,
@@ -602,14 +590,12 @@ const useDataBinding = (props) => {
     setSourceTargetUnit,
     setSuggestionList,
     targetNodeStation,
-    filteredNodes,
     workSpaceSliceInfo,
     handleTaskDropdownToggle,
     isTaskDropdownOpen,
     isParameterDropdownOpen,
     toggleCheck,
     buttonLoader,
-    isMMTNode
   };
 };
 export default useDataBinding;
