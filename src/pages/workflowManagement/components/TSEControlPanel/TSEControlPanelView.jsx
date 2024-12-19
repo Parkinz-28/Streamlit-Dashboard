@@ -234,6 +234,7 @@ function TSETaskControlPanelView(props) {
                 id="download_dropdown"
                 keepOpened={false}
                 dataList={dropDownMenus}
+                placement = "left"
                 onContainerCreation={() => {}}
                 onClick={(e, item) => {
                   onDownloadClick(item);

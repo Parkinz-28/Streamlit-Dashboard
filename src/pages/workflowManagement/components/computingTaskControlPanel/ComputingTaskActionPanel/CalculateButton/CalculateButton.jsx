@@ -121,7 +121,16 @@ function CalculateButton(props) {
     return message;
   };
 
-  const dropDownMenus = (executionStatus === taskExecutionStatus.Success || executionStatus === taskExecutionStatus.Failed) ? 
+  const dropDownMenus =[
+  {
+    label: t("TaskHistoryLabel"),
+    id: "TaskHistoryLabelBtn",
+    name: TASK_HISTORY,
+    icon: (
+      <div><img alt="" src={ICONS.HISTORY}></img></div>
+    )
+  },
+   ...(executionStatus === taskExecutionStatus.Success || executionStatus === taskExecutionStatus.Failed ? 
   [
     {
       label: t("DownloadAssets"),
@@ -135,16 +144,9 @@ function CalculateButton(props) {
       disabled:(executionStatus === taskExecutionStatus.Failed)?true:false,
       icon: <DocCSV />,
     }
-  ] : [
-    {
-      label: t("TaskHistoryLabel"),
-      id: "TaskHistoryLabelBtn",
-      name: TASK_HISTORY,
-      icon: (
-        <div><img alt="" src={ICONS.HISTORY}></img></div>
-      )
-    }
-  ];
+  ] 
+  : [])
+]
 
   const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
   const checkedForDisable = (isArresterTask && (executionStatus === "" || executionStatus === taskExecutionStatus.NotSaved)) || props.hasFormulaErrors || calculateClicked;
@@ -181,6 +183,7 @@ function CalculateButton(props) {
             className = {classes.dropdownStyles}
             keepOpened={false}
             dataList={dropDownMenus}
+            placement = "left"
             value={selectOption}
             onContainerCreation={()=>{}}
             onClick={(e, item) => {

@@ -446,6 +446,7 @@ resetAggregatorTable
                   id="addColumn-btn"
                   onClick={() => { addColumnClickHandler() }}
                   variant="secondaryGhost"
+                  placement = "left"
                   className={`${classes.controlPanelButtonStyle} ${classes.responsiveButton}`}
                   startIcon={<img alt="" src={ICONS.ADDCOLUMN} />}
                   icon={isIconOnly}

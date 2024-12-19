@@ -214,6 +214,7 @@ const useWorkSpaceCanvas = () => {
     const additionalConfigurationDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.additional_configuration);    const isTaskUpgradeInProgress = useSelector(store => store.workspaceStore.isTaskUpgradeInProgress);
     const checkToDisplayConfMessage = isAggregatorPanelDirty  ? "AggregatorDirtyWarningMsg" : "DirtyWarningMsg"
     const { initiateRecalculation } = useReCalculate(updatedAt);
+    const isNonCalculatableTask = useSelector((state) => state.workspaceStore.canvas.selectedNode.additional_configuration?.isNonCalculatableTask ?? false);
 
     useSubscription(
         UPDATE_TIME_SUBSCRIPTION,
@@ -288,14 +289,7 @@ const useWorkSpaceCanvas = () => {
     }, [searchParams]);
 
     useEffect(() => {
-        if (shouldTriggerCalculation) {
-          onCalculate();
-          dispatch(resetCalculationTrigger());
-        }
-    }, [shouldTriggerCalculation])
-
-    useEffect(() => {
-        if (shouldTriggerCalculation) {
+        if (shouldTriggerCalculation && !isNonCalculatableTask) {
           onCalculate();
           dispatch(resetCalculationTrigger());
         }
