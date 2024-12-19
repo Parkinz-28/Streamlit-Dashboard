@@ -110,7 +110,6 @@ const WorkSpaceCanvas = (props) => {
         allSelectedNodes,
         singleNodeSelectionRubberband,
         onNodeDragStop,
-        selectedNodeDetails,
         redirectToHome,
         onNodeDragStart,
         onSelectionDragStart,
@@ -188,9 +187,7 @@ const WorkSpaceCanvas = (props) => {
                                 >
                                     <ReactFlow
                                         onNodeClick={(event, node) => {
-                                            if((node?.data?.id !== selectedNodeDetails?.nodeDetails?.data?.id)){
-                                                openControlPanelClick(event, node);
-                                            }
+                                            openControlPanelClick(event, node);
                                         }}
                                         onPaneClick={addTextNode}
                                         nodes={nodes}
