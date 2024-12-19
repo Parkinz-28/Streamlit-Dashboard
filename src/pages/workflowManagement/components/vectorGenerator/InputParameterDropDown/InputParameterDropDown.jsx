@@ -66,8 +66,7 @@ const InputParameterDropDown = (props) => {
         !isLastParameter ||
         isViewerRole ||
         executionStatusFlag ||
-        isCanvasLocked ||
-        isPublished
+        isCanvasLocked
       }
       onChange={(selectedParameter) => {
         onChange(selectedParameter);
