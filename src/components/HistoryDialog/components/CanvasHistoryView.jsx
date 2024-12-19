@@ -1,11 +1,23 @@
 import React from "react";
 import {
-    HvLoading, HvDialogContent, HvTypography, HvTimeAgo
+    HvLoading, HvDialogContent, HvTypography, HvTimeAgo,
+    HvTag,
+    theme
 } from "@hitachivantara/uikit-react-core";
 import { styles } from './styles';
 import { ICONS } from "@assets/icons/icons";
 import { useTranslation } from "react-i18next";
-import { WORKSPACE_CREATED, WORKSPACE_EDITED, WORKSPACE_PUBLISHED, COPYVERSION, DUPLICATEPROJECT, TEMPLATE, APPROVED } from "@core/constants";
+import { 
+    WORKSPACE_CREATED, 
+    WORKSPACE_EDITED, 
+    WORKSPACE_PUBLISHED, 
+    COPYVERSION, 
+    DUPLICATEPROJECT, 
+    TEMPLATE, 
+    APPROVED, 
+    GATOR_UPGRADE_ACTIONS,
+    GATOR_UPGRADE 
+} from "@core/constants";
 import useHistoryDialog from "../useHistoryDialog";
 
 
@@ -43,9 +55,7 @@ const CanvasHistoryView = (props) => {
             <HvTypography className={styling.taskCreated}>
                 {t("CreatedVersionBasedOn")}
             </HvTypography>
-            <HvTypography className={styling.copyVersion}>
-                {canvas?.metadata?.source}
-            </HvTypography>
+            <HvTag className={styling.tagStyle} label={`${t("version")} ${canvas?.metadata?.source}`} color={theme.colors.atmo2} />
         </HvDialogContent>) :
         (<HvDialogContent className={styling.taskName}>
             <HvTypography className={styling.taskCreated}>
@@ -94,9 +104,7 @@ const CanvasHistoryView = (props) => {
                         <HvTypography className={styling.taskCreated}>
                             {t("CreatedVersionBasedOn")}
                         </HvTypography>
-                        <HvTypography className={styling.copyVersion}>
-                            {t("version")} {canvas?.metadata?.source}
-                        </HvTypography>
+                        <HvTag className={styling.tagStyle} label={`${t("version")} ${canvas?.metadata?.source}`} color={theme.colors.atmo2} />
                     </HvDialogContent> :
                     duplicateProject(canvas, isDuplicateProject)
                 }
@@ -144,12 +152,37 @@ const CanvasHistoryView = (props) => {
         );
     };
 
+    const renderNodeUpgrade = (canvas) => {
+        return (
+
+            <HvDialogContent className={`${styling.nodesUpgradeContainer}`}>
+                <HvTypography className={styling.taskCreated}>{GATOR_UPGRADE?.[canvas?.action]}</HvTypography>
+                <HvTag className={styling.tagStyle} label={canvas?.note} color={theme.colors.atmo2} />
+            </HvDialogContent>
+
+        );
+    }
+
+    const renderGatorUpgrade = (canvas) => {
+        return (
+            <div className={styling.sectionStyle}>
+                <HvTypography className={styling.toolComputingStyle} variant="vizTextDisabled">
+                    <img alt="" src={ICONS.UPGRADE} />
+                </HvTypography>
+                {renderUserName(canvas ,"creator-name")}
+                {renderCanvasDate(canvas)}
+                {renderNodeUpgrade(canvas)}
+            </div>
+        );
+    }
+
     const renderRespectiveTask = (canvas) => {
         return (
             <>
                 {canvas?.action === WORKSPACE_CREATED && renderWorkSpaceCreated(canvas)}
                 {WORKSPACE_EDITED.includes(canvas?.action) && renderWorkSpaceEdited(canvas)}
                 {canvas?.action === WORKSPACE_PUBLISHED && renderWorkSpacePublished(canvas)}
+                {GATOR_UPGRADE_ACTIONS.includes(canvas?.action) && renderGatorUpgrade(canvas)}
             </>
         );
     };

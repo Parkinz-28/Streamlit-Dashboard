@@ -1,12 +1,14 @@
 import React from "react";
 import {
-    HvLoading, HvDialogContent, HvTypography, HvTimeAgo
+    HvLoading, HvDialogContent, HvTypography, HvTimeAgo,
+    HvTag,
+    theme
 } from "@hitachivantara/uikit-react-core";
 import { styles } from './styles';
 import { ICONS } from "@assets/icons/icons";
-import { Add, Play, Save, Edit } from "@hitachivantara/uikit-react-icons";
+import { Add, Play, Save, Edit, Next } from "@hitachivantara/uikit-react-icons";
 import { useTranslation } from "react-i18next";
-import { TASK_CREATED, GATOR_CREATED, SAVE_DRAFT, DISCARD_DRAFT, CALCULATED, NEW_CALCULATION, MARK_COMPLETED, AGGREGATOR, WORKSPACE, DUPLICATEPROJECT, COPY_PASTE_NODE, MCA, RESET } from "@core/constants";
+import { TASK_CREATED, GATOR_CREATED, SAVE_DRAFT, DISCARD_DRAFT, CALCULATED, NEW_CALCULATION, MARK_COMPLETED, AGGREGATOR, WORKSPACE, DUPLICATEPROJECT, COPY_PASTE_NODE, MCA, RESET, GATOR_UPGRADE_ACTIONS,GATOR_UPGRADE } from "@core/constants";
 import useHistoryDialog from "../useHistoryDialog";
 
 
@@ -196,6 +198,38 @@ const TaskHistoryView = (props) => {
         );
     };
 
+        const renderNodeUpgrade = (task) => {
+            return (
+                <HvDialogContent className={styling.taskName}>
+                    <HvTypography className={styling.taskCreated}>{GATOR_UPGRADE?.[task?.action]}</HvTypography>
+                    {
+                        task.action !== GATOR_UPGRADE_ACTIONS[1] ?
+                            (<HvTag className={styling.tagStyle} label={task?.note} color={theme.colors.atmo2} />) :
+                            (
+                                <>
+                                <HvTag disabled className={styling.upgradeTagStyle} label={task?.metadata?.from} color={theme.colors.atmo2} />
+                                <Next className={styling.nextIcon} id='icon-next' size="xs" />
+                                <HvTag className={styling.tagStyle} label={task?.metadata?.to} color={theme.colors.atmo2} />
+                                </>
+                            )
+                    }
+                </HvDialogContent>
+            );
+        }
+    
+        const renderGatorUpgrade = (task) => {
+            return (
+                <div className={styling.sectionStyle}>
+                    <HvTypography className={styling.toolComputingStyle} variant="vizTextDisabled">
+                        <img alt="" src={ICONS.UPGRADE} />
+                    </HvTypography>
+                    {renderUserName(task)}
+                    {renderTaskDate(task)}
+                    {renderNodeUpgrade(task)}
+                </div>
+            );
+        }
+
     const renderRespectiveTasks = (task) => {
         const action = task?.action;
         return (
@@ -207,6 +241,7 @@ const TaskHistoryView = (props) => {
                 {action === CALCULATED && renderCalculated(task)}
                 {action === NEW_CALCULATION && renderNewCalculation(task)}
                 {action === MARK_COMPLETED && renderMarkCompleted(task)}
+                {GATOR_UPGRADE_ACTIONS.includes(action) && renderGatorUpgrade(task)}
             </>
         );
     };

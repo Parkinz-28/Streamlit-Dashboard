@@ -323,6 +323,7 @@ export const AGG_INSTANCE_HISTORY = gql`
         given_name
       }
       metadata
+      note
     }
   }
 `;
