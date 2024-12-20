@@ -231,9 +231,6 @@ const PredefinedTemplatesPopup = (props) => {
         minWidth: "unset",
         top: 12
       },
-      "& .HvDialog-background": {
-        top: 108
-      },
     }),
     root: css({
       "& .HvPanel-root": {
