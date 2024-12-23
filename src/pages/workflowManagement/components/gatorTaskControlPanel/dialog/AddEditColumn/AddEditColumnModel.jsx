@@ -67,7 +67,6 @@ const styles = {
   }),
   textArea:css({
     "& .HvBaseInput-input":{
-      border:`1px solid ${theme.colors.atmo3}`,
       padding: 8,
     }, 
   })

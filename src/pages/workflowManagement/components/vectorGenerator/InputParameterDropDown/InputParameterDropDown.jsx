@@ -40,66 +40,47 @@ const InputParameterDropDown = (props) => {
   const parameterValues = sortParameterValues(props.values);
   const {
     isLastParameter,
-    isPublished,
-    isProjectArchived,
+    isCanvasLocked,
     isViewerRole,
     executionStatusFlag,
     parameterName,
     onChange,
   } = props;
-  const shouldRenderDropdown =
-    isLastParameter &&
-    !isPublished &&
-    !isProjectArchived &&
-    !isViewerRole &&
-    !executionStatusFlag;
+
   return (
-    <>
-      {shouldRenderDropdown ? (
-        <HvDropdown
-          placeholder="Select Parameter"
-          height={148}
-          showSearch={true}
-          singleSelectionToggle={false}
-          hasTooltips
-          name={parameterName}
-          id={parameterName}
-          className={classes.parameterDropDown}
-          classes={{
-            rootList: classes.dropRootList,
-          }}
-          values={parameterValues}
-          value={parameterName}
-          disabled={
-            !isLastParameter ||
-            isViewerRole ||
-            executionStatusFlag ||
-            isProjectArchived
-          }
-          readOnly={!isLastParameter}
-          onChange={(selectedParameter) => {
-            onChange(selectedParameter);
-          }}
-        />
-      ) : (
-        <div className={classes.centeredcontainer}>{parameterName}</div>
-      )}
-    </>
+    <HvDropdown
+      placeholder="Select Parameter"
+      height={148}
+      showSearch={true}
+      singleSelectionToggle={false}
+      hasTooltips
+      name={parameterName}
+      id={parameterName}
+      className={classes.parameterDropDown}
+      classes={{
+        rootList: classes.dropRootList,
+      }}
+      values={parameterValues}
+      value={parameterName}
+      disabled={
+        !isLastParameter ||
+        isViewerRole ||
+        executionStatusFlag ||
+        isCanvasLocked
+      }
+      onChange={(selectedParameter) => {
+        onChange(selectedParameter);
+      }}
+    />
   );
 };
 
 InputParameterDropDown.propTypes = {
   executionStatusFlag: PropTypes.bool,
-  isProjectArchived: PropTypes.bool,
+  isCanvasLocked: PropTypes.bool,
   isViewerRole: PropTypes.bool,
-  isPublished: PropTypes.bool,
   isLastParameter: PropTypes.bool,
 };
 
-InputParameterDropDown.defaultProps = {
-  executionStatusFlag: false,
-  isProjectArchived: false,
-  isViewerRole: false,
-};
 
 export default React.memo(InputParameterDropDown);

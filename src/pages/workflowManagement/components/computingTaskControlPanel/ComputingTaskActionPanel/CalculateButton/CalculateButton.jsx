@@ -75,7 +75,7 @@ function CalculateButton(props) {
     calculateClicked,
     numberOfFiles,
     taskName,
-    isArchivedOrPublished,
+    isCanvasLocked,
     isArresterTask
   } = useCalculateButton(props);
 
@@ -121,7 +121,16 @@ function CalculateButton(props) {
     return message;
   };
 
-  const dropDownMenus = (executionStatus === taskExecutionStatus.Success || executionStatus === taskExecutionStatus.Failed) ? 
+  const dropDownMenus =[
+  {
+    label: t("TaskHistoryLabel"),
+    id: "TaskHistoryLabelBtn",
+    name: TASK_HISTORY,
+    icon: (
+      <div><img alt="" src={ICONS.HISTORY}></img></div>
+    )
+  },
+   ...(executionStatus === taskExecutionStatus.Success || executionStatus === taskExecutionStatus.Failed ? 
   [
     {
       label: t("DownloadAssets"),
@@ -135,16 +144,9 @@ function CalculateButton(props) {
       disabled:(executionStatus === taskExecutionStatus.Failed)?true:false,
       icon: <DocCSV />,
     }
-  ] : [
-    {
-      label: t("TaskHistoryLabel"),
-      id: "TaskHistoryLabelBtn",
-      name: TASK_HISTORY,
-      icon: (
-        <div><img alt="" src={ICONS.HISTORY}></img></div>
-      )
-    }
-  ];
+  ] 
+  : [])
+]
 
   const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
   const checkedForDisable = (isArresterTask && (executionStatus === "" || executionStatus === taskExecutionStatus.NotSaved)) || props.hasFormulaErrors || calculateClicked;
@@ -155,17 +157,17 @@ function CalculateButton(props) {
     <>
       {!calculating && (
         <>
-          {!isViewerRole && props.newCalculateButtonVisible && !isArchivedOrPublished? (
+          {!isViewerRole && props.newCalculateButtonVisible && !isCanvasLocked? (
             <HvButtonWrapper {...AccessData.newCalculation}
               id="new_calculation"
-              variant="secondaryGhost"
+              variant="secondarySubtle"
               startIcon={<Add />}
               aria-label={t("Add")}
               onClick={enableInputControlPanel}
             >
               {t("NewCalculation")}
             </HvButtonWrapper>
-          ) : ( !isArchivedOrPublished && !isViewerRole &&
+          ) : ( !isCanvasLocked && !isViewerRole &&
             <HvButtonWrapper accessId ={AccessData.calculate.accessId} accessType={numberOfFiles === 0 ? AccessType.enablement : AccessType.visibility} andAccess={checkAllStatus}
               id="calculate"
               variant="primary"
@@ -181,6 +183,7 @@ function CalculateButton(props) {
             className = {classes.dropdownStyles}
             keepOpened={false}
             dataList={dropDownMenus}
+            placement = "left"
             value={selectOption}
             onContainerCreation={()=>{}}
             onClick={(e, item) => {
@@ -198,7 +201,7 @@ function CalculateButton(props) {
           >
             {getExecutionMessage(executionStatus)}
           </HvButton>
-          {executionStatus === taskExecutionStatus.Calculating && !isArchivedOrPublished && (
+          {executionStatus === taskExecutionStatus.Calculating && !isCanvasLocked && (
             <HvButtonWrapper {...AccessData.cancelCalculation}
               id="cancelRunningCalculation"
               onClick={() => {

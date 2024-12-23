@@ -11,13 +11,11 @@ import { ICONS } from "@assets/icons/icons";
 import styles from "./styles";
 import { updateControlPanelValues, setControlPanelDirty } from "@pages/workflowManagement/components/store/workspaceSlice";
 import {
-  AC_DC_ARRESTOR_GROUP_IDS,
   CONFIG_TYPE,
   DAT,
   DROPDOWN,
   MCP_CREEPAGE_GROUP_ID,
   MMT_TASKID,
-  OBJECT,
   MAX_CHAR_CTRL_PANAL_INPUT,
   MODEL_KEYS,
   GUIUNIT,
@@ -26,7 +24,6 @@ import {
 } from "@core/constants";
 import { InputAdornment } from "@mui/material";
 import { useTranslation } from "react-i18next";
-import { orderSelectedObject } from "@core/utilities/arresterTableUtilities";
 import ParameterInputDisplay from "./ParameterInputDisplay";
 import CheckBoxControl from "./CheckBoxControl";
 import DropDownControl from "./DropDownControl";
@@ -100,6 +97,7 @@ const ParameterDropDownControl = ({
       readOnly={readOnly}
       isEnabled={isEnabled}
       initInputValues={initInputValues}
+      variableWidth={true}
     />
   </div>
 );
@@ -113,7 +111,6 @@ const ParameterToleranceInput = ({
   readOnly,
   onBlur,
   styling,
-  isPublished,
   onChange
 }) => (
   <HvTooltip
@@ -125,7 +122,7 @@ const ParameterToleranceInput = ({
       )
     }
   >
-    <HvInputWrapper {...AccessData.inputPanelAccess} accessType={AccessType.readOnly} andAccess = {isPublished || readOnly}
+    <HvInputWrapper {...AccessData.inputPanelAccess} accessType={AccessType.readOnly} andAccess = {readOnly}
       id={id}
       inputProps={{ autoComplete: "off" }}
       className={styling?.inputMinBoxContainer}
@@ -156,6 +153,7 @@ const Parameter = (props) => {
 
   const { getControlPermission } = useControlPermissionService();
   const hasAccessPermission = getControlPermission(AccessData.inputPanelAccess.accessId);
+  const isFileEstimationRequired =  useSelector((state) => state.workspaceStore.canvas.selectedNode.additional_configuration?.isFileEstimationRequired ?? false);
 
   const studyResourceGroupId = useSelector(
     (state) =>
@@ -174,11 +172,9 @@ const Parameter = (props) => {
   const isViewerRole = useSelector(
     (appSlice) => appSlice.appPrivileges.isViewerRole
   );
-
-  let inputValue = initInputValues[parameterKey]?.value;
-  if (parameterDetails?.value?.value_type === OBJECT) {
-    inputValue = orderSelectedObject(initInputValues[parameterKey]?.value);
-  }
+  const isArresterTask = useSelector(
+    (state) => !!state.workspaceStore.canvas.selectedNode.additional_configuration?.arresterConfiguration 
+  );
 
   let checkBoxDisplay = `${parameterKey}cb`;
   if (parameterDetails[parameterKey] !== undefined) {
@@ -231,27 +227,24 @@ const Parameter = (props) => {
   const isPreliminaryApproved = statuses.includes(
     selectedTaskNodeDetails?.data?.current_status
   );
-  const isPublished = useSelector((state) => state.workspaceStore.isPublished);
 
   const readOnly =
     isViewerRole ||
     isPreliminaryApproved ||
     isCanvasLocked ||
-    currentExecutingStatus ||
-    isPublished;
+    currentExecutingStatus;
 
   const isFirstGreaterThanSecond = (firstValue, secondValue) => {
     return firstValue > secondValue;
   };
 
   const isGenralInputs = groupKey === GENERAL_INPUTS.toUpperCase();
-  const isAcDcGroupIds = AC_DC_ARRESTOR_GROUP_IDS.includes(studyResourceGroupId);
   const guiunitOptions = isFirstGreaterThanSecond(
     2,
     parameterDetails[GUIUNIT]?.options?.length
   );
   const dropdownClass =
-    isGenralInputs && isAcDcGroupIds
+    isGenralInputs && isArresterTask
       ? styling.dropdownArresterProperty
       : styling.dropdownProperty;
   const parameterOption = guiunitOptions ? styling.displayArrow : "";
@@ -340,18 +333,16 @@ const Parameter = (props) => {
               groupKey={groupKey}
               parameterKey={parameterKey}
               keyPath={keyPath}
-              defaultValue={inputValue}
               parameterDetails={parameterDetails}
               nodeStatus={nodeStatus}
               displayFormulaDialogWindow={props.displayFormulaDialogWindow}
-              executionStatus={props.executionStatus}
               initInputKeys={initInputValues[parameterKey]}
             />
           )}
 
         {parameterDetails?.value?.ui_type === DROPDOWN &&
           (!isGenralInputs &&
-          !isAcDcGroupIds &&
+          !isArresterTask &&
           !paramValueKey &&
           !isMcpCreepageNode ? (
             <div className={`${styling.singleDropDown} ${!hasAccessPermission ? styling.cursorInput : ''}`}>
@@ -409,7 +400,7 @@ const Parameter = (props) => {
                   keyPath={keyPath}
                   selectedDropDownValue={initInputValues[parameterKey]?.guiunit}
                   dropDownOptions={parameterDetails["guiunit"]?.options}
-                  readOnly={readOnly || guiunitOptions || (isGenralInputs && isAcDcGroupIds)}
+                  readOnly={readOnly || guiunitOptions || (isGenralInputs && isArresterTask)}
                 />
               </div>
             )}
@@ -427,7 +418,6 @@ const Parameter = (props) => {
               defaultValue={initInputValues[parameterKey]?.tolPctMin}
               placeholder={parameterDetails?.tolPctMin?.placeholder_text}
               readOnly={readOnly}
-              isPublished = {isPublished }
               onChange={() => dispatch(setControlPanelDirty(true))}
               onBlur={(e) => {
                 if (!readOnly) {
@@ -440,6 +430,7 @@ const Parameter = (props) => {
                       updateKey: "value",
                       value: parsedValue,
                       eventType: e?.type,
+                      isFileEstimationRequired: isFileEstimationRequired
                     })
                   );
                 }
@@ -464,12 +455,12 @@ const Parameter = (props) => {
                       updateKey: "value",
                       value: parsedValue,
                       eventType: e?.type,
+                      isFileEstimationRequired: isFileEstimationRequired
                     })
                   );
                 }
               }}
               styling={styling}
-              isPublished={isPublished}
             />
           </div>
         )}

@@ -238,14 +238,14 @@ const styles = {
     paddingTop: "2px",
   }),
   taskInputLabel: css({
-    padding: "4px 0px 5px 4px",
+    padding: "1px 0px 5px 4px",
     overflow: "hidden",
     textOverflow: "ellipsis",
     whiteSpace: "nowrap",
   }),
   parameaterInputLabel: css({
     maxWidth: "300px",
-    padding: "10px 0px 5px 4px",
+    padding: "5px 0px 5px 4px",
     overflow: "hidden",
     textOverflow: "ellipsis",
   }),

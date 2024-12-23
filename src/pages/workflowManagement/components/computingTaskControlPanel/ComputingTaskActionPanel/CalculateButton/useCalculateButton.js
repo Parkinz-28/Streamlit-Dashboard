@@ -48,15 +48,13 @@ const useCalculateButton = (props) => {
       taskName: nodeDetails?.data?.taskName,
     };
   });
-  const isPublished = useSelector((state) => state.workspaceStore.isPublished);
   const isAggregatorPanelDirty = useSelector((state) => state.gatorStore.IsAggreInputDirty);
-  const isArchivedOrPublished = isCanvasLocked || isPublished;
   const taskInstanceId = searchParams?.get(ID);
   const expandParamLabel = searchParams?.get(EXPAND);
   const historyParamId = searchParams?.get(HISTORY);
   const { handlePanelResponseData } = useDataProcessing();
   const updatedNodeStatus = useSelector((state) => state.workspaceStore.nodeStatusObject?.[taskInstanceId])
-  const isArresterTask = useSelector((state) => state.workspaceStore.canvas.selectedNode.additional_configuration?.isArresterTask ?? false);
+  const isArresterTask = useSelector((state) => !!state.workspaceStore.canvas.selectedNode.additional_configuration?.arresterConfiguration); 
 
   useEffect(() => {
     setExecutionStatus(updatedNodeStatus)
@@ -166,7 +164,7 @@ const useCalculateButton = (props) => {
         displayErrorSnackBar(t("failedNewCalculateMessage"));
       } else {
         dispatch(setWorkspaceUpdatedAt(res?.data?.fn_new_calculation[0]?.updated_at));
-        handlePanelResponseData(res, null);
+        handlePanelResponseData(res?.data, null);
       }
     }).catch(error => {
     });
@@ -209,7 +207,7 @@ const useCalculateButton = (props) => {
 
   return {
     calculateClicked, handleCancelRunningExecution, handleCalculate, calculating, executionStatus, onDownloadClick, isDownloadDialogOpened, closeDownload, selectOption, isAssetDialogOpened, closeAsset, enableInputControlPanel,
-    numberOfFiles, taskId, taskName, isArchivedOrPublished, isArresterTask
+    numberOfFiles, taskId, taskName, isCanvasLocked, isArresterTask
   };
 };
 

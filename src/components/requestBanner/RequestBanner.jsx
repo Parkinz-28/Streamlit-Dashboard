@@ -3,7 +3,6 @@ import { HvBannerContent } from "@hitachivantara/uikit-react-core";
 import { Info } from "@hitachivantara/uikit-react-icons";
 import { css } from "@emotion/css";
 import PropTypes from "prop-types";
-import { DEFAULT } from "@core/constants";
 
 const styles ={
     bannerContent: css({
@@ -14,9 +13,7 @@ const styles ={
           height: "32px"
         },
         "& .HvBannerContent-action": {
-          flex: 'unset',
-          padding: "0px 0px 0px 8px",
-          marginRight: "unset"
+          display: "none",
         },
         "& .HvBannerContent-message": {
           padding: "0",
@@ -46,7 +43,4 @@ const RequestBanner = (props)=> {
     status: PropTypes.string
   }; 
 
-   RequestBanner.defaultProps = {
-    variant: DEFAULT
-  };
    export default React.memo(RequestBanner);

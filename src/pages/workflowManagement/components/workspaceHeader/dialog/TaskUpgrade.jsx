@@ -125,6 +125,7 @@ const TaskUpgrade = (props) => {
           id="upgrade"
           variant="primary"
           onClick={handleUpgradeBtnClick}
+          disabled={count === 0}
         >
           {t("Submit")}
         </HvButton>

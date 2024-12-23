@@ -86,8 +86,6 @@ const TagsView = (props) => {
     setShowForm,
     handleOnBlur,
     isTagPresent,
-    setTagName,
-    setTagValue,
     setTagNameOpen,
     setTagValueOpen,
     filterDataNames,

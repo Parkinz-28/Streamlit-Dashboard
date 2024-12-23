@@ -23,11 +23,6 @@ const styles = {
   }),
   bindingIconStyles:css({
     minWidth: 30,
-    alignItems: "center",
-    display: "flex",
-    justifyContent: "center",
-    backgroundColor: theme.colors.neutral_20,
-    textDecoration: "none",
     height: "32px",
   }),
   publishedStyle:css({
@@ -69,15 +64,13 @@ const Binding = (props) => {
     onDeleteBindingHandler,
     boundedVectorValue,
     displayErrorToast,
-    availableNodesForBinding,
     displayEdit,
     isViewerRole,
     label,
-    taskId,
     sourceNodeId,
     setSourceNodeId
   } = useBinding(props);
-  const isEditable = !props.executionStatusFlag && !props.isProjectArchived &&  !props.isPublished && !isViewerRole;
+  const isEditable = !props.executionStatusFlag && !props.isCanvasLocked && !isViewerRole;
   return (
     <>
       {hasBinding ? (
@@ -87,15 +80,16 @@ const Binding = (props) => {
             <HvTypography dangerouslySetInnerHTML={{__html: (replaceNulltoItalic(boundedVectorValue(parameterValue)))}}/>
           }
         >
-          <HvTypography
+          <HvButton
+          icon
             id="binded-ampersand"
-            variant="link"
+            variant="primaryGhost"
             className={classes.bindingIconStyles}
             onClick={(e) => {
               handleBindNavigation(e, parameterValue, index);
             }}
             onContextMenu={(event) => {
-              if (!isViewerRole && !props.executionStatusFlag && !props.isProjectArchived) {
+              if (!isViewerRole && !props.executionStatusFlag && !props.isCanvasLocked) {
                 handleBindingRightClick(
                   event,
                   parameterName,
@@ -106,7 +100,7 @@ const Binding = (props) => {
             }}
           >
             <img alt="binded-value" src={ICONS.AMPERSAND} />
-          </HvTypography>
+          </HvButton>
         </HvTooltip>
       ) : (
        <HvButton
@@ -128,21 +122,18 @@ const Binding = (props) => {
         <DataBindingView
           sourceNodeId={sourceNodeId}
           setSourceNodeId={setSourceNodeId}
-          isVectorBinding={true}
           setOpenDataBindingDialog={setDataBindingPopup}
           openDataBindingDialog={dataBindingPopup}
           title={selectedParameterName}
           unitValue={unitValue}
           sourceNodeName={sourceNodeName}
           setSourceNodeName={setSourceNodeName}
-          dataBindingNodes={availableNodesForBinding}
           setUnitValue={setUnitValue}
           bindingItemData={bindingItemData}
           setBindingItemData={setBindingItemData}
           boundDataCallBack={boundDataCallBack}
           aliasesData={inputMetaData}
           taskLabel={label}
-          targetTaskId={taskId}
           isVector={true}
           valueType={FLOAT}
         />
@@ -159,11 +150,7 @@ const Binding = (props) => {
 };
 Binding.propTypes = {
   executionStatusFlag: PropTypes.bool,
-  isProjectArchived: PropTypes.bool,
+  isCanvasLocked: PropTypes.bool,
 };
 
-Binding.defaultProps = {
-  executionStatusFlag: false,
-  isProjectArchived: false,
-};
 export default React.memo(Binding);

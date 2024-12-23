@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
 import { useSearchParams } from "react-router-dom";
 
-import { CIRCULAR_CONNECTION, EMPTY_VAL, SOURCENODEID, ID, CONTEXT_CLICKED_FLAG } from "@core/constants";
+import { CIRCULAR_CONNECTION, EMPTY_VAL, SOURCENODEID, CONTEXT_CLICKED_FLAG } from "@core/constants";
 import { convertBindingValueToString } from "@core/utilities/misc";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { getParameterByName } from "@core/utilities/dataModelUtilities";
@@ -29,9 +29,9 @@ const useBinding = (props) => {
     const vectorGeneratorSource = props.vectorGeneratorSource;
     const inputMetaData = props.inputMetaData;
     const setInputMetaData = props.setInputMetaData;
-    const [searchParams, setSearchParams] = useSearchParams();
+    const [, setSearchParams] = useSearchParams(); //NOSONAR
     const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
-    const {label, taskId} = useSelector((state) => {
+    const {label} = useSelector((state) => {
         const nodeDetails = state.workspaceStore.canvas.selectedNode?.nodeDetails;
         return {
           label: nodeDetails.data?.label,
@@ -42,8 +42,6 @@ const useBinding = (props) => {
     const { resolve } = metaDataService(inputMetaData);
     const isDirty = useSelector((state) => state.workspaceStore.canvas?.selectedNode?.Input.IsInputDirty)
     const getNodes = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.reactFlowInstance?.getNodes);
-    const taskInstanceId = searchParams?.get(ID);
-    const availableNodesForBinding = getNodes()?.filter((e) => e?.id !== taskInstanceId);
     const onDataBindingIconClick = (evt, parameterName, index) => {
         resetBindingData();
         setDataBindingPopup(true)
@@ -200,11 +198,9 @@ const useBinding = (props) => {
         onDeleteBindingHandler,
         boundedVectorValue,
         displayErrorToast,
-        availableNodesForBinding,
         displayEdit,
         isViewerRole,
         label,
-        taskId
     };
 }
 

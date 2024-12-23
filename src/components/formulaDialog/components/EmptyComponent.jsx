@@ -49,8 +49,4 @@ EmptyComponent.propTypes = {
   variant: PropTypes.string,
 };
 
-EmptyComponent.defaultProps = {
-  variant: "",
-};
-
 export default React.memo(EmptyComponent);

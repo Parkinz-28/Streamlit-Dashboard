@@ -153,9 +153,13 @@ const ProjectHistoryView = (props) => {
                             </>
                         );
                     })}
-                    {auditData?.filter(audit => auditLastSeen < audit?.audit_id).length > 0 && (
-                        <img alt="" className={styling.projectHistoryLastSeenStyle} src={ICONS.LASTSEEN}></img>
-                    )}
+                    {
+                        auditData?.filter(audit => {
+                            const isUpdatedValuesNotEmpty = !!audit?.updated_values && Object.keys(audit?.updated_values).length > 0;
+                            return (auditLastSeen < audit?.audit_id) && isUpdatedValuesNotEmpty;
+                        }).length > 0 &&
+                        (<img alt="" className={styling.projectHistoryLastSeenStyle} src={ICONS.LASTSEEN}></img>)
+                    }
                     {auditData?.filter(audit => auditLastSeen >= audit?.audit_id)?.map((audit) => {
                         const auditDate = audit.updated_at + "+00:00";
                         const projectCreate = audit?.action?.includes(PROJECT_CREATED) || audit?.action?.includes(DUPLICATE_PROJECT_CREATED)

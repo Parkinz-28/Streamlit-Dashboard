@@ -46,16 +46,13 @@ import {
 import { HvButtonWrapper, HvInputWrapper } from "@core/controls/Wrappers";
 import { AccessData, AccessType } from "@core/controlAccessIds";
 import useControlPermissionService from "@core/controls/useControlPermissionService";
-import { useSelector } from "react-redux";
 import { css } from "@emotion/css";
 
 const FormulasDialog = (props) => {
   const { t } = useTranslation();
   const appStyles = defaultAppStyles;
   const { getControlPermission }=useControlPermissionService();
-  const hasAccessPermission = getControlPermission(AccessData.formaulaBindingAccess.accessId);
-  const isPublished = useSelector((state) => state.workspaceStore.isPublished);
-
+  const hasAccessPermission = getControlPermission(AccessData.formaulaBindingAccess.accessId); 
 
   const {
     formulaVariables,
@@ -113,9 +110,10 @@ const FormulasDialog = (props) => {
     displayEdit,
     isViewerRole,
     showValues,
-    isArchivedOrPublished,
+    isCanvasLocked,
     setSourceNodeId,
-    sourceNodeId
+    sourceNodeId,
+    isPublished   
   } = useFormulasDialog(props);
   const { resolve } = metaDataService({aliases:aliasesData});
 
@@ -270,9 +268,6 @@ const FormulasDialog = (props) => {
     variableValueBoxStyles: css({
       "& .HvBaseInput-inputRoot": {
         height: 34,
-        borderLeft: "transparent",
-        borderTopLeftRadius: "0%",
-        borderBottomLeftRadius: "0%",
       },
       "& .HvBaseInput-inputRootFocused": {
         boxShadow: "none",
@@ -322,7 +317,6 @@ const FormulasDialog = (props) => {
       borderRadius: "2px",
       borderBottomRightRadius:"0%",
       borderTopRightRadius:"0%",
-      border: `1px solid ${theme.colors.atmo4}`,
       borderRight:"transparent",
       minWidth: "-webkit-fill-available",
       height: 34,
@@ -370,7 +364,7 @@ const FormulasDialog = (props) => {
                       onChange={(e, val) => updateVariableName(val, index)}
                       className={`${appStyles.inputDefaultStyle} ${classes.variableInputBoxStyles}`}
                       onBlur={(e, val) => {
-                        if (!isViewerRole && !isArchivedOrPublished && props.currentNodeStatus !== taskExecutionStatus.Success) {
+                        if (!isViewerRole && !isCanvasLocked && props.currentNodeStatus !== taskExecutionStatus.Success) {
                           variableNameOnBlurHandler(val, index)
                         }
                       }}
@@ -426,7 +420,7 @@ const FormulasDialog = (props) => {
                           props.currentNodeStatus !==
                           taskExecutionStatus.Success &&
                           props.currentNodeStatus !== taskExecutionStatus.Failed
-                          && !isViewerRole && !isArchivedOrPublished
+                          && !isViewerRole && !isCanvasLocked
                         ) {
                           handleBindingRightClick(evt, e, index);
                         }
@@ -546,7 +540,7 @@ const FormulasDialog = (props) => {
   .filter(v=> v !== null && v !== undefined)
   .map((e, index) => ({ id: index + 1, label: e.name, value: e.name}))
 
-  const isReadOnly = isViewerRole || isArchivedOrPublished ||
+  const isReadOnly = isViewerRole || isCanvasLocked ||
   props.currentNodeStatus === taskExecutionStatus.Success ||
   props.currentNodeStatus === taskExecutionStatus.Failed
 
@@ -585,7 +579,9 @@ const FormulasDialog = (props) => {
                     return expressionSuggestion(val, key)
                   }
                   }
-                  onClick={(e,val)=>{ getExpressionSuggestions(val,key)}}
+                  onClick={(e,val)=>{ 
+                    e.stopPropagation();
+                    getExpressionSuggestions(val,key)}}
                   disableClear
                   inputProps={{ autoComplete: "off" }}
                 ></HvInputWrapper>
@@ -708,7 +704,7 @@ const FormulasDialog = (props) => {
                         startIcon={<Add />}
                         variant="primaryGhost"
                         className={
-                          isArchivedOrPublished || isViewerRole || props.currentNodeStatus ===
+                          isCanvasLocked || isViewerRole || props.currentNodeStatus ===
                             taskExecutionStatus.Success ||
                             props.currentNodeStatus === taskExecutionStatus.Failed
                             ? classes.btnDisplayNone
@@ -724,7 +720,7 @@ const FormulasDialog = (props) => {
                 ) : (
                   <EmptyVariableInput
                     addVariableClickHandler={addVariableClickHandler}
-                    isProjectArchived={isArchivedOrPublished}
+                    isCnavasLocked={isCanvasLocked}
                     currentNodeStatus={props.currentNodeStatus}
                   />
                 )}
@@ -755,7 +751,7 @@ const FormulasDialog = (props) => {
                 variant="secondarySubtle"
                 startIcon={<Close />}
                 className={
-                  isArchivedOrPublished || isViewerRole || props.currentNodeStatus === taskExecutionStatus.Success ||
+                  isCanvasLocked || isViewerRole || props.currentNodeStatus === taskExecutionStatus.Success ||
                     props.currentNodeStatus === taskExecutionStatus.Failed
                     ? classes.btnDisplayNone
                     : ""
@@ -777,7 +773,7 @@ const FormulasDialog = (props) => {
                 variant="primarySubtle"
                 onClick={evaluateClickHandler}
                 className={
-                  isArchivedOrPublished || isViewerRole || props.currentNodeStatus === taskExecutionStatus.Success ||
+                  isCanvasLocked || isViewerRole || props.currentNodeStatus === taskExecutionStatus.Success ||
                     props.currentNodeStatus === taskExecutionStatus.Failed
                     ? classes.btnDisplayNone
                     : classes.buttonStyles
@@ -788,7 +784,7 @@ const FormulasDialog = (props) => {
               </HvButtonWrapper>
               <HvButtonWrapper {...AccessData.formaulaBindingAccess} accessType={AccessType.enablement} andAccess={loadingPredefinedLiplSipl || isPublished}
                 className={
-                  isArchivedOrPublished || isViewerRole || props.currentNodeStatus === taskExecutionStatus.Success ||
+                  isCanvasLocked || isViewerRole || props.currentNodeStatus === taskExecutionStatus.Success ||
                     props.currentNodeStatus === taskExecutionStatus.Failed
                     ? classes.btnDisplayNone
                     : ""
@@ -838,10 +834,6 @@ const FormulasDialog = (props) => {
 
 FormulasDialog.propTypes = {
   currentNodeStatus: PropTypes.bool
-};
-
-FormulasDialog.defaultProps = {
-  currentNodeStatus: false,
 };
 
 export default React.memo(FormulasDialog);

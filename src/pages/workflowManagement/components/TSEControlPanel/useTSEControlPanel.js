@@ -5,7 +5,7 @@ import { useSearchParams } from 'react-router-dom';
 import { createSelector } from "@reduxjs/toolkit";
 import { useLazyQuery, useMutation, useSubscription } from "@apollo/client";
 import { taskExecutionStatus } from "@core/enums";
-import { DEFAULTVECTORTABNAME, MARK_SUCCESS, TSE_TASK_IDS, EXPORT_TABLE_TO_EXCEL, HISTORY, EXPAND, ID, MCA } from "@core/constants";
+import { DEFAULTVECTORTABNAME, MARK_SUCCESS,TSE_CONTROL_PANEL, EXPORT_TABLE_TO_EXCEL, HISTORY, EXPAND, ID, MCA } from "@core/constants";
 import { MARK_AS_COMPLETED, TASK_INSTANCE_HISTORY } from "@core/services/dataService/workSpace/mutations";
 import { GET_TASK_DETAILS, GET_LAST_AUDIT_SEEN } from "@core/services/dataService/workSpace/queries";
 import { GET_NODE_STATUS_ID } from "@core/services/dataService/workSpace/subscription.js";
@@ -32,7 +32,6 @@ const useTSETaskControlPanel = (props) => {
   const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
   const workSpaceId = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.workSpaceId);
   
-  const isPublished = useSelector((state) => state.workspaceStore.isPublished);
   const isCanvasLocked = useSelector((store) => store.workspaceStore.isCanvasLocked);
   const shouldTriggerCalculation = useSelector((state) => state.workspaceStore.shouldTriggerCalculation);
   const isDirty = useSelector((state) => state.workspaceStore.canvas?.selectedNode?.Input.IsInputDirty);
@@ -49,7 +48,8 @@ const useTSETaskControlPanel = (props) => {
     nodeDetails: nodeDetails
   }));
   const {label, description, taskId, taskName, nodeExecutionStatus, nodeDetails} = useSelector(getNodeDetails);
-  
+  const controlPanelType  =  useSelector((state) => state.workspaceStore.canvas.selectedNode?.additional_configuration?.ControlPanelType);
+  const isTseControlPanel = controlPanelType === TSE_CONTROL_PANEL;
   const [isEdit, setIsEdit] = useState(nodeExecutionStatus === t("Success"));
 
   const [taskHistory] = useMutation(TASK_INSTANCE_HISTORY);
@@ -58,7 +58,6 @@ const useTSETaskControlPanel = (props) => {
   const [GetLastAuditSeen] = useLazyQuery(GET_LAST_AUDIT_SEEN, { fetchPolicy: 'no-cache' });
   const [getTaskDetails, { loading: loadingInOut }] = useLazyQuery(GET_TASK_DETAILS, { fetchPolicy: 'no-cache' });
 
-  const isArchivedOrPublished = isCanvasLocked || isPublished;
   const historyParamId = searchParams?.get(HISTORY);
   const expandParamLabel = searchParams?.get(EXPAND);
   const taskInstanceId = searchParams?.get(ID);
@@ -273,7 +272,7 @@ const useTSETaskControlPanel = (props) => {
       dispatch(callSaveDraft());
     }
     let cleanedInputData = cleanInput(JSON.parse(JSON.stringify(inputJsonb)), false, inputMetadata);
-    const inputTSEDataModel = TSE_TASK_IDS.includes(taskId) ? cleanedInputData : null; 
+    const inputTSEDataModel = isTseControlPanel ? cleanedInputData : null; 
    await markAsCompleted({
       variables:{
         "workspace_id": workSpaceId,
@@ -338,7 +337,6 @@ const useTSETaskControlPanel = (props) => {
     handleEditClick,
     onDownloadClick,
     openTseExportDialog,
-    setOpenTseExportDialog,
     closeTseExportDialog,
     isInputsHasAnyValidationErrors,
     versionNum,
@@ -350,7 +348,6 @@ const useTSETaskControlPanel = (props) => {
     taskName,
     description,
     nodeDetails,
-    isArchivedOrPublished,
     checkIsValid
   };
 };

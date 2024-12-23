@@ -233,6 +233,4 @@ TagFilters.propTypes = {
   applyFilterData:  PropTypes.object
 };
 
-TagFilters.defaultProps = {};
-
 export default React.memo(TagFilters);

@@ -12,8 +12,6 @@ import {
 import {
   CONFIG_TYPE,
   NAME,
-  SYMMETRICAL_ASYMMETRICAL_ARRESTER,
-  DISABLED_ARRESTORS,
   EMPTY_VAL,
   BINDING_ICON_ARRESTER_GROUP_KEY,
   FLOAT,
@@ -218,8 +216,8 @@ const FirstTableSelector = (props) => {
     sourceNodeId, displayEdit, parameters, updateValuetoJSON, openDataBindingPopup, bindingIconClickHandler, unitValue,
     setUnitValue, sourceNodeName, setSourceNodeName, bindingItemData,
     setBindingItemData, isViewerRole,
-    setOpenDataBindingPopup, boundDataCallBack, resolveBoundedPath, handleBindingRightClick, anchorEl, label, taskId,
-    setAnchorEl, onEditBindingHandler, onDeleteBindingHandler, handleBindingNavigation, tempInputMetaData, initArresterInputData, autoBindClickHandler, isArchivedOrPublished } = useArresterTable(props);
+    setOpenDataBindingPopup, boundDataCallBack, resolveBoundedPath, handleBindingRightClick, anchorEl, label,
+    setAnchorEl, onEditBindingHandler, onDeleteBindingHandler, handleBindingNavigation, tempInputMetaData, initArresterInputData, autoBindClickHandler, isCanvasLocked, additionalConfiguration ,arresterTaskDetails } = useArresterTable(props);
   const isElligibleForBinding = (groupKey) => {
     return BINDING_ICON_ARRESTER_GROUP_KEY.includes(groupKey);
   };
@@ -227,12 +225,12 @@ const FirstTableSelector = (props) => {
   const renderDisabledBinding = (item) => {
    return isElligibleForBinding(item?.groupKey) ? (
      <HvButtonWrapper {...AccessData.arresterTableAccess} accessType={AccessType.enablement} 
-       andAccess={DISABLED_ARRESTORS.includes(props?.taskID)}
+       andAccess={arresterTaskDetails?.disableGeneralInputBinding}
        variant="secondaryGhost"
        icon
        onClick={() => bindingIconClickHandler(item)}
        className={
-         DISABLED_ARRESTORS.includes(props?.taskID)
+        arresterTaskDetails?.disableGeneralInputBinding
            ? styling.disabledBinding
            : ""
        }
@@ -293,7 +291,7 @@ const FirstTableSelector = (props) => {
                 }
               >
                 {item?.value?.ui_type === DROPDOWN && item.groupKey === CONFIG_TYPE &&
-                      SYMMETRICAL_ASYMMETRICAL_ARRESTER.includes(props?.taskID) ? (
+                      additionalConfiguration ? (
                 <div className={styling.valueWithoutUnitStyle}>
                   <HvInputWrapper {...AccessData.arresterTableAccess} accessType={AccessType.readOnly}
                     andAccess={(isPublished)|| item.groupKey === CONFIG_TYPE}
@@ -411,7 +409,7 @@ const FirstTableSelector = (props) => {
             </div>
           </div>
           <>
-            {!isArchivedOrPublished && !isViewerRole && item?.errors && item?.errors.length > 0 && (
+            {!isCanvasLocked && !isViewerRole && item?.errors && item?.errors.length > 0 && (
               <div
                 className={styling.warningStyle}
                 data-length={item?.errors[0].length}
@@ -439,7 +437,6 @@ const FirstTableSelector = (props) => {
           title={bindingItemData?.groupKey}
           isAggregator={false}
           taskLabel={label}
-          targetTaskId={taskId}
           boundDataCallBack={boundDataCallBack}
           aliasesData={tempInputMetaData}
           isFirstTableSelector={true}

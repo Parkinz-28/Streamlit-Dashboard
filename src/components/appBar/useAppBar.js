@@ -39,7 +39,6 @@ const useAppBar = () => {
 
   const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
   let param = location.pathname.split('/');
-  const isWorkspacePage = param[1] === ROUTECONSTANT.WORKSPACE ? true : false
   const [getProjectNameInWorkspace] = useLazyQuery(GET_PROJECT_NAME, { fetchPolicy: 'no-cache' })
   const dispatch = useDispatch();
   const [projectDetail, setProjectDetail] = useState();
@@ -47,9 +46,6 @@ const useAppBar = () => {
   const isBannerDirty = useSelector((state) => state.workspaceStore.IsBannerSettingDirty);
   const outdatedPopup = useSelector((store) => store.workspaceStore.outdatedPopup);
   const isAggregatorPanelDirty = useSelector((state) => state.gatorStore.IsAggreInputDirty);
-  const projectInfo = useSelector(
-    (state) => state.workspaceStore.selectedProject
-  );
   const permissionsStoreDetails = createSelector((state)=>state.permissionsStore ,(store)=>({
     isAppRoleChanged: store.isAppRoleChanged,
     isProjectRoleChanged: store.isProjectRoleChanged, 
@@ -233,14 +229,7 @@ const useAppBar = () => {
     Navigate(`/${ROUTECONSTANT.BannerSettings}`)
   }
 
-  /**
-   * Redirect to Role Management page
-   */
-  const onRoleNavigate = () => {
-    setProjectNavColor(false);
-    Navigate(`/${ROUTECONSTANT.ROLE}`)
-  };
-  return { redirectToLogout, anchorEl, isWorkspacePage, projectNavColor, onHome, onProfile, onLogout, setAnchorEl, setProjectNavColor, onRoleNavigate, userInfo, projectDetail, projectInfo, updatedBannerDetails, navigateToTemplate,
+  return { redirectToLogout, anchorEl, onHome, onProfile, setAnchorEl, userInfo, updatedBannerDetails, navigateToTemplate,
     hasAccessPermissionTemplateBtn, navigateToBannerDashboard, hasAccessPermissionBannerSettingsBtn
    }
 };

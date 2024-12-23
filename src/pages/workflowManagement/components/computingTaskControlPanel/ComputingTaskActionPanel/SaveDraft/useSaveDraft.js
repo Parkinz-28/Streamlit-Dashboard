@@ -3,7 +3,7 @@ import { useSelector, useDispatch } from 'react-redux';
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from 'react-router-dom';
 import { useMutation } from "@apollo/client";
-import { TSE_TASK_IDS, ID } from "@core/constants";
+import {  ID } from "@core/constants";
 import { cleanInput } from "@core/utilities/clearInput";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { SAVE_DRAFT_DATA } from "@core/services/dataService/workSpace/mutations";
@@ -18,16 +18,15 @@ const useSaveDraft = (props) => {
   const [searchParams] = useSearchParams();
 
   const [buttonLoader, setButtonLoader] = useState(false);
-
+  const controlPanelType =  useSelector((state) => state.workspaceStore.canvas.selectedNode?.additional_configuration?.ControlPanelType);
   const inputMetadata = useSelector((state) => state.workspaceStore.canvas.selectedNode?.InputMetadata);
-  const taskId = useSelector((state) => state.workspaceStore.canvas.selectedNode?.nodeDetails?.data?.taskId);
   const inputJsonb = useSelector((state) => state.workspaceStore.canvas.selectedNode?.Input?.Input_jsonb);
   const isDirty = useSelector((state) => state.workspaceStore.canvas?.selectedNode?.Input.IsInputDirty);
   const initInputValues = useSelector((state) => state.workspaceStore.canvas.selectedNode?.Input.initInputValues);
   const workSpaceId = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.workSpaceId);
   const updatedAt = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.workspaceUpdatedAt);
   const triggerSaveControlPanel = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workspaceStore.canvas?.selectedNode?.triggerSaveControlPanel || false);
-
+  
   const { t } = useTranslation();
   const dispatch = useDispatch();
   const taskInstanceId = searchParams?.get(ID);
@@ -46,7 +45,7 @@ const useSaveDraft = (props) => {
   const saveApiHandler = (shouldDisplayToastMessage = true) => {
     setButtonLoader(true);
     props.setIsDiscard(false);
-    const isTSE_Node = TSE_TASK_IDS.includes(taskId)
+    const isTSE_Node = controlPanelType === "tseControlPanel"
     let cleanedInputData = cleanInput(JSON.parse(JSON.stringify(inputJsonb)), false, inputMetadata);
     const inputTSEDataModel = isTSE_Node ? cleanedInputData : null; 
     updateDraftData({

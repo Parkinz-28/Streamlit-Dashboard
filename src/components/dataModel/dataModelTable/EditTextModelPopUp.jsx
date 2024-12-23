@@ -74,6 +74,7 @@ const EditTextModelPopUp = (props) => {
 
   const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
   const isCanvasLocked = useSelector((store) => store.workspaceStore.isCanvasLocked);
+  const isFileEstimationRequired =  useSelector((state) => state.workspaceStore.canvas.selectedNode.additional_configuration?.isFileEstimationRequired ?? false);
   const isReadOnly =
     props?.parameterDetails?.value?.isReadOnly ||
     nodeStatus === taskExecutionStatus.Success ||
@@ -85,7 +86,7 @@ const EditTextModelPopUp = (props) => {
     props?.isVectorGenerated ||
     !props.isEnabled ||
     isCanvasLocked ||
-    isViewerRole || props.isProjectArchived;
+    isViewerRole;
 
   let aliaseData = null;
   if(props?.initInputKeys?.isBinding){
@@ -140,24 +141,25 @@ const EditTextModelPopUp = (props) => {
                   updateKey: "value",
                   keyPath: props?.keyPath + '.value.value',
                   value: formValue,
-                  eventType: evt?.type
+                  eventType: evt?.type,
+                  isFileEstimationRequired: isFileEstimationRequired
                 })
               );
             }}
           >
             <HvTextAreaWrapper {...AccessData.editInputPopup}
               accessType={AccessType.readOnly}
-              andAccess={isReadOnly || props.isPublished}
+              andAccess={isReadOnly}
               name="body"
               defaultValue={displayDefaultValue}
               rows={6}
             />
           </form>
         </HvDialogContent>
-        {!props.isPublished && !isReadOnly && props?.valueType !== OBJECT ? (
+        {!isReadOnly && props?.valueType !== OBJECT ? (
           <HvDialogActions className={styling.dialogAction}>
             <HvButtonWrapper {...AccessData.editInputPopup}
-              andAccess={isReadOnly || props.isPublished}
+              andAccess={isReadOnly}
               className={styling.okBtnStyle}
               type="submit"
               form="dialog-form"
@@ -177,11 +179,6 @@ EditTextModelPopUp.propTypes = {
   isEnabled: PropTypes.bool,
   keyPath: PropTypes.string,
   parameterDetails: PropTypes.object,
-  isProjectArchived: PropTypes.bool,
   value: PropTypes.string
-};
-EditTextModelPopUp.defaultProps = {
-  isEnabled: false,
-  keyPath: undefined
 };
 export default React.memo(EditTextModelPopUp);

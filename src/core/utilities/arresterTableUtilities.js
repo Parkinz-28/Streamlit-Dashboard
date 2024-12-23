@@ -1,4 +1,4 @@
-import { AC_DC_ARRESTOR_GROUP_IDS, NODES, PROPS, currentSharingParamkeys } from "@core/constants";
+import { NODES, PROPS, currentSharingParamkeys } from "@core/constants";
 import { pythonUtilityApiRequest } from "@core/services/authService/authConfig";
 import { useMsal } from "@azure/msal-react";
 import { useDispatch, useSelector } from "react-redux";
@@ -72,9 +72,6 @@ export const processObjectToArray = (modelData) => {
   }
 };
 
-export const arresterTaskIdExists = (groupId) => {
-  return AC_DC_ARRESTOR_GROUP_IDS.includes(groupId)
-}
 
 export const orderSelectedObject = (object) => {
   if(typeof object === 'string' && object !== null && object !== undefined){

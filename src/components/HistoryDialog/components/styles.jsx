@@ -219,7 +219,7 @@ export const styles = {
     padding: "2px 4px 2px 4px",
     color: theme.colors.secondary_60,
   }),
-  nextStyle:css( {
+  nextStyle: css({
     marginLeft: "5px",
     width: "9px",
   }),
@@ -320,59 +320,81 @@ export const styles = {
   }),
   changeSnNameStyle: css({
     margin: "0px 0px 0px 0px",
-    lineHeight: "21px"
+    lineHeight: "21px",
   }),
   stationFieldStyle: css({
     margin: "0px 0px 0px 16px",
-    textWrap: "nowrap"
+    textWrap: "nowrap",
   }),
   updatedMemberProjectNameStyle: css({
     margin: "0px 0px -18px 25px",
     display: "flex",
-    lineHeight: "21px"
+    lineHeight: "21px",
   }),
   updatedMemberStationNameStyle: css({
     margin: "-15px 0px -18px 25px",
-    display: "flex"
+    display: "flex",
   }),
   resourceOldNameStyle: css({
     margin: "-2px 0px 0px 5px",
     backgroundColor: theme.colors.atmo3,
     padding: "2px 4px 2px 4px",
     textDecoration: "line-through",
-    color: theme.colors.secondary_60
+    color: theme.colors.secondary_60,
   }),
   updateStationResourceNameStyle: css({
     margin: "-2px 0px 0px 5px",
     padding: "2px 4px 2px 4px",
-    minWidth:"70px",
-    backgroundColor: theme.colors.atmo3
-}),
-updateStationResourceOldNameStyle: css({
+    minWidth: "70px",
+    backgroundColor: theme.colors.atmo3,
+  }),
+  updateStationResourceOldNameStyle: css({
     margin: "-2px 0px 0px 5px",
     backgroundColor: theme.colors.atmo3,
     padding: "2px 4px 2px 4px",
     textDecoration: "line-through",
-    minWidth:"70px",
-    color: theme.colors.secondary_60
-}),
-updatedMemberProjectNameStyle1: css({
+    minWidth: "70px",
+    color: theme.colors.secondary_60,
+  }),
+  updatedMemberProjectNameStyle1: css({
     margin: "0px 0px -18px 25px",
     display: "flex",
-    lineHeight: "21px"
-}),
-oldStateStyle: css({
-  color: theme.colors.secondary_60,
-  textDecoration: "line-through",
-  margin: "1px 5px 0px 0px",
-  padding: "2px 4px 2px 4px",
-  backgroundColor: theme.colors.atmo3
-}),
-contentStyle: css({
-  marginLeft: "0px",
-  paddingRight: "0px"
-}),
-timeNoUser: css({
-  marginTop: '-10px'
-})
+    lineHeight: "21px",
+  }),
+  oldStateStyle: css({
+    color: theme.colors.secondary_60,
+    textDecoration: "line-through",
+    margin: "1px 5px 0px 0px",
+    padding: "2px 4px 2px 4px",
+    backgroundColor: theme.colors.atmo3,
+  }),
+  contentStyle: css({
+    marginLeft: "0px",
+    paddingRight: "0px",
+  }),
+  timeNoUser: css({
+    marginTop: "-10px",
+  }),
+  nodesUpgradeContainer: css({
+    display: "flex",
+    alignItems: "baseline",
+    flexDirection: "column",
+    gap: "2px",
+  }),
+  tagStyle: css({
+    "& .HvTypography-root": {
+      fontSize: theme.fontSizes.sm,
+    },
+    height: "20px",
+  }),
+  upgradeTagStyle: css({
+    "& .HvTypography-root": {
+      fontSize: theme.fontSizes.sm,
+      textDecoration: "line-through"
+    },
+    height: "20px",
+  }),
+  nextIcon: css({
+    height: "20px"
+  })
 };

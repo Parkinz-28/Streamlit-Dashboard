@@ -73,25 +73,19 @@ const styles = {
   }),
   vectoriconArchiveStyle: css({
     height: "31px",
-    width: "70px",
-    paddingLeft: "15px",
     backgroundColor: theme.colors.atmo3,
   }),
   vectoriconStyle: css({
     height: "30px",
-    width: "70px",
-    paddingLeft: "15px",
     backgroundColor: theme.colors.neutral_20,
   }),
   formulabtn: css({
     "&:hover": {
       backgroundColor: theme.colors.neutral_20,
     },
-    padding: "0px 4px 0px 0px",
+    padding: "0px 11px 0px 0px",
     height: "31px",
-    width: "71px",
     minHeight: "30px",
-    borderLeft: `1px solid ${theme.colors.atmo4}`,
     backgroundColor: theme.colors.neutral_20,
   }),
   formulaiconStyle: css({
@@ -116,7 +110,7 @@ const styles = {
   }),
   textboxDropdownArrester: css({
     height: 32,
-    width: 221,
+    width: 209,
     borderLeft: `1px solid ${theme.colors.atmo4}`,
     background: theme.colors.neutral_20,
     display: "flex",
@@ -129,7 +123,7 @@ const styles = {
   }),
   configTypeDropdownMCPCreep: css({
     height: 32,
-    width: 221,
+    width: 209,
     borderLeft: `1px solid ${theme.colors.atmo4}`,
     display: "flex",
   }),
@@ -140,7 +134,7 @@ const styles = {
   bindingBackground: css({
     display: "flex",
     alignItems: "center",
-    width: 221,
+    width: 209,
     height: 31,
     justifyContent: "center",
     background: theme.colors.neutral_20,
@@ -182,7 +176,7 @@ const styles = {
   dropdownArresterStyle: css({
     maxWidth: 150,
     position: "relative",
-    top: "0.5rem",
+    top: "0.3rem",
     marginLeft: "auto",
     paddingRight: "34px",
     textAlign: "right",
@@ -191,6 +185,7 @@ const styles = {
     backgroundColor: theme.colors.atmo1,
   }),
   bindingBtn: css({
+    width: 209,
     display: "flex",
     borderLeft: `1px solid ${theme.colors.atmo4}`,
     "& .HvButton-ghostDisabled": {
@@ -218,7 +213,7 @@ const styles = {
     position: "relative",
   }),
   singleDropDown: css({
-    width: 221,
+    width: 209,
     "& .HvBaseDropdown-header": {
       border: "none",
       height: "31px",
@@ -385,11 +380,13 @@ const styles = {
       marginLeft: 5,
       marginRight: 5,
       marginTop: -2,
+      fontSize: "12px",
     },
     "& .HvBaseInput-root": {
       "& .HvBaseInput-inputRoot": {
         marginTop: 2,
         height: 28,
+        border:"none" //override added during theme upgrade, need to remove later
       },
     },
   }),
@@ -762,7 +759,7 @@ const styles = {
     }
   }),
   wideInputBox:css({
-    width: 220,
+    width: 209,
   }),
   cursorInput: css({
    cursor: "default",

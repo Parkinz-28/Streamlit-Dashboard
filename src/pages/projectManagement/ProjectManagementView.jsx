@@ -41,7 +41,6 @@ function ProjectManagementView() {
     allProjectsCalled,
     allProjectsRefetch,
     handleChange,
-    filterStatusDetails,
     handleProjectTypeChange,
     selectProjectTypeOption,
     getSortingOptionFromLocalStorage,
@@ -63,9 +62,9 @@ function ProjectManagementView() {
     rightBase: css({
       display: "flex",
       justifyContent: "flex-end",
+      gap: "8px"
     }),
     buttonMargin: css({
-      margin: "0px 10px",
       width: "210px",
       height: "32px"
     }),
@@ -94,7 +93,6 @@ function ProjectManagementView() {
       background: theme.colors.atmo2,
     }),
     filterIcon: css({
-      marginRight: "8px",
       "& svg .color0": {
         fill: displayClearAll ? theme.colors.primary_80 : theme.colors.secondary, //acce8 is used erlier but have issue
       },
@@ -106,22 +104,17 @@ function ProjectManagementView() {
       display: "flex"
     }),
     dropdownList: css({
-      width: "150px",
-      marginLeft: "8px",
+      width: "auto",
      }),
      filterDropDown:css({
       width: "auto",
-      borderRadius:"2px",
       height:'32px',
       "& .HvBaseDropdown-header" : {
         border:"none",
-        "& .HvBaseDropdown-selection" : {
-          paddingLeft:"8px"
-        }
       },
       "& .HvBaseDropdown-header:hover" : {
         border: "none",
-        background: "rgba(65, 65, 65, 0.2)" 
+        background: theme.colors.containerBackgroundHover
       },
       "& .HvDropdown-placeholder" : {
         fontFamily: "Open Sans",
@@ -132,11 +125,6 @@ function ProjectManagementView() {
         textAlign: "left"
       }
      }),
-    splitter: css({
-      borderLeft: `2px solid ${theme.colors.atmo3}`,
-      padding: 0,
-      minWidth: 2,
-    }),
     createSpace:css({
       marginRight:"7px"
     })
@@ -156,7 +144,7 @@ function ProjectManagementView() {
   return (
     <>
       <HvContainer className={styling.container}>
-        <HvGrid container>
+        <HvGrid container >
           <HvGrid xs={12} sm={2} md={2} lg={2} item>
             <div className = {styling.projectCount}>
               <HvTypography className={styling.createSpace} id="projectTitle" variant="sTitle">
@@ -180,8 +168,36 @@ function ProjectManagementView() {
             </div>
           </HvGrid>
           <HvGrid item xs={12} sm={10} md={10} lg={10} className={styling.rightBase}>
+            <HvInput
+              id="searchALLProject"
+              type="search"
+              value={searchValue}
+              placeholder="Search"
+              onEnter={searchProjects}
+              onChange={changeDetector}
+              inputProps={{ autoComplete: "off" }}
+              className={`${appStyles.inputDefaultStyle} ${styling.buttonMargin}`}
+            />
+            <HvButton icon className={styling.filterIcon}>
+              <Filters id="filterIcon" onClick={openFilterComponent} />
+            </HvButton>
+            <HvDropdown
+            className={styling.dropdownList}
+            hasTooltips={true}
+            variableWidth
+            id= "projectSortDropDown"
+            values={projectSortingDropdownOptions.map(item => 
+              ({
+              label: item.label,
+              value: item.value,
+              selected: item.value === getSortingOptionFromLocalStorage()
+            })
+            )}          
+            onChange={handleChange} 
+            singleSelectionToggle={false}
+            />
             {displayNewProjectButton && (
-               <HvButtonWrapper {...AccessData.newProject}
+              <HvButtonWrapper {...AccessData.newProject}
                 startIcon={<Add color="white" />}
                 variant="primary"
                 onClick={() => {
@@ -201,35 +217,6 @@ function ProjectManagementView() {
                 assignedToYouProjectsRefetch={assignedToYouProjectsRefetch}
               />
             )}
-            <HvInput
-              id="searchALLProject"
-              type="search"
-              value={searchValue}
-              placeholder="Search"
-              onEnter={searchProjects}
-              onChange={changeDetector}
-              inputProps={{ autoComplete: "off" }}
-              className={`${appStyles.inputDefaultStyle} ${styling.buttonMargin}`}
-            />
-            <HvButton icon className={styling.filterIcon}>
-              <Filters id="filterIcon" onClick={openFilterComponent} />
-            </HvButton>
-            <HvTypography className={styling.splitter}></HvTypography>
-            <HvDropdown
-            className={styling.dropdownList}
-            hasTooltips={true}
-            variableWidth
-            id= "projectSortDropDown"
-            values={projectSortingDropdownOptions.map(item => 
-              ({
-              label: item.label,
-              value: item.value,
-              selected: item.value === getSortingOptionFromLocalStorage()
-            })
-            )}          
-            onChange={handleChange} 
-            singleSelectionToggle={false}
-            />
           </HvGrid>
         </HvGrid>
       </HvContainer>
@@ -264,7 +251,6 @@ function ProjectManagementView() {
             displayClearAll={displayClearAll}
             allProjectsCalled={allProjectsCalled}
             allProjectsRefetch={allProjectsRefetch}
-            filterStatusDetails={filterStatusDetails}
             assignedToYouProjectsRefetch={assignedToYouProjectsRefetch}
             allAssignedToYouProjectsData={allAssignedToYouProjectsData}
             assignedToYouProjectsCalled={assignedToYouProjectsCalled}
@@ -280,10 +266,6 @@ function ProjectManagementView() {
   );
 }
 
-ProjectManagementView.propTypes = {
-};
-
-ProjectManagementView.defaultProps = {
-};
+ProjectManagementView.propTypes = {};
 
 export default React.memo(ProjectManagementView);

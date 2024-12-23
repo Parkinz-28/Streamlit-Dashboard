@@ -1,8 +1,7 @@
 import { useEffect, useState, useCallback, useRef } from "react";
 import { ALL_TEMPLATE_DATA } from "@core/services/dataService/studyManagement/queries";
 import { useLazyQuery, useMutation } from "@apollo/client";
-import { useDispatch, useSelector } from "react-redux";
-import { DELETE_EDIT_PUBLIC_TEMPLATE, RECENT, ALPHABATICAL, TEMPLATE_SORT_PREFERENCE, EDIT_TEMPLATE_POPUP, DELETE_TEMPLATE_POPUP, PENDING } from '@core/constants';
+import { RECENT, ALPHABATICAL, TEMPLATE_SORT_PREFERENCE, EDIT_TEMPLATE_POPUP, DELETE_TEMPLATE_POPUP, PENDING } from '@core/constants';
 import { DELETE_TEMP, EDIT_TEMPLATE } from "@core/services/dataService/workSpace/mutations";
 import useSnackBarService from '@core/utilities/useSnackBarService';
 import { t } from "i18next";
@@ -54,10 +53,6 @@ function useTemplateMain() {
     isRequestApprove: PENDING
   });
 
-  const getPrivilegesData = useSelector((appSlice) => appSlice?.appPrivileges);
-  const canCancel = useSelector((appStore) => appStore?.predefinedTemplatesStore?.canCancel);
-  const dispatch = useDispatch();
-  const disabled = getPrivilegesData?.application[0]?.privileges?.includes(DELETE_EDIT_PUBLIC_TEMPLATE);
   const { displaySuccessSnackBar, displayErrorSnackBar } = useSnackBarService();
   const containerRef = useRef(null);
 
@@ -167,12 +162,6 @@ function useTemplateMain() {
   const handleClose = useCallback(() => {
     setState(prevState => ({ ...prevState, enable: false, editTemplatePopup: false, previousValueID: -1 }));
   }, []);
-
-  // Handle cancel action
-  const onCancelClick = useCallback(() => {
-    dispatch(resetTemplates());
-    setState(prevState => ({ ...prevState, previousValueID: -1 }));
-  }, [dispatch]);
 
   // Handle item click for edit/delete
   const handleClick = useCallback((event, item, value) => {
@@ -324,24 +313,17 @@ function useTemplateMain() {
     setEnable: (value) => setState(prevState => ({ ...prevState, enable: value })),
     handleDelete,
     handleClose,
-    displayTemplateError: state.displayTemplateError,
-    setDisplayTemplateError: (value) => setState(prevState => ({ ...prevState, displayTemplateError: value })),
-    canCancel,
-    onCancelClick,
     handleClick,
     previousValueID: state.previousValueID,
     setPreviousValueID: (value) => setState(prevState => ({ ...prevState, previousValueID: value })),
     handleToggle,
-    disabled,
     onSubmit,
     showData: state.showData,
     setInputChanged: (value) => setState(prevState => ({ ...prevState, inputChanged: value })),
     setIsPublicChanged: (value) => setState(prevState => ({ ...prevState, isPublicChanged: value })),
     setDesChanged: (value) => setState(prevState => ({ ...prevState, desChanged: value })),
-    setSelectedTemplate: (value) => setState(prevState => ({ ...prevState, selectedTemplate: value })),
     handleSearchChange,
     search: state.search,
-    handleSortChange,
     handleDropDownChange,
     selectedSortOption: state.selectedSortOption,
     containerRef,

@@ -7,7 +7,6 @@ import {
   theme
 } from "@hitachivantara/uikit-react-core";
 import { Fail } from "@hitachivantara/uikit-react-icons";
-import { ZIP_FORMAT } from "@core/constants";
 import PropTypes from "prop-types";
 import useFileUploader from "./useFileUploader";
 import { css } from "@emotion/css";
@@ -105,9 +104,4 @@ FileUploaderView.propTypes = {
   maxFileSize: PropTypes.number,
 };
 
-FileUploaderView.defaultProps = {
-  fileNumberLimit: 1,
-  fileExtensions: [ZIP_FORMAT],
-  maxFileSize: 4, // size in MB
-};
 export default React.memo(FileUploaderView);

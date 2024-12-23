@@ -157,10 +157,9 @@ const InputParametersContainer = (props) => {
                 setIsFormDirty={props.setIsFormDirty}
                 isViewerRole={props.isViewerRole}
                 executionStatusFlag={props.executionStatusFlag}
-                isProjectArchived= {props.isProjectArchived}
+                isCanvasLocked= {props.isCanvasLocked}
                 isFocus = {isFocus}
                 setIsFocus = {setIsFocus}
-                isPublished = {props.isPublished}
               />
             </>
           );
@@ -184,13 +183,12 @@ const InputParametersContainer = (props) => {
               onChange={props.onLastParameterChange}
               isViewerRole={props.isViewerRole}
               executionStatusFlag={props.executionStatusFlag}
-              isProjectArchived= {props.isProjectArchived}
-              isPublished = {props.isPublished}
+              isCanvasLocked= {props.isCanvasLocked}
             />
           </div>
           <div className={classes.parameterValuesContainer}>
             {getParameterValues(parameterName)}
-            {!props.isProjectArchived && !props.isViewerRole && !props.executionStatusFlag &&
+            {!props.isCanvasLocked && !props.isViewerRole && !props.executionStatusFlag &&
             <HvButton
               id={"addbtn" + parameterName}
               variant="secondaryGhost"
@@ -200,7 +198,7 @@ const InputParametersContainer = (props) => {
             ></HvButton>}
           </div>
           <div className={classes.parameterClose}>
-            {!props.isProjectArchived && !props.isViewerRole && !props.executionStatusFlag &&
+            {!props.isCanvasLocked && !props.isViewerRole && !props.executionStatusFlag &&
             <HvButtonWrapper {...AccessData.removeVecParam}
               id = "remove-vec-parameter"
               variant="secondaryGhost"
@@ -239,7 +237,7 @@ const InputParametersContainer = (props) => {
           variant="label"
           className={classes.parameterTitle}
         >
-          {(props.executionStatusFlag || props.isProjectArchived || props.isViewerRole  ) && sourceParameterNames.length === 0 ?
+          {(props.executionStatusFlag || props.isCanvasLocked || props.isViewerRole  ) && sourceParameterNames.length === 0 ?
           <div className={classes.content}>
             <img
               className={classes.imagePadding}
@@ -261,17 +259,11 @@ const InputParametersContainer = (props) => {
 };
 InputParametersContainer.propTypes = {
   executionStatusFlag: PropTypes.bool,
-  isProjectArchived: PropTypes.bool,
+  isCanvasLocked: PropTypes.bool,
   isViewerRole: PropTypes.bool,
   showNoParameters: PropTypes.bool,
   setParamError: PropTypes.func,
-  isPublished: PropTypes.bool,
   formErrors: PropTypes.object
 };
 
-InputParametersContainer.defaultProps = {
-  executionStatusFlag: false,
-  isProjectArchived: false,
-  isViewerRole: false,
-};
 export default React.memo(InputParametersContainer);

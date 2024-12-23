@@ -1,7 +1,7 @@
 import React from "react";
 import {
   HvTypography,
-  HvTag,
+  HvOverflowTooltip,
 } from "@hitachivantara/uikit-react-core";
 import { ICONS } from "@assets/icons/icons";
 import { taskNodeTypes } from "@core/enums";
@@ -14,6 +14,7 @@ const styles = {
   title: css({
     display: "flex",
     alignItems: "center",
+    minWidth:"240px"
   }),
   nodeImage: css({
     paddingRight: 8,
@@ -24,7 +25,10 @@ const styles = {
   nodeTileStyle: css({
     fontSize: 14,
     fontWeight: "bold",
-    marginRight: "10px"
+    marginRight: "10px",
+    overflow: "hidden",
+    textOverflow: "ellipsis",
+    textWrap: "nowrap",
   })
 }
 
@@ -49,16 +53,16 @@ function PanelHeaderDetails({
           xxsTitle: classes.nodeTileStyle,
         }}
       >
-        {selectedTaskNodeDetails?.data?.label}
+        <HvOverflowTooltip data={selectedTaskNodeDetails?.data?.label}/>
       </HvTypography>
-      <HvTag
+      {/* <HvTag                //as per new figma no need of this right now
         className={classes.tagHeight}
         label={
           selectedTaskNodeDetails?.type === taskNodeTypes.integrator
             ? "Study Integration"
             : "Study Aggregation"
         }
-      />
+      /> */}
       <NodeInfoTooltip isModifiedDataModel={isModifiedDataModel} />
     </div>
   )

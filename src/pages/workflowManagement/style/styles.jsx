@@ -65,7 +65,7 @@ const styles = {
   }),
   flowStyle: css({
       flexGrow: 1,
-      height: "100%",
+      height: "97%",
       width: "100%",
   }),
   controlPosition: css({

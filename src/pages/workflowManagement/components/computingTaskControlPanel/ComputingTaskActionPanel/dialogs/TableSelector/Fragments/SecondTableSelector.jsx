@@ -22,8 +22,8 @@ import {
 } from "@hitachivantara/uikit-react-core";
 
 import { ICONS } from "@assets/icons/icons";
-import { ENERGYFACTOR, ARRESTERTYPE } from "@core/constants";
-import { ORIGINAL, CELL, ENERGYCOL, AC_DC_ARRESTOR_GROUP_IDS, AC_ARRESTER_PARAMS, DC_ARRESTER_PARAMS } from "@core/constants.js"; 
+import { ENERGYFACTOR, ARRESTERTYPE , CUSTOM_PARAMS } from "@core/constants";
+import { ORIGINAL, CELL, ENERGYCOL } from "@core/constants.js"; 
 import { getParsedValues } from "@core/utilities/dataModelUtilities";
 import {
   setIsDirtyArresterTable,
@@ -101,7 +101,6 @@ const styles = {
     width: 'auto',
     height: 32,
     borderRadius: 2,
-    border: `1px solid ${theme.colors.atmo4}`,
     textAlign: "right",
       marginLeft: 0,
       marginRight: 0
@@ -333,10 +332,10 @@ const SecondTableSelector = (props) => {
     isLoading,
     validationCheckCurrentParams,
     selectedNode,
-    isArchivedOrPublished,
     currentSharingParam,
     insertValueToggle,
-    generateArresterData
+    generateArresterData,
+    isCanvasLocked
   } = useArresterTable();
 
   const [data, setData] = useState();
@@ -345,14 +344,14 @@ const SecondTableSelector = (props) => {
   const [urefmin, setUrefmin] = useState();
   const [urefdcmin, setUrefdcmin] = useState();
   const [tableHeaderDisplayName,setTableHeaderDisplayName] = useState({});
-  const isPublished = useSelector((state) => state.workspaceStore.isPublished);
+  const isPublished = useSelector((state) => state.workspaceStore.isPublished); 
   let currentIndex = useSelector(
     (store) => store.arresterTableStore.selectedArresterTableRecord?.index
   );
   const { getControlPermissionWithoutContextOutdated } = useControlPermissionService();
   const inputMetaData = useSelector((state) => state.workspaceStore.canvas.selectedNode.InputMetadata); 
   const { resolve } = metaDataService(inputMetaData);
-  const hasAccess = getControlPermissionWithoutContextOutdated(AccessData.arresterTableAccess.accessId)
+  const hasAccess = getControlPermissionWithoutContextOutdated(AccessData.arresterTableAccess.accessId)  
   const getArresterTableData = generateArresterData?.Arrester_Table;
   let indexColumn = 0;
   let spliceHeader = [];
@@ -514,18 +513,7 @@ const SecondTableSelector = (props) => {
     </HvTableRow>
   );
 
-  const isAcDcFirstGroup = AC_DC_ARRESTOR_GROUP_IDS[0] === props?.groupId;
-  const isAcDcSecondGroup = AC_DC_ARRESTOR_GROUP_IDS[1] === props?.groupId;
-  let customParams = [];
-  if (isAcDcFirstGroup) {
-    customParams = AC_ARRESTER_PARAMS
-  }
-  else if (isAcDcSecondGroup) {
-    customParams = DC_ARRESTER_PARAMS
-  }
-  else {
-    customParams = []
-  }
+  let customParams = CUSTOM_PARAMS;
 
   const formatData = (cellRecord) => {
     let record =JSON.parse(JSON.stringify(cellRecord?.row?.values));
@@ -565,7 +553,7 @@ const SecondTableSelector = (props) => {
                     value={resolve(e?.value?.value)}
                     classes={{
                       label: `${classes.label}`,
-                      input: `${e.groupKey === ENERGYFACTOR || isArchivedOrPublished ||  props.isViewerRole ? classes.readonlyInput : classes.input}`,
+                      input: `${e.groupKey === ENERGYFACTOR || isCanvasLocked ||  props.isViewerRole ? classes.readonlyInput : classes.input}`,
                     }}
                     className={`${e.groupKey === ENERGYFACTOR ? classes.readonly : classes.inputStyle}`}
                     disableClear={true}
@@ -577,7 +565,7 @@ const SecondTableSelector = (props) => {
                       );
                     }}
                     onBlur={(event) => {
-                      if (!isArchivedOrPublished && !props.isViewerRole && !(e.groupKey === ARRESTERTYPE || e.groupKey === ENERGYFACTOR)) {
+                      if (!isCanvasLocked && !props.isViewerRole && !(e.groupKey === ARRESTERTYPE || e.groupKey === ENERGYFACTOR)) {
                         let parsedValue = getParsedValues(event?.target?.value)
                         updateValueForCurrentSharingParam(
                           e.groupKey,
@@ -727,7 +715,4 @@ SecondTableSelector.propTypes = {
   handleCurrentSharing: PropTypes.func
 };
 
-SecondTableSelector.defaultProps = {
-  isViewerRole: false
-}
 export default React.memo(SecondTableSelector);

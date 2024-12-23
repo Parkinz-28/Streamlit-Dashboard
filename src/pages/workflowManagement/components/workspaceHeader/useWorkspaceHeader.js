@@ -448,6 +448,7 @@ const useWorkspaceHeader = (props) => {
     canvasResData();
   }, [historyParamId]);
 
+
   const bannerAction = () => {
     if(workspaceOutdated){ 
       dispatch(setOutdatePopup(true))
@@ -456,7 +457,7 @@ const useWorkspaceHeader = (props) => {
        dispatch(setOpenOutdatedContextPopup(true))
      }
      if(isTaskUpgradeInProgress){
-       dispatch(setIsTaskUpgradeInProgress(false)) 
+      dispatch(setIsTaskUpgradeInProgress(false));
      }
   }
 
