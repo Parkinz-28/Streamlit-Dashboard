@@ -107,7 +107,6 @@ const useComputingTaskControlPanel = (props) => {
   const versionNum = useSelector((state) => state.workspaceStore.canvas.selectedNode.versionDetails);
   const isDecommissioned = useSelector((state) => state.workspaceStore.canvas.selectedNode.versionDetails?.is_decommisioned ?? false);
   const isVectorValidationRequired = useSelector((state) => state.workspaceStore.canvas.selectedNode?.isVectorValidationRequired ?? false);
-  const showOutputToggle = useSelector((state) => state.workspaceStore.canvas.selectedNode?.showOutputToggle ?? false)
   const isArresterTask = useSelector((state) => !!state.workspaceStore.canvas.selectedNode.additional_configuration?.arresterConfiguration);
 
   const getArresterAliasNames = gql`

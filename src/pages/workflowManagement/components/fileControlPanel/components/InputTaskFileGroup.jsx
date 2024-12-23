@@ -20,13 +20,14 @@ const InputTaskFileGroup = ({source}) => {
   const { displayErrorSnackBar } = useSnackBarService();
   const sourceFiles = source.all_files;
 
-  const initInputValues = useSelector((store) => store.workspaceStore.canvas.selectedNode?.Input?.initInputValues);
   const [selectedSourceFiles, setSelectedSourceFiles] = useState([]);
 
-  const isSourceFilesNotAvailable = sourceFiles?.length === undefined || sourceFiles?.length === 0;
+  const initInputValues = useSelector((store) => store.workspaceStore.canvas.selectedNode?.Input?.initInputValues);
 
-  useEffect(() => {
-    const inFiles = initInputValues?.in_files;
+  const isSourceFilesNotAvailable = sourceFiles?.length === undefined || sourceFiles?.length === 0;
+  const inFiles = initInputValues?.in_files || [];
+
+  useEffect(() => {   
     if(inFiles?.length === 0){
       displayErrorSnackBar(t("AtLeastOneFileSelected"));
     };
@@ -40,7 +41,7 @@ const InputTaskFileGroup = ({source}) => {
    */
   const onFileSelection = (event) => {
     const selectedValue = event.target.value;
-    const files = [...initInputValues?.in_files];
+    const files = [...inFiles];
     const index = files?.findIndex(file => file === selectedValue);
     if(index > -1) {
       files.splice(index, 1); 
@@ -55,16 +56,14 @@ const InputTaskFileGroup = ({source}) => {
    */
   const toggleSelectAll = () => {
     const files = sourceFiles?.map(file => file.path);
-    let updatedFiles = [...initInputValues?.in_files];
+    let updatedFiles = [...inFiles];
     if (selectedSourceFiles?.length === 0) {
-      updatedFiles.push.apply(updatedFiles, files);
+      updatedFiles = [...updatedFiles, ...files];
     } else {
-      updatedFiles = initInputValues?.in_files?.filter(file => !files.includes(file));
+      updatedFiles = inFiles?.filter(file => !files.includes(file));
     };
     dispatch(setInJsonBValues({...initInputValues, in_files: [...updatedFiles]}));
   };
-
-  console.log("sourceFiles: ", sourceFiles?.length)
 
   /**
    * To render the no file row inside the accordian(group)
@@ -103,6 +102,7 @@ const InputTaskFileGroup = ({source}) => {
               isChecked={selectedSourceFiles?.includes(file.path)}
               targetLabel={source.node_name}
               targetNodeId={source.node_id}
+              key={source.node_id}
             />
           ))
         }

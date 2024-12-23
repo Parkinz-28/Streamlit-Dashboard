@@ -54,7 +54,10 @@ InputTaskFileItem.propTypes = {
   path: PropTypes.string,
   size: PropTypes.string,
   onSelection: PropTypes.func,
-  isChecked: PropTypes.bool
+  isChecked: PropTypes.bool,
+  targetLabel: PropTypes.string,
+  targetNodeId: PropTypes.number
+
 };
 
 export default InputTaskFileItem;

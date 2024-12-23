@@ -23,7 +23,6 @@ import {
   DEFAULTVECTORTABNAME,
   ROLE_PRIVILEGES,
   DRAFT_NODE,
-  INDEX_MATCH
 } from "@core/constants";
 import { taskExecutionStatus } from "@core/enums";
 import { checkPrivileges } from "@core/utilities/privileges";
