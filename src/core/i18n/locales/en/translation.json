@@ -733,5 +733,7 @@
   "MergedFileName": "Merged file name",
   "DecommissionedErrorMsg": "This version of the task has been decommissioned.",
   "Info":"Info",
-  "NodeUpgradeInpProgress":"Node upgrades in progress: {{progress}}"
+  "NodeUpgradeInpProgress":"Node upgrades in progress: {{progress}}",
+  "NoFiles": "No files",
+  "AtLeastOneFileSelected": "At least one file needs to be selected."
 }

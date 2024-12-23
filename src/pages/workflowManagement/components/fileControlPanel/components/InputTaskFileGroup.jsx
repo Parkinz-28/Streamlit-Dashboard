@@ -1,5 +1,9 @@
-import React, { useState } from "react";
-import { HvAccordion, HvCheckBox, HvListContainer } from "@hitachivantara/uikit-react-core";
+import React, { useEffect, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { useTranslation } from "react-i18next";
+import { HvAccordion, HvCheckBox, HvListContainer, HvListItem, HvTypography } from "@hitachivantara/uikit-react-core";
+import useSnackBarService from "@core/utilities/useSnackBarService";
+import { setInJsonBValues } from "@pages/workflowManagement/components/store/workspaceSlice";
 import PropTypes from "prop-types";
 import fileInputOutputStyles from "../styles/FileInputOutputStyles";
 import InputTaskFileItem from "./InputTaskFileItem";
@@ -11,21 +15,61 @@ import InputTaskFileItem from "./InputTaskFileItem";
 const InputTaskFileGroup = ({source}) => {
   //declared all predefined initial here
   const classes = fileInputOutputStyles;
-  const files = source.all_files;
-  const [selectedSourceFiles, setSelectedSourceFiles] = useState([...files]);
+  const { t } = useTranslation();
+  const dispatch = useDispatch();
+  const { displayErrorSnackBar } = useSnackBarService();
+  const sourceFiles = source.all_files;
 
+  const initInputValues = useSelector((store) => store.workspaceStore.canvas.selectedNode?.Input?.initInputValues);
+  const [selectedSourceFiles, setSelectedSourceFiles] = useState([]);
+
+  useEffect(() => {
+    const inFiles = initInputValues?.in_files;
+    if(inFiles?.length === 0){
+      displayErrorSnackBar(t("AtLeastOneFileSelected"));
+    };
+    const groupedFiles = sourceFiles.filter(file => inFiles?.includes(file.path))?.map(file => file.path);
+    setSelectedSourceFiles([...groupedFiles]);
+  }, [initInputValues]);
+
+  /**
+   * This method is used to select or unselect the individual file grouped into one accordian.
+   * @param {*} event 
+   */
   const onFileSelection = (event) => {
     const selectedValue = event.target.value;
-    const sourceFiles = [...selectedSourceFiles];
-    const index = sourceFiles?.findIndex(file => file.path === selectedValue);
+    const files = [...initInputValues?.in_files];
+    const index = files?.findIndex(file => file === selectedValue);
     if(index > -1) {
-      sourceFiles.splice(index, 1); 
+      files.splice(index, 1); 
     } else {
-      sourceFiles.push(selectedValue);
+      files.push(selectedValue);
     };
-    setSelectedSourceFiles([...sourceFiles]);
+    dispatch(setInJsonBValues({...initInputValues, in_files: [...files]}));
   };
 
+  /**
+   * This method is used to select or deselect all files grouped into one accordian.
+   */
+  const toggleSelectAll = () => {
+    const files = sourceFiles?.map(file => file.path);
+    let updatedFiles = [...initInputValues?.in_files];
+    if (selectedSourceFiles?.length === 0) {
+      updatedFiles.push.apply(updatedFiles, files);
+    } else {
+      updatedFiles = initInputValues?.in_files?.filter(file => !files.includes(file));
+    };
+    dispatch(setInJsonBValues({...initInputValues, in_files: [...updatedFiles]}));
+  };
+
+  /**
+   * To render the no file row inside the accordian(group)
+   */
+  const renderNoFile = (
+    <HvListItem className={classes.listItem}>
+      <HvTypography variant="body">{t("NoFiles")}</HvTypography>
+    </HvListItem>
+  );
 
   return (
     <HvAccordion
@@ -37,15 +81,25 @@ const InputTaskFileGroup = ({source}) => {
           classes={{
             label: classes.inputRowLabel
           }}
-          indeterminate={files.length > selectedSourceFiles.length && selectedSourceFiles.length > 0}
-          checked={files.length === selectedSourceFiles.length}
+          indeterminate={sourceFiles?.length > selectedSourceFiles.length && selectedSourceFiles.length > 0}
+          checked={sourceFiles?.length === selectedSourceFiles.length}
+          onChange={toggleSelectAll}
+          disabled={sourceFiles?.length === 0}
         />
       }
     >
       <HvListContainer>
         {
-          files?.map(file => (
-            <InputTaskFileItem name={file.name} path={file.path} size={file.size} onSelection={onFileSelection} />
+          sourceFiles?.length === 0 ? renderNoFile : sourceFiles?.map(file => (
+            <InputTaskFileItem
+              name={file.name}
+              path={file.path}
+              size={file.size}
+              onSelection={onFileSelection}
+              isChecked={selectedSourceFiles?.includes(file.path)}
+              targetLabel={source.node_name}
+              targetNodeId={source.node_id}
+            />
           ))
         }
       </HvListContainer>

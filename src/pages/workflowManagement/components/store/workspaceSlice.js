@@ -84,6 +84,7 @@ const initialState = {
           LIPL: {},
         },
       },
+      sourceNodeIds: null,
       nodeStatus: "",
       OutputToggle: false,
       PreviousOutput: {},
@@ -227,6 +228,7 @@ export const workspaceSlice = createSlice({
         action.payload.prev_execution_out_jsonb;
       state.canvas.selectedNode.OutputToggle = false;
       state.canvas.selectedNode.InputMetadata = metaDataDetails;
+      state.canvas.selectedNode.sourceNodeIds = action.payload?.task_instance?.node?.sourcenodeids;
       state.canvas.selectedNode.additional_configuration =
         action.payload.additional_configuration;
       state.canvas.selectedNode.Input.default_Value =
@@ -734,6 +736,10 @@ export const workspaceSlice = createSlice({
     },
     setBatchUpgradeProgress:(state,action) => {
       state.batchUpgradeProgress = action.payload;
+    },
+    setInJsonBValues: (state, action) => {
+      state.canvas.selectedNode.Input.IsInputDirty = true;
+      state.canvas.selectedNode.Input.initInputValues = action.payload;
     }
   },
 });
@@ -795,7 +801,8 @@ export const {
   setIsTaskUpgradeInProgress,
   setOutdatePopup,
   isWorkSpaceOutdated,  
-  setBatchUpgradeProgress
+  setBatchUpgradeProgress,
+  setInJsonBValues
 } = workspaceSlice.actions;
 
 export default workspaceSlice.reducer;

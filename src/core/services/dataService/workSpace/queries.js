@@ -142,10 +142,8 @@ export const GET_TASK_DETAILS = gql`query GetTaskInstanceData($workspace_id: Int
       is_decommisioned
     }
     task_instance{
-      task_instance_id,
       node{
         sourcenodeids
-        label
       }
     }
   }
@@ -155,9 +153,6 @@ export const GET_TASK_DETAILS = gql`query GetTaskInstanceData($workspace_id: Int
       label
       station
     }
-  }
-  getEditIds: view_node_data(where: {workspace_id: {_eq: $workspace_id}, task_instance_id: {_eq: $task_instance_id}}){
-    sourcenodeids
   }
   }`
 
@@ -503,3 +498,9 @@ export const GET_TASK_LIST = gql`query GetWorkspaceTasks($p_workspace_id: Int!, 
     tasks
   }
 }`
+
+export const GET_SOURCE_NODE_IDS = gql`query GetSelectedSourceIds($workspace_id: Int!, $task_instance_id: Int!) { 
+  view_node_data(where: {workspace_id: {_eq: $workspace_id}, task_instance_id: {_eq: $task_instance_id}}) {
+  sourcenodeids
+  }
+}`;

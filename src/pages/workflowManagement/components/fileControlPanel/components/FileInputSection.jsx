@@ -73,21 +73,24 @@ const FileInputSection = () => {
       </div>
     );
   };
-
-  console.log("sourceInputFiles: ", sourceInputFiles);
-  return nodeStatus ? (
+  
+  return (
     <div className={classes.input}>
       {renderInputBanner()}
-      <div className={classes.inputContainer}>
-        <GeneralRow />
-        {
-          sourceInputFiles?.map(source => (
-            <InputTaskFileGroup source={source} key={source.node_id} />
-          ))
-        }
-      </div>
-    </div>
-  ) : (<HvLoading className={classes.loader} />);
+      {nodeStatus ?
+        (
+          <div className={classes.inputContainer}>
+            <GeneralRow />
+            {
+              sourceInputFiles?.map(source => (
+                <InputTaskFileGroup source={source} key={source.node_id} />
+              ))
+            }
+          </div>
+        ) : (<HvLoading className={classes.loader} />)
+      }
+    </div>  
+  );
 };
 
 export default FileInputSection;
