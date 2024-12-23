@@ -23,12 +23,14 @@ const InputTaskFileGroup = ({source}) => {
   const initInputValues = useSelector((store) => store.workspaceStore.canvas.selectedNode?.Input?.initInputValues);
   const [selectedSourceFiles, setSelectedSourceFiles] = useState([]);
 
+  const isSourceFilesNotAvailable = sourceFiles?.length === undefined || sourceFiles?.length === 0;
+
   useEffect(() => {
     const inFiles = initInputValues?.in_files;
     if(inFiles?.length === 0){
       displayErrorSnackBar(t("AtLeastOneFileSelected"));
     };
-    const groupedFiles = sourceFiles.filter(file => inFiles?.includes(file.path))?.map(file => file.path);
+    const groupedFiles = sourceFiles?.filter(file => inFiles?.includes(file.path))?.map(file => file.path) || [];
     setSelectedSourceFiles([...groupedFiles]);
   }, [initInputValues]);
 
@@ -62,6 +64,8 @@ const InputTaskFileGroup = ({source}) => {
     dispatch(setInJsonBValues({...initInputValues, in_files: [...updatedFiles]}));
   };
 
+  console.log("sourceFiles: ", sourceFiles?.length)
+
   /**
    * To render the no file row inside the accordian(group)
    */
@@ -82,15 +86,15 @@ const InputTaskFileGroup = ({source}) => {
             label: classes.inputRowLabel
           }}
           indeterminate={sourceFiles?.length > selectedSourceFiles.length && selectedSourceFiles.length > 0}
-          checked={sourceFiles?.length === selectedSourceFiles.length}
+          checked={sourceFiles?.length === selectedSourceFiles.length || isSourceFilesNotAvailable}
           onChange={toggleSelectAll}
-          disabled={sourceFiles?.length === 0}
+          disabled={isSourceFilesNotAvailable}
         />
       }
     >
       <HvListContainer>
         {
-          sourceFiles?.length === 0 ? renderNoFile : sourceFiles?.map(file => (
+          isSourceFilesNotAvailable ? renderNoFile : sourceFiles?.map(file => (
             <InputTaskFileItem
               name={file.name}
               path={file.path}
