@@ -464,7 +464,9 @@ const WorkspaceDrawer = (props) => {
                                   >
                                     {insideData.description !== "" && (
                                       <HvTooltip title={insideData.description}>
+                                        <div>
                                         <Info />
+                                        </div>
                                       </HvTooltip>
                                     )}
                                   </HvListItem>

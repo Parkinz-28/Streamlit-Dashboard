@@ -187,6 +187,7 @@ export const GET_TASK_DETAILS_OUTPUT = gql`query GetTaskInstanceData(
      current_status
     prev_execution_out_jsonb
     prev_execution_status
+    additional_configuration
     out_data_model
      in_metadata
      is_vector_validation

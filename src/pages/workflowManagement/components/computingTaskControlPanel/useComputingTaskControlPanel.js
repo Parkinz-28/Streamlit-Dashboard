@@ -201,7 +201,7 @@ const useComputingTaskControlPanel = (props) => {
       setDisplayPanel(false);
     }
   }, [nodeDetails]);
-
+  
   useSubscription(
     GET_NODE_STATUS_ID,
     {
@@ -211,14 +211,11 @@ const useComputingTaskControlPanel = (props) => {
       },
       onData:(result) => {
         let data = result.data.data.task_instance_execution?.[0];
-        let isCalculatingStatus = nodeStatus === taskExecutionStatus.Calculating || nodeStatus === taskExecutionStatus.Queued;
         let isCancelled = data?.execution_status === taskExecutionStatus.Cancelled
         if (data && data !== undefined && data?.task_instance_id === parseInt(taskInstanceId)) {
           setExecutionStatus(data?.execution_status);
           if (data?.execution_status === taskExecutionStatus.Success || data?.execution_status === taskExecutionStatus.Failed || isCancelled) {
-            if (isCalculatingStatus || isCancelled) {
-              getTaskDetailsOutput(modelData.input);
-            }
+            getTaskDetailsOutput(modelData.input);
           }
         }
       }
@@ -545,7 +542,7 @@ const useComputingTaskControlPanel = (props) => {
     taskInstanceId,
     isCanvasLocked,
     nodeIcons,
-    additionalConfigurationDetails
+    additionalConfigurationDetails,
   };
 };
 
