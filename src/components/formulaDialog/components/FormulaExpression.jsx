@@ -21,15 +21,14 @@ function FormulaExpression(props) {
   const {
     updateDropDownValue,
     removeExpressionClickHandler,
-    updateParameterFormula,
     filteredDropDownOptions,
-    suggestionListForExpression,
     showAutoSuggestion,
     handleAutoSuggestion,
     handlingSuggestionClick,
     suggestionList,
     hideSuggestions,
-    setToggle
+    setToggle,
+    handleOnChange
     } = useFormulaExpression(props);
 
   const isLastParameter = props.index + 1 === props.expressionList.length;
@@ -259,10 +258,9 @@ function FormulaExpression(props) {
           disableClear={true}
           inputProps={{ autoComplete: "off" }}
           className={props.expressionDetails?.error === null ? `${classes.inputDefaultStyles} ${classes.parameterFormulaStyles} ${classes.suggestionListStyles}` : classes.errorInputStyle}
-          onChange={(event) => updateParameterFormula(event)}
+          onChange={handleOnChange}
           value={props.expressionDetails?.expressionFormula ?? ""}
           placeholder="Enter formula"
-          suggestionListCallback={suggestionListForExpression}
           readOnly={!isNew}
           onClick={(event) => handleAutoSuggestion(event)}
           autoFocus = {props.addClicked}
