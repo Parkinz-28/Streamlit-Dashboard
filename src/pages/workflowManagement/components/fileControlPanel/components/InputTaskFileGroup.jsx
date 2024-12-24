@@ -24,6 +24,7 @@ const InputTaskFileGroup = ({source}) => {
 
   const initInputValues = useSelector((store) => store.workspaceStore.canvas.selectedNode?.Input?.initInputValues);
 
+  //declared all dependent initial here
   const isSourceFilesNotAvailable = sourceFiles?.length === undefined || sourceFiles?.length === 0;
   const inFiles = initInputValues?.in_files || [];
 

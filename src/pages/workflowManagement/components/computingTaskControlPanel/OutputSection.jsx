@@ -7,17 +7,17 @@ import { ICONS } from "@assets/icons/icons";
 import { taskExecutionStatus } from "@core/enums";
 import { defaultAppStyles } from "@core/themes/defaultAppStyles";
 import { HvButton, HvInput, HvLoading, HvSwitch, HvTypography } from "@hitachivantara/uikit-react-core";
-import { updateToggleView } from "../../store/workspaceSlice";
-import fileInputOutputStyles from "../styles/FileInputOutputStyles";
-import OutputFiles from "./OutputFiles";
+import { updateToggleView } from "../store/workspaceSlice";
+import fileInputOutputStyles from "../fileControlPanel/styles/FileInputOutputStyles";
+import OutputFiles from "../fileControlPanel/components/OutputFiles";
 import OutputDataModelTable from "@components/dataModel/OutputDataModelTable";
-import DownloadAssetDialog from "../../computingTaskControlPanel/ComputingTaskActionPanel/dialogs/DownloadAsset/DownloadAssetDialog";
+import DownloadAssetDialog from "./ComputingTaskActionPanel/dialogs/DownloadAsset/DownloadAssetDialog";
 import PropTypes from "prop-types";
 
 /**
  * Component design to render the layout of output section of file task control panel.
  */
-const FileOutputSection = ({executionStatus, loadingInOut, loadingOut}) => {
+const OutputSection = ({executionStatus, loadingInOut, loadingOut}) => {
   //declared all predefined initial here
   const classes = fileInputOutputStyles;
   const appStyles = defaultAppStyles;
@@ -119,10 +119,10 @@ const FileOutputSection = ({executionStatus, loadingInOut, loadingOut}) => {
   );
 };
 
-FileOutputSection.propTypes = {
+OutputSection.propTypes = {
   executionStatus : PropTypes.string,
   loadingInOut: PropTypes.bool,
   loadingOut: PropTypes.bool
 };
 
-export default FileOutputSection;
+export default OutputSection;

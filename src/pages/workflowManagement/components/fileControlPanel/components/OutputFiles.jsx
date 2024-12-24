@@ -23,8 +23,10 @@ const OutputFiles = ({executionStatus}) => {
   const { instance } = useMsal();
   const isValidExecution = Object.values(taskExecutionStatus).includes(executionStatus);
 
+  //declared all state here
   const [isLoading, setIsLoading] = useState(true);
 
+  //declared all selector here
   const assetList = useSelector((state) => state.workspaceStore.assetList);
   const numberOfFiles = useSelector((state) => state.workspaceStore.canvas.selectedNode.Input.numberOfFiles);
   const label = useSelector((store) => store.workspaceStore.canvas.selectedNode.nodeDetails.data?.label);
@@ -35,7 +37,6 @@ const OutputFiles = ({executionStatus}) => {
   const taskInstanceId = searchParams?.get(ID);
   const nodeStatus = useSelector((state) => state.workspaceStore.nodeStatusObject?.[taskInstanceId]);
   const isSuccessStatus = isValidExecution && nodeStatus === taskExecutionStatus.Success;
-  
   const matFiles = assetList?.filter(item => HARMONICS_FILE_EXT.some(extension => item?.fileName?.endsWith(extension)));
   const MultipleFiles = numberOfFiles === 0 || inFiles?.length === 1 ? t('SingleFile') :t('MoreFileFiles');
   const fileCount = numberOfFiles !== undefined ? numberOfFiles : inFiles?.length;

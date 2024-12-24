@@ -4,7 +4,7 @@ import { useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useLazyQuery, useMutation } from "@apollo/client";
 import { ICONS } from "@assets/icons/icons";
-import { ID } from "@core/constants";
+import { ID, NO_TAG } from "@core/constants";
 import { CREATE_FILE_TASK_DATAMODEL } from "@core/services/dataService/studyManagement/tasks/mutations";
 import { GET_SOURCE_NODE_IDS } from "@core/services/dataService/workSpace/queries";
 import { HvBaseDropdown, HvButton, HvCheckBox, HvContainer, HvDialogActions, HvListContainer, HvPanel, HvTypography } from "@hitachivantara/uikit-react-core";
@@ -92,11 +92,14 @@ const SourceListDropdownView = ({ buttonHeader }) => {
    * To render the label of each checkboxe with node name and tagged station in dialog box.
    */
   const renderLabel = (nodeDetails) => {
+    const taggedStation = nodeDetails?.node?.station;
     return (
       <div>
-        <HvTypography variant="xxsStation" className={classes.nodeStationTag}>
-          <span className={classes.stationTextStyles}>{nodeDetails?.node?.station}</span>
-        </HvTypography>
+        { taggedStation && taggedStation !== NO_TAG &&
+          <HvTypography variant="xxsStation" className={classes.nodeStationTag}>
+            <span className={classes.stationTextStyles}>{taggedStation}</span>
+          </HvTypography>
+        }
         <span className={classes.checkboxLabelStyle}>{nodeDetails?.node?.label}</span>
       </div>
     );

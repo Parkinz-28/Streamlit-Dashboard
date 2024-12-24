@@ -14,6 +14,9 @@ const InputTaskFileItem = ({name, path, size, onSelection, isChecked, targetLabe
   const dispatch = useDispatch();
   const navIcon = "@";
 
+  /**
+   * Method to handle the navigation to binded source node.
+   */
   const handleNodeNavigation = () => {
     setSearchParams({
         expand: targetLabel?.toLowerCase(),

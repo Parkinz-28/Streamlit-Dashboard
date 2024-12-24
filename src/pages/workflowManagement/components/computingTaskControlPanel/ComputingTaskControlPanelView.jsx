@@ -44,7 +44,7 @@ import { AccessData, AccessType } from "@core/controlAccessIds";
 import { css } from "@emotion/css";
 import AddSourceButtonView from "../fileControlPanel/components/AddSourceButtonView";
 import FileInputOutputContainer from "../fileControlPanel/components/FileInputOutputContainer";
-import FileOutputSection from "../fileControlPanel/components/FileOutputSection";
+import OutputSection from "./OutputSection";
 
 function ComputingTaskControlPanelView(props) {
   const {
@@ -485,7 +485,7 @@ function ComputingTaskControlPanelView(props) {
             )}
           </div>
         </div>
-        <FileOutputSection
+        <OutputSection
           executionStatus={executionStatus}
           loadingInOut={loadingInOut}
           loadingOut={loadingOut} />

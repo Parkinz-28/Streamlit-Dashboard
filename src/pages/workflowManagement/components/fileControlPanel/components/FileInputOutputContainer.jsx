@@ -1,7 +1,7 @@
 import React from "react";
 import fileInputOutputStyles from "../styles/FileInputOutputStyles";
 import FileInputSection from "./FileInputSection";
-import FileOutputSection from "./FileOutputSection";
+import OutputSection from "../../computingTaskControlPanel/OutputSection";
 import PropTypes from "prop-types";
 
 /**
@@ -14,7 +14,7 @@ const FileInputOutputContainer = ({executionStatus, loadingInOut, loadingOut}) =
   return (
     <div className={classes.inputOutputContainer}>
       <FileInputSection />
-      <FileOutputSection 
+      <OutputSection 
        executionStatus={executionStatus}
        loadingInOut={loadingInOut}
        loadingOut={loadingOut}
