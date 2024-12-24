@@ -57,7 +57,6 @@ InputTaskFileItem.propTypes = {
   isChecked: PropTypes.bool,
   targetLabel: PropTypes.string,
   targetNodeId: PropTypes.number
-
 };
 
 export default InputTaskFileItem;

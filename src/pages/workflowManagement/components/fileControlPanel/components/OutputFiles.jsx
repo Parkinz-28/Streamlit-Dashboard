@@ -29,6 +29,7 @@ const OutputFiles = ({executionStatus}) => {
   const numberOfFiles = useSelector((state) => state.workspaceStore.canvas.selectedNode.Input.numberOfFiles);
   const label = useSelector((store) => store.workspaceStore.canvas.selectedNode.nodeDetails.data?.label);
   const currentWorkSpaceId = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.workSpaceId);
+  const inFiles = useSelector((store) => store.workspaceStore.canvas.selectedNode?.Input?.initInputValues?.in_files);
 
   //declared all dependent initial here
   const taskInstanceId = searchParams?.get(ID);
@@ -36,9 +37,10 @@ const OutputFiles = ({executionStatus}) => {
   const isSuccessStatus = isValidExecution && nodeStatus === taskExecutionStatus.Success;
   
   const matFiles = assetList?.filter(item => HARMONICS_FILE_EXT.some(extension => item?.fileName?.endsWith(extension)));
-  const MultipleFiles = numberOfFiles === 0 ? t('SingleFile') :t('MoreFileFiles');
-  const displayFileCount = numberOfFiles !== undefined ? `(${numberOfFiles} ${MultipleFiles})` : '';
-  const calculateGenerateAssetText = isNaN(numberOfFiles) ? t("CalculateToGenerateAssets") : `${t("CalculateToGenerateAssets")} ${displayFileCount}`;
+  const MultipleFiles = numberOfFiles === 0 || inFiles?.length === 1 ? t('SingleFile') :t('MoreFileFiles');
+  const fileCount = numberOfFiles !== undefined ? numberOfFiles : inFiles?.length;
+  const displayFileCount = numberOfFiles !== undefined || (inFiles?.length !== undefined && inFiles?.length > 0) ? `(${fileCount} ${MultipleFiles})` : '';
+  const calculateGenerateAssetText = isNaN(numberOfFiles) && isNaN(inFiles?.length) ? t("CalculateToGenerateAssets") : `${t("CalculateToGenerateAssets")} ${displayFileCount}`;
 
   const payload = {
     workspaceId: currentWorkSpaceId,
