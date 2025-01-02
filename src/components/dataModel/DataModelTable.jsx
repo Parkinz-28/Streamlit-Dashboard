@@ -1,20 +1,33 @@
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import PropTypes from "prop-types";
 import Group from "./dataModelTable/Group";
 import { MODEL_KEYS } from "@core/constants";
 import { useSelector } from "react-redux";
 import { HvLoading } from "@hitachivantara/uikit-react-core";
+import ComputingInputOutputHeader from "../../pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/ComputingInputOutputHeader";
+import metaDataService from "../../core/utilities/metaDataService";
 
 function DataModelTable(props) {
   const { displayFormulaDialogWindow } = props;
   const InputGroups = useSelector((state) => state.workspaceStore.canvas.selectedNode?.Input?.Input_jsonb);
+  const InputMetadata = useSelector((state) => state.workspaceStore.canvas.selectedNode.InputMetadata);
+
   const [filteredGroups, setFilteredGroups] = useState([]);
 
+  // This we are using to display the headers in input section
+  const inputHeaders = useSelector((state) => state.workspaceStore.canvas.selectedNode.additional_configuration)?.inputHeaders;
+
+  // Resolve node aliases by using metadata and input groups
+  const resolvedInputGroups = useMemo(() => {
+    const { resolve } = metaDataService(InputMetadata);
+    return resolve(InputGroups);
+  }, [InputGroups, InputMetadata]);
+
   useEffect(() => {
-    if (InputGroups && window.Worker) {
+    if (resolvedInputGroups && window.Worker) {
       const newWorker = new Worker(new URL('./worker/GroupWorker.js', import.meta.url));
-      newWorker.postMessage({ type: MODEL_KEYS.Group, payload: InputGroups });
+      newWorker.postMessage({ type: MODEL_KEYS.Group, payload: resolvedInputGroups });
 
       newWorker.onmessage = function (e) {
         setFilteredGroups(e.data);
@@ -24,21 +37,29 @@ function DataModelTable(props) {
         newWorker.terminate();
       };
     }
-  }, [InputGroups]); 
+  }, [InputGroups]);
 
 
   const getAccordion = () => {
-      return filteredGroups
-        .map(([groupKey, group]) => {
+    return (
+      <>
+        {
+          // Loading the input section headers
+        inputHeaders && ( <ComputingInputOutputHeader inputOutputConfigData={inputHeaders} /> )
+        }
+
+        {filteredGroups.map(([groupKey, group]) => {
           return (
             <Group
-              key={groupKey} 
-              groupKey={groupKey} 
+              key={groupKey}
+              groupKey={groupKey}
               groupDetails={group}
-              displayFormulaDialogWindow={displayFormulaDialogWindow} 
+              displayFormulaDialogWindow={displayFormulaDialogWindow}
             />
           );
-        });
+        })}
+      </>
+    );
   };
 
     return (

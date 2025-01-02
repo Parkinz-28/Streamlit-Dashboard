@@ -308,7 +308,7 @@
   "Vector": "Vector",
   "DiscardDraftMsg": "Changes are discarded successfully",
   "Min/MaxandTolerances": "Min/Max and Tolerances",
-  "NoTaskAvailableOnCanvas": "There are currently no other tasks on the canvas that Min/Max and Tolerances could be performed on.",
+  "NoTaskAvailableOnCanvas": "No compatible sources in canvas.",
   "PreviousOutput": "Show Previous Output",
   "Task": "Task",
   "CircularReferenceDetected": "Circular reference detected, data binding not possible to this Task",
@@ -733,5 +733,6 @@
   "MergedFileName": "Merged file name",
   "DecommissionedErrorMsg": "This version of the task has been decommissioned.",
   "Info":"Info",
-  "NodeUpgradeInpProgress":"Node upgrades in progress: {{progress}}"
+  "NodeUpgradeInpProgress":"Node upgrades in progress: {{progress}}",
+  "EditParameter": "Edit Parameter"
 }

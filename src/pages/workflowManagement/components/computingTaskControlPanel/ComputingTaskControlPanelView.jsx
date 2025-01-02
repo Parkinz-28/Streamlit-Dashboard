@@ -16,7 +16,8 @@ import {
   Close,
   Info,
   Fail,
-  Delete
+  Delete,
+  List
 } from "@hitachivantara/uikit-react-icons";
 
 import { ICONS } from "@assets/icons/icons";
@@ -317,10 +318,10 @@ function ComputingTaskControlPanelView(props) {
       fontWeight:600,
       color: theme.colors.secondary,
       paddingLeft:'5px'
-    }) , 
+    }) ,
     leftPanelHeader : css({
-      display : "flex" , 
-      alignItems : "center" , 
+      display : "flex" ,
+      alignItems : "center" ,
       gap: "8px"
    }) ,
    toggleStyle : css({
@@ -346,10 +347,14 @@ function ComputingTaskControlPanelView(props) {
     nodeStatus === taskExecutionStatus.Success
   )
 
-  const checkInputOutputContainerRender = 
+  const checkInputOutputContainerRender =
     isLoading &&
     executionStatus !== taskExecutionStatus.New &&
     executionStatus === taskExecutionStatus.Uninitialized;
+
+  //condition to display the edit parameter button
+  //INFO: for temporary purpose we are using the isAddParameterButton flag but in next story need to new flag which come from the backend
+  const isEditParameterBtnVisible = additionalConfigurationDetails?.isAddParameterButton && (nodeStatus === taskExecutionStatus.Draft || nodeStatus === taskExecutionStatus.Failed);
 
   const showFormulaIcon = () => {
     if(statusEqualityCheck(executionStatus, taskExecutionStatus.Calculating) || currentExecutingStatus(nodeStatus)){
@@ -503,8 +508,7 @@ function ComputingTaskControlPanelView(props) {
             className={classes.inputOutputContent}
           >
             {!loadingInOut && !isLoading ? (
-              <DataModelTable
-                displayFormulaDialogWindow={displayFormulaDialogWindow}
+                <DataModelTable displayFormulaDialogWindow={displayFormulaDialogWindow}
               />
             ) : (
               <HvLoading className={classes.loader} />
@@ -552,7 +556,7 @@ function ComputingTaskControlPanelView(props) {
           <div className={classes.inputOutputContent}>
             {outPutControlPanelLoader ? (
               <HvLoading className={classes.loader} />
-            ) : renderHarmonicsOutputDataModel()}
+            ) : ( renderHarmonicsOutputDataModel() )}
           </div>
         </div>
       </div>
@@ -670,7 +674,7 @@ function ComputingTaskControlPanelView(props) {
                   ""
                 )}
                 </div>
-                <div className ={classes.leftPanelHeader} > 
+                <div className ={classes.leftPanelHeader} >
                 {checkEditWorkSpacePriv &&
                   !isCanvasLocked &&
                   !loadingInOut && !isLoading &&
@@ -695,6 +699,22 @@ function ComputingTaskControlPanelView(props) {
                       </HvTypography>
                     </HvButtonWrapper>
                   )}
+                    {checkEditWorkSpacePriv &&
+                  !isCanvasLocked &&
+                  !loadingInOut && !isLoading &&
+                   !checkCalculatingStatus &&
+                      isEditParameterBtnVisible && (
+                        <HvButtonWrapper
+                          {...AccessData.inputPanelAccess}
+                          accessType={AccessType.enablement}
+                          id="edit-parameter-button"
+                          variant="semantic"
+                          startIcon={<List />}
+                          aria-label="Edit Parameter"
+                        >
+                          {t("EditParameter")}
+                        </HvButtonWrapper>
+                    )}
                 {additionalConfigurationDetails?.imagePopup ? (
                   <HvButton
                     onClick={() => handleCreepageVoltageSLD()}
