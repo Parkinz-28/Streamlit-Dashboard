@@ -385,6 +385,7 @@ const useMinMaxDialog = (props) => {
       props.setIsLoading(true);
       postUpdateMinMaxToleranceRequest(token, payload).then((response) => {
         props.handleApiResponse(response);
+        props.setIsLoading(false);
       });
     });
   };

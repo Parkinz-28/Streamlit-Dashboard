@@ -173,10 +173,12 @@ import WelcomeDev from "./envSpecific/welcome/Welcome_Dev.svg";
 import WelcomeQA from "./envSpecific/welcome/Welcome_QA.svg";
 import WelcomeAPI from "./envSpecific/welcome/Welcome_API.svg";
 import WelcomeCSAC from "./envSpecific/welcome/Welcome_CSAC.svg" ;
-import WelcomePG from "./envSpecific/welcome/Welcome_PG.svg" ; 
-import WelcomePROD from "./envSpecific/welcome/Welcome_Prod.svg" ; 
-import WelcomeSIT from "./envSpecific/welcome/Welcome_SIT.svg" ; 
-import WelcomeUAT from "./envSpecific/welcome/Welcome_UAT.svg" ; 
+import WelcomePG from "./envSpecific/welcome/Welcome_PG.svg" ;
+import WelcomePROD from "./envSpecific/welcome/Welcome_Prod.svg" ;
+import WelcomeSIT from "./envSpecific/welcome/Welcome_SIT.svg" ;
+import WelcomeUAT from "./envSpecific/welcome/Welcome_UAT.svg" ;
+import MMnTControlPanelIcon from "./MMnTExecutionPanelIcon.svg" ;
+import MMnTControlPanelDisabledIcon from "./MMnTExecutionPanelDisabledIcon.svg";
 
 export const ICONS = {
   NOPARAMETERS: NoParameters,
@@ -352,10 +354,12 @@ export const ICONS = {
   WELCOME: Welcome ,
   WELCOMEDEV: WelcomeDev,
   WELCOMEQA: WelcomeQA ,
-  WELCOMEAPI : WelcomeAPI , 
-  WELCOMECSAC : WelcomeCSAC , 
-  WELCOMEPG : WelcomePG  ,  
+  WELCOMEAPI : WelcomeAPI ,
+  WELCOMECSAC : WelcomeCSAC ,
+  WELCOMEPG : WelcomePG  ,
   WELCOMEPROD : WelcomePROD ,
-  WELCOMESIT : WelcomeSIT , 
-  WELCOMEUAT : WelcomeUAT , 
+  WELCOMESIT : WelcomeSIT ,
+  WELCOMEUAT : WelcomeUAT ,
+  MMnTCONTROL_PANEL_ICON : MMnTControlPanelIcon,
+  MMnTCONTROL_PANEL_DISABLED_ICON : MMnTControlPanelDisabledIcon
 };

@@ -3,24 +3,25 @@ import { css } from "@emotion/css";
 import { HvTypography } from "@hitachivantara/uikit-react-core";
 import PropTypes from "prop-types";
 
-const styles = {
-  toolTipContent: css({
-    "&:not(:last-child)": css({
-      paddingBottom: "20px"
-    })
-  }),
-  msgHeading: css({
-    marginBottom: "5px"
-  }),
-  msgText: css({
-    paddingLeft: "2px"
-  })
-};
-
 /**
  * To render the Message with heading and text
  */
-const BadgeMessageItem =({headingColor, heading, text}) => {
+const BadgeMessageItem =({headingColor, heading, text, backgroundClr}) => {
+  const styles = {
+    toolTipContent: css({
+      "&:not(:last-child)": css({
+        paddingBottom: "20px"
+      }),
+      backgroundColor: `${backgroundClr}`,
+    }),
+    msgHeading: css({
+      marginBottom: "5px"
+    }),
+    msgText: css({
+      paddingLeft: "2px"
+    })
+  };
+
   const classes = styles;
 
   return (
@@ -34,7 +35,8 @@ const BadgeMessageItem =({headingColor, heading, text}) => {
 BadgeMessageItem.propTypes = {
   headingColor: PropTypes.string,
   heading: PropTypes.string,
-  text: PropTypes.string
+  text: PropTypes.string,
+  backgroundClr: PropTypes.string,
 };
 
 export default BadgeMessageItem;
