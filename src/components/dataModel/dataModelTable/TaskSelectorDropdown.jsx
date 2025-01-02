@@ -8,25 +8,20 @@ import { CIRCULAR_CONNECTION, SOURCENODEID } from "@core/constants";
 import metaDataService from "@core/utilities/metaDataService";
 import { HvButton } from "@hitachivantara/uikit-react-core";
 import useHandleTaskNodeBindNavigation from "./useHandleTaskNodeBindNavigation";
-import { useLazyQuery } from "@apollo/client";
+import { useQuery } from "@apollo/client";
 import { GET_NODE_SELECTOR_BINDING_OPTIONS } from "@core/services/dataService/workSpace/queries";
 import { createSelector } from "@reduxjs/toolkit";
-import React, { useEffect, useState } from "react";
+import React from "react";
 import PropTypes from "prop-types";
 
 function TaskSelectorDropdown({nodeFilterParams, parameterKey, groupKey, parameterDetails, initInputKeys}) {
 
   const workSpaceId = useSelector((state) => state.workSpaceSaveInfo?.workSpaceId);
 
-  const [nodeSelectorBindingOptions] = useLazyQuery(GET_NODE_SELECTOR_BINDING_OPTIONS, {
-    fetchPolicy: "no-cache",
-  });
 
   const dispatch = useDispatch();
   const styling = styles;
   const workSpaceNodes = useSelector((state) => state.workspaceStore.canvas.workSpace.Nodes)
-  const [taskNodeOptions, setTaskNodeOptions] = useState([])
-  // add condition for node_id and targetNodeId
 
   const getWorkSpaceStoreData = createSelector((state)=> state.workspaceStore.canvas.selectedNode, (selectedNodeData)=> ({
     inputMetaDataDetails: selectedNodeData.InputMetadata,
@@ -34,28 +29,23 @@ function TaskSelectorDropdown({nodeFilterParams, parameterKey, groupKey, paramet
   })); 
   const {inputMetaDataDetails, targetNodeId} = useSelector(getWorkSpaceStoreData);
 
+  const { data: nodeSelectorBindingOptions } = useQuery(
+    GET_NODE_SELECTOR_BINDING_OPTIONS,
+    {
+      variables: {
+        p_workspace_id: workSpaceId,
+        p_target_task_instance_id: targetNodeId,
+        p_node_selector_filter: "FileProducer",
+        p_option_code: "binding",
+      },
+    }
+  );
+
+  
   const { resolve, setupNodeBindingData } = metaDataService(inputMetaDataDetails);
 
   const selectedNodeId = resolve(initInputKeys.value,{resolveKey: SOURCENODEID})
   const { validateAndNavigateToNode } = useHandleTaskNodeBindNavigation({inputMetaDataDetails, workSpaceNodes})
-  useEffect(() => {
-    nodeSelectorBindingOptions({
-        variables: { "p_workspace_id": workSpaceId , "p_target_task_instance_id" : targetNodeId,"p_node_selector_filter": "FileProducer", "p_option_code": "binding"}
-    },
-    {
-      fetchPolicy: 'network-only'
-    }).then((res) => {
-      if(res){
-       const dropdownBindingOptions = res?.data?.fn_get_node_selector_binding_options;
-       const taskNodeOptions = dropdownBindingOptions.filter((node) => {
-        return  node.node_id !== targetNodeId
-       })
-       setTaskNodeOptions(taskNodeOptions)
-
-      }
-    });
-    }, [])
-
   const hasBinding = (item) => { //need to check
     return (
       item?.isFormulaGenerated ||
@@ -125,7 +115,7 @@ function TaskSelectorDropdown({nodeFilterParams, parameterKey, groupKey, paramet
         className={`${styling.dropDownWithIcon}`}
         status="valid"
         variableWidth={ true }
-        values={ taskNodeOptions.map((option) => {
+        values={ nodeSelectorBindingOptions?.nodeOptions.map((option) => {
           return {
             id: option.node_id,
             ...option,

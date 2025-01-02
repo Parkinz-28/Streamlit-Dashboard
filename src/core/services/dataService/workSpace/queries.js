@@ -495,7 +495,7 @@ export const GET_TASK_LIST = gql`query GetWorkspaceTasks($p_workspace_id: Int!) 
 }`;
 
 export const GET_NODE_SELECTOR_BINDING_OPTIONS = gql`query fn_get_node_selector_binding_options($p_workspace_id: Int!,$p_option_code: String!, $p_target_task_instance_id: Int!, $p_node_selector_filter: String!){
-  fn_get_node_selector_binding_options(args: {p_workspace_id: $p_workspace_id,p_option_code: $p_option_code p_target_task_instance_id: $p_target_task_instance_id, p_node_selector_filter: $p_node_selector_filter}){
+  nodeOptions: fn_get_node_selector_binding_options(args: {p_workspace_id: $p_workspace_id,p_option_code: $p_option_code p_target_task_instance_id: $p_target_task_instance_id, p_node_selector_filter: $p_node_selector_filter}){
     node_id
     node_label
     node_status

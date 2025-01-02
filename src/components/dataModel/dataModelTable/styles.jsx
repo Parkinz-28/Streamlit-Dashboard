@@ -230,7 +230,6 @@ const styles = {
     },
   }),
   dropDownWithIcon: css({
-    width: "184px",
     "& .HvBaseDropdown-header": {
       border: "none",
       marginTop:"1px",
@@ -312,7 +311,8 @@ const styles = {
     }
   }),
   taskSelectorBindedBtnStyle : css({
-    paddingLeft: "21px",
+    paddingLeft: "20px",
+    width: "52px",
     marginRight: "0px"
   }),
   singleOutTextbox: css({
@@ -743,7 +743,7 @@ const styles = {
   }),
   dropdownBindingStyle:css({
     background: theme.colors.neutral_20,
-    width: 221,
+    width: 311,
     height: 31,
     justifyContent: "flex-end",
      '& .HvBaseDropdown-header':{

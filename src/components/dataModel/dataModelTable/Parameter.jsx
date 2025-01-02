@@ -33,6 +33,7 @@ import ArresterTextboxDisplay from "./ArresterTextboxDisplay";
 import { AccessData, AccessType } from "@core/controlAccessIds";
 import { HvInputWrapper } from "@core/controls/Wrappers";
 import useControlPermissionService from "@core/controls/useControlPermissionService";
+import TaskSelectorDropdown from "./TaskSelectorDropdown";
 
 const ParameterTooltip = ({ title, children }) => (
   <HvTooltip title={<HvTypography>{title}</HvTypography>} placement="top-start">
@@ -341,8 +342,8 @@ const Parameter = (props) => {
           )}
 
 
-{/* task selector ui type which is used for the task nodes which has only one default paramter
-{ {parameterDetails?.value?.ui_type === "Textbox" &&
+{/* task selector ui type which is used for the task nodes which has only one default paramter */}
+ {parameterDetails?.value?.ui_type === "NodeSelector" &&
           Object.keys(initInputValues).length !== 0 && (
             <TaskSelectorDropdown
               groupKey={groupKey}
@@ -351,7 +352,7 @@ const Parameter = (props) => {
               nodeFilterParams = {["Computing"]}
               initInputKeys={initInputValues[parameterKey]}
             />
-          )} */}
+          )}
 
         {parameterDetails?.value?.ui_type === DROPDOWN &&
           (!isGenralInputs &&
@@ -378,7 +379,8 @@ const Parameter = (props) => {
             />
           ))}
 
-        {"guiunit" in parameterDetails ? (
+        { (parameterDetails?.value?.ui_type !== "NodeSelector") &&
+        ( "guiunit" in parameterDetails ? (
           <div>
             {false ? (
               <div className={styling.textboxUnit}>
@@ -422,7 +424,7 @@ const Parameter = (props) => {
           <div className={` ${styling.emptyDropdown} ${!hasAccessPermission ? styling.cursorInput : ''} `}></div>
         ) : (
           ""
-        )}
+        ) )}
 
         {"tolPctMax" in parameterDetails && (
           <div className={styling.inputPropertyMinMax}>

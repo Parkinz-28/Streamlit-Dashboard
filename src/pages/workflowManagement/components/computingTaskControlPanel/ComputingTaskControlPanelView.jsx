@@ -49,6 +49,7 @@ import { HvButtonWrapper } from "@core/controls/Wrappers";
 import { AccessData, AccessType } from "@core/controlAccessIds";
 import { css } from "@emotion/css";
 import AddSourceButtonView from "../fileControlPanel/components/AddSourceButtonView";
+import { CompletedStep } from "@hitachivantara/uikit-react-icons";
 
 function ComputingTaskControlPanelView(props) {
   const {
@@ -149,7 +150,7 @@ function ComputingTaskControlPanelView(props) {
         !loadingInOut &&
         !currentExecutingStatus(nodeStatus) &&
         !newCalculateButtonVisible;
-
+  const isNonCalculatableTask = additionalConfigurationDetails?.isNonCalculatableTask;
   const isValidateVectorGeneratorFlag = `1px solid ${theme.colors.brand}`
   const styles = {
     vectorgeneratedStyle: css({
@@ -327,6 +328,14 @@ function ComputingTaskControlPanelView(props) {
     "& .HvBaseSwitch-switch":{
       overflow :"unset"
     }
+   }),
+   nonCalculatableTaskInputContainer : css({
+    width: "50%",
+    margin: "0 auto"
+   }),
+   nonCalculatableTaskInputItem : css({
+    borderRight: `2px solid  ${theme.colors.atmo3}`,
+    borderLeft: `2px solid  ${theme.colors.atmo3}`,
    })
 
   };
@@ -350,16 +359,15 @@ function ComputingTaskControlPanelView(props) {
     isLoading &&
     executionStatus !== taskExecutionStatus.New &&
     executionStatus === taskExecutionStatus.Uninitialized;
-
-  const showFormulaIcon = () => {
-    if(statusEqualityCheck(executionStatus, taskExecutionStatus.Calculating) || currentExecutingStatus(nodeStatus)){
-        return  ICONS.FormulaIconDisabled;
-    }else if(isFormulaGenerated){
-        return ICONS.FORMULAICONEXECUTED
-    }else{
-        return ICONS.FORMULAICON
-    }
-  };
+    const showFormulaIcon = () => {
+      if(statusEqualityCheck(executionStatus, taskExecutionStatus.Calculating) || currentExecutingStatus(nodeStatus)){
+          return  ICONS.FormulaIconDisabled;
+      }else if(isFormulaGenerated){
+          return ICONS.FORMULAICONEXECUTED
+      }else{
+          return ICONS.FORMULAICON
+      }
+    };
   const bannerDisplayed = isCanvasLocked ? classes.expandedWithBanner : classes.expanded;
 
   const renderHarmonicsOutputDataModel = () => {
@@ -487,8 +495,8 @@ function ComputingTaskControlPanelView(props) {
   const renderInputOutputContainer = () => {
     return checkInputOutputContainerRender ? (<HvLoading className={classes.loader} />) :
     (
-      <div className={classes.inputOutputContainer}>
-        <div className={classes.inputOutputItem}>
+      <div className={`${classes.inputOutputContainer} ${isNonCalculatableTask ? classes.nonCalculatableTaskInputContainer : ""}`}>
+        <div className={`${classes.inputOutputItem} ${isNonCalculatableTask ? classes.nonCalculatableTaskInputItem : ""}`}>
           <div className={classes.inputOutputHeader}>
             <img src={ICONS.INPUTICON} alt="tasknode" />
             <HvTypography>{t("Inputs")}</HvTypography>
@@ -511,7 +519,7 @@ function ComputingTaskControlPanelView(props) {
             )}
           </div>
         </div>
-        <div className={classes.inputOutputItem}>
+        {!isNonCalculatableTask && (<div className={classes.inputOutputItem}>
           <div className={classes.inputOutputHeader}>
             <img src={ICONS.OUTPUTICON} alt="tasknode" />
             <HvTypography>{t("Outputs")}</HvTypography>
@@ -554,7 +562,7 @@ function ComputingTaskControlPanelView(props) {
               <HvLoading className={classes.loader} />
             ) : renderHarmonicsOutputDataModel()}
           </div>
-        </div>
+        </div>)}
       </div>
     );
   };
@@ -717,7 +725,7 @@ function ComputingTaskControlPanelView(props) {
                       checkIsValid={checkIsValid}
                     />
                   )}
-                {!loadingInOut && !isLoading && (
+                {!loadingInOut && !isLoading && !isNonCalculatableTask && (
                   <CalculateButton
                     checkIsValid={checkIsValid}
                     modelData={modelData}
@@ -728,6 +736,15 @@ function ComputingTaskControlPanelView(props) {
                     hasFormulaErrors={hasFormulaErrors(inputMetaDataDetails)}
                   />
                 )}
+                 {isNonCalculatableTask && (
+                    <HvButtonWrapper
+                      {...AccessData.inputPanelAccess}
+                      id={"Hsi-Mark-Button"}
+                      startIcon={<CompletedStep color={"atmo1"} />}
+                    >
+                      {t("MarkAsCompleted")}
+                    </HvButtonWrapper>
+                  )}
                 </div>
                 <div className ={classes.leftPanelHeader}>
                 <HvButton
