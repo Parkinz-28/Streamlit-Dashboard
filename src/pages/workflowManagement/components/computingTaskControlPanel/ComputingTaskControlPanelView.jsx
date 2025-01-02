@@ -17,7 +17,8 @@ import {
   Info,
   Fail,
   Delete,
-  List
+  List,
+  CompletedStep
 } from "@hitachivantara/uikit-react-icons";
 
 import { ICONS } from "@assets/icons/icons";
@@ -50,7 +51,6 @@ import { HvButtonWrapper } from "@core/controls/Wrappers";
 import { AccessData, AccessType } from "@core/controlAccessIds";
 import { css } from "@emotion/css";
 import AddSourceButtonView from "../fileControlPanel/components/AddSourceButtonView";
-import { CompletedStep } from "@hitachivantara/uikit-react-icons";
 
 function ComputingTaskControlPanelView(props) {
   const {
