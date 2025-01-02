@@ -57,9 +57,4 @@ VectorGeneratorActions.propTypes = {
   isViewerRole: PropTypes.bool,
 };
 
-VectorGeneratorActions.defaultProps = {
-  executionStatusFlag: false,
-  isProjectArchived: false,
-  isViewerRole: false,
-};
 export default React.memo(VectorGeneratorActions);

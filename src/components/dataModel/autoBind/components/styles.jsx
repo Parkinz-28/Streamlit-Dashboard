@@ -52,7 +52,7 @@ const styles = {
     flexGrow: 3
   }),
   rightMargin: css({
-    marginRight: "9px",
+    marginRight: "8px",
     position: 'relative',
     top: '9px'
   }),
@@ -281,14 +281,14 @@ const styles = {
   }),
   paramName: css({
     position: 'relative',
-    top: '8px',
+    top: '5px',
     left: '10px',
     fontSize: '12px',
     fontWeight: 400,
     color: theme.colors.secondary
   }),
   targetPlaceholder: css({
-    border: `1px solid ${theme.colors.atmo4}`,
+    border: `1px solid ${theme.colors.secondary}`,
     marginTop: '14px',
     background: theme.colors.atmo2,
     borderRadius: '4px'
@@ -342,7 +342,7 @@ const styles = {
   wrapper: css({
     display: 'flex',
     width: '80%',
-    border: `1px solid ${theme.colors.atmo4}`,
+    border: `1px solid ${theme.colors.secondary}`,
     borderRadius:'2px 2px 0px 0px',
   }),
   targetValuesInput: css({

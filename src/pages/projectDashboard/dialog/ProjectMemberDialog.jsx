@@ -18,7 +18,7 @@ import {
 } from "@hitachivantara/uikit-react-core";
 import { ICONS } from "@assets/icons/icons";
 import { projectStatus } from "@core/enums";
-import { Add, CloseXS, Fail } from "@hitachivantara/uikit-react-icons";
+import { Add, CloseXS, Fail, Info } from "@hitachivantara/uikit-react-icons";
 import { defaultAppStyles } from "@core/themes/defaultAppStyles";
 import { OWNER_DESCRIPTION, EDITOR_DESCRIPTION, VIEWER_RESTRICTION, PROJECTROLEDROPDOWN, ROLEDESCRIPTIONVALUE, RESTRICTED, OWNER, VIEWER } from "@core/constants";
 import ProfilePic from "@components/profilePic/ProfilePic";
@@ -170,7 +170,7 @@ const ProjectMemberDialog = (props) => {
                     <div className={classes.accessMessageRequest}>
                         <HvTypography className={classes.getAccessLabel}>{t("AskAccess")}</HvTypography>
                         <HvTypography className={classes.linkLabel} onClick={getAccess}>{t("RequestAccessToGridStar")}</HvTypography></div></div>}>
-                <img alt="user-info" src={ICONS.INFO}></img>
+                <Info/>
             </HvTooltip>
             <HvTypography >{t("FindUser")}</HvTypography>
             </div>

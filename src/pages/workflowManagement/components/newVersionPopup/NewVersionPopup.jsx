@@ -32,7 +32,7 @@ const styles = {
   }),
   versionDropDownLabel: css({
     float: "left",
-    margin: "8px 5px 5px 0",
+    margin: "5px 5px 5px 0",
 
   }),
   versionIcons: css({

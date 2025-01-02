@@ -206,7 +206,7 @@ const SelectStageDialog = (props) => {
         style={{
           background: backgroundColor,
           color: textColor,
-          height: "25px",
+          height: "30px",
           borderRadius: "3px",
         }}
         id='dropdown-stages'
@@ -340,7 +340,7 @@ const SelectStageDialog = (props) => {
                   <HvLabel id="published-label" className={classes.publishedVersionLabel} label={t('PublishedStudiesLabel')} />
                     {publishedStudyData?.view_published_data?.map((item,index) => (
                       <>
-                      <HvTag id="published-tag" className={classes.publishedTags} disabled label={`${item?.study_name} v${item?.version_num}`}/>
+                      <HvTag id="published-tag" className={classes.publishedTags} label={`${item?.study_name} v${item?.version_num}`}/>
                       </>
                     ))}
                 </>

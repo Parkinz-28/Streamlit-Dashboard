@@ -45,6 +45,8 @@ const useParameterInputDisplay = (props) => {
   // State for editModel
   const [showTextModel, setShowTextModel] = useState(false);
   const workSpaceNodes = useSelector((state) => state.workspaceStore.canvas.workSpace.Nodes);//need to remove
+  const isArresterTask = useSelector((state) => !!state.workspaceStore.canvas.selectedNode.additional_configuration?.arresterConfiguration); 
+  const isFileEstimationRequired =  useSelector((state) => state.workspaceStore.canvas.selectedNode.additional_configuration?.isFileEstimationRequired ?? false);
   
   const getNodeInput = createSelector((state) => state.workspaceStore.canvas.selectedNode.Input , (nodeInput) => ({
       general_inputs: nodeInput.Input_jsonb["general_inputs"],
@@ -66,7 +68,7 @@ const useParameterInputDisplay = (props) => {
     })
   );
 
-  const {label, taskType, taskId, currentStatus, studyResourceGroupId} = useSelector(getNodeDetails)
+  const {label, taskType, currentStatus, studyResourceGroupId} = useSelector(getNodeDetails)
   
   const getSelectedNode = createSelector((state) => state.workspaceStore.canvas.selectedNode,(selectedNode)=>({
       inputMetaDataDetails: selectedNode.InputMetadata,
@@ -79,15 +81,7 @@ const useParameterInputDisplay = (props) => {
   const { resolve, setupNodeBindingData } = metaDataService(inputMetaDataDetails);
   const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
 
-  const getWorkSpaceStore = createSelector(
-    (state) => state.workspaceStore,
-    (workSpaceStore) => ({
-      isPublished: workSpaceStore.isPublished,
-      isCanvasLocked: workSpaceStore.isCanvasLocked,
-    })
-  );
-
-  const {isPublished, isCanvasLocked} = useSelector(getWorkSpaceStore);
+  const isCanvasLocked= useSelector(store => store.workspaceStore.isCanvasLocked);
 
   const dispatch = useDispatch();
   const { t } = useTranslation();
@@ -357,15 +351,14 @@ const useParameterInputDisplay = (props) => {
     handleArresterTableDialogPopup,
     loading,
     inputMetaDataDetails,
-    isPublished,
-    initParamObject,
     initInputKeys,
     isCanvasLocked,
     label,
-    taskId,
     currentStatus,
     studyResourceGroupId,
-    isViewerRole
+    isViewerRole,
+    isArresterTask,
+    isFileEstimationRequired
   };
 };
 export default useParameterInputDisplay;

@@ -205,15 +205,8 @@ const styles = {
   }),
   inputDefaultStyle: css({
     width: "169px",
-    "& .HvBaseInput-inputRootFocused": {
-      boxShadow: "none",
-    },
     "& .HvBaseInput-inputRoot": {
       height: "32px",
-      border: `1px solid ${theme.colors.atmo4}`,
-      "&:hover": {
-        border: `1px solid ${theme.colors.base2}`,
-      },
     },
     "& .HvBaseInput-input": {
       height: "18px",
@@ -221,21 +214,11 @@ const styles = {
     "& .HvBaseInput-inputBorderContainer": {
       display: "none",
     },
-    "& .HvBaseInput-invalid": {
-      "& .HvBaseInput-inputRoot": {
-        border: `1px solid ${theme.colors.negative}`,
-        "&:hover": {
-          border: `1px solid ${theme.colors.negative}`,
-        },
-      },
-    },
     "& .HvWarningText-root": {
       margin: "auto",
     },
   }),
   checkBox: css({
-    border: "1px solid rgba(65,65,65,0.12)",
-    borderRadius: 4,
     margin: "0px 8px 8px 0px",
     "& .HvCheckBox-label": {
       fontWeight: 600,
@@ -322,8 +305,6 @@ const styles = {
     height: 84,
   }),
   disabledCheckBox: css({
-    border: "1px solid rgba(65,65,65,0.12)",
-    borderRadius: 4,
     margin: "0px 8px 8px 0px",
     cursor: "not-allowed",
     "& .HvCheckBox-label": {
@@ -679,7 +660,7 @@ function CreateNewProject(props) {
                     }}
                     disabled={!isNewProject && index !== stations.length - 1}
                   >
-                    <CloseXS size="S"></CloseXS>
+                    <CloseXS size="xs"></CloseXS>
                   </HvButton>
                 )
               }

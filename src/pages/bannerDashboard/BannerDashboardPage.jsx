@@ -101,10 +101,6 @@ const BannerDashboardPage = (props) => {
       },
       "& .HvBaseInput-inputRoot": {
         height: "32px",
-        border: bannerActivate ? `1px solid ${theme.colors.atmo4}` : "unset",
-        "&:hover": {
-          border: `1px solid ${theme.colors.base2}`,
-        },
       },
       "& .HvBaseInput-input": {
         margin: bannerActivate && "0px",
@@ -128,9 +124,6 @@ const BannerDashboardPage = (props) => {
       "& .HvTypography-label": {
         lineHeight: "18px"
       },
-      "& .HvBaseInput-inputRoot:hover": {
-        border: bannerActivate ? "": "unset !important"
-      }
     }),
     typeStyle: css({
       "& .HvBaseDropdown-header": {
@@ -187,7 +180,6 @@ const BannerDashboardPage = (props) => {
     switchStyle: css({
       display: "flex",
       paddingBottom: "16px",
-      width: "135px",
       alignItems:"center",
       "& .HvTypography-body": {
         padding: "7px 0px 7px 10px",

@@ -35,7 +35,6 @@ function FormulasWindow(props) {
     evaluateClickHandler,
     insetValuesClickHandler,
     dropDownOptions,
-    setDropDownOptions,
     showValidationIcons,
     resetIconDisplay,
     resetParameterValues,
@@ -219,7 +218,6 @@ function FormulasWindow(props) {
                   setExpressionList={setExpressionList}
                   expressionDetails={expression}
                   dropDownOptions={dropDownOptions}
-                  setDropDownOptions={setDropDownOptions}
                   showValidationIcons={showValidationIcons}
                   resetIconDisplay={resetIconDisplay}
                   isNew={isNew}
@@ -284,11 +282,6 @@ FormulasWindow.propTypes = {
   readOnly: PropTypes.bool,
   formulaWindowDisplay: PropTypes.bool,
   updateFormulaWindowDisplay: PropTypes.func,
-};
-
-FormulasWindow.defaultProps = {
-  formulaWindowDisplay: true,
-  updateFormulaWindowDisplay: {},
 };
 
 export default React.memo(FormulasWindow);

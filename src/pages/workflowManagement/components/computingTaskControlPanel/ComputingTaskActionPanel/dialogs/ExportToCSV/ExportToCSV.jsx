@@ -20,7 +20,7 @@ import { DocCSV, Down } from "@hitachivantara/uikit-react-icons";
 import { useTranslation } from "react-i18next";
 import FormControlLabel from "@mui/material/FormControlLabel";
 import useExportToCSV from "./useExportToCSV";
-import { EXCLUDE_FROM_EXPORT, PARAMETER, CTL_HARMONICS_TASKID} from "@core/constants";
+import { EXCLUDE_FROM_EXPORT, PARAMETER} from "@core/constants";
 import { css } from "@emotion/css";
 
 const ExportToCSV = (props) => {
@@ -166,7 +166,7 @@ const ExportToCSV = (props) => {
     isError,
     checkboxChecked,
     outputObjectLength,
-    taskId
+    additionalConfigurationDetails
   } = useExportToCSV(props);
 
   const styling = styles;
@@ -376,7 +376,7 @@ const ExportToCSV = (props) => {
             </HvWarningText>
           ) : null}
           {getInputAccordion()}
-          {!(CTL_HARMONICS_TASKID.includes(taskId)) ? (
+          {!(additionalConfigurationDetails?.IsFileProducer) ? (
           <HvTypography variant="xxsTitle" className={styling.outputParamLabel}>
             {t("OutputParameterLabel")}
           </HvTypography>) : null}

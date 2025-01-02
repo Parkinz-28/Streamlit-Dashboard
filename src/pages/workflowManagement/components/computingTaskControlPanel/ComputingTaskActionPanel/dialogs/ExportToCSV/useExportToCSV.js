@@ -20,6 +20,7 @@ const useExportToCSV = (props) => {
     const [isCheckAll, setIsCheckAll] = useState(true);
     const [isError, setIsError] = useState(false);
     const [checkboxChecked, setCheckboxChecked] = useState(true);
+    const additionalConfigurationDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.additional_configuration);
 
     const dataExport = (e, val) => {
         const modifiedObject = parameter?.map((group) => {
@@ -270,7 +271,8 @@ const useExportToCSV = (props) => {
       isError,
       checkboxChecked,
       outputObjectLength,
-      taskId
+      taskId,
+      additionalConfigurationDetails
     };
 }
 

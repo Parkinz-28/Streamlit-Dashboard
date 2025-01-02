@@ -38,8 +38,8 @@ import {
     COPY_NODES,
     ACTIVE,
     CALCULATE,
-    OTHER_EQUIPMENTS_PH_PH_GROUP_IDS,
     CONTEXT_CLICKED_FLAG,
+    RECALCULATE,
 } from "@core/constants";
 import {
     setProjectIconClick,
@@ -81,6 +81,7 @@ import useDataProcessing from "@customHooks/useDataProcessing";
 import { GET_TASK_DETAILS } from "@core/services/dataService/workSpace/queries";
 import useCalculate from "@customHooks/useCalculate";
 import { formulaEvaluationWrapperRequest } from "@core/services/executionService/formulaEvaluationRequest";
+import useReCalculate from "@customHooks/useReCalculate";
 
 const nodeTypes = {
     text: planeTextNode,
@@ -210,8 +211,10 @@ const useWorkSpaceCanvas = () => {
     const isPanelOpen = useSelector(  (state) => state.workspaceStore.isPanelOpen);
     const shouldTriggerCalculation = useSelector((state) => state.workspaceStore.shouldTriggerCalculation);
     const nodeDetails = useSelector((state) => state?.workspaceStore?.canvas?.selectedNode?.nodeDetails)
-    const isTaskUpgradeInProgress = useSelector(store => store.workspaceStore.isTaskUpgradeInProgress);
+    const additionalConfigurationDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.additional_configuration);    const isTaskUpgradeInProgress = useSelector(store => store.workspaceStore.isTaskUpgradeInProgress);
     const checkToDisplayConfMessage = isAggregatorPanelDirty  ? "AggregatorDirtyWarningMsg" : "DirtyWarningMsg"
+    const { initiateRecalculation } = useReCalculate(updatedAt);
+    const isNonCalculatableTask = useSelector((state) => state.workspaceStore.canvas.selectedNode.additional_configuration?.isNonCalculatableTask ?? false);
 
     useSubscription(
         UPDATE_TIME_SUBSCRIPTION,
@@ -286,14 +289,7 @@ const useWorkSpaceCanvas = () => {
     }, [searchParams]);
 
     useEffect(() => {
-        if (shouldTriggerCalculation) {
-          onCalculate();
-          dispatch(resetCalculationTrigger());
-        }
-    }, [shouldTriggerCalculation])
-
-    useEffect(() => {
-        if (shouldTriggerCalculation) {
+        if (shouldTriggerCalculation && !isNonCalculatableTask) {
           onCalculate();
           dispatch(resetCalculationTrigger());
         }
@@ -1420,6 +1416,7 @@ const useWorkSpaceCanvas = () => {
             setSearchParams({});
             setMultiSelectedNode([]);
             dispatch(controlPanelClose());
+
             reactFlowWrapper.current.focus();
     };
 
@@ -1432,7 +1429,7 @@ const useWorkSpaceCanvas = () => {
         },
       })
         .then(async (res) => {
-          await handlePanelResponseData(res, null);
+          await handlePanelResponseData(res?.data, null);
           dispatch(setPossibleSources(res?.data?.possible_sources));
           dispatch(initiateCalculation({ aliasError: false, triggerCalculate: true, setSearchParams: setSearchParams }));
         })
@@ -1441,8 +1438,7 @@ const useWorkSpaceCanvas = () => {
 
     const getTaskDetailsInOut = async () => {
       dispatch(resetSelectedNode());
-      const isOtherEquipmentsOrPhVoltageTask = OTHER_EQUIPMENTS_PH_PH_GROUP_IDS.includes(nodeDetails?.data?.study_resource_group_id);
-      if (isOtherEquipmentsOrPhVoltageTask) {
+      if (additionalConfigurationDetails?.isFormulasRequired) {
         await getToken(instance, utilityServiceApiRequest).then((data) => {
           const token = data?.accessToken;
           const payload = {
@@ -1462,6 +1458,11 @@ const useWorkSpaceCanvas = () => {
     const handleDropdownClick = (event, item) => {
         if (item.id === CALCULATE) {
             getTaskDetailsInOut();
+            setAnchorEl(null);
+            setOpenContext(false);
+        }
+        if (item.id === RECALCULATE) {
+            initiateRecalculation()
             setAnchorEl(null);
             setOpenContext(false);
         }
@@ -1505,7 +1506,6 @@ const useWorkSpaceCanvas = () => {
                     message: "DeleteNodeWarning",
                 });
             }
-
             reactFlowWrapper.current.focus();
         }
 
@@ -1862,10 +1862,6 @@ const useWorkSpaceCanvas = () => {
         }
     }
 
-    const closeContextPopup = () => {
-        dispatch(setOpenOutdatedContextPopup(false));
-      }
-
     const onSelectionContextMenu = (e, nodes) => {
         setSingleNodeSelectionRubberband([])
         setMultiSelectedNode(nodes)
@@ -1944,20 +1940,16 @@ const useWorkSpaceCanvas = () => {
         setShowPaneContext,
         setClicked,
         setContextEvent,
-        initialClickedData,
         isAggregatorPanelOpen,
         closAggregatorPanel,
-        displaySuccessSnackBar,
         isCanvasLocked,
         isPublished,
-        studyFlag,
         setStudyFlag,
         setStudyId,
         studyId,
         selectedStudies,
         searchParams,
         selectedNode,
-        reactFlowInstance,
         workspaceloading,
         onDiscardChangesAndRefreshClick,
         isAggregatorPanelDirty,
@@ -1968,7 +1960,6 @@ const useWorkSpaceCanvas = () => {
         setDropDownOpenHeader,
         dropDownOpenHeader,
         tagStationToNodes,
-        closeContextPopup,
         openOutdatedContextPopup,
         onSelectionContextMenu,
         allSelectedNodes,

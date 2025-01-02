@@ -101,6 +101,5 @@ function NotFoundView() {
 
 NotFoundView.propTypes = {};
 
-NotFoundView.defaultProps = {};
 
 export default React.memo(NotFoundView);

@@ -13,10 +13,6 @@ const useFormulaExpression = (props) => {
   const [showAutoSuggestion, setShowAutoSuggestion] = useState(false)
   const [suggestionList, setSuggestionList] = useState([]);
   const [toggle, setToggle] = useState(false);
-  const inputMetaDataDetails = useSelector(
-    (state) => state.gatorStore?.InputMetadata
-  );
-  const gatorData = useSelector((state) => state.gatorStore?.gatorRenderData);
   const isFormulaExpressionDirty = useSelector((state) => state.formulasStore.isFromulaFormDirty);
   const { t } = useTranslation();
   const dispatch = useDispatch();
@@ -114,7 +110,10 @@ const handleLeavePage = (e) => {
     props.setExpressionList([...updatedList]);
     props.resetIconDisplay();
   };
-
+  const handleOnChange=(event) =>{
+    updateParameterFormula(event);
+    suggestionListForExpression(event);
+  }
   const updateParameterFormula = (event) => {
     dispatch(makeFormDirty(true));
     const previousValue = props.expressionDetails?.expressionFormula;
@@ -136,39 +135,37 @@ const handleLeavePage = (e) => {
       valueToUpdate = previousTextInArray.join("");
     }
     updateValue(valueToUpdate , props.index , "expressionFormula");
-    setShowAutoSuggestion(false);
   };
-
-  const suggestionListForExpression = (value) => {
-    const previousValue = props.expressionDetails?.expressionFormula;
-    let valueArray = value.match(formulaSplitRegex);
-    if (typeof value !== STRING) return null;
-    if (value === "") return returnOptionsList(props.variablesList)
-    const currentValue = value?.toString().slice(0,-1);
-    if (previousValue?.toString() !== currentValue?.toString() && valueArray?.length > 1) return null;
-    if (valueArray?.length > 0) {
-      const availableVariables = returnOptionsList(props.variablesList)
-      const lastValue = [...valueArray].pop();
-      const mathemticalExpCheck = checkMathemticalSymbols(lastValue)
-      if (mathemticalExpCheck) {
-        return availableVariables
-      }
-      const foundValues = [...availableVariables].filter((variable) =>
-        variable?.label
-          ?.toLowerCase()
-          .startsWith(lastValue.toLowerCase())
+  const suggestionListForExpression = (event)=>{
+    let resultvalues = [];
+    const enteredCurrentValue = event.target.value;
+    let valueArray = enteredCurrentValue.match(formulaSplitRegex) || [''];
+    if(!(typeof enteredCurrentValue !== STRING  || !props.variablesList )){
+      const requiredSuggestionList = returnOptionsList(props.variablesList)
+      const lastValueInValueArray = [...valueArray].pop();
+      const mathemticalExpCheck = checkMathemticalSymbols(lastValueInValueArray)
+      resultvalues=[...requiredSuggestionList];
+      if (lastValueInValueArray.length > 0 && !mathemticalExpCheck) {
+        const filteredValues = resultvalues.filter((variable) =>
+          variable?.label
+        ?.toLowerCase()
+        .startsWith(lastValueInValueArray.toLowerCase())
       );
-      if (foundValues.length === 0) return null;
-      return foundValues
+        resultvalues = [...filteredValues];
+      }  
     }
-  };
-
+    setSuggestionList(resultvalues);
+    setShowAutoSuggestion(true);
+    props.setSelectedIndex(props.index);
+  }
+  
 const handleAutoSuggestion = (event) => {
     const formula = event.target.value;
     let isLastValueSymbol = "";
     if (!formula || (isLastValueSymbol = checkMathemticalSymbols(
       formula.charAt(formula.length - 1)
     ))) {
+      event.stopPropagation();
       setShowAutoSuggestion(true);
       props.setSelectedIndex(props.index);
     } 
@@ -209,19 +206,16 @@ const handleAutoSuggestion = (event) => {
   }
 
   return {
-    inputMetaDataDetails,
-    gatorData,
     updateDropDownValue,
     removeExpressionClickHandler,
-    updateParameterFormula,
     filteredDropDownOptions,
-    suggestionListForExpression,
     showAutoSuggestion,
     handleAutoSuggestion,
     handlingSuggestionClick,
     suggestionList,
     hideSuggestions,
-    setToggle
+    setToggle,
+    handleOnChange
   };
 };
 

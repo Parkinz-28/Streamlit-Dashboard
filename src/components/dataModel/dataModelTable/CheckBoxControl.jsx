@@ -7,11 +7,11 @@ import useControlPermissionService from "@core/controls/useControlPermissionServ
 import styles from "./styles";
 
 function CheckBoxControl(props) {
-  const isPublished = useSelector((state) => state.workspaceStore.isPublished);
   const { groupKey, parameterKey, checkBoxDisplay, defaultValue, currentExecutingStatus, readOnly, checkBoxEnable } = props;
   const dispatch = useDispatch();
   const { getControlPermission } = useControlPermissionService();
   const checkBoxPermission = getControlPermission(AccessData.inputPanelAccess.accessId);
+  const isFileEstimationRequired =  useSelector((state) => state.workspaceStore.canvas.selectedNode.additional_configuration?.isFileEstimationRequired ?? false);
   const styling = styles;
 
   const checkBoxChange = (value,eventType) => {
@@ -22,14 +22,15 @@ function CheckBoxControl(props) {
         valueKey: checkBoxDisplay,
         updateKey: "value",
         value: value,
-        eventType: eventType
+        eventType: eventType,
+        isFileEstimationRequired: isFileEstimationRequired
       })
     );
   };
 
   return (
     <HvCheckBoxWrapper {...AccessData.inputPanelAccess} accessType={AccessType.readOnly}
-      andAccess={currentExecutingStatus || readOnly || isPublished}
+      andAccess={currentExecutingStatus || readOnly}
       id={groupKey + parameterKey + checkBoxDisplay + "-checkbox"}
       checked={defaultValue}
       className = {!checkBoxPermission ? styling.cursorInput : "" }

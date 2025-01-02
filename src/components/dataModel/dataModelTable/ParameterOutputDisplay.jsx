@@ -16,7 +16,7 @@ import { handleOutputValues } from "@core/utilities/misc";
 
 const ParameterOutputDisplay = (props) => {
   const styling = styles;
-  const { groupKey, parameterKey, initOutputValue, outputToggle, isIntregrator, setIsDirty, isProjectArchived, executionStatus } = props;
+  const { groupKey, parameterKey, initOutputValue, outputToggle, isIntregrator } = props;
 
   const [showTextModel, setShowTextModel] = useState(false);
 
@@ -89,9 +89,6 @@ const ParameterOutputDisplay = (props) => {
         <EditTextModelPopUp
           showTextModel={showTextModel}
           setShowTextModel={setShowTextModel}
-          setIsDirty={setIsDirty}
-          isProjectArchived={isProjectArchived}
-          executionStatus={executionStatus}
           type={OUTPUT}
           groupKey={groupKey}
           parameterKey={parameterKey}
@@ -111,9 +108,6 @@ ParameterOutputDisplay.propTypes = {
   initOutputValue: PropTypes.object.isRequired,
   outputToggle: PropTypes.bool,
   isIntregrator: PropTypes.bool,
-  setIsDirty: PropTypes.func,
-  isProjectArchived: PropTypes.bool,
-  executionStatus: PropTypes.string,
 };
 
 export default React.memo(ParameterOutputDisplay);

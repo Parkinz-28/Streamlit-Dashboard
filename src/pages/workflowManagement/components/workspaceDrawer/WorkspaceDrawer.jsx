@@ -23,7 +23,6 @@ import useWorkSpaceDrawer from "./useWorkSpaceDrawer";
 import {
   AGGREGATOR,
   INTEGRATOR,
-  MAX_TASK_DRAWER_NAME_LENGTH,
   MIN_REVISION_NUMBER
 } from "@core/constants";
 import { css } from '@emotion/css';
@@ -67,6 +66,9 @@ const styles = {
     }
   }),
   listStyle: css({
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "space-between",
     height: "60px",
     "&:focus": {
       background: theme.colors.atmo1,
@@ -79,7 +81,6 @@ const styles = {
   }),
   taskName: css({
     fontWeight: "bold",
-    paddingTop: "9px",
     margin: "0",
     textOverflow: "ellipsis",
     overflow: "hidden",
@@ -87,7 +88,7 @@ const styles = {
   }),
   versionName: css({
     marginLeft: 5,
-    paddingTop: 9,
+    paddingTop: 1.1,
     paddingRight: 4,
     fontSize: 10
   }),
@@ -145,27 +146,27 @@ const styles = {
     marginTop: "71px",
   }),
   descriptionListStyle: css({
-    lineHeight: 16,
-    height: 16,
-    width: "100%",
-    whiteSpace: "initial",
-    transform: "translate(44px, -15px)"
+    display: "flex",
+    alignItems: "center"
+  }),
+  listItem: css({
+    display: "flex",
+    alignItems: "center",
+    width:"calc(100% - 32px)",
   }),
   iconStyle: css({
     marginRight: "8px",
-    paddingTop: "8px",
     marginLeft: 4
   }),
   tseIconStyle: css({
     marginRight: "8px",
-    paddingTop: "8px",
     marginLeft: 4
   }),
   iconStyleHeader: css({
     height: 32
   }),
   descriptionStyle: css({
-    width:"86%"
+    width:"80%"
   }),
   disableNode: css({
     cursor: "none",
@@ -178,7 +179,7 @@ const styles = {
       paddingLeft: "0px",
     },
     "& .MuiButtonBase-root": {
-      display:"none !important", 
+      display:"none !important",
     },
     "& .HvCheckBox-label": {
       padding: "0px 6px 0px 6px",
@@ -203,8 +204,8 @@ const styles = {
       width: "0px",
     },
     "& .MuiCheckbox-root":{
-        display:"none !important"
-      },
+      display:"none !important"
+    },
     "& .HvCheckBox-label": {
       padding: "0px 6px 0px 6px",
       lineHeight: "28px",
@@ -225,6 +226,7 @@ const styles = {
   }),
   rapNameVersion: css({
     display: "flex",
+    width: "calc(100% - 72px)"
   }),
   headingStyle: css({
     marginLeft: 8,
@@ -245,9 +247,6 @@ const styles = {
     width: "calc(98vh / 2)",
     paddingTop: "16px"
   }),
-  longTaskNames:css({
-    width:150
-  })
 };
 
 const WorkspaceDrawer = (props) => {
@@ -346,16 +345,16 @@ const WorkspaceDrawer = (props) => {
                 {Object.keys(resourceData).length !== 0 &&
                   Object.values(resourceData.fn_get_list_of_filters).map((data) =>
                   (
-                      <div className={classes.filterButton}>
-                        <HvCheckBox
-                          label={data?.filter_type}
+                    <div className={classes.filterButton}>
+                      <HvCheckBox
+                        label={data?.filter_type}
                         className={`${Array.isArray(symmetricalAsymmtrical) && symmetricalAsymmtrical?.find(sym => data?.filter_type.includes(sym)) === data?.filter_type ? classes.FilterColor : classes.defaultFilterColor}`}
-                          onClick={(e) => {
-                            symmetricalAsymmtricalButton(e, data?.filter_type);
-                          }}
-                        />
-                      </div>
-                    )
+                        onClick={(e) => {
+                          symmetricalAsymmtricalButton(e, data?.filter_type);
+                        }}
+                      />
+                    </div>
+                  )
                   )}
               </div>
             </div>
@@ -363,8 +362,6 @@ const WorkspaceDrawer = (props) => {
               {Object.keys(resourceData).length !== 0 &&
                 Object.values(resourceData.view_study_groups).map(
                   (data, index) => (
-
-
                     <HvAccordion
                       id={"item1" + [index]}
                       label={data?.name}
@@ -403,85 +400,83 @@ const WorkspaceDrawer = (props) => {
                                 return insideData;
                             })
                             .map((insideData, index) => {
-                              let revisionNumber = insideData.revision !== MIN_REVISION_NUMBER ? t("RevisionNumber",{number:insideData.revision}) : "";
-                              return(
-                              <>
-                                <HvListItem
-                                  draggable
-                                  key={index}
-                                  disableGutters
-                                  startAdornment={
-                                    <div><img
-                                      alt=''
-                                      src={
-                                        getTaskIcon(insideData?.node_icons)
-                                      }
-                                      className={insideData?.node_icons ? classes.tseIconStyle : classes.iconStyle}
-                                    ></img></div>
-                                  }
-                                  onDragStart={(event) => {
-                                    getTaskIcon(insideData?.node_icons )
-                                    props.setDropDownOpen(false);
-                                    props.setDropDownOpenHeader(false);
-                                    event.dataTransfer.setData("text/plain", "");
-                                    event.dataTransfer.setDragImage(createDragImage(imageSrc), 0, 0);
+                              let revisionNumber = insideData.revision !== MIN_REVISION_NUMBER ? t("RevisionNumber", { number: insideData.revision }) : "";
+                              return (
+                                <div key={insideData?.task_id}>
+                                  <HvListItem
+                                    draggable
+                                    disableGutters
+                                    startAdornment={
+                                      <div className={classes.listItem}>
+                                        <img
+                                          alt=''
+                                          src={
+                                            getTaskIcon(insideData?.node_icons)
+                                          }
+                                          className={insideData?.node_icons ? classes.tseIconStyle : classes.iconStyle}
+                                        ></img>
+                                        <div className={classes.rapNameVersion}>
+                                          <HvTypography
+                                            component="span"
+                                            className={classes.taskName} 
+                                          >
+                                            <HvOverflowTooltip
+                                              data={
+                                                insideData.task_name
+                                                  ? insideData.task_name
+                                                  : t("NoTaskFound")
+                                              }
+                                            />
+                                          </HvTypography>
+                                          <HvTypography
+                                            variant="body"
+                                            className={classes.versionName}
+                                          >
+                                            {insideData?.task_type ===
+                                              AGGREGATOR[1] ||
+                                              insideData?.task_type ===
+                                              INTEGRATOR[1]
+                                              ? ""
+                                              : insideData.version
+                                                ? `${"v"}${insideData.version} ${revisionNumber}`
+                                                : t("NoTaskFound")}{" "}
+                                          </HvTypography>
+                                        </div>
+                                      </div>
+                                    }
+                                    onDragStart={(event) => {
+                                      getTaskIcon(insideData?.node_icons)
+                                      props.setDropDownOpen(false);
+                                      props.setDropDownOpenHeader(false);
+                                      event.dataTransfer.setData("text/plain", "");
+                                      event.dataTransfer.setDragImage(createDragImage(imageSrc), 0, 0);
 
-                                    onDragStart(event, JSON.stringify(insideData));
-                                    handleDragEnd();
-                                  }}
-                                  className={`${classes.listStyle} ${(insideData?.task_type === INTEGRATOR[1] &&
+                                      onDragStart(event, JSON.stringify(insideData));
+                                      handleDragEnd();
+                                    }}
+                                    className={`${classes.listStyle} ${(insideData?.task_type === INTEGRATOR[1] &&
                                       integratorNode?.length === 1) ||
-                                    (insideData?.task_type === AGGREGATOR[1] &&
-                                      aggregatorNode?.length === 1)
+                                      (insideData?.task_type === AGGREGATOR[1] &&
+                                        aggregatorNode?.length === 1)
                                       ? classes.disableNode
                                       : ""
-                                  }`}
-                                >
-                                  <div className={classes.rapNameVersion}>
-                                    <HvTypography component="span"
-                                      className={`${classes.taskName} ${insideData.task_name?.length > MAX_TASK_DRAWER_NAME_LENGTH && classes.longTaskNames}`}
-                                    >
-                                      <HvOverflowTooltip data={insideData.task_name
-                                            ? insideData.task_name
-                                        : t("NoTaskFound")}
-                                      />
-                                    </HvTypography>
-                                    <HvTypography
-                                      variant="body"
-                                      className={classes.versionName}
-                                    >
-                                      {insideData?.task_type === AGGREGATOR[1] ||
-                                      insideData?.task_type === INTEGRATOR[1]
-                                        ? ""
-                                        : insideData.version
-                                        ? `${"v"}${insideData.version} ${revisionNumber}`
-                                        : t("NoTaskFound")}{" "}
-                                    </HvTypography>
-                                  </div>
-
-                                  {insideData.description !== "" && (
-
-                                    <div
-                                      className={classes.descriptionListStyle}
-                                    >
-                                        <HvTypography
-                                          variant='caption1'
-                                        >
-                                          <HvOverflowTooltip classes={{tooltipAnchor:classes.descriptionStyle}} data={insideData.description
-                                            ? insideData.description : t("TaskDescriptionMissing")} />
-                                            </HvTypography>
-
-                                    </div>
-                                  )}
-                                </HvListItem>
-                              </>
-
-                            )})
+                                      }`}
+                                  >
+                                    {insideData.description !== "" && (
+                                      <HvTooltip title={insideData.description}>
+                                        <div>
+                                        <Info />
+                                        </div>
+                                      </HvTooltip>
+                                    )}
+                                  </HvListItem>
+                                </div>
+                              )})
                         ) : (
                           <div className={classes.headerContent}>
                             <Info />
                             <HvLabel>{`${t("NoTaskFound")} ${data?.name
-                            }`}</HvLabel>
+                              }`}</HvLabel>
                           </div>
                         )}
                       </HvListContainer>

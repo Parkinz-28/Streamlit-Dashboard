@@ -20,12 +20,9 @@ const SortSearchTemplate = ({ handleSearchChange, handleDropDownChange, selected
             display: "flex",
             justifyContent: "space-between"
         }),
-        main: css({
-            width: "16%"
-        }),
         buttonMargin: css({
             margin: "0px 10px 0px 0px",
-            width: "210px",
+            width: "auto",
             height: "32px"
         }),
         settingInfoStyle:css({
@@ -41,7 +38,8 @@ const SortSearchTemplate = ({ handleSearchChange, handleDropDownChange, selected
             lineHeight: "21px"
           }),
           infoSortDropDownStyle: css({
-            display: "flex"
+            display: "flex",
+            gap:"16px"
           })
     };
 
@@ -51,7 +49,6 @@ const SortSearchTemplate = ({ handleSearchChange, handleDropDownChange, selected
     return (
         <HvContainer className={classes.mainCointainer}>
             <HvInput
-                className={classes.main}
                 placeholder={t("SearchTemplates")}
                 type="search"
                 onChange={(e,value) => handleSearchChange(value)}
@@ -75,6 +72,7 @@ const SortSearchTemplate = ({ handleSearchChange, handleDropDownChange, selected
                 })
                 )}
                 onChange={(selectedOption) => handleDropDownChange(selectedOption)}
+                variableWidth
             />
             </div>
         </HvContainer>

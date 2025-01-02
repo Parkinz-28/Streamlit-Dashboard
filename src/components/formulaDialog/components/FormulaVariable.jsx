@@ -51,7 +51,7 @@ function FormulaVariable(props) {
   const isNew = props.isNew;
   const styles ={
     bindingButton: css({
-      minWidth: 45,
+      minWidth: 32,
       padding: 0,
       backgroundColor: !isNew ? `unset !important`: '',
     }),
@@ -75,12 +75,13 @@ function FormulaVariable(props) {
       fontSize: "large",
     }),
     bindedTextStyle: css({
+      height: "32px",
       textDecoration: "none",
       fontSize: "small",
       textAlign: "right",
       background: theme.colors.neutral_20,
       padding: "8px 10px 0px 0px",
-      minWidth: 95,
+      minWidth: 100,
       marginRight: 2,
       fontStyle:
         bindedValue(props.variableDetails?.value) === EMPTY_VAL ||
@@ -90,10 +91,9 @@ function FormulaVariable(props) {
     }),
     variableNameStyles: css({
       minWidth: 160,
-      marginRight: 2,
+      marginRight: 4,
     }),
     variableValueSectionStyles: css({
-      border: isNew ? `1px solid ${theme.colors.atmo3}` : "",
       minWidth: 140,
       display: "flex",
       marginRight: 2,
@@ -102,7 +102,7 @@ function FormulaVariable(props) {
       },
     }),
     variableValueStyles: css({
-      width: 90,
+      width: "calc(100% - 32px)",
     }),
     inputDefaultStyles: css({
       "& .HvBaseInput-inputBorderContainer": {
@@ -116,7 +116,7 @@ function FormulaVariable(props) {
       },
       "& .HvBaseInput-root": {
         "& .HvBaseInput-inputRoot": {
-          height: 29,
+          height: 32,
           marginTop: 1,
         },
       },
@@ -133,11 +133,16 @@ function FormulaVariable(props) {
       paddingRight: 8
     }),
     borderStyles: css({
-      border: `1px solid ${
-        props.variableDetails?.errors
-          ? theme.colors.brand
-          : theme.colors.atmo3
-      }`,
+      "& .HvBaseInput-root": {
+        "& .HvBaseInput-inputRoot": {
+          border: `1px solid ${
+            props.variableDetails?.errors
+              ? theme.colors.brand
+              : ""
+          }`,
+        },
+      },
+      
     }),
   };
   const classes = styles;
@@ -155,7 +160,7 @@ function FormulaVariable(props) {
           value={props.variableDetails?.name ?? ""}
         ></HvInputWrapper>
         {props.variableDetails?.isBinding ? (
-          <>
+          <div style={{display:"flex"}}>
             <HvTooltip
               className={classes.bindedBtnStyle}
               title={
@@ -196,13 +201,14 @@ function FormulaVariable(props) {
                 />
               </HvTypography>
             </HvTooltip>
-          </>
+          </div>
         ) : (
           <div className={classes.variableValueSectionStyles}>
             <HvButtonWrapper {...AccessData.formaulaBindingAccess} accessType={AccessType.enablement}
               id={"variable-bind-"+ props.variableDetails.order}
               className={classes.bindingButton}
               variant="secondaryGhost"
+              icon
               startIcon={<img alt="bindingIcon" src={ICONS.BIND} />}
               onClick={() => { 
                 if(isNew)
@@ -275,13 +281,6 @@ FormulaVariable.propTypes = {
   variableDetails: PropTypes.object,
   isNew: PropTypes.bool,
   aliasesList: PropTypes.object
-};
-
-FormulaVariable.defaultProps = {
-  validateAllVariables: {},
-  variableDetails: {},
-  isNew: false,
-  aliasesList: {}
 };
 
 export default React.memo(FormulaVariable);

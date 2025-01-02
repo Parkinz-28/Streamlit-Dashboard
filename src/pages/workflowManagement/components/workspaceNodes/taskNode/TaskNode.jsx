@@ -79,7 +79,6 @@ const TaskNode = (props) => {
   
   const Success = statusData?.task_instance_execution?.[0]?.execution_status  === taskExecutionStatus.Success;
   const Fail = statusData?.task_instance_execution?.[0]?.execution_status === taskExecutionStatus.Failed;
-  const isPublished = useSelector((state) => state.workspaceStore.isPublished);
   const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
   const isCanvasLocked = useSelector((store) => store.workspaceStore.isCanvasLocked);
 
@@ -418,7 +417,7 @@ const TaskNode = (props) => {
             adjustCanvasViewport(textareaRef, reactFlowInstance)
           }}
           readOnly={disabled}
-          onDoubleClick={() => isPublished || !getControlPermission(AccessData.editInputPopup.accessId) || isViewerRole || isCanvasLocked ? null : onDoubleClick()}
+          onDoubleClick={() => !getControlPermission(AccessData.editInputPopup.accessId) || isViewerRole || isCanvasLocked ? null : onDoubleClick()}
           onKeyDown={(e) => handleKeyDown(e)}
           maxLength="49"
           onBlur={(e) => {

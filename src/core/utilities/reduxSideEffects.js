@@ -1,9 +1,9 @@
 import { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { getFileEstimationOnCtrlPanelLoad } from "@pages/workflowManagement/components/store/workspaceSlice";
-import { CTL_HARMONICS_TASKID } from "@core/constants";
 
 const useReduxSideEffects = () => {
+  const isFileEstimationRequired =  useSelector((state) => state.workspaceStore.canvas.selectedNode.additional_configuration?.isFileEstimationRequired);
   const dispatch = useDispatch();
   const taskId = useSelector(
     (state) =>
@@ -13,7 +13,7 @@ const useReduxSideEffects = () => {
     (state) => state.workspaceStore.OperatingPoint
   );
   useEffect(() => {
-    if (CTL_HARMONICS_TASKID.includes(taskId) && OperatingPoint != null) {
+    if (isFileEstimationRequired && OperatingPoint != null) {
       dispatch(getFileEstimationOnCtrlPanelLoad());
     }
   }, [taskId, OperatingPoint]);

@@ -128,7 +128,7 @@ const useFormulasDialog = (props) => {
     SIPL: SIPLANDLIPLINITIALSTATE,
     LIPL: SIPLANDLIPLINITIALSTATE,
   };
-  const isArchivedOrPublished = isCanvasLocked || isPublished;
+
   let expressionErrorArray = [];
 
   const { loading: loadingPredefinedLiplSipl, data: predefinedLiplSiplData } =
@@ -826,7 +826,8 @@ const useFormulasDialog = (props) => {
     predefinedLiplSiplData,
     tempExpressions,
     showValues,
-    isArchivedOrPublished
+    isCanvasLocked,
+    isPublished
   };
 };
 

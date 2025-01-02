@@ -1,9 +1,8 @@
-import React, { useState, useRef } from 'react';
+import React from 'react';
 import { Info } from "@hitachivantara/uikit-react-icons";
-import { HvButton, HvTypography, theme } from "@hitachivantara/uikit-react-core";
+import { HvTooltip, HvTypography, theme } from "@hitachivantara/uikit-react-core";
 import { useTranslation } from 'react-i18next';
 import { useSelector } from 'react-redux';
-import { Popper } from '@mui/material';
 import PropTypes from 'prop-types';
 import { css } from "@emotion/css";
 
@@ -28,56 +27,33 @@ function NodeInfoTooltip({ isModifiedDataModel }) {
 
   const { t } = useTranslation();
   const classes = styles;
-  const [showTooltip, setShowTooltip] = useState(false);
-  const ref = useRef(null);
   const selectedTaskNodeDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.nodeDetails);
 
   return (
-    <>
-      <HvButton
-        variant="semantic"
-        icon
-        aria-label="Info"
-        ref={ref}
-        onMouseLeave={() => setShowTooltip(false)}
-        onMouseOver={() => setShowTooltip(true)}
+      <HvTooltip
+        title={
+          <div>
+            <HvTypography
+              className={classes.taskGroupTitle}
+              variant="label"
+            >
+              {t("DerivedFrom")}: {selectedTaskNodeDetails?.data?.taskName} {isModifiedDataModel && <span>({t("Modified")})</span>}
+            </HvTypography>
+            <HvTypography variant="body">
+              {selectedTaskNodeDetails?.data?.description}
+            </HvTypography>
+            <HvTypography
+              className={classes.versionGroup}
+              variant="body"
+            >
+              {t("version")} {selectedTaskNodeDetails?.data?.version}
+            </HvTypography>
+          </div>
+        }
+        placement='bottom'
       >
         <Info />
-      </HvButton>
-      <Popper
-        open={showTooltip}
-        anchorEl={ref.current}
-        placement="bottom-start"
-        className={classes.popperStyle}
-        modifiers={[
-          {
-            name: "flip",
-            enabled: true,
-            options: {
-              altBoundary: false,
-              rootBoundary: "viewport",
-              padding: 8,
-            },
-          },
-        ]}
-      >
-        <HvTypography
-          className={classes.taskGroupTitle}
-          variant="label"
-        >
-          {t("DerivedFrom")}: {selectedTaskNodeDetails?.data?.taskName} {isModifiedDataModel && <span>({t("Modified")})</span>}
-        </HvTypography>
-        <HvTypography variant="body">
-          {selectedTaskNodeDetails?.data?.description}
-        </HvTypography>
-        <HvTypography
-          className={classes.versionGroup}
-          variant="body"
-        >
-          {t("version")} {selectedTaskNodeDetails?.data?.version} 
-        </HvTypography>
-      </Popper>
-    </>
+      </HvTooltip>
   )
 }
 

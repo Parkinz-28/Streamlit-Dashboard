@@ -56,7 +56,7 @@ const ConfirmationView = () => {
         >
           {t("cancelPopup")}
         </HvButton>
-        <HvButton className={submitButtonText !== OK && classes.deleteButton}  id="confirmation-dialog-ok-btn" onClick={handleClickOK} autoFocus variant={"secondaryGhost"}>
+        <HvButton className={submitButtonText !== OK}  id="confirmation-dialog-ok-btn" onClick={handleClickOK} autoFocus variant={"negative"}>
           {t(submitButtonText)}
         </HvButton>
       </>)

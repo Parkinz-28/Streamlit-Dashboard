@@ -275,7 +275,6 @@ const useProjectManagement = () => {
     allProjectsCalled,
     allProjectsRefetch,
     handleChange,
-    filterStatusDetails,
     displayNewProjectButton
   };
 };

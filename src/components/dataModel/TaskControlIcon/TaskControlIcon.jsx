@@ -1,11 +1,10 @@
 import React from 'react';
 import { ICONS } from "@assets/icons/icons";
 import { css } from "@emotion/css";
-import { useTranslation } from "react-i18next";
 import PropTypes from "prop-types";
 import { HvTooltip, HvTypography, theme } from "@hitachivantara/uikit-react-core";
 import { integratorStatus, taskNodeTypes } from "@core/enums";
-import { MAX_TASK_NAME_LENGTH , NO_TAG } from "@core/constants";
+import { MAX_TASK_NAME_LENGTH , NO_TAG,   MARK_SUCCESS } from "@core/constants";
 
 const TaskControlIcon = ({ Status, label, type, disabledTask, id ,station}) => {
     const styles = {
@@ -102,7 +101,6 @@ const TaskControlIcon = ({ Status, label, type, disabledTask, id ,station}) => {
         })
     };
     const classes = styles;
-    const { t } = useTranslation();
     const status = Status !== undefined ? Status : '';
     const latestStatusStyle = `${status === integratorStatus.Latest ? classes.greenNodeStyle : classes.transparentNodeStyle}`;
     const nodeExcutionStyle = `${(status === integratorStatus.Outdated || status === integratorStatus.Available || status === integratorStatus.NotAvailable) ?
@@ -112,7 +110,7 @@ const TaskControlIcon = ({ Status, label, type, disabledTask, id ,station}) => {
     return (
         <div className={classes.parentBox}>
             <span
-                className={`${Status === t("Success")
+                className={`${Status === MARK_SUCCESS
                         ? classes.blueNodeStyle
                         : nodeExcutionStyle
                     } ${disabledTask ? classes.disablingText : ""}`}

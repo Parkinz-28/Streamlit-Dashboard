@@ -120,7 +120,7 @@ const styles = {
         alignItems: "flex-end",
         padding: "10px",
         position: "absolute",
-        bottom: "8px",
+        bottom: "0px",
         width: "calc(100% - 5px)",
     }),
 };

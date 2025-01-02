@@ -8,7 +8,6 @@ import { HvDropdownWrapper } from "@core/controls/Wrappers";
 import { AccessData, AccessType } from "@core/controlAccessIds";
 import useControlPermissionService from "@core/controls/useControlPermissionService";
 function DropDownControl(props) {
-  const isPublished = useSelector((state) => state.workspaceStore.isPublished);
   const {
     groupKey,
     parameterKey,
@@ -22,9 +21,10 @@ function DropDownControl(props) {
   const styling = styles;
   const { getControlPermission } = useControlPermissionService();
   const hasAccessPermission = getControlPermission(AccessData.inputPanelAccess.accessId);
+  const isFileEstimationRequired =  useSelector((state) => !!state.workspaceStore.canvas.selectedNode.additional_configuration?.isFileEstimationRequired);
   return (
     <HvDropdownWrapper {...AccessData.inputPanelAccess} accessType={AccessType.readOnly}
-      andAccess={readOnly || isPublished}
+      andAccess={readOnly}
       id={parameterKey + "-dropdown1"}
       singleSelectionToggle={false}
       disabled={props?.isEnabled || !hasAccessPermission}
@@ -46,12 +46,14 @@ function DropDownControl(props) {
             valueKey: valueKey,
             updateKey: "value",
             value: e?.label,
-            eventType: EventType.onChange
+            eventType: EventType.onChange,
+            isFileEstimationRequired: isFileEstimationRequired
         })
         );
       }}
       hasTooltips={true}
       title={selectedDropDownValue}
+      variableWidth = {props.variableWidth}
     />
   );
 }
@@ -59,7 +61,8 @@ function DropDownControl(props) {
 DropDownControl.propTypes = {
   keyPath: PropTypes.string,
   readOnly: PropTypes.bool,
-  isEnabled: PropTypes.bool
+  isEnabled: PropTypes.bool,
+  variableWidth: PropTypes.bool
 };
 
 export default React.memo(DropDownControl);

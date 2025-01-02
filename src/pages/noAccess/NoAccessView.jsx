@@ -182,6 +182,5 @@ function NoAccessView() {
 
 NoAccessView.propTypes = {};
 
-NoAccessView.defaultProps = {};
 
 export default React.memo(NoAccessView);

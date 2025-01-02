@@ -36,7 +36,7 @@ const useFormulaVariable = (props) => {
   const [anchorEl, setAnchorEl] = useState(null);
   const [displayEdit, setDisplayEdit] = useState(true);
 
-  const {label, taskId, nodeId} = useSelector((state) => {
+  const {label} = useSelector((state) => {
     const nodeDetails = state.workspaceStore.canvas.selectedNode.nodeDetails;
     return {
       label: nodeDetails?.data?.label,
@@ -45,11 +45,8 @@ const useFormulaVariable = (props) => {
     };
   });
   const workSpaceNodes = useSelector((state) => state.workspaceStore.canvas.workSpace.Nodes);
-  const workSpaceId = useSelector((state) => state.workspaceStore.canvas.workSpace.workspaceId);
-  const isPublished = useSelector((state) => state.workspaceStore.isPublished);
   const isAggregatorDirty = useSelector((state) => state.gatorStore?.IsAggreInputDirty);
 
-  const availableNodesForBinding = workSpaceNodes?.filter((e) => e?.id !== nodeId);
 
   useEffect(() => {
     if (props.isFormulaWindowDirty) {
@@ -265,9 +262,7 @@ const useFormulaVariable = (props) => {
     sourceNodeName,
     setSourceNodeName,
     bindingPopupVisibility,
-    label, taskId,
-    availableNodesForBinding,
-    workSpaceId,
+    label,
     boundDataCallBack,
     removeVariableCLickHandler,
     updateVariableName,
@@ -282,8 +277,7 @@ const useFormulaVariable = (props) => {
     displayEdit,
     handleBindNavigation,
     isFormulaBinding,
-    setIsFormulaBinding,
-    isPublished
+    setIsFormulaBinding
   };
 };
 

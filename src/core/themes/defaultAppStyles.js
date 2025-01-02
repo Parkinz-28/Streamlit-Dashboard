@@ -12,23 +12,9 @@ export const defaultAppStyles = {
         "& .HvBaseInput-inputRootFocused": {
             boxShadow: 'none'
         },
-        "& .HvBaseInput-inputRoot": {
-            border: `1px solid ${theme.colors.atmo4}`,
-            "&:hover": {
-                border: `1px solid ${theme.colors.base2}`,
-            }
-        },
         "& .HvBaseInput-inputBorderContainer": {
             display: "none",
         },
-        "& .HvBaseInput-invalid": {
-            "& .HvBaseInput-inputRoot": {
-                border: `1px solid ${theme.colors.negative}`,
-                "&:hover": {
-                    border: `1px solid ${theme.colors.negative}`,
-                }
-            },
-        }
     }),
     secondaryLayoutBtn: css({
         "& .HvButton-root": {

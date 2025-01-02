@@ -52,7 +52,6 @@ function TSETaskControlPanelView(props) {
     isViewerRole,
     onDownloadClick,
     openTseExportDialog,
-    setOpenTseExportDialog,
     closeTseExportDialog,
     isInputsHasAnyValidationErrors,
     versionNum,
@@ -64,7 +63,6 @@ function TSETaskControlPanelView(props) {
     taskName,
     description,
     nodeDetails,
-    isArchivedOrPublished,
     checkIsValid
   } = useTSEControlPanel(props);
 
@@ -196,7 +194,7 @@ function TSETaskControlPanelView(props) {
               </div>
               <div className={classes.leftPanelHeader} >
               {!isViewerRole &&
-                !isArchivedOrPublished &&
+                !isCanvasLocked &&
                 !loadingInOut &&
                 isEdit !== true && (
                   <SaveDraftView
@@ -205,7 +203,7 @@ function TSETaskControlPanelView(props) {
                     checkIsValid={checkIsValid}
                   />
                 )}
-              {!loadingInOut && !isArchivedOrPublished && !isViewerRole && (
+              {!loadingInOut && !isCanvasLocked && !isViewerRole && (
                 <>
                   {isEdit !== true ? (
                     <HvButtonWrapper {...AccessData.inputPanelAccess}
@@ -236,6 +234,7 @@ function TSETaskControlPanelView(props) {
                 id="download_dropdown"
                 keepOpened={false}
                 dataList={dropDownMenus}
+                placement = "left"
                 onContainerCreation={() => {}}
                 onClick={(e, item) => {
                   onDownloadClick(item);
@@ -292,7 +291,6 @@ function TSETaskControlPanelView(props) {
           {openTseExportDialog && (
             <ExportTseToExcel
               openTseExportDialog={openTseExportDialog}
-              setOpenTseExportDialog={setOpenTseExportDialog}
               closeTseExportDialog={closeTseExportDialog}
               taskId={taskId}
               taskInstanceId={taskInstanceId}
