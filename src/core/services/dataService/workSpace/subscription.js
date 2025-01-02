@@ -19,9 +19,11 @@ export const GET_NODE_STATUS_ID = gql`
       task_instance_id
       invalid {
         task_instance_id
-
         workspace_id
         type
+      }
+      task_instance {
+        is_recalculation_needed
       }
     }
   }
