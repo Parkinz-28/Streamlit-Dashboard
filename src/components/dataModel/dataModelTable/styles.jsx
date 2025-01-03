@@ -194,7 +194,7 @@ const styles = {
     }
   }),
   taskSelectorBindingBtn: css({
-    width: 260,
+    width: 299,
     display: "flex",
     borderLeft: `1px solid ${theme.colors.atmo4}`,
     "& .HvButton-ghostDisabled": {
@@ -734,12 +734,9 @@ const styles = {
   }),
   dropdownBindingStyle:css({
     background: theme.colors.neutral_20,
-    width: 260,
+    width: 299,
     height: 31,
-    justifyContent: "flex-end",
-     '& .HvBaseDropdown-header':{
-      background: "#D3E3F6",
-    }
+    justifyContent: "flex-end"
   }),
   fontItalicStyle: css({
     fontWeight: "bold",

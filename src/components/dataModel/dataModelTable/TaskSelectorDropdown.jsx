@@ -62,8 +62,8 @@ function TaskSelectorDropdown({nodeSelectorFilter, parameterKey, groupKey, param
 
   const onTaskNodeSelection = (selectedNode) => {
     const sourceNodeId = selectedNode.id;
-    const nodeData = { // need to check
-      sourceParamValue : null,
+    const nodeData = {
+      sourceParamValue :  selectedNode.param_for_data_binding?.value,
       sourceParamUnitValue : null,
       sourceNodeId,
       sourceParamterOrigin : selectedNode.param_for_data_binding?.origin,
@@ -133,8 +133,7 @@ function TaskSelectorDropdown({nodeSelectorFilter, parameterKey, groupKey, param
               />
             ),
             selected:
-              option.node_id.toString() === selectedNodeId?.toString() &&
-              hasBinding(initInputKeys),
+              option.node_id.toString() === selectedNodeId?.toString()
           };
         })}
         onChange={onTaskNodeSelection}
