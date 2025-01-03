@@ -57,6 +57,9 @@ const styles ={
   }),
   disableBtn: css({
     backgroundColor: "unset !important"
+  }),
+  disableBtnBorder: css({
+    border: `1px solid ${theme.colors.atmo3}`
   })
 };
 
@@ -91,7 +94,7 @@ const MmntArresterInitialButton = ({
           onClick: onAddParameterClick,
           iconSrc: isDisabled ? ICONS.MMnTCONTROL_PANEL_DISABLED_ICON : ICONS.MMnTCONTROL_PANEL_ICON,
           iconAlt: t("AddParameterIconAlt"),
-          className: `${(isDisabled) && classes.disableBtn} ${classes.addButton}`,
+          className: `${(isDisabled) && (classes.disableBtn, classes.disableBtnBorder)} ${classes.addButton}`,
           label: t("AddParameters"),
           disabled: isDisabled
         };
