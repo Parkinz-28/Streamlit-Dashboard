@@ -75,8 +75,6 @@ function TaskSelectorDropdown({nodeSelectorFilter, parameterKey, groupKey, param
     }
 
     const { metaDataKey, aliasesData } = setupNodeBindingData(nodeData)
-
-    if (checkCircular === "false" || checkCircular === null) {
       dispatch(
         updatedBindingValueInControlPanel({
           groupKey: groupKey,
@@ -87,7 +85,6 @@ function TaskSelectorDropdown({nodeSelectorFilter, parameterKey, groupKey, param
           aliasesData: aliasesData,
         })
       );
-    }
   };
 
   return (
@@ -118,6 +115,7 @@ function TaskSelectorDropdown({nodeSelectorFilter, parameterKey, groupKey, param
 
       <HvDropdownWrapper
         className={`${styling.dropDownWithIcon}`}
+        classes={{ rootList: styling.dropdownListContainerInner, container:styling.dropdownListContainerOuter }}
         id = {parameterKey + "InputValue"}
         status="valid"
         variableWidth={ true }
@@ -126,7 +124,7 @@ function TaskSelectorDropdown({nodeSelectorFilter, parameterKey, groupKey, param
             id: option.node_id,
             ...option,
             label: (
-              <TaskControlIcon className={styling.taskContolIcon}
+              <TaskControlIcon
                 type={option?.node_type}
                 label={option?.node_label}
                 id={ option.node_id }
@@ -146,7 +144,7 @@ function TaskSelectorDropdown({nodeSelectorFilter, parameterKey, groupKey, param
 }
 
 TaskSelectorDropdown.propTypes = {
-    nodeFilterParams: PropTypes.array,
+    nodeSelectorFilter: PropTypes.string,
     parameterKey: PropTypes.string,
     groupKey: PropTypes.string,
     parameterDetails: PropTypes.object,

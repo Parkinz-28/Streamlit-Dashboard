@@ -194,7 +194,7 @@ const styles = {
     }
   }),
   taskSelectorBindingBtn: css({
-    width: 221,
+    width: 260,
     display: "flex",
     borderLeft: `1px solid ${theme.colors.atmo4}`,
     "& .HvButton-ghostDisabled": {
@@ -235,18 +235,9 @@ const styles = {
       marginTop:"1px",
       background: "transparent"
     },
-    "& .HvTypography-placeholderText": {
-      color: theme.colors.acce1,
-    },
     "& .HvBaseDropdown-selection":  {
-      paddingLeft: 0,
-      display: "flex",
-      alignItems: "center"
+      paddingLeft: 0
     },
-    "& .HvBaseDropdown-inputExtensionOpen": {
-      boxShadow: "none",
-      height: "3px"
-    }
   }),
   bodyTextStyles: css({
     color: `${theme.colors.brand} !important`,
@@ -311,8 +302,8 @@ const styles = {
     }
   }),
   taskSelectorBindedBtnStyle : css({
-    paddingLeft: "20px",
-    width: "52px",
+    width: "50px",
+    padding: "0px",
     marginRight: "0px"
   }),
   singleOutTextbox: css({
@@ -743,7 +734,7 @@ const styles = {
   }),
   dropdownBindingStyle:css({
     background: theme.colors.neutral_20,
-    width: 311,
+    width: 260,
     height: 31,
     justifyContent: "flex-end",
      '& .HvBaseDropdown-header':{
