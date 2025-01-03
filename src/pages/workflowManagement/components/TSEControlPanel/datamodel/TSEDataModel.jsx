@@ -1,13 +1,12 @@
 
-import React, { useState } from "react";
+import React, { useState,useMemo} from "react";
 import PropTypes from "prop-types";
 import { useDispatch, useSelector } from "react-redux";
-import { HvGrid, HvTypography } from "@hitachivantara/uikit-react-core";
-import { Down } from "@hitachivantara/uikit-react-icons";
+import { HvGrid, HvTypography ,HvEmptyState,HvLoading} from "@hitachivantara/uikit-react-core";
 import styles from "./groupstyles";
 
 import { Accordion, AccordionDetails, AccordionSummary } from "@mui/material";
-import { Add, Delete } from "@hitachivantara/uikit-react-icons";
+import { Add, Delete,Info ,Down} from "@hitachivantara/uikit-react-icons";
 import Parameter from "@components/dataModel/dataModelTable/Parameter";
 import {
   addGroup, deleteGroup, addRule, removeRule
@@ -17,8 +16,12 @@ import { MODEL_KEYS, EMPTY_VALUE, OBJECT, DEFAULT_VALUE, TSEMODEL_KEYS, MARK_SUC
 import DeleteConfirmatioView from "@components/appBar/component/DeleteConfirmationModal/DeleteConfirmatioView";
 import { HvButtonWrapper } from "@core/controls/Wrappers";
 import { AccessData, AccessType } from "@core/controlAccessIds";
+import { applySearchOnGroups } from "@core/utilities/searchDataModelUtilities";
+import { useTranslation } from "react-i18next";
 
-function TSEDataModel() {
+function TSEDataModel(props) {
+  const { searchText } = props;
+  const { t } = useTranslation();
   const styling = styles;
   const dispatch = useDispatch();
   const InputGroups = useSelector((state) => state.workspaceStore.canvas.selectedNode?.Input?.Input_jsonb);
@@ -31,6 +34,9 @@ function TSEDataModel() {
   const [openDeleteConfirmationModal, setOpenDeleteConfirmationModal] = useState(false);
   const makeInActive = nodeStatus === MARK_SUCCESS;
   const makeHide = (isCanvasLocked || isViewerRole) ;
+  const filteredGroups = useMemo(() => {
+    return applySearchOnGroups(InputGroups,searchText)
+  }, [InputGroups, props.searchText]);
 
   const getAllSubGroups = (parentObject) => {
     return Object.values(JSON.parse(JSON.stringify(parentObject))).filter((item) => item.type === MODEL_KEYS.Group);
@@ -217,10 +223,12 @@ function TSEDataModel() {
         });
     }
   };
-
+  
   return (
     <>
-      {getAccordion(EMPTY_VALUE, InputGroups, -10)}
+    {Object.keys(filteredGroups).length > 0 && getAccordion(EMPTY_VALUE, filteredGroups, -10)}
+    {Object.keys(filteredGroups).length === 0 && InputGroups && props.searchText && <HvEmptyState title={t("NoParameterFound")} icon={<Info />}/>}
+    {Object.keys(filteredGroups).length === 0 && !InputGroups && <HvLoading className={classes.loading} /> }
       {openDeleteConfirmationModal && (
         <DeleteConfirmatioView
           openDeleteConfirmationModal={openDeleteConfirmationModal}
@@ -234,6 +242,7 @@ function TSEDataModel() {
 
 TSEDataModel.propTypes = {
   aggregatorPanel: PropTypes.bool,
+  searchText: PropTypes.string,
 };
 
 export default React.memo(TSEDataModel);

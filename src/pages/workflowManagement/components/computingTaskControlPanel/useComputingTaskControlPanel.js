@@ -107,6 +107,8 @@ const useComputingTaskControlPanel = (props) => {
   const [newCalculateButtonVisible, setNewCalculateButtonVisible] = useState(false);
   const [executionStatus, setExecutionStatus] = useState(taskExecutionStatus.NotStarted); 
   const [isAssetDialogOpened, setIsAssetDialogOpened] = useState(false);
+  const [outputSearchText, setOutputSearchText] = useState("");
+  const [inputSearchText, setInputSearchText] = useState("");
 
   const versionNum = useSelector((state) => state.workspaceStore.canvas.selectedNode.versionDetails);
   const isDecommissioned = useSelector((state) => state.workspaceStore.canvas.selectedNode.versionDetails?.is_decommisioned ?? false);
@@ -543,6 +545,10 @@ const useComputingTaskControlPanel = (props) => {
     isCanvasLocked,
     nodeIcons,
     additionalConfigurationDetails,
+    outputSearchText,
+    inputSearchText,
+    setInputSearchText,
+    setOutputSearchText,
   };
 };
 

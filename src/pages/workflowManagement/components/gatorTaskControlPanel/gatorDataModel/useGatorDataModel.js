@@ -1,7 +1,9 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef,useMemo } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { setAutoScrollBar } from "../store/gatorSlice";
 import { useTranslation } from "react-i18next";
+import { applySearchOnParametersList } from '@core/utilities/searchDataModelUtilities';
+
 
 
 const useGatorDataModel = (props) => {
@@ -25,11 +27,16 @@ const useGatorDataModel = (props) => {
         }
     },[autoScrollBar])
 
+    const parameters = gatorData.parameters;
+    const filteredParams = useMemo(() => {
+        return applySearchOnParametersList(parameters, props.searchTerm)
+      }, [parameters, props.searchTerm]);
 
     return {
         gatorData,
         rowColAutoScroll,
-        handleAutoBindResponse
+        handleAutoBindResponse,
+        filteredParams
     };
 };
 

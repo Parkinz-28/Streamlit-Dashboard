@@ -50,6 +50,7 @@ const useGatorTaskControlPanel = (props) => {
   const isPublished = useSelector((store) => store.workspaceStore.isPublished);
   const isAddOrDeleteCol = useSelector((state)=>state.gatorStore.isAddOrDeleteCol);
   const additionalConfData = useSelector((state) => state.gatorStore.additionalConfData);
+  const [searchTerm , setSearchTerm] = useState("");
 
   const getWorkSpaceSaveInfo = createSelector( (state)=> state.workSpaceSaveInfo, (store)=>({
       workSpaceId : store?.workSpaceId,
@@ -403,7 +404,9 @@ const useGatorTaskControlPanel = (props) => {
     isProjectArchived,
     handleAutoBindResponse,
     resetAggregatorTable,
-    updateModifiedTag
+    updateModifiedTag,
+    searchTerm,
+    setSearchTerm
   };
 };
 

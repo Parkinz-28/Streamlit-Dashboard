@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import useTSEControlPanel from "./useTSEControlPanel";
 import { ICONS } from "@assets/icons/icons";
 import {
+  HvInput,
   HvTypography,
   HvButton,
   HvContainer,
@@ -26,7 +27,7 @@ import SaveDraftView from "../computingTaskControlPanel/ComputingTaskActionPanel
 
 import { ID, EXPORT_TABLE_TO_EXCEL, TASK_HISTORY } from "@core/constants";
 import { taskExecutionStatus } from "@core/enums";
-
+import { defaultAppStyles } from "@core/themes/defaultAppStyles";
 import TSEDataModel from "./datamodel/TSEDataModel";
 import ExportTseToExcel from "./dialog/ExportTseToExcel";
 import { HvButtonWrapper } from "@core/controls/Wrappers";
@@ -63,10 +64,12 @@ function TSETaskControlPanelView(props) {
     taskName,
     description,
     nodeDetails,
-    checkIsValid
+    checkIsValid,
+    searchText,
+    setSearchText,
   } = useTSEControlPanel(props);
-
   const classes = styles;
+  const appStyles = defaultAppStyles;
   const { t } = useTranslation();
   const dropDownMenus = (isEdit === true) ? 
   [
@@ -276,12 +279,26 @@ function TSETaskControlPanelView(props) {
           <div className={classes.inputOutputContainer}>
             <div className={classes.inputOutputItem}>
               <div className={classes.inputOutputHeader}>
+              <div className={classes.inputOutputText}>
                 <img src={ICONS.INPUTICON} alt="tasknode" />
                 <HvTypography>{t("Inputs")}</HvTypography>
+                </div>
+                <HvInput
+                  value={searchText}
+                  placeholder={t("Search")}
+                  id="aggregator-searchinput"
+                  type="search"
+                  onChange={(e) => {
+                    setSearchText(e.target.value || "");
+                  }}
+                  inputProps={{ autoComplete: "off" }}
+                  className={`${appStyles.inputDefaultStyle} ${classes.searchbutton}`}
+                />
               </div>
+             
               <div className={classes.inputOutputContent}>
                 {!loadingInOut && !isLoading ? (
-                  <TSEDataModel></TSEDataModel>
+                  <TSEDataModel searchText={searchText}></TSEDataModel>
                 ) : (
                   <HvLoading className={classes.loader} />
                 )}

@@ -31,7 +31,7 @@ const useTSETaskControlPanel = (props) => {
   
   const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
   const workSpaceId = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.workSpaceId);
-  
+  const [searchText, setSearchText] = useState("");
   const isCanvasLocked = useSelector((store) => store.workspaceStore.isCanvasLocked);
   const shouldTriggerCalculation = useSelector((state) => state.workspaceStore.shouldTriggerCalculation);
   const isDirty = useSelector((state) => state.workspaceStore.canvas?.selectedNode?.Input.IsInputDirty);
@@ -348,7 +348,9 @@ const useTSETaskControlPanel = (props) => {
     taskName,
     description,
     nodeDetails,
-    checkIsValid
+    checkIsValid,
+    searchText,
+    setSearchText
   };
 };
 
