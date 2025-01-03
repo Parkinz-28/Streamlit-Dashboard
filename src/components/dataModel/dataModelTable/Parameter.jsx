@@ -349,7 +349,7 @@ const Parameter = (props) => {
               groupKey={groupKey}
               parameterKey={parameterKey}
               parameterDetails={parameterDetails}
-              nodeFilterParams = {["Computing"]}
+              nodeSelectorFilter={parameterDetails?.value?.nodeSelectorFilter}
               initInputKeys={initInputValues[parameterKey]}
             />
           )

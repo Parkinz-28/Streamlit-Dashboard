@@ -14,7 +14,7 @@ import { createSelector } from "@reduxjs/toolkit";
 import React from "react";
 import PropTypes from "prop-types";
 
-function TaskSelectorDropdown({nodeFilterParams, parameterKey, groupKey, parameterDetails, initInputKeys}) {
+function TaskSelectorDropdown({nodeSelectorFilter, parameterKey, groupKey, parameterDetails, initInputKeys}) {
 
   const workSpaceId = useSelector((state) => state.workSpaceSaveInfo?.workSpaceId);
 
@@ -41,7 +41,7 @@ function TaskSelectorDropdown({nodeFilterParams, parameterKey, groupKey, paramet
       variables: {
         p_workspace_id: workSpaceId,
         p_target_task_instance_id: targetNodeId,
-        p_node_selector_filter: "FileProducer",
+        p_node_selector_filter: nodeSelectorFilter,
         p_option_code: "binding",
       },
     }
