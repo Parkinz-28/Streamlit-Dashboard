@@ -4,7 +4,7 @@ import TaskControlIcon from "../TaskControlIcon/TaskControlIcon";
 import { useSelector, useDispatch } from "react-redux"
 import { ICONS } from "@assets/icons/icons";
 import { updatedBindingValueInControlPanel } from "@pages/workflowManagement/components/store/workspaceSlice";
-import { CIRCULAR_CONNECTION, SOURCENODEID } from "@core/constants";
+import { SOURCENODEID } from "@core/constants";
 import metaDataService from "@core/utilities/metaDataService";
 import { HvButton } from "@hitachivantara/uikit-react-core";
 import useHandleTaskNodeBindNavigation from "./useHandleTaskNodeBindNavigation";
@@ -50,7 +50,7 @@ function TaskSelectorDropdown({nodeFilterParams, parameterKey, groupKey, paramet
   
   const { resolve, setupNodeBindingData } = metaDataService(inputMetaDataDetails);
 
-  const selectedNodeId = resolve(initInputKeys.value,{resolveKey: SOURCENODEID})
+  const selectedNodeId = resolve(initInputKeys?.value,{resolveKey: SOURCENODEID})
   const { validateAndNavigateToNode } = useHandleTaskNodeBindNavigation()
   const hasBinding = (item) => { //need to check
     return (
@@ -93,14 +93,14 @@ function TaskSelectorDropdown({nodeFilterParams, parameterKey, groupKey, paramet
   return (
     <div
       tabIndex={-1}
-      id="bindingInDataModel"
+      id={parameterKey + "tasSelectorDataModel"}
       className={`${styling.taskSelectorBindingBtn} ${
         hasBinding(initInputKeys) && styling.dropdownBindingStyle
       }`}
     >
       { hasBinding(initInputKeys) ? (
          <HvButton
-          classes={{root: styling.taskSelectorBindedBtnStyle}}
+          classes={{ root: styling.taskSelectorBindedBtnStyle }}
           className={styling.bindingBtnStyle}
           variant="secondaryGhost"
           onClick={() => {
@@ -118,7 +118,7 @@ function TaskSelectorDropdown({nodeFilterParams, parameterKey, groupKey, paramet
 
       <HvDropdownWrapper
         className={`${styling.dropDownWithIcon}`}
-        id = {"dropDownWithIcon"}
+        id = {parameterKey + "InputValue"}
         status="valid"
         variableWidth={ true }
         values={ nodeSelectorBindingOptions?.nodeOptions.map((option) => {

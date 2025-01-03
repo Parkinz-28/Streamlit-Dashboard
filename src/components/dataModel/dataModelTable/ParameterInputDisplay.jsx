@@ -85,7 +85,6 @@ function ParameterInputDisplay(props) {
     isViewerRole,
     setSourceNodeId,
     sourceNodeId,
-    workSpaceNodes,
     handleBinidngBtnClick,
     isArresterTask,
     isFileEstimationRequired
