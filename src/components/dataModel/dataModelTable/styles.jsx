@@ -800,7 +800,9 @@ const styles = {
     cursor: 'default',
   }
   }),
-
+  bindIcon: css({
+    width: "65px"
+  })
 };
 
 
