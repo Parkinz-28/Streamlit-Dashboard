@@ -1,9 +1,10 @@
 import { setAggregatorPanelDirty, setControlPanelDirty, setSelectedNodeDetails } from "@pages/workflowManagement/components/store/workspaceSlice";
-import { getAliasesData } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
 import { useDispatch, useSelector } from "react-redux"
 import { useSearchParams } from "react-router-dom";
 import useConfirmationService from "@core/utilities/useConfirmationService";
 import { useTranslation } from "react-i18next";
+import metaDataService from "@core/utilities/metaDataService";
+import { SOURCENODEID } from "@core/constants";
 
 
 const useHandleTaskNodeBindNavigation = () => {
@@ -30,10 +31,10 @@ const useHandleTaskNodeBindNavigation = () => {
 
   // sourceNodeDetails
   const getSourceNodeDetails = (item) => {
-
-    const aliaseData = getAliasesData(item?.value, inputMetaDataDetails);
+    const { resolve } = metaDataService(inputMetaDataDetails);
+    const selectedNodeId = resolve(item?.value,{resolveKey: SOURCENODEID})
     const result = workSpaceNodes?.find((data) => {
-      return data?.id == aliaseData?.sourceNodeId;
+      return data?.id == selectedNodeId;
     });
     return result;
 
