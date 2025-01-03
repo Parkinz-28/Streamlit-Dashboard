@@ -21,19 +21,8 @@ function TaskSelectorDropdown({nodeSelectorFilter, parameterKey, groupKey, param
 
   const dispatch = useDispatch();
   const styling = styles;
-  const getSelectedNodeData = (state) => state.workspaceStore.canvas.selectedNode;
-
-  const getInputMetaDataDetails = createSelector(
-    getSelectedNodeData,
-    (selectedNodeData) => selectedNodeData.InputMetadata
-  );
-  const getTargetNodeId = createSelector(
-    getSelectedNodeData,
-    (selectedNodeData) => selectedNodeData?.nodeDetails?.data?.id
-  );
-
-  const inputMetaDataDetails = useSelector(getInputMetaDataDetails);
-  const targetNodeId = useSelector(getTargetNodeId);
+  const inputMetaDataDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.InputMetadata);
+  const targetNodeId = useSelector((state) => state.workspaceStore.canvas.selectedNode.nodeDetails?.data?.id);
 
   const { data: nodeSelectorBindingOptions } = useQuery(
     GET_NODE_SELECTOR_BINDING_OPTIONS,
@@ -90,7 +79,7 @@ function TaskSelectorDropdown({nodeSelectorFilter, parameterKey, groupKey, param
   return (
     <div
       tabIndex={-1}
-      id={parameterKey + "tasSelectorDataModel"}
+      id={parameterKey + "taskSelectorDataModel"}
       className={`${styling.taskSelectorBindingBtn} ${
         hasBinding(initInputKeys) && styling.dropdownBindingStyle
       }`}

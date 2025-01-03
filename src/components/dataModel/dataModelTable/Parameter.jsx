@@ -20,7 +20,8 @@ import {
   MODEL_KEYS,
   GUIUNIT,
   VALUE,
-  GENERAL_INPUTS
+  GENERAL_INPUTS,
+  NODESELECTOR
 } from "@core/constants";
 import { InputAdornment } from "@mui/material";
 import { useTranslation } from "react-i18next";
@@ -343,7 +344,7 @@ const Parameter = (props) => {
 
 
 {/* task selector ui type which is used for the task nodes which has only one default paramter */}
-        {parameterDetails?.value?.ui_type === "NodeSelector" &&
+        {parameterDetails?.value?.ui_type === NODESELECTOR &&
           Object.keys(initInputValues).length !== 0 && (
             <TaskSelectorDropdown
               groupKey={groupKey}
@@ -380,7 +381,7 @@ const Parameter = (props) => {
             />
           ))}
 
-        { (parameterDetails?.value?.ui_type !== "NodeSelector") &&
+        { (parameterDetails?.value?.ui_type !== NODESELECTOR) &&
         ( "guiunit" in parameterDetails ? (
           <div>
             {false ? (
