@@ -236,7 +236,7 @@ const styles = {
       background: "transparent"
     },
     "& .HvTypography-placeholderText": {
-      color: "#414141",
+      color: theme.colors.acce1,
     },
     "& .HvBaseDropdown-selection":  {
       paddingLeft: 0,

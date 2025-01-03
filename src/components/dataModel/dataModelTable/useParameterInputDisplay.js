@@ -137,7 +137,7 @@ const useParameterInputDisplay = (props) => {
       targetParameterDetails: parameterDetails
     };
     const { metaDataKey, aliasesData } = setupNodeBindingData(nodeData)
-    setTimeout(() => {
+    setTimeout(() => { // not sure why this setTimeout being use here
       setButtonLoader(false);
         dispatch(
           updatedBindingValueInControlPanel({

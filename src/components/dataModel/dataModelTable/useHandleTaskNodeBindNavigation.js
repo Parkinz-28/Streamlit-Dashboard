@@ -6,12 +6,14 @@ import useConfirmationService from "@core/utilities/useConfirmationService";
 import { useTranslation } from "react-i18next";
 
 
-const useHandleTaskNodeBindNavigation = ({ inputMetaDataDetails, workSpaceNodes }) => {
+const useHandleTaskNodeBindNavigation = () => {
   const { t } = useTranslation();
   const dispatch = useDispatch();
   const [, setSearchParams] = useSearchParams();
   const isDirty = useSelector((state) => state.workspaceStore.canvas.selectedNode.Input.IsInputDirty);
   const { displayDefaultConfirmation } = useConfirmationService();
+  const workSpaceNodes = useSelector((state) => state.workspaceStore.canvas.workSpace.Nodes)
+  const inputMetaDataDetails =  useSelector((state) => state.workspaceStore.canvas.selectedNode.InputMetadata);
 
   // handleBindedNodeNavigation
   const navigateToBindedNode = (selectedNodeData) => {
@@ -44,7 +46,7 @@ const useHandleTaskNodeBindNavigation = ({ inputMetaDataDetails, workSpaceNodes 
 
     const selectedNodeData = getSourceNodeDetails(item);
 
-    if (selectedNodeData === undefined) {
+    if (!selectedNodeData) {
       displayErrorSnackBar(t("SourceIsMissingErrorMsg"));
       return;
     }

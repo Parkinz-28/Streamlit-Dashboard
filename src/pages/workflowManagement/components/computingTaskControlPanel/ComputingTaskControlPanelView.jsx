@@ -760,7 +760,7 @@ function ComputingTaskControlPanelView(props) {
                  {isNonCalculatableTask && (
                     <HvButtonWrapper
                       {...AccessData.inputPanelAccess}
-                      id={"Hsi-Mark-Button"}
+                      id={"markAsCompleteButton"}
                       startIcon={<CompletedStep color={"atmo1"} />}
                     >
                       {t("MarkAsCompleted")}

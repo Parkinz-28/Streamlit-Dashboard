@@ -21,13 +21,19 @@ function TaskSelectorDropdown({nodeFilterParams, parameterKey, groupKey, paramet
 
   const dispatch = useDispatch();
   const styling = styles;
-  const workSpaceNodes = useSelector((state) => state.workspaceStore.canvas.workSpace.Nodes)
+  const getSelectedNodeData = (state) => state.workspaceStore.canvas.selectedNode;
 
-  const getWorkSpaceStoreData = createSelector((state)=> state.workspaceStore.canvas.selectedNode, (selectedNodeData)=> ({
-    inputMetaDataDetails: selectedNodeData.InputMetadata,
-    targetNodeId: selectedNodeData?.nodeDetails?.data?.id
-  })); 
-  const {inputMetaDataDetails, targetNodeId} = useSelector(getWorkSpaceStoreData);
+  const getInputMetaDataDetails = createSelector(
+    getSelectedNodeData,
+    (selectedNodeData) => selectedNodeData.InputMetadata
+  );
+  const getTargetNodeId = createSelector(
+    getSelectedNodeData,
+    (selectedNodeData) => selectedNodeData?.nodeDetails?.data?.id
+  );
+
+  const inputMetaDataDetails = useSelector(getInputMetaDataDetails);
+  const targetNodeId = useSelector(getTargetNodeId);
 
   const { data: nodeSelectorBindingOptions } = useQuery(
     GET_NODE_SELECTOR_BINDING_OPTIONS,
@@ -45,7 +51,7 @@ function TaskSelectorDropdown({nodeFilterParams, parameterKey, groupKey, paramet
   const { resolve, setupNodeBindingData } = metaDataService(inputMetaDataDetails);
 
   const selectedNodeId = resolve(initInputKeys.value,{resolveKey: SOURCENODEID})
-  const { validateAndNavigateToNode } = useHandleTaskNodeBindNavigation({inputMetaDataDetails, workSpaceNodes})
+  const { validateAndNavigateToNode } = useHandleTaskNodeBindNavigation()
   const hasBinding = (item) => { //need to check
     return (
       item?.isFormulaGenerated ||
@@ -69,7 +75,6 @@ function TaskSelectorDropdown({nodeFilterParams, parameterKey, groupKey, paramet
     }
 
     const { metaDataKey, aliasesData } = setupNodeBindingData(nodeData)
-    const checkCircular = sessionStorage.getItem(CIRCULAR_CONNECTION); //need to remove
 
     if (checkCircular === "false" || checkCircular === null) {
       dispatch(
@@ -95,13 +100,13 @@ function TaskSelectorDropdown({nodeFilterParams, parameterKey, groupKey, paramet
     >
       { hasBinding(initInputKeys) ? (
          <HvButton
-         classes={{root: styling.taskSelectorBindedBtnStyle}}
-         className={styling.bindingBtnStyle}
-         variant="secondaryGhost"
-         onClick={() => {
-          validateAndNavigateToNode(initInputKeys);
-       }}
-       >
+          classes={{root: styling.taskSelectorBindedBtnStyle}}
+          className={styling.bindingBtnStyle}
+          variant="secondaryGhost"
+          onClick={() => {
+              validateAndNavigateToNode(initInputKeys);
+          }}
+        >
           <img alt="binded-value" src={ICONS.AMPERSAND} />
        </HvButton>
       ) : (
@@ -113,6 +118,7 @@ function TaskSelectorDropdown({nodeFilterParams, parameterKey, groupKey, paramet
 
       <HvDropdownWrapper
         className={`${styling.dropDownWithIcon}`}
+        id = {"dropDownWithIcon"}
         status="valid"
         variableWidth={ true }
         values={ nodeSelectorBindingOptions?.nodeOptions.map((option) => {

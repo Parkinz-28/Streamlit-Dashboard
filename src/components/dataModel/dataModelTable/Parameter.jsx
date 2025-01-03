@@ -343,7 +343,7 @@ const Parameter = (props) => {
 
 
 {/* task selector ui type which is used for the task nodes which has only one default paramter */}
- {parameterDetails?.value?.ui_type === "NodeSelector" &&
+        {parameterDetails?.value?.ui_type === "NodeSelector" &&
           Object.keys(initInputValues).length !== 0 && (
             <TaskSelectorDropdown
               groupKey={groupKey}
@@ -352,7 +352,8 @@ const Parameter = (props) => {
               nodeFilterParams = {["Computing"]}
               initInputKeys={initInputValues[parameterKey]}
             />
-          )}
+          )
+        }
 
         {parameterDetails?.value?.ui_type === DROPDOWN &&
           (!isGenralInputs &&

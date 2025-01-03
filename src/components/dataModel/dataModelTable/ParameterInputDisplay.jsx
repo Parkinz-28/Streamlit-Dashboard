@@ -98,7 +98,7 @@ function ParameterInputDisplay(props) {
 
   const { getControlPermission } = useControlPermissionService();
   // method to handle navigation on binded node 
-  const { validateAndNavigateToNode } = useHandleTaskNodeBindNavigation({inputMetaDataDetails, workSpaceNodes})
+  const { validateAndNavigateToNode } = useHandleTaskNodeBindNavigation()
   const hasAccessPermission = getControlPermission(AccessData.canvasAccess.accessId);
   const bindingButtonPermission = getControlPermission(AccessData.inputPanelAccess.accessId);
   
