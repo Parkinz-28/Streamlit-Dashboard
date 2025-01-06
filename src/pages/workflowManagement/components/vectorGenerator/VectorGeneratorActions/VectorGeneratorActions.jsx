@@ -29,7 +29,7 @@ const VectorGeneratorActions = (props) => {
           {t("Edit")}
         </HvButton>
       )}
-      {!isPreviewMode && !props.isProjectArchived && (
+      {!isPreviewMode && !props.isCanvasLocked && (
         <HvButton
           id="preview-btn"
           variant="primarySubtle"
@@ -38,7 +38,7 @@ const VectorGeneratorActions = (props) => {
           {t("Preview")}
         </HvButton>
       )}
-      {!props.isProjectArchived && !props.executionStatusFlag && !props.isViewerRole &&
+      {!props.isCanvasLocked && !props.executionStatusFlag &&
         <HvButtonWrapper {...AccessData.addParamSec}
           type="submit"
           id={"vector_Generator_submit"}
@@ -53,8 +53,7 @@ const VectorGeneratorActions = (props) => {
 };
 VectorGeneratorActions.propTypes = {
   executionStatusFlag: PropTypes.bool,
-  isProjectArchived: PropTypes.bool,
-  isViewerRole: PropTypes.bool,
+  isCanvasLocked: PropTypes.bool,
 };
 
 export default React.memo(VectorGeneratorActions);

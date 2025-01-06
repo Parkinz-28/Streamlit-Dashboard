@@ -50,7 +50,6 @@ function TSETaskControlPanelView(props) {
     handleMarkAsCompleted,
     isEdit,
     handleEditClick,
-    isViewerRole,
     onDownloadClick,
     openTseExportDialog,
     closeTseExportDialog,
@@ -196,8 +195,7 @@ function TSETaskControlPanelView(props) {
               )}
               </div>
               <div className={classes.leftPanelHeader} >
-              {!isViewerRole &&
-                !isCanvasLocked &&
+              { !isCanvasLocked &&
                 !loadingInOut &&
                 isEdit !== true && (
                   <SaveDraftView
@@ -206,7 +204,7 @@ function TSETaskControlPanelView(props) {
                     checkIsValid={checkIsValid}
                   />
                 )}
-              {!loadingInOut && !isCanvasLocked && !isViewerRole && (
+              {!loadingInOut && !isCanvasLocked && (
                 <>
                   {isEdit !== true ? (
                     <HvButtonWrapper {...AccessData.inputPanelAccess}

@@ -18,6 +18,7 @@ import useConfirmationService from "@core/utilities/useConfirmationService";
 import { openProjectHistoryDialog, setOpenCanvasHistoryView, setCanvasData, setCanvasResponse, setCanvasInitialData, setCanvasLastSeen, setHistoryTitle } from "@components/HistoryDialog/store/projectHistorySlice";
 import { createSelector } from "@reduxjs/toolkit";
 import { taskExecutionStatus } from "@core/enums";
+import useCanvasLocked from "@customHooks/useCanvasLocked";
 
 const useWorkspaceHeader = (props) => {
   const [selectedStudyData, setSelectedStudyData] = useState([]);
@@ -31,7 +32,7 @@ const useWorkspaceHeader = (props) => {
   const saveDraftAggregator = useSelector((state) => state.workspaceStore.canvas?.selectedNode?.Input.isAggregatorPanelDirty);
   const isAggregatorPanelDirty = useSelector((state) => state.gatorStore.IsAggreInputDirty);
   const [loader,setLoader] = useState(false);
-  const isCanvasLocked = useSelector((store) => store.workspaceStore.isCanvasLocked);
+  const {isCanvasLocked} = useCanvasLocked();
   const isEyeCanvasPublished = useSelector((store) => store.workspaceStore.isEyeCanvasPublished);
   const isContextOutdated = useSelector((store) => store.workspaceStore.isContextOutdated);
   const [searchParams, setSearchParams] = useSearchParams();

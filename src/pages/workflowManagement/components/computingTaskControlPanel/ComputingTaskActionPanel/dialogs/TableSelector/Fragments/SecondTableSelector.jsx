@@ -553,7 +553,7 @@ const SecondTableSelector = (props) => {
                     value={resolve(e?.value?.value)}
                     classes={{
                       label: `${classes.label}`,
-                      input: `${e.groupKey === ENERGYFACTOR || isCanvasLocked ||  props.isViewerRole ? classes.readonlyInput : classes.input}`,
+                      input: `${e.groupKey === ENERGYFACTOR || isCanvasLocked ? classes.readonlyInput : classes.input}`,
                     }}
                     className={`${e.groupKey === ENERGYFACTOR ? classes.readonly : classes.inputStyle}`}
                     disableClear={true}
@@ -565,7 +565,7 @@ const SecondTableSelector = (props) => {
                       );
                     }}
                     onBlur={(event) => {
-                      if (!isCanvasLocked && !props.isViewerRole && !(e.groupKey === ARRESTERTYPE || e.groupKey === ENERGYFACTOR)) {
+                      if (!isCanvasLocked && !(e.groupKey === ARRESTERTYPE || e.groupKey === ENERGYFACTOR)) {
                         let parsedValue = getParsedValues(event?.target?.value)
                         updateValueForCurrentSharingParam(
                           e.groupKey,
@@ -709,7 +709,6 @@ const SecondTableSelector = (props) => {
   );
 };
 SecondTableSelector.propTypes = {
-  isViewerRole: PropTypes.bool,
   groupId: PropTypes.number,
   isLoading: PropTypes.bool,
   handleCurrentSharing: PropTypes.func

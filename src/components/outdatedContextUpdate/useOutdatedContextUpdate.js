@@ -8,6 +8,7 @@ import { setIsPublished, setShowVersionPopup, setUpdatePullClicked } from "@page
 import { UPDATE_CONTEXT } from "@core/services/dataService/workSpace/mutations";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { useTranslation } from "react-i18next";
+import useCanvasLocked from "@customHooks/useCanvasLocked";
 
 const useOutdatedContextUpdate = (props) => {
   const { displaySuccessSnackBar } = useSnackBarService(); 
@@ -22,7 +23,7 @@ const useOutdatedContextUpdate = (props) => {
   const workSpaceId = useSelector((state) => state.workSpaceSaveInfo?.workSpaceId);
   const openOutdatedContextPopup = useSelector((store) => store.workspaceStore.openOutdatedContextPopup);
   const isPublished = useSelector((state) => state.workspaceStore.isPublished);
-  const isCanvasLocked = useSelector((store) => store.workspaceStore.isCanvasLocked);
+  const { isCanvasLocked } = useCanvasLocked();
   const isEyeCanvasPublished = useSelector((store) => store.workspaceStore.isEyeCanvasPublished);
   const workSpaceSliceInfo = useSelector(
     (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo

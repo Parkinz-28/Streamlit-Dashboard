@@ -82,6 +82,7 @@ import { GET_TASK_DETAILS } from "@core/services/dataService/workSpace/queries";
 import useCalculate from "@customHooks/useCalculate";
 import { formulaEvaluationWrapperRequest } from "@core/services/executionService/formulaEvaluationRequest";
 import useReCalculate from "@customHooks/useReCalculate";
+import useCanvasLocked from "@customHooks/useCanvasLocked";
 
 const nodeTypes = {
     text: planeTextNode,
@@ -102,7 +103,7 @@ const useWorkSpaceCanvas = () => {
     const workSpaceSliceInfo = useSelector(
         (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo
     );
-    const isCanvasLocked = useSelector((store) => store.workspaceStore.isCanvasLocked);
+    const { isCanvasLocked } = useCanvasLocked();
     const [selectedNode, setNode] = useState(null);
     const [multiSelectedNode,setMultiSelectedNode] = useState([])
     const [studyFlag, setStudyFlag] = useState(false);
@@ -189,7 +190,6 @@ const useWorkSpaceCanvas = () => {
     const [contextEvent, setContextEvent] = useState();
     const [isSelectedNode, setIsSelectedNode] = useState("");
     const isAggregatorPanelOpen = useSelector((store) => store.workSpaceSaveInfo.isAggregatorPanelOpen);
-    const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
     const initialClickedData = {
         isDrawerClicked: false,
         isTextLabelClicked: false,
@@ -1614,7 +1614,7 @@ const useWorkSpaceCanvas = () => {
     //taks node text handler function
     const textNodeHandler = (e, data) => {
         if (
-            !isViewerRole && !isCanvasLocked &&
+            !isCanvasLocked &&
             !(isPublished && studyShortName === STUDY_MCP)
         ) {
             let val = e.target.value.length;
@@ -1954,7 +1954,6 @@ const useWorkSpaceCanvas = () => {
         onDiscardChangesAndRefreshClick,
         isAggregatorPanelDirty,
         taskNodeTypes,
-        isViewerRole,
         dropDownOpen,
         setDropDownOpen,
         setDropDownOpenHeader,

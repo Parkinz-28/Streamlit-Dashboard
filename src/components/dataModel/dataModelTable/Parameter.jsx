@@ -27,12 +27,13 @@ import { useTranslation } from "react-i18next";
 import ParameterInputDisplay from "./ParameterInputDisplay";
 import CheckBoxControl from "./CheckBoxControl";
 import DropDownControl from "./DropDownControl";
-import { readOnlyExecutionStatus, publishType } from "@core/enums";
+import { readOnlyExecutionStatus } from "@core/enums";
 import { getParsedValues } from "@core/utilities/dataModelUtilities";
 import ArresterTextboxDisplay from "./ArresterTextboxDisplay";
 import { AccessData, AccessType } from "@core/controlAccessIds";
 import { HvInputWrapper } from "@core/controls/Wrappers";
 import useControlPermissionService from "@core/controls/useControlPermissionService";
+import useCanvasLocked from "@customHooks/useCanvasLocked";
 
 const ParameterTooltip = ({ title, children }) => (
   <HvTooltip title={<HvTypography>{title}</HvTypography>} placement="top-start">
@@ -163,15 +164,10 @@ const Parameter = (props) => {
   const taskId = useSelector(
     (state) => state.workspaceStore.canvas.selectedNode?.nodeDetails?.data?.taskId
   );
-  const selectedTaskNodeDetails = useSelector(
-    (state) => state.workspaceStore.canvas.selectedNode.nodeDetails
-  );
   const initInputValues = useSelector(
     (state) => state.workspaceStore.canvas.selectedNode.Input.initInputValues
   );
-  const isViewerRole = useSelector(
-    (appSlice) => appSlice.appPrivileges.isViewerRole
-  );
+
   const isArresterTask = useSelector(
     (state) => !!state.workspaceStore.canvas.selectedNode.additional_configuration?.arresterConfiguration 
   );
@@ -191,7 +187,7 @@ const Parameter = (props) => {
         : ""
     )
     .pop();
-    const isCanvasLocked = useSelector((store) => store.workspaceStore.isCanvasLocked);
+    const { isCanvasLocked } = useCanvasLocked();
 
   const dispatch = useDispatch();
   const { t } = useTranslation();
@@ -223,16 +219,8 @@ const Parameter = (props) => {
   const currentExecutingStatus = Object.values(readOnlyExecutionStatus).includes(
     nodeStatus
   );
-  const statuses = [publishType.Preliminary, publishType.Approved];
-  const isPreliminaryApproved = statuses.includes(
-    selectedTaskNodeDetails?.data?.current_status
-  );
 
-  const readOnly =
-    isViewerRole ||
-    isPreliminaryApproved ||
-    isCanvasLocked ||
-    currentExecutingStatus;
+  const readOnly = isCanvasLocked || currentExecutingStatus;
 
   const isFirstGreaterThanSecond = (firstValue, secondValue) => {
     return firstValue > secondValue;

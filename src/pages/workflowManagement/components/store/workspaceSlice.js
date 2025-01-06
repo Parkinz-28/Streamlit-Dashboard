@@ -29,9 +29,6 @@ const getOperatingPoint = (parameterKey)=>{
   if(ctlOperatingPoint.includes(parameterKey)) return parameterKey;
   return null;
 }
-const updateCanvasLocked = (state) => {
-  state.isCanvasLocked = state.isTaskUpgradeInProgress || state.workspaceOutdated || state.isContextOutdated || state.selectedProject?.projectStatus === ARCHIVED || state.isPublished;
-}
 
 const initialState = {
   IsBannerSettingDirty: false,
@@ -123,7 +120,6 @@ const initialState = {
   saveDraftStatus: false,
   isProjectConfigClicked: false,
   currentProjectStatus: '',
-  isCanvasLocked: false,
   openOutdatedContextPopup: false,
   isEyeCanvasPublished: false,
   assetList: [],
@@ -177,7 +173,6 @@ export const workspaceSlice = createSlice({
         shortName,
         projectStage
       };
-      updateCanvasLocked(state);     // setting is canvas locked if project is archived
     },
     showVectorGenerator:(state)=>{
       state.showVectorGenerator = true;
@@ -655,7 +650,6 @@ export const workspaceSlice = createSlice({
     },
     updateIsPublished: (state, action) => {
       state.isPublished = action.payload;
-      updateCanvasLocked(state);
     },
     checkErrorOnSaveDraft: (state, action) => {
       const cleanedInput = action.payload
@@ -698,7 +692,6 @@ export const workspaceSlice = createSlice({
     },
     setIsContextOutdated: (state, action) => {        //setting if canvas is obsolete
       state.isContextOutdated = action.payload;
-      updateCanvasLocked(state);
     },
     getFileEstimationOnCtrlPanelLoad: (state) => {
       const paramKey = Object.keys(state?.canvas?.selectedNode?.Input?.Input_jsonb?.operating_points);
@@ -722,11 +715,9 @@ export const workspaceSlice = createSlice({
     },
     isWorkSpaceOutdated: (state,action) => {            //setting if canvas is outdated
       state.workspaceOutdated = true;
-      updateCanvasLocked(state);
     },
     setIsTaskUpgradeInProgress: (state,action) => {               //setting if task upgrade is in progress
       state.isTaskUpgradeInProgress = action.payload;
-      updateCanvasLocked(state);
     },
     updateNodeStatusObject: (state, action) => {
       const { id, status } = action.payload;

@@ -11,6 +11,7 @@ import { useSelector } from "react-redux";
 import useControlPermissionService from '@core/controls/useControlPermissionService';
 import { AccessData } from '@core/controlAccessIds';
 import { css } from '@emotion/css';
+import useCanvasLocked from '@customHooks/useCanvasLocked';
 
 const styles ={
   buttonsWrapper: css({
@@ -70,7 +71,7 @@ const MmntArresterInitialButton = ({
     onGenerateTableClick,
   }) => {
     const { t } = useTranslation();
-    const isCanvasLocked = useSelector((store) => store.workspaceStore.isCanvasLocked);
+    const { isCanvasLocked } = useCanvasLocked();
     const { getControlPermission }=useControlPermissionService();
     const hasAccess = getControlPermission(AccessData.arresterTableAccess.accessId) && !isCanvasLocked;
     const additionalConfiguration = useSelector((state) => state?.workspaceStore?.canvas?.selectedNode?.additional_configuration);

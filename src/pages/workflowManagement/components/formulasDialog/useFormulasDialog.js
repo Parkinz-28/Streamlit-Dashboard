@@ -54,6 +54,7 @@ import {
 import useConfirmationService from "@core/utilities/useConfirmationService";
 import { wrapAlias } from "@core/utilities/metaDataUtilities";
 import metaDataService from "@core/utilities/metaDataService";
+import useCanvasLocked from "@customHooks/useCanvasLocked";
 
 const useFormulasDialog = (props) => {
   const { displayDefaultConfirmation } = useConfirmationService();
@@ -108,7 +109,7 @@ const useFormulasDialog = (props) => {
     );
   const isPublished = useSelector((state) => state.workspaceStore.isPublished);
   const workSpaceId = useSelector((state) => state.workspaceStore.canvas.workSpace.workspaceId);
-  const isCanvasLocked = useSelector((store) => store.workspaceStore.isCanvasLocked);
+  const { isCanvasLocked } = useCanvasLocked();
   const workSpaceSliceId = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.workSpaceId);
   const isDirty = useSelector((state) => state.workspaceStore.canvas?.selectedNode?.Input.IsInputDirty);
   const {label, taskId} = useSelector((state) => {
@@ -121,7 +122,6 @@ const useFormulasDialog = (props) => {
   const inputMetaDataDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.InputMetadata);
   const workSpaceNodes = useSelector((state) => state.workspaceStore.canvas.workSpace?.Nodes);
   const isFormulaExpressionDirty = useSelector((state) => state.formulasStore.isFromulaFormDirty);
-  const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
   const { resolve } = metaDataService(inputMetaDataDetails);
   const taskInstanceId = searchParams?.get(ID);
   const defaultExpressions = {
@@ -771,7 +771,6 @@ const useFormulasDialog = (props) => {
   return {
     setSourceNodeId,
     sourceNodeId,
-    isViewerRole,
     displayEdit,
     formulaVariables,
     addVariableClickHandler,

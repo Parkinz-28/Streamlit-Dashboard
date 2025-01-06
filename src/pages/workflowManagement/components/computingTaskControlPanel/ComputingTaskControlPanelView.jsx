@@ -101,7 +101,6 @@ function ComputingTaskControlPanelView(props) {
     loadingOut,
     validateVectorGeneratorFlag,
     loading,
-    isViewerRole,
     isFormulaGenerated,
     inputMetaDataDetails,
     hasFormulaErrors,
@@ -112,7 +111,6 @@ function ComputingTaskControlPanelView(props) {
     handleOpenDownloadAsset,
     fileCount,
     versionNum,
-    taskId,
     taskName,
     description,
     label,
@@ -152,7 +150,6 @@ function ComputingTaskControlPanelView(props) {
   const isAutoBindButtonVisible =
         !additionalConfigurationDetails?.autoBindingNotSupported &&
         !isCanvasLocked &&
-        !isViewerRole &&
         !isCurrentNodeSuccess &&
         !loadingInOut &&
         !currentExecutingStatus(nodeStatus) &&
