@@ -124,6 +124,7 @@ const MmntArresterInitialButton = ({
           buttonProps = {
           id: "Index-Match-parameter",
           category:"primarySubtle",
+          onClick: onAddParameterClick,
           iconSrc: isDisabled ? ICONS.NOPARAMETERS : ICONS.NO_PARAMETER_BLUE,
           iconAlt: t("AddParameterIconAlt"),
           className: `${(isDisabled) && classes.disableBtn} ${classes.addButton}`,
