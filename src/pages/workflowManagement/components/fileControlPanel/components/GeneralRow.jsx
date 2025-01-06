@@ -2,9 +2,12 @@ import React from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router-dom";
-import { HvAccordion, HvInput, HvListContainer, HvListItem, HvTypography } from "@hitachivantara/uikit-react-core";
+import { HvAccordion, HvListContainer, HvListItem, HvTypography } from "@hitachivantara/uikit-react-core";
+import useCanvasLocked from "@customHooks/useCanvasLocked";
 import { ID } from "@core/constants";
 import { taskExecutionStatus } from "@core/enums";
+import HvInputWrapper from "@core/controls/HvInputWrapper";
+import { AccessData, AccessType } from "@core/controlAccessIds";
 import { setInJsonBValues } from "@pages/workflowManagement/components/store/workspaceSlice";
 import fileInputOutputStyles from "../styles/FileInputOutputStyles";
 
@@ -17,6 +20,7 @@ const GeneralRow = () => {
   const classes = fileInputOutputStyles;
   const dispatch = useDispatch();
   const [searchParams] = useSearchParams();
+  const { isCanvasLocked }= useCanvasLocked();
   const { t } = useTranslation();
 
   //declared all selector here
@@ -25,6 +29,10 @@ const GeneralRow = () => {
 
   const taskInstanceId = searchParams?.get(ID);
   const nodeStatus = useSelector((state) => state.workspaceStore.nodeStatusObject?.[taskInstanceId]);
+
+  const isexcutionSuccessorFailed = nodeStatus === taskExecutionStatus.Success || nodeStatus === taskExecutionStatus.Failed;
+  const currentExecutingStatus = nodeStatus === taskExecutionStatus.Initiated || nodeStatus === taskExecutionStatus.Queued || nodeStatus === taskExecutionStatus.Calculating;
+  const isInputDisabled = currentExecutingStatus || isCanvasLocked || isexcutionSuccessorFailed;
 
   let fileName = inDataModel?.General?.default;
 
@@ -35,13 +43,15 @@ const GeneralRow = () => {
           <HvListItem className={classes.listItemGeneral}>
             <div className={classes.itemGeneralRow}>
               <HvTypography>{inDataModel?.General?.displayName}</HvTypography>
-              <HvInput
+              <HvInputWrapper
+                accessId ={AccessData.taskParameter.accessId}
+                accessType={AccessType.enablement}
+                andAccess={isInputDisabled}
                 className={classes.generalFileSection}
                 onChange={(e) =>  fileName = e.target.value}
                 onBlur={() => dispatch(setInJsonBValues({...initInputValues, fileName: fileName}))}
                 defaultValue={fileName}
-                disableClear
-                disabled={nodeStatus === taskExecutionStatus.Success || nodeStatus === taskExecutionStatus.Failed}
+                disableClear={true}
               />
             </div>
           </HvListItem>

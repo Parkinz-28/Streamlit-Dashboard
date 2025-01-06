@@ -125,9 +125,13 @@ const styles = {
     borderRight: `1px solid ${theme.colors.atmo3}`,
 
     "& .HvBaseInput-inputBorderContainer": {
-      display: "none",
-      border: "none"
-  },
+      display: "none"
+    },
+    "& .HvBaseInput-root": {
+      "& .HvBaseInput-inputRoot": {
+        border: "none",
+      },
+    },
   }),
   inputItemCheckbox: css({
     width: "94%"

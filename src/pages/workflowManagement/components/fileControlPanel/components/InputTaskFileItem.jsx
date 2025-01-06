@@ -3,6 +3,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { useSearchParams } from "react-router-dom";
 import { ICONS } from "@assets/icons/icons";
 import { HvButton, HvCheckBox, HvListItem, HvTypography } from "@hitachivantara/uikit-react-core";
+import useCanvasLocked from "@customHooks/useCanvasLocked";
 import { ID } from "@core/constants";
 import { taskExecutionStatus } from "@core/enums";
 import fileInputOutputStyles from "../styles/FileInputOutputStyles";
@@ -13,11 +14,16 @@ const InputTaskFileItem = ({name, path, size, onSelection, isChecked, targetLabe
   //declared all predefined initial here
   const classes = fileInputOutputStyles;
   const [searchParams, setSearchParams] = useSearchParams();
+  const { isCanvasLocked }= useCanvasLocked();
   const dispatch = useDispatch();
   const navIcon = "@";
 
   const taskInstanceId = searchParams?.get(ID);
   const nodeStatus = useSelector((state) => state.workspaceStore.nodeStatusObject?.[taskInstanceId]);
+
+  const isexcutionSuccessorFailed = nodeStatus === taskExecutionStatus.Success || nodeStatus === taskExecutionStatus.Failed;
+  const currentExecutingStatus = nodeStatus === taskExecutionStatus.Initiated || nodeStatus === taskExecutionStatus.Queued || nodeStatus === taskExecutionStatus.Calculating;
+  const isInputDisabled = currentExecutingStatus || isCanvasLocked || isexcutionSuccessorFailed;
 
   /**
    * Method to handle the navigation to binded source node.
@@ -58,7 +64,7 @@ const InputTaskFileItem = ({name, path, size, onSelection, isChecked, targetLabe
         className={classes.inputItemCheckbox}
         onChange={(event) => onSelection(event)}
         checked={isChecked}
-        disabled={nodeStatus === taskExecutionStatus.Success || nodeStatus === taskExecutionStatus.Failed}
+        disabled={isInputDisabled}
       />
     </HvListItem>
   );

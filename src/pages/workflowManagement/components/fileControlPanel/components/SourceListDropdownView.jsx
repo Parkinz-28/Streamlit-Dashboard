@@ -7,7 +7,7 @@ import { ICONS } from "@assets/icons/icons";
 import { ID, NO_TAG } from "@core/constants";
 import { CREATE_FILE_TASK_DATAMODEL } from "@core/services/dataService/studyManagement/tasks/mutations";
 import { GET_SOURCE_NODE_IDS } from "@core/services/dataService/workSpace/queries";
-import { HvBaseDropdown, HvButton, HvCheckBox, HvContainer, HvDialogActions, HvListContainer, HvPanel, HvTypography } from "@hitachivantara/uikit-react-core";
+import { HvBaseDropdown, HvButton, HvCheckBox, HvContainer, HvDialogActions, HvListContainer, HvLoading, HvPanel, HvTypography } from "@hitachivantara/uikit-react-core";
 import { updateTaskDetails, setControlPanelDirty } from "@pages/workflowManagement/components/store/workspaceSlice";
 import PropTypes from "prop-types";
 import addSourcesDropdownStyles from "../styles/AddSourcesDropdownStyles";
@@ -21,6 +21,7 @@ const SourceListDropdownView = ({ buttonHeader }) => {
 
   //declared all state here
   const [dropdownExpend, setDropdownExpend] = useState(false);
+  const [applyBtnLoader, setApplyBtnLoader] = useState(false);
 
   //declared all selector here
   const workSpaceId = useSelector((state) => state.workSpaceSaveInfo?.workSpaceId);
@@ -48,6 +49,7 @@ const SourceListDropdownView = ({ buttonHeader }) => {
    */
   const onSubmit = (event) => {
     event.preventDefault();
+    setApplyBtnLoader(true);
     const variables = { 
       "sourceNodeIds": `{${selectedSources.toString()}}`, 
       "workspaceid": workSpaceId, 
@@ -65,6 +67,7 @@ const SourceListDropdownView = ({ buttonHeader }) => {
           const updatedDataModal = {...createDataModelRes, task_instance: {node: {sourcenodeids: res?.data?.view_node_data[0]?.sourcenodeids}}};
           dispatch(updateTaskDetails(JSON.parse(JSON.stringify(updatedDataModal))));
         });
+        setApplyBtnLoader(false);
         toggleDropdown();
       });
   };
@@ -118,6 +121,7 @@ const SourceListDropdownView = ({ buttonHeader }) => {
             value={node?.task_instance_id}
             onChange={(e) => onSourceSelect(e)}
             checked={selectedSources?.includes(node?.task_instance_id)}
+            disabled={applyBtnLoader}
           />
         ))
       }
@@ -132,7 +136,17 @@ const SourceListDropdownView = ({ buttonHeader }) => {
       <HvButton id="add-source-cancel-btn" variant="secondaryGhost" onClick={toggleDropdown}>
         {t("Cancel")}
       </HvButton>
-      <HvButton id="add-source-submit-btn" type="submit" disabled={selectedSources?.length === 0} >
+      <HvButton id="add-source-submit-btn" type="submit" disabled={selectedSources?.length === 0}
+        startIcon={
+          applyBtnLoader && (
+            <HvLoading
+              small
+              color="white"
+              className={classes.loaderDisplay}
+            ></HvLoading>
+          )
+        }
+      >
         {t("DateApplyLabel")}
       </HvButton>
     </HvDialogActions>
