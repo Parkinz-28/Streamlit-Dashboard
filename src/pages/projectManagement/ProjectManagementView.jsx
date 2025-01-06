@@ -19,6 +19,7 @@ import { defaultAppStyles } from "@core/themes/defaultAppStyles";
 import { HvButtonWrapper } from "@core/controls/Wrappers";
 import { AccessData } from "@core/controlAccessIds";
 import { css } from "@emotion/css";
+import useControlPermissionService from "@core/controls/useControlPermissionService";
 
 function ProjectManagementView() {
   const {
@@ -140,7 +141,9 @@ function ProjectManagementView() {
     { id:"projects", label: t("Projects"), value: t("Projects") },
     { id:"archived-projects",label: t("Archived Projects"), value: t("Archived Projects") }
   ];
-
+  const { getControlPermissionWithoutContextOutdated }=useControlPermissionService();
+  const hasAccessPermissionNewProjectBtn = getControlPermissionWithoutContextOutdated(AccessData.newProject.accessId);
+  
   return (
     <>
       <HvContainer className={styling.container}>
@@ -196,8 +199,8 @@ function ProjectManagementView() {
             onChange={handleChange} 
             singleSelectionToggle={false}
             />
-            {displayNewProjectButton && (
-              <HvButtonWrapper {...AccessData.newProject}
+            {displayNewProjectButton && hasAccessPermissionNewProjectBtn && (
+              <HvButtonWrapper
                 startIcon={<Add color="white" />}
                 variant="primary"
                 onClick={() => {
