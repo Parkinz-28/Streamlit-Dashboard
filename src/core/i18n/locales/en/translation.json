@@ -171,6 +171,7 @@
   "AddMemberError": "Enter email or name",
   "Mail": "mail",
   "FailedToPinProject": "Failed to pin project",
+  "FailedToUnPinProject": "Failed to unpin project",
   "UnarchiveLabel": "Un-archive",
   "ArchiveConfirmationTitle": "Archive project?",
   "ArchiveConfirmationMsg": "Are you sure you would like to archive this project?",

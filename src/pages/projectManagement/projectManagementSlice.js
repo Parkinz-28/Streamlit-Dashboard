@@ -5,6 +5,7 @@ const initialState = {
   isMemberDialogDirty: false,
   assignedToYouProjectsData: "",
   visibilityTempData: [],
+  pinnedProjects: {}
 };
 
 export const projectManagementSlice = createSlice({
@@ -22,6 +23,22 @@ export const projectManagementSlice = createSlice({
     },
     setIsMemberDialogDirty: (state, action) => {
       state.isMemberDialogDirty = action.payload
+    },
+    setPinnedProjects: (state, action) => {
+      state.pinnedProjects = {};
+      action.payload?.forEach((project) => {
+        state.pinnedProjects[project.project_id] = project;
+      });
+    },
+
+    toggleProjectPinned: (state, action) => {
+      const project = action.payload.project;
+      if (action.payload.pin) {
+        state.pinnedProjects[project.project_id] = project;
+      }
+      else {
+        delete state.pinnedProjects[project.project_id];
+      }
     }
   }
 });
@@ -33,7 +50,10 @@ export const {
   setAssignedToYouProjectsData,
   filterStatus,
   setFilterStatus,
-  setIsMemberDialogDirty
+  setIsMemberDialogDirty,
+  pinnedProjects,
+  setPinnedProjects,
+  toggleProjectPinned
  } = projectManagementSlice.actions;
 
 export default projectManagementSlice.reducer;

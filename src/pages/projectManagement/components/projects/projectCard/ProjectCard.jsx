@@ -10,7 +10,8 @@ import {
   HvGrid,
   HvTooltip,
   HvTimeAgo,
-  theme
+  theme,
+  HvLoading
 } from "@hitachivantara/uikit-react-core";
 import {
   Pin,
@@ -39,22 +40,20 @@ import { HvDropDownMenuWrapper } from "@core/controls/Wrappers";
 import { AccessData } from "@core/controlAccessIds";
 import useControlPermissionService from '@core/controls/useControlPermissionService';
 import { css } from "@emotion/css";
-
 function ProjectCard({
   data,
-  isPinnedClicked,
-  setIsPinnedClicked,
   allProjectsRefetch,
   studiesData,
   assignedToYouProjectsRefetch,
   projectRole,
   index,
-  display_section
+  display_section,
+  onProjectArchiveOrUnarchive
 }) {
   const { t } = useTranslation();
   const {
-    unPinnningProject,
-    pinningProject,
+    unPinProject,
+    pinProject,
     openPanel,
     anchorEl,
     setAnchorEl,
@@ -68,8 +67,10 @@ function ProjectCard({
     openProjectInfo,
     projectTitleRef,
     overflowActive,
-    dataPinnedProject,
-  } = useProjectCard({ allProjectsRefetch, studiesData });
+    isProjectPinned,
+    pinLoading,
+    unPinLoading,
+  } = useProjectCard({ data, onProjectArchiveOrUnarchive });
   
   const styles = {
     tagLabel: css({
@@ -249,6 +250,9 @@ function ProjectCard({
       textAlign: "left",
       justifyContent: "space-between",
       margin: "0 auto",
+    }),
+    loadingIcon: css({
+      padding: "6px"
     })
   };
 
@@ -325,6 +329,35 @@ function ProjectCard({
       </div>
     );
   };
+/**
+ * 
+ * returns loading icon if pinning/unpinning api is in progress else pinned icon/unpinned icon based on project pinned status
+ */
+  const showPinIcon = () => {
+    if(pinLoading || unPinLoading){
+      return <HvLoading className={pageStyles.loadingIcon} small />
+    }
+    return (
+      !isProjectPinned ? (
+        <Pin id="pinned-icon"
+          onClick={() =>
+            pinProject(
+              data
+            )
+          }
+        />
+      ) : (
+        <PinSelected
+          onClick={(event) =>
+            unPinProject(
+              event,
+              data
+            )
+          }
+        />
+      )
+    )
+  }
  
   return (
     <HvCard className={pageStyles.cardStyle}
@@ -361,30 +394,11 @@ function ProjectCard({
               </div>
             </HvGrid>
             <HvGrid className={pageStyles.rightContainer}>
-              <HvButton id={"pinnedIcon_" + [data?.project_name]} icon>
-                {data.status.toUpperCase() !== projectStatus?.Archived.toUpperCase() && dataPinnedProject(data) ? (
-                  <Pin id="pinned-icon"
-                    onClick={() =>
-                      pinningProject(
-                        data,
-                        isPinnedClicked,
-                        setIsPinnedClicked
-                      )
-                    }
-                  />
-                ) : data.status.toUpperCase() !== projectStatus?.Archived.toUpperCase() && (
-                  <PinSelected
-                    onClick={(event) =>
-                      unPinnningProject(
-                        event,
-                        data,
-                        isPinnedClicked,
-                        setIsPinnedClicked
-                      )
-                    }
-                  />
-                )}
-              </HvButton>
+              {data.status.toUpperCase() !== projectStatus?.Archived.toUpperCase() &&
+                <HvButton id={"pinnedIcon_" + [data?.project_name]} icon>
+                  {showPinIcon()}
+                </HvButton>
+              }
               {
                   dropDownMenus.length && hasAccessPermissionMoreOption ? 
                   <HvDropDownMenuWrapper
@@ -393,7 +407,7 @@ function ProjectCard({
                   id={display_section + "-projectcard-dropdownmenu-"+ index}
                   placement="left"
                   onClick={(e, item) => {
-                    openPanel(e,item, data, isPinnedClicked, setIsPinnedClicked)
+                    openPanel(e, item, data)
                   }}
                   disablePortal={true}
                   keepOpened={false}
@@ -495,7 +509,8 @@ ProjectCard.propTypes = {
     projectRole: PropTypes.string
   }),
   index: PropTypes.number,
-  display_section: PropTypes.string
+  display_section: PropTypes.string,
+  onProjectArchiveOrUnarchive: PropTypes.func
 };
 
 export default React.memo(ProjectCard);
