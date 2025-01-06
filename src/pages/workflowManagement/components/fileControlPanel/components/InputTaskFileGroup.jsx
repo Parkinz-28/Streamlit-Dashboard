@@ -94,7 +94,7 @@ const InputTaskFileGroup = ({source}) => {
           indeterminate={sourceFiles?.length > selectedSourceFiles.length && selectedSourceFiles.length > 0}
           checked={sourceFiles?.length === selectedSourceFiles.length || isSourceFilesNotAvailable}
           onChange={toggleSelectAll}
-          disabled={isSourceFilesNotAvailable || nodeStatus !== taskExecutionStatus.New }
+          disabled={isSourceFilesNotAvailable || nodeStatus === taskExecutionStatus.Success || nodeStatus === taskExecutionStatus.Failed}
         />
       }
     >

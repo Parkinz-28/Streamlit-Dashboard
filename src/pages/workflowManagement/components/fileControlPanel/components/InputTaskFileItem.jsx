@@ -58,7 +58,7 @@ const InputTaskFileItem = ({name, path, size, onSelection, isChecked, targetLabe
         className={classes.inputItemCheckbox}
         onChange={(event) => onSelection(event)}
         checked={isChecked}
-        disabled={nodeStatus !== taskExecutionStatus.New}
+        disabled={nodeStatus === taskExecutionStatus.Success || nodeStatus === taskExecutionStatus.Failed}
       />
     </HvListItem>
   );

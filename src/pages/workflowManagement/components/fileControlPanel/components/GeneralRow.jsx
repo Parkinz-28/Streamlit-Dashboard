@@ -41,7 +41,7 @@ const GeneralRow = () => {
                 onBlur={() => dispatch(setInJsonBValues({...initInputValues, fileName: fileName}))}
                 defaultValue={fileName}
                 disableClear
-                disabled={nodeStatus !== taskExecutionStatus.New}
+                disabled={nodeStatus === taskExecutionStatus.Success || nodeStatus === taskExecutionStatus.Failed}
               />
             </div>
           </HvListItem>
