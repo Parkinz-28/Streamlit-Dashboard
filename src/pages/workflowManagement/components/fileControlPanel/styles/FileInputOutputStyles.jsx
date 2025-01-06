@@ -21,7 +21,7 @@ const styles = {
     display: "flex",
     alignItems: "center",
     borderBottom: `2px solid  ${theme.colors.atmo3}`,
-    padding: "0 5px",
+    padding: "6px 5px",
   }),
   bannerLeftAlign: css({
     display: "flex",
@@ -31,7 +31,6 @@ const styles = {
     display: "flex",
     alignItems: "center",
     marginLeft: "auto",
-    padding: "6px 0"
   }),
   searchBox: css({
     width: "180px",
@@ -127,6 +126,7 @@ const styles = {
 
     "& .HvBaseInput-inputBorderContainer": {
       display: "none",
+      border: "none"
   },
   }),
   inputItemCheckbox: css({

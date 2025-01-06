@@ -1,8 +1,10 @@
 import React from "react";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { useSearchParams } from "react-router-dom";
 import { ICONS } from "@assets/icons/icons";
 import { HvButton, HvCheckBox, HvListItem, HvTypography } from "@hitachivantara/uikit-react-core";
+import { ID } from "@core/constants";
+import { taskExecutionStatus } from "@core/enums";
 import fileInputOutputStyles from "../styles/FileInputOutputStyles";
 import { setControlPanelDirty } from "../../store/workspaceSlice";
 import PropTypes from "prop-types";
@@ -10,9 +12,12 @@ import PropTypes from "prop-types";
 const InputTaskFileItem = ({name, path, size, onSelection, isChecked, targetLabel, targetNodeId}) => {
   //declared all predefined initial here
   const classes = fileInputOutputStyles;
-  const [, setSearchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const dispatch = useDispatch();
   const navIcon = "@";
+
+  const taskInstanceId = searchParams?.get(ID);
+  const nodeStatus = useSelector((state) => state.workspaceStore.nodeStatusObject?.[taskInstanceId]);
 
   /**
    * Method to handle the navigation to binded source node.
@@ -47,7 +52,14 @@ const InputTaskFileItem = ({name, path, size, onSelection, isChecked, targetLabe
 
   return (
     <HvListItem className={classes.listItem}>
-      <HvCheckBox value={path} label={renderCheckboxLabel()} className={classes.inputItemCheckbox} onChange={(event) => onSelection(event)} checked={isChecked} />
+      <HvCheckBox
+        value={path}
+        label={renderCheckboxLabel()}
+        className={classes.inputItemCheckbox}
+        onChange={(event) => onSelection(event)}
+        checked={isChecked}
+        disabled={nodeStatus !== taskExecutionStatus.New}
+      />
     </HvListItem>
   );
 };

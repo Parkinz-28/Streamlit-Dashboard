@@ -1,7 +1,10 @@
 import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
+import { useSearchParams } from "react-router-dom";
 import { HvAccordion, HvCheckBox, HvListContainer, HvListItem, HvTypography } from "@hitachivantara/uikit-react-core";
+import { ID } from "@core/constants";
+import { taskExecutionStatus } from "@core/enums";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { setInJsonBValues } from "@pages/workflowManagement/components/store/workspaceSlice";
 import PropTypes from "prop-types";
@@ -17,6 +20,7 @@ const InputTaskFileGroup = ({source}) => {
   const classes = fileInputOutputStyles;
   const { t } = useTranslation();
   const dispatch = useDispatch();
+  const [searchParams] = useSearchParams();
   const { displayErrorSnackBar } = useSnackBarService();
   const sourceFiles = source.all_files;
 
@@ -25,8 +29,10 @@ const InputTaskFileGroup = ({source}) => {
   const initInputValues = useSelector((store) => store.workspaceStore.canvas.selectedNode?.Input?.initInputValues);
 
   //declared all dependent initial here
+  const taskInstanceId = searchParams?.get(ID);
   const isSourceFilesNotAvailable = sourceFiles?.length === undefined || sourceFiles?.length === 0;
   const inFiles = initInputValues?.in_files || [];
+  const nodeStatus = useSelector((state) => state.workspaceStore.nodeStatusObject?.[taskInstanceId]);
 
   useEffect(() => {   
     if(inFiles?.length === 0){
@@ -88,7 +94,7 @@ const InputTaskFileGroup = ({source}) => {
           indeterminate={sourceFiles?.length > selectedSourceFiles.length && selectedSourceFiles.length > 0}
           checked={sourceFiles?.length === selectedSourceFiles.length || isSourceFilesNotAvailable}
           onChange={toggleSelectAll}
-          disabled={isSourceFilesNotAvailable}
+          disabled={isSourceFilesNotAvailable || nodeStatus !== taskExecutionStatus.New }
         />
       }
     >

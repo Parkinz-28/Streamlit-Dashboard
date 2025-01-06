@@ -1,7 +1,10 @@
 import React from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
+import { useSearchParams } from "react-router-dom";
 import { HvAccordion, HvInput, HvListContainer, HvListItem, HvTypography } from "@hitachivantara/uikit-react-core";
+import { ID } from "@core/constants";
+import { taskExecutionStatus } from "@core/enums";
 import { setInJsonBValues } from "@pages/workflowManagement/components/store/workspaceSlice";
 import fileInputOutputStyles from "../styles/FileInputOutputStyles";
 
@@ -13,11 +16,15 @@ const GeneralRow = () => {
   //declared all predefined initial here
   const classes = fileInputOutputStyles;
   const dispatch = useDispatch();
+  const [searchParams] = useSearchParams();
   const { t } = useTranslation();
 
   //declared all selector here
   const inDataModel = useSelector((store) => store.workspaceStore.canvas.selectedNode?.Input?.Input_jsonb);
   const initInputValues = useSelector((store) => store.workspaceStore.canvas.selectedNode?.Input?.initInputValues);
+
+  const taskInstanceId = searchParams?.get(ID);
+  const nodeStatus = useSelector((state) => state.workspaceStore.nodeStatusObject?.[taskInstanceId]);
 
   let fileName = inDataModel?.General?.default;
 
@@ -34,6 +41,7 @@ const GeneralRow = () => {
                 onBlur={() => dispatch(setInJsonBValues({...initInputValues, fileName: fileName}))}
                 defaultValue={fileName}
                 disableClear
+                disabled={nodeStatus !== taskExecutionStatus.New}
               />
             </div>
           </HvListItem>

@@ -2,11 +2,10 @@ import React, { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router-dom";
-import { ID } from "@core/constants";
 import { ICONS } from "@assets/icons/icons";
-import { defaultAppStyles } from "@core/themes/defaultAppStyles";
+import { ID } from "@core/constants";
 import metaDataService from "@core/utilities/metaDataService";
-import { HvButton, HvInput, HvLoading, HvTypography } from "@hitachivantara/uikit-react-core";
+import { HvButton, HvLoading, HvTypography } from "@hitachivantara/uikit-react-core";
 import fileInputOutputStyles from "../styles/FileInputOutputStyles";
 import SourceListDropdownView from "./SourceListDropdownView";
 import GeneralRow from "./GeneralRow";
@@ -18,7 +17,6 @@ import InputTaskFileGroup from "./InputTaskFileGroup";
 const FileInputSection = () => {
   //declared all predefined initial here
   const classes = fileInputOutputStyles;
-  const appStyles = defaultAppStyles;
   const [searchParams] = useSearchParams();
   const { t } = useTranslation();
 
@@ -62,12 +60,6 @@ const FileInputSection = () => {
           <HvTypography>{t("Inputs")}</HvTypography>
         </div>
         <div className={classes.bannerRightAlign}>
-          <HvInput
-            id="search-input"
-            type="search"
-            placeholder="Search"
-            className={`${appStyles.inputDefaultStyle} ${classes.searchBox}`}
-          />
           <SourceListDropdownView buttonHeader={editSourceButton} />
         </div>
       </div>

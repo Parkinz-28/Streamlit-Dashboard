@@ -67,7 +67,6 @@ const SourceListDropdownView = ({ buttonHeader }) => {
         });
         toggleDropdown();
       });
-      setSelectedSources([]);
   };
 
   /**

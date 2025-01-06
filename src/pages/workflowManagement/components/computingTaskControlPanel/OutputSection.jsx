@@ -5,8 +5,7 @@ import { useSearchParams } from 'react-router-dom';
 import { ID, HARMONICS_FILE_EXT } from "@core/constants";
 import { ICONS } from "@assets/icons/icons";
 import { taskExecutionStatus } from "@core/enums";
-import { defaultAppStyles } from "@core/themes/defaultAppStyles";
-import { HvButton, HvInput, HvLoading, HvSwitch, HvTypography } from "@hitachivantara/uikit-react-core";
+import { HvButton, HvLoading, HvSwitch, HvTypography } from "@hitachivantara/uikit-react-core";
 import { updateToggleView } from "../store/workspaceSlice";
 import fileInputOutputStyles from "../fileControlPanel/styles/FileInputOutputStyles";
 import OutputFiles from "../fileControlPanel/components/OutputFiles";
@@ -20,7 +19,6 @@ import PropTypes from "prop-types";
 const OutputSection = ({executionStatus, loadingInOut, loadingOut}) => {
   //declared all predefined initial here
   const classes = fileInputOutputStyles;
-  const appStyles = defaultAppStyles;
   const { t } = useTranslation();
   const [searchParams] = useSearchParams();
   const dispatch = useDispatch();
@@ -93,12 +91,6 @@ const OutputSection = ({executionStatus, loadingInOut, loadingOut}) => {
                 </HvTypography>
               </div>
             )}
-            <HvInput
-              id="search-output"
-              type="search"
-              placeholder="Search"
-              className={`${appStyles.inputDefaultStyle} ${classes.searchBox}`}
-            />
           </div>
         </div>
         {
