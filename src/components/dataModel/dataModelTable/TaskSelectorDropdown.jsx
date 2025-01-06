@@ -4,13 +4,12 @@ import TaskControlIcon from "../TaskControlIcon/TaskControlIcon";
 import { useSelector, useDispatch } from "react-redux"
 import { ICONS } from "@assets/icons/icons";
 import { updatedBindingValueInControlPanel } from "@pages/workflowManagement/components/store/workspaceSlice";
-import { SOURCENODEID } from "@core/constants";
+import { SOURCENODEID, BINDING } from "@core/constants";
 import metaDataService from "@core/utilities/metaDataService";
 import { HvButton } from "@hitachivantara/uikit-react-core";
 import useHandleTaskNodeBindNavigation from "./useHandleTaskNodeBindNavigation";
 import { useQuery } from "@apollo/client";
 import { GET_NODE_SELECTOR_BINDING_OPTIONS } from "@core/services/dataService/workSpace/queries";
-import { createSelector } from "@reduxjs/toolkit";
 import React from "react";
 import PropTypes from "prop-types";
 
@@ -31,7 +30,7 @@ function TaskSelectorDropdown({nodeSelectorFilter, parameterKey, groupKey, param
         p_workspace_id: workSpaceId,
         p_target_task_instance_id: targetNodeId,
         p_node_selector_filter: nodeSelectorFilter,
-        p_option_code: "binding",
+        p_option_code: BINDING,
       },
     }
   );
