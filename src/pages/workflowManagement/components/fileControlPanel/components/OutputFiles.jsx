@@ -49,17 +49,21 @@ const OutputFiles = ({executionStatus}) => {
     nodeName: label
   };
 
+  const getAssetList = (token) => {
+    return postAssetListRequest(token, payload)
+      .then((res) => {
+        dispatch(setAssetList(res?.data?.blobFiles));
+        setIsLoading(false);
+      });
+  };
+
   useEffect(() => {
       getToken(instance, utilityServiceApiRequest).then((data) => {
           const token = data?.accessToken;
-          postAssetListRequest(token, payload)
-              .then((res) => {
-                  dispatch(setAssetList(res?.data?.blobFiles));
-                  setIsLoading(false);
-              })
+          getAssetList(token);
       }).catch((error) => {
           setIsLoading(false);
-      })
+      });
   }, [currentWorkSpaceId, taskInstanceId, instance]);
 
   const renderOutput = isSuccessStatus && matFiles?.length > 1 ?
