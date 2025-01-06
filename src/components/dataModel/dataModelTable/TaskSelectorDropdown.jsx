@@ -52,7 +52,7 @@ function TaskSelectorDropdown({nodeSelectorFilter, parameterKey, groupKey, param
     const sourceNodeId = selectedNode.id;
     const nodeData = {
       sourceParamValue :  selectedNode.param_for_data_binding?.value,
-      sourceParamUnitValue : null,
+      sourceParamUnitValue : selectedNode.param_for_data_binding?.guiunit,
       sourceNodeId,
       sourceParamterOrigin : selectedNode.param_for_data_binding?.origin,
       sourceParameterPath : selectedNode.param_for_data_binding?.param_path,
