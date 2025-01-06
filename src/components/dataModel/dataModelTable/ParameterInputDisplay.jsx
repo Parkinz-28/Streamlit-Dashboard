@@ -39,6 +39,7 @@ import styles from "./styles";
 import { HvInputWrapper, HvButtonWrapper, HvTypographyWrapper } from "@core/controls/Wrappers";
 import { AccessData, AccessType } from "@core/controlAccessIds";
 import useControlPermissionService from "@core/controls/useControlPermissionService";
+import useHandleTaskNodeBindNavigation from "./useHandleTaskNodeBindNavigation";
 
 
 function ParameterInputDisplay(props) {
@@ -55,7 +56,6 @@ function ParameterInputDisplay(props) {
     setUnitValue,
     hasBinding,
     boundDataCallBack,
-    handleBinidngBtnClick,
     parameterDetails,
     handleBindingRightClick,
     anchorEl,
@@ -69,7 +69,6 @@ function ParameterInputDisplay(props) {
     setShowTextModel,
     sourceNodeName,
     setSourceNodeName,
-    handleBindNavigation,
     keyDownHandler,
     boundedPathValue,
     handleArresterBtnClick,
@@ -84,6 +83,7 @@ function ParameterInputDisplay(props) {
     label,
     setSourceNodeId,
     sourceNodeId,
+    handleBinidngBtnClick,
     isArresterTask,
     isFileEstimationRequired
   } = useParameterInputDisplay(props);
@@ -93,6 +93,8 @@ function ParameterInputDisplay(props) {
   const inputReadOnlyMode = currentExecutingStatus  ||  isCanvasLocked || isexcutionSuccessorFailed;
 
   const { getControlPermission } = useControlPermissionService();
+  // method to handle navigation on binded node 
+  const { validateAndNavigateToNode } = useHandleTaskNodeBindNavigation()
   const hasAccessPermission = getControlPermission(AccessData.canvasAccess.accessId);
   const bindingButtonPermission = getControlPermission(AccessData.inputPanelAccess.accessId);
   
@@ -278,8 +280,8 @@ function ParameterInputDisplay(props) {
                 classes={{root: styling.bindedBtnStyle}}
                 className={styling.bindingBtnStyle}
                 variant="secondaryGhost"
-                onClick={(e) => {
-                  handleBindNavigation(e,   initInputKeys);
+                onClick={( ) => {
+                  validateAndNavigateToNode(initInputKeys);
               }}
               >
                  <img alt="binded-value" src={ICONS.AMPERSAND} />

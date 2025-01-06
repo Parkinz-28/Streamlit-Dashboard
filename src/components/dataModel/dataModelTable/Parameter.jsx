@@ -18,7 +18,8 @@ import {
   MODEL_KEYS,
   GUIUNIT,
   VALUE,
-  GENERAL_INPUTS
+  GENERAL_INPUTS,
+  NODESELECTOR
 } from "@core/constants";
 import { InputAdornment } from "@mui/material";
 import { useTranslation } from "react-i18next";
@@ -31,6 +32,7 @@ import ArresterTextboxDisplay from "./ArresterTextboxDisplay";
 import { AccessData, AccessType } from "@core/controlAccessIds";
 import { HvInputWrapper } from "@core/controls/Wrappers";
 import useControlPermissionService from "@core/controls/useControlPermissionService";
+import TaskSelectorDropdown from "./TaskSelectorDropdown";
 import useCanvasLocked from "@customHooks/useCanvasLocked";
 
 const ParameterTooltip = ({ title, children }) => (
@@ -319,6 +321,20 @@ const Parameter = (props) => {
             />
           )}
 
+
+{/* task selector ui type which is used for the task nodes which has only one default paramter */}
+        {parameterDetails?.value?.ui_type === NODESELECTOR &&
+          Object.keys(initInputValues).length !== 0 && (
+            <TaskSelectorDropdown
+              groupKey={groupKey}
+              parameterKey={parameterKey}
+              parameterDetails={parameterDetails}
+              nodeSelectorFilter={parameterDetails?.value?.nodeSelectorFilter}
+              initInputKeys={initInputValues[parameterKey]}
+            />
+          )
+        }
+
         {parameterDetails?.value?.ui_type === DROPDOWN &&
           (!isGenralInputs &&
           !isArresterTask &&
@@ -343,8 +359,7 @@ const Parameter = (props) => {
               readOnly={readOnly}
             />
           ))}
-
-      {!unitColumnNotRequired &&
+      {(parameterDetails?.value?.ui_type !== "NodeSelector") && (!unitColumnNotRequired &&
         ("guiunit" in parameterDetails ? (
           <div>
             {false ? (
@@ -388,7 +403,7 @@ const Parameter = (props) => {
         ) : (
           <div className={` ${styling.emptyDropdown} ${!hasAccessPermission ? styling.cursorInput : ''} `}></div>
         )   
-      )}
+      ))}
         {"tolPctMax" in parameterDetails && (
           <div className={styling.inputPropertyMinMax}>
             <ParameterToleranceInput

@@ -1,6 +1,8 @@
 import { EMPTY_VAL, ALIAS_END, ALIAS_START, aliasPrefixMap, OBJECT, STRING, SOURCEVALUE } from "@core/constants";
 import { aliasPrefix } from "@core/enums";
 import { AliasPatternRegex } from "./regex";
+import { extractAliasName } from "@core/utilities/metaDataUtilities";
+
 const aliasPrefixDefaultValue = 1;
 
 const metaDataService = (inputMetaData) => {
@@ -47,10 +49,51 @@ const metaDataService = (inputMetaData) => {
     return value;
   }
 
+  const setupNodeBindingData = ({ sourceParamValue, sourceParamUnitValue, sourceNodeId, sourceParamterOrigin,
+    sourceParameterPath, sourceParameterName, inputMetaDataDetails, bindingItemValue,
+    targetParameterDetails }) => {
+  
+    const allBindingKeys = inputMetaDataDetails?.aliases ? Object.keys(inputMetaDataDetails.aliases) : [];
+    const editBindingKey =  extractAliasName(bindingItemValue)
+  
+    // creating new metadata key (ex: v1)
+    let metaDataKey = getNewBindingAlias();
+  
+    // checking whether current binding key already exists in aliases data ( edit flow )
+    if (allBindingKeys?.includes(editBindingKey)) {
+      metaDataKey = editBindingKey;
+    }
+
+    const validatedParamValue = (sourceParamValue?.includes(",") || sourceParamValue?.includes(";") || isNaN(sourceParamValue))
+                                  ? sourceParamValue
+                                  : parseFloat(sourceParamValue);
+
+    const sourceValue =
+      sourceParamValue === EMPTY_VAL || sourceParamValue === null
+        ? null
+        : validatedParamValue
+
+    // creating aliases data for input
+    const aliasesData = {
+      sourceNodeId: parseInt(sourceNodeId),
+      path: sourceParameterPath,
+      sourceValue,
+      origin: sourceParamterOrigin,
+      sourceUnit: sourceParamUnitValue,
+      valueType: targetParameterDetails?.value?.value_type,
+      name: sourceParameterName
+    };
+  
+    // metaDataKey---> alias key ex: [[v1]]
+    // aliasesData-- > complete info regarding node and alias
+    return { metaDataKey, aliasesData };
+  };
+
   return {
     resolve,
     getNewBindingAlias,
-    getNewNodeAlias
+    getNewNodeAlias,
+    setupNodeBindingData
   }
 };
 

@@ -65,12 +65,12 @@ const TaskControlIcon = ({ Status, label, type, disabledTask, id ,station}) => {
             overflow: "auto",
         }),
         taskInputLabel: css({
-            padding: "10px 0px 5px 5px",
+            padding: "6px 0px 5px 5px",
             textOverflow: "ellipsis",
             whiteSpace: "nowrap"
         }),
         taskInputLabelEllipsis: css({
-            padding: "10px 0px 5px 5px",
+            padding: "6px 0px 5px 5px",
             textOverflow: "ellipsis",
             whiteSpace: "nowrap",
             width:'280px',
