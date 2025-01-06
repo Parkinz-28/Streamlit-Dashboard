@@ -5,8 +5,8 @@
   "dependencies": {
     "@apollo/client": "^3.9.5",
     "@apollo/react-hooks": "^4.0.0",
-    "@azure/msal-browser": "2.32.1",
-    "@azure/msal-react": "1.5.1",
+    "@azure/msal-browser": "^2.39.0",
+    "@azure/msal-react": "^1.5.13",
     "@emotion/react": "^11.13.3",
     "@emotion/styled": "^11.13.0",
     "@hitachivantara/uikit-react-core": "^5.83.1",
