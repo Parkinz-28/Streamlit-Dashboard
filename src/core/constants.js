@@ -161,7 +161,6 @@ export const MAX_CHAR_BINDING_INPUT = 15;
 export const ID = "id";
 export const EXPAND = "expand";
 export const PAN = "pan";
-export const MMT_TASKID = [4, 52,81];
 export const DRAFT_NODE = "Draft";
 export const INVALID_INPUT = "Enter parameter values";
 export const INVALID_PARAMETER = "Select Parameter";
@@ -197,11 +196,6 @@ export const currentSharingParamkeys = [
   "CordCurrentSIPL",
   "energyFactor",
 ];
-export const SYMMETRICAL_ASYMMETRICAL_ARRESTER = [
-  9, 10, 14, 15, 28, 27, 25, 26, 17, 20, 21, 18, 19, 16, 22, 23, 24,
-  57, 58, 62, 63, 76, 75, 73, 74, 65, 68, 69, 66, 67, 64, 70, 71, 72,
-];
-export const PREINSERTION_RESISTOR_TASKID = 29;
 export const CONVERTER_REACTOR_TASKID = 30;
 export const SMOOTHING_REACTOR_SYMMETRICAL_TASKID = 31;
 export const SMOOTHING_REACTOR_ASYMMETRICAL_TASKID = 32;
@@ -241,7 +235,6 @@ export const MIN_KEYWORD = "min";
 export const SQRT_KEYWORD = "sqrt";
 export const CONFIG_TYPE = "ConfigType";
 export const CONFIGURATION = "Configuration";
-export const MCP_CREEPAGE_GROUP_ID = [4];
 export const AGGREGATOR = ["aggregator", "Aggregator"];
 export const INTEGRATOR = ["integrator", "Integrator"];
 export const PRELIMINARY = "Preliminary";
@@ -288,7 +281,6 @@ export const ISEXPAND = "isExpand";
 export const CELL = "Cell";
 export const ENERGYCOL = "EnergyCol";
 export const ORIGINAL = "original";
-export const MCT_TASKID = 45;
 export const ARROWDOWN = "ArrowDown";
 export const ARROWUP = "ArrowUp";
 export const MODEL_KEYS = {

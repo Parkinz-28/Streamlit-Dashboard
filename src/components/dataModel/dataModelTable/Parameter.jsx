@@ -14,8 +14,6 @@ import {
   CONFIG_TYPE,
   DAT,
   DROPDOWN,
-  MCP_CREEPAGE_GROUP_ID,
-  MMT_TASKID,
   MAX_CHAR_CTRL_PANAL_INPUT,
   MODEL_KEYS,
   GUIUNIT,
@@ -155,15 +153,9 @@ const Parameter = (props) => {
   const { getControlPermission } = useControlPermissionService();
   const hasAccessPermission = getControlPermission(AccessData.inputPanelAccess.accessId);
   const isFileEstimationRequired =  useSelector((state) => state.workspaceStore.canvas.selectedNode.additional_configuration?.isFileEstimationRequired ?? false);
+  const unitColumnNotRequired =  useSelector((state) => state.workspaceStore.canvas.selectedNode.additional_configuration?.unitColumnNotRequiredForInputs ?? false);
 
-  const studyResourceGroupId = useSelector(
-    (state) =>
-      state.workspaceStore.canvas.selectedNode?.nodeDetails?.data
-        ?.study_resource_group_id
-  );
-  const taskId = useSelector(
-    (state) => state.workspaceStore.canvas.selectedNode?.nodeDetails?.data?.taskId
-  );
+
   const initInputValues = useSelector(
     (state) => state.workspaceStore.canvas.selectedNode.Input.initInputValues
   );
@@ -237,7 +229,6 @@ const Parameter = (props) => {
       : styling.dropdownProperty;
   const parameterOption = guiunitOptions ? styling.displayArrow : "";
   const paramValueKey = parameterDetails?.valueKey === CONFIG_TYPE;
-  const isMcpCreepageNode = MCP_CREEPAGE_GROUP_ID?.includes(studyResourceGroupId);
   const guiunitValue = !(GUIUNIT in parameterDetails) && !(VALUE in parameterDetails);
   const guiunitDropdown =
     GUIUNIT in parameterDetails && parameterDetails[parameterKey]?.ui_type === DROPDOWN;
@@ -332,7 +323,7 @@ const Parameter = (props) => {
           (!isGenralInputs &&
           !isArresterTask &&
           !paramValueKey &&
-          !isMcpCreepageNode ? (
+           parameterDetails?.value?.options?.length > 1 ? (
             <div className={`${styling.singleDropDown} ${!hasAccessPermission ? styling.cursorInput : ''}`}>
               <DropDownControl
                 groupKey={groupKey}
@@ -353,7 +344,8 @@ const Parameter = (props) => {
             />
           ))}
 
-        {"guiunit" in parameterDetails ? (
+      {!unitColumnNotRequired &&
+        ("guiunit" in parameterDetails ? (
           <div>
             {false ? (
               <div className={styling.textboxUnit}>
@@ -393,12 +385,10 @@ const Parameter = (props) => {
               </div>
             )}
           </div>
-        ) : !MMT_TASKID?.includes(taskId) ? (
-          <div className={` ${styling.emptyDropdown} ${!hasAccessPermission ? styling.cursorInput : ''} `}></div>
         ) : (
-          ""
-        )}
-
+          <div className={` ${styling.emptyDropdown} ${!hasAccessPermission ? styling.cursorInput : ''} `}></div>
+        )   
+      )}
         {"tolPctMax" in parameterDetails && (
           <div className={styling.inputPropertyMinMax}>
             <ParameterToleranceInput

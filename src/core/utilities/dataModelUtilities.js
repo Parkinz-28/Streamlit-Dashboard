@@ -540,27 +540,6 @@ const getErrors = (errors, errorRule, value, tolPCTMax, tolPctMin) => {
   return errors;
 };
 
-export const getValidationRuleErrorsForMMT = (value, tolPCTMax, tolPctMin) => {
-  let value_validationRules = value[MODEL_KEYS.ValidationRules];
-  let tolPCTMax_validationRules = tolPCTMax[MODEL_KEYS.ValidationRules];
-  let errors = [];
-  if (value_validationRules) {
-    for (let errorRule of value_validationRules) {
-      errors = getErrors(errors, errorRule, value, tolPCTMax, tolPctMin);
-    }
-  }
-  else if(tolPCTMax_validationRules) {
-    for (let errorRule of tolPCTMax_validationRules) {
-      errors = getErrors(errors, errorRule, value, tolPCTMax, tolPctMin);
-    }
-   
-  }
-  errors = errors.filter((value, index) => {
-    return errors.indexOf(value) === index;
-  });
-  return errors;
-}
-
 const extractPropertyFromObject = (obj, path) => {
   for (let i = 0, path = path?.split('.'), len = path?.length; i < len; i++) {
     obj = obj[path[i]];

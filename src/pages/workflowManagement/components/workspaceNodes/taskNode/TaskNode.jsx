@@ -12,7 +12,6 @@ import useTaskNode from "./useTaskNode";
 import {
   TASK_STATUS_FAILED,
   NO_TAG,
-  MMT_TASKID,
   TASK_STATUS_DUPLICATE,
   TASK_STATUS_METADETA
 } from "@core/constants";
@@ -276,12 +275,6 @@ const TaskNode = (props) => {
   let className = "";
   
   switch (true) {
-    case MMT_TASKID?.includes(props?.data?.taskId) &&
-      statusData?.task_instance_execution?.[0]?.execution_status ===
-      taskExecutionStatus.New:
-      className = `${classes.notExecutedStyle} ${props?.data?.id === taskInstanceId ? classes.selectedNotExecutedNode : ""
-        }`;
-      break;
     case taskNodeStatus === taskExecutionStatus.Uninitialized:
       className = `${classes.uninitializedStyle} ${props?.data?.id === taskInstanceId ? classes.selectedExecutedMinMaxNode : ""
         } ${classes.nodeWrapper}`;
