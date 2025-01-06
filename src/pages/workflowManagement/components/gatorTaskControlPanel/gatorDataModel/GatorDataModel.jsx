@@ -2,12 +2,16 @@ import React from "react";
 import useGatorDataModel from "./useGatorDataModel";
 import {
   theme,
+  HvLoading,  
+  HvEmptyState
 } from "@hitachivantara/uikit-react-core";
 import GatorTableCell from "./components/GatorTableCell";
 import PropTypes from "prop-types";
 import GatorDataTableHeader from "./components/GatorDataTableHeader";
 import GatorDataTableParameterCell from "./components/GatorDataTableParameterCell";
 import { css } from "@emotion/css";
+import { Info } from "@hitachivantara/uikit-react-icons";
+import { useTranslation } from "react-i18next";
 
 const styles = {
   tableRow: css({
@@ -27,12 +31,18 @@ const styles = {
     marginLeft: "auto",
     marginRight: "auto",
   }),
+  loading: css({
+    height: "100%"
+  })
 };
 function GatorDataModel(props) {
+
+  const { t } = useTranslation();
   const {
     gatorData,
     rowColAutoScroll,
     handleAutoBindResponse,
+    filteredParams
   } = useGatorDataModel(props);
 
   let { readOnly, pulledStatus, nodeType } = props;
@@ -48,8 +58,7 @@ function GatorDataModel(props) {
           handleAutoBindResponse={handleAutoBindResponse}
         />
         <tbody>
-          {parameters &&
-            parameters.map((param, paramIndex) => (
+          {filteredParams.map((param, paramIndex) => (
               <tr key={paramIndex}>
                 <GatorDataTableParameterCell
                   param={param}
@@ -89,7 +98,9 @@ function GatorDataModel(props) {
             margin-left: 14.5rem;
             }`}
       </style>
-      {getGatorTable()}
+      {filteredParams.length > 0 && getGatorTable()}
+      {filteredParams.length === 0 && parameters && props.searchTerm && <HvEmptyState title={t("NoParameterFound")} icon={<Info />}/>}
+      {filteredParams.length === 0 && !parameters && <HvLoading className={classes.loading} /> }
     </div>
   );
 }
@@ -98,5 +109,6 @@ GatorDataModel.propTypes = {
   readOnly: PropTypes.bool,
   pulledStatus: PropTypes.string,
   nodeType: PropTypes.string,
+  searchTerm: PropTypes.string,
 };
 export default React.memo(GatorDataModel);

@@ -68,12 +68,17 @@ const styles = {
         borderRight: `2px solid  ${theme.colors.atmo3}`,
       },
     }),
+    inputOutputText: css ({
+      display:"flex",
+      alignItems:"center"
+    }),
     inputOutputHeader: css({
       display: "flex",
       alignItems: "center",
       borderBottom: `2px solid  ${theme.colors.atmo3}`,
-      height: 34,
+      height: 46,
       padding: "0 5px",
+      justifyContent:"space-between"
     }),
  
     inputOutputContent: css({

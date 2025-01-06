@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { taskNodeTypes, integratorStatus } from "@core/enums";
 import { ICONS } from "@assets/icons/icons";
 import {
+  HvInput,
   HvTypography,
   HvButton,
   HvContainer,
@@ -40,6 +41,7 @@ import NewParameterView from "@pages/workflowManagement/components/gatorTaskCont
 import { setUpdatePullClicked } from "@pages/workflowManagement/workspaceManagementSlice";
 import { css } from '@emotion/css';
 import useConfirmationService from "@core/utilities/useConfirmationService";
+import { defaultAppStyles } from "@core/themes/defaultAppStyles";
 
 const styles = {
   panelHeader: css({
@@ -166,11 +168,14 @@ panelToggle,
 setPanelToggle,
 handleConfirmationModal,
 updateModifiedTag,
-resetAggregatorTable
+resetAggregatorTable,
+searchTerm,
+setSearchTerm
 }) {
   const { t } = useTranslation();
   const classes = styles;
   const dispatch = useDispatch();
+  const appStyles = defaultAppStyles;
   const isInputsHasAnyValidationErrors = useSelector(state => state.gatorStore.isInputsHasAnyValidationErrors);
   const selectedTaskNodeDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.nodeDetails);
   const workspaceOutdated = useSelector((store) => store.workspaceStore.workspaceOutdated);
@@ -413,6 +418,16 @@ resetAggregatorTable
           </HvButtonWrapper>
           </div>
         )}
+        <HvInput
+        value={searchTerm} 
+        placeholder={t("Search")} 
+        id="aggregator-searchinput"
+        type="search"
+        onChange={(e)=>{setSearchTerm(e.target.value || '') }}
+        inputProps={{ autoComplete: "off" }}
+        className={`${appStyles.inputDefaultStyle} ${classes.searchbuttonMargin}`}
+        />
+
         {!isLoading && !readOnly && (
           <>
             <div className={classes.panelHeaderStyles}>
@@ -665,5 +680,7 @@ GatorPanelHeader.propTypes = {
   autoBindClickHandler: PropTypes.func,
   handleConfirmationModal: PropTypes.func,
   resetAggregatorTable: PropTypes.func,
-  updateModifiedTag: PropTypes.bool
+  updateModifiedTag: PropTypes.bool,
+  searchTerm: PropTypes.string,
+  setSearchTerm: PropTypes.func,
 };

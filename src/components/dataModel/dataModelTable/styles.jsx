@@ -442,8 +442,9 @@ const styles = {
   }),
   percentageIcon: css({
     padding: "3.5px",
-    marginRight: "-12px",
     alignSelf: "center",
+    width: '40px',
+    marginLeft: '3px'
   }),
   checkBoxContainer: css({
     borderBottom: `1px solid ${theme.colors.atmo4}`,

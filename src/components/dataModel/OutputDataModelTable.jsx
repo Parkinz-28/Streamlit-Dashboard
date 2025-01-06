@@ -2,18 +2,32 @@ import React, { useState, useEffect, useMemo } from "react";
 import { useSelector } from "react-redux";
 import { MODEL_KEYS } from "@core/constants";
 import OutputGroup from "./dataModelTable/OutputGroup";
-import { HvLoading } from "@hitachivantara/uikit-react-core";
+import { HvLoading , HvEmptyState } from "@hitachivantara/uikit-react-core";
 import {createFakeGroups} from '@core/utilities/fakeParamerterUtilities';
 import ComputingInputOutputHeader from "../../pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/ComputingInputOutputHeader";
 import metaDataService from "../../core/utilities/metaDataService";
+import PropTypes from "prop-types";
+import { applySearchOnGroups } from '@core/utilities/searchDataModelUtilities';
+import { Info } from "@hitachivantara/uikit-react-icons";
+import { useTranslation } from "react-i18next";
+import { css } from "@emotion/css";
 
-function OutputDataModelTable() {
+function OutputDataModelTable(props) {
+  const {outputSearchText} = props;
   const OutputGroups = useSelector((state) => state.workspaceStore.canvas.selectedNode.Output);
   const InputMetadata = useSelector((state) => state.workspaceStore.canvas.selectedNode.InputMetadata);
 
   const initOutputValue = useSelector((state) => state.workspaceStore.canvas.selectedNode.Input.initOutputValue);
   const [filteredGroups, setFilteredGroups] = useState([]);
+  const { t } = useTranslation();
 
+
+  const styles = {
+    loading : css({
+      height : "100%",
+    })
+  }
+  const classes = styles;
   // This coalasceParametersBy is used to create the fake groups to load the data in multiple columns
   const coalasceParametersBy = useSelector((state) => state.workspaceStore.canvas.selectedNode.additional_configuration)?.coalasceParametersBy;
 
@@ -42,7 +56,7 @@ function OutputDataModelTable() {
   useEffect(() => {
     if (outputGropusToRender && window.Worker) {
       const newWorker = new Worker(new URL('./worker/GroupWorker.js', import.meta.url));
-      newWorker.postMessage({ type: MODEL_KEYS.Group, payload: outputGropusToRender });
+      newWorker.postMessage({ type: MODEL_KEYS.Group, payload: applySearchOnGroups(outputGropusToRender,outputSearchText) });
 
       newWorker.onmessage = function (e) {
         setFilteredGroups(e.data);
@@ -52,7 +66,7 @@ function OutputDataModelTable() {
         newWorker.terminate();
       };
     }
-  }, [OutputGroups]);
+  }, [OutputGroups,outputSearchText]);    
 
 
   const getAccordion = () => {
@@ -79,9 +93,14 @@ function OutputDataModelTable() {
 
   return (
     <>
-      {filteredGroups.length > 0 ? getAccordion() : <HvLoading style={{height: "100%"}} />}
+    {filteredGroups.length > 0 && getAccordion()}
+      {filteredGroups.length === 0 && OutputGroups && outputSearchText && <HvEmptyState title={t("NoParameterFound")} icon={<Info />}/>}
+      {filteredGroups.length === 0 && !OutputGroups && <HvLoading className={classes.loading}  /> }
     </>
   );
 }
+OutputDataModelTable.propTypes = {
+  outputSearchText: PropTypes.string,
+};
 
 export default React.memo(OutputDataModelTable);

@@ -17,11 +17,12 @@ import { handleOutputValues } from "@core/utilities/misc";
 const ParameterOutputDisplay = (props) => {
   const styling = styles;
   const { groupKey, parameterKey,parameterDetails, initOutputValue, outputToggle, isIntregrator } = props;
-  const [showTextModel, setShowTextModel] = useState(false);
+  const [showTextModalForProperty, setShowTextModalForProperty] = useState(null);
   const unitColumnNotRequired = useSelector((state) => state.workspaceStore.canvas.selectedNode.additional_configuration)?.unitColumnNotRequiredForOutputs;
 
-  const handleEditTextClick = () => {
-    setShowTextModel(true);
+  // This function is used to display values in modal
+  const handleEditTextClick = (propertyKey) => {
+    setShowTextModalForProperty(propertyKey);
   };
 
  // Here: taking the parameter object and removing the non-property data and guiUnit data
@@ -52,7 +53,7 @@ const ParameterOutputDisplay = (props) => {
         readOnly
         classes={{ input: outputToggle ? styling.calculatedoutputStyle : styling.outputStyle }}
         output-toggle={outputToggle}
-        endAdornment={<DropRightXS className={styling.inputEditIconStyle} onClick={handleEditTextClick} />}
+        endAdornment={<DropRightXS className={styling.inputEditIconStyle}  onClick={() => handleEditTextClick(propertyKey)} />}
       />
     );
   };
@@ -107,14 +108,14 @@ const ParameterOutputDisplay = (props) => {
 
       </HvGrid>
 
-      {showTextModel && (
+      {showTextModalForProperty && (
         <EditTextModelPopUp
-          showTextModel={showTextModel}
-          setShowTextModel={setShowTextModel}
+          showTextModel={!!showTextModalForProperty}
+          setShowTextModel={setShowTextModalForProperty}
           type={OUTPUT}
           groupKey={groupKey}
           parameterKey={parameterKey}
-          value={initOutputValue?.[parameterKey]?.value}
+          value={initOutputValue?.[parameterKey][showTextModalForProperty]}
           displayName={parameterDetails?.displayName}
           isVectorGenerated={false}
           isEnabled={parameterDetails?.value?.isEnabled}

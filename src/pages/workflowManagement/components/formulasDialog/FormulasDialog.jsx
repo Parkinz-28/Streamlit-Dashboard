@@ -108,7 +108,6 @@ const FormulasDialog = (props) => {
     predefinedLiplSiplData,
     tempExpressions,
     displayEdit,
-    isViewerRole,
     showValues,
     isCanvasLocked,
     setSourceNodeId,
@@ -364,7 +363,7 @@ const FormulasDialog = (props) => {
                       onChange={(e, val) => updateVariableName(val, index)}
                       className={`${appStyles.inputDefaultStyle} ${classes.variableInputBoxStyles}`}
                       onBlur={(e, val) => {
-                        if (!isViewerRole && !isCanvasLocked && props.currentNodeStatus !== taskExecutionStatus.Success) {
+                        if (!isCanvasLocked && props.currentNodeStatus !== taskExecutionStatus.Success) {
                           variableNameOnBlurHandler(val, index)
                         }
                       }}
@@ -420,7 +419,7 @@ const FormulasDialog = (props) => {
                           props.currentNodeStatus !==
                           taskExecutionStatus.Success &&
                           props.currentNodeStatus !== taskExecutionStatus.Failed
-                          && !isViewerRole && !isCanvasLocked
+                          && !isCanvasLocked
                         ) {
                           handleBindingRightClick(evt, e, index);
                         }
@@ -540,8 +539,7 @@ const FormulasDialog = (props) => {
   .filter(v=> v !== null && v !== undefined)
   .map((e, index) => ({ id: index + 1, label: e.name, value: e.name}))
 
-  const isReadOnly = isViewerRole || isCanvasLocked ||
-  props.currentNodeStatus === taskExecutionStatus.Success ||
+  const isReadOnly = isCanvasLocked || props.currentNodeStatus === taskExecutionStatus.Success ||
   props.currentNodeStatus === taskExecutionStatus.Failed
 
   const checkIsNullOrUndefined = tempExpressions[key]?.formula === null || tempExpressions[key]?.formula === undefined;
@@ -704,7 +702,7 @@ const FormulasDialog = (props) => {
                         startIcon={<Add />}
                         variant="primaryGhost"
                         className={
-                          isCanvasLocked || isViewerRole || props.currentNodeStatus ===
+                          isCanvasLocked || props.currentNodeStatus ===
                             taskExecutionStatus.Success ||
                             props.currentNodeStatus === taskExecutionStatus.Failed
                             ? classes.btnDisplayNone
@@ -751,7 +749,7 @@ const FormulasDialog = (props) => {
                 variant="secondarySubtle"
                 startIcon={<Close />}
                 className={
-                  isCanvasLocked || isViewerRole || props.currentNodeStatus === taskExecutionStatus.Success ||
+                  isCanvasLocked || props.currentNodeStatus === taskExecutionStatus.Success ||
                     props.currentNodeStatus === taskExecutionStatus.Failed
                     ? classes.btnDisplayNone
                     : ""
@@ -773,7 +771,7 @@ const FormulasDialog = (props) => {
                 variant="primarySubtle"
                 onClick={evaluateClickHandler}
                 className={
-                  isCanvasLocked || isViewerRole || props.currentNodeStatus === taskExecutionStatus.Success ||
+                  isCanvasLocked || props.currentNodeStatus === taskExecutionStatus.Success ||
                     props.currentNodeStatus === taskExecutionStatus.Failed
                     ? classes.btnDisplayNone
                     : classes.buttonStyles
@@ -784,7 +782,7 @@ const FormulasDialog = (props) => {
               </HvButtonWrapper>
               <HvButtonWrapper {...AccessData.formaulaBindingAccess} accessType={AccessType.enablement} andAccess={loadingPredefinedLiplSipl || isPublished}
                 className={
-                  isCanvasLocked || isViewerRole || props.currentNodeStatus === taskExecutionStatus.Success ||
+                  isCanvasLocked || props.currentNodeStatus === taskExecutionStatus.Success ||
                     props.currentNodeStatus === taskExecutionStatus.Failed
                     ? classes.btnDisplayNone
                     : ""

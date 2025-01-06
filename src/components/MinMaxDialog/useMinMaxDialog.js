@@ -14,6 +14,7 @@ import { GET_TASK_DETAILS_OUTPUT, GET_TASK_LIST } from "@core/services/dataServi
 import postUpdateMinMaxToleranceRequest from "@core/services/executionService/updateMinMaxToleranceRequest";
 import { utilityServiceApiRequest } from "@core/services/authService/authConfig";
 import useConfirmationService from "@core/utilities/useConfirmationService";
+import useCanvasLocked from "@customHooks/useCanvasLocked";
 
 const useMinMaxDialog = (props) => {
   const { t } = useTranslation();
@@ -39,7 +40,7 @@ const useMinMaxDialog = (props) => {
     { fetchPolicy: "no-cache" }
   );
 
-  const isCanvasLocked = useSelector((store) => store.workspaceStore.isCanvasLocked);
+  const { isCanvasLocked } = useCanvasLocked();
   const currentWorkSpaceId = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.workSpaceId);
   const getNodes = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.reactFlowInstance?.getNodes);
   const taskId = useSelector((state) => state.workspaceStore.canvas.selectedNode?.nodeDetails.data?.taskId);

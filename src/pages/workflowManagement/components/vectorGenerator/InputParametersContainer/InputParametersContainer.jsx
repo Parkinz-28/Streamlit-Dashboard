@@ -155,7 +155,6 @@ const InputParametersContainer = (props) => {
                 updateAllInputsValidations={props.updateAllInputsValidations}
                 paramterType={paramterType}
                 setIsFormDirty={props.setIsFormDirty}
-                isViewerRole={props.isViewerRole}
                 executionStatusFlag={props.executionStatusFlag}
                 isCanvasLocked= {props.isCanvasLocked}
                 isFocus = {isFocus}
@@ -181,14 +180,13 @@ const InputParametersContainer = (props) => {
               values={values}
               isLastParameter={isLastParameter}
               onChange={props.onLastParameterChange}
-              isViewerRole={props.isViewerRole}
               executionStatusFlag={props.executionStatusFlag}
               isCanvasLocked= {props.isCanvasLocked}
             />
           </div>
           <div className={classes.parameterValuesContainer}>
             {getParameterValues(parameterName)}
-            {!props.isCanvasLocked && !props.isViewerRole && !props.executionStatusFlag &&
+            {!props.isCanvasLocked && !props.executionStatusFlag &&
             <HvButton
               id={"addbtn" + parameterName}
               variant="secondaryGhost"
@@ -198,7 +196,7 @@ const InputParametersContainer = (props) => {
             ></HvButton>}
           </div>
           <div className={classes.parameterClose}>
-            {!props.isCanvasLocked && !props.isViewerRole && !props.executionStatusFlag &&
+            {!props.isCanvasLocked && !props.executionStatusFlag &&
             <HvButtonWrapper {...AccessData.removeVecParam}
               id = "remove-vec-parameter"
               variant="secondaryGhost"
@@ -237,7 +235,7 @@ const InputParametersContainer = (props) => {
           variant="label"
           className={classes.parameterTitle}
         >
-          {(props.executionStatusFlag || props.isCanvasLocked || props.isViewerRole  ) && sourceParameterNames.length === 0 ?
+          {(props.executionStatusFlag || props.isCanvasLocked) && sourceParameterNames.length === 0 ?
           <div className={classes.content}>
             <img
               className={classes.imagePadding}
@@ -260,7 +258,6 @@ const InputParametersContainer = (props) => {
 InputParametersContainer.propTypes = {
   executionStatusFlag: PropTypes.bool,
   isCanvasLocked: PropTypes.bool,
-  isViewerRole: PropTypes.bool,
   showNoParameters: PropTypes.bool,
   setParamError: PropTypes.func,
   formErrors: PropTypes.object

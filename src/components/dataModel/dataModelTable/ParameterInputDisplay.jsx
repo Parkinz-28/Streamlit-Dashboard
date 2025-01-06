@@ -22,7 +22,7 @@ import {
   BINDING_ICON_ARRESTER_GROUP_KEY,
   ARRESTER_BLOCK_SELECTION,
 } from "@core/constants";
-import { taskExecutionStatus, publishType } from "@core/enums";
+import { taskExecutionStatus } from "@core/enums";
 import { defaultAppStyles } from "@core/themes/defaultAppStyles";
 import { getParsedValues, replaceNulltoItalic } from "@core/utilities/dataModelUtilities";
 import {
@@ -81,8 +81,6 @@ function ParameterInputDisplay(props) {
     handleShowVectorGenerator,
     initInputKeys,
     label,
-    currentStatus,
-    isViewerRole,
     setSourceNodeId,
     sourceNodeId,
     handleBinidngBtnClick,
@@ -92,8 +90,7 @@ function ParameterInputDisplay(props) {
 
   const isexcutionSuccessorFailed = props.nodeStatus === taskExecutionStatus.Success || props.nodeStatus === taskExecutionStatus.Failed;
   const currentExecutingStatus = props.nodeStatus === taskExecutionStatus.Initiated || props.nodeStatus === taskExecutionStatus.Queued || props.nodeStatus === taskExecutionStatus.Calculating;
-  const isPreliminaryApproved = currentStatus === publishType.Preliminary || currentStatus === publishType.Approved;
-  const inputReadOnlyMode = currentExecutingStatus  || isPreliminaryApproved ||  isCanvasLocked || isexcutionSuccessorFailed  || isViewerRole ;
+  const inputReadOnlyMode = currentExecutingStatus  ||  isCanvasLocked || isexcutionSuccessorFailed;
 
   const { getControlPermission } = useControlPermissionService();
   // method to handle navigation on binded node 
@@ -138,11 +135,11 @@ function ParameterInputDisplay(props) {
           ) : (
           !parameterDetails?.value?.restrictBinding && (
           <HvButtonWrapper {...AccessData.inputPanelAccess} accessType={AccessType.enablement}
-            andAccess={isCanvasLocked || currentExecutingStatus || isPreliminaryApproved || (initInputKeys !== null && !parameterDetails?.value?.isEnabled) || isexcutionSuccessorFailed}
+            andAccess={isCanvasLocked || currentExecutingStatus || (initInputKeys !== null && !parameterDetails?.value?.isEnabled) || isexcutionSuccessorFailed}
             tabIndex={-1}
             id={props.parameterKey + "-button1"}
             variant="secondaryGhost"
-            className={`${currentExecutingStatus || isPreliminaryApproved || !bindingButtonPermission ||
+            className={`${currentExecutingStatus || !bindingButtonPermission ||
               ( initInputKeys !== null &&
                 (!parameterDetails?.value?.isEnabled ||  isCanvasLocked ))
               ? styling.opacityClass
@@ -208,7 +205,7 @@ function ParameterInputDisplay(props) {
                 }
               }}
               onBlur={(e) => {   
-                if (hasAccessPermission && !isexcutionSuccessorFailed && !isViewerRole && !isCanvasLocked) { 
+                if (hasAccessPermission && !isexcutionSuccessorFailed && !isCanvasLocked) { 
                   let parsedValue = e?.target?.value;
                   if (parameterDetails?.value?.value_type === COMPLEX) {
                       parsedValue = parsedValue?.replaceAll(' ', '');

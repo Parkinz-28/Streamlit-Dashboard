@@ -119,7 +119,6 @@ const ArresterTable = (props) => {
     checkAllErrors,
     taskId,
     selectedArresterTableRecord,
-    isViewerRole,
     selectedNode,
     studyResourceGroupId,
     currentSharingParam,
@@ -153,7 +152,6 @@ const ArresterTable = (props) => {
               handleCurrentSharing={handleCurrentSharing}
               isLoading={props?.isLoading}
               groupId={studyResourceGroupId}
-              isViewerRole={isViewerRole}
             />
           )}
           {showCurrentSharing && (

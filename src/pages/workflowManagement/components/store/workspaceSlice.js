@@ -16,8 +16,8 @@ import {
   isCTLModulationParameter
 } from "./store.utils";
 import { deleteKeyFromPath, handleTSERules } from "./tse.utils";
-import { DEFAULTVECTORTABNAME, EMPTY_VAL, NULL_BINDING, EventType, MODEL_KEYS, TSE_TASK_IDS, FORMULA, EMPTY_VALUE, VALUE, VARIABLES, ARCHIVED,
- PARAMETER_KEY_MAX,PARAMETER_KEY_MIN,PARAMETER_KEY_STEP,PARAMETER_KEY_Q,PARAMETER_KEY_P, CONTEXT_CLICKED_FLAG
+import { DEFAULTVECTORTABNAME, EMPTY_VAL, NULL_BINDING, EventType, MODEL_KEYS,FORMULA, EMPTY_VALUE, VALUE, VARIABLES, ARCHIVED,
+ PARAMETER_KEY_MAX,PARAMETER_KEY_MIN,PARAMETER_KEY_STEP,PARAMETER_KEY_Q,PARAMETER_KEY_P, CONTEXT_CLICKED_FLAG ,TSE_CONTROL_PANEL
  } from "@core/constants";
 import { convertBindingValueToString } from "@core/utilities/misc";
 import { isDimensionsAllowed } from "@core/utilities/dataModelUtilities";
@@ -28,9 +28,6 @@ const ctlOperatingPoint = [PARAMETER_KEY_MAX,PARAMETER_KEY_MIN,PARAMETER_KEY_STE
 const getOperatingPoint = (parameterKey)=>{
   if(ctlOperatingPoint.includes(parameterKey)) return parameterKey;
   return null;
-}
-const updateCanvasLocked = (state) => {
-  state.isCanvasLocked = state.isTaskUpgradeInProgress || state.workspaceOutdated || state.isContextOutdated || state.selectedProject?.projectStatus === ARCHIVED || state.isPublished;
 }
 
 const initialState = {
@@ -123,7 +120,6 @@ const initialState = {
   saveDraftStatus: false,
   isProjectConfigClicked: false,
   currentProjectStatus: '',
-  isCanvasLocked: false,
   openOutdatedContextPopup: false,
   isEyeCanvasPublished: false,
   assetList: [],
@@ -177,7 +173,6 @@ export const workspaceSlice = createSlice({
         shortName,
         projectStage
       };
-      updateCanvasLocked(state);     // setting is canvas locked if project is archived
     },
     showVectorGenerator:(state)=>{
       state.showVectorGenerator = true;
@@ -314,13 +309,12 @@ export const workspaceSlice = createSlice({
         state.OperatingPoint = getOperatingPoint(parameterKey);
       }
 
-      const taskId = selectedNode.nodeDetails?.data?.taskId;
 
       if( action.payload?.isFileEstimationRequired) {
         const getFileNumbers = isCTLModulationParameter(parameterKey, inputValues, selectedNode);
         state.canvas.selectedNode.Input.numberOfFiles = getFileNumbers
       }
-      if(TSE_TASK_IDS.includes(taskId)){
+      if(selectedNode?.additional_configuration?.ControlPanelType === TSE_CONTROL_PANEL){
         const {model,initValues} = handleTSERules(selectedNode.Input.Input_jsonb, inputValues, parameterKey, valueKey,selectedNode?.Input?.default_Value);
         selectedNode.Input.Input_jsonb=model;
         selectedNode.Input.initInputValues=initValues;
@@ -655,7 +649,6 @@ export const workspaceSlice = createSlice({
     },
     updateIsPublished: (state, action) => {
       state.isPublished = action.payload;
-      updateCanvasLocked(state);
     },
     checkErrorOnSaveDraft: (state, action) => {
       const cleanedInput = action.payload
@@ -698,7 +691,6 @@ export const workspaceSlice = createSlice({
     },
     setIsContextOutdated: (state, action) => {        //setting if canvas is obsolete
       state.isContextOutdated = action.payload;
-      updateCanvasLocked(state);
     },
     getFileEstimationOnCtrlPanelLoad: (state) => {
       const paramKey = Object.keys(state?.canvas?.selectedNode?.Input?.Input_jsonb?.operating_points);
@@ -722,11 +714,9 @@ export const workspaceSlice = createSlice({
     },
     isWorkSpaceOutdated: (state,action) => {            //setting if canvas is outdated
       state.workspaceOutdated = true;
-      updateCanvasLocked(state);
     },
     setIsTaskUpgradeInProgress: (state,action) => {               //setting if task upgrade is in progress
       state.isTaskUpgradeInProgress = action.payload;
-      updateCanvasLocked(state);
     },
     updateNodeStatusObject: (state, action) => {
       const { id, status } = action.payload;

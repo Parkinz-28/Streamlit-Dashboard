@@ -253,7 +253,8 @@ function ProjectCard({
   };
 
   const pageStyles = styles;
-  const { userRolePermissions }=useControlPermissionService();
+  const { userRolePermissions, getControlPermissionWithoutContextOutdated}=useControlPermissionService();
+  const hasAccessPermissionMoreOption = getControlPermissionWithoutContextOutdated(AccessData.projectCardMoreOption.accessId);
   const { isSuperAdmin } = userRolePermissions;
 
   const projectStatusData = (status) => {
@@ -385,8 +386,8 @@ function ProjectCard({
                 )}
               </HvButton>
               {
-                  dropDownMenus.length ? 
-                  <HvDropDownMenuWrapper {...AccessData.projectCardMoreOption}
+                  dropDownMenus.length && hasAccessPermissionMoreOption ? 
+                  <HvDropDownMenuWrapper
                   className={pageStyles.moreActionsButton}
                   key={data?.project_name}
                   id={display_section + "-projectcard-dropdownmenu-"+ index}

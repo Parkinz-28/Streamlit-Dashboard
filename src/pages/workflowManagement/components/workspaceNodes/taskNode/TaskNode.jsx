@@ -12,7 +12,6 @@ import useTaskNode from "./useTaskNode";
 import {
   TASK_STATUS_FAILED,
   NO_TAG,
-  MMT_TASKID,
   TASK_STATUS_DUPLICATE,
   TASK_STATUS_METADETA
 } from "@core/constants";
@@ -22,6 +21,7 @@ import { AccessData } from "@core/controlAccessIds";
 import { css } from "@emotion/css";
 import BadgeMessageItem from "../BadgeMessageItem";
 import NodeBadge from "../NodeBadge";
+import useCanvasLocked from "@customHooks/useCanvasLocked";
 
 const SpinnerAnimation = keyframes`
   to {
@@ -75,8 +75,7 @@ const TaskNode = (props) => {
   
   const Success = statusData?.task_instance_execution?.[0]?.execution_status  === taskExecutionStatus.Success;
   const Fail = statusData?.task_instance_execution?.[0]?.execution_status === taskExecutionStatus.Failed;
-  const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
-  const isCanvasLocked = useSelector((store) => store.workspaceStore.isCanvasLocked);
+  const { isCanvasLocked } = useCanvasLocked();
 
 
   const styles = {
@@ -276,12 +275,6 @@ const TaskNode = (props) => {
   let className = "";
   
   switch (true) {
-    case MMT_TASKID?.includes(props?.data?.taskId) &&
-      statusData?.task_instance_execution?.[0]?.execution_status ===
-      taskExecutionStatus.New:
-      className = `${classes.notExecutedStyle} ${props?.data?.id === taskInstanceId ? classes.selectedNotExecutedNode : ""
-        }`;
-      break;
     case taskNodeStatus === taskExecutionStatus.Uninitialized:
       className = `${classes.uninitializedStyle} ${props?.data?.id === taskInstanceId ? classes.selectedExecutedMinMaxNode : ""
         } ${classes.nodeWrapper}`;
@@ -409,7 +402,7 @@ const TaskNode = (props) => {
             adjustCanvasViewport(textareaRef, reactFlowInstance)
           }}
           readOnly={disabled}
-          onDoubleClick={() => !getControlPermission(AccessData.editInputPopup.accessId) || isViewerRole || isCanvasLocked ? null : onDoubleClick()}
+          onDoubleClick={() => !getControlPermission(AccessData.editInputPopup.accessId) || isCanvasLocked ? null : onDoubleClick()}
           onKeyDown={(e) => handleKeyDown(e)}
           maxLength="49"
           onBlur={(e) => {
