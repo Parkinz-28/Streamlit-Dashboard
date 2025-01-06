@@ -250,8 +250,8 @@ const styles = {
    width: 'fit-content'
   }),
   outputAreaLabelWrapper: css({
-    flex: "auto", 
-    paddingLeft: 23, 
+    flex: "auto",
+    paddingLeft: 23,
     "& .HvTypography-body": { width: 170}
   }),
   dataAccordionTable: css({
@@ -392,7 +392,7 @@ const styles = {
   }),
   inputMinBoxContainer: css({
     height: "32px",
-    width: "80px",
+    width: "120px",
     paddingLeft: "1px",
     borderRight: `1px solid ${theme.colors.atmo4}`,
     "&:last-child": {
@@ -418,8 +418,9 @@ const styles = {
   }),
   percentageIcon: css({
     padding: "3.5px",
-    marginRight: "-12px",
     alignSelf: "center",
+    width: '40px',
+    marginLeft: '3px'
   }),
   checkBoxContainer: css({
     borderBottom: `1px solid ${theme.colors.atmo4}`,
@@ -760,6 +761,9 @@ const styles = {
   }),
   wideInputBox:css({
     width: 209,
+  }),
+  defaultInputBoxWidth:css({
+    width: 120,
   }),
   cursorInput: css({
    cursor: "default",

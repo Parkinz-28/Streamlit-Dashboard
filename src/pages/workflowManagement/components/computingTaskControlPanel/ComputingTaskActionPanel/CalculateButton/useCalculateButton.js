@@ -17,6 +17,7 @@ import { openProjectHistoryDialog, setOpenTaskHistoryView, setTaskData, setTaskR
 import { formulaEvaluationWrapperRequest } from "@core/services/executionService/formulaEvaluationRequest";
 import { GET_LAST_AUDIT_SEEN } from "@core/services/dataService/workSpace/queries";
 import useDataProcessing from "@customHooks/useDataProcessing";
+import useCanvasLocked from "@customHooks/useCanvasLocked";
 
 const useCalculateButton = (props) => {
   const { instance } = useMsal();
@@ -36,7 +37,7 @@ const useCalculateButton = (props) => {
   const [calculateClicked, setCalculateClicked] = useState(false);
  
   const updatedAt = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.workspaceUpdatedAt);
-  const isCanvasLocked = useSelector((store) => store.workspaceStore.isCanvasLocked);
+  const { isCanvasLocked } = useCanvasLocked();
   const currentWorkSpaceId = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.workSpaceId);
   const numberOfFiles = useSelector((state) => state.workspaceStore.canvas.selectedNode.Input?.numberOfFiles);
   const isDirty = useSelector((state) => state.workspaceStore.canvas?.selectedNode?.Input.IsInputDirty);

@@ -5,7 +5,8 @@ import { useSearchParams } from 'react-router-dom';
 import { ID, HARMONICS_FILE_EXT } from "@core/constants";
 import { ICONS } from "@assets/icons/icons";
 import { taskExecutionStatus } from "@core/enums";
-import { HvButton, HvLoading, HvSwitch, HvTypography } from "@hitachivantara/uikit-react-core";
+import { defaultAppStyles } from "@core/themes/defaultAppStyles";
+import { HvButton, HvInput, HvLoading, HvSwitch, HvTypography } from "@hitachivantara/uikit-react-core";
 import { updateToggleView } from "../store/workspaceSlice";
 import fileInputOutputStyles from "../fileControlPanel/styles/FileInputOutputStyles";
 import OutputFiles from "../fileControlPanel/components/OutputFiles";
@@ -19,12 +20,14 @@ import PropTypes from "prop-types";
 const OutputSection = ({executionStatus, loadingInOut, loadingOut}) => {
   //declared all predefined initial here
   const classes = fileInputOutputStyles;
+  const appStyles = defaultAppStyles;
   const { t } = useTranslation();
   const [searchParams] = useSearchParams();
   const dispatch = useDispatch();
 
   const [outputUpdate, setOutputUpdate] = useState(false);
   const [isAssetDialogOpened, setIsAssetDialogOpened] = useState(false);
+  const [outputSearchText, setOutputSearchText] = useState("");
 
   const additionalConfigurationDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.additional_configuration);
   const showOutputToggle = useSelector((state) => state.workspaceStore.canvas.selectedNode?.showOutputToggle ?? false);
@@ -37,12 +40,13 @@ const OutputSection = ({executionStatus, loadingInOut, loadingOut}) => {
   const outputLoader = executionStatus === taskExecutionStatus.Queued || executionStatus === taskExecutionStatus.Calculating || loadingInOut || loadingOut || outputUpdate;
   const matFiles = fileList?.filter(item => HARMONICS_FILE_EXT.some(extension => item?.fileName?.endsWith(extension)));
   const isFileProducer = additionalConfigurationDetails?.IsFileProducer;
+  const isSearchParamRequired = !additionalConfigurationDetails?.isSearchParmetersNotRequired
 
   const renderDataModel = isFileProducer ?
     (<OutputFiles
       executionStatus={executionStatus}
     />) :
-    (<OutputDataModelTable />);
+    (<OutputDataModelTable outputSearchText={outputSearchText} />);
 
 
   const closeAsset = () => {
@@ -91,6 +95,20 @@ const OutputSection = ({executionStatus, loadingInOut, loadingOut}) => {
                 </HvTypography>
               </div>
             )}
+            {isSearchParamRequired &&
+              (
+                <HvInput
+                  id="search-output"
+                  type="search"
+                  placeholder={t("Search")}
+                  value={outputSearchText}
+                  onChange={(e) => {
+                    setOutputSearchText(e.target.value || "");
+                  }}
+                  className={`${appStyles.inputDefaultStyle} ${classes.searchBox}`}
+                />
+              )
+            }
           </div>
         </div>
         {

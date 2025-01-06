@@ -28,6 +28,7 @@ import { setAggregatorPanelDirty, resetAggregatorErrors, setReleaseNotesAndVersi
 import { setAdditionalConfData, setGatorRenderData, setGatorValuesData, setAggregatorMetaData, updatedBindingValuesinAggIntTable, saveGatorData } from "./store/gatorSlice";
 import { returnAliasesData, returnExpressionData, returnExpressionValue, returnVariablesData, clearInputForGatorTable, returnExpressionError } from "./store/gator.utils";
 import { wrapAlias } from "@core/utilities/metaDataUtilities";
+import useCanvasLocked from "@customHooks/useCanvasLocked";
 
 const useGatorTaskControlPanel = (props) => {
   const { instance } = useMsal();
@@ -50,6 +51,7 @@ const useGatorTaskControlPanel = (props) => {
   const isPublished = useSelector((store) => store.workspaceStore.isPublished);
   const isAddOrDeleteCol = useSelector((state)=>state.gatorStore.isAddOrDeleteCol);
   const additionalConfData = useSelector((state) => state.gatorStore.additionalConfData);
+  const [searchTerm , setSearchTerm] = useState("");
 
   const getWorkSpaceSaveInfo = createSelector( (state)=> state.workSpaceSaveInfo, (store)=>({
       workSpaceId : store?.workSpaceId,
@@ -63,10 +65,10 @@ const useGatorTaskControlPanel = (props) => {
 
   const selectedTaskNodeDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.nodeDetails);
   const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
-  const isCanvasLocked = useSelector((store) => store.workspaceStore.isCanvasLocked);
+  const { isCanvasLocked } = useCanvasLocked();
 
   // conditions in which the gator cannot be editable (user does not see option to enter "edit mode")
-  const unEditable = isViewerRole || selectedTaskNodeDetails?.type !== taskNodeTypes.aggregator || isCanvasLocked;
+  const unEditable = selectedTaskNodeDetails?.type !== taskNodeTypes.aggregator || isCanvasLocked;
   // the flag that checks if the gator is currently in edit or readonly mode
   const [readOnly, setReadOnly] = useState(unEditable);
   // if for any reason, unEditable becomes true from false, then we must update the value of readOnly
@@ -403,7 +405,9 @@ const useGatorTaskControlPanel = (props) => {
     isProjectArchived,
     handleAutoBindResponse,
     resetAggregatorTable,
-    updateModifiedTag
+    updateModifiedTag,
+    searchTerm,
+    setSearchTerm
   };
 };
 

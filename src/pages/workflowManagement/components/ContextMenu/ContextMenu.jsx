@@ -66,7 +66,7 @@ const ContextMenu = (props) => {
 
   const calculateContextOptions = (id) => {
     let status = currentState[id] ?? props.contextNode?.data?.current_status ?? props.contextNode?.data?.default_status
-    if (additionalConfigurationDetails?.isNonCalculatableTask) return []
+    if (additionalConfigurationDetails?.isNonCalculatableTask || additionalConfigurationDetails?.arresterConfiguration) return []
     if (status === taskExecutionStatus.Success || status === taskExecutionStatus.Failed) return [{ label: t("Recalculate"), id: RECALCULATE, icon: <Play /> }]
     if (status === taskExecutionStatus.New || status === taskExecutionStatus.Draft) return [{ label: t("Calculate"), id: CALCULATE, icon: <Play /> }]
     if (status === taskExecutionStatus.Initiated || status === taskExecutionStatus.Queued || status === taskExecutionStatus.Calculating) return [{ label: t("Calculate"), id: CALCULATE, icon: <Play />, disabled: true }]

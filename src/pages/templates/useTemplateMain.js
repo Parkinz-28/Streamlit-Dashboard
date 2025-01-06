@@ -77,6 +77,10 @@ function useTemplateMain() {
     if (!state.editTemplatePopup) {
       fetchData();
     }
+
+    if (state.isDelete || state.isEdit) {
+      setState(prevState => ({ ...prevState, isDelete: false, isEdit: false }));
+    }
   }, [state.isDelete, state.isEdit, state.userSelectedNav, fetchTemplateData]);
 
   useEffect(() => {
@@ -152,7 +156,6 @@ function useTemplateMain() {
       await deleteTemplate({ variables: { template_id: state.selectedTemplate } });
       displaySuccessSnackBar(t("TemplateDeleted"));
       setState(prevState => ({ ...prevState, isDelete: true, enable: false, selectedTemplate: null, previousValueID: -1 }));
-      setState(prevState => ({ ...prevState, isDelete: false }));
     } catch (error) {
       displayErrorSnackBar(error.message);
     }
@@ -222,7 +225,6 @@ function useTemplateMain() {
             isEdit: true,
             previousValueID: -1
           }));
-          setState(prevState => ({ ...prevState, isEdit: false }));
         }
       }).catch(error => displayErrorSnackBar(error?.message));
     }

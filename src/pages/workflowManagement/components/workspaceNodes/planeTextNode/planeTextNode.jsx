@@ -3,9 +3,9 @@ import { useTranslation } from "react-i18next";
 import PropTypes from "prop-types";
 import { MID, SMALL, MAX_TEXT_LIMIT } from "@core/constants";
 import usePlaneTextNode from "./usePlaneTextNode";
-import { useSelector } from "react-redux";
 import { AccessData } from '@core/controlAccessIds';
 import useControlPermissionService from "@core/controls/useControlPermissionService";
+import useCanvasLocked from "@customHooks/useCanvasLocked";
 
 const PlaneTextNode = (props) => {
 
@@ -23,9 +23,7 @@ const PlaneTextNode = (props) => {
   let textFontSize = props.data.fontSize
   let valueOfText = props.data.textValue
   const { getControlPermission } = useControlPermissionService();
-  const isPublished = useSelector((state) => state.workspaceStore.isPublished);
-  const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
-  const isCanvasLocked = useSelector((store) => store.workspaceStore.isCanvasLocked);
+  const { isCanvasLocked } = useCanvasLocked();
   const hasAccessPermission = getControlPermission(AccessData.canvasAccess.accessId);
 
   const minWidthMap = {
@@ -81,7 +79,7 @@ const PlaneTextNode = (props) => {
         defaultValue={valueOfText ? props.data.textValue : ""}
         onBlur={() => onBlurTextNode()}
         onContextMenu={(e) => e.preventDefault()}
-        onDoubleClick={() => isPublished || isViewerRole || isCanvasLocked || !hasAccessPermission ? null : onDoubleClickText()}
+        onDoubleClick={() => isCanvasLocked || !hasAccessPermission ? null : onDoubleClickText()}
         onKeyDown={(event) => onKeyDownInput(event)}
         onClick={(e) => e.preventDefault()}
       />

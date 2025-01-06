@@ -41,7 +41,6 @@ const InputParameterDropDown = (props) => {
   const {
     isLastParameter,
     isCanvasLocked,
-    isViewerRole,
     executionStatusFlag,
     parameterName,
     onChange,
@@ -64,7 +63,6 @@ const InputParameterDropDown = (props) => {
       value={parameterName}
       disabled={
         !isLastParameter ||
-        isViewerRole ||
         executionStatusFlag ||
         isCanvasLocked
       }
@@ -78,7 +76,6 @@ const InputParameterDropDown = (props) => {
 InputParameterDropDown.propTypes = {
   executionStatusFlag: PropTypes.bool,
   isCanvasLocked: PropTypes.bool,
-  isViewerRole: PropTypes.bool,
   isLastParameter: PropTypes.bool,
 };
 

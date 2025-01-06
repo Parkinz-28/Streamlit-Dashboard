@@ -2,9 +2,7 @@ import React from "react";
 import { Handle } from "reactflow";
 import PropTypes from "prop-types";
 import { useTranslation } from "react-i18next";
-import { CurrentStep } from "@hitachivantara/uikit-react-icons";
-import Popper from "@mui/material/Popper";
-import { HvTypography, theme } from "@hitachivantara/uikit-react-core";
+import { theme } from "@hitachivantara/uikit-react-core";
 import styled, { keyframes } from "styled-components";
 
 import TaskNodeSvg from "../TaskNodeSvg";
@@ -14,7 +12,6 @@ import useTaskNode from "./useTaskNode";
 import {
   TASK_STATUS_FAILED,
   NO_TAG,
-  MMT_TASKID,
   TASK_STATUS_DUPLICATE,
   TASK_STATUS_METADETA
 } from "@core/constants";
@@ -22,6 +19,9 @@ import adjustCanvasViewport from "@core/utilities/canvasViewPortAdjust";
 import { useSelector } from "react-redux";
 import { AccessData } from "@core/controlAccessIds";
 import { css } from "@emotion/css";
+import BadgeMessageItem from "../BadgeMessageItem";
+import NodeBadge from "../NodeBadge";
+import useCanvasLocked from "@customHooks/useCanvasLocked";
 
 const SpinnerAnimation = keyframes`
   to {
@@ -55,10 +55,6 @@ const SpinnerAnimation = keyframes`
 const TaskNode = (props) => {
   const {
     statusData,
-    open,
-    anchorEl,
-    handleClickInfoLeave,
-    handleClickInfoEnter,
     disabled,
     border,
     onDoubleClick,
@@ -79,8 +75,7 @@ const TaskNode = (props) => {
   
   const Success = statusData?.task_instance_execution?.[0]?.execution_status  === taskExecutionStatus.Success;
   const Fail = statusData?.task_instance_execution?.[0]?.execution_status === taskExecutionStatus.Failed;
-  const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
-  const isCanvasLocked = useSelector((store) => store.workspaceStore.isCanvasLocked);
+  const { isCanvasLocked } = useCanvasLocked();
 
 
   const styles = {
@@ -280,12 +275,6 @@ const TaskNode = (props) => {
   let className = "";
   
   switch (true) {
-    case MMT_TASKID?.includes(props?.data?.taskId) &&
-      statusData?.task_instance_execution?.[0]?.execution_status ===
-      taskExecutionStatus.New:
-      className = `${classes.notExecutedStyle} ${props?.data?.id === taskInstanceId ? classes.selectedNotExecutedNode : ""
-        }`;
-      break;
     case taskNodeStatus === taskExecutionStatus.Uninitialized:
       className = `${classes.uninitializedStyle} ${props?.data?.id === taskInstanceId ? classes.selectedExecutedMinMaxNode : ""
         } ${classes.nodeWrapper}`;
@@ -316,6 +305,49 @@ const TaskNode = (props) => {
 
   const invalidDuplicateData =  (statusData?.task_instance_execution?.[0]?.invalid?.length > 0 && findDuplicateORStationTaggingError(statusData?.task_instance_execution?.[0]?.invalid, TASK_STATUS_DUPLICATE));
 
+  const badgeDisplay = (data) => {
+    const overallData = [];
+    let badgeColor = "";
+    if (data?.task_instance?.is_recalculation_needed) {
+      badgeColor = theme.colors.warning_120;
+      overallData.unshift({
+        headingColor: theme.colors.warning_120,
+        heading: t("NewDataAvailable"),
+        text: t("NewDataAvailableForNode"),
+      });
+    }
+    if(invalidDuplicateData) {
+      badgeColor = theme.colors.brand;
+      overallData.unshift({
+        headingColor: "",
+        heading: "",
+        text: t("DuplicateNodeErrorMsg"),
+        backgroundColor: theme.colors.negative_20
+      });
+    }
+    if (data?.execution_status === TASK_STATUS_FAILED) {
+      badgeColor = theme.colors.brand;
+      overallData.unshift({
+        headingColor: theme.colors.brand,
+        heading: t("TaskErrorTitle"),
+        text: t("TaskErrorMessage"),
+      });
+    }
+
+    return (
+      <NodeBadge badgeColor={badgeColor}>
+        {overallData.map((data) => (
+          <BadgeMessageItem
+            key={data?.text}
+            headingColor={data?.headingColor}
+            heading={data?.heading}
+            text={data?.text}
+            backgroundClr={data?.backgroundColor ?? ""}
+          />
+        ))}
+      </NodeBadge>
+    );
+  };
   return (
     
       <div
@@ -325,56 +357,9 @@ const TaskNode = (props) => {
       <div className={`${classes.commonTagStyle} ${(props?.data?.station===undefined || props?.data?.station === NO_TAG) ? classes.hiddenTag : "" } ${ invalidMetadata ? classes.invalidNode : "" }`}>
         {props?.data?.station && props?.data?.station}
       </div>
-        {statusData &&
-          statusData?.task_instance_execution?.length > 0 &&
-          (statusData?.task_instance_execution?.[0]?.execution_status ===
-            TASK_STATUS_FAILED || invalidDuplicateData
-          ) && (
-            <CurrentStep
-              className={classes.statusIcon}
-              onMouseLeave={handleClickInfoLeave}
-              onMouseOver={handleClickInfoEnter}
-            />
+        {statusData && statusData?.task_instance_execution?.length > 0 && (
+            badgeDisplay(statusData?.task_instance_execution?.[0])
           )}
-        <Popper
-          open={open}
-          anchorEl={anchorEl}
-          placement="bottom-start"
-          className={classes.popperStyle}
-          modifiers={[
-            {
-              name: "flip",
-              enabled: true,
-              options: {
-                altBoundary: false,
-                rootBoundary: "viewport",
-                padding: 8,
-              },
-            },
-          ]}
-        >
-        {
-          statusData?.task_instance_execution?.[0]?.execution_status ===
-          TASK_STATUS_FAILED &&
-          <>
-            <HvTypography
-              variant="selectedNavText"
-              className={classes.taskErrorTitle}
-            >
-              {t("TaskErrorTitle")}
-            </HvTypography>
-            <HvTypography variant="body" className={classes.taskErrorMsg}>
-              {t("TaskErrorMessage")}
-            </HvTypography>
-          </>
-        }
-        {
-            invalidDuplicateData &&
-            <HvTypography variant="body" className={classes.taskNodeDuplicateErrorMsg}>
-              {t("DuplicateNodeErrorMsg")}
-            </HvTypography>
-        }
-        </Popper>
         {statusData?.task_instance_execution?.[0]?.execution_status ===
           taskExecutionStatus.Calculating && <Spinner theme={theme}/>}
         <TaskNodeSvg
@@ -417,7 +402,7 @@ const TaskNode = (props) => {
             adjustCanvasViewport(textareaRef, reactFlowInstance)
           }}
           readOnly={disabled}
-          onDoubleClick={() => !getControlPermission(AccessData.editInputPopup.accessId) || isViewerRole || isCanvasLocked ? null : onDoubleClick()}
+          onDoubleClick={() => !getControlPermission(AccessData.editInputPopup.accessId) || isCanvasLocked ? null : onDoubleClick()}
           onKeyDown={(e) => handleKeyDown(e)}
           maxLength="49"
           onBlur={(e) => {

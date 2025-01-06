@@ -35,6 +35,7 @@ import { createSelector } from "@reduxjs/toolkit";
 import useConfirmationService from "@core/utilities/useConfirmationService";
 import metaDataService from "@core/utilities/metaDataService";
 import { extractAliasName } from "@core/utilities/metaDataUtilities";
+import useCanvasLocked from "@customHooks/useCanvasLocked";
 
 const useParameterInputDisplay = (props) => {
   const { groupKey, parameterKey, parameterDetails, initInputKeys } = props;
@@ -87,9 +88,8 @@ const useParameterInputDisplay = (props) => {
 
   const {inputMetaDataDetails, additional_configuration, panelNavigationData} = useSelector(getSelectedNode);
   const { resolve, getNewBindingAlias } = metaDataService(inputMetaDataDetails);
-  const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
 
-  const isCanvasLocked= useSelector(store => store.workspaceStore.isCanvasLocked);
+  const { isCanvasLocked }= useCanvasLocked();
 
   const dispatch = useDispatch();
   const [, setSearchParams] = useSearchParams();
@@ -416,7 +416,6 @@ const useParameterInputDisplay = (props) => {
     label,
     currentStatus,
     studyResourceGroupId,
-    isViewerRole,
     isArresterTask,
     isFileEstimationRequired
   };

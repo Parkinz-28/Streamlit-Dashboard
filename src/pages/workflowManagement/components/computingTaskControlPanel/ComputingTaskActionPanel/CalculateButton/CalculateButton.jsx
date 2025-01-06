@@ -149,7 +149,6 @@ function CalculateButton(props) {
   : [])
 ]
 
-  const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
   const checkedForDisable = (isArresterTask && (executionStatus === "" || executionStatus === taskExecutionStatus.NotSaved)) || props.hasFormulaErrors || calculateClicked;
   const copyedCheck = checkedForDisable ||  (executionStatus === taskExecutionStatus.CopiedNotSaved && copiedNodeCurrentStatus === taskExecutionStatus.Uninitialized);
   const executionStatusCheck = copyedCheck || executionStatus === taskExecutionStatus.Uninitialized || executionStatus === taskExecutionStatus.PreparationNeeded;
@@ -159,7 +158,7 @@ function CalculateButton(props) {
     <>
       {!calculating && (
         <>
-          {!isViewerRole && props.newCalculateButtonVisible && !isCanvasLocked? (
+          { props.newCalculateButtonVisible && !isCanvasLocked? (
             <HvButtonWrapper {...AccessData.newCalculation}
               id="new_calculation"
               variant="secondarySubtle"
@@ -169,7 +168,7 @@ function CalculateButton(props) {
             >
               {t("NewCalculation")}
             </HvButtonWrapper>
-          ) : ( !isCanvasLocked && !isViewerRole &&
+          ) : ( !isCanvasLocked &&
             <HvButtonWrapper accessId ={AccessData.calculate.accessId} accessType={numberOfFiles === 0 || inFiles?.length === 0 ? AccessType.enablement : AccessType.visibility} andAccess={checkAllStatus}
               id="calculate"
               variant="primary"
@@ -237,7 +236,8 @@ function CalculateButton(props) {
 CalculateButton.propTypes = {
   hasFormulaErrors: PropTypes.bool,
   taskData: PropTypes.object,
-  taskInitialData: PropTypes.object
+  taskInitialData: PropTypes.object,
+  newCalculateButtonVisible: PropTypes.bool
 };
 
 export default React.memo(CalculateButton);

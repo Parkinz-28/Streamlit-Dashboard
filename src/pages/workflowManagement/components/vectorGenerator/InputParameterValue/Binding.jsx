@@ -65,12 +65,11 @@ const Binding = (props) => {
     boundedVectorValue,
     displayErrorToast,
     displayEdit,
-    isViewerRole,
     label,
     sourceNodeId,
     setSourceNodeId
   } = useBinding(props);
-  const isEditable = !props.executionStatusFlag && !props.isCanvasLocked && !isViewerRole;
+  const isEditable = !props.executionStatusFlag && !props.isCanvasLocked;
   return (
     <>
       {hasBinding ? (
@@ -89,7 +88,7 @@ const Binding = (props) => {
               handleBindNavigation(e, parameterValue, index);
             }}
             onContextMenu={(event) => {
-              if (!isViewerRole && !props.executionStatusFlag && !props.isCanvasLocked) {
+              if (!props.executionStatusFlag && !props.isCanvasLocked) {
                 handleBindingRightClick(
                   event,
                   parameterName,

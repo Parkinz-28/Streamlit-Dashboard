@@ -27,6 +27,7 @@ import { createSelector } from "@reduxjs/toolkit";
 import gql from "graphql-tag"
 import metaDataService from "@core/utilities/metaDataService";
 import useDataProcessing from "../../../../customHooks/useDataProcessing";
+import useCanvasLocked from "@customHooks/useCanvasLocked";
 
 const useComputingTaskControlPanel = (props) => { 
   const { t } = useTranslation();
@@ -44,7 +45,7 @@ const useComputingTaskControlPanel = (props) => {
   const getNodes = useSelector((workspaceManagementSlice)=> workspaceManagementSlice.workSpaceSaveInfo.reactFlowInstance.getNodes);
 
   const updatedAt = useSelector((store) => store.workSpaceSaveInfo.workspaceUpdatedAt);
-  const isCanvasLocked = useSelector((store) => store.workspaceStore.isCanvasLocked);
+  const { isCanvasLocked } = useCanvasLocked();
   const additionalConfigurationDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.additional_configuration);
   const nodeStatus = useSelector((state) => state.workspaceStore.nodeStatusObject?.[taskInstanceId]);
   const inputMetaDataDetails = useSelector((store) => store.workspaceStore.canvas.selectedNode?.InputMetadata);
@@ -79,7 +80,6 @@ const useComputingTaskControlPanel = (props) => {
   const isPublished = useSelector((state) => state.workspaceStore.isPublished);
 
   const controlPanelData = useSelector((appstore) => appstore.arresterTableStore.controlPanelData);
-  const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
   const currentStatus = useSelector((store) => store.arresterTableStore.currentStatus);
   
   const { loading, generateArresterData } = useGenerateArresterData();
@@ -103,6 +103,7 @@ const useComputingTaskControlPanel = (props) => {
   const [formulaButtonClicked,setFormulaButtonClicked] = useState(false);
   const [newCalculateButtonVisible, setNewCalculateButtonVisible] = useState(false);
   const [executionStatus, setExecutionStatus] = useState(taskExecutionStatus.NotStarted);
+  const [inputSearchText, setInputSearchText] = useState("");
 
   const versionNum = useSelector((state) => state.workspaceStore.canvas.selectedNode.versionDetails);
   const isDecommissioned = useSelector((state) => state.workspaceStore.canvas.selectedNode.versionDetails?.is_decommisioned ?? false);
@@ -506,7 +507,6 @@ const useComputingTaskControlPanel = (props) => {
   
   return {
     isPublished,
-    isViewerRole,
     validateVectorGeneratorFlag,
     setModelData,
     handleCloseCreepageVoltageSLD, handleCreepageVoltageSLD, creepageVoltageSLD, onDiscardDraftClick, handleVectorResults, modelData, anchorEl, open, panelToggle, displayPanel,
@@ -527,6 +527,8 @@ const useComputingTaskControlPanel = (props) => {
     isCanvasLocked,
     nodeIcons,
     additionalConfigurationDetails,
+    inputSearchText,
+    setInputSearchText,
   };
 };
 

@@ -42,6 +42,9 @@ const styles = {
     borderLeft: `1px solid ${theme.colors.atmo4}`,
     borderRight: `1px solid ${theme.colors.atmo4}`,
   }),
+  loading: css({
+    height: "100%"
+  })
 };
 
 export default styles

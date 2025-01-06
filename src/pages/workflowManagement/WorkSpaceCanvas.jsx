@@ -28,6 +28,7 @@ import OutdatedCanvasPopup from '@components/outdatedCanvasPopup/OutdatedCanvasP
 import OutdatedContextUpdate from '@components/outdatedContextUpdate/OutdatedContextUpdate';
 import useControlPermissionService from '@core/controls/useControlPermissionService';
 import { AccessData } from '@core/controlAccessIds';
+import useCanvasLocked from '@customHooks/useCanvasLocked';
 
 const WorkSpaceCanvas = (props) => {
     const ableLock = false;
@@ -99,7 +100,6 @@ const WorkSpaceCanvas = (props) => {
         onDiscardChangesAndRefreshClick,
         isAggregatorPanelDirty,
         taskNodeTypes,
-        isViewerRole,
         dropDownOpen,
         setDropDownOpen,
         setDropDownOpenHeader,
@@ -122,7 +122,7 @@ const WorkSpaceCanvas = (props) => {
     const panOnDrag = [1, 2];
     const outdatedPopup = useSelector((store) => store.workspaceStore.outdatedPopup);
     const drawerButton = useSelector((store) => store.workSpaceSaveInfo.drawerButton);
-    const isCanvasLocked = useSelector(store => store.workspaceStore.isCanvasLocked);
+    const { isCanvasLocked } = useCanvasLocked();
     const { getControlPermission } = useControlPermissionService();
     const hasAccessPermission = getControlPermission(AccessData.canvasAccess.accessId);
 
@@ -211,7 +211,7 @@ const WorkSpaceCanvas = (props) => {
                                                 node?.data?.taskType !== AGGREGATOR[1] ||
                                                 node?.data?.taskType !== INTEGRATOR[1]
                                             ) {
-                                                if(!isViewerRole){
+                                                if(!isCanvasLocked){
                                                   contextHandler(event, node);
                                                 }
                                             }
@@ -221,7 +221,7 @@ const WorkSpaceCanvas = (props) => {
                                         onNodeDoubleClick={(event, node) => openTextNode(event, node)}
                                         onPaneContextMenu={paneContextHandler}
                                         deleteKeyCode={null}
-                                        nodesDraggable={hasAccessPermission && !isPublished && !isCanvasLocked}
+                                        nodesDraggable={hasAccessPermission && !isCanvasLocked}
                                         snapToGrid={true}
                                         snapGrid={[20, 20]}
                                         panOnScroll={true}
@@ -242,7 +242,7 @@ const WorkSpaceCanvas = (props) => {
                                                     className={isPanelOpen ? classes.controlPosition : ""}
                                                     position={isPanelOpen ? "top-right" : "bottom-right"}
                                                 />
-                                                {hasAccessPermission && !propsisProjectArchived && !isPublished && !isViewerRole && !isCanvasLocked && (
+                                                {hasAccessPermission && !propsisProjectArchived && !isPublished && !isCanvasLocked && (
                                                     <>
                                                     <Fab
                                                         onClick={handleOpenDrawer}
@@ -285,7 +285,7 @@ const WorkSpaceCanvas = (props) => {
                             </div>
                         {isPanelOpen && displayControlPanel()}
                         {/* Node and Canvas context menu */}
-                        {!propsisProjectArchived && !isPublished && openContext && !isViewerRole && (
+                        {!isCanvasLocked && openContext && (
                             <ContextMenu
                                 position={position}
                                 openContext={openContext}
