@@ -46,7 +46,7 @@ const GeneralRow = () => {
               <HvInputWrapper
                 accessId ={AccessData.taskParameter.accessId}
                 accessType={AccessType.enablement}
-                andAccess={isInputDisabled}
+                andAccess={isInputDisabled && inDataModel?.General?.value?.isEnabled}
                 className={classes.generalFileSection}
                 onChange={(e) =>  fileName = e.target.value}
                 onBlur={() => dispatch(setInJsonBValues({...initInputValues, fileName: fileName}))}
