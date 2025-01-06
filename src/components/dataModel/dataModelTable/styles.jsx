@@ -193,6 +193,15 @@ const styles = {
       pointerEvents: "none"
     }
   }),
+  taskSelectorBindingBtn: css({
+    width: 299,
+    display: "flex",
+    borderLeft: `1px solid ${theme.colors.atmo4}`,
+    "& .HvButton-ghostDisabled": {
+      color: theme.colors.secondary,
+      pointerEvents: "none"
+    }
+  }),
   bindingBtnBorder: css({
     display: "flex",
     border: `1px solid ${theme.colors.atmo4}`,
@@ -218,6 +227,16 @@ const styles = {
       border: "none",
       height: "31px",
       borderLeft: `1px solid ${theme.colors.atmo4}`,
+    },
+  }),
+  dropDownWithIcon: css({
+    "& .HvBaseDropdown-header": {
+      border: "none",
+      marginTop:"1px",
+      background: "transparent"
+    },
+    "& .HvBaseDropdown-selection":  {
+      paddingLeft: 0
     },
   }),
   bodyTextStyles: css({
@@ -281,6 +300,11 @@ const styles = {
     "& .HvButton-root": {
       width: "1px"
     }
+  }),
+  taskSelectorBindedBtnStyle : css({
+    width: "50px",
+    padding: "0px",
+    marginRight: "0px"
   }),
   singleOutTextbox: css({
     borderLeft: `1px solid ${theme.colors.atmo4}`,
@@ -709,6 +733,12 @@ const styles = {
     textAlign: "-webkit-right",
     width: 150
   }),
+  dropdownBindingStyle:css({
+    background: theme.colors.neutral_20,
+    width: 299,
+    height: 31,
+    justifyContent: "flex-end"
+  }),
   fontItalicStyle: css({
     fontWeight: "bold",
     color: theme.colors.secondary_60
@@ -771,7 +801,9 @@ const styles = {
     cursor: 'default',
   }
   }),
-
+  bindIcon: css({
+    width: "65px"
+  })
 };
 
 
