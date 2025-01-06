@@ -359,8 +359,7 @@ const Parameter = (props) => {
               readOnly={readOnly}
             />
           ))}
-
-      {!unitColumnNotRequired &&
+      {(parameterDetails?.value?.ui_type !== "NodeSelector") && (!unitColumnNotRequired &&
         ("guiunit" in parameterDetails ? (
           <div>
             {false ? (
@@ -404,7 +403,7 @@ const Parameter = (props) => {
         ) : (
           <div className={` ${styling.emptyDropdown} ${!hasAccessPermission ? styling.cursorInput : ''} `}></div>
         )   
-      )}
+      ))}
         {"tolPctMax" in parameterDetails && (
           <div className={styling.inputPropertyMinMax}>
             <ParameterToleranceInput
