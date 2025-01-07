@@ -266,11 +266,10 @@ const useWorkSpaceCanvas = () => {
                 workspaceId : workSpaceSliceInfo?.workSpaceId
             },
             onData:(res)=>{
-                let progress =
-                  res.data.data.fn_batch_upgrade_progress[0].progress;
-                const [success_count, total_count] = progress.split("/");
-                if (success_count !== total_count) {
-                  dispatch(setBatchUpgradeProgress(progress));
+                let progress = res.data.data.fn_batch_upgrade_progress[0].progress;
+                const {success, total_count} = progress;
+                if (success !== total_count) {
+                  dispatch(setBatchUpgradeProgress(`${success}/${total_count}`));
                 } else {
                   dispatch(setBatchUpgradeProgress(""));
                   isTaskUpgradeInProgress && dispatch(setIsTaskUpgradeInProgress(false)) && getWorkspaceDetailsApi();

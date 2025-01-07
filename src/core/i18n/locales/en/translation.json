@@ -737,5 +737,6 @@
   "NodeUpgradeInpProgress":"Node upgrades in progress: {{progress}}",
   "EditParameter": "Edit Parameter",
   "NoParameterFound":"Your search did not match any results",
-  "NewDataAvailableForNode": "Input values have changed. Recalculate data."
+  "NewDataAvailableForNode": "Input values have changed. Recalculate data.",
+  "TaskUpgradeNodeSelectionErrorMessage": "A minimum of 1 node is required"
 }
