@@ -572,4 +572,5 @@ export const CSS_MMNT_CONFIG = {
   guiUnit: { width: 90 },
   empty: { width: 32 }
 };
-export const NODESELECTOR = "NodeSelector"
+export const NODESELECTOR = "NodeSelector";
+export const GENERAL = "General";

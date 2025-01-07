@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router-dom";
 import { HvAccordion, HvListContainer, HvListItem, HvTypography } from "@hitachivantara/uikit-react-core";
 import useCanvasLocked from "@customHooks/useCanvasLocked";
-import { ID } from "@core/constants";
+import { ID, GENERAL } from "@core/constants";
 import { taskExecutionStatus } from "@core/enums";
 import HvInputWrapper from "@core/controls/HvInputWrapper";
 import { AccessData, AccessType } from "@core/controlAccessIds";
@@ -34,9 +34,9 @@ const GeneralRow = () => {
   const currentExecutingStatus = nodeStatus === taskExecutionStatus.Initiated || nodeStatus === taskExecutionStatus.Queued || nodeStatus === taskExecutionStatus.Calculating;
   const isInputDisabled = currentExecutingStatus || isCanvasLocked || isexcutionSuccessorFailed;
 
-  let fileName = inDataModel?.General?.default;
+  let fileName = initInputValues?.fileName;
 
-  return inDataModel.hasOwnProperty("General") ?
+  return inDataModel.hasOwnProperty(GENERAL) ?
     (
       <HvAccordion className={classes.accordionStyle} label={t("General")} classes={{ label: classes.inputRowLabel }}>
         <HvListContainer>
