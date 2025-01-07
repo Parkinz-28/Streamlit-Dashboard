@@ -66,7 +66,7 @@ const PredefinedTemplatesPopup = (props) => {
 
   const styles = {
     dialogPopUp: css({
-      top: 100,
+      top: 129,
       "& .HvDialog-paper": {
         width: "auto",
         maxHeight: "90%",
@@ -77,7 +77,7 @@ const PredefinedTemplatesPopup = (props) => {
         display: "none",
       },
       "& .HvDialog-background": {
-        top: 100
+        top: 129
       }
     }),
     dialogTitle: css({
@@ -218,7 +218,7 @@ const PredefinedTemplatesPopup = (props) => {
     }),
     closeButton:css({
       overflow: "hidden",
-      top: 100,
+      top: 129,
       "& .HvDialog-paper": {
         width: "auto",
         maxHeight: "90%",
@@ -232,7 +232,7 @@ const PredefinedTemplatesPopup = (props) => {
         top: 12
       },
       "& .HvDialog-background": {
-        top: 108
+        top: 129
       },
     }),
     root: css({
