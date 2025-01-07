@@ -108,13 +108,8 @@ const styles = {
     marginTop: 30,
     gap: 5,
   }),
-  excutedNode: css({
-    borderLeft: `3px solid ${theme.colors.primary}`,
-    paddingLeft: 5,
-    display: "flex",
-    height: "20px",
-  }),
-  notExecutedNode: css({
+  // notExecutedNodeStatus
+  transparentNodeStyle: css({
     borderLeft: `3px solid ${theme.colors.atmo2}`,
     paddingLeft: 5,
     display: "flex",
@@ -257,23 +252,26 @@ const styles = {
     padding: "10px",
     borderRadius: "10px",
   }),
-  outdatedStyle: css({
-    borderLeft: `3px solid ${theme.colors.warning}`,
+  // latestStatus
+  greenNodeStyle: css({
+    borderLeft: `3px solid ${theme.colors.positive}`,
     paddingLeft: 5,
     display: "flex",
     height: "20px",
   }),
-  NotAvailableStyle: css({
+  // NotAvailableStatus
+  darkGreyStyle: css({
     borderLeft: `3px solid ${theme.colors.secondary}`,
     paddingLeft: 5,
     display: "flex",
     height: "20px",
   }),
-  latestStatus: css({
-    borderLeft: `3px solid ${theme.colors.positive}`,
+  // excutedNodeStatus
+  blueNodeStyle: css({
+    borderLeft: `3px solid ${theme.colors.primary}`,
     paddingLeft: 5,
     display: "flex",
-    height: "21px",
+    height: "20px",
   }),
   loader: css({
     width: 760,
@@ -408,14 +406,10 @@ const DataBindingView = (props) => {
   } = useDataBinding(props);
   const TaskControlIcon = ({ Status, label, type, disabledTask,id }) => {
    const status = Status 
-   const nodeExcutionStyle = `${(status === integratorStatus.Outdated || 
-    status === integratorStatus.Available)
-    ? classes.outdatedStyle
-    : status === integratorStatus.Latest
-    ? classes.latestStatus
-    : status === integratorStatus.NotAvailable
-    ? classes.NotAvailableStyle
-    : classes.notExecutedNode}`;
+   const latestStatusStyle = `${status === integratorStatus.Latest ? classes.greenNodeStyle : classes.transparentNodeStyle}`;
+   const nodeExcutionStyle = `${(status === integratorStatus.Outdated || status === integratorStatus.Available || status === integratorStatus.NotAvailable) ?
+       classes.darkGreyStyle :
+       latestStatusStyle}`;
 
     useEffect(() => {
       // Setting autocomplete attributes dynamically
@@ -432,7 +426,7 @@ const DataBindingView = (props) => {
         <div
           className={`${
             Status === MARK_SUCCESS
-              ? classes.excutedNode
+              ? classes.blueNodeStyle
               : nodeExcutionStyle
           } ${disabledTask ? classes.disablingText : ""}`}
         >

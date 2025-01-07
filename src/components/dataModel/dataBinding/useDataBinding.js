@@ -17,7 +17,6 @@ import {
   OBJECT,
   ORIGINS,
   BINDING,
-  MMT_TASKID,
   ERROR_CIRCULAR_CONNECTION
 } from "@core/constants";
 import { taskNodeTypes } from "@core/enums";
@@ -100,7 +99,6 @@ const useDataBinding = (props) => {
       }
     );
 
-  const isMMTNode = MMT_TASKID?.includes(taskId);
   let isVectorValidationRequired = isDimensionsAllowed(additional_configuration);
 
   
@@ -241,7 +239,7 @@ const useDataBinding = (props) => {
           const editParamValue = `${aliasesData?.path
             ?.split(".")
             .pop()} (${sourceVal} ${
-            !(isMMTNode || sourceVal === null) ? aliasesData?.sourceUnit : ""
+            (sourceVal === null) ? "" : aliasesData?.sourceUnit
           })`;
           const operatorValue =
             props?.bindingItemData?.value?.unit_conversion?.operator ||

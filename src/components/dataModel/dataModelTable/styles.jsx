@@ -193,6 +193,15 @@ const styles = {
       pointerEvents: "none"
     }
   }),
+  taskSelectorBindingBtn: css({
+    width: 299,
+    display: "flex",
+    borderLeft: `1px solid ${theme.colors.atmo4}`,
+    "& .HvButton-ghostDisabled": {
+      color: theme.colors.secondary,
+      pointerEvents: "none"
+    }
+  }),
   bindingBtnBorder: css({
     display: "flex",
     border: `1px solid ${theme.colors.atmo4}`,
@@ -218,6 +227,16 @@ const styles = {
       border: "none",
       height: "31px",
       borderLeft: `1px solid ${theme.colors.atmo4}`,
+    },
+  }),
+  dropDownWithIcon: css({
+    "& .HvBaseDropdown-header": {
+      border: "none",
+      marginTop:"1px",
+      background: "transparent"
+    },
+    "& .HvBaseDropdown-selection":  {
+      paddingLeft: 0
     },
   }),
   bodyTextStyles: css({
@@ -250,8 +269,8 @@ const styles = {
    width: 'fit-content'
   }),
   outputAreaLabelWrapper: css({
-    flex: "auto", 
-    paddingLeft: 23, 
+    flex: "auto",
+    paddingLeft: 23,
     "& .HvTypography-body": { width: 170}
   }),
   dataAccordionTable: css({
@@ -281,6 +300,11 @@ const styles = {
     "& .HvButton-root": {
       width: "1px"
     }
+  }),
+  taskSelectorBindedBtnStyle : css({
+    width: "50px",
+    padding: "0px",
+    marginRight: "0px"
   }),
   singleOutTextbox: css({
     borderLeft: `1px solid ${theme.colors.atmo4}`,
@@ -392,7 +416,7 @@ const styles = {
   }),
   inputMinBoxContainer: css({
     height: "32px",
-    width: "80px",
+    width: "120px",
     paddingLeft: "1px",
     borderRight: `1px solid ${theme.colors.atmo4}`,
     "&:last-child": {
@@ -418,8 +442,9 @@ const styles = {
   }),
   percentageIcon: css({
     padding: "3.5px",
-    marginRight: "-12px",
     alignSelf: "center",
+    width: '40px',
+    marginLeft: '3px'
   }),
   checkBoxContainer: css({
     borderBottom: `1px solid ${theme.colors.atmo4}`,
@@ -708,6 +733,12 @@ const styles = {
     textAlign: "-webkit-right",
     width: 150
   }),
+  dropdownBindingStyle:css({
+    background: theme.colors.neutral_20,
+    width: 299,
+    height: 31,
+    justifyContent: "flex-end"
+  }),
   fontItalicStyle: css({
     fontWeight: "bold",
     color: theme.colors.secondary_60
@@ -761,13 +792,18 @@ const styles = {
   wideInputBox:css({
     width: 209,
   }),
+  defaultInputBoxWidth:css({
+    width: 120,
+  }),
   cursorInput: css({
    cursor: "default",
    "& .PrivateSwitchBase-input" :{
     cursor: 'default',
   }
   }),
-
+  bindIcon: css({
+    width: "65px"
+  })
 };
 
 

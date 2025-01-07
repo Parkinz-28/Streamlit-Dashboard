@@ -19,6 +19,7 @@ import { defaultAppStyles } from "@core/themes/defaultAppStyles";
 import { HvButtonWrapper } from "@core/controls/Wrappers";
 import { AccessData } from "@core/controlAccessIds";
 import { css } from "@emotion/css";
+import useControlPermissionService from "@core/controls/useControlPermissionService";
 
 function ProjectManagementView() {
   const {
@@ -35,8 +36,6 @@ function ProjectManagementView() {
     setApplyFilterData,
     searchValue,
     displayClearAll,
-    isPinnedClicked,
-    setIsPinnedClicked,
     allProjectsLoading,
     allProjectsCalled,
     allProjectsRefetch,
@@ -49,8 +48,7 @@ function ProjectManagementView() {
     assignedToYouProjectsCalled,
     assignedToYouProjectsLoading,
     displayNewProjectButton,
-    allPinnedProjectsLoading,
-    allPinnedProjectsData
+    allPinnedProjectsLoading
   } = useProjectManagement();
   const { t } = useTranslation();
   const styles = {
@@ -140,7 +138,9 @@ function ProjectManagementView() {
     { id:"projects", label: t("Projects"), value: t("Projects") },
     { id:"archived-projects",label: t("Archived Projects"), value: t("Archived Projects") }
   ];
-
+  const { getControlPermissionWithoutContextOutdated }=useControlPermissionService();
+  const hasAccessPermissionNewProjectBtn = getControlPermissionWithoutContextOutdated(AccessData.newProject.accessId);
+  
   return (
     <>
       <HvContainer className={styling.container}>
@@ -196,8 +196,8 @@ function ProjectManagementView() {
             onChange={handleChange} 
             singleSelectionToggle={false}
             />
-            {displayNewProjectButton && (
-              <HvButtonWrapper {...AccessData.newProject}
+            {displayNewProjectButton && hasAccessPermissionNewProjectBtn && (
+              <HvButtonWrapper
                 startIcon={<Add color="white" />}
                 variant="primary"
                 onClick={() => {
@@ -244,8 +244,6 @@ function ProjectManagementView() {
             searchDisplay={searchDisplay}
             searchValue={searchValue}
             displayFilters={displayFilters}
-            isPinnedClicked={isPinnedClicked}
-            setIsPinnedClicked={setIsPinnedClicked}
             allProjectsData={allProjectsData}
             allProjectsLoading={allProjectsLoading}
             displayClearAll={displayClearAll}
@@ -256,7 +254,8 @@ function ProjectManagementView() {
             assignedToYouProjectsCalled={assignedToYouProjectsCalled}
             assignedToYouProjectsLoading={assignedToYouProjectsLoading}
             allPinnedProjectsLoading={allPinnedProjectsLoading}
-            allPinnedProjectsData={allPinnedProjectsData}
+            getSortingOptionFromLocalStorage = {getSortingOptionFromLocalStorage}
+            selectProjectTypeOption = {selectProjectTypeOption}
           />
         ) : (
           ""

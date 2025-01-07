@@ -22,7 +22,7 @@ import {
   BINDING_ICON_ARRESTER_GROUP_KEY,
   ARRESTER_BLOCK_SELECTION,
 } from "@core/constants";
-import { taskExecutionStatus, publishType } from "@core/enums";
+import { taskExecutionStatus } from "@core/enums";
 import { defaultAppStyles } from "@core/themes/defaultAppStyles";
 import { getParsedValues, replaceNulltoItalic } from "@core/utilities/dataModelUtilities";
 import {
@@ -39,6 +39,7 @@ import styles from "./styles";
 import { HvInputWrapper, HvButtonWrapper, HvTypographyWrapper } from "@core/controls/Wrappers";
 import { AccessData, AccessType } from "@core/controlAccessIds";
 import useControlPermissionService from "@core/controls/useControlPermissionService";
+import useHandleTaskNodeBindNavigation from "./useHandleTaskNodeBindNavigation";
 
 
 function ParameterInputDisplay(props) {
@@ -55,7 +56,6 @@ function ParameterInputDisplay(props) {
     setUnitValue,
     hasBinding,
     boundDataCallBack,
-    handleBinidngBtnClick,
     parameterDetails,
     handleBindingRightClick,
     anchorEl,
@@ -69,7 +69,6 @@ function ParameterInputDisplay(props) {
     setShowTextModel,
     sourceNodeName,
     setSourceNodeName,
-    handleBindNavigation,
     keyDownHandler,
     boundedPathValue,
     handleArresterBtnClick,
@@ -82,20 +81,20 @@ function ParameterInputDisplay(props) {
     handleShowVectorGenerator,
     initInputKeys,
     label,
-    currentStatus,
-    isViewerRole,
     setSourceNodeId,
     sourceNodeId,
+    handleBinidngBtnClick,
     isArresterTask,
     isFileEstimationRequired
   } = useParameterInputDisplay(props);
 
   const isexcutionSuccessorFailed = props.nodeStatus === taskExecutionStatus.Success || props.nodeStatus === taskExecutionStatus.Failed;
   const currentExecutingStatus = props.nodeStatus === taskExecutionStatus.Initiated || props.nodeStatus === taskExecutionStatus.Queued || props.nodeStatus === taskExecutionStatus.Calculating;
-  const isPreliminaryApproved = currentStatus === publishType.Preliminary || currentStatus === publishType.Approved;
-  const inputReadOnlyMode = currentExecutingStatus  || isPreliminaryApproved ||  isCanvasLocked || isexcutionSuccessorFailed  || isViewerRole ;
+  const inputReadOnlyMode = currentExecutingStatus  ||  isCanvasLocked || isexcutionSuccessorFailed;
 
   const { getControlPermission } = useControlPermissionService();
+  // method to handle navigation on binded node 
+  const { validateAndNavigateToNode } = useHandleTaskNodeBindNavigation()
   const hasAccessPermission = getControlPermission(AccessData.canvasAccess.accessId);
   const bindingButtonPermission = getControlPermission(AccessData.inputPanelAccess.accessId);
   
@@ -136,11 +135,11 @@ function ParameterInputDisplay(props) {
           ) : (
           !parameterDetails?.value?.restrictBinding && (
           <HvButtonWrapper {...AccessData.inputPanelAccess} accessType={AccessType.enablement}
-            andAccess={isCanvasLocked || currentExecutingStatus || isPreliminaryApproved || (initInputKeys !== null && !parameterDetails?.value?.isEnabled) || isexcutionSuccessorFailed}
+            andAccess={isCanvasLocked || currentExecutingStatus || (initInputKeys !== null && !parameterDetails?.value?.isEnabled) || isexcutionSuccessorFailed}
             tabIndex={-1}
             id={props.parameterKey + "-button1"}
             variant="secondaryGhost"
-            className={`${currentExecutingStatus || isPreliminaryApproved || !bindingButtonPermission ||
+            className={`${currentExecutingStatus || !bindingButtonPermission ||
               ( initInputKeys !== null &&
                 (!parameterDetails?.value?.isEnabled ||  isCanvasLocked ))
               ? styling.opacityClass
@@ -206,7 +205,7 @@ function ParameterInputDisplay(props) {
                 }
               }}
               onBlur={(e) => {   
-                if (hasAccessPermission && !isexcutionSuccessorFailed && !isViewerRole && !isCanvasLocked) { 
+                if (hasAccessPermission && !isexcutionSuccessorFailed && !isCanvasLocked) { 
                   let parsedValue = e?.target?.value;
                   if (parameterDetails?.value?.value_type === COMPLEX) {
                       parsedValue = parsedValue?.replaceAll(' ', '');
@@ -281,8 +280,8 @@ function ParameterInputDisplay(props) {
                 classes={{root: styling.bindedBtnStyle}}
                 className={styling.bindingBtnStyle}
                 variant="secondaryGhost"
-                onClick={(e) => {
-                  handleBindNavigation(e,   initInputKeys);
+                onClick={( ) => {
+                  validateAndNavigateToNode(initInputKeys);
               }}
               >
                  <img alt="binded-value" src={ICONS.AMPERSAND} />

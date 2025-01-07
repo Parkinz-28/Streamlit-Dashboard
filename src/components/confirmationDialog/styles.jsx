@@ -35,12 +35,5 @@ const styles = {
       borderTop: `1px solid ${theme.colors.atmo2}`,
       padding: 16,
     }),
-    deleteButton: css({
-      color: "white",
-      backgroundColor: theme.colors.brand,
-      "&:hover": {
-        backgroundColor: theme.colors.brand,
-      },
-    }),
   };
   export default styles;

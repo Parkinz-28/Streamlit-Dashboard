@@ -122,7 +122,7 @@ const InputParameterValue = (props) => {
       index
     ) ? classes.invalidBindingCss : parameterValuseErrors?.[parameterName]?.includes(
       index
-    )&& parameterName !==EMPTY_VAL  && !props.isFocus ? classes.errorStyle: EMPTY_VALUE} ${ props.isCanvasLocked  || props.executionStatusFlag || props.isViewerRole ? classes.vecReadOnly :""}` }
+    )&& parameterName !==EMPTY_VAL  && !props.isFocus ? classes.errorStyle: EMPTY_VALUE} ${ props.isCanvasLocked  || props.executionStatusFlag ? classes.vecReadOnly :""}` }
     >
       <Binding
         hasBinding={isBinding}
@@ -168,8 +168,8 @@ const InputParameterValue = (props) => {
               value={displayValue === null ? EMPTY_VAL  : displayValue}
               className={`${classes.modelInputStyle} ${displayValue === EMPTY_VAL && isBinding ? classes.modelInputFontStyle : ""}`}
               disableClear={true}
-              readOnly={isBinding || props.isViewerRole || props.executionStatusFlag || props.isCanvasLocked}
-              endAdornment={!props.isViewerRole && !props.isCanvasLocked && <div></div>}
+              readOnly={isBinding || props.executionStatusFlag || props.isCanvasLocked}
+              endAdornment={!props.isCanvasLocked && <div></div>}
               inputProps={{ autoComplete: "off" }}
             ></HvInput>
           ) : (
@@ -197,7 +197,7 @@ const InputParameterValue = (props) => {
               inputProps={{ autoComplete: "off" }}
               className={`${appStyles.inputDefaultStyle} ${classes.modelInputStyle} ${displayValue === EMPTY_VAL && isBinding ? classes.modelInputFontStyle : ""}`}
               disableClear={true}
-              readOnly={isBinding || props.isViewerRole || props.executionStatusFlag || props.isCanvasLocked}
+              readOnly={isBinding || props.executionStatusFlag || props.isCanvasLocked}
               onChange={(evt) =>
                 props.onParameterInputValueChange(evt, parameterName, index)
               }
@@ -211,8 +211,8 @@ const InputParameterValue = (props) => {
                 props.setIsFocus(false);
               }
               }
-              endAdornment={(hasOnlyOneInput && !props.isViewerRole && !props.isCanvasLocked)? <div></div>
-                : !props.isViewerRole && !props.isCanvasLocked && !props.executionStatusFlag && (
+              endAdornment={(hasOnlyOneInput && !props.isCanvasLocked)? <div></div>
+                : !props.isCanvasLocked && !props.executionStatusFlag && (
                   <Close
                     id = {"input-parametor-close"}
                     className={`${classes.inputRemoveIconStyle}`}
@@ -232,7 +232,6 @@ const InputParameterValue = (props) => {
 InputParameterValue.propTypes = {
   executionStatusFlag: PropTypes.bool,
   isCanvasLocked: PropTypes.bool,
-  isViewerRole: PropTypes.bool,
   isFocus: PropTypes.isFocus,
   parameterValuseErrors: PropTypes.parameterValuseErrors,
 };

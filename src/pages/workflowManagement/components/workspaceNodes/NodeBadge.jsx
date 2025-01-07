@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import { css } from "@emotion/css";
 import { HvTooltip } from "@hitachivantara/uikit-react-core";
 import PropTypes from "prop-types";
@@ -23,7 +23,11 @@ const styles = {
  * This is the component used for badges in the node
  */
 const NodeBadge = ({badgeColor, children}) => {
+  const [showBanner, setShowBanner] = useState(false);
   const classes = styles;
+
+  const handleClickInfoLeave = () => setShowBanner(false);
+  const handleClickInfoEnter = () => setShowBanner(true);
 
   /**
    * Tooltip messaage construction
@@ -35,8 +39,16 @@ const NodeBadge = ({badgeColor, children}) => {
   );
 
   return (
-    <HvTooltip title={renderTooltipMessage}>
-      <span style={{backgroundColor: badgeColor}} className={classes.outdatedNodeCircle}></span>
+    <HvTooltip
+      title={renderTooltipMessage}
+      onMouseLeave={handleClickInfoLeave}
+      onMouseOver={handleClickInfoEnter}
+      open={showBanner}
+    >
+      <span
+        style={{ backgroundColor: badgeColor }}
+        className={classes.outdatedNodeCircle}
+      ></span>
     </HvTooltip>
   );
 };

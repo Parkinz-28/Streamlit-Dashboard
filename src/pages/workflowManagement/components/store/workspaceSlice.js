@@ -12,12 +12,12 @@ import {
   loopingOverRules,
   getValueByPath,
   generateLookUpJson,
-  getNavigationDetails, 
+  getNavigationDetails,
   isCTLModulationParameter
 } from "./store.utils";
 import { deleteKeyFromPath, handleTSERules } from "./tse.utils";
-import { DEFAULTVECTORTABNAME, EMPTY_VAL, NULL_BINDING, EventType, MODEL_KEYS, TSE_TASK_IDS, FORMULA, EMPTY_VALUE, VALUE, VARIABLES, ARCHIVED,
- PARAMETER_KEY_MAX,PARAMETER_KEY_MIN,PARAMETER_KEY_STEP,PARAMETER_KEY_Q,PARAMETER_KEY_P, CONTEXT_CLICKED_FLAG
+import { DEFAULTVECTORTABNAME, EMPTY_VAL, NULL_BINDING, EventType, MODEL_KEYS,FORMULA, EMPTY_VALUE, VALUE, VARIABLES, ARCHIVED,
+ PARAMETER_KEY_MAX,PARAMETER_KEY_MIN,PARAMETER_KEY_STEP,PARAMETER_KEY_Q,PARAMETER_KEY_P, CONTEXT_CLICKED_FLAG ,TSE_CONTROL_PANEL
  } from "@core/constants";
 import { convertBindingValueToString } from "@core/utilities/misc";
 import { isDimensionsAllowed } from "@core/utilities/dataModelUtilities";
@@ -28,9 +28,6 @@ const ctlOperatingPoint = [PARAMETER_KEY_MAX,PARAMETER_KEY_MIN,PARAMETER_KEY_STE
 const getOperatingPoint = (parameterKey)=>{
   if(ctlOperatingPoint.includes(parameterKey)) return parameterKey;
   return null;
-}
-const updateCanvasLocked = (state) => {
-  state.isCanvasLocked = state.isTaskUpgradeInProgress || state.workspaceOutdated || state.isContextOutdated || state.selectedProject?.projectStatus === ARCHIVED || state.isPublished;
 }
 
 const initialState = {
@@ -123,7 +120,6 @@ const initialState = {
   saveDraftStatus: false,
   isProjectConfigClicked: false,
   currentProjectStatus: '',
-  isCanvasLocked: false,
   openOutdatedContextPopup: false,
   isEyeCanvasPublished: false,
   assetList: [],
@@ -153,7 +149,7 @@ export const workspaceSlice = createSlice({
     },
     resetAutoSaveDraft: (state) => {
       state.canvas.selectedNode.triggerSaveControlPanel = false
-    },	
+    },
     loadProjectDetails: (state, action) => {
       const {
         projectId,
@@ -177,7 +173,6 @@ export const workspaceSlice = createSlice({
         shortName,
         projectStage
       };
-      updateCanvasLocked(state);     // setting is canvas locked if project is archived
     },
     showVectorGenerator:(state)=>{
       state.showVectorGenerator = true;
@@ -214,6 +209,7 @@ export const workspaceSlice = createSlice({
       if(isFileEstimationRequired) {
         state.OperatingPoint = ctlOperatingPoint[0]
       }
+      state.nodeStatusObject[action.payload.task_instance_id] = action.payload.current_status;
       state.canvas.selectedNode.Input.initInputValues = action.payload.in_jsonb;
       state.canvas.selectedNode.Input.initOutputValue = action.payload.out_jsonb;
       state.canvas.selectedNode.versionDetails = action.payload.task;
@@ -234,7 +230,7 @@ export const workspaceSlice = createSlice({
       state.canvas.selectedNode.Input.default_Value =
         action.payload.default_value ||  {};
       if (
-        state?.canvas?.selectedNode?.InputMetadata?.aliases &&  Object.keys(state?.canvas?.selectedNode?.InputMetadata?.aliases).length 
+        state?.canvas?.selectedNode?.InputMetadata?.aliases &&  Object.keys(state?.canvas?.selectedNode?.InputMetadata?.aliases).length
         && state?.selectedProject?.projectStatus !== ARCHIVED
       ) {
         const isVectorValidationRequired = isDimensionsAllowed(state.canvas.selectedNode.additional_configuration);
@@ -300,26 +296,25 @@ export const workspaceSlice = createSlice({
     },
     updateControlPanelValues: (state, action) => {
       const { parameterKey, valueKey, value, eventType} =
-        action.payload;  
+        action.payload;
       const selectedNode = state.canvas.selectedNode;
       const inputValues = selectedNode.Input.initInputValues;
-      const parameterPath = inputValues?.[parameterKey]?.path;  
+      const parameterPath = inputValues?.[parameterKey]?.path;
       const paramObject = getValueByPath(selectedNode.Input.Input_jsonb, parameterPath);
       let initParamObject = inputValues?.[parameterKey];
-      const inputString = Array.isArray(initParamObject[valueKey]) ? convertBindingValueToString(initParamObject[valueKey]) : initParamObject[valueKey]   
+      const inputString = Array.isArray(initParamObject[valueKey]) ? convertBindingValueToString(initParamObject[valueKey]) : initParamObject[valueKey]
       if (!isSame(inputString, value)) {
         state.canvas.selectedNode.Input.IsInputDirty = true;
         initParamObject[valueKey] = value;
         state.OperatingPoint = getOperatingPoint(parameterKey);
       }
 
-      const taskId = selectedNode.nodeDetails?.data?.taskId;
 
       if( action.payload?.isFileEstimationRequired) {
         const getFileNumbers = isCTLModulationParameter(parameterKey, inputValues, selectedNode);
         state.canvas.selectedNode.Input.numberOfFiles = getFileNumbers
       }
-      if(TSE_TASK_IDS.includes(taskId)){
+      if(selectedNode?.additional_configuration?.ControlPanelType === TSE_CONTROL_PANEL){
         const {model,initValues} = handleTSERules(selectedNode.Input.Input_jsonb, inputValues, parameterKey, valueKey,selectedNode?.Input?.default_Value);
         selectedNode.Input.Input_jsonb=model;
         selectedNode.Input.initInputValues=initValues;
@@ -364,20 +359,20 @@ export const workspaceSlice = createSlice({
         "air_clearance",
         air_clearance
       );
-      state.canvas.selectedNode.Input.initInputValues = JSON.parse(JSON.stringify(initArresterInputData));     
+      state.canvas.selectedNode.Input.initInputValues = JSON.parse(JSON.stringify(initArresterInputData));
       state.canvas.selectedNode.Input.Input_jsonb = setModelPathValue(
         state.canvas.selectedNode.Input.Input_jsonb,
         "inserted_values.Arrester_Table.isArresterTable",
         true
       );
-      delete state.canvas.selectedNode.Input.Input_jsonb['inserted_values']['Arrester_Table']['errors']  
+      delete state.canvas.selectedNode.Input.Input_jsonb['inserted_values']['Arrester_Table']['errors']
       const hasAnyError = updateErrorsWhileDeletion(
         state.canvas.selectedNode.Input.Input_jsonb['inserted_values']['Arrester_Table']['errors']
       );
       state.canvas.selectedNode.Input.isInputsHasAnyValidationErrors =
-        hasAnyError; 
+        hasAnyError;
       state.canvas.selectedNode.Input.IsInputDirty = isDirty;
-      state.canvas.selectedNode.InputMetadata.aliases = inputMetaData?.aliases    
+      state.canvas.selectedNode.InputMetadata.aliases = inputMetaData?.aliases
     },
     updatedBindingValueInControlPanel: (state, action) => {
       const {
@@ -444,7 +439,7 @@ export const workspaceSlice = createSlice({
         state.canvas.selectedNode.Input.Input_jsonb,
       );
       state.canvas.selectedNode.Input.isInputsHasAnyValidationErrors =
-        hasAnyError;    
+        hasAnyError;
     },
     processAutoBindings: (state, action) => {
       const { bindingsToBeProcessed, bindingsToBeRemoved } = action.payload;
@@ -654,7 +649,6 @@ export const workspaceSlice = createSlice({
     },
     updateIsPublished: (state, action) => {
       state.isPublished = action.payload;
-      updateCanvasLocked(state);
     },
     checkErrorOnSaveDraft: (state, action) => {
       const cleanedInput = action.payload
@@ -697,7 +691,6 @@ export const workspaceSlice = createSlice({
     },
     setIsContextOutdated: (state, action) => {        //setting if canvas is obsolete
       state.isContextOutdated = action.payload;
-      updateCanvasLocked(state);
     },
     getFileEstimationOnCtrlPanelLoad: (state) => {
       const paramKey = Object.keys(state?.canvas?.selectedNode?.Input?.Input_jsonb?.operating_points);
@@ -721,11 +714,9 @@ export const workspaceSlice = createSlice({
     },
     isWorkSpaceOutdated: (state,action) => {            //setting if canvas is outdated
       state.workspaceOutdated = true;
-      updateCanvasLocked(state);
     },
     setIsTaskUpgradeInProgress: (state,action) => {               //setting if task upgrade is in progress
       state.isTaskUpgradeInProgress = action.payload;
-      updateCanvasLocked(state);
     },
     updateNodeStatusObject: (state, action) => {
       const { id, status } = action.payload;
@@ -799,7 +790,7 @@ export const {
   resetNodeStatusObject,
   setIsTaskUpgradeInProgress,
   setOutdatePopup,
-  isWorkSpaceOutdated,  
+  isWorkSpaceOutdated,
   setBatchUpgradeProgress,
   setBatchUpgradeTransactionId
 } = workspaceSlice.actions;

@@ -3,6 +3,7 @@ import { useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
 import {
+  HvInput,
   HvTypography,
   HvButton,
   HvContainer,
@@ -16,7 +17,9 @@ import {
   Close,
   Info,
   Fail,
-  Delete
+  Delete,
+  List,
+  CompletedStep
 } from "@hitachivantara/uikit-react-icons";
 
 import { ICONS } from "@assets/icons/icons";
@@ -49,6 +52,7 @@ import { HvButtonWrapper } from "@core/controls/Wrappers";
 import { AccessData, AccessType } from "@core/controlAccessIds";
 import { css } from "@emotion/css";
 import AddSourceButtonView from "../fileControlPanel/components/AddSourceButtonView";
+import { defaultAppStyles } from "@core/themes/defaultAppStyles";
 
 function ComputingTaskControlPanelView(props) {
   const {
@@ -98,7 +102,6 @@ function ComputingTaskControlPanelView(props) {
     loadingOut,
     validateVectorGeneratorFlag,
     loading,
-    isViewerRole,
     isFormulaGenerated,
     inputMetaDataDetails,
     hasFormulaErrors,
@@ -109,14 +112,17 @@ function ComputingTaskControlPanelView(props) {
     handleOpenDownloadAsset,
     fileCount,
     versionNum,
-    taskId,
     taskName,
     description,
     label,
     taskInstanceId,
     isCanvasLocked,
     nodeIcons,
-    additionalConfigurationDetails
+    additionalConfigurationDetails,
+    outputSearchText,
+    inputSearchText,
+    setInputSearchText,
+    setOutputSearchText,
   } = useComputingTaskControlPanel(props);
 
   const dispatch = useDispatch();
@@ -141,15 +147,15 @@ function ComputingTaskControlPanelView(props) {
   const matFiles = fileCount?.filter(item => HARMONICS_FILE_EXT.some(extension => item?.fileName?.endsWith(extension)));
   const outPutControlPanelLoader = statusEqualityCheck(executionStatus, taskExecutionStatus.Queued) || statusEqualityCheck(executionStatus, taskExecutionStatus.Calculating) || loadingInOut || loadingOut || isLoading || outputUpdate;
   const ifRenderVectorGeneratorButton =additionalConfigurationDetails?.isVectorGeneratorRequired;
+  const isSearchParamRequired = !additionalConfigurationDetails?.isSearchParmetersNotRequired
   const isAutoBindButtonVisible =
         !additionalConfigurationDetails?.autoBindingNotSupported &&
         !isCanvasLocked &&
-        !isViewerRole &&
         !isCurrentNodeSuccess &&
         !loadingInOut &&
         !currentExecutingStatus(nodeStatus) &&
         !newCalculateButtonVisible;
-
+  const isNonCalculatableTask = additionalConfigurationDetails?.isNonCalculatableTask;
   const isValidateVectorGeneratorFlag = `1px solid ${theme.colors.brand}`
   const styles = {
     vectorgeneratedStyle: css({
@@ -169,6 +175,7 @@ function ComputingTaskControlPanelView(props) {
       width: "100%",
     }),
     panelHeader: css({
+      justifyContent: "space-between",
       display: "flex",
       borderBottom: `2px solid ${theme.colors.atmo3}`,
       padding: "5px !important",
@@ -218,6 +225,7 @@ function ComputingTaskControlPanelView(props) {
     inputOutputHeader: css({
       display: "flex",
       alignItems: "center",
+      justifyContent: "space-between",
       borderBottom: `2px solid  ${theme.colors.atmo3}`,
       height: "46px",
       padding: "0 5px",
@@ -317,19 +325,37 @@ function ComputingTaskControlPanelView(props) {
       fontWeight:600,
       color: theme.colors.secondary,
       paddingLeft:'5px'
-    }) , 
+    }) ,
     leftPanelHeader : css({
-      display : "flex" , 
-      alignItems : "center" , 
+      display : "flex" ,
+      alignItems : "center" ,
       gap: "8px"
    }) ,
    toggleStyle : css({
     "& .HvBaseSwitch-switch":{
       overflow :"unset"
     }
-   })
+   }),
+   searchbuttonMarginn: css({
+    margin: "0px 5px",
+    "& .HvBaseInput-inputRoot": {
+      position: "relative",
+      height: "32px",
+    },
+  }),
+  inputOutputText: css({
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+  }),
+  inputOutputSearch: css({
+    alignItems: "center",
+    justifyContent: "center",
+    display: "flex",
+  }),
 
   };
+  const appStyles = defaultAppStyles;
   const classes = styles;
   const { t } = useTranslation();
   const { urlProjectId } = useParams();
@@ -346,10 +372,14 @@ function ComputingTaskControlPanelView(props) {
     nodeStatus === taskExecutionStatus.Success
   )
 
-  const checkInputOutputContainerRender = 
+  const checkInputOutputContainerRender =
     isLoading &&
     executionStatus !== taskExecutionStatus.New &&
     executionStatus === taskExecutionStatus.Uninitialized;
+
+  //condition to display the edit parameter button
+  //INFO: for temporary purpose we are using the isAddParameterButton flag but in next story need to new flag which come from the backend
+  const isEditParameterBtnVisible = additionalConfigurationDetails?.isAddParameterButton && (nodeStatus === taskExecutionStatus.Draft || nodeStatus === taskExecutionStatus.Failed);
 
   const showFormulaIcon = () => {
     if(statusEqualityCheck(executionStatus, taskExecutionStatus.Calculating) || currentExecutingStatus(nodeStatus)){
@@ -369,10 +399,10 @@ function ComputingTaskControlPanelView(props) {
         panelToggle={panelToggle}
       />
       : (
-        <OutputDataModelTable />
+        <OutputDataModelTable outputSearchText={outputSearchText} />
       );
   };
-
+  
   const renderAutoBindButton = () => {
     return isAutoBindButtonVisible &&
       (
@@ -487,11 +517,24 @@ function ComputingTaskControlPanelView(props) {
   const renderInputOutputContainer = () => {
     return checkInputOutputContainerRender ? (<HvLoading className={classes.loader} />) :
     (
-      <div className={classes.inputOutputContainer}>
-        <div className={classes.inputOutputItem}>
+      <div className={`${classes.inputOutputContainer} ${isNonCalculatableTask ? classes.nonCalculatableTaskInputContainer : ""}`}>
+        <div className={`${classes.inputOutputItem} ${isNonCalculatableTask ? classes.nonCalculatableTaskInputItem : ""}`}>
           <div className={classes.inputOutputHeader}>
+          <div className={classes.inputOutputText}>
             <img src={ICONS.INPUTICON} alt="tasknode" />
             <HvTypography>{t("Inputs")}</HvTypography>
+          </div>
+          <div className={classes.inputOutputSearch}>
+            {isSearchParamRequired && <HvInput
+              id="in-inputsearch"
+              type="search"
+              value={inputSearchText}
+              placeholder={t("Search")}
+              onChange={(e) => {
+                setInputSearchText(e.target.value || "");
+              }}
+              inputProps={{ autoComplete: "off" }}
+              className={`${appStyles.inputDefaultStyle} ${classes.searchbuttonMarginn}`}/>}
             <div className={classes.calculateAlign}>
               { renderAutoBindButton() }
               { renderAutoGenerationButton() }
@@ -499,23 +542,41 @@ function ComputingTaskControlPanelView(props) {
               { renderArresterTableButton() }
             </div>
           </div>
+          </div>
           <div
             className={classes.inputOutputContent}
           >
             {!loadingInOut && !isLoading ? (
               <DataModelTable
                 displayFormulaDialogWindow={displayFormulaDialogWindow}
+                inputSearchText={inputSearchText}
               />
             ) : (
               <HvLoading className={classes.loader} />
             )}
           </div>
         </div>
-        <div className={classes.inputOutputItem}>
+        {!isNonCalculatableTask && (<div className={classes.inputOutputItem}>
           <div className={classes.inputOutputHeader}>
-            <img src={ICONS.OUTPUTICON} alt="tasknode" />
+            <div className={classes.inputOutputText}>
+              <img src={ICONS.OUTPUTICON} alt="tasknode" />
             <HvTypography>{t("Outputs")}</HvTypography>
-            <div className={classes.calculateAlign}>
+            </div>
+            <div className={classes.inputOutputSearch}>
+              {isSearchParamRequired && <HvInput
+                id="in-outputsearch"
+                type="search"
+                value={outputSearchText}
+                placeholder={t("Search")}
+                onChange={(e) => {
+                  setOutputSearchText(e.target.value || "");
+                }}
+                inputProps={{ autoComplete: "off" }}
+                className={`${appStyles.inputDefaultStyle} 
+                   ${classes.searchbuttonMarginn}`}
+              /> }
+
+              <div className={classes.calculateAlign}>
               {
                 additionalConfigurationDetails?.IsFileProducer && (
                   <>
@@ -547,14 +608,15 @@ function ComputingTaskControlPanelView(props) {
                     </HvTypography>
                   </div>
                 )}
+              </div>
             </div>
           </div>
           <div className={classes.inputOutputContent}>
             {outPutControlPanelLoader ? (
               <HvLoading className={classes.loader} />
-            ) : renderHarmonicsOutputDataModel()}
+            ) : ( renderHarmonicsOutputDataModel() )}
           </div>
-        </div>
+        </div>)}
       </div>
     );
   };
@@ -670,7 +732,7 @@ function ComputingTaskControlPanelView(props) {
                   ""
                 )}
                 </div>
-                <div className ={classes.leftPanelHeader} > 
+                <div className ={classes.leftPanelHeader} >
                 {checkEditWorkSpacePriv &&
                   !isCanvasLocked &&
                   !loadingInOut && !isLoading &&
@@ -695,6 +757,22 @@ function ComputingTaskControlPanelView(props) {
                       </HvTypography>
                     </HvButtonWrapper>
                   )}
+                    {checkEditWorkSpacePriv &&
+                  !isCanvasLocked &&
+                  !loadingInOut && !isLoading &&
+                   !checkCalculatingStatus &&
+                      isEditParameterBtnVisible && (
+                        <HvButtonWrapper
+                          {...AccessData.inputPanelAccess}
+                          accessType={AccessType.enablement}
+                          id="edit-parameter-button"
+                          variant="semantic"
+                          startIcon={<List />}
+                          aria-label="Edit Parameter"
+                        >
+                          {t("EditParameter")}
+                        </HvButtonWrapper>
+                    )}
                 {additionalConfigurationDetails?.imagePopup ? (
                   <HvButton
                     onClick={() => handleCreepageVoltageSLD()}
@@ -717,7 +795,7 @@ function ComputingTaskControlPanelView(props) {
                       checkIsValid={checkIsValid}
                     />
                   )}
-                {!loadingInOut && !isLoading && (
+                {!loadingInOut && !isLoading && !isNonCalculatableTask && (
                   <CalculateButton
                     checkIsValid={checkIsValid}
                     modelData={modelData}
@@ -728,6 +806,15 @@ function ComputingTaskControlPanelView(props) {
                     hasFormulaErrors={hasFormulaErrors(inputMetaDataDetails)}
                   />
                 )}
+                 {isNonCalculatableTask && (
+                    <HvButtonWrapper
+                      {...AccessData.inputPanelAccess}
+                      id={"markAsCompleteButton"}
+                      startIcon={<CompletedStep color={"atmo1"} />}
+                    >
+                      {t("MarkAsCompleted")}
+                    </HvButtonWrapper>
+                  )}
                 </div>
                 <div className ={classes.leftPanelHeader}>
                 <HvButton

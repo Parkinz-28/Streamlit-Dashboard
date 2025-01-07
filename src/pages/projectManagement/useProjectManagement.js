@@ -13,6 +13,7 @@ import { RemoveDOMElement } from "@core/utilities/regex";
 import { setProjectIconClick } from "@pages/workflowManagement/workspaceManagementSlice";
 import { setFilterStatus } from "@pages/projectManagement/projectManagementSlice";
 import useSnackBarService from "@core/utilities/useSnackBarService";
+import { setPinnedProjects } from "./projectManagementSlice";
 
 
 const useProjectManagement = () => {
@@ -32,7 +33,6 @@ const useProjectManagement = () => {
   const { t } = useTranslation();
   const [searchDisplay, setSearchDisplay] = useState(false);
   const [applyFilterData, setApplyFilterData] = useState(initialFilterState)
-  const [isPinnedClicked, setIsPinnedClicked] = useState(false);
   let filterStatusDetails = (filterStatus === ACTIVE || filterStatus === "")  ? `{${ACTIVE}}` : `{${ARCHIVED}}`;
   const filterStartDateDetails = (Object.keys(applyFilterData.date).length === 0 || applyFilterData.date.startDate === null) ? null : dateFormating(applyFilterData.date.startDate)
   const filterEndDateDetails = (Object.keys(applyFilterData.date).length === 0 || applyFilterData.date.endDate === null) ? null : dateFormating(applyFilterData.date.endDate)
@@ -49,7 +49,12 @@ const useProjectManagement = () => {
   const [getAssignedToYouProjectsData, { data: allAssignedToYouProjectsData, loading: assignedToYouProjectsLoading, refetch: assignedToYouProjectsRefetch, called: assignedToYouProjectsCalled }] = useLazyQuery(GET_ASSIGNED_TO_YOU_PROJECTS,
     { fetchPolicy: "no-cache" }
   );
-  const [getPinnedProjectsData, { data: allPinnedProjectsData, loading: allPinnedProjectsLoading, refetch: pinnedProjectsRefetch}] = useLazyQuery(GET_PINNED_PROJECTS,
+  const [getPinnedProjectsData, { loading: allPinnedProjectsLoading }] = useLazyQuery(GET_PINNED_PROJECTS,
+    {
+      onCompleted: (res) => {
+        dispatch(setPinnedProjects(res?.get_pinned_projects))
+      }
+    },
     { fetchPolicy: "no-cache" }
   );
 
@@ -92,14 +97,6 @@ const useProjectManagement = () => {
     getProjects({ shortname: searchValue, projectname: searchValue, itemLabel: getSortingOptionFromLocalStorage() });
     setSearchDisplay(hasValue );
   }, [applyFilterData]);
-
-  useEffect(() => {
-    if (filterStatus === ACTIVE) {
-      pinnedProjectsRefetch();
-      assignedToYouProjectsRefetch();
-    }
-    allProjectsRefetch();
-  }, [isPinnedClicked])
 
   useEffect(() => {
     const status =   selectProjectTypeOption === t("Projects") ?  ACTIVE : ARCHIVED
@@ -229,7 +226,6 @@ const useProjectManagement = () => {
       setSortingOptionInLocalStorage(item?.label);
     }
     updateFilterStatusDetails();
-    getPinnedProjects({ orderBy: item.label });
     getAssignedToYouProjects({ orderBy: item.label });
     getProjects({ shortname: searchValue, projectname: searchValue, itemLabel: item.label })
   }
@@ -247,7 +243,6 @@ const useProjectManagement = () => {
   };
 
   return {
-    allPinnedProjectsData,
     allPinnedProjectsLoading,
     allAssignedToYouProjectsData,
     assignedToYouProjectsCalled,
@@ -270,8 +265,6 @@ const useProjectManagement = () => {
     searchValue,
     allProjectsLoading,
     displayClearAll,
-    isPinnedClicked,
-    setIsPinnedClicked,
     allProjectsCalled,
     allProjectsRefetch,
     handleChange,

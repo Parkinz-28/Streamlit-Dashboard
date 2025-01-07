@@ -77,7 +77,9 @@ function GatorTaskControlPanelView(props) {
     isProjectArchived,
     handleAutoBindResponse,
     resetAggregatorTable,
-    updateModifiedTag
+    updateModifiedTag,
+    searchTerm,
+    setSearchTerm,
   } = useGatorTaskControlPanel(props);
 
   const classes = styles;
@@ -127,6 +129,8 @@ function GatorTaskControlPanelView(props) {
             handleConfirmationModal={props.handleConfirmationModal}
             resetAggregatorTable={resetAggregatorTable}
             updateModifiedTag={updateModifiedTag}
+            searchTerm={searchTerm}
+            setSearchTerm={setSearchTerm}
           />
           {isLoading ? (
             <HvLoading className={classes.loader} />
@@ -136,6 +140,7 @@ function GatorTaskControlPanelView(props) {
               pulledStatus={pulledStatus}
               nodeType={selectedTaskNodeDetails?.type}
               handleAutoBindResponse={handleAutoBindResponse}
+              searchTerm={searchTerm}
             />
           )}
         </HvPanel>

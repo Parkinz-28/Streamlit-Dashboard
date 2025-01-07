@@ -1,6 +1,5 @@
 import React from 'react';
 import { HvTypography, theme } from "@hitachivantara/uikit-react-core";
-import { Add } from "@hitachivantara/uikit-react-icons";
 import { ICONS } from "@assets/icons/icons";
 import { useTranslation } from 'react-i18next';
 import PropTypes from "prop-types";
@@ -12,6 +11,7 @@ import { useSelector } from "react-redux";
 import useControlPermissionService from '@core/controls/useControlPermissionService';
 import { AccessData } from '@core/controlAccessIds';
 import { css } from '@emotion/css';
+import useCanvasLocked from '@customHooks/useCanvasLocked';
 
 const styles ={
   buttonsWrapper: css({
@@ -58,6 +58,9 @@ const styles ={
   }),
   disableBtn: css({
     backgroundColor: "unset !important"
+  }),
+  disableBtnBorder: css({
+    border: `1px solid ${theme.colors.atmo3}`
   })
 };
 
@@ -68,37 +71,36 @@ const MmntArresterInitialButton = ({
     onGenerateTableClick,
   }) => {
     const { t } = useTranslation();
-    const isCanvasLocked = useSelector((store) => store.workspaceStore.isCanvasLocked);
+    const { isCanvasLocked } = useCanvasLocked();
     const { getControlPermission }=useControlPermissionService();
     const hasAccess = getControlPermission(AccessData.arresterTableAccess.accessId) && !isCanvasLocked;
     const additionalConfiguration = useSelector((state) => state?.workspaceStore?.canvas?.selectedNode?.additional_configuration);
-  
+
     const classes = styles;
     const isAddParameterButtonVisible = additionalConfiguration?.isAddParameterButton || modelData.input === null;
     const isGenerateTableButtonVisible = !!additionalConfiguration?.arresterConfiguration;
-  
+
     const tableIconAlt = isCanvasLocked ? t("ArchivedTableIconAlt") : t("ActiveTableIconAlt");
     const tableIconSrc = isCanvasLocked || !hasAccess ? ICONS.TABLE : ICONS.BLUEARRESTERTABLE;
     const indexMatchType = additionalConfiguration?.ControlPanelType === INDEX_MATCH;
     const isAddParameterBtnDisabled = useSelector((state) =>  state.workspaceStore?.canvas?.selectedNode?.possibleSources?.length === 0) ;
     const isDisabled = !hasAccess || isAddParameterBtnDisabled;
-    
+
     let buttonProps;
       switch (true) {
         case isAddParameterButtonVisible:
           buttonProps = {
           id: "MMnT-add-parameter",
-          category: "secondaryGhost",
+          category: "primarySubtle",
           onClick: onAddParameterClick,
-          startIcon: <Add />,
-          iconSrc: ICONS.ATTHERATE,
+          iconSrc: isDisabled ? ICONS.MMnTCONTROL_PANEL_DISABLED_ICON : ICONS.MMnTCONTROL_PANEL_ICON,
           iconAlt: t("AddParameterIconAlt"),
-          className: classes.buttonsGroup,
+          className: `${(isDisabled) && (classes.disableBtn, classes.disableBtnBorder)} ${classes.addButton}`,
           label: t("AddParameters"),
           disabled: isDisabled
         };
          break;
-        case isGenerateTableButtonVisible: 
+        case isGenerateTableButtonVisible:
           buttonProps = {
           id: "generate-table-btn",
           category: "secondaryGhost",
@@ -122,6 +124,7 @@ const MmntArresterInitialButton = ({
           buttonProps = {
           id: "Index-Match-parameter",
           category:"primarySubtle",
+          onClick: onAddParameterClick,
           iconSrc: isDisabled ? ICONS.NOPARAMETERS : ICONS.NO_PARAMETER_BLUE,
           iconAlt: t("AddParameterIconAlt"),
           className: `${(isDisabled) && classes.disableBtn} ${classes.addButton}`,
@@ -143,12 +146,12 @@ const MmntArresterInitialButton = ({
       </div>
     );
   };
-  
+
   MmntArresterInitialButton.propTypes = {
     panelToggle: PropTypes.bool.isRequired,
     modelData: PropTypes.object,
     onAddParameterClick: PropTypes.func.isRequired,
     onGenerateTableClick: PropTypes.func.isRequired
   };
-  
+
   export default MmntArresterInitialButton;

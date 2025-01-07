@@ -13,7 +13,8 @@ const styles = {
     StageHistoryProjectNameStyle: css({
         margin: "0px 0px -18px 25px",
         display: "flex",
-        flexWrap: "wrap"
+        flexWrap: "wrap",
+        overflowY: 'unset'
     }),
     StageHistoryOldTitleStyle: css({
         textDecoration: "line-through",
@@ -30,14 +31,15 @@ const styles = {
     }),
     StageHistoryResourceNameStyle: css({
         margin: "0px 0px -10px -20px",
-        lineHeight: "21px"
+        lineHeight: "21px" , 
     }),
     StageHistoryNextStyle: css({
         width: "9px"
     }),
     StageHistoryNoteContentStyle: css({
         margin: "0px 0px -18px 41px",
-        display: "flex"
+        display: "flex",
+        overflowY: 'unset'
     }),
     noteCommenttStyle: css({
         margin: "0px 0px 0px 5px",
@@ -50,7 +52,8 @@ const styles = {
     publishedStudyStyle: css({
         margin: "0px 0px -15px 61px",
         display: "flex",
-        flexWrap: "wrap"
+        flexWrap: "wrap",
+        overflowY: 'unset'
     }),
     publishedDataStyle: css({
         margin: "-1px 0px 0px 5px",
@@ -61,7 +64,8 @@ const styles = {
         margin: "0px 0px 5px 25px"
     }),
     projectNoteStyle: css({
-        margin: "0px 0px -18px 0px"
+        margin: "0px 0px -18px 0px" ,
+        overflowY: 'unset'
     })
 };
 
@@ -78,7 +82,7 @@ const StageHistoryView = (props) => {
             {(props?.auditTracingData?.updated_values?.stage?.old !== null &&
                 props?.auditTracingData?.updated_values?.stage?.old !== undefined &&
                 props?.auditTracingData?.note !== "") &&
-                <HvDialogContent className={styling.projectNoteStyle}>
+                <HvDialogContent className={styling.projectNoteStyle}  >
                     <HvDialogContent className={styling.StageHistoryProjectNameStyle}>
                         <HvTypography className={styling.StageHistoryResourceNameStyle}>
                             {t("StageChangeFromLabel")}

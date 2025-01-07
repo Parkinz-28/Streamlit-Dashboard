@@ -4,7 +4,6 @@ import { HvTypography, theme } from "@hitachivantara/uikit-react-core";
 import { Add } from "@hitachivantara/uikit-react-icons";
 import { useTranslation } from "react-i18next";
 import { taskExecutionStatus } from "@core/enums";
-import { useSelector } from "react-redux";
 
 import { ICONS } from "@assets/icons/icons";
 import { HvButtonWrapper } from "@core/controls/Wrappers";
@@ -42,7 +41,6 @@ const EmptyVariableInput = (props) => {
     }),
   };
   const classes = styles;
-  const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
   return (    
     <div className={classes.emptyContentStyles}>
       <div className={classes.imageStyles}>
@@ -55,7 +53,7 @@ const EmptyVariableInput = (props) => {
         id="new-variable-btn"
         startIcon={<Add color={theme.colors.secondary_60} />}
         variant="primarySubtle"
-        className={props.isCnavasLocked || isViewerRole || props.currentNodeStatus === taskExecutionStatus.Success || props.currentNodeStatus === taskExecutionStatus.Failed ?classes.btnDisplayNone:classes.buttonStyles} 
+        className={props.isCnavasLocked || props.currentNodeStatus === taskExecutionStatus.Success || props.currentNodeStatus === taskExecutionStatus.Failed ?classes.btnDisplayNone:classes.buttonStyles} 
         onClick={props.addVariableClickHandler}
       >
           {`${t("NewVariable")}`}

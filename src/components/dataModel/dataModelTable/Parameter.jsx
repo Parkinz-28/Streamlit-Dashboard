@@ -14,25 +14,26 @@ import {
   CONFIG_TYPE,
   DAT,
   DROPDOWN,
-  MCP_CREEPAGE_GROUP_ID,
-  MMT_TASKID,
   MAX_CHAR_CTRL_PANAL_INPUT,
   MODEL_KEYS,
   GUIUNIT,
   VALUE,
-  GENERAL_INPUTS
+  GENERAL_INPUTS,
+  NODESELECTOR
 } from "@core/constants";
 import { InputAdornment } from "@mui/material";
 import { useTranslation } from "react-i18next";
 import ParameterInputDisplay from "./ParameterInputDisplay";
 import CheckBoxControl from "./CheckBoxControl";
 import DropDownControl from "./DropDownControl";
-import { readOnlyExecutionStatus, publishType } from "@core/enums";
+import { readOnlyExecutionStatus } from "@core/enums";
 import { getParsedValues } from "@core/utilities/dataModelUtilities";
 import ArresterTextboxDisplay from "./ArresterTextboxDisplay";
 import { AccessData, AccessType } from "@core/controlAccessIds";
 import { HvInputWrapper } from "@core/controls/Wrappers";
 import useControlPermissionService from "@core/controls/useControlPermissionService";
+import TaskSelectorDropdown from "./TaskSelectorDropdown";
+import useCanvasLocked from "@customHooks/useCanvasLocked";
 
 const ParameterTooltip = ({ title, children }) => (
   <HvTooltip title={<HvTypography>{title}</HvTypography>} placement="top-start">
@@ -154,24 +155,13 @@ const Parameter = (props) => {
   const { getControlPermission } = useControlPermissionService();
   const hasAccessPermission = getControlPermission(AccessData.inputPanelAccess.accessId);
   const isFileEstimationRequired =  useSelector((state) => state.workspaceStore.canvas.selectedNode.additional_configuration?.isFileEstimationRequired ?? false);
+  const unitColumnNotRequired =  useSelector((state) => state.workspaceStore.canvas.selectedNode.additional_configuration?.unitColumnNotRequiredForInputs ?? false);
 
-  const studyResourceGroupId = useSelector(
-    (state) =>
-      state.workspaceStore.canvas.selectedNode?.nodeDetails?.data
-        ?.study_resource_group_id
-  );
-  const taskId = useSelector(
-    (state) => state.workspaceStore.canvas.selectedNode?.nodeDetails?.data?.taskId
-  );
-  const selectedTaskNodeDetails = useSelector(
-    (state) => state.workspaceStore.canvas.selectedNode.nodeDetails
-  );
+
   const initInputValues = useSelector(
     (state) => state.workspaceStore.canvas.selectedNode.Input.initInputValues
   );
-  const isViewerRole = useSelector(
-    (appSlice) => appSlice.appPrivileges.isViewerRole
-  );
+
   const isArresterTask = useSelector(
     (state) => !!state.workspaceStore.canvas.selectedNode.additional_configuration?.arresterConfiguration 
   );
@@ -191,7 +181,7 @@ const Parameter = (props) => {
         : ""
     )
     .pop();
-    const isCanvasLocked = useSelector((store) => store.workspaceStore.isCanvasLocked);
+    const { isCanvasLocked } = useCanvasLocked();
 
   const dispatch = useDispatch();
   const { t } = useTranslation();
@@ -223,16 +213,8 @@ const Parameter = (props) => {
   const currentExecutingStatus = Object.values(readOnlyExecutionStatus).includes(
     nodeStatus
   );
-  const statuses = [publishType.Preliminary, publishType.Approved];
-  const isPreliminaryApproved = statuses.includes(
-    selectedTaskNodeDetails?.data?.current_status
-  );
 
-  const readOnly =
-    isViewerRole ||
-    isPreliminaryApproved ||
-    isCanvasLocked ||
-    currentExecutingStatus;
+  const readOnly = isCanvasLocked || currentExecutingStatus;
 
   const isFirstGreaterThanSecond = (firstValue, secondValue) => {
     return firstValue > secondValue;
@@ -249,7 +231,6 @@ const Parameter = (props) => {
       : styling.dropdownProperty;
   const parameterOption = guiunitOptions ? styling.displayArrow : "";
   const paramValueKey = parameterDetails?.valueKey === CONFIG_TYPE;
-  const isMcpCreepageNode = MCP_CREEPAGE_GROUP_ID?.includes(studyResourceGroupId);
   const guiunitValue = !(GUIUNIT in parameterDetails) && !(VALUE in parameterDetails);
   const guiunitDropdown =
     GUIUNIT in parameterDetails && parameterDetails[parameterKey]?.ui_type === DROPDOWN;
@@ -340,11 +321,25 @@ const Parameter = (props) => {
             />
           )}
 
+
+{/* task selector ui type which is used for the task nodes which has only one default paramter */}
+        {parameterDetails?.value?.ui_type === NODESELECTOR &&
+          Object.keys(initInputValues).length !== 0 && (
+            <TaskSelectorDropdown
+              groupKey={groupKey}
+              parameterKey={parameterKey}
+              parameterDetails={parameterDetails}
+              nodeSelectorFilter={parameterDetails?.value?.nodeSelectorFilter}
+              initInputKeys={initInputValues[parameterKey]}
+            />
+          )
+        }
+
         {parameterDetails?.value?.ui_type === DROPDOWN &&
           (!isGenralInputs &&
           !isArresterTask &&
           !paramValueKey &&
-          !isMcpCreepageNode ? (
+           parameterDetails?.value?.options?.length > 1 ? (
             <div className={`${styling.singleDropDown} ${!hasAccessPermission ? styling.cursorInput : ''}`}>
               <DropDownControl
                 groupKey={groupKey}
@@ -364,8 +359,8 @@ const Parameter = (props) => {
               readOnly={readOnly}
             />
           ))}
-
-        {"guiunit" in parameterDetails ? (
+      {(parameterDetails?.value?.ui_type !== "NodeSelector") && (!unitColumnNotRequired &&
+        ("guiunit" in parameterDetails ? (
           <div>
             {false ? (
               <div className={styling.textboxUnit}>
@@ -405,12 +400,10 @@ const Parameter = (props) => {
               </div>
             )}
           </div>
-        ) : !MMT_TASKID?.includes(taskId) ? (
-          <div className={` ${styling.emptyDropdown} ${!hasAccessPermission ? styling.cursorInput : ''} `}></div>
         ) : (
-          ""
-        )}
-
+          <div className={` ${styling.emptyDropdown} ${!hasAccessPermission ? styling.cursorInput : ''} `}></div>
+        )   
+      ))}
         {"tolPctMax" in parameterDetails && (
           <div className={styling.inputPropertyMinMax}>
             <ParameterToleranceInput

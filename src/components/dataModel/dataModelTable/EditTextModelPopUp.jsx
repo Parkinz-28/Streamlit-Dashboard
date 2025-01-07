@@ -19,6 +19,7 @@ import { getAliasesData } from "@pages/workflowManagement/components/vectorGener
 import { handleOutputValues } from "@core/utilities/misc";
 import { AccessData, AccessType } from "@core/controlAccessIds";
 import { HvTextAreaWrapper, HvButtonWrapper } from "@core/controls/Wrappers";
+import useCanvasLocked from "@customHooks/useCanvasLocked";
 
 const styles = {
   dialogPopUp: css({
@@ -72,8 +73,7 @@ const EditTextModelPopUp = (props) => {
     (state) => state.workspaceStore.canvas.selectedNode.nodeStatus
   );
 
-  const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
-  const isCanvasLocked = useSelector((store) => store.workspaceStore.isCanvasLocked);
+  const { isCanvasLocked } = useCanvasLocked();
   const isFileEstimationRequired =  useSelector((state) => state.workspaceStore.canvas.selectedNode.additional_configuration?.isFileEstimationRequired ?? false);
   const isReadOnly =
     props?.parameterDetails?.value?.isReadOnly ||
@@ -85,8 +85,7 @@ const EditTextModelPopUp = (props) => {
     props.type === OUTPUT ||
     props?.isVectorGenerated ||
     !props.isEnabled ||
-    isCanvasLocked ||
-    isViewerRole;
+    isCanvasLocked;
 
   let aliaseData = null;
   if(props?.initInputKeys?.isBinding){

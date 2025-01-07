@@ -152,9 +152,7 @@ const VectorGeneratorView = (props) => {
     updateAllInputsValidations,
     proptsInputParameterWithType,
     modelInput,
-    isViewerRole,
     executionStatusFlag,
-    executionStatusFailed,
     isPublished,
     isCanvasLocked
   } = useVectorGenerator(props);
@@ -165,13 +163,8 @@ const VectorGeneratorView = (props) => {
     vectorGeneratorSource
   );
   const isParam = Object.keys(vectorGeneratorSource).includes("null");
-  const shouldRenderHvDialogActions = (
-    !isViewerRole &&
-    !executionStatusFailed &&
-    !executionStatusFlag &&
-    !isCanvasLocked
-  );
-  const isAccessable = isViewerRole || !executionStatusFlag || isCanvasLocked;
+  const shouldRenderHvDialogActions = (!executionStatusFlag && !isCanvasLocked);
+  const isAccessable = !executionStatusFlag || isCanvasLocked;
 
   useEffect(() => {
     const id = ADDPARAMSEC;
@@ -255,13 +248,12 @@ const VectorGeneratorView = (props) => {
                 setIsFormDirty={setIsFormDirty}
                 updateAllInputsValidations={updateAllInputsValidations}
                 proptsInputParameterWithType={proptsInputParameterWithType}
-                isViewerRole={isViewerRole}
-                executionStatusFlag={executionStatusFlag || executionStatusFailed}
+                executionStatusFlag={executionStatusFlag}
                 isCanvasLocked={isCanvasLocked}
                 setParamError={setParamError}
                 showNoParameters={!hasAnyParameters}
               />
-              { !isCanvasLocked && !isViewerRole && hasAnyParameters && isAccessable && !executionStatusFailed && <HvButtonWrapper
+              { hasAnyParameters && isAccessable && <HvButtonWrapper
                 accessId ={AccessData.addParamSec.accessId} 
                 accessType={AccessType.enablement} 
                 andAccess = {isParam}
@@ -302,7 +294,7 @@ const VectorGeneratorView = (props) => {
             </HvGrid>
           </HvDialogContent>
         )}
-        {isCanvasLocked || executionStatusFlag || isViewerRole || !isPreviewMode && checkEnabledOptions(lastParameterValues) && (
+        {isCanvasLocked || executionStatusFlag || !isPreviewMode && checkEnabledOptions(lastParameterValues) && (
           <div className={!hasAnyParameters ? classes.parameterButtonCenteredContainer : classes.parameterButtonContainer}>
             {!hasAnyParameters && (<div className={classes.noParam}><img
                 src={ICONS.NOPARAMETERS}
@@ -332,7 +324,6 @@ const VectorGeneratorView = (props) => {
             onPreviewClick={onPreviewClick}
             onCloseVectorGenerator={onCloseVectorGenerator}
             onOKClick={onOKClick}
-            isViewerRole={isViewerRole}
             executionStatusFlag={executionStatusFlag}
             isCanvasLocked={isCanvasLocked}
           />

@@ -33,7 +33,6 @@ const useDataProcessing = () => {
   const dispatch = useDispatch();
 
   const initArresterData = useSelector((store) => store.arresterTableStore.initArresterInputData);
-  const isArresterTask = useSelector((state) => !!state.workspaceStore.canvas.selectedNode.additional_configuration?.arresterConfiguration); 
 
   let currentSharingFilterData = []; 
 
@@ -50,7 +49,6 @@ const useDataProcessing = () => {
         });
       }
     }
-
     if (
       isArresterTaskNode &&
       current_status !== taskExecutionStatus.Queued &&
@@ -109,6 +107,7 @@ const useDataProcessing = () => {
     let responseData = data?.get_task_instance_data?.[0] ?? data?.fn_new_calculation?.[0] ?? data?.fn_discard_draft?.[0] ?? null;
     if(responseData) {
       const resultObject = enableOrDisableParameters(responseData);
+      const isArresterTask = !!data?.get_task_instance_data?.[0]?.additional_configuration?.arresterConfiguration;
       processResponseData(resultObject, isArresterTask, isInstanceData);
       dispatch(updateTaskDetails(resultObject));
     }

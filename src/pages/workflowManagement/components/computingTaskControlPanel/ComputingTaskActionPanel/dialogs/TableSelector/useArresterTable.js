@@ -43,6 +43,7 @@ import useConfirmationService from "@core/utilities/useConfirmationService";
 import useDisplayMessage from "@components/dataModel/autoBind/autobind.utils";
 import metaDataService from "@core/utilities/metaDataService";
 import { extractAliasName, hasBinding, wrapAlias } from "@core/utilities/metaDataUtilities";
+import useCanvasLocked from "@customHooks/useCanvasLocked";
 
 const useArresterTable = (props) => {
   const { t } = useTranslation();
@@ -63,7 +64,7 @@ const useArresterTable = (props) => {
   const [anchorEl, setAnchorEl] = useState(null);
   const [bindingItem, setBindingItem] = useState(null);
 
-  const isCanvasLocked = useSelector((store) => store.workspaceStore.isCanvasLocked);
+  const { isCanvasLocked } = useCanvasLocked();
   const workSpaceId = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.workSpaceId);
   const getNodes = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.reactFlowInstance?.getNodes);
   const selectedNode = useSelector((state) => state.workspaceStore.canvas.selectedNode);
@@ -87,7 +88,6 @@ const useArresterTable = (props) => {
   const siplandliplMargins = useSelector((store) => store.arresterTableStore.controlPanelData?.input?.sipl_lipl_margins);
   const siplandliplAirClearance = useSelector((store) => store.arresterTableStore.controlPanelData?.input?.air_clearance);
   const initArresterInputData = useSelector((store) => store.arresterTableStore.initArresterInputData);
-  const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
   const insertValueToggle = useSelector((store) => store.arresterTableStore.insertValueToggle);
   const toggleTableArresterWindow = useSelector((store) => store.arresterTableStore.toggleTableArresterWindow);
   const generateArresterData = useSelector((store) => store.arresterTableStore.generateArresterData);
@@ -208,7 +208,7 @@ const useArresterTable = (props) => {
 
   //Confirmation pop when form is dirty
   const onCloseClick = () => {
-    if (isDirtyArresterTable && !isCanvasLocked && !isViewerRole) {
+    if (isDirtyArresterTable && !isCanvasLocked) {
       displayDefaultConfirmation({ message: "OnCancelConfimationMessage", onSubmitCallBackFn:() => { onConfirmationClick();} })
     } else {
       dispatch(setToggleTableArresterWindow(false));
@@ -476,7 +476,6 @@ const useArresterTable = (props) => {
     setSourceNodeId,
     sourceNodeId,
     selectedNode,
-    isViewerRole,
     displayEdit,
     handleBindingNavigation,
     onDeleteBindingHandler,

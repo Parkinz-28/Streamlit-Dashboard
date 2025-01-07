@@ -1,12 +1,10 @@
 import { useState, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
   AGGREGATOR,
   ARROWDOWN,
   ARROWUP,
-  CIRCULAR_CONNECTION,
   EMPTY_VAL,
   FLOAT,
   OBJECT,
@@ -14,8 +12,7 @@ import {
   EMPTY_VALUE,
   Arrester_Table_First_Step,
   Arrester_Table_Second_Step,
-  INTEGRATOR,
-  CONTEXT_CLICKED_FLAG,
+  INTEGRATOR
 } from "@core/constants";
 import { convertBindingValueToString, returnStringValue } from "@core/utilities/misc";
 import useSnackBarService from "@core/utilities/useSnackBarService";
@@ -27,18 +24,15 @@ import {
   removeBindingValueInControlPanel,
   updatedBindingValueInControlPanel,
   setAggregatorPanelDirty,
-  setSelectedNodeDetails,
-  showVectorGenerator,
-  setControlPanelDirty
+  showVectorGenerator
 } from "@pages/workflowManagement/components/store/workspaceSlice";
 import { createSelector } from "@reduxjs/toolkit";
-import useConfirmationService from "@core/utilities/useConfirmationService";
 import metaDataService from "@core/utilities/metaDataService";
 import { extractAliasName } from "@core/utilities/metaDataUtilities";
+import useCanvasLocked from "@customHooks/useCanvasLocked";
 
 const useParameterInputDisplay = (props) => {
   const { groupKey, parameterKey, parameterDetails, initInputKeys } = props;
-  const {  displayDefaultConfirmation } = useConfirmationService();
   const [parameterInputVal, setParameterInputVal] = useState("");
   // States for dataBinding
   const [displayEdit, setDisplayEdit] = useState(true);
@@ -60,10 +54,9 @@ const useParameterInputDisplay = (props) => {
       sipl_and_lipl_inputs: nodeInput.Input_jsonb["sipl_and_lipl_inputs"],
       inputParamDetails: nodeInput.Input_jsonb,
       initParamObject: nodeInput.initInputValues,
-      isDirty: nodeInput.IsInputDirty,
     })
   );
-  const {general_inputs, sipl_and_lipl_inputs, inputParamDetails, initParamObject, isDirty} =  useSelector(getNodeInput);
+  const {general_inputs, sipl_and_lipl_inputs, inputParamDetails, initParamObject} =  useSelector(getNodeInput);
     
   const getNodeDetails = createSelector(
     (state)=> state.workspaceStore.canvas.selectedNode?.nodeDetails,
@@ -86,13 +79,11 @@ const useParameterInputDisplay = (props) => {
   );
 
   const {inputMetaDataDetails, additional_configuration, panelNavigationData} = useSelector(getSelectedNode);
-  const { resolve, getNewBindingAlias } = metaDataService(inputMetaDataDetails);
-  const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
+  const { resolve, setupNodeBindingData } = metaDataService(inputMetaDataDetails);
 
-  const isCanvasLocked= useSelector(store => store.workspaceStore.isCanvasLocked);
+  const { isCanvasLocked }= useCanvasLocked();
 
   const dispatch = useDispatch();
-  const [, setSearchParams] = useSearchParams();
   const { t } = useTranslation();
   const isAggregatorPanel = taskType === AGGREGATOR[0];
   const {loading, generateArresterData} = useGenerateArresterData();
@@ -117,13 +108,13 @@ const useParameterInputDisplay = (props) => {
   };
 
   const boundDataCallBack = (
-    boundpath,
+    sourceParameterPath,
     sourceParamValue,
     sourceParamUnitValue,
     sourceNodeId,
-    origin,
+    sourceParamterOrigin,
     setButtonLoader,
-    name
+    sourceParameterName
   ) => {
     if (!isVectorValidationRequired) {
       isVectorValidationRequired = parameterDetails?.value?.InputParameterDimensionType === '1D' ||  parameterDetails?.value?.InputParameterDimensionType === '2D'
@@ -133,39 +124,21 @@ const useParameterInputDisplay = (props) => {
       setButtonLoader(false);
       return;
     }
-
-    setTimeout(() => {
-      const checkCircular = sessionStorage.getItem(CIRCULAR_CONNECTION);
-      let allBindingKeys = Object.keys(inputMetaDataDetails?.aliases)
-      const editBindingKey =  extractAliasName(bindingItemData?.value?.value)
-
-      let metaDataKey = getNewBindingAlias();
-
-      if (allBindingKeys && editBindingKey) {
-        allBindingKeys.forEach((data) => {
-          if (data === editBindingKey) {
-            metaDataKey = data
-          }
-        })
-      }
-
-      const aliasesData = {
-        sourceNodeId: parseInt(sourceNodeId),
-        path: boundpath,
-        sourceValue:
-          sourceParamValue === EMPTY_VAL || sourceParamValue === null
-            ? null
-            : ((sourceParamValue.includes(",") || sourceParamValue.includes(";")) || isNaN(sourceParamValue))
-            ? sourceParamValue
-            : parseFloat(sourceParamValue),
-        origin: origin,
-        sourceUnit: sourceParamUnitValue,
-        valueType: parameterDetails?.value?.value_type,
-        name: name
-      };
-
+    // function call to create or set up the data which is required for node binding
+    const nodeData = {
+      sourceParamValue,
+      sourceParamUnitValue,
+      sourceNodeId,
+      sourceParamterOrigin,
+      sourceParameterPath,
+      sourceParameterName,
+      inputMetaDataDetails,
+      bindingItemValue: bindingItemData?.value?.value,
+      targetParameterDetails: parameterDetails
+    };
+    const { metaDataKey, aliasesData } = setupNodeBindingData(nodeData)
+    setTimeout(() => { // not sure why this setTimeout being use here
       setButtonLoader(false);
-      if (checkCircular === "false" || checkCircular === null) {
         dispatch(
           updatedBindingValueInControlPanel({
             groupKey: groupKey,
@@ -178,7 +151,6 @@ const useParameterInputDisplay = (props) => {
         );
         setOpenDataBindingDialog(false);
         setUnitValue([]);
-      }
     }, 10);
   };
 
@@ -258,37 +230,6 @@ const useParameterInputDisplay = (props) => {
       })
     );
     setUnitValue([]);
-  };
-
-  // Common function for navigation logic
-  const handleBindedNodeNavigation = (selectedNodeData) => {
-    setSearchParams({
-        expand: selectedNodeData?.data?.label?.toLowerCase(),
-        id: selectedNodeData?.data?.id
-    });
-    dispatch(setSelectedNodeDetails(selectedNodeData));
-    dispatch(setAggregatorPanelDirty(false));
-    dispatch(setControlPanelDirty(false));
-  };
-
-  // Handle binding navigation
-  const handleBindNavigation = (e, item) => {
-    sessionStorage.removeItem(CONTEXT_CLICKED_FLAG)
-    const selectedNodeData = sourceNodeDetails(item);
-
-    if (selectedNodeData === undefined) {
-        displayErrorSnackBar(t("SourceIsMissingErrorMsg"));
-        return;
-    }
-
-    if (isDirty) {
-        displayDefaultConfirmation({
-            message: "AggregatorDirtyWarningMsg",
-            onSubmitCallBackFn: () => handleBindedNodeNavigation(selectedNodeData)
-        });
-    } else {
-        handleBindedNodeNavigation(selectedNodeData);
-    }
   };
 
   //control panel navigation
@@ -403,7 +344,6 @@ const useParameterInputDisplay = (props) => {
     workSpaceNodes,
     sourceNodeName,
     setSourceNodeName,
-    handleBindNavigation,
     keyDownHandler,
     boundedPathValue,
     handleArresterBtnClick,
@@ -416,7 +356,6 @@ const useParameterInputDisplay = (props) => {
     label,
     currentStatus,
     studyResourceGroupId,
-    isViewerRole,
     isArresterTask,
     isFileEstimationRequired
   };

@@ -215,8 +215,7 @@ const FirstTableSelector = (props) => {
   const {  setSourceNodeId,
     sourceNodeId, displayEdit, parameters, updateValuetoJSON, openDataBindingPopup, bindingIconClickHandler, unitValue,
     setUnitValue, sourceNodeName, setSourceNodeName, bindingItemData,
-    setBindingItemData, isViewerRole,
-    setOpenDataBindingPopup, boundDataCallBack, resolveBoundedPath, handleBindingRightClick, anchorEl, label,
+    setBindingItemData, setOpenDataBindingPopup, boundDataCallBack, resolveBoundedPath, handleBindingRightClick, anchorEl, label,
     setAnchorEl, onEditBindingHandler, onDeleteBindingHandler, handleBindingNavigation, tempInputMetaData, initArresterInputData, autoBindClickHandler, isCanvasLocked, additionalConfiguration ,arresterTaskDetails } = useArresterTable(props);
   const isElligibleForBinding = (groupKey) => {
     return BINDING_ICON_ARRESTER_GROUP_KEY.includes(groupKey);
@@ -236,7 +235,7 @@ const FirstTableSelector = (props) => {
        }
        focusVisibleClassName={appStyles.bindingButtonShadowStyles}
      >
-       {!isViewerRole && <img alt="" src={ICONS.BIND} />}
+       {!isCanvasLocked && <img alt="" src={ICONS.BIND} />}
      </HvButtonWrapper>
    ) : null;
   }
@@ -409,7 +408,7 @@ const FirstTableSelector = (props) => {
             </div>
           </div>
           <>
-            {!isCanvasLocked && !isViewerRole && item?.errors && item?.errors.length > 0 && (
+            {!isCanvasLocked && item?.errors && item?.errors.length > 0 && (
               <div
                 className={styling.warningStyle}
                 data-length={item?.errors[0].length}

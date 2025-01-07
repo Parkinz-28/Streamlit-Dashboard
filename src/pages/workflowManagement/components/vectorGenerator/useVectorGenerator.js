@@ -10,13 +10,13 @@ import { getAliasesData, extractAliasKey, checkEmptyValidations, checkDuplicateV
 import useConfirmationService from "@core/utilities/useConfirmationService";
 import { extractAliasName, hasBinding } from "@core/utilities/metaDataUtilities";
 import metaDataService from "@core/utilities/metaDataService";
+import useCanvasLocked from "@customHooks/useCanvasLocked";
 
 const useVectorGenerator = (props) => {
     const dispatch = useDispatch();
     const { t } = useTranslation();
     const { displayDefaultConfirmation } = useConfirmationService();
-    const executionStatusFlag = props.executionStatus === taskExecutionStatus.Success;
-    const executionStatusFailed = props.executionStatus === taskExecutionStatus.Failed;
+    const executionStatusFlag = props.executionStatus === taskExecutionStatus.Success || props.executionStatus === taskExecutionStatus.Failed;
     
     const [isPreviewMode, setIsPreviewMode] = useState(false);
     const [vectorValues, setVectorValues] = useState([]);
@@ -29,9 +29,8 @@ const useVectorGenerator = (props) => {
     const vectorData = useSelector((state) => state.workspaceStore.canvas.selectedNode.InputMetadata.vectorGeneratorSource?.[DEFAULTVECTORTABNAME]) || {};
     const [vectorGeneratorSource, setVectorGeneratorSource] = useState(sortVectorObject(JSON.parse(JSON.stringify({ ...vectorData}))));
     
-    const isCanvasLocked = useSelector((store) => store.workspaceStore.isCanvasLocked);
+    const { isCanvasLocked } = useCanvasLocked();
     const isPublished = useSelector((store) => store.workspaceStore.isPublished);
-    const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole) || executionStatusFailed;
     const modelInput = useSelector((state) => state.workspaceStore.canvas.selectedNode?.Input?.Input_jsonb);
     const inputMetaData = useSelector((state) => state.workspaceStore.canvas.selectedNode.InputMetadata) || {};
     const { resolve } = metaDataService(inputMetaData);
@@ -453,8 +452,6 @@ const useVectorGenerator = (props) => {
 
     return {
         executionStatusFlag,
-        executionStatusFailed,
-        isViewerRole,
         parameterValuseErrors,
         onOKClick,
         onCloseVectorGenerator,

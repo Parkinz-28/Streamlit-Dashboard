@@ -27,6 +27,7 @@ import { createSelector } from "@reduxjs/toolkit";
 import gql from "graphql-tag"
 import metaDataService from "@core/utilities/metaDataService";
 import useDataProcessing from "../../../../customHooks/useDataProcessing";
+import useCanvasLocked from "@customHooks/useCanvasLocked";
 
 const useComputingTaskControlPanel = (props) => { 
   const { t } = useTranslation();
@@ -44,7 +45,7 @@ const useComputingTaskControlPanel = (props) => {
   const getNodes = useSelector((workspaceManagementSlice)=> workspaceManagementSlice.workSpaceSaveInfo.reactFlowInstance.getNodes);
 
   const updatedAt = useSelector((store) => store.workSpaceSaveInfo.workspaceUpdatedAt);
-  const isCanvasLocked = useSelector((store) => store.workspaceStore.isCanvasLocked);
+  const { isCanvasLocked } = useCanvasLocked();
   const additionalConfigurationDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.additional_configuration);
   const nodeStatus = useSelector((state) => state.workspaceStore.nodeStatusObject?.[taskInstanceId]);
   const outputToggleValue = useSelector((state) => state.workspaceStore.canvas.selectedNode?.OutputToggle);
@@ -81,7 +82,6 @@ const useComputingTaskControlPanel = (props) => {
   const isPublished = useSelector((state) => state.workspaceStore.isPublished);
 
   const controlPanelData = useSelector((appstore) => appstore.arresterTableStore.controlPanelData);
-  const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
   const currentStatus = useSelector((store) => store.arresterTableStore.currentStatus);
   
   const { loading, generateArresterData } = useGenerateArresterData();
@@ -107,6 +107,8 @@ const useComputingTaskControlPanel = (props) => {
   const [newCalculateButtonVisible, setNewCalculateButtonVisible] = useState(false);
   const [executionStatus, setExecutionStatus] = useState(taskExecutionStatus.NotStarted); 
   const [isAssetDialogOpened, setIsAssetDialogOpened] = useState(false);
+  const [outputSearchText, setOutputSearchText] = useState("");
+  const [inputSearchText, setInputSearchText] = useState("");
 
   const versionNum = useSelector((state) => state.workspaceStore.canvas.selectedNode.versionDetails);
   const isDecommissioned = useSelector((state) => state.workspaceStore.canvas.selectedNode.versionDetails?.is_decommisioned ?? false);
@@ -201,7 +203,7 @@ const useComputingTaskControlPanel = (props) => {
       setDisplayPanel(false);
     }
   }, [nodeDetails]);
-
+  
   useSubscription(
     GET_NODE_STATUS_ID,
     {
@@ -211,14 +213,11 @@ const useComputingTaskControlPanel = (props) => {
       },
       onData:(result) => {
         let data = result.data.data.task_instance_execution?.[0];
-        let isCalculatingStatus = nodeStatus === taskExecutionStatus.Calculating || nodeStatus === taskExecutionStatus.Queued;
         let isCancelled = data?.execution_status === taskExecutionStatus.Cancelled
         if (data && data !== undefined && data?.task_instance_id === parseInt(taskInstanceId)) {
           setExecutionStatus(data?.execution_status);
           if (data?.execution_status === taskExecutionStatus.Success || data?.execution_status === taskExecutionStatus.Failed || isCancelled) {
-            if (isCalculatingStatus || isCancelled) {
-              getTaskDetailsOutput(modelData.input);
-            }
+            getTaskDetailsOutput(modelData.input);
           }
         }
       }
@@ -521,7 +520,6 @@ const useComputingTaskControlPanel = (props) => {
   
   return {
     isPublished,
-    isViewerRole,
     validateVectorGeneratorFlag,
     setModelData,
     handleCloseCreepageVoltageSLD, handleCreepageVoltageSLD, creepageVoltageSLD, onDiscardDraftClick, handleVectorResults, modelData, anchorEl, open, panelToggle, displayPanel,
@@ -545,7 +543,11 @@ const useComputingTaskControlPanel = (props) => {
     taskInstanceId,
     isCanvasLocked,
     nodeIcons,
-    additionalConfigurationDetails
+    additionalConfigurationDetails,
+    outputSearchText,
+    inputSearchText,
+    setInputSearchText,
+    setOutputSearchText,
   };
 };
 

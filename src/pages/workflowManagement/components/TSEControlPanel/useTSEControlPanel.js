@@ -13,6 +13,7 @@ import { cleanInput } from "@core/utilities/clearInput";
 import { setPropValue } from "@core/utilities/dataModelUtilities";
 import { openProjectHistoryDialog, setOpenTaskHistoryView, setTaskData, setTaskResponse, setTaskInitialData, setTaskLastSeen, setHistoryTitle, setTaskComponentName } from "@components/HistoryDialog/store/projectHistorySlice";
 import { updateSelectedNodeInputDetails, updateTaskDetails, resetSelectedNode, setNodeExecutionStatus, initiateCalculation, resetCalculationTrigger, callSaveDraft, controlPanelClose, setSelectedNodeDetails} from "@pages/workflowManagement/components/store/workspaceSlice";
+import useCanvasLocked from "@customHooks/useCanvasLocked";
 
 const useTSETaskControlPanel = (props) => {
   const dispatch = useDispatch();
@@ -29,10 +30,9 @@ const useTSETaskControlPanel = (props) => {
   const [versionNum, setVersionNum] = useState(); 
   const [isCalculating, setIsCalculating] = useState(false);
   
-  const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
   const workSpaceId = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.workSpaceId);
-  
-  const isCanvasLocked = useSelector((store) => store.workspaceStore.isCanvasLocked);
+  const [searchText, setSearchText] = useState("");
+  const { isCanvasLocked } = useCanvasLocked();
   const shouldTriggerCalculation = useSelector((state) => state.workspaceStore.shouldTriggerCalculation);
   const isDirty = useSelector((state) => state.workspaceStore.canvas?.selectedNode?.Input.IsInputDirty);
   const inputJsonb = useSelector((state) => state.workspaceStore.canvas.selectedNode?.Input?.Input_jsonb);
@@ -319,7 +319,6 @@ const useTSETaskControlPanel = (props) => {
   }
 
   return {
-    isViewerRole,
     anchorEl,
     open,
     panelToggle,
@@ -348,7 +347,9 @@ const useTSETaskControlPanel = (props) => {
     taskName,
     description,
     nodeDetails,
-    checkIsValid
+    checkIsValid,
+    searchText,
+    setSearchText
   };
 };
 

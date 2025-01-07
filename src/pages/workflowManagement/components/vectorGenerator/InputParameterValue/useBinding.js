@@ -30,7 +30,6 @@ const useBinding = (props) => {
     const inputMetaData = props.inputMetaData;
     const setInputMetaData = props.setInputMetaData;
     const [, setSearchParams] = useSearchParams(); //NOSONAR
-    const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
     const {label} = useSelector((state) => {
         const nodeDetails = state.workspaceStore.canvas.selectedNode?.nodeDetails;
         return {
@@ -199,7 +198,6 @@ const useBinding = (props) => {
         boundedVectorValue,
         displayErrorToast,
         displayEdit,
-        isViewerRole,
         label,
     };
 }
