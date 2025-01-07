@@ -10,6 +10,12 @@ import { taskNodeTypes, integratorStatus } from "@core/enums";
 import AddEditColumnModel from "./dialog/AddEditColumn/AddEditColumnModel";
 import GatorPanelHeader from "./gatorPanelHeader/GatorPanelHeader";
 import { css } from "@emotion/css";
+// import HarmonicsAggregator from "./HarmonicsAggregator";
+import harmonicsData from "@core/utilities/harmonics_data.json";
+
+import { HarmonicsProvider } from "./harmonicsAggregator/HarmonicsContext";
+import Sidebar from "./harmonicsAggregator/Sidebar";
+import ContentArea from "./harmonicsAggregator/ContentArea";
 
 const styles = {
   panelRoot: css({
@@ -135,13 +141,20 @@ function GatorTaskControlPanelView(props) {
           {isLoading ? (
             <HvLoading className={classes.loader} />
           ) : (
-            <GatorDataModel
-              readOnly={readOnly}
-              pulledStatus={pulledStatus}
-              nodeType={selectedTaskNodeDetails?.type}
-              handleAutoBindResponse={handleAutoBindResponse}
+            // <GatorDataModel
+            //   readOnly={readOnly}
+            //   pulledStatus={pulledStatus}
+            //   nodeType={selectedTaskNodeDetails?.type}
+            //   handleAutoBindResponse={handleAutoBindResponse}
               searchTerm={searchTerm}
-            />
+            // />
+            // <HarmonicsAggregator data={harmonicsData}/>
+            <HarmonicsProvider initialData={harmonicsData}>
+              <div style={{ display: "flex", height: "100%" }}>
+                <Sidebar columns={harmonicsData.columns} />
+                <ContentArea parameters={harmonicsData.parameters} />
+              </div>
+            </HarmonicsProvider>
           )}
         </HvPanel>
       <AddEditColumnModel />
