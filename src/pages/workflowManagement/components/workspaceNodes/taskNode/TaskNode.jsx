@@ -316,13 +316,13 @@ const TaskNode = (props) => {
         text: t("NewDataAvailableForNode"),
       });
     }
-    if(invalidDuplicateData) {
+    if (invalidDuplicateData) {
       badgeColor = theme.colors.brand;
       overallData.unshift({
         headingColor: "",
         heading: "",
         text: t("DuplicateNodeErrorMsg"),
-        backgroundColor: theme.colors.negative_20
+        backgroundColor: theme.colors.negative_20,
       });
     }
     if (data?.execution_status === TASK_STATUS_FAILED) {
@@ -335,19 +335,24 @@ const TaskNode = (props) => {
     }
 
     return (
-      <NodeBadge badgeColor={badgeColor}>
-        {overallData.map((data) => (
-          <BadgeMessageItem
-            key={data?.text}
-            headingColor={data?.headingColor}
-            heading={data?.heading}
-            text={data?.text}
-            backgroundClr={data?.backgroundColor ?? ""}
-          />
-        ))}
-      </NodeBadge>
+      <>
+        {overallData?.length ? (
+          <NodeBadge badgeColor={badgeColor}>
+            {overallData.map((data) => (
+              <BadgeMessageItem
+                key={data?.text}
+                headingColor={data?.headingColor}
+                heading={data?.heading}
+                text={data?.text}
+                backgroundClr={data?.backgroundColor ?? ""}
+              />
+            ))}
+          </NodeBadge>
+        ) : null}
+      </>
     );
   };
+
   return (
     
       <div

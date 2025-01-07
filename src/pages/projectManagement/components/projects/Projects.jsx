@@ -20,8 +20,6 @@ function Projects({
   searchDisplay,
   searchValue,
   displayFilters,
-  isPinnedClicked,
-  setIsPinnedClicked,
   allProjectsData,
   allProjectsLoading,
   displayClearAll,
@@ -32,7 +30,8 @@ function Projects({
   assignedToYouProjectsCalled,
   assignedToYouProjectsLoading,
   allPinnedProjectsLoading,
-  allPinnedProjectsData
+  getSortingOptionFromLocalStorage,
+  selectProjectTypeOption
 }) {
   const { t } = useTranslation();
   const {  assignedToYouProjectsCount,
@@ -40,13 +39,12 @@ function Projects({
     sortedPinedProjects, filterStatus,
     expanded, allProjectsCount, fetchMore, projectCardDisplay, isBannerDetail } =
     useProjectGridView({
-      isPinnedClicked,
-      setIsPinnedClicked,
       allProjectsRefetch,
       assignedToYouProjectsRefetch,
       searchValue,
       allAssignedToYouProjectsData,
-      allPinnedProjectsData
+      getSortingOptionFromLocalStorage,
+      selectProjectTypeOption
     });
    const allSectionRef = useRef(null); 
    const scrollableDivElement = "scrollableDiv";
@@ -162,7 +160,7 @@ function Projects({
       >
         <HvSimpleGrid breakpoints={breakPointsArray} spacing="sm">
           {sortedPinedProjects?.map((project, index) => {
-            return projectCardDisplay(project, index, "pinned", project?.member_project_role[0]?.project_role);
+            return projectCardDisplay(project, index, "pinned", project?.member_project_role ? project?.member_project_role[0]?.project_role : project.project_role);
           })}
         </HvSimpleGrid>
       </HvAccordion>
@@ -296,9 +294,6 @@ function Projects({
   );
 }
 Projects.propTypes = {
-  allPinnedProjectsData: PropTypes.shape({
-    get_pinned_projects:PropTypes.array
-  }),
   allPinnedProjectsLoading:PropTypes.bool,
   allAssignedToYouProjectsData: PropTypes.shape({
     get_assigned_to_you_projects:PropTypes.array
@@ -310,7 +305,9 @@ Projects.propTypes = {
   }),
   allProjectsRefetch: PropTypes.func,
   displayFilters:  PropTypes.bool,
-  assignedToYouProjectsRefetch: PropTypes.func
+  assignedToYouProjectsRefetch: PropTypes.func,
+  getSortingOptionFromLocalStorage: PropTypes.func,
+  selectProjectTypeOption: PropTypes.func
 };
 
 export default React.memo(Projects);

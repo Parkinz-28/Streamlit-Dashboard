@@ -32,6 +32,7 @@ function TaskSelectorDropdown({nodeSelectorFilter, parameterKey, groupKey, param
         p_node_selector_filter: nodeSelectorFilter,
         p_option_code: BINDING,
       },
+      fetchPolicy: "no-cache"
     }
   );
 

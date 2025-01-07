@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useMutation, useLazyQuery } from "@apollo/client";
 import { useNavigate } from 'react-router-dom';
 import { useMsal } from "@azure/msal-react";
-import { useSelector } from "react-redux";
+import { useSelector, useDispatch } from "react-redux";
 
 import {
   PIN_PROJECTS,
@@ -17,8 +17,10 @@ import {
 import ROUTECONSTANT from "@core/routeConstants";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import useConfirmationService from "@core/utilities/useConfirmationService";
+import {toggleProjectPinned} from '../../../projectManagementSlice'
 
-const useProjectCard = () => {
+
+const useProjectCard = ({data, onProjectArchiveOrUnarchive }) => {
   /**
    * State displaying popper Menu,
   */
@@ -40,6 +42,10 @@ const useProjectCard = () => {
   const isOverflowActive = (event) => {
     return event.offsetHeight < event.scrollHeight || event.offsetWidth < event.scrollWidth;
   }
+  const dispatch = useDispatch();
+
+  // Checking project is pinned or not from list of pinned project list from redux store
+  const isProjectPinned = useSelector((state) => state.projectDetailsSaveInfo.pinnedProjects[data.project_id]);
   useEffect(() => {
     if (isOverflowActive(projectTitleRef.current)) {
       setOverflowActive(true);
@@ -50,7 +56,7 @@ const useProjectCard = () => {
   
   const [updateProjectStatus] = useMutation(UPDATE_PROJECT_STATUS)
 
-  const openPanel = (event, item, data, isPinnedClicked, setIsPinnedClicked) => {
+  const openPanel = ( event, item, data ) => {
      event.stopPropagation();
     /**
      *  to get the context menu unique id for popper placement
@@ -71,7 +77,7 @@ const useProjectCard = () => {
       setOpenDuplicateConfirmationDialog(true);
     }
     if (item.id === ARCHIVE) {
-      displayAlertConfirmation({titleId: "ArchiveConfirmationTitle", submitButtonText: "Archive", message:"ArchiveConfirmationMsg", onSubmitCallBackFn:() => { handleArchiveUpdate(data, isPinnedClicked, setIsPinnedClicked);} })
+      displayAlertConfirmation({titleId: "ArchiveConfirmationTitle", submitButtonText: "Archive", message:"ArchiveConfirmationMsg", onSubmitCallBackFn:() => { handleArchiveUpdate(data);} })
     }
     else {
       if (item.id === UNARCHIVE) {
@@ -81,20 +87,22 @@ const useProjectCard = () => {
             newStatus: ACTIVE
           }
         }).then(() => {
-          setIsPinnedClicked(!isPinnedClicked)
+          dispatch(toggleProjectPinned({ project: data, pin: false }));
+          onProjectArchiveOrUnarchive()
         });
       }
     }
   };
 
-  const handleArchiveUpdate = (data, isPinnedClicked, setIsPinnedClicked) => {
+  const handleArchiveUpdate = (data) => {
     updateProjectStatus({
       variables: {
         projectId: data?.project_id,
         newStatus: ARCHIVED,
       }
     }).then(() => {
-      setIsPinnedClicked(!isPinnedClicked);
+      dispatch(toggleProjectPinned({ project: data, pin: false }));
+      onProjectArchiveOrUnarchive()
     });
   }
 
@@ -106,46 +114,52 @@ const useProjectCard = () => {
     }
   };
 
-  const [pinProjects] = useMutation(PIN_PROJECTS);
+  const [pinProjects, { loading: pinLoading }] = useMutation(PIN_PROJECTS);
 
-  const [unPinProjects] = useMutation(UNPIN_PROJECT);
+  const [unPinProjects, { loading: unPinLoading }] = useMutation(UNPIN_PROJECT);
 
   /**
    * unpinning the Project
    */
-  const unPinnningProject = (event, projectData, isPinnedClicked, setIsPinnedClicked) => {
-    event.stopPropagation();
-    const getUnPinProjectResponse = unPinProjects({
-      variables: {
-        userid: instance.getActiveAccount()?.idTokenClaims?.oid,
-        projectid: projectData?.project_id,
+  const unPinProject = (event, projectData) => {
+    if (!pinLoading && !unPinLoading) {
+      event.stopPropagation();
+      unPinProjects({
+        variables: {
+          userid: instance.getActiveAccount()?.idTokenClaims?.oid,
+          projectid: projectData?.project_id,
+        },
+      }).then(() => {
+        dispatch(toggleProjectPinned({ project: projectData, pin: false }));
       },
-    });
-    getUnPinProjectResponse.then((res) => {
-      setIsPinnedClicked(!isPinnedClicked)
-    })
+        (err) => {
+          displayErrorSnackBar(t("FailedToUnPinProject"))
+        }
+      )
+    }
   };
 
   /**
    * pinning the Project
    */
-  const pinningProject = (projectData, isPinnedClicked, setIsPinnedClicked) => {
-    const getPinProjectResponse = pinProjects({
-      variables: {
-        projectid: projectData?.project_id
-      },
-    })
-    getPinProjectResponse.then(
-      (res) => {
-        setIsPinnedClicked(!isPinnedClicked)
-      },
-      (err) => {
-        if (err.message === t("MaxLimitReached")) {
-          displayErrorSnackBar(t("MaxLimitReached"))
-        } else {
-          displayErrorSnackBar(t("FailedToPinProject"))
-        }
-      })
+  const pinProject = (projectData) => {
+    if (!pinLoading && !unPinLoading) {
+      pinProjects({
+        variables: {
+          projectid: projectData?.project_id
+        },
+      }).then(
+        () => {
+          dispatch(toggleProjectPinned({ project: projectData, pin: true }))
+        },
+        (err) => {
+          if (err.message === t("MaxLimitReached")) {
+            displayErrorSnackBar(t("MaxLimitReached"))
+          } else {
+            displayErrorSnackBar(t("FailedToPinProject"))
+          }
+        })
+    }
   };
 
   /**
@@ -155,16 +169,13 @@ const useProjectCard = () => {
     Navigate(`/${ROUTECONSTANT.ProjectLanding}/${data?.project_id}`);
   };
 
-  const dataPinnedProject = (data) => {
-    return data?.pinned_projects !== undefined &&
-                data?.pinned_projects.length === 0
-  }
+
 
   return {
     overflowActive,
     projectTitleRef,
-    unPinnningProject,
-    pinningProject,
+    unPinProject,
+    pinProject,
     open,
     openPanel,
     anchorEl,
@@ -177,7 +188,9 @@ const useProjectCard = () => {
     setOpenDuplicateConfirmationDialog,
     roles,
     openProjectInfo,
-    dataPinnedProject,
+    isProjectPinned,
+    pinLoading,
+    unPinLoading
   };
 };
 
