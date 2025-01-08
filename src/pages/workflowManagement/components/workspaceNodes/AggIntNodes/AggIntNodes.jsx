@@ -163,7 +163,7 @@ const AggIntNodes = (props) => {
       return nodeColor;
     }
     if(
-      pulledStatus === integratorStatus.Latest || isPublished 
+      pulledStatus === integratorStatus.Latest || (isPublished && props?.data?.aggregator_instance_id !== null)
     ) {
       nodeColor = classes.activeStatus;
     } else {
@@ -250,7 +250,8 @@ const AggIntNodes = (props) => {
 AggIntNodes.propTypes = {
   data: PropTypes.shape({
     isPublished: PropTypes.bool,
-    id: PropTypes.string
+    id: PropTypes.string,
+    aggregator_instance_id: PropTypes.number
   }),
   type: PropTypes.string
 };
