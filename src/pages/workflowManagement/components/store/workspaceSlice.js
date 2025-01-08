@@ -60,6 +60,7 @@ const initialState = {
     },
     selectedTextNode: null,
     selectedNode: {
+      recalculationNeeded: false,
       triggerSaveControlPanel: false,
       nodeDetails: {},
       Input: {
@@ -210,6 +211,7 @@ export const workspaceSlice = createSlice({
         state.OperatingPoint = ctlOperatingPoint[0]
       }
       state.nodeStatusObject[action.payload.task_instance_id] = action.payload.current_status;
+      state.canvas.selectedNode.recalculationNeeded = action.payload.task_instance?.is_recalculation_needed
       state.canvas.selectedNode.Input.initInputValues = action.payload.in_jsonb;
       state.canvas.selectedNode.Input.initOutputValue = action.payload.out_jsonb;
       state.canvas.selectedNode.versionDetails = action.payload.task;

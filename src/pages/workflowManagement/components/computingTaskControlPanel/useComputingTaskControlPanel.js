@@ -28,6 +28,7 @@ import gql from "graphql-tag"
 import metaDataService from "@core/utilities/metaDataService";
 import useDataProcessing from "../../../../customHooks/useDataProcessing";
 import useCanvasLocked from "@customHooks/useCanvasLocked";
+import useReCalculate from "@customHooks/useReCalculate";
 
 const useComputingTaskControlPanel = (props) => { 
   const { t } = useTranslation();
@@ -78,7 +79,7 @@ const useComputingTaskControlPanel = (props) => {
   const showHideVectorGenerator = useSelector((state) => state.workspaceStore.showVectorGenerator);
   const arresterError = useSelector((state) => state.workspaceStore.arresterError);
   const isPublished = useSelector((state) => state.workspaceStore.isPublished);
-
+  const isRecalculationNeeded = useSelector((state) => state.workspaceStore.canvas.selectedNode.recalculationNeeded)
   const controlPanelData = useSelector((appstore) => appstore.arresterTableStore.controlPanelData);
   const currentStatus = useSelector((store) => store.arresterTableStore.currentStatus);
   
@@ -116,6 +117,7 @@ const useComputingTaskControlPanel = (props) => {
         }`;
 
   const [arresterAliasName] = useLazyQuery(getArresterAliasNames, { fetchPolicy: 'no-cache' });
+  const {initiateRecalculation} = useReCalculate(props?.updatedTime);
 
   const isAliasNameUnique = async () => {
       if (isArresterTask) {
@@ -529,6 +531,8 @@ const useComputingTaskControlPanel = (props) => {
     additionalConfigurationDetails,
     inputSearchText,
     setInputSearchText,
+    isRecalculationNeeded,
+    initiateRecalculation
   };
 };
 

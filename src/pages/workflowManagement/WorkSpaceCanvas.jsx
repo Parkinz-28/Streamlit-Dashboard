@@ -113,9 +113,9 @@ const WorkSpaceCanvas = (props) => {
         redirectToHome,
         onNodeDragStart,
         onSelectionDragStart,
-        onSelectionDragStop
+        onSelectionDragStop,
+        updatedAt
     } = useWorkSpaceCanvas(props);
-
     const classes = styles;
     const wrapperRef = useRef(null);
     useCloseIfOutsideWindow(wrapperRef);
@@ -144,6 +144,7 @@ const WorkSpaceCanvas = (props) => {
                     <ComputingTaskControlPanelView
                         key={selectedNode?.id}
                         handleConfirmationModal={handleConfirmationModal}
+                        updatedTime = {updatedAt}
                     />
                 );
             default:

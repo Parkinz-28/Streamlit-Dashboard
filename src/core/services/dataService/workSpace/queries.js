@@ -141,6 +141,7 @@ export const GET_TASK_DETAILS = gql`query GetTaskInstanceData($workspace_id: Int
       is_decommisioned
     }
     task_instance{
+      is_recalculation_needed
       node{
         sourcenodeids
       }
@@ -193,6 +194,9 @@ export const GET_TASK_DETAILS_OUTPUT = gql`query GetTaskInstanceData(
     prev_execution_out_jsonb
     prev_execution_status
     additional_configuration
+    task_instance{
+      is_recalculation_needed
+    }
     out_data_model
      in_metadata
      is_vector_validation

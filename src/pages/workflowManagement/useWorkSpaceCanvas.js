@@ -1967,7 +1967,8 @@ const useWorkSpaceCanvas = () => {
         onNodeDragStop,
         onNodeDragStart,
         onSelectionDragStart,
-        onSelectionDragStop,
+        onSelectionDragStop,   
+        updatedAt
         
     };
 };
