@@ -58,8 +58,7 @@ const styles = {
     inputOutputContainer: css({
       width: "100%",
       margin: 0,
-      overflow: "auto",
-      height: "calc(100% - 50px)",
+      height: "calc(100% - 60px)",
       display: "flex",
     }),
     inputOutputItem: css({
