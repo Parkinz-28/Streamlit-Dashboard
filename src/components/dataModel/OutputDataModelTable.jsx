@@ -24,7 +24,7 @@ function OutputDataModelTable(props) {
 
   const styles = {
     loading : css({
-      height : "100%",
+      height : "calc(100% - 42px)",
     })
   }
   const classes = styles;

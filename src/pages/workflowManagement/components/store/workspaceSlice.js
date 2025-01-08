@@ -730,6 +730,10 @@ export const workspaceSlice = createSlice({
     },
     setBatchUpgradeTransactionId:(state,action) => {
       state.batchUpgradeTransactionId = action.payload;
+    },
+    setInJsonBValues: (state, action) => {
+      state.canvas.selectedNode.Input.IsInputDirty = true;
+      state.canvas.selectedNode.Input.initInputValues = action.payload;
     }
   },
 });
@@ -792,7 +796,8 @@ export const {
   setOutdatePopup,
   isWorkSpaceOutdated,
   setBatchUpgradeProgress,
-  setBatchUpgradeTransactionId
+  setBatchUpgradeTransactionId,
+  setInJsonBValues
 } = workspaceSlice.actions;
 
 export default workspaceSlice.reducer;

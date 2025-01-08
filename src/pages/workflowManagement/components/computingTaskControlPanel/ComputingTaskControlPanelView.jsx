@@ -1,7 +1,7 @@
 import React from "react";
 import { useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { useDispatch, useSelector } from "react-redux";
+import { useSelector } from "react-redux";
 import {
   HvInput,
   HvTypography,
@@ -10,7 +10,6 @@ import {
   HvPanel,
   HvTooltip,
   HvLoading,
-  HvSwitch,
   theme,
 } from "@hitachivantara/uikit-react-core";
 import {
@@ -26,33 +25,29 @@ import { ICONS } from "@assets/icons/icons";
 import {
   DEFAULTVECTORTABNAME,
   ROLE_PRIVILEGES,
-  HARMONICS_FILE_EXT,
-  DRAFT_NODE
+  DRAFT_NODE,
 } from "@core/constants";
 import { taskExecutionStatus } from "@core/enums";
 import { checkPrivileges } from "@core/utilities/privileges";
-
+import { defaultAppStyles } from "@core/themes/defaultAppStyles";
 import { MinMaxDialogView } from "@components";
 import DataModelTable from "@components/dataModel/DataModelTable";
-import OutputDataModelTable from "@components/dataModel/OutputDataModelTable";
 
 import PropTypes from "prop-types";
-import { updateToggleView } from "../store/workspaceSlice";
 import FormulasDialog from "../formulasDialog/FormulasDialog";
 import useComputingTaskControlPanel from "./useComputingTaskControlPanel";
 import VectorGeneratorView from "../vectorGenerator/VectorGeneratorView";
 import SaveDraftView from "./ComputingTaskActionPanel/SaveDraft/SaveDraftView";
 import CalculateButton from "./ComputingTaskActionPanel/CalculateButton/CalculateButton";
 import ArresterTable from "./ComputingTaskActionPanel/dialogs/TableSelector/ArresterTable";
-import DownloadAssetDialog from "./ComputingTaskActionPanel/dialogs/DownloadAsset/DownloadAssetDialog";
 import CreepageVoltageView from "./ComputingTaskActionPanel/dialogs/CreepageVoltage/CreepageVoltageView";
-import HarmonicsOutputDataModel from "../../../workflowManagement/components/computingTaskControlPanel/HarmonicsOutputDataModel";
 import MmntArresterInitialButton from "./MmntArresterInitialButton";
 import { HvButtonWrapper } from "@core/controls/Wrappers";
 import { AccessData, AccessType } from "@core/controlAccessIds";
 import { css } from "@emotion/css";
 import AddSourceButtonView from "../fileControlPanel/components/AddSourceButtonView";
-import { defaultAppStyles } from "@core/themes/defaultAppStyles";
+import FileInputOutputContainer from "../fileControlPanel/components/FileInputOutputContainer";
+import OutputSection from "./OutputSection";
 
 function ComputingTaskControlPanelView(props) {
   const {
@@ -81,12 +76,9 @@ function ComputingTaskControlPanelView(props) {
     showHideVectorGenerator,
     inputMetaData,
     setInputMetaData,
-    showOutputToggle,
     handleApiResponse,
     outputToggle,
     setOutputToggle,
-    outputUpdate,
-    setOutputUpdate,
     showFormulaDialog,
     setShowFormulaDialog,
     showArresterTable,
@@ -98,7 +90,6 @@ function ComputingTaskControlPanelView(props) {
     setModelData,
     handleArresterTableDialog,
     isInputsHasAnyValidationErrors,
-    outputToggleValue,
     loadingOut,
     validateVectorGeneratorFlag,
     loading,
@@ -107,10 +98,6 @@ function ComputingTaskControlPanelView(props) {
     hasFormulaErrors,
     setIsDiscard,
     autoBindClickHandler,
-    isAssetDialogOpened,
-    closeAsset,
-    handleOpenDownloadAsset,
-    fileCount,
     versionNum,
     taskName,
     description,
@@ -119,13 +106,10 @@ function ComputingTaskControlPanelView(props) {
     isCanvasLocked,
     nodeIcons,
     additionalConfigurationDetails,
-    outputSearchText,
     inputSearchText,
-    setInputSearchText,
-    setOutputSearchText,
+    setInputSearchText
   } = useComputingTaskControlPanel(props);
 
-  const dispatch = useDispatch();
   const isVectorGenerated =
     Object.keys(
       inputMetaDataDetails?.vectorGeneratorSource?.[DEFAULTVECTORTABNAME] || {}
@@ -144,8 +128,6 @@ function ComputingTaskControlPanelView(props) {
   const currentNodeStatus = (currentExecutingStatus(nodeStatus) || statusEqualityCheck(executionStatus, taskExecutionStatus.Failed));
   const isCurrentNodeFailed = statusEqualityCheck(executionStatus, taskExecutionStatus.Failed);
   const isCurrentNodeSuccess = statusEqualityCheck(executionStatus, taskExecutionStatus.Success);
-  const matFiles = fileCount?.filter(item => HARMONICS_FILE_EXT.some(extension => item?.fileName?.endsWith(extension)));
-  const outPutControlPanelLoader = statusEqualityCheck(executionStatus, taskExecutionStatus.Queued) || statusEqualityCheck(executionStatus, taskExecutionStatus.Calculating) || loadingInOut || loadingOut || isLoading || outputUpdate;
   const ifRenderVectorGeneratorButton =additionalConfigurationDetails?.isVectorGeneratorRequired;
   const isSearchParamRequired = !additionalConfigurationDetails?.isSearchParmetersNotRequired
   const isAutoBindButtonVisible =
@@ -393,17 +375,6 @@ function ComputingTaskControlPanelView(props) {
     }
   };
   const bannerDisplayed = isCanvasLocked ? classes.expandedWithBanner : classes.expanded;
-
-  const renderHarmonicsOutputDataModel = () => {
-    return additionalConfigurationDetails?.IsFileProducer ?
-      <HarmonicsOutputDataModel
-        executionStatus={executionStatus}
-        panelToggle={panelToggle}
-      />
-      : (
-        <OutputDataModelTable outputSearchText={outputSearchText} />
-      );
-  };
   
   const renderAutoBindButton = () => {
     return isAutoBindButtonVisible &&
@@ -558,67 +529,13 @@ function ComputingTaskControlPanelView(props) {
             )}
           </div>
         </div>
-        {!isNonCalculatableTask && (<div className={classes.inputOutputItem}>
-          <div className={classes.inputOutputHeader}>
-            <div className={classes.inputOutputText}>
-              <img src={ICONS.OUTPUTICON} alt="tasknode" />
-            <HvTypography>{t("Outputs")}</HvTypography>
-            </div>
-            <div className={classes.inputOutputSearch}>
-              {isSearchParamRequired && <HvInput
-                id="in-outputsearch"
-                type="search"
-                value={outputSearchText}
-                placeholder={t("Search")}
-                onChange={(e) => {
-                  setOutputSearchText(e.target.value || "");
-                }}
-                inputProps={{ autoComplete: "off" }}
-                className={`${appStyles.inputDefaultStyle} 
-                   ${classes.searchbuttonMarginn}`}
-              /> }
-
-              <div className={classes.calculateAlign}>
-              {
-                additionalConfigurationDetails?.IsFileProducer && (
-                  <>
-                    <span className={classes.fileNumber}>{matFiles?.length} files</span>
-
-                    <div id="DownloadAssetsBtn" className={classes.showCTLDownload} onClick={() => handleOpenDownloadAsset()}>
-                      <img className={classes.downloadImg} src={ICONS.DOWNLOADBLUE} />
-                      {t("DownloadAssets")}
-                    </div>
-                  </>
-                )
-              }
-              {showOutputToggle &&
-                !(additionalConfigurationDetails?.IsFileProducer) && (
-                  <div className={classes.outputToggle}>
-                    <HvSwitch
-                      className={classes.toggleStyle}
-                      onChange={(e) => {
-                        setOutputUpdate(true);
-                        dispatch(updateToggleView(!outputToggleValue));
-                        setTimeout(() => {
-                          setOutputUpdate(false);
-                        }, 10);
-                      }}
-                      checked={outputToggleValue}
-                    />
-                    <HvTypography id="PreviousOutput" className={classes.switchStyle}>
-                      {t("PreviousOutput")}
-                    </HvTypography>
-                  </div>
-                )}
-              </div>
-            </div>
-          </div>
-          <div className={classes.inputOutputContent}>
-            {outPutControlPanelLoader ? (
-              <HvLoading className={classes.loader} />
-            ) : ( renderHarmonicsOutputDataModel() )}
-          </div>
-        </div>)}
+        {!isNonCalculatableTask &&
+          (<OutputSection
+            executionStatus={executionStatus}
+            loadingInOut={loadingInOut}
+            loadingOut={loadingOut} />
+          )
+        }
       </div>
     );
   };
@@ -634,9 +551,12 @@ function ComputingTaskControlPanelView(props) {
         />
       )
     } else if (additionalConfigurationDetails?.IsFileProcessor) {
-      return (
-        <AddSourceButtonView />
-      )
+      return nodeStatus === taskExecutionStatus.Uninitialized ?
+        (<AddSourceButtonView />) :
+        (<FileInputOutputContainer
+          executionStatus={executionStatus}
+          loadingInOut={loadingInOut}
+          loadingOut={loadingOut} />)
     } else {
       return renderInputOutputContainer()
     }
@@ -656,7 +576,6 @@ function ComputingTaskControlPanelView(props) {
         return ICONS.TASKNODE
     };
   };
-
 
   return (
     <>
@@ -898,13 +817,6 @@ function ComputingTaskControlPanelView(props) {
           isLoading={loading}
         />
       )}
-      {isAssetDialogOpened && (
-        <DownloadAssetDialog
-          openDialog={isAssetDialogOpened}
-          closeDialog={closeAsset}
-        />
-      )}
-
     </>
   );
 }

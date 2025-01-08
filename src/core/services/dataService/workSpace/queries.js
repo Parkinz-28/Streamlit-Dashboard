@@ -140,6 +140,11 @@ export const GET_TASK_DETAILS = gql`query GetTaskInstanceData($workspace_id: Int
       gs_version:revision
       is_decommisioned
     }
+    task_instance{
+      node{
+        sourcenodeids
+      }
+    }
   }
   possible_sources: fn_get_sources(args: {workspace_id: $workspace_id, task_id: $task_id, task_instance_id: $task_instance_id}) {
     task_instance_id
@@ -491,6 +496,12 @@ export const GET_TASK_LIST = gql`query GetWorkspaceTasks($p_workspace_id: Int!, 
     workspace_id
     task_name
     tasks
+  }
+}`;
+
+export const GET_SOURCE_NODE_IDS = gql`query GetSelectedSourceIds($workspace_id: Int!, $task_instance_id: Int!) { 
+  view_node_data(where: {workspace_id: {_eq: $workspace_id}, task_instance_id: {_eq: $task_instance_id}}) {
+    sourcenodeids
   }
 }`;
 

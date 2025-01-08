@@ -1,8 +1,9 @@
-import React from "react";
+import React, { useMemo } from "react";
+import { useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
 import { ICONS } from "@assets/icons/icons";
-import { defaultAppStyles } from "@core/themes/defaultAppStyles";
-import { HvButton, HvInput, HvTypography } from "@hitachivantara/uikit-react-core";
+import metaDataService from "@core/utilities/metaDataService";
+import { HvButton, HvLoading, HvTypography } from "@hitachivantara/uikit-react-core";
 import fileInputOutputStyles from "../styles/FileInputOutputStyles";
 import SourceListDropdownView from "./SourceListDropdownView";
 import GeneralRow from "./GeneralRow";
@@ -11,10 +12,19 @@ import InputTaskFileGroup from "./InputTaskFileGroup";
 /**
  * Component design to render the layout of input section of file task control panel.
  */
-const FileInputSectionView = () => {
+const FileInputSection = () => {
+  // declared all predefined initial here
   const classes = fileInputOutputStyles;
-  const appStyles = defaultAppStyles;
   const { t } = useTranslation();
+
+  //declared all selector here
+  const inDataModel = useSelector((store) => store.workspaceStore.canvas.selectedNode?.Input?.Input_jsonb);
+  const inputMetadata = useSelector((store) => store.workspaceStore.canvas.selectedNode?.InputMetadata);
+  
+  const sources = useMemo(() => {
+    const { resolve } = metaDataService(inputMetadata);
+    return [...resolve(inDataModel?.sources)];
+  }, [inDataModel, inputMetadata]);
 
   /**
    * Method to render button for edit sources
@@ -39,28 +49,29 @@ const FileInputSectionView = () => {
           <HvTypography>{t("Inputs")}</HvTypography>
         </div>
         <div className={classes.bannerRightAlign}>
-          <HvInput
-            id="search-input"
-            type="search"
-            placeholder="Search"
-            className={`${appStyles.inputDefaultStyle} ${classes.searchBox}`}
-          />
           <SourceListDropdownView buttonHeader={editSourceButton} />
         </div>
       </div>
     );
   };
-
+  
   return (
     <div className={classes.input}>
       {renderInputBanner()}
-      <div className={classes.inputContainer}>
-        <GeneralRow />
-        <InputTaskFileGroup />
-        <InputTaskFileGroup />
-      </div>
-    </div>
+      {!inDataModel && <HvLoading className={classes.loader} />}
+      {
+        inDataModel && 
+        <div className={classes.inputContainer}>
+          <GeneralRow />
+          {
+            sources?.map(source => (
+              <InputTaskFileGroup source={source} key={source.node_id} />
+            ))
+          }
+        </div>
+      }
+    </div>  
   );
 };
 
-export default FileInputSectionView;
+export default FileInputSection;

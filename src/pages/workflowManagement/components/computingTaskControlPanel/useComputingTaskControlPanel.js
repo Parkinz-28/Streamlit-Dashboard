@@ -48,7 +48,6 @@ const useComputingTaskControlPanel = (props) => {
   const { isCanvasLocked } = useCanvasLocked();
   const additionalConfigurationDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.additional_configuration);
   const nodeStatus = useSelector((state) => state.workspaceStore.nodeStatusObject?.[taskInstanceId]);
-  const outputToggleValue = useSelector((state) => state.workspaceStore.canvas.selectedNode?.OutputToggle);
   const inputMetaDataDetails = useSelector((store) => store.workspaceStore.canvas.selectedNode?.InputMetadata);
   
   const isInputsHasAnyValidationErrors = useSelector((state) => state.workspaceStore.canvas.selectedNode?.Input?.isInputsHasAnyValidationErrors);
@@ -76,7 +75,6 @@ const useComputingTaskControlPanel = (props) => {
   }));
 
   const {label, description, taskId, taskName, nodeIcons, studyResourceGroupId, nodeDetails} = useSelector(getNodeDetails);
-  const fileCount = useSelector((state) => state.workspaceStore.assetList);
   const showHideVectorGenerator = useSelector((state) => state.workspaceStore.showVectorGenerator);
   const arresterError = useSelector((state) => state.workspaceStore.arresterError);
   const isPublished = useSelector((state) => state.workspaceStore.isPublished);
@@ -96,7 +94,6 @@ const useComputingTaskControlPanel = (props) => {
   const [panelToggle, setPanelToggle] = useState(false);
   const [inputMetaData, setInputMetaData] = useState({});
   const [outputToggle, setOutputToggle] = useState(false);
-  const [outputUpdate, setOutputUpdate] = useState(false);
   const [modelData, setModelData] = useState(initialData);
   const [displayPanel, setDisplayPanel] = useState(false);
   const [openMinMaxDialog, setOpenMinMaxDialog] = useState(false);
@@ -105,16 +102,14 @@ const useComputingTaskControlPanel = (props) => {
   const [creepageVoltageSLD, setCreepageVoltageSLD] = useState(false);
   const [formulaButtonClicked,setFormulaButtonClicked] = useState(false);
   const [newCalculateButtonVisible, setNewCalculateButtonVisible] = useState(false);
-  const [executionStatus, setExecutionStatus] = useState(taskExecutionStatus.NotStarted); 
-  const [isAssetDialogOpened, setIsAssetDialogOpened] = useState(false);
-  const [outputSearchText, setOutputSearchText] = useState("");
+  const [executionStatus, setExecutionStatus] = useState(taskExecutionStatus.NotStarted);
   const [inputSearchText, setInputSearchText] = useState("");
 
   const versionNum = useSelector((state) => state.workspaceStore.canvas.selectedNode.versionDetails);
   const isDecommissioned = useSelector((state) => state.workspaceStore.canvas.selectedNode.versionDetails?.is_decommisioned ?? false);
-  const isVectorValidationRequired = useSelector((state) => state.workspaceStore.canvas.selectedNode?.isVectorValidationRequired ?? false)
-  const showOutputToggle = useSelector((state) => state.workspaceStore.canvas.selectedNode?.showOutputToggle ?? false)
-  const isArresterTask = useSelector((state) => !!state.workspaceStore.canvas.selectedNode.additional_configuration?.arresterConfiguration); 
+  const isVectorValidationRequired = useSelector((state) => state.workspaceStore.canvas.selectedNode?.isVectorValidationRequired ?? false);
+  const isArresterTask = useSelector((state) => !!state.workspaceStore.canvas.selectedNode.additional_configuration?.arresterConfiguration);
+
   const getArresterAliasNames = gql`
         query getArresterAliasNames {
           ${generateQuery(taskId, taskInstanceId, getNodes())}
@@ -509,14 +504,6 @@ const useComputingTaskControlPanel = (props) => {
   const autoBindClickHandler = () =>{
     dispatch(displayAutoBind({ includeAutoSaveDraft: true }))
   }
-
-  const closeAsset = () => {
-    setIsAssetDialogOpened(false);
-  }
-
-  const handleOpenDownloadAsset = () => {
-    setIsAssetDialogOpened(true);
-  }
   
   return {
     isPublished,
@@ -526,15 +513,11 @@ const useComputingTaskControlPanel = (props) => {
     handlePanelClose, handleExpandPanel, handleClickInfoEnter, handleClickInfoLeave,
     loadingInOut, loadingOut, executionStatus, checkIsValid,
     isVectorValidationRequired, showHideVectorGenerator, handleShowHideVectorGenerator, inputMetaData, setInputMetaData, newCalculateButtonVisible,
-    setNewCalculateButtonVisible, isLoading, setIsLoading, onAddParameterClick, openMinMaxDialog, closeMinMaxDialog, 
-    showOutputToggle, handleApiResponse, outputToggle, setOutputToggle, outputUpdate, setOutputUpdate, showFormulaDialog, setShowFormulaDialog, showArresterTable, handleArresterTableDialogPopup, handleFormulaDialogResults, displayFormulaDialogWindow, nodeStatus,onGenerateTableClick,handleArresterTableDialog,
+    setNewCalculateButtonVisible, isLoading, setIsLoading, onAddParameterClick, openMinMaxDialog, closeMinMaxDialog,
+    handleApiResponse, outputToggle, setOutputToggle, showFormulaDialog, setShowFormulaDialog, showArresterTable, handleArresterTableDialogPopup, handleFormulaDialogResults, displayFormulaDialogWindow, nodeStatus, onGenerateTableClick,handleArresterTableDialog,
     loading,
-    isInputsHasAnyValidationErrors, outputToggleValue, isFormulaGenerated,
+    isInputsHasAnyValidationErrors, isFormulaGenerated,
     inputMetaDataDetails, hasFormulaErrors, setIsDiscard, autoBindClickHandler, versionNum,
-    closeAsset,
-    isAssetDialogOpened,
-    handleOpenDownloadAsset,
-    fileCount,
     taskId,
     studyResourceGroupId,
     taskName,
@@ -544,10 +527,8 @@ const useComputingTaskControlPanel = (props) => {
     isCanvasLocked,
     nodeIcons,
     additionalConfigurationDetails,
-    outputSearchText,
     inputSearchText,
     setInputSearchText,
-    setOutputSearchText,
   };
 };
 

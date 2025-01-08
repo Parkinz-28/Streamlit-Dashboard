@@ -21,7 +21,7 @@ const styles = {
     display: "flex",
     alignItems: "center",
     borderBottom: `2px solid  ${theme.colors.atmo3}`,
-    padding: "0 5px",
+    padding: "6px 5px",
   }),
   bannerLeftAlign: css({
     display: "flex",
@@ -31,7 +31,6 @@ const styles = {
     display: "flex",
     alignItems: "center",
     marginLeft: "auto",
-    padding: "6px 0"
   }),
   searchBox: css({
     width: "180px",
@@ -123,7 +122,16 @@ const styles = {
     width: "260px",
     minWidth: "180px",
     borderLeft: `1px solid ${theme.colors.atmo3}`,
-    borderRight: `1px solid ${theme.colors.atmo3}`
+    borderRight: `1px solid ${theme.colors.atmo3}`,
+
+    "& .HvBaseInput-inputBorderContainer": {
+      display: "none"
+    },
+    "& .HvBaseInput-root": {
+      "& .HvBaseInput-inputRoot": {
+        border: "none",
+      },
+    },
   }),
   inputItemCheckbox: css({
     width: "94%"
@@ -144,7 +152,7 @@ const styles = {
     padding: "8px 10px"
   }),
   inputFileText: css({
-    fontWeight: "bold"
+    fontSize: "12px"
   }),
   inputRowLabel: css({
     fontSize: "12px",
@@ -181,6 +189,12 @@ const styles = {
     "&:not(:last-child)": css({
       marginBottom: "0"
     })
+  }),
+  outputFileRowName: css({
+    fontSize: "12px"
+  }),
+  loader: css({
+    height: "calc(100% - 42px)"
   })
 };
 
