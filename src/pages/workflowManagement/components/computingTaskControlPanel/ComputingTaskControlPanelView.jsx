@@ -241,7 +241,7 @@ function ComputingTaskControlPanelView(props) {
       margin: "0px 10px 0px 10px",
     }),
     formulaButtonTextStyles: css({
-      margin: "5px 10px 0px -5px",
+      margin: "0px 10px 0px -5px",
     }),
 
     formulaGeneratedStyles: css({
