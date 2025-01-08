@@ -104,6 +104,9 @@ const styles = {
     }),
     validationErrorImg: css({
       backgroundColor: theme.colors.negative_20,
+      "&:hover":{
+        backgroundColor: theme.colors.negative_20,
+      },
     }),
     splitter: css({
       borderLeft: `2px solid ${theme.colors.atmo3}`,
