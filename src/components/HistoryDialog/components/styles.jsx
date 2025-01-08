@@ -137,6 +137,7 @@ export const styles = {
   taskCreated: css({
     margin: "0px 5px 0px 24px",
     display: "flex",
+    marginTop:"-5px"
   }),
   taskCreatedNoUser: css({
     margin: "0px 5px 0px 0px",

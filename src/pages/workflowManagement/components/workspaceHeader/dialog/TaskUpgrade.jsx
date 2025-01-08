@@ -8,6 +8,7 @@ import {
   HvDialogActions,
   HvTooltip,
   HvGrid,
+  HvWarningText
 } from "@hitachivantara/uikit-react-core";
 import { useTranslation } from "react-i18next";
 import { ICONS } from "@assets/icons/icons.js";
@@ -25,11 +26,11 @@ const styles = {
     },
   }),
   dialogTitle: css({
-    height:'fit-content'
+    height: "fit-content",
   }),
-  dialogContent:css({
-    padding:16,
-    margin:0,
+  dialogContent: css({
+    padding: 16,
+    margin: 0,
   }),
   totalListInfo: css({
     paddingBottom: 5,
@@ -46,34 +47,35 @@ const styles = {
       paddingRight: 10,
     },
   }),
-  title:css({
+  title: css({
     fontSize: 14,
     lineHeight: "21px",
-    letterSpacing: 0.36
+    letterSpacing: 0.36,
   }),
-  titleGroup:css({
-    display:"flex",
-    flexDirection:"row",
-    alignItems:"center", 
-    gap:3,
-    marginBottom: 7
+  titleGroup: css({
+    display: "flex",
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 3,
+    marginBottom: 7,
   }),
-  infoTooltip:css({
-    width:300
+  infoTooltip: css({
+    width: 300,
   })
 };
 
 const TaskUpgrade = (props) => {
   const {
-    count,
+    checkedItemsCount,
     tasks,
     handleCloseTaskUpgrade,
     handleUpgradeBtnClick,
     handleAllCheck,
     handleCheckBoxClick,
-    totalTaskLength
+    totalTaskLength,
+    errorMessage
   } = useTaskUpgrade(props);
- 
+
   const { t } = useTranslation();
   const styling = styles;
   return (
@@ -95,10 +97,10 @@ const TaskUpgrade = (props) => {
       <Divider />
       <HvDialogContent className={styling.dialogContent} indentContent>
         <HvCheckBox
-          indeterminate={totalTaskLength !== count && count !== 0}
-          label={`${t("All")} (${count})`}
+          indeterminate={totalTaskLength !== checkedItemsCount && checkedItemsCount !== 0}
+          label={`${t("All")} (${checkedItemsCount})`}
           className={styling.totalListInfo}
-          checked={totalTaskLength === count && count !== 0}
+          checked={totalTaskLength === checkedItemsCount && checkedItemsCount !== 0}
           onClick={handleAllCheck}
         ></HvCheckBox>
         {Object.entries(tasks).map(([key,value]) => {
@@ -116,6 +118,7 @@ const TaskUpgrade = (props) => {
             <TaskUpgradeNodeList tasks= {value} handleCheckBoxClick={handleCheckBoxClick}/>
           </>
         )})}
+        <HvWarningText isVisible={errorMessage} disableBorder={true}>{t("TaskUpgradeNodeSelectionErrorMessage")}</HvWarningText>
       </HvDialogContent>
       <HvDialogActions>
         <HvButton id="cancel" variant="secondaryGhost" onClick={handleCloseTaskUpgrade}>
@@ -125,7 +128,6 @@ const TaskUpgrade = (props) => {
           id="upgrade"
           variant="primary"
           onClick={handleUpgradeBtnClick}
-          disabled={count === 0}
         >
           {t("Submit")}
         </HvButton>

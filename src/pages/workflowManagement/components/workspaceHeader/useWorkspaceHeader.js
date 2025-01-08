@@ -156,16 +156,10 @@ const useWorkspaceHeader = (props) => {
     dispatch(setSelectedNodeDetails({}));
     navigate(`/${ROUTECONSTANT.WORKSPACE}/${urlProjectId}/${data.short_name}/V${majorVersion}`);
   }
-  //Below function is called on clicking Delete Version button 
-  const onClickDeleteVersion = () => {
-    displayOKDefaultConfirmation({ 
-      message: "DeleteVersionConfirmationMessage", 
-      onSubmitCallBackFn:() => { handleDeleteVersion() } 
-    });
-  }
 
   //Below function is calling delete version api and displaying snackbar message
   const handleDeleteVersion = (item) => {
+    handleCommonConfirmation();
     deleteVersion({
       variables: {
         "workspace_id": workSpaceId
@@ -175,11 +169,11 @@ const useWorkspaceHeader = (props) => {
         fetchPolicy: ''
       }).then((res) => {
         if (res?.data) {
+          
           if (res?.data?.fn_delete_unpublished_version[0]?.is_version_deleted) {
             dispatch(setInvalidTaskDuplicateNodes([]));
+           
             displaySuccessSnackBar(t("DeleteVersion_Successful"));
-            setSearchParams({});
-            handleCommonConfirmation()
             dispatch(removeDeletedVersion());
             sessionStorage.setItem(SELECTED_VERSION, NO_STORAGE_VERSION); // clearing the session on delete version
           } else {
@@ -196,7 +190,6 @@ const useWorkspaceHeader = (props) => {
       displayDefaultConfirmation({ message: "WorkspaceDirtyWarningMsg", onSubmitCallBackFn: () => {
         setOpenExportCanvasPopup(true);
         handleCommonConfirmation();
-        setSearchParams({});
       }})
     }
     else
@@ -223,9 +216,7 @@ const useWorkspaceHeader = (props) => {
     }
     
   }
-  const handleDeleteVersionConfirmation =()=>{
-    setSearchParams({});
-    handleCommonConfirmation();
+  const handleDeleteVersionConfirmation = () =>{
     displayOKDefaultConfirmation({
       message: "DeleteVersionConfirmationMessage",
       onSubmitCallBackFn:() => { handleDeleteVersion() }
@@ -237,7 +228,6 @@ const useWorkspaceHeader = (props) => {
       displayDefaultConfirmation({ message: "WorkspaceDirtyWarningMsg", onSubmitCallBackFn: () => {
         setOpenSaveTemplatePopup(true);
         handleCommonConfirmation();
-        setSearchParams({});
       }})
     }
     else
@@ -252,17 +242,13 @@ const useWorkspaceHeader = (props) => {
       });
     }
     else {
-      displayOKDefaultConfirmation({
-        message: "DeleteVersionConfirmationMessage",
-        onSubmitCallBackFn: () => { handleDeleteVersion() }
-      });
+      handleDeleteVersionConfirmation();
     }
   }
 
   const handleConfirmationWindow = () => {
     handleCommonConfirmation(); 
     dispatch(setShowVersionPopup(true));
-    setSearchParams({});
   }
 
   const handleConfirmationWindowForHistory = () => {
@@ -290,7 +276,6 @@ const useWorkspaceHeader = (props) => {
             sessionStorage.setItem(SELECTED_VERSION, NO_STORAGE_VERSION);
             dispatch(setSelectedDropdownVersion(selectedVersion?.version));
             dispatch(setMajorVersion(selectedVersion?.version));
-            setSearchParams({});
             handleCommonConfirmation();
           }
         });
@@ -305,7 +290,6 @@ const useWorkspaceHeader = (props) => {
     sessionStorage.setItem(SELECTED_VERSION, NO_STORAGE_VERSION);
     dispatch(setSelectedDropdownVersion(selectedVersion?.version));
     dispatch(setMajorVersion(selectedVersion?.version));
-    setSearchParams({});
     handleCommonConfirmation(); 
   }
 
@@ -393,13 +377,14 @@ const useWorkspaceHeader = (props) => {
   }
 
   const handleConfirmationWindowLandingPage = () => {
-    handleCommonConfirmation(); 
+     handleCommonConfirmation();
     navigate(`/${ROUTECONSTANT.ProjectLanding}/${urlProjectId}`);
     sessionStorage.setItem(SELECTED_VERSION, NO_STORAGE_VERSION);
     dispatch(setWorkspaceId(null));
   }
 
   const handleCommonConfirmation =()=>{
+    setSearchParams({});
     dispatch(controlPanelClose()); 
     dispatch(setSelectedNodeDetails({}));
     dispatch(setAggregatorPanelDirty(false));    
@@ -469,7 +454,6 @@ const useWorkspaceHeader = (props) => {
     studyShortName,
     handleVersionCreation,
     handleVersionChange,
-    onClickDeleteVersion,
     handleDeleteVersion,
     onCanvasMenuOptionClick,
     openSaveTemplatePopup,

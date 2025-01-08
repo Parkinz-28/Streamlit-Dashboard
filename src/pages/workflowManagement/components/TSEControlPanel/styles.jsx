@@ -58,8 +58,7 @@ const styles = {
     inputOutputContainer: css({
       width: "100%",
       margin: 0,
-      overflow: "auto",
-      height: "calc(100% - 50px)",
+      height: "calc(100% - 60px)",
       display: "flex",
     }),
     inputOutputItem: css({
@@ -104,6 +103,9 @@ const styles = {
     }),
     validationErrorImg: css({
       backgroundColor: theme.colors.negative_20,
+      "&:hover":{
+        backgroundColor: theme.colors.negative_20,
+      },
     }),
     splitter: css({
       borderLeft: `2px solid ${theme.colors.atmo3}`,
