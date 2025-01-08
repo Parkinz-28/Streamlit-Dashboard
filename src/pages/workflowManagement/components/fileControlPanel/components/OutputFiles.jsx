@@ -66,6 +66,24 @@ const OutputFiles = ({executionStatus}) => {
       });
   }, [currentWorkSpaceId, taskInstanceId, instance]);
 
+  const renderSingleFolderOutput = (
+    <div className={classes.folderOutputContent}>
+      <div className={classes.outputFileSection}>
+        <img src={isSuccessStatus ? ICONS.DOCBLUE : ICONS.DOC} alt="doc-icon" />
+        <HvTypography className={isSuccessStatus ? classes.downloadTextColor : classes.outputFolderText} variant="normalText">
+          {isSuccessStatus ? "THE MOST AMAZING FILE.FILE" : calculateGenerateAssetText}
+        </HvTypography>
+        {
+          isSuccessStatus && (
+            <HvButton className={classes.downloadButton} variant="primaryGhost">
+              {t("Download")}
+            </HvButton>
+          )
+        }
+      </div>
+    </div>
+  );
+
   const renderOutput = isSuccessStatus && matFiles?.length > 1 ?
     (
       <div className={classes.collectorOutputContainer}>
@@ -86,24 +104,7 @@ const OutputFiles = ({executionStatus}) => {
           }
         </HvListContainer>
       </div>
-    ) :
-    (
-      <div className={classes.folderOutputContent}>
-        <div className={classes.outputFileSection}>
-          <img src={isSuccessStatus ? ICONS.DOCBLUE : ICONS.DOC} alt="doc-icon" />
-          <HvTypography className={isSuccessStatus ? classes.downloadTextColor : classes.outputFolderText} variant="normalText">
-            {isSuccessStatus ? "THE MOST AMAZING FILE.FILE" : calculateGenerateAssetText}
-          </HvTypography>
-          {
-            isSuccessStatus && (
-              <HvButton className={classes.downloadButton} variant="primaryGhost">
-                {t("Download")}
-              </HvButton>
-            )
-          }
-        </div>
-      </div>
-    );
+    ) : renderSingleFolderOutput;
 
   return isLoading ? <HvLoading className={classes.loader} /> : renderOutput;
     
