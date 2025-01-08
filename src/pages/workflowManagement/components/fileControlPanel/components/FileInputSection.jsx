@@ -1,7 +1,6 @@
 import React, { useMemo } from "react";
 import { useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
-import { useSearchParams } from "react-router-dom";
 import { ICONS } from "@assets/icons/icons";
 import metaDataService from "@core/utilities/metaDataService";
 import { HvButton, HvLoading, HvTypography } from "@hitachivantara/uikit-react-core";
