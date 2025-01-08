@@ -157,6 +157,7 @@ function ComputingTaskControlPanelView(props) {
       width: "100%",
     }),
     panelHeader: css({
+      height: "50px",
       justifyContent: "space-between",
       display: "flex",
       borderBottom: `2px solid ${theme.colors.atmo3}`,
@@ -199,6 +200,7 @@ function ComputingTaskControlPanelView(props) {
       paddingBottom: "5px",
     }),
     inputOutputItem: css({
+      height: "100%",
       width: "100%",
       "&:first-child": {
         borderRight: `2px solid  ${theme.colors.atmo3}`,
@@ -214,7 +216,7 @@ function ComputingTaskControlPanelView(props) {
     }),
     inputOutputContent: css({
       overflow: "auto",
-      height: "calc(100% - 34px)",
+      height: "calc(100% - 46px)",
     }),
     loader: css({
       height: "100%",
