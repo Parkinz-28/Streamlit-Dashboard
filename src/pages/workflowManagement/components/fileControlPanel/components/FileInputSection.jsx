@@ -1,9 +1,8 @@
-import React, { useEffect, useState } from "react";
+import React, { useMemo } from "react";
 import { useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router-dom";
 import { ICONS } from "@assets/icons/icons";
-import { ID } from "@core/constants";
 import metaDataService from "@core/utilities/metaDataService";
 import { HvButton, HvLoading, HvTypography } from "@hitachivantara/uikit-react-core";
 import fileInputOutputStyles from "../styles/FileInputOutputStyles";
@@ -15,27 +14,18 @@ import InputTaskFileGroup from "./InputTaskFileGroup";
  * Component design to render the layout of input section of file task control panel.
  */
 const FileInputSection = () => {
-  //declared all predefined initial here
+  // declared all predefined initial here
   const classes = fileInputOutputStyles;
-  const [searchParams] = useSearchParams();
   const { t } = useTranslation();
-
-  //declared all state here
-  const [sourceInputFiles, setSourceInputFiles] = useState([]);
 
   //declared all selector here
   const inDataModel = useSelector((store) => store.workspaceStore.canvas.selectedNode?.Input?.Input_jsonb);
   const inputMetadata = useSelector((store) => store.workspaceStore.canvas.selectedNode?.InputMetadata);
   
-  //declared all dependent initial here
-  const taskInstanceId = searchParams?.get(ID);
-  const { resolve } = metaDataService(inputMetadata);
-  const nodeStatus = useSelector((state) => state.workspaceStore.nodeStatusObject?.[taskInstanceId]);
-
-  useEffect(() => {
-    const alisedSources = resolve(inDataModel?.sources);
-    alisedSources && setSourceInputFiles([...alisedSources]);
-  }, [inDataModel]);
+  const sources = useMemo(() => {
+    const { resolve } = metaDataService(inputMetadata);
+    return [...resolve(inDataModel?.sources)];
+  }, [inDataModel, inputMetadata]);
 
   /**
    * Method to render button for edit sources
@@ -69,17 +59,17 @@ const FileInputSection = () => {
   return (
     <div className={classes.input}>
       {renderInputBanner()}
-      {nodeStatus ?
-        (
-          <div className={classes.inputContainer}>
-            <GeneralRow />
-            {
-              sourceInputFiles?.map(source => (
-                <InputTaskFileGroup source={source} key={source.node_id} />
-              ))
-            }
-          </div>
-        ) : (<HvLoading className={classes.loader} />)
+      {!inDataModel && <HvLoading className={classes.loader} />}
+      {
+        inDataModel && 
+        <div className={classes.inputContainer}>
+          <GeneralRow />
+          {
+            sources?.map(source => (
+              <InputTaskFileGroup source={source} key={source.node_id} />
+            ))
+          }
+        </div>
       }
     </div>  
   );

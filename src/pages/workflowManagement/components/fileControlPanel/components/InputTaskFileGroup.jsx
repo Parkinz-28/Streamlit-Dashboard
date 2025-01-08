@@ -16,8 +16,8 @@ import InputTaskFileItem from "./InputTaskFileItem";
  * Layout to render the row for each selected source task node
  * @returns 
  */
-const InputTaskFileGroup = ({source}) => {
-  //declared all predefined initial here
+const InputTaskFileGroup = ({ source }) => {
+  // declared all predefined initial here
   const classes = fileInputOutputStyles;
   const { t } = useTranslation();
   const dispatch = useDispatch();
@@ -30,9 +30,9 @@ const InputTaskFileGroup = ({source}) => {
 
   const initInputValues = useSelector((store) => store.workspaceStore.canvas.selectedNode?.Input?.initInputValues);
 
-  //declared all dependent initial here
+  // declared all dependent initial here
   const taskInstanceId = searchParams?.get(ID);
-  const isSourceFilesNotAvailable = sourceFiles?.length === undefined || sourceFiles?.length === 0;
+  const isSourceFilesNotAvailable = !sourceFiles?.length;
   const inFiles = initInputValues?.in_files || [];
   const nodeStatus = useSelector((state) => state.workspaceStore.nodeStatusObject?.[taskInstanceId]);
 
@@ -115,7 +115,7 @@ const InputTaskFileGroup = ({source}) => {
               isChecked={selectedSourceFiles?.includes(file.path)}
               targetLabel={source.node_name}
               targetNodeId={source.node_id}
-              key={source.node_id}
+              key={file.path}
             />
           ))
         }

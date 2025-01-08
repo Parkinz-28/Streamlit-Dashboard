@@ -2,46 +2,46 @@ import React, { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { useLazyQuery, useMutation } from "@apollo/client";
+import { useMutation } from "@apollo/client";
 import { ICONS } from "@assets/icons/icons";
 import { ID, NO_TAG } from "@core/constants";
 import { CREATE_FILE_TASK_DATAMODEL } from "@core/services/dataService/studyManagement/tasks/mutations";
-import { GET_SOURCE_NODE_IDS } from "@core/services/dataService/workSpace/queries";
 import { HvBaseDropdown, HvButton, HvCheckBox, HvContainer, HvDialogActions, HvListContainer, HvLoading, HvPanel, HvTypography } from "@hitachivantara/uikit-react-core";
-import { updateTaskDetails, setControlPanelDirty } from "@pages/workflowManagement/components/store/workspaceSlice";
+import { updateTaskDetails } from "@pages/workflowManagement/components/store/workspaceSlice";
 import PropTypes from "prop-types";
 import addSourcesDropdownStyles from "../styles/AddSourcesDropdownStyles";
 
 const SourceListDropdownView = ({ buttonHeader }) => {
-  //declared all predefined initial here
+  // declared all predefined initial here
   const classes = addSourcesDropdownStyles;
   const { t } = useTranslation();
   const [searchParams] = useSearchParams();
   const dispatch = useDispatch();
 
-  //declared all state here
-  const [dropdownExpend, setDropdownExpend] = useState(false);
-  const [applyBtnLoader, setApplyBtnLoader] = useState(false);
+  // declared all state here
+  const [dropdownExpanded, setDropdownExpanded] = useState(false);
 
-  //declared all selector here
+  // declared all selector here
   const workSpaceId = useSelector((state) => state.workSpaceSaveInfo?.workSpaceId);
   const taskId = useSelector((store) => store?.workspaceStore?.canvas?.selectedNode?.nodeDetails?.data?.taskId);
-  const sourceNodeIds = useSelector((store) => store?.workspaceStore?.canvas?.selectedNode?.sourceNodeIds);
-  const fileSourceNodes = useSelector((state) => state.workspaceStore.canvas.selectedNode.possibleSources);
 
-  const [selectedSources, setSelectedSources] = useState(sourceNodeIds || []);
+  const initiallySelectedSources = useSelector((store) => store.workspaceStore.canvas.selectedNode?.Input?.Input_jsonb?.sources);
+  const [selectedSourcesMap, setSelectedSourcesMap]= useState(() => Object.fromEntries((initiallySelectedSources || []).map(source => [source.node_id, true])));
+  const possibleSources = useSelector((state) => state.workspaceStore.canvas.selectedNode.possibleSources);
 
-  const [CreateFileTaskDataModal] = useMutation(CREATE_FILE_TASK_DATAMODEL, {
+  const [CreateFileTaskDataModal, { loading }] = useMutation(CREATE_FILE_TASK_DATAMODEL, {
     fetchPolicy: "no-cache",
-  });
-  const [GetSourceNodeIds]  = useLazyQuery(GET_SOURCE_NODE_IDS, {
-    fetchPolicy: "no-cache",
+    onCompleted: (data) => {
+      const createDataModelRes = data?.fn_create_file_task_datamodel[0];
+      dispatch(updateTaskDetails(JSON.parse(JSON.stringify(createDataModelRes))));
+      toggleDropdown();
+    }
   });
 
   //declared all dependent initial here
   const taskInstanceId = searchParams?.get(ID);
 
-  const toggleDropdown = () => setDropdownExpend((prevState) => !prevState);
+  const toggleDropdown = () => setDropdownExpanded((prevState) => !prevState);
 
   /**
    * Submit the form to call api to merge the selected files to create file task data-modal.
@@ -49,51 +49,40 @@ const SourceListDropdownView = ({ buttonHeader }) => {
    */
   const onSubmit = (event) => {
     event.preventDefault();
-    setApplyBtnLoader(true);
-    const variables = { 
-      "sourceNodeIds": `{${selectedSources.toString()}}`, 
-      "workspaceid": workSpaceId, 
-      "taskId": taskId, 
-      "taskInstanceId": taskInstanceId
-    };
     CreateFileTaskDataModal({
-      variables: variables
-    },
-      {
-        fetchPolicy: 'network-only'
-      }).then((res) => {
-        const createDataModelRes = res?.data?.fn_create_file_task_datamodel[0];
-        GetSourceNodeIds({variables: {"workspace_id": workSpaceId, "task_instance_id": taskInstanceId}}).then(res => {
-          const updatedDataModal = {...createDataModelRes, task_instance: {node: {sourcenodeids: res?.data?.view_node_data[0]?.sourcenodeids}}};
-          dispatch(updateTaskDetails(JSON.parse(JSON.stringify(updatedDataModal))));
-        });
-        setApplyBtnLoader(false);
-        toggleDropdown();
-      });
+      variables: { 
+        sourceNodeIds: `{${Object.keys(selectedSourcesMap).toString()}}`, 
+        workspaceid: workSpaceId, 
+        taskId, 
+        taskInstanceId
+      },
+      fetchPolicy: 'network-only'
+    });
   };
 
   /**
    * This method is used to select or unselect the possible sources to evaluate the file data-modal.
    */
-  const onSourceSelect = (e) => {
-    const selectedValue = parseInt(e.target.value);
-    if (selectedSources.includes(selectedValue)) {
-      const index = selectedSources.indexOf(selectedValue);
-      if (index > -1) { // only splice array when item is found
-        const addedSources = [...selectedSources];
-        addedSources.splice(index, 1); // 2nd parameter means remove one item only
-        setSelectedSources(addedSources);
+  const onSourceCheckboxChange = (sourceNodeId) => {
+    setSelectedSourcesMap((prevState) => {
+      const newSelectionMap = { ...prevState };
+      if (prevState[sourceNodeId]) {
+        delete newSelectionMap[sourceNodeId];
+      } else {
+        newSelectionMap[sourceNodeId] = true;
       }
-    } else {
-      setSelectedSources(prevState => [...prevState, selectedValue]);
-    };
-    dispatch(setControlPanelDirty(true));
+      return newSelectionMap;
+    });
+
+    // TO-DO why do we need this?? It's just a simple popup, don't need to keep track of dirty etc
+    // Because of this "SaveDraft" is getting enabled on any checkbox click which is wrong
+    // dispatch(setControlPanelDirty(true));
   };
 
   /**
    * To render the label of each checkboxe with node name and tagged station in dialog box.
    */
-  const renderLabel = (nodeDetails) => {
+  const renderCheckboxLabel = (nodeDetails) => {
     const taggedStation = nodeDetails?.node?.station;
     return (
       <div>
@@ -113,15 +102,14 @@ const SourceListDropdownView = ({ buttonHeader }) => {
   const renderCheckboxes = (
     <HvContainer className={classes.checkBoxListContainer}>
       {
-        fileSourceNodes?.map(node => (
+        possibleSources?.map(node => (
           <HvCheckBox
-            label={renderLabel(node)}
+            label={renderCheckboxLabel(node)}
             className={classes.checkBoxStyle}
             key={node?.task_instance_id}
-            value={node?.task_instance_id}
-            onChange={(e) => onSourceSelect(e)}
-            checked={selectedSources?.includes(node?.task_instance_id)}
-            disabled={applyBtnLoader}
+            onChange={() => onSourceCheckboxChange(node.task_instance_id)}
+            checked={!!selectedSourcesMap[node.task_instance_id]}
+            disabled={loading}
           />
         ))
       }
@@ -131,22 +119,26 @@ const SourceListDropdownView = ({ buttonHeader }) => {
   /**
    * To render the dialog box bottom action bar that having apply and cancel button.
    */
-  const renderDialogAction = (
+  const renderDialogFooter = (
     <HvDialogActions className={classes.actionStyle} id="add-sources-dialog-action">
       <HvButton id="add-source-cancel-btn" variant="secondaryGhost" onClick={toggleDropdown}>
         {t("Cancel")}
       </HvButton>
-      <HvButton id="add-source-submit-btn" type="submit" disabled={selectedSources?.length === 0}
+      <HvButton 
+        id="add-source-submit-btn" 
+        type="submit" 
+        disabled={Object.keys(selectedSourcesMap).length === 0}
         startIcon={
-          applyBtnLoader && (
+          loading && (
             <HvLoading
               small
-              color="white"
+              color="base_light"
               className={classes.loaderDisplay}
-            ></HvLoading>
+            />
           )
         }
       >
+        {/* TO-DO: this "dateApplyLabel" doesn't seem right, we should change this name to just Apply or something */}
         {t("DateApplyLabel")}
       </HvButton>
     </HvDialogActions>
@@ -155,7 +147,7 @@ const SourceListDropdownView = ({ buttonHeader }) => {
   return (
     <HvBaseDropdown
       component={buttonHeader}
-      expanded={dropdownExpend}
+      expanded={dropdownExpanded}
       onToggle={toggleDropdown}
       placement={"right"}
       classes={{
@@ -177,7 +169,7 @@ const SourceListDropdownView = ({ buttonHeader }) => {
             {renderCheckboxes}
           </HvListContainer>
           <div className={classes.actionStyleContainer}>
-            {renderDialogAction}
+            {renderDialogFooter}
           </div>
         </form>
       </HvPanel>
