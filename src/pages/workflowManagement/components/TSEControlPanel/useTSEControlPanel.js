@@ -28,7 +28,6 @@ const useTSETaskControlPanel = (props) => {
   const [executionStatus, setExecutionStatus] = useState(taskExecutionStatus.NotStarted);
   const [openTseExportDialog, setOpenTseExportDialog] = useState(false);
   const [versionNum, setVersionNum] = useState(); 
-  const [isCalculating, setIsCalculating] = useState(false);
   
   const workSpaceId = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.workSpaceId);
   const [searchText, setSearchText] = useState("");
@@ -73,7 +72,7 @@ const useTSETaskControlPanel = (props) => {
       setDisplayPanel(false);
     }
   }, [nodeDetails]);
-
+  
   const LastSeenData = async () => {
     try {
       const res = await GetLastAuditSeen({
@@ -288,21 +287,16 @@ const useTSETaskControlPanel = (props) => {
     })
   }
 
-  const handleMarkAsCompleted = async()=>{
-  if(!isCalculating) {
-      setIsCalculating(!isInputsHasAnyValidationErrors);
-      dispatch(initiateCalculation({aliasError: false, triggerCalculate: true, setSearchParams: false}))
-    }
+  const handleMarkAsCompleted=()=>{
+    dispatch(initiateCalculation({aliasError: false, triggerCalculate: true, setSearchParams: false}));
   }
 
-  const checkIsValid = async(triggerCalculate) => {
+  const checkIsValid=(triggerCalculate) => {
     dispatch(initiateCalculation({aliasError: false, triggerCalculate: triggerCalculate, setSearchParams: false}));
-    return false;
   }
 
   const handleEditClick = async()=>{
     await handleTSENodeClickApi(false);
-    setIsCalculating(false)
   }
 
   const onDownloadClick = (item) => {
@@ -349,7 +343,8 @@ const useTSETaskControlPanel = (props) => {
     nodeDetails,
     checkIsValid,
     searchText,
-    setSearchText
+    setSearchText,
+    shouldTriggerCalculation
   };
 };
 
