@@ -32,7 +32,7 @@ const useWorkspaceHeader = (props) => {
   const saveDraftAggregator = useSelector((state) => state.workspaceStore.canvas?.selectedNode?.Input.isAggregatorPanelDirty);
   const isAggregatorPanelDirty = useSelector((state) => state.gatorStore.IsAggreInputDirty);
   const [loader,setLoader] = useState(false);
-  const {isCanvasLocked} = useCanvasLocked();
+  const {isCanvasLocked, isCanvasLockedExcludePublishArchived} = useCanvasLocked();
   const isEyeCanvasPublished = useSelector((store) => store.workspaceStore.isEyeCanvasPublished);
   const isContextOutdated = useSelector((store) => store.workspaceStore.isContextOutdated);
   const [searchParams, setSearchParams] = useSearchParams();
@@ -468,6 +468,7 @@ const useWorkspaceHeader = (props) => {
     setLoader,
     navigateToLandingPage,
     isCanvasLocked,
+    isCanvasLockedExcludePublishArchived,
     isContextOutdated,
     isPublished,
     workspaceOutdated,
