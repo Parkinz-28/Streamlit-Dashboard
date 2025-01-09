@@ -10,6 +10,7 @@ export default defineConfig(() => {
     },
     build: {
       outDir: 'build',
+      assetsInlineLimit: 6*1024, //Setting it to 6 KB (6144 bytes) means assets smaller than 6 KB will be inlined,
     },
     resolve: {
       alias: [
