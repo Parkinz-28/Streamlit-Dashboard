@@ -282,11 +282,12 @@ const useWorkSpaceCanvas = () => {
     const expandParamLabel = searchParams?.get(EXPAND);
     const taskInstanceId = searchParams?.get(ID);
 
-    useEffect(() => {
-        if(taskInstanceId === null){
-            dispatch(setSelectedNodeDetails({}));
-        };
-    }, [searchParams]);
+    const hideAndResetCPData = () => {
+        setSearchParams({});
+        dispatch(resetSelectedNode());
+        dispatch(controlPanelClose());
+        handleNodeSelection(null);
+    }
 
     useEffect(() => {
         if (shouldTriggerCalculation && !isNonCalculatableTask) {
@@ -644,7 +645,7 @@ const useWorkSpaceCanvas = () => {
             currentWorkspace?.workspace_jsonb?.nodes?.length > 0 &&
             taskInstanceId
         ) {
-            setSearchParams({});
+            hideAndResetCPData()
         }
         if (
             selectedNodeData != undefined &&
@@ -799,9 +800,7 @@ const useWorkSpaceCanvas = () => {
         if (isDirty || isAggregatorPanelDirty) {
             setConfirmationModalTrue();
         } else {
-            dispatch(controlPanelClose());
-            setSearchParams({});
-            dispatch(setSelectedNodeDetails({}));
+            hideAndResetCPData()
             let nodeId = nextNodeId?.toString();
 
             // check if the dropped element is valid
@@ -847,10 +846,7 @@ const useWorkSpaceCanvas = () => {
             }));
         } else {
             setOpenDrawer(true);
-            dispatch(controlPanelClose());
-            setSearchParams({});
-            handleNodeSelection(null);
-            dispatch(setSelectedNodeDetails({}));
+            hideAndResetCPData();
         }
     };
 
@@ -930,7 +926,7 @@ const useWorkSpaceCanvas = () => {
             dispatch(setSelectedNodeDetails({}));
         }
         if (workSpaceSliceInfo.isControlPanelChangesSaved === false) {
-            setSearchParams({});
+            hideAndResetCPData();
         }
     };
 
@@ -1184,6 +1180,7 @@ const useWorkSpaceCanvas = () => {
                     isNodeRightClicked: true,
                 }));
             } else {
+                hideAndResetCPData();
                 dispatch(setSelectedNodeDetails(node));
                 setPositionAndOpenContextMenu(e, node);
             }
@@ -1419,9 +1416,8 @@ const useWorkSpaceCanvas = () => {
 
             setOpenContext(false);
             setAnchorEl(false);
-            setSearchParams({});
+            hideAndResetCPData();
             setMultiSelectedNode([]);
-            dispatch(controlPanelClose());
 
             reactFlowWrapper.current.focus();
     };
@@ -1657,7 +1653,7 @@ const useWorkSpaceCanvas = () => {
                 resetDefaults();
             } else if (clicked.isNodeClicked) {
                 if (navigationNode?.type === taskNodeTypes.text) {
-                    setSearchParams({});
+                    hideAndResetCPData();
                 } 
                 else {
                     if (navigationNode && navigationNode?.id) {
@@ -1704,8 +1700,7 @@ const useWorkSpaceCanvas = () => {
                 Navigate(`/${ROUTECONSTANT.PROJECT}`)
             }
         } else {
-            setSearchParams({});
-            dispatch(controlPanelClose());
+            hideAndResetCPData();
             if (studyOrStageLabel === STUDY) {
                 setSelection(index);
                 handleStudyChange(study.study_id);
@@ -1727,10 +1722,7 @@ const useWorkSpaceCanvas = () => {
             Navigate(`/${ROUTECONSTANT.PROJECT}`);
         }
         dispatch(setProjectIconClick(false));
-        dispatch(setAggregatorPanelDirty(false));
-        dispatch(setControlPanelDirty(false));
-        setSearchParams({});
-        dispatch(setSelectedNodeDetails({}));
+        hideAndResetCPData();
     };
     // handle cancel confirmation Dialog Close and refetch the workspace details
     const confirmationDialogClose = () => {
@@ -1802,8 +1794,7 @@ const useWorkSpaceCanvas = () => {
         if (isDirty || isAggregatorPanelDirty) {
             setConfirmationModalTrue();
         } else {
-            setSearchParams({});
-            dispatch(controlPanelClose());
+            hideAndResetCPData();
         }
     }, [isDirty, isAggregatorPanelDirty]);
 
