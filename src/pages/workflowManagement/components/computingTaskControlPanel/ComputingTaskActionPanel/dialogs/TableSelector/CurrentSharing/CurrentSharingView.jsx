@@ -93,7 +93,8 @@ const styles = {
   }),
   textStyles: css({
     fontSize: "15px",
-    padding: 16,
+    margin: "10px 15px",
+    display: "block"
   }),
   errorDiv: css({
     padding: "4px 0px 16px 16px",

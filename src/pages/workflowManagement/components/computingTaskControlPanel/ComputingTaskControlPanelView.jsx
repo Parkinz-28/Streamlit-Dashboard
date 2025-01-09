@@ -338,6 +338,14 @@ function ComputingTaskControlPanelView(props) {
     justifyContent: "center",
     display: "flex",
   }),
+  nonCalculatableTaskInputContainer : css({
+    width: "50%",
+    margin: "0 auto"
+   }),
+   nonCalculatableTaskInputItem : css({
+    borderRight: `2px solid  ${theme.colors.atmo3}`,
+    borderLeft: `2px solid  ${theme.colors.atmo3}`,
+   }),
   recalculationBadge : css({
     display:"flex",
     alignItems: "center",
