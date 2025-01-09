@@ -1001,6 +1001,12 @@ const useWorkSpaceCanvas = () => {
         let nodeLabelNumber = [];
         let allNodesLabelNumber = [];
         let lastNumber = 0;
+        const dragData = JSON.parse(event.dataTransfer.getData("application/reactflow"));
+       
+        //Check if the drag operation originated from a different window in different Study
+      if( dragData?.study_id && dragData.study_id !== studyId ){
+         return; // Prevent drop if the study are different in different window
+        }  
 
         //This function for getting the last number of the label and push it into the array
         const getNumberFromLabel = (label, array) => {
