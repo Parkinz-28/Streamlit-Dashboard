@@ -78,7 +78,7 @@ function DataModelTable(props) {
     return (
     <>
      {filteredGroups.length > 0 && getAccordion()}
-      {filteredGroups.length === 0 && InputGroups && inputSearchText && (<HvEmptyState title={t("NoParameterFound")} icon={<Info />} />)}
+      {filteredGroups.length === 0 && InputGroups && inputSearchText && (<HvEmptyState title={t("NoParameterFound",{ value:inputSearchText })} icon={<Info />} />)}
       {filteredGroups.length === 0 && !InputGroups && (<HvLoading className={classes.loading} />)}
     </>
   );

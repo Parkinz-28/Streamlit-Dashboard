@@ -63,6 +63,7 @@ const useTSETaskControlPanel = (props) => {
 
   useEffect(() => {
     getTaskDetailsInOut();
+    setSearchText("");
   }, [workSpaceId, taskInstanceId, taskId]);
 
   useEffect(() => {

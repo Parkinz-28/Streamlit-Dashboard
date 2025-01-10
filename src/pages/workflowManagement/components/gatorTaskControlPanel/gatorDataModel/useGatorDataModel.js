@@ -29,7 +29,7 @@ const useGatorDataModel = (props) => {
 
     const parameters = gatorData.parameters;
     const filteredParams = useMemo(() => {
-        return applySearchOnParametersList(parameters, props.searchTerm)
+        return applySearchOnParametersList(parameters, props.searchTerm, props.nodeType)
       }, [parameters, props.searchTerm]);
 
     return {
