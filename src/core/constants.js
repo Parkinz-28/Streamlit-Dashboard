@@ -186,30 +186,12 @@ export const SYMMETRICAL = "Symmetrical";
 export const DROPDOWN_VERSION = "dropDownVersion";
 export const SIPL = "SIPL";
 export const LIPL = "LIPL";
-export const AC_DC_ARRESTOR_TASKIDS = [
-  7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26,
-  27, 28, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76,
-];
 export const currentSharingParamkeys = [
   "ArresterType",
   "columnsSIPL",
   "CordCurrentSIPL",
   "energyFactor",
 ];
-export const CONVERTER_REACTOR_TASKID = 30;
-export const SMOOTHING_REACTOR_SYMMETRICAL_TASKID = 31;
-export const SMOOTHING_REACTOR_ASYMMETRICAL_TASKID = 32;
-export const SMOOTHING_REACTOR_NEUTRAL_TASKID = 33;
-export const DC_DISCONNECTOR_POLES_TASKID = 34;
-export const DC_DISCONNECTOR_NEUTRAL_TASKID = 35;
-export const VALVE_ARM_TASKID = 36;
-export const AC_BUS_TASKID = 37;
-export const CONVERTER_AC_BUS_TASKID = 38;
-export const CONVERTER_VALVE_BUS_TASKID = 39;
-export const CONVERTER_DC_BUS_TASKID = 40;
-export const DC_POLE_TASKID = 41;
-export const DC_CABLE_TERMINATION_TASKID = 42;
-export const PH_PH_VOLTAGE_TASKID = 43;
 export const GETARRESTERTABLE_URL_ENDPOINT = "/v1.4/r1.0.0/ArresterTable";
 export const GETEXPORTTOCSV_URL_ENDPOINT =
   "/ExportParamInfoToCSV/ExportParamInfoToCSV";
@@ -363,7 +345,6 @@ export const ON_CANCEL_CONFIMATION_MESSAGE = "OnCancelConfimationMessage";
 export const CONFIRMATION = "Confirmation";
 export const MCA_OFF = "Environment-MCA Off-Shore";
 export const MCA_ON = "Environment-MCA On-Shore";
-export const TSE_TASK_IDS = [47, 48];
 export const TSE_CONTROL_PANEL =  "tseControlPanel";
 export const DELETE_NODE = "DeleteNodeTitle";
 export const ARRESTERTYPE = "ArresterType";
