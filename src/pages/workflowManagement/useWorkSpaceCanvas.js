@@ -273,7 +273,10 @@ const useWorkSpaceCanvas = () => {
                   dispatch(setBatchUpgradeProgress(`${success}/${total_count}`));
                 } else {
                   dispatch(setBatchUpgradeProgress(""));
-                  isTaskUpgradeInProgress && dispatch(setIsTaskUpgradeInProgress(false)) && getWorkspaceDetailsApi();
+                  if (isTaskUpgradeInProgress) {
+                    dispatch(setIsTaskUpgradeInProgress(false));
+                    getWorkspaceDetailsApi();
+                  }
                 }
             }
         }
