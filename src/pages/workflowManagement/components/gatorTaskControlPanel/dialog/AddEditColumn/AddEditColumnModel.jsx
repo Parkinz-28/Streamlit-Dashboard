@@ -8,6 +8,7 @@ import {
   HvDialogContent,
   HvButton,
   theme,
+  HvTypography
 } from "@hitachivantara/uikit-react-core";
 import useAddEditColumnModel from "./useAddEditColumnModel";
 import { Fail } from "@hitachivantara/uikit-react-icons";
@@ -33,15 +34,11 @@ const styles = {
       lineHeight: "21px",
     },
   }),
-  title_Style: css({
-    borderBottom: `1px solid ${theme.colors.atmo2}`,
-  }),
   themeContainer: css({
     marginRight: "25px",
    
   }),
   name_Style: css({
-    marginTop: "20px",
     marginBottom: "20px",
     "& .HvBaseInput-root": {
       border: `1px solid ${theme.colors.atmo2}`,
@@ -93,12 +90,11 @@ const AddEditColumnModel = (props) => {
         onCloseClickHandler();
       }}
       disableBackdropClick
-      aria-labelledby="alert-dialog-title"
       aria-describedby="alert-dialog-description"
       id="add-edit-column-dialog-cross-btn"
     >
-      <HvDialogTitle className={classes.title_Style}>
-        {isEdit ? t("EditColumn") : t("NewColumn")}
+      <HvDialogTitle>
+        <HvTypography variant="label"> {isEdit ? t("EditColumn") : t("NewColumn")} </HvTypography> 
       </HvDialogTitle>
       <HvDialogContent className={classes.themeContainer}>
         <form onSubmit={handleSubmit(onCreateClickHandler)}>

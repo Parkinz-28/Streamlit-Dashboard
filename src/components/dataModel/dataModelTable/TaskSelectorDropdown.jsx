@@ -105,7 +105,6 @@ function TaskSelectorDropdown({nodeSelectorFilter, parameterKey, groupKey, param
 
       <HvDropdownWrapper
         className={`${styling.dropDownWithIcon}`}
-        classes={{ rootList: styling.dropdownListContainerInner, container:styling.dropdownListContainerOuter }}
         id = {parameterKey + "InputValue"}
         status="valid"
         variableWidth={ true }

@@ -13,7 +13,6 @@ import {
 } from "@hitachivantara/uikit-react-core";
 import { useTranslation } from "react-i18next";
 import { ICONS } from "@assets/icons/icons.js";
-import Divider from "@mui/material/Divider";
 import useTaskUpgrade from "./useTaskUpgrade";
 import TaskUpgradeNodeList from "./TaskUpgradeNodeList";
 import { css } from "@emotion/css";
@@ -30,7 +29,7 @@ const styles = {
     height: "fit-content",
   }),
   dialogContent: css({
-    padding: 16,
+    padding: "0 16px 16px",
     margin: 0,
   }),
   totalListInfo: css({
@@ -104,7 +103,7 @@ const TaskUpgrade = (props) => {
           width="calc(300% - 32px)"
           justifyContent="space-between"
         >
-          <HvTypography variant="xxsTitle">{t("NodeUpgrade")}</HvTypography>
+          <HvTypography variant="label">{t("NodeUpgrade")}</HvTypography>
           <HvTooltip
             title={t("NodeUpgradeMsg")}
             classes={{ popper: styling.infoTooltip }}
@@ -113,7 +112,6 @@ const TaskUpgrade = (props) => {
           </HvTooltip>
         </HvGrid>
       </HvDialogTitle>
-      <Divider />
       <HvDialogContent className={styling.dialogContent} indentContent>
         {Object.keys(tasks).length > 0 ? (
           <>

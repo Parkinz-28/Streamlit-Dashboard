@@ -12,7 +12,6 @@ import {
   HvWarningText,
   theme
 } from "@hitachivantara/uikit-react-core";
-import Divider from "@mui/material/Divider";
 import { DocExcel } from "@hitachivantara/uikit-react-icons";
 import { useTranslation } from "react-i18next";
 import useExportGatorTableToExcel from "./useExportGatorTableToExcel";
@@ -72,7 +71,7 @@ const ExportGatorTableToExcel = (props) => {
     }),
     dialogContentStyle: css({
       marginLeft: "0px",
-      padding: "16px 0 16px 16px"
+      padding: "0 0 16px 16px"
     }),
     selectAllCheckbox: css({
       "& .HvCheckBox-root .HvCheckBox-label": {
@@ -151,11 +150,10 @@ const ExportGatorTableToExcel = (props) => {
         customIcon={<DocExcel />}
         className={styling.dialogTitle}
       >
-        <HvTypography variant="xxsTitle" classes={{ xxsTitle: styling.exportTableStyle }}>
+        <HvTypography variant="label">
           {t("ExportTableToExcel")}
         </HvTypography>
       </HvDialogTitle>
-      <Divider />
 
       <HvDialogContent indentContent className={styling.dialogContentStyle}>
         <HvTypography

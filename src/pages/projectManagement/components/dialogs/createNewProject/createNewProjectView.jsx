@@ -73,8 +73,6 @@ const styles = {
     padding: "5px 0 0 14px",
   }),
   dialogHeaderBorder: css({
-    borderTop: `3px solid ${theme.colors.atmo2}`,
-    paddingBottom: 12,
     "&.HvDialogContent-root": {
       paddingTop: 9,
     },
@@ -671,23 +669,15 @@ function CreateNewProject(props) {
   };
 
   const renderDialogTitle = () => {
-    return !isNewProject ?
-      (
-        <HvDialogTitle id="projectDialogTitle" customIcon={
-          <Edit />
-        }>
-          {t("editProjectLabel")}
-        </HvDialogTitle>
-      ) : (
-        <HvDialogTitle
-          id="projectDialogTitle"
-          customIcon={
-            <Add />
-          }
-        >
-          {t("projectLabel")}
-        </HvDialogTitle>
-      );
+    return !isNewProject ? (
+      <HvDialogTitle id="projectDialogTitle" customIcon={<Edit />}>
+        <HvTypography variant="label">{t("editProjectLabel")}</HvTypography>
+      </HvDialogTitle>
+    ) : (
+      <HvDialogTitle id="projectDialogTitle" customIcon={<Add />}>
+        <HvTypography variant="label">{t("projectLabel")}</HvTypography>
+      </HvDialogTitle>
+    );
   };
 
   const renderProjectShortName = () => {
@@ -743,7 +733,9 @@ function CreateNewProject(props) {
      {hasData && (<form onSubmit={handleSubmit(onSubmit)} mode="onBlur" autoComplete="off">
         {
           checkProjectConfigClicked ?
-            <HvDialogTitle id="config-title" customIcon={<Tool />}>{t('ProjectConfiguration')}</HvDialogTitle> :
+            <HvDialogTitle id="config-title" customIcon={<Tool />}>
+              <HvTypography variant="label"> {t('ProjectConfiguration')} </HvTypography> 
+            </HvDialogTitle> :
             renderDialogTitle()
         }
         <div className={styling.dialogHeaderBorder}></div>
