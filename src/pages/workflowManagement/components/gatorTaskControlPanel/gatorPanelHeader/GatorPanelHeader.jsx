@@ -146,7 +146,7 @@ const styles = {
       visibility: "hidden"
     }
   }),
-  Expendbtn: css({
+  expandButton: css({
     maxWidth:"fit-content"
   })
 };
@@ -604,7 +604,7 @@ setSearchTerm
           <img
             src={panelToggle ? ICONS.COLLAPSE : ICONS.EXPAND}
             alt="toggle"
-            className={classes.Expendbtn}
+            className={classes.expandButton}
           />
         </HvButton> 
 
