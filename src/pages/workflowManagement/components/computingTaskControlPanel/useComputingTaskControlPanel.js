@@ -66,10 +66,10 @@ const useComputingTaskControlPanel = (props) => {
   const { resolve } = metaDataService(inputMetaDataDetails);
 
   const getNodeDetails = createSelector((state)=> state.workspaceStore.canvas.selectedNode?.nodeDetails,(nodeDetails)=> ({
-      label: nodeDetails.data?.label,
-      description: nodeDetails.data?.description,
-      taskId: nodeDetails.data?.taskId,
-      taskName: nodeDetails.data?.taskName,
+      label: nodeDetails?.data?.label,
+      description: nodeDetails?.data?.description,
+      taskId: nodeDetails?.data?.taskId,
+      taskName: nodeDetails?.data?.taskName,
       nodeIcons: nodeDetails?.data?.node_icons,
       studyResourceGroupId: nodeDetails?.data?.study_resource_group_id,
       nodeDetails: nodeDetails

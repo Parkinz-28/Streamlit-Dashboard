@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
 import { useSearchParams } from "react-router-dom";
 
-import { CIRCULAR_CONNECTION, EMPTY_VAL, SOURCENODEID, CONTEXT_CLICKED_FLAG } from "@core/constants";
+import { CIRCULAR_CONNECTION, EMPTY_VAL, SOURCENODEID, CONTEXT_CLICKED_FLAG, NAME_SCHEMA, PATH, SOURCEUNIT } from "@core/constants";
 import { convertBindingValueToString } from "@core/utilities/misc";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { getParameterByName } from "@core/utilities/dataModelUtilities";
@@ -101,13 +101,15 @@ const useBinding = (props) => {
     }
 
     const boundedVectorValue = (parameterValue) => {
-        const aliaseData = resolve(parameterValue);
-        const result = getNodes()?.find((data) => {
-            return data?.id == aliaseData?.sourceNodeId;
-        });
-        const value = convertBindingValueToString(aliaseData?.sourceValue);
-        return `${result?.data?.label}.${(aliaseData?.name)?aliaseData?.name:aliaseData?.path}(${value} ${aliaseData?.sourceValue === EMPTY_VAL ? "" : aliaseData?.sourceUnit})`
-    }
+      const aliaseData = resolve(parameterValue);
+      const bindedNodeId = resolve(parameterValue, { resolveKey: SOURCENODEID });
+      const bindedParameterName = resolve(parameterValue, { resolveKey: NAME_SCHEMA });
+      const bindedPath = resolve(parameterValue, { resolveKey: PATH });
+      const bindedUnit = resolve(parameterValue, { resolveKey: SOURCEUNIT });
+      const result = getNodes()?.find((data) => (data?.id == bindedNodeId));
+      const value = convertBindingValueToString(aliaseData);
+      return `${result?.data?.label}.${bindedParameterName || bindedPath}(${value} ${aliaseData?.sourceValue === EMPTY_VAL ? "" : bindedUnit})`;
+    };
 
     const handleBindNavigation = (e, parameterValue, index) => {
         sessionStorage.removeItem(CONTEXT_CLICKED_FLAG)
