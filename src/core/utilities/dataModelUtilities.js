@@ -458,7 +458,7 @@ export const getValidationRuleErrors = (selectedNode, item, isVectorValidationRe
           }
           break;
         case 'InputCheck':
-          if (isAggregator) { // TODO: try remove this InputCheck case since its been implicit validation implemented in above code.
+          if (isAggregator || isTSENode) { // TODO: try remove this InputCheck case since its been implicit validation implemented in above code.
             const InputCheckerrors = getInputCheckError(item, errorRule, isVectorValidationRequired, isTSENode);
             if (InputCheckerrors.length > 0) {
               errors = [...errors, ...InputCheckerrors]
@@ -525,20 +525,7 @@ const validateRangeCheck = (errors, value, tolPCTMax, tolPctMin, errorRule) => {
   return errors;
 };
 
-const getErrors = (errors, errorRule, value, tolPCTMax, tolPctMin) => {
-  switch (errorRule.type) {
-    case "Required":
-      errors = validateRequired(errors, value, tolPCTMax, tolPctMin, errorRule);
-      break;
-    case "InputCheck":
-      errors = validateInputCheck(errors, value, tolPCTMax, tolPctMin, errorRule);
-      break;
-    case "RangeCheck":
-      errors = validateRangeCheck(errors, value, tolPCTMax, tolPctMin, errorRule);
-      break;
-  }
-  return errors;
-};
+
 
 const extractPropertyFromObject = (obj, path) => {
   for (let i = 0, path = path?.split('.'), len = path?.length; i < len; i++) {

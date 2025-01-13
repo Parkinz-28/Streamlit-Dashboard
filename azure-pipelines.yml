@@ -22,13 +22,13 @@ resources:
       name: Gridstar.AzTemplate
       ref: refs/heads/dev
 
-schedules:
-  - cron: '30 3 * * 1,3,5' #Every Mon, Wed, Fri at 09:00 IST
-    displayName: Blackduck Schedule
-    branches:
-      include:
-        - dev
-    always: true
+# schedules:
+#   - cron: '30 3 * * 1,3,5' #Every Mon, Wed, Fri at 09:00 IST
+#     displayName: Blackduck Schedule
+#     branches:
+#       include:
+#         - dev
+#     always: true
 
 parameters:
 

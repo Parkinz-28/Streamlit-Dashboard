@@ -107,7 +107,9 @@ function ComputingTaskControlPanelView(props) {
     nodeIcons,
     additionalConfigurationDetails,
     inputSearchText,
-    setInputSearchText
+    setInputSearchText,
+    isRecalculationNeeded,
+    initiateRecalculation
   } = useComputingTaskControlPanel(props);
 
   const isVectorGenerated =
@@ -124,7 +126,6 @@ function ComputingTaskControlPanelView(props) {
          (selectedNodeStatus === taskExecutionStatus.Queued) ||
         (executionStatus === taskExecutionStatus.Calculating);
   }
-
   const currentNodeStatus = (currentExecutingStatus(nodeStatus) || statusEqualityCheck(executionStatus, taskExecutionStatus.Failed));
   const isCurrentNodeFailed = statusEqualityCheck(executionStatus, taskExecutionStatus.Failed);
   const isCurrentNodeSuccess = statusEqualityCheck(executionStatus, taskExecutionStatus.Success);
@@ -337,8 +338,30 @@ function ComputingTaskControlPanelView(props) {
     justifyContent: "center",
     display: "flex",
   }),
-
+  nonCalculatableTaskInputContainer : css({
+    width: "50%",
+    margin: "0 auto"
+   }),
+   nonCalculatableTaskInputItem : css({
+    borderRight: `2px solid  ${theme.colors.atmo3}`,
+    borderLeft: `2px solid  ${theme.colors.atmo3}`,
+   }),
+  recalculationBadge : css({
+    display:"flex",
+    alignItems: "center",
+    gap:8,
+    backgroundColor:theme.colors.warning_20
+  }),
+  recalculationButton: css({
+    "&:hover":{
+      border: `1px solid ${theme.colors.warning_20}`,
+      backgroundColor:theme.colors.warning_20
+    },
+    backgroundColor:theme.colors.warning_20,
+    color:"inherit"
+  })
   };
+
   const appStyles = defaultAppStyles;
   const classes = styles;
   const { t } = useTranslation();
@@ -705,6 +728,19 @@ function ComputingTaskControlPanelView(props) {
                 ) : (
                   ""
                 )}
+                {
+                  isRecalculationNeeded && 
+                  <div className={classes.recalculationBadge}>
+                    <Info/>
+                    {t("NewDataAvailable")}
+                    <HvButton 
+                      onClick={()=>{initiateRecalculation()}}
+                      className={classes.recalculationButton}
+                    >
+                      {t("Recalculate")}
+                    </HvButton>
+                  </div>
+                }
                 {!isCanvasLocked &&
                   !loadingInOut && !isLoading &&
                   checkEditWorkSpacePriv && !checkCalculatingStatus && (
@@ -821,7 +857,8 @@ function ComputingTaskControlPanelView(props) {
   );
 }
 ComputingTaskControlPanelView.propTypes = {
-  taskId : PropTypes.number
+  taskId : PropTypes.number,
+  updatedTime: PropTypes.string,
 };
 
 export default React.memo(ComputingTaskControlPanelView);

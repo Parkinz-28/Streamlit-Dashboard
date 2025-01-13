@@ -309,7 +309,6 @@
   "Vector": "Vector",
   "DiscardDraftMsg": "Changes are discarded successfully",
   "Min/MaxandTolerances": "Min/Max and Tolerances",
-  "NoTaskAvailableOnCanvas": "No compatible sources in canvas.",
   "PreviousOutput": "Show Previous Output",
   "Task": "Task",
   "CircularReferenceDetected": "Circular reference detected, data binding not possible to this Task",
@@ -736,8 +735,9 @@
   "Info":"Info",
   "NodeUpgradeInpProgress":"Node upgrades in progress: {{progress}}",
   "EditParameter": "Edit Parameter",
-  "NoParameterFound":"Your search did not match any results",
+  "NoParameterFound":"Your search \"{{value}}\" did not match any results",
   "NewDataAvailableForNode": "Input values have changed. Recalculate data.",
+  "Recalculate":"Recalculate",
   "TaskUpgradeNodeSelectionErrorMessage": "A minimum of 1 node is required",
   "NoFiles": "No files",
   "AtLeastOneFileSelected": "At least one file needs to be selected."

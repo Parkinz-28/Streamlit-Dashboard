@@ -211,7 +211,8 @@ const useWorkSpaceCanvas = () => {
     const isPanelOpen = useSelector(  (state) => state.workspaceStore.isPanelOpen);
     const shouldTriggerCalculation = useSelector((state) => state.workspaceStore.shouldTriggerCalculation);
     const nodeDetails = useSelector((state) => state?.workspaceStore?.canvas?.selectedNode?.nodeDetails)
-    const additionalConfigurationDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.additional_configuration);    const isTaskUpgradeInProgress = useSelector(store => store.workspaceStore.isTaskUpgradeInProgress);
+    const additionalConfigurationDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.additional_configuration);    
+    const isTaskUpgradeInProgress = useSelector(store => store.workspaceStore.isTaskUpgradeInProgress);
     const checkToDisplayConfMessage = isAggregatorPanelDirty  ? "AggregatorDirtyWarningMsg" : "DirtyWarningMsg"
     const { initiateRecalculation } = useReCalculate(updatedAt);
     const isNonCalculatableTask = useSelector((state) => state.workspaceStore.canvas.selectedNode.additional_configuration?.isNonCalculatableTask ?? false);
@@ -272,7 +273,10 @@ const useWorkSpaceCanvas = () => {
                   dispatch(setBatchUpgradeProgress(`${success}/${total_count}`));
                 } else {
                   dispatch(setBatchUpgradeProgress(""));
-                  isTaskUpgradeInProgress && dispatch(setIsTaskUpgradeInProgress(false)) && getWorkspaceDetailsApi();
+                  if (isTaskUpgradeInProgress) {
+                    dispatch(setIsTaskUpgradeInProgress(false));
+                    getWorkspaceDetailsApi();
+                  }
                 }
             }
         }
@@ -281,11 +285,12 @@ const useWorkSpaceCanvas = () => {
     const expandParamLabel = searchParams?.get(EXPAND);
     const taskInstanceId = searchParams?.get(ID);
 
-    useEffect(() => {
-        if(taskInstanceId === null){
-            dispatch(setSelectedNodeDetails({}));
-        };
-    }, [searchParams]);
+    const hideAndResetCPData = () => {
+        setSearchParams({});
+        dispatch(resetSelectedNode());
+        dispatch(controlPanelClose());
+        handleNodeSelection(null);
+    }
 
     useEffect(() => {
         if (shouldTriggerCalculation && !isNonCalculatableTask) {
@@ -643,7 +648,7 @@ const useWorkSpaceCanvas = () => {
             currentWorkspace?.workspace_jsonb?.nodes?.length > 0 &&
             taskInstanceId
         ) {
-            setSearchParams({});
+            hideAndResetCPData()
         }
         if (
             selectedNodeData != undefined &&
@@ -798,9 +803,7 @@ const useWorkSpaceCanvas = () => {
         if (isDirty || isAggregatorPanelDirty) {
             setConfirmationModalTrue();
         } else {
-            dispatch(controlPanelClose());
-            setSearchParams({});
-            dispatch(setSelectedNodeDetails({}));
+            hideAndResetCPData()
             let nodeId = nextNodeId?.toString();
 
             // check if the dropped element is valid
@@ -846,10 +849,7 @@ const useWorkSpaceCanvas = () => {
             }));
         } else {
             setOpenDrawer(true);
-            dispatch(controlPanelClose());
-            setSearchParams({});
-            handleNodeSelection(null);
-            dispatch(setSelectedNodeDetails({}));
+            hideAndResetCPData();
         }
     };
 
@@ -929,7 +929,7 @@ const useWorkSpaceCanvas = () => {
             dispatch(setSelectedNodeDetails({}));
         }
         if (workSpaceSliceInfo.isControlPanelChangesSaved === false) {
-            setSearchParams({});
+            hideAndResetCPData();
         }
     };
 
@@ -1000,6 +1000,12 @@ const useWorkSpaceCanvas = () => {
         let nodeLabelNumber = [];
         let allNodesLabelNumber = [];
         let lastNumber = 0;
+        const dragData = JSON.parse(event.dataTransfer.getData("application/reactflow"));
+       
+        //Check if the drag operation originated from a different window in different Study
+      if( dragData?.study_id && dragData.study_id !== studyId ){
+         return; // Prevent drop if the study are different in different window
+        }  
 
         //This function for getting the last number of the label and push it into the array
         const getNumberFromLabel = (label, array) => {
@@ -1177,6 +1183,7 @@ const useWorkSpaceCanvas = () => {
                     isNodeRightClicked: true,
                 }));
             } else {
+                hideAndResetCPData();
                 dispatch(setSelectedNodeDetails(node));
                 setPositionAndOpenContextMenu(e, node);
             }
@@ -1412,9 +1419,8 @@ const useWorkSpaceCanvas = () => {
 
             setOpenContext(false);
             setAnchorEl(false);
-            setSearchParams({});
+            hideAndResetCPData();
             setMultiSelectedNode([]);
-            dispatch(controlPanelClose());
 
             reactFlowWrapper.current.focus();
     };
@@ -1650,7 +1656,7 @@ const useWorkSpaceCanvas = () => {
                 resetDefaults();
             } else if (clicked.isNodeClicked) {
                 if (navigationNode?.type === taskNodeTypes.text) {
-                    setSearchParams({});
+                    hideAndResetCPData();
                 } 
                 else {
                     if (navigationNode && navigationNode?.id) {
@@ -1697,8 +1703,7 @@ const useWorkSpaceCanvas = () => {
                 Navigate(`/${ROUTECONSTANT.PROJECT}`)
             }
         } else {
-            setSearchParams({});
-            dispatch(controlPanelClose());
+            hideAndResetCPData();
             if (studyOrStageLabel === STUDY) {
                 setSelection(index);
                 handleStudyChange(study.study_id);
@@ -1720,10 +1725,7 @@ const useWorkSpaceCanvas = () => {
             Navigate(`/${ROUTECONSTANT.PROJECT}`);
         }
         dispatch(setProjectIconClick(false));
-        dispatch(setAggregatorPanelDirty(false));
-        dispatch(setControlPanelDirty(false));
-        setSearchParams({});
-        dispatch(setSelectedNodeDetails({}));
+        hideAndResetCPData();
     };
     // handle cancel confirmation Dialog Close and refetch the workspace details
     const confirmationDialogClose = () => {
@@ -1795,8 +1797,7 @@ const useWorkSpaceCanvas = () => {
         if (isDirty || isAggregatorPanelDirty) {
             setConfirmationModalTrue();
         } else {
-            setSearchParams({});
-            dispatch(controlPanelClose());
+            hideAndResetCPData();
         }
     }, [isDirty, isAggregatorPanelDirty]);
 
@@ -1967,7 +1968,8 @@ const useWorkSpaceCanvas = () => {
         onNodeDragStop,
         onNodeDragStart,
         onSelectionDragStart,
-        onSelectionDragStop,
+        onSelectionDragStop,   
+        updatedAt
         
     };
 };

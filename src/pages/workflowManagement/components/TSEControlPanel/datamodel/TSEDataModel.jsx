@@ -226,7 +226,7 @@ function TSEDataModel(props) {
   return (
     <>
     {Object.keys(filteredGroups).length > 0 && getAccordion(EMPTY_VALUE, filteredGroups, -10)}
-    {Object.keys(filteredGroups).length === 0 && InputGroups && props.searchText && <HvEmptyState title={t("NoParameterFound")} icon={<Info />}/>}
+    {Object.keys(filteredGroups).length === 0 && InputGroups && props.searchText && <HvEmptyState title={t("NoParameterFound",{ value:props.searchText })} icon={<Info />}/>}
     {Object.keys(filteredGroups).length === 0 && !InputGroups && <HvLoading className={classes.loading} /> }
       {openDeleteConfirmationModal && (
         <DeleteConfirmatioView

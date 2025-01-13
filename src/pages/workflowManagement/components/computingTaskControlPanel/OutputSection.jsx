@@ -111,13 +111,15 @@ const OutputSection = ({executionStatus, loadingInOut, loadingOut}) => {
             }
           </div>
         </div>
-        {
+        <div className={classes.inputContainer}>
+          {
           outputLoader || nodeStatus === undefined ?
             (
               <HvLoading className={classes.loader} />
             )
             : renderDataModel
-        }
+          }
+        </div>
       </div>
       {isAssetDialogOpened && (
         <DownloadAssetDialog

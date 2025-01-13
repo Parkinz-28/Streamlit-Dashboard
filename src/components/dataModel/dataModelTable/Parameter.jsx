@@ -285,7 +285,7 @@ const Parameter = (props) => {
               groupKey={groupKey}
               parameterKey={parameterKey}
               checkBoxDisplay={"value"}
-              defaultValue={initInputValues[parameterKey]["value"]}
+              defaultValue={initInputValues[parameterKey]?.["value"]}
               currentExecutingStatus={currentExecutingStatus}
               isEnabled={parameterDetails["value"]?.isEnabled}
               readOnly={readOnly}

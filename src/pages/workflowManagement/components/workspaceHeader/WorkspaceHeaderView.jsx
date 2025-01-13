@@ -316,6 +316,7 @@ const WorkspaceHeaderView = (props) => {
     setLoader,
     navigateToLandingPage,
     isCanvasLocked,
+    isCanvasLockedExcludePublishArchived,
     isContextOutdated,
     isPublished,
     workspaceOutdated,
@@ -480,7 +481,7 @@ const WorkspaceHeaderView = (props) => {
         style={{ width: 32, height: 32 }}
         ></img>
       ),
-      disabled: isCanvasLocked,
+      disabled: isCanvasLockedExcludePublishArchived,
       name: SAVE_TEMPLATE,
     }]: [],
     ...!disableExportCanvas ? [{
