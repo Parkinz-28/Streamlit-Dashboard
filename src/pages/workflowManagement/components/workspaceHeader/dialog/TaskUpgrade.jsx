@@ -8,7 +8,8 @@ import {
   HvDialogActions,
   HvTooltip,
   HvGrid,
-  HvWarningText
+  HvWarningText,
+  HvLoading
 } from "@hitachivantara/uikit-react-core";
 import { useTranslation } from "react-i18next";
 import { ICONS } from "@assets/icons/icons.js";
@@ -61,6 +62,11 @@ const styles = {
   }),
   infoTooltip: css({
     width: 300,
+  }),
+  loaderStyle:css({
+    height: "400px",
+    justifyContent: "center",
+    display: "flex"
   })
 };
 
@@ -78,6 +84,7 @@ const TaskUpgrade = (props) => {
 
   const { t } = useTranslation();
   const styling = styles;
+
   return (
     <HvDialog
       disableBackdropClick
@@ -86,42 +93,81 @@ const TaskUpgrade = (props) => {
       open={props.open}
       onClose={handleCloseTaskUpgrade}
     >
-      <HvDialogTitle customIcon={<img alt="" src={ICONS.TASK_UPGRAD}></img>} className={styling.dialogTitle}>
-      <HvGrid display='flex' flexDirection='row' alignItems='center' width='calc(300% - 32px)' justifyContent='space-between'>
-        <HvTypography variant="xxsTitle">{t("NodeUpgrade")}</HvTypography>
-        <HvTooltip title={t("NodeUpgradeMsg")} classes={{ popper: styling.infoTooltip}}>
-          <img alt="info" src={ICONS.INFO}/>
-        </HvTooltip>
-      </HvGrid>
+      <HvDialogTitle
+        customIcon={<img alt="" src={ICONS.TASK_UPGRAD}></img>}
+        className={styling.dialogTitle}
+      >
+        <HvGrid
+          display="flex"
+          flexDirection="row"
+          alignItems="center"
+          width="calc(300% - 32px)"
+          justifyContent="space-between"
+        >
+          <HvTypography variant="xxsTitle">{t("NodeUpgrade")}</HvTypography>
+          <HvTooltip
+            title={t("NodeUpgradeMsg")}
+            classes={{ popper: styling.infoTooltip }}
+          >
+            <img alt="info" src={ICONS.INFO} />
+          </HvTooltip>
+        </HvGrid>
       </HvDialogTitle>
       <Divider />
       <HvDialogContent className={styling.dialogContent} indentContent>
-        <HvCheckBox
-          indeterminate={totalTaskLength !== checkedItemsCount && checkedItemsCount !== 0}
-          label={`${t("All")} (${checkedItemsCount})`}
-          className={styling.totalListInfo}
-          checked={totalTaskLength === checkedItemsCount && checkedItemsCount !== 0}
-          onClick={handleAllCheck}
-        ></HvCheckBox>
-        {Object.entries(tasks).map(([key,value]) => {
-          const totalInstances = value?.reduce((acc,item) => {
-            return acc + item.count;
-          },0);
-          const discontinuedMessage = key === DISCONTINUE_TABLE ? t("WillBeDeleted") : ""
-          const titleMessage = key === NEW_TABLE ? t("WillBeAdded") : discontinuedMessage;
-          return (
+        {Object.keys(tasks).length > 0 ? (
           <>
-            <div className={styling.titleGroup}>
-                <HvTypography variant="xsTitle" className={styling.title}>{`${key} (${totalInstances})`}</HvTypography>
-                <HvTypography>{titleMessage}</HvTypography>
-            </div>
-            <TaskUpgradeNodeList tasks= {value} handleCheckBoxClick={handleCheckBoxClick}/>
+            <HvCheckBox
+              indeterminate={
+                totalTaskLength !== checkedItemsCount && checkedItemsCount !== 0
+              }
+              label={`${t("All")} (${checkedItemsCount})`}
+              className={styling.totalListInfo}
+              checked={
+                totalTaskLength === checkedItemsCount && checkedItemsCount !== 0
+              }
+              onClick={handleAllCheck}
+            ></HvCheckBox>
+            {Object.entries(tasks).map(([key, value]) => {
+              const totalInstances = value?.reduce((acc, item) => {
+                return acc + item.count;
+              }, 0);
+              const discontinuedMessage =
+                key === DISCONTINUE_TABLE ? t("WillBeDeleted") : "";
+              const titleMessage =
+                key === NEW_TABLE ? t("WillBeAdded") : discontinuedMessage;
+              return (
+                <>
+                  <div className={styling.titleGroup}>
+                    <HvTypography
+                      variant="xsTitle"
+                      className={styling.title}
+                    >{`${key} (${totalInstances})`}</HvTypography>
+                    <HvTypography>{titleMessage}</HvTypography>
+                  </div>
+                  <TaskUpgradeNodeList
+                    tasks={value}
+                    handleCheckBoxClick={handleCheckBoxClick}
+                  />
+                </>
+              );
+            })}
+            <HvWarningText isVisible={errorMessage} disableBorder={true}>
+              {t("TaskUpgradeNodeSelectionErrorMessage")}
+            </HvWarningText>
           </>
-        )})}
-        <HvWarningText isVisible={errorMessage} disableBorder={true}>{t("TaskUpgradeNodeSelectionErrorMessage")}</HvWarningText>
+        ) : (
+          <div className={styling.loaderStyle}>
+            <HvLoading />
+          </div>
+        )}
       </HvDialogContent>
       <HvDialogActions>
-        <HvButton id="cancel" variant="secondaryGhost" onClick={handleCloseTaskUpgrade}>
+        <HvButton
+          id="cancel"
+          variant="secondaryGhost"
+          onClick={handleCloseTaskUpgrade}
+        >
           {t("Cancel")}
         </HvButton>
         <HvButton
