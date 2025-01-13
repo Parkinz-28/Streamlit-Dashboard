@@ -185,7 +185,7 @@ export const workspaceSlice = createSlice({
       state.canvas.selectedNode.nodeDetails = action.payload;
     },
     updateTaskDetails: (state, action) => {
-      const isFileEstimationRequired = action.payload?.additional_configuration?.isFileEstimationRequired
+      const isFileEstimationRequired = state?.canvas?.selectedNode?.additional_configuration?.isFileEstimationRequired;
       let newInputPayload = action.payload.in_data_model;
       let metaDataDetails =
         action?.payload?.in_metadata &&
