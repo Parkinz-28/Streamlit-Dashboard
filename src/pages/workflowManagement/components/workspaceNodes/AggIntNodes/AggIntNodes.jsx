@@ -250,8 +250,7 @@ const AggIntNodes = (props) => {
 AggIntNodes.propTypes = {
   data: PropTypes.shape({
     isPublished: PropTypes.bool,
-    id: PropTypes.string,
-    aggregator_instance_id: PropTypes.number
+    id: PropTypes.string
   }),
   type: PropTypes.string
 };
