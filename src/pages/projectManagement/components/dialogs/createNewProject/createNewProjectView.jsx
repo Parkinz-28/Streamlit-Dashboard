@@ -239,12 +239,12 @@ const styles = {
     justifyContent: "center",
   }),
   shortNameStation1: css({
-    padding: "9px 3px 0 0",
+    padding: "6px 3px 0 0",
     maxWidth: "16px",
   }),
   shortNameStation: css({
     "&:first-child": {
-      padding: "30px 3px 0 0",
+      padding: "33px 3px 0 0",
       maxWidth: "16px",
     },
   }),

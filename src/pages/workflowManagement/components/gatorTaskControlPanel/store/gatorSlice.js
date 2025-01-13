@@ -309,6 +309,8 @@ export const gatorSlice = createSlice({
       });
       state.IsAggreInputDirty = true;
       state.isAddOrDeleteCol = true;
+      const hasAnyError = updateErrorsWhileDeletion(state?.gatorDataValues);
+      state.isInputsHasAnyValidationErrors = hasAnyError;
     },
     setIsAddOrDeleteCol: (state, action) => {
       state.isAddOrDeleteCol = action.payload;
@@ -402,6 +404,8 @@ export const gatorSlice = createSlice({
       });
       state.IsAggreInputDirty = true;
       state.isAddOrDeleteCol = true;
+      const hasAnyError = updateErrorsWhileDeletion(state?.gatorDataValues);
+      state.isInputsHasAnyValidationErrors = hasAnyError;
     }
   },
 });

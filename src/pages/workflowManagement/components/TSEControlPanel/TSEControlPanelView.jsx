@@ -66,7 +66,7 @@ function TSETaskControlPanelView(props) {
     checkIsValid,
     searchText,
     setSearchText,
-    shouldTriggerCalculation
+    isCalculating
   } = useTSEControlPanel(props);
   const classes = styles;
   const appStyles = defaultAppStyles;
@@ -212,7 +212,7 @@ function TSETaskControlPanelView(props) {
                       id={"Mark-Button"}
                       startIcon={<CompletedStep color={"atmo1"} />}
                       onClick={handleMarkAsCompleted}
-                      disabled={shouldTriggerCalculation}
+                      disabled={isCalculating}
                     >
                       {t("MarkAsCompleted")}
                     </HvButtonWrapper>

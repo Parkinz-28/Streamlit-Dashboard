@@ -217,7 +217,6 @@ function CalculateButton(props) {
       )}
       {isDownloadDialogOpened && (
         <ExportToCSV
-          modelData={props.modelData} //TODO
           openDialog={isDownloadDialogOpened}
           closeDialog={closeDownload}
         />

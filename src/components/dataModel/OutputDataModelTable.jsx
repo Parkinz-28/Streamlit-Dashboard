@@ -94,7 +94,7 @@ function OutputDataModelTable(props) {
   return (
     <>
     {filteredGroups.length > 0 && getAccordion()}
-      {filteredGroups.length === 0 && OutputGroups && outputSearchText && <HvEmptyState title={t("NoParameterFound")} icon={<Info />}/>}
+      {filteredGroups.length === 0 && OutputGroups && outputSearchText && <HvEmptyState title={t("NoParameterFound",{ value:outputSearchText })} icon={<Info />}/>}
       {filteredGroups.length === 0 && !OutputGroups && <HvLoading className={classes.loading}  /> }
     </>
   );
