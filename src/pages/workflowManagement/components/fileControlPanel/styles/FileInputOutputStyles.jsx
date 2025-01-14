@@ -195,6 +195,13 @@ const styles = {
   }),
   loader: css({
     height: "calc(100% - 42px)"
+  }),
+  outputToggle: css({
+    display: "flex",
+    alignItems: "center"
+  }),
+  switchStyle: css({
+    paddingRight: "8px;",
   })
 };
 
