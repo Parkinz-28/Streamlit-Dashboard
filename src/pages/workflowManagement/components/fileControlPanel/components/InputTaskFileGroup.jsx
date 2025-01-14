@@ -7,7 +7,7 @@ import useCanvasLocked from "@customHooks/useCanvasLocked";
 import { ID } from "@core/constants";
 import { taskExecutionStatus } from "@core/enums";
 import useSnackBarService from "@core/utilities/useSnackBarService";
-import { setInJsonBValues } from "@pages/workflowManagement/components/store/workspaceSlice";
+import { setInFileValue } from "@pages/workflowManagement/components/store/workspaceSlice";
 import PropTypes from "prop-types";
 import fileInputOutputStyles from "../styles/FileInputOutputStyles";
 import InputTaskFileItem from "./InputTaskFileItem";
@@ -33,7 +33,7 @@ const InputTaskFileGroup = ({ source }) => {
   // declared all dependent initial here
   const taskInstanceId = searchParams?.get(ID);
   const isSourceFilesNotAvailable = !sourceFiles?.length;
-  const inFiles = initInputValues?.in_files || [];
+  const inFilesValue = initInputValues?.in_files?.value || [];
   const nodeStatus = useSelector((state) => state.workspaceStore.nodeStatusObject?.[taskInstanceId]);
 
   const isexcutionSuccessorFailed = nodeStatus === taskExecutionStatus.Success || nodeStatus === taskExecutionStatus.Failed;
@@ -41,10 +41,10 @@ const InputTaskFileGroup = ({ source }) => {
   const isInputDisabled = currentExecutingStatus || isCanvasLocked || isexcutionSuccessorFailed;
 
   useEffect(() => {   
-    if(inFiles?.length === 0){
+    if(inFilesValue?.length === 0){
       displayErrorSnackBar(t("AtLeastOneFileSelected"));
     };
-    const groupedFiles = sourceFiles?.filter(file => inFiles?.includes(file.path))?.map(file => file.path) || [];
+    const groupedFiles = sourceFiles?.filter(file => inFilesValue?.includes(file.path))?.map(file => file.path) || [];
     setSelectedSourceFiles([...groupedFiles]);
   }, [initInputValues]);
 
@@ -54,14 +54,15 @@ const InputTaskFileGroup = ({ source }) => {
    */
   const onFileSelection = (event) => {
     const selectedValue = event.target.value;
-    const files = [...inFiles];
+    const files = [...inFilesValue];
     const index = files?.findIndex(file => file === selectedValue);
     if(index > -1) {
       files.splice(index, 1); 
     } else {
       files.push(selectedValue);
     };
-    dispatch(setInJsonBValues({...initInputValues, in_files: [...files]}));
+    const inFiles = {...initInputValues?.in_files, value: [...files]};
+    dispatch(setInFileValue({...initInputValues, in_files: inFiles}));//TODO
   };
 
   /**
@@ -69,13 +70,14 @@ const InputTaskFileGroup = ({ source }) => {
    */
   const toggleSelectAll = () => {
     const files = sourceFiles?.map(file => file.path);
-    let updatedFiles = [...inFiles];
+    let updatedFiles = [...inFilesValue];
     if (selectedSourceFiles?.length === 0) {
       updatedFiles = [...updatedFiles, ...files];
     } else {
-      updatedFiles = inFiles?.filter(file => !files.includes(file));
+      updatedFiles = inFilesValue?.filter(file => !files.includes(file));
     };
-    dispatch(setInJsonBValues({...initInputValues, in_files: [...updatedFiles]}));
+    const inFiles = {...initInputValues?.in_files, value: [...updatedFiles]};
+    dispatch(setInFileValue({...initInputValues, in_files: inFiles}));//TODO
   };
 
   /**

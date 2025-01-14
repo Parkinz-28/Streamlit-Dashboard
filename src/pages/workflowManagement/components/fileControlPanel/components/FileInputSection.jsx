@@ -3,10 +3,10 @@ import { useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
 import { ICONS } from "@assets/icons/icons";
 import metaDataService from "@core/utilities/metaDataService";
+import { DataModelTable } from "@components";
 import { HvButton, HvLoading, HvTypography } from "@hitachivantara/uikit-react-core";
 import fileInputOutputStyles from "../styles/FileInputOutputStyles";
 import SourceListDropdownView from "./SourceListDropdownView";
-import GeneralRow from "./GeneralRow";
 import InputTaskFileGroup from "./InputTaskFileGroup";
 
 /**
@@ -62,7 +62,7 @@ const FileInputSection = () => {
       {
         inDataModel && 
         <div className={classes.inputContainer}>
-          <GeneralRow />
+          <DataModelTable />
           {
             sources?.map(source => (
               <InputTaskFileGroup source={source} key={source.node_id} />
