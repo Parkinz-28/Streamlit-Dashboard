@@ -665,6 +665,7 @@ GatorPanelHeader.propTypes = {
   toggleEdit: PropTypes.func,
   isViewerRole: PropTypes.bool,
   isProjectArchived: PropTypes.bool,
+  isCanvasLockedExcludePublish: PropTypes.bool,
   isPublished: PropTypes.bool,
   studyName: PropTypes.string,
   pulledStatus: PropTypes.string,
