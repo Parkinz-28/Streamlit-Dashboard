@@ -628,10 +628,10 @@ const WorkspaceHeaderView = (props) => {
               />
               {isNodeUpgradeAvailable && !hideNodeUpgrade && <HvBadge id="badge1" label={1} className={classes.notificationIcon}/>}
 
-              {(isEditWorkSpacePriv && !isCanvasLocked) ? (
+              {(isEditWorkSpacePriv && (!isCanvasLocked || isPublished)) ? (
                 <>
                   {!isPublished || isEyeCanvasPublished === true ? (
-                    <HvButtonWrapper {...AccessData.publishStudyBtn} 
+                    <HvButtonWrapper {...AccessData.publishStudyBtn.accessId}
                       andAccess={showTemplatePopup || isCanvasLocked}
                       startIcon={<Deploy color="atmo1" />}
                       id={"publish-study-btn"}
