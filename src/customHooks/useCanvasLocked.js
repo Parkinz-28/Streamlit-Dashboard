@@ -13,7 +13,7 @@ const useCanvasLocked = () => {
 
     const isCanvasLockedExcludePublishArchived = isTaskUpgradeInProgress || workspaceOutdated || isContextOutdated || isViewerRole;
 
-    return { isCanvasLocked, isCanvasLockedExcludePublishArchived };
+    return { isCanvasLocked, isCanvasLockedExcludePublishArchived, isCanvasLockedExcludePublish};
 }
 
 export default useCanvasLocked;
