@@ -902,8 +902,6 @@ const useWorkSpaceCanvas = () => {
                 }
                 setSearchParams({ expand: node?.data?.label.toLowerCase(), id: node?.data?.id });
                 handleNodeSelection(node);
-                dispatch(setGatorRenderData([]));
-                dispatch(setGatorValuesData([]));
                 setOpenDrawer(false);
                 return;
             } else if (node?.type === taskNodeTypes?.integrator) {
