@@ -152,6 +152,7 @@ export const styles = {
   }),
   taskAttempt: css({
     padding: "1px 4px 1px 4px",
+    marginTop: "-2px",
     backgroundColor: theme.colors.atmo3,
   }),
   copyVersion: css({
