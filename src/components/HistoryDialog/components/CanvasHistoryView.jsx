@@ -15,8 +15,8 @@ import {
     DUPLICATEPROJECT, 
     TEMPLATE, 
     APPROVED, 
-    GATOR_UPGRADE_ACTIONS,
-    GATOR_UPGRADE 
+    TASK_AND_GATOR_UPGRADE_ACTIONS,
+    TASK_AND_GATOR_UPGRADE 
 } from "@core/constants";
 import useHistoryDialog from "../useHistoryDialog";
 
@@ -156,7 +156,7 @@ const CanvasHistoryView = (props) => {
         return (
 
             <HvDialogContent className={`${styling.nodesUpgradeContainer}`}>
-                <HvTypography className={styling.taskCreated}>{GATOR_UPGRADE?.[canvas?.action]}</HvTypography>
+                <HvTypography className={styling.taskCreated}>{TASK_AND_GATOR_UPGRADE?.[canvas?.action]}</HvTypography>
                 <HvTag className={styling.tagStyle} label={canvas?.note} color={theme.colors.atmo2} />
             </HvDialogContent>
 
@@ -182,7 +182,7 @@ const CanvasHistoryView = (props) => {
                 {canvas?.action === WORKSPACE_CREATED && renderWorkSpaceCreated(canvas)}
                 {WORKSPACE_EDITED.includes(canvas?.action) && renderWorkSpaceEdited(canvas)}
                 {canvas?.action === WORKSPACE_PUBLISHED && renderWorkSpacePublished(canvas)}
-                {GATOR_UPGRADE_ACTIONS.includes(canvas?.action) && renderGatorUpgrade(canvas)}
+                {TASK_AND_GATOR_UPGRADE_ACTIONS.includes(canvas?.action) && renderGatorUpgrade(canvas)}
             </>
         );
     };

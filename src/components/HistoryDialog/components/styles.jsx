@@ -134,7 +134,7 @@ export const styles = {
   taskCreated: css({
     margin: "0px 5px 0px 24px",
     display: "flex",
-    marginTop:"-5px"
+    marginTop:"-4px"
   }),
   taskCreatedNoUser: css({
     margin: "0px 5px 0px 0px",
@@ -380,13 +380,13 @@ export const styles = {
     gap: "2px",
   }),
   tagStyle: css({
-    "& .HvTypography-root": {
+    "& .HvTag-label": {
       fontSize: theme.fontSizes.sm,
     },
     height: "20px",
   }),
   upgradeTagStyle: css({
-    "& .HvTypography-root": {
+    "& .HvTag-label": {
       fontSize: theme.fontSizes.sm,
       textDecoration: "line-through"
     },

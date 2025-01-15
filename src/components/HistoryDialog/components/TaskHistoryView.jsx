@@ -8,7 +8,7 @@ import { styles } from './styles';
 import { ICONS } from "@assets/icons/icons";
 import { Add, Play, Save, Edit, Next } from "@hitachivantara/uikit-react-icons";
 import { useTranslation } from "react-i18next";
-import { TASK_CREATED, GATOR_CREATED, SAVE_DRAFT, DISCARD_DRAFT, CALCULATED, NEW_CALCULATION, MARK_COMPLETED, AGGREGATOR, WORKSPACE, DUPLICATEPROJECT, COPY_PASTE_NODE, MCA, RESET, GATOR_UPGRADE_ACTIONS,GATOR_UPGRADE } from "@core/constants";
+import { TASK_CREATED, GATOR_CREATED, SAVE_DRAFT, DISCARD_DRAFT, CALCULATED, NEW_CALCULATION, MARK_COMPLETED, AGGREGATOR, WORKSPACE, DUPLICATEPROJECT, COPY_PASTE_NODE, MCA, RESET, TASK_AND_GATOR_UPGRADE_ACTIONS,TASK_AND_GATOR_UPGRADE } from "@core/constants";
 import useHistoryDialog from "../useHistoryDialog";
 
 
@@ -201,9 +201,9 @@ const TaskHistoryView = (props) => {
         const renderNodeUpgrade = (task) => {
             return (
                 <HvDialogContent className={styling.taskName}>
-                    <HvTypography className={styling.taskCreated}>{GATOR_UPGRADE?.[task?.action]}</HvTypography>
+                    <HvTypography className={styling.taskCreated}>{TASK_AND_GATOR_UPGRADE?.[task?.action]}</HvTypography>
                     {
-                        task.action !== GATOR_UPGRADE_ACTIONS[1] ?
+                        task.action !== TASK_AND_GATOR_UPGRADE_ACTIONS[1] && task.action !== TASK_AND_GATOR_UPGRADE_ACTIONS[3] ?
                             (<HvTag className={styling.tagStyle} label={task?.note} color={theme.colors.atmo2} />) :
                             (
                                 <>
@@ -241,7 +241,7 @@ const TaskHistoryView = (props) => {
                 {action === CALCULATED && renderCalculated(task)}
                 {action === NEW_CALCULATION && renderNewCalculation(task)}
                 {action === MARK_COMPLETED && renderMarkCompleted(task)}
-                {GATOR_UPGRADE_ACTIONS.includes(action) && renderGatorUpgrade(task)}
+                {TASK_AND_GATOR_UPGRADE_ACTIONS.includes(action) && renderGatorUpgrade(task)}
             </>
         );
     };
