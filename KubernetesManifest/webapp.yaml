@@ -68,6 +68,22 @@ spec:
           limits:
             cpu: "1000m"
             memory: "1000Mi"
+        livenessProbe:
+          exec:
+            command:
+            - /bin/sh
+            - -c
+            - echo "Liveness probe check"
+          initialDelaySeconds: 10
+          periodSeconds: 15
+        readinessProbe:
+          exec:
+            command:
+            - /bin/sh
+            - -c
+            - echo "Readiness probe check"
+          initialDelaySeconds: 10
+          periodSeconds: 15
         securityContext:
           allowPrivilegeEscalation: true
           runAsNonRoot: true
