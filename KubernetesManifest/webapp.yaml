@@ -2,13 +2,13 @@
 apiVersion: v1
 kind: Namespace
 metadata:
-  name: gridstar-$(rgName)
+  name: gridstar
 ---
 apiVersion: secrets-store.csi.x-k8s.io/v1
 kind: SecretProviderClass
 metadata:
   name: webapp-kv
-  namespace: gridstar-$(rgName)
+  namespace: gridstar
 spec:
   provider: azure
   parameters:
@@ -36,31 +36,31 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   labels:
-    app: gridstarapp
-  name: gridstarapp
-  namespace: gridstar-$(rgName)
+    app: webapp
+  name: webapp
+  namespace: gridstar
 spec:
   replicas: 1
   revisionHistoryLimit: 1
   selector:
     matchLabels:
-      app: gridstarapp
+      app: webapp
   template:
     metadata:
       labels:
-        app: gridstarapp
+        app: webapp
     spec:
       automountServiceAccountToken: false
       nodeSelector: 
         work : app
       containers:
-      - image: $(acrLoginServer)/gridstar.webapp:$(rgName)-$(Build.SourceVersion)
+      - image: $(acrLoginServer)/gridstar.webapp:$(envName)-$(Build.SourceVersion)
         imagePullPolicy: IfNotPresent
-        name: gridstarapp
+        name: webapp
         stdin: true
         tty: true
         ports:
-        - containerPort: 3000
+        - containerPort: 8080
         resources:
           requests: 
             cpu: "500m"
@@ -105,26 +105,26 @@ apiVersion: v1
 kind: Service
 metadata:
   labels:
-    app: gridstarapp
-  name: react-svc
-  namespace: gridstar-$(rgName)
+    app: webapp
+  name: webapp-svc
+  namespace: gridstar
 spec:
   ports:
   - protocol: TCP
     port: 80
-    targetPort: 3000
+    targetPort: 8080
   selector:
-    app: gridstarapp
+    app: webapp
   type: ClusterIP
 ---
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  name: react-ingress
-  namespace: gridstar-$(rgName)
+  name: webapp-ing
+  namespace: gridstar
   annotations:
     nginx.ingress.kubernetes.io/use-regex: "true"
-    cert-manager.io/cluster-issuer: letsencrypt
+    #cert-manager.io/cluster-issuer: letsencrypt
     nginx.ingress.kubernetes.io/enable-cors: $(AllowCORS)
     nginx.ingress.kubernetes.io/cors-allow-origin: $(AllowedCORSOrigins)
 spec:
@@ -132,7 +132,7 @@ spec:
   tls:
   - hosts:
     - $(hostName)
-    secretName: tls-secret
+    secretName: hvdcgridstarcert
   rules:
   - host: $(hostName)
     http:
@@ -141,7 +141,7 @@ spec:
         pathType: ImplementationSpecific
         backend:
           service:
-            name: react-svc
+            name: webapp-svc
             port:
               number: 80
 ---
@@ -149,7 +149,7 @@ apiVersion: autoscaling/v1
 kind: HorizontalPodAutoscaler
 metadata:
   name: webapphpa
-  namespace: gridstar-$(rgName)
+  namespace: gridstar
 spec: 
   scaleTargetRef:
     apiVersion: apps/v1
