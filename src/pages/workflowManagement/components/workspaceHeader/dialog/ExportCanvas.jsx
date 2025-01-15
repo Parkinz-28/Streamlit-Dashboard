@@ -13,7 +13,6 @@ import {
 } from "@hitachivantara/uikit-react-core";
 import { useTranslation } from "react-i18next";
 import { DocExcel } from "@hitachivantara/uikit-react-icons";
-import Divider from "@mui/material/Divider";
 
 import useExportCanvas from "./useExportCanvas";
 import { UNINITIALISED, AGGREGATOR } from "@core/constants";
@@ -56,8 +55,7 @@ const styles ={
   }),
   containerStyle: css({
     flex: "none",
-    paddingBottom: 8,
-    paddingTop: 16
+    paddingBottom: 8
   }),
   showCheck:css( {
     textAlign: "right",
@@ -212,9 +210,8 @@ const ExportCanvas = (props) => {
           className={styling.dialogTitle}
           disabled={nodeDetails === undefined}
         >
-          <HvTypography variant="xxsTitle">{t("ExportCanvas")}</HvTypography>
+          <HvTypography variant='label'>{t("ExportCanvas")}</HvTypography>
         </HvDialogTitle>
-        <Divider />
        { selectedAggreItems === undefined ? <HvLoading className={styling.loadingStyle} /> :
         <div className={styling.mainContainer}>
           {nodeDetails?.fn_get_saved_nodes_details.length === 0 || initialisedNodeCB === undefined ? '' :

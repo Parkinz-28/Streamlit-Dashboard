@@ -7,7 +7,6 @@ import {
   HvTypography,
   HvDialogContent,
   HvButton,
-  theme,
 } from "@hitachivantara/uikit-react-core";
 import { css } from '@emotion/css';
 import { ICONS } from "@assets/icons/icons";
@@ -34,13 +33,11 @@ const styling = {
     marginTop: "0px",
     overflowY: "scroll",
     minHeight: '400px',
-    maxHeight: '56vh',
-    padding: '16px 0 0 0',
+    maxHeight: '56vh'
   }),
   dialogTitle: css({
     flex: "none !important",
-    padding: "20px",
-    borderBottom: `3px solid ${theme.colors.atmo2}`
+    padding: "20px"
   }),
   parameterEmpty: css({
     fontSize: "10px",
@@ -91,7 +88,7 @@ const MinMaxDialogView = (props) => {
         className={styling.dialogTitle}
         customIcon={<img alt='' src={ICONS.PARAMETER_SMALL_ICON} />}
       >
-        {t("SelectParameters")}
+        <HvTypography variant="label"> {t("SelectParameters")} </HvTypography>
       </HvDialogTitle>
       <form
         onSubmit={handleSubmit(onSubmit)}

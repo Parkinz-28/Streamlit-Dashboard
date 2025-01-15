@@ -64,8 +64,9 @@ const ContextMenu = (props) => {
   const currentState = useSelector((state) => state.workspaceStore.nodeStatusObject);
 
   const calculateContextOptions = (id) => {
+    const isArresterNode = !!props.contextNode?.data?.additional_configuration?.arresterConfiguration
     let status = currentState[id] ?? props.contextNode?.data?.current_status ?? props.contextNode?.data?.default_status
-    if (props?.contextNode?.data?.additional_configuration?.isCalculationMenuHidden || props?.contextNode?.data?.additional_configuration?.isNonCalculatableTask) return []
+    if (props?.contextNode?.data?.additional_configuration?.isNonCalculatableTask) return []
     if (((status === taskExecutionStatus.Success || status === taskExecutionStatus.Failed)) && !isArresterNode  ) return [{ label: t("Recalculate"), id: RECALCULATE, icon: <Play /> }]
     if (status === taskExecutionStatus.New || status === taskExecutionStatus.Draft) return [{ label: t("Calculate"), id: CALCULATE, icon: <Play /> }]
     if (status === taskExecutionStatus.Initiated || status === taskExecutionStatus.Queued || status === taskExecutionStatus.Calculating) return [{ label: t("Calculate"), id: CALCULATE, icon: <Play />, disabled: true }]

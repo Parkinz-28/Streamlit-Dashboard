@@ -71,9 +71,6 @@ export const styles = {
   }),
   dialogTitle: css({
     maxHeight: "fit-content",
-    paddingTop: "20px",
-    marginBottom: "20px",
-    borderBottom: `2px solid ${theme.colors.atmo3}`,
   }),
   timeStyle: css({
     margin: "-35px 0px 0px 345px", //-36px given for TaskHistoryView.jsx

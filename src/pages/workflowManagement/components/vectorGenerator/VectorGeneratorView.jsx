@@ -72,15 +72,10 @@ const styles = {
   noParam: css({
     marginTop: "20px"
   }),
-  titleStyle: css({
-    borderBottom: `1px solid${theme.colors.atmo4}`,
-    padding: 16,
-  }),
   contentStyle: css({
     minHeight: 272,
     maxHeight: 300,
     padding: "0px 16px 0px 16px",
-    marginTop: 16,
   }),
   contentStyleNoParam: css({
     padding: "0px 16px 0px 16px",
@@ -116,7 +111,6 @@ const styles = {
     alignItems: "center"
   }),
   contentStylePreview: css({
-    marginTop: "16px",
     padding: 16
   }),
 };
@@ -219,9 +213,8 @@ const VectorGeneratorView = (props) => {
         <HvDialogTitle
           id="data-binding-title"
           customIcon={<img alt="" src={ICONS.VECTORGENERATOR} />}
-          className={classes.titleStyle}
         >
-          {`${t("VectorGenerator")}`}
+          <HvTypography variant="label">{`${t("VectorGenerator")}`}</HvTypography>
         </HvDialogTitle>
         {!isPreviewMode ? (
           <HvDialogContent className={hasAnyParameters ? classes.contentStyle : classes.contentStyleNoParam}>

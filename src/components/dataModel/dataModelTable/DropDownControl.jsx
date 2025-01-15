@@ -1,6 +1,6 @@
 import { updateControlPanelValues } from "@pages/workflowManagement/components/store/workspaceSlice";
 import React from "react";
-import { useDispatch, useSelector } from "react-redux";
+import { useDispatch } from "react-redux";
 import styles from './styles';
 import PropTypes from "prop-types";
 import { EventType } from "@core/constants";
@@ -21,7 +21,7 @@ function DropDownControl(props) {
   const styling = styles;
   const { getControlPermission } = useControlPermissionService();
   const hasAccessPermission = getControlPermission(AccessData.inputPanelAccess.accessId);
-  const isFileEstimationRequired =  useSelector((state) => !!state.workspaceStore.canvas.selectedNode.additional_configuration?.isFileEstimationRequired);
+
   return (
     <HvDropdownWrapper {...AccessData.inputPanelAccess} accessType={AccessType.readOnly}
       andAccess={readOnly}
@@ -46,8 +46,7 @@ function DropDownControl(props) {
             valueKey: valueKey,
             updateKey: "value",
             value: e?.label,
-            eventType: EventType.onChange,
-            isFileEstimationRequired: isFileEstimationRequired
+            eventType: EventType.onChange
         })
         );
       }}

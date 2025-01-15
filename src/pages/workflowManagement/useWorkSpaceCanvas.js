@@ -270,7 +270,7 @@ const useWorkSpaceCanvas = () => {
                 let progress = res.data.data.fn_batch_upgrade_progress[0].progress;
                 const {success, total_count} = progress;
                 if (success !== total_count) {
-                  dispatch(setBatchUpgradeProgress(`${success}/${total_count}`));
+                    dispatch(setBatchUpgradeProgress(`${success ?? 0}/${total_count}`));
                 } else {
                   dispatch(setBatchUpgradeProgress(""));
                   if (isTaskUpgradeInProgress) {
