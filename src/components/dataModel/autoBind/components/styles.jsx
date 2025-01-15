@@ -131,7 +131,7 @@ const styles = {
     },
   }),
   labelText: css({
-    margin: '20px 0 14px 0',
+    margin: '0 0 14px',
     alignItems: 'center'
   }),
   inputDefaultStyles: css({

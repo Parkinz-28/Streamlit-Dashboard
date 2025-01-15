@@ -172,6 +172,7 @@ export const BINDING_UNIQUE_VECTOR_VALUE =
 export const PATH = "path";
 export const INVALID_NUMBER = "Invalid number";
 export const SOURCEVALUE = "sourceValue";
+export const SOURCEUNIT = "sourceUnit";
 export const SOURCENODEID = "sourceNodeId";
 export const ALIAS_START = "[[";
 export const ALIAS_END = "]]";

@@ -56,7 +56,9 @@ const AutoBindView = (props) => {
         customIcon={<img alt="" src={ICONS.AUTOBIND} />}
         className={classes.titleStyle}
       >
-        {`${t("AutoBind")}`}
+        <HvTypography variant="label">
+          {t("AutoBind")}
+        </HvTypography> 
       </HvDialogTitle>
       <HvDialogContent className={classes.themeContainer} indentContent>
         <div className={classes.flexDisplay}>

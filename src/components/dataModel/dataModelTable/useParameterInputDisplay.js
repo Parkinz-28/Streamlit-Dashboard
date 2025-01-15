@@ -47,7 +47,6 @@ const useParameterInputDisplay = (props) => {
   const [showTextModel, setShowTextModel] = useState(false);
   const workSpaceNodes = useSelector((state) => state.workspaceStore.canvas.workSpace.Nodes);//need to remove
   const isArresterTask = useSelector((state) => !!state.workspaceStore.canvas.selectedNode.additional_configuration?.arresterConfiguration); 
-  const isFileEstimationRequired =  useSelector((state) => state.workspaceStore.canvas.selectedNode.additional_configuration?.isFileEstimationRequired ?? false);
   
   const getNodeInput = createSelector((state) => state.workspaceStore.canvas.selectedNode.Input , (nodeInput) => ({
       general_inputs: nodeInput.Input_jsonb["general_inputs"],
@@ -356,8 +355,7 @@ const useParameterInputDisplay = (props) => {
     label,
     currentStatus,
     studyResourceGroupId,
-    isArresterTask,
-    isFileEstimationRequired
+    isArresterTask
   };
 };
 export default useParameterInputDisplay;

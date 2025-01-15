@@ -1,5 +1,5 @@
 import React from "react";
-import { useDispatch, useSelector } from "react-redux";
+import { useDispatch } from "react-redux";
 import { updateControlPanelValues } from "@pages/workflowManagement/components/store/workspaceSlice";
 import { HvCheckBoxWrapper } from "@core/controls/Wrappers";
 import { AccessData, AccessType } from "@core/controlAccessIds";
@@ -11,7 +11,6 @@ function CheckBoxControl(props) {
   const dispatch = useDispatch();
   const { getControlPermission } = useControlPermissionService();
   const checkBoxPermission = getControlPermission(AccessData.inputPanelAccess.accessId);
-  const isFileEstimationRequired =  useSelector((state) => state.workspaceStore.canvas.selectedNode.additional_configuration?.isFileEstimationRequired ?? false);
   const styling = styles;
 
   const checkBoxChange = (value,eventType) => {
@@ -23,7 +22,6 @@ function CheckBoxControl(props) {
         updateKey: "value",
         value: value,
         eventType: eventType,
-        isFileEstimationRequired: isFileEstimationRequired
       })
     );
   };

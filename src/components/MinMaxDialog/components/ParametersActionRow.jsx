@@ -42,6 +42,12 @@ const styling = {
     width: '200px',
     marginLeft: '8px'
   }),
+  resetButton: css({
+    paddingRight: "25px"
+  }),
+  resetIcon: css({
+    maxHeight:"29px"
+  })
 }
 
 function ParametersActionRow({ 
@@ -113,10 +119,10 @@ function ParametersActionRow({
           id="resetParameter-btn"
           onClick={() => setSelectedParamsMap({...defaultParamsMap})}
           variant="secondaryGhost"
-          className={""}
+          className={styling.resetButton}
           disabled={!parameterGroups.length}
-          startIcon={<img alt="" src={ICONS.RESET_TO_DEFUALT} />}
         >
+          <img alt="" className={styling.resetIcon} src={ICONS.RESET_TO_DEFUALT} />
           {t("Reset")}
         </HvButtonWrapper>
         <HvCheckBoxWrapper {...AccessData.selectParameters}

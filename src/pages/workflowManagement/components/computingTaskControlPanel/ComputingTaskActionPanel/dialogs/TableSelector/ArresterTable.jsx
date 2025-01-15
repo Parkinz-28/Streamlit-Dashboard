@@ -9,6 +9,7 @@ import {
   HvDialogTitle,
   HvLoading,
   theme,
+  HvTypography
 } from "@hitachivantara/uikit-react-core";
 import FirstTableSelector from "./Fragments/FirstTableSelector";
 import SecondTableSelector from "./Fragments/SecondTableSelector";
@@ -58,8 +59,6 @@ const styles = {
     },
   }),
   dialogTitle: css({
-    padding: "16px 16px",
-    borderBottom: `1px solid ${theme.colors.atmo2}`,
     "& .HvDialogTitle-textWithIcon":{
       marginLeft: 4,
     }
@@ -72,7 +71,6 @@ const styles = {
   dialogContent: css({
     width: "auto",
     padding: "0px 16px 0px 16px",
-    marginTop: 16,
     marginLeft: 0,
   }),
   inputStyle: css({
@@ -140,7 +138,7 @@ const ArresterTable = (props) => {
         }
       >
         <HvDialogTitle className={styling.dialogTitle} customIcon={<Table />} variant="xxsTitle" >
-          {!toggleTableArresterWindow ? t("GeneralInputs") : t("ARRESTERTABLE") }
+          <HvTypography variant="label">{!toggleTableArresterWindow ? t("GeneralInputs") : t("ARRESTERTABLE") }</HvTypography>
         </HvDialogTitle>
         <HvDialogContent indentContent className={styling.dialogContent}>
           {!toggleTableArresterWindow ? (

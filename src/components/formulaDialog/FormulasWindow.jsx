@@ -58,10 +58,6 @@ function FormulasWindow(props) {
         minWidth: 30,
       },
     }),
-    titleStyle: css({
-      height: 64,
-      borderBottom: `2px solid ${theme.colors.atmo2}`,
-    }),
     contentStyle: css({
       marginLeft: 0,
       minHeight: 272,
@@ -86,7 +82,6 @@ function FormulasWindow(props) {
       margin: "5px 10px 5px 0px",
     }),
     topMargin: css({
-      marginTop: 8,
       paddingTop: "0px !important"
     }),
     rightMargin: css({
@@ -144,7 +139,9 @@ function FormulasWindow(props) {
         customIcon={<img alt="formulaIcon" src={ICONS.FORMULAICON} />}
         className={classes.titleStyle}
       >
-        {t("Formulas")}
+        <HvTypography variant="label">
+          {t("Formulas")}
+        </HvTypography> 
       </HvDialogTitle>
       <HvDialogContent indentContent className={classes.contentStyle}>
         <HvGrid container classes={{ root: classes.containerStyle }}>

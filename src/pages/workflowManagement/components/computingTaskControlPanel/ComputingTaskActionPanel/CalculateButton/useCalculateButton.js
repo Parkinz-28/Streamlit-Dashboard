@@ -42,13 +42,8 @@ const useCalculateButton = (props) => {
   const numberOfFiles = useSelector((state) => state.workspaceStore.canvas.selectedNode.Input?.numberOfFiles);
   const isDirty = useSelector((state) => state.workspaceStore.canvas?.selectedNode?.Input.IsInputDirty);
   const isInputsHasAnyValidationErrors = useSelector((state) => state.workspaceStore.canvas.selectedNode?.Input?.isInputsHasAnyValidationErrors);
-  const {taskId, taskName} = useSelector((store) => {
-    const nodeDetails = store.workspaceStore.canvas.selectedNode.nodeDetails;
-    return {
-      taskId: nodeDetails?.data?.taskId,
-      taskName: nodeDetails?.data?.taskName,
-    };
-  });
+  const taskId = useSelector((state) => state.workspaceStore.canvas.selectedNode?.nodeDetails?.data?.taskId);
+  const taskName = useSelector((state) => state.workspaceStore.canvas.selectedNode?.nodeDetails?.data?.taskName);
   const isAggregatorPanelDirty = useSelector((state) => state.gatorStore.IsAggreInputDirty);
   const taskInstanceId = searchParams?.get(ID);
   const expandParamLabel = searchParams?.get(EXPAND);

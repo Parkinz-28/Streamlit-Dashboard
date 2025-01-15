@@ -55,8 +55,6 @@ const styles = {
   }),
   titleStyle: css({
     height: 75,
-    borderBottom: "3px solid #F0F0F0",
-    marginBottom: 20,
   }),
   contentStyle: css({
     padding: "none",
@@ -626,7 +624,9 @@ const DataBindingView = (props) => {
         customIcon={<img alt="" src={ICONS.BINDTITLE} />}
         className={classes.titleStyle}
       >
-        {`${t("BindingTitle")}${props.title}`}
+          <HvTypography variant="label">
+            {`${t("BindingTitle")}${props.title}`}
+          </HvTypography> 
       </HvDialogTitle>
       {isLoading ? (
         <HvLoading className={classes.loader} />

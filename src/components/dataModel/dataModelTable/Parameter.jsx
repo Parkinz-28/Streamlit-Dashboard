@@ -154,7 +154,6 @@ const Parameter = (props) => {
 
   const { getControlPermission } = useControlPermissionService();
   const hasAccessPermission = getControlPermission(AccessData.inputPanelAccess.accessId);
-  const isFileEstimationRequired =  useSelector((state) => state.workspaceStore.canvas.selectedNode.additional_configuration?.isFileEstimationRequired ?? false);
   const unitColumnNotRequired =  useSelector((state) => state.workspaceStore.canvas.selectedNode.additional_configuration?.unitColumnNotRequiredForInputs ?? false);
 
 
@@ -422,8 +421,7 @@ const Parameter = (props) => {
                       valueKey: "tolPctMin",
                       updateKey: "value",
                       value: parsedValue,
-                      eventType: e?.type,
-                      isFileEstimationRequired: isFileEstimationRequired
+                      eventType: e?.type
                     })
                   );
                 }
@@ -447,8 +445,7 @@ const Parameter = (props) => {
                       valueKey: "tolPctMax",
                       updateKey: "value",
                       value: parsedValue,
-                      eventType: e?.type,
-                      isFileEstimationRequired: isFileEstimationRequired
+                      eventType: e?.type
                     })
                   );
                 }
