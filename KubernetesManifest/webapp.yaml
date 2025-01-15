@@ -87,8 +87,8 @@ spec:
         securityContext:
           allowPrivilegeEscalation: true
           runAsNonRoot: true
-          runAsUser: 1000
-          runAsGroup: 1000    
+          runAsUser: 998
+          runAsGroup: 995
         volumeMounts:
           - name: tls-certs
             mountPath: /etc/tls
