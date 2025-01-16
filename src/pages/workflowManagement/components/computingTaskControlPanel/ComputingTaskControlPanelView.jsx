@@ -158,7 +158,6 @@ function ComputingTaskControlPanelView(props) {
       width: "100%",
     }),
     panelHeader: css({
-      height: "50px",
       justifyContent: "space-between",
       display: "flex",
       borderBottom: `2px solid ${theme.colors.atmo3}`,
