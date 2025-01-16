@@ -28,11 +28,11 @@ const FileInputSection = () => {
   }, [inDataModel, inputMetadata]);
 
   //For testing: will remove
-  const sources = sourcesU.map(source => source.node_id === 3 ? {...source, node_id: 4000} : source);
+  const sources = sourcesU.map(source => source.node_id === 100 ? {...source, node_id: 4000} : source);
 
   /**
    * Method to render button for edit sources
-   * @returns 
+   * @returns
    */
   const editSourceButton = (
     <HvButton className={classes.editSourceBtn} variant="semantic">
@@ -43,7 +43,7 @@ const FileInputSection = () => {
 
   /**
    * Method to render input banner/header for the input section.
-   * @returns 
+   * @returns
    */
   const renderInputBanner = () => {
     return (
@@ -58,13 +58,13 @@ const FileInputSection = () => {
       </div>
     );
   };
-  
+
   return (
     <div className={classes.input}>
       {renderInputBanner()}
       {!inDataModel && <HvLoading className={classes.loader} />}
       {
-        inDataModel && 
+        inDataModel &&
         <div className={classes.inputContainer}>
           <DataModelTable />
           {
@@ -74,7 +74,7 @@ const FileInputSection = () => {
           }
         </div>
       }
-    </div>  
+    </div>
   );
 };
 

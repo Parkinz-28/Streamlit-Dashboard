@@ -384,8 +384,7 @@ function ComputingTaskControlPanelView(props) {
     executionStatus === taskExecutionStatus.Uninitialized;
 
   //condition to display the edit parameter button
-  //INFO: for temporary purpose we are using the isAddParameterButton flag but in next story need to new flag which come from the backend
-  const isEditParameterBtnVisible = additionalConfigurationDetails?.isAddParameterButton && (nodeStatus === taskExecutionStatus.Draft || nodeStatus === taskExecutionStatus.Failed);
+  const isEditParameterBtnVisible = !additionalConfigurationDetails?.isParametersNotEditable && additionalConfigurationDetails?.isAddParameterButton && (nodeStatus === taskExecutionStatus.New || nodeStatus === taskExecutionStatus.Draft);
 
   const showFormulaIcon = () => {
     if(statusEqualityCheck(executionStatus, taskExecutionStatus.Calculating) || currentExecutingStatus(nodeStatus)){
@@ -397,7 +396,7 @@ function ComputingTaskControlPanelView(props) {
     }
   };
   const bannerDisplayed = isCanvasLocked ? classes.expandedWithBanner : classes.expanded;
-  
+
   const renderAutoBindButton = () => {
     return isAutoBindButtonVisible &&
       (
@@ -712,6 +711,7 @@ function ComputingTaskControlPanelView(props) {
                           variant="semantic"
                           startIcon={<List />}
                           aria-label="Edit Parameter"
+                          onClick={onAddParameterClick}
                         >
                           {t("EditParameter")}
                         </HvButtonWrapper>
@@ -728,11 +728,11 @@ function ComputingTaskControlPanelView(props) {
                   ""
                 )}
                 {
-                  isRecalculationNeeded && 
+                  isRecalculationNeeded &&
                   <div className={classes.recalculationBadge}>
                     <Fail/>
                     {t("NewDataAvailable")}
-                    <HvButton 
+                    <HvButton
                       onClick={()=>{initiateRecalculation()}}
                       className={classes.recalculationButton}
                     >
@@ -814,6 +814,7 @@ function ComputingTaskControlPanelView(props) {
           closeDialog={closeMinMaxDialog}
           handleApiResponse={handleApiResponse}
           setIsLoading={setIsLoading}
+          isEditParameterMode={isEditParameterBtnVisible}
         />
       )}
 
@@ -857,7 +858,7 @@ function ComputingTaskControlPanelView(props) {
 }
 ComputingTaskControlPanelView.propTypes = {
   taskId : PropTypes.number,
-  updatedTime: PropTypes.string,
+  updatedTime: PropTypes.string
 };
 
 export default React.memo(ComputingTaskControlPanelView);

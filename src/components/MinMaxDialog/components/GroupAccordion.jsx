@@ -51,13 +51,14 @@ const styling = {
   }),
 };
 
-const GroupAccordionInner = React.memo(({ 
-  group, 
+const GroupAccordionInner = React.memo(({
+  group,
   selectedParamsMap,
-  defaultParamsMap, 
-  preventDefaultParameterDeselection, 
+  defaultParamsMap,
+  preventDefaultParameterDeselection,
   parameterCheckboxChange,
 }) => {
+
   // get the list of parameters of the group (to be rendered as checkboxes)
   const parameters = useMemo(() => {
     return Object.values(group)
@@ -87,7 +88,7 @@ const GroupAccordionInner = React.memo(({
       </AccordionSummary>
       <AccordionDetails key={group.displayName} className={styling.dataAccordionTable}>
         {parameters.map((parameter) => (
-          <ParameterCheckbox 
+          <ParameterCheckbox
             key={parameter.key}
             parameter={parameter}
             selected={selectedParamsMap[parameter.key]}
@@ -112,11 +113,11 @@ GroupAccordionInner.propTypes = {
 // the reason we do this, as the parent gives us the overall selection map (paramters selected from all groups)
 // but when any param from a different group is selected / unselected, we really don't want to render everything again in every accordion
 // so, we limit the unnecessary re-renders to just the wrapper component, and have this wrapper intelligently pass props to the inner component
-function GroupAccordion({ 
-  group, 
-  overallSelectedParamsMap, 
-  defaultParamsMap, 
-  preventDefaultParameterDeselection, 
+function GroupAccordion({
+  group,
+  overallSelectedParamsMap,
+  defaultParamsMap,
+  preventDefaultParameterDeselection,
   parameterCheckboxChange,
 }) {
   // keep own state of selected params map --> this represents ONLY the parameters that are specific to this group
@@ -130,15 +131,15 @@ function GroupAccordion({
       .map(key => [key, true])
   );
 
-  // only if we actually need to update state, do we update state, 
+  // only if we actually need to update state, do we update state,
   // otherwise, we don't touch the state which will passed as prop, thus avoiding re-renders of the child
-  if (Object.keys(latestSelectedParamsMap).length !== Object.keys(selectedParamsMap).length 
+  if (Object.keys(latestSelectedParamsMap).length !== Object.keys(selectedParamsMap).length
       || !Object.keys(latestSelectedParamsMap).every(key => selectedParamsMap[key])) {
     setSelectedParamsMap(latestSelectedParamsMap);
   }
 
   return (
-    <GroupAccordionInner 
+    <GroupAccordionInner
       group={group}
       selectedParamsMap={selectedParamsMap}
       defaultParamsMap={defaultParamsMap}

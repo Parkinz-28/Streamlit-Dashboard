@@ -524,3 +524,12 @@ export const GET_NODE_SELECTOR_BINDING_OPTIONS = gql`query fn_get_node_selector_
     param_for_data_binding
   }
 }`;
+
+export const GET_MMNT_TASK_INSTANCE_METADATA = gql`query GetMmntTaskInstanceMetadata($workspace_id: Int!, $task_instance_id: Int!) {
+  get_mmnt_task_instance_metadata(args: {p_workspace_id: $workspace_id, p_task_instance_id: $task_instance_id}) {
+    source_node_ids
+    param_names
+    tasktype
+  }
+}`
+
