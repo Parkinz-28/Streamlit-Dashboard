@@ -330,6 +330,7 @@ const Parameter = (props) => {
               parameterDetails={parameterDetails}
               nodeSelectorFilter={parameterDetails?.value?.nodeSelectorFilter}
               initInputKeys={initInputValues[parameterKey]}
+              isEnabled={parameterDetails["value"]?.isEnabled}
             />
           )
         }
