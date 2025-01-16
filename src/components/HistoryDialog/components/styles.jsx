@@ -82,6 +82,7 @@ export const styles = {
   }),
   toolStyle: css({
     display: "flex",
+    paddingLeft: "13px"
   }),
   toolStyleNoUser: css({
     margin: "0px 0px 0px 10px",
@@ -279,7 +280,7 @@ export const styles = {
     display: "flex",
   }),
   TaskHistorySectionStyle: css({
-    margin: "10px 0px 20px 0px",
+    margin: "10px 0px 20px 4px",
   }),
   TaskHistoryTaskName: css({
     display: "flex",

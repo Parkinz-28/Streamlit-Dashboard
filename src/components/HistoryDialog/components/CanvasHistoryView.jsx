@@ -165,6 +165,7 @@ const CanvasHistoryView = (props) => {
 
     const renderGatorUpgrade = (canvas) => {
         return (
+            (canvas?.note !== "" && canvas?.note !== null && 
             <div className={styling.sectionStyle}>
                 <HvTypography className={styling.toolComputingStyle} variant="vizTextDisabled">
                     <img alt="" src={ICONS.UPGRADE} />
@@ -172,7 +173,7 @@ const CanvasHistoryView = (props) => {
                 {renderUserName(canvas ,"creator-name")}
                 {renderCanvasDate(canvas)}
                 {renderNodeUpgrade(canvas)}
-            </div>
+            </div>)
         );
     }
 
