@@ -53,9 +53,9 @@ const useProjectManagement = () => {
     {
       onCompleted: (res) => {
         dispatch(setPinnedProjects(res?.get_pinned_projects))
-      }
-    },
-    { fetchPolicy: "no-cache" }
+      },
+      fetchPolicy: "no-cache"
+    }
   );
 
   useEffect(() => {
@@ -73,10 +73,9 @@ const useProjectManagement = () => {
           userid: instance.getActiveAccount()?.idTokenClaims?.oid,
           orderby: orderBy || null,
         },
-      },
-      {
         fetchPolicy: 'network-only',
-      });
+      }
+    );
   }
 
   const Navigate = useNavigate();
@@ -121,10 +120,9 @@ const useProjectManagement = () => {
           userid: instance.getActiveAccount()?.idTokenClaims?.oid,
           orderby: orderBy || null,
         },
-      },
-      {
         fetchPolicy: 'network-only',
-      });
+      }
+    );
   }
   const getProjects = (options = {}) => {
     const {
@@ -148,8 +146,6 @@ const useProjectManagement = () => {
           filter_offset: null,
           user_id: instance.getActiveAccount()?.idTokenClaims?.oid
         },
-      },
-      {
         fetchPolicy: 'network-only',
       }
     )
