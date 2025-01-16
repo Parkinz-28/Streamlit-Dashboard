@@ -67,15 +67,12 @@ const useComputingTaskControlPanel = (props) => {
 
   const getNodeDetails = createSelector((state)=> state.workspaceStore.canvas.selectedNode?.nodeDetails,(nodeDetails)=> ({
       label: nodeDetails?.data?.label,
-      description: nodeDetails?.data?.description,
       taskId: nodeDetails?.data?.taskId,
       taskName: nodeDetails?.data?.taskName,
-      nodeIcons: nodeDetails?.data?.node_icons,
-      studyResourceGroupId: nodeDetails?.data?.study_resource_group_id,
       nodeDetails: nodeDetails
   }));
 
-  const {label, description, taskId, taskName, nodeIcons, studyResourceGroupId, nodeDetails} = useSelector(getNodeDetails);
+  const {label,taskId, taskName, nodeDetails} = useSelector(getNodeDetails);
   const showHideVectorGenerator = useSelector((state) => state.workspaceStore.showVectorGenerator);
   const arresterError = useSelector((state) => state.workspaceStore.arresterError);
   const isPublished = useSelector((state) => state.workspaceStore.isPublished);
@@ -105,6 +102,8 @@ const useComputingTaskControlPanel = (props) => {
   const [newCalculateButtonVisible, setNewCalculateButtonVisible] = useState(false);
   const [executionStatus, setExecutionStatus] = useState(taskExecutionStatus.NotStarted);
   const [inputSearchText, setInputSearchText] = useState("");
+  const [taskDescription, setTaskDescription] = useState("");
+  const [nodeIcons, setNodeIcons] = useState("");
 
   const versionNum = useSelector((state) => state.workspaceStore.canvas.selectedNode.versionDetails);
   const isDecommissioned = useSelector((state) => state.workspaceStore.canvas.selectedNode.versionDetails?.is_decommisioned ?? false);
@@ -231,6 +230,8 @@ const useComputingTaskControlPanel = (props) => {
     }, {
       fetchPolicy: 'network-only'
     }).then((res) => {
+       setTaskDescription(res?.data?.get_task_instance_data?.[0]?.task?.description)
+       setNodeIcons(res?.data?.get_task_instance_data?.[0]?.task?.node_icons)
        const updatedData = handlePanelResponseData(res?.data, null);
        setInputMetaData(Object.keys(updatedData?.in_metadata ?? {}).length ? updatedData?.in_metadata : initialInputMetaData);
        dispatch(setPossibleSources(res?.data?.possible_sources));
@@ -521,9 +522,7 @@ const useComputingTaskControlPanel = (props) => {
     isInputsHasAnyValidationErrors, isFormulaGenerated,
     inputMetaDataDetails, hasFormulaErrors, setIsDiscard, autoBindClickHandler, versionNum,
     taskId,
-    studyResourceGroupId,
     taskName,
-    description,
     label,
     taskInstanceId,
     isCanvasLocked,
@@ -532,7 +531,8 @@ const useComputingTaskControlPanel = (props) => {
     inputSearchText,
     setInputSearchText,
     isRecalculationNeeded,
-    initiateRecalculation
+    initiateRecalculation,
+    taskDescription
   };
 };
 

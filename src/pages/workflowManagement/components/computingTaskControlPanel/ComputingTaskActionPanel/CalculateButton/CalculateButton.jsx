@@ -9,8 +9,6 @@ import { taskExecutionStatus } from "@core/enums";
 import {
   EXPORT_TO_CSV,
   DOWNLOAD_ASSETS,
-  MCA_OFF, 
-  MCA_ON,
   TASK_HISTORY,
 } from "@core/constants";
 import styled, { keyframes } from "styled-components";
@@ -74,7 +72,6 @@ function CalculateButton(props) {
     enableInputControlPanel,
     calculateClicked,
     numberOfFiles,
-    taskName,
     isCanvasLocked,
     isArresterTask,
     additionalConfigurationDetails
@@ -155,7 +152,7 @@ function CalculateButton(props) {
   const checkedForDisable = (isArresterTask && (executionStatus === "" || executionStatus === taskExecutionStatus.NotSaved)) || props.hasFormulaErrors || calculateClicked;
   const copyedCheck = checkedForDisable ||  (executionStatus === taskExecutionStatus.CopiedNotSaved && copiedNodeCurrentStatus === taskExecutionStatus.Uninitialized);
   const executionStatusCheck = copyedCheck || executionStatus === taskExecutionStatus.Uninitialized || executionStatus === taskExecutionStatus.PreparationNeeded;
-  const checkAllStatus = executionStatusCheck || (taskName === MCA_OFF || taskName === MCA_ON) || numberOfFiles === 0 || inFiles?.length === 0;
+  const checkAllStatus = executionStatusCheck ||numberOfFiles === 0 || inFiles?.length === 0;
 
   return (
     <>

@@ -100,7 +100,6 @@ function ComputingTaskControlPanelView(props) {
     autoBindClickHandler,
     versionNum,
     taskName,
-    description,
     label,
     taskInstanceId,
     isCanvasLocked,
@@ -109,7 +108,8 @@ function ComputingTaskControlPanelView(props) {
     inputSearchText,
     setInputSearchText,
     isRecalculationNeeded,
-    initiateRecalculation
+    initiateRecalculation,
+    taskDescription
   } = useComputingTaskControlPanel(props);
 
   const isVectorGenerated =
@@ -642,7 +642,7 @@ function ComputingTaskControlPanelView(props) {
                     {t("DerivedFrom")}: {taskName} {t("v")}{versionNum?.ts_version}
                   </HvTypography>
                   <HvTypography variant="body">
-                    {description}
+                    {taskDescription}
                   </HvTypography>
                   <HvTypography
                     className={classes.versionGroup}

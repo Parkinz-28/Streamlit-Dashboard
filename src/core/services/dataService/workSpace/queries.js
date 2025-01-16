@@ -50,6 +50,7 @@ query GetStudyResourceGroups($study_id: Int!) {
       node_icons
       default_status
       revision
+      additional_configuration
       __typename
     }
     __typename
@@ -135,10 +136,14 @@ export const GET_TASK_DETAILS = gql`query GetTaskInstanceData($workspace_id: Int
       is_vector_validation
       additional_configuration
     task{
+      task_name
       task_id
       ts_version:version
       gs_version:revision
       is_decommisioned
+      description
+      node_icons
+      study_resource_group_id
     }
     task_instance{
       is_recalculation_needed
