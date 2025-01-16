@@ -680,7 +680,7 @@ function ComputingTaskControlPanelView(props) {
                 {checkEditWorkSpacePriv &&
                   !isCanvasLocked &&
                   !loadingInOut && !isLoading &&
-                  executionStatus === DRAFT_NODE && !checkCalculatingStatus && (
+                  nodeStatus === DRAFT_NODE && !checkCalculatingStatus && (
                     <HvButtonWrapper {...AccessData.controlPanelDiscardDraftBtn}
                       id={"discard-draft-btn"}
                       variant="secondaryGhost"
