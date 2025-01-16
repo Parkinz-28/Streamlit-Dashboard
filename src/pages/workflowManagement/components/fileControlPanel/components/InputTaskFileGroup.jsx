@@ -1,16 +1,19 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router-dom";
-import { HvAccordion, HvCheckBox, HvListContainer, HvListItem, HvTypography } from "@hitachivantara/uikit-react-core";
+import { Accordion, AccordionDetails, AccordionSummary } from "@mui/material";
+import { Down } from "@hitachivantara/uikit-react-icons";
+import { HvCheckBox, HvListItem, HvTypography } from "@hitachivantara/uikit-react-core";
 import useCanvasLocked from "@customHooks/useCanvasLocked";
 import { ID } from "@core/constants";
 import { taskExecutionStatus } from "@core/enums";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { setInFileValue } from "@pages/workflowManagement/components/store/workspaceSlice";
-import PropTypes from "prop-types";
 import fileInputOutputStyles from "../styles/FileInputOutputStyles";
 import InputTaskFileItem from "./InputTaskFileItem";
+import ValidationErrorIcon from "./ValidationErrorIcon";
+import PropTypes from "prop-types";
 
 /**
  * Layout to render the row for each selected source task node
@@ -29,6 +32,12 @@ const InputTaskFileGroup = ({ source }) => {
   const [selectedSourceFiles, setSelectedSourceFiles] = useState([]);
 
   const initInputValues = useSelector((store) => store.workspaceStore.canvas.selectedNode?.Input?.initInputValues);
+  const isDirty = useSelector((state) => state.workspaceStore.canvas?.selectedNode?.Input.IsInputDirty);
+  const nodesInCanvas = useSelector((store) => store.workspaceStore.canvas.workSpace?.Nodes);
+
+  const isSourceInCanvas = useMemo(() => {
+    return nodesInCanvas?.some((node) => node?.data?.id == source.node_id);
+  }, [source]); 
 
   // declared all dependent initial here
   const taskInstanceId = searchParams?.get(ID);
@@ -41,7 +50,7 @@ const InputTaskFileGroup = ({ source }) => {
   const isInputDisabled = currentExecutingStatus || isCanvasLocked || isexcutionSuccessorFailed;
 
   useEffect(() => {   
-    if(inFilesValue?.length === 0){
+    if(inFilesValue?.length === 0 && isDirty){
       displayErrorSnackBar(t("AtLeastOneFileSelected"));
     };
     const groupedFiles = sourceFiles?.filter(file => inFilesValue?.includes(file.path))?.map(file => file.path) || [];
@@ -62,7 +71,7 @@ const InputTaskFileGroup = ({ source }) => {
       files.push(selectedValue);
     };
     const inFiles = {...initInputValues?.in_files, value: [...files]};
-    dispatch(setInFileValue({...initInputValues, in_files: inFiles}));//TODO
+    dispatch(setInFileValue({...initInputValues, in_files: inFiles}));
   };
 
   /**
@@ -77,7 +86,7 @@ const InputTaskFileGroup = ({ source }) => {
       updatedFiles = inFilesValue?.filter(file => !files.includes(file));
     };
     const inFiles = {...initInputValues?.in_files, value: [...updatedFiles]};
-    dispatch(setInFileValue({...initInputValues, in_files: inFiles}));//TODO
+    dispatch(setInFileValue({...initInputValues, in_files: inFiles}));
   };
 
   /**
@@ -89,40 +98,55 @@ const InputTaskFileGroup = ({ source }) => {
     </HvListItem>
   );
 
+  const renderAccordionLabel = (
+    <>
+      <HvCheckBox
+        label={source.node_name}
+        onClick={(e) => e.stopPropagation()}
+        className={classes.inputRowLabel}
+        indeterminate={sourceFiles?.length > selectedSourceFiles.length && selectedSourceFiles.length > 0}
+        checked={sourceFiles?.length === selectedSourceFiles.length || isSourceFilesNotAvailable}
+        onChange={toggleSelectAll}
+        disabled={isSourceFilesNotAvailable || isInputDisabled}
+      />
+      <ValidationErrorIcon isValid={!isSourceInCanvas} />
+    </>
+  );
+
   return (
-    <HvAccordion
-      className={classes.accordionStyle}
-      label={
-        <HvCheckBox
-          label={source.node_name}
-          onClick={(e) => e.stopPropagation()}
-          classes={{
-            label: classes.inputRowLabel
-          }}
-          indeterminate={sourceFiles?.length > selectedSourceFiles.length && selectedSourceFiles.length > 0}
-          checked={sourceFiles?.length === selectedSourceFiles.length || isSourceFilesNotAvailable}
-          onChange={toggleSelectAll}
-          disabled={isSourceFilesNotAvailable || isInputDisabled}
-        />
-      }
+    <Accordion
+      className={classes.accordionHeader}
+      classes={{ root: classes.accordionRoot }}
+      defaultExpanded
+      data-error={!isSourceInCanvas} //this is for validation style
+      key={source.node_id}
     >
-      <HvListContainer>
+      <AccordionSummary
+        expandIcon={<Down />}
+        className={classes.accordionContainer}
+        classes={{
+          root: classes.accordionPadding
+        }}
+        data-error={!isSourceInCanvas} //this is for validation style
+      >
+        {renderAccordionLabel}
+      </AccordionSummary>
+      <AccordionDetails className={classes.dataAccordionTable}>
         {
           isSourceFilesNotAvailable ? renderNoFile : sourceFiles?.map(file => (
             <InputTaskFileItem
-              name={file.name}
-              path={file.path}
-              size={file.size}
+              file={file}
               onSelection={onFileSelection}
               isChecked={selectedSourceFiles?.includes(file.path)}
               targetLabel={source.node_name}
               targetNodeId={source.node_id}
+              isValid={!isSourceInCanvas}
               key={file.path}
             />
           ))
         }
-      </HvListContainer>
-    </HvAccordion>
+      </AccordionDetails>
+    </Accordion>
   );
 };
 

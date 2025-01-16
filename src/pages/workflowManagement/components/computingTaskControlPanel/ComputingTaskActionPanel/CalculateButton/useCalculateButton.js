@@ -49,9 +49,10 @@ const useCalculateButton = (props) => {
   const expandParamLabel = searchParams?.get(EXPAND);
   const historyParamId = searchParams?.get(HISTORY);
   const { handlePanelResponseData } = useDataProcessing();
-  const updatedNodeStatus = useSelector((state) => state.workspaceStore.nodeStatusObject?.[taskInstanceId])
-  const isArresterTask = useSelector((state) => !!state.workspaceStore.canvas.selectedNode.additional_configuration?.arresterConfiguration); 
-
+  const updatedNodeStatus = useSelector((state) => state.workspaceStore.nodeStatusObject?.[taskInstanceId]);
+  const additionalConfigurationDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.additional_configuration);
+  const isArresterTask = useSelector((state) => !!state.workspaceStore.canvas.selectedNode.additional_configuration?.arresterConfiguration);
+  
   useEffect(() => {
     setExecutionStatus(updatedNodeStatus)
     if (updatedNodeStatus == taskExecutionStatus.Queued
@@ -203,7 +204,7 @@ const useCalculateButton = (props) => {
 
   return {
     calculateClicked, handleCancelRunningExecution, handleCalculate, calculating, executionStatus, onDownloadClick, isDownloadDialogOpened, closeDownload, selectOption, isAssetDialogOpened, closeAsset, enableInputControlPanel,
-    numberOfFiles, taskId, taskName, isCanvasLocked, isArresterTask
+    numberOfFiles, taskId, taskName, isCanvasLocked, isArresterTask, additionalConfigurationDetails
   };
 };
 

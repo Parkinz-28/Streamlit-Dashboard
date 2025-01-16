@@ -76,7 +76,8 @@ function CalculateButton(props) {
     numberOfFiles,
     taskName,
     isCanvasLocked,
-    isArresterTask
+    isArresterTask,
+    additionalConfigurationDetails
   } = useCalculateButton(props);
 
   const styles = {
@@ -122,6 +123,13 @@ function CalculateButton(props) {
     return message;
   };
 
+  const exportToCSVRender = additionalConfigurationDetails?.IsFileProcessor ? [] : [{
+    label: t("ExportToCSV"),
+    name: EXPORT_TO_CSV,
+    disabled: executionStatus === taskExecutionStatus.Failed,
+    icon: <DocCSV />,
+  }];
+
   const dropDownMenus =[
   {
     label: t("TaskHistoryLabel"),
@@ -139,12 +147,7 @@ function CalculateButton(props) {
       icon: <Download />,
       id: "DownloadAssetsBtn"
     },
-    {
-      label: t("ExportToCSV"),
-      name: EXPORT_TO_CSV,
-      disabled:(executionStatus === taskExecutionStatus.Failed)?true:false,
-      icon: <DocCSV />,
-    }
+    ...exportToCSVRender
   ] 
   : [])
 ]

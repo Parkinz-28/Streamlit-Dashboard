@@ -14,7 +14,7 @@ import fileInputOutputStyles from "../styles/FileInputOutputStyles";
 import { setAssetList } from "../../store/workspaceSlice";
 import PropTypes from "prop-types";
 
-const OutputFiles = ({executionStatus}) => {
+const OutputFiles = ({executionStatus, handleOpenDownloadAsset}) => {
   //declared all predefined initial here
   const classes = fileInputOutputStyles;
   const { t } = useTranslation();
@@ -71,11 +71,11 @@ const OutputFiles = ({executionStatus}) => {
       <div className={classes.outputFileSection}>
         <img src={isSuccessStatus ? ICONS.DOCBLUE : ICONS.DOC} alt="doc-icon" />
         <HvTypography className={isSuccessStatus ? classes.downloadTextColor : classes.outputFolderText} variant="normalText">
-          {isSuccessStatus ? "THE MOST AMAZING FILE.FILE" : calculateGenerateAssetText}
+          {isSuccessStatus ? matFiles[0]?.fileName?.toUpperCase() : calculateGenerateAssetText}
         </HvTypography>
         {
           isSuccessStatus && (
-            <HvButton className={classes.downloadButton} variant="primaryGhost">
+            <HvButton className={classes.downloadButton} variant="primaryGhost" onClick={handleOpenDownloadAsset}>
               {t("Download")}
             </HvButton>
           )
@@ -86,7 +86,7 @@ const OutputFiles = ({executionStatus}) => {
 
   const renderOutput = isSuccessStatus && matFiles?.length > 1 ?
     (
-      <div className={classes.collectorOutputContainer}>
+      <div className={classes.outputContainer}>
         <HvListContainer>
           {
             matFiles?.map((fileDetail) => (
@@ -111,7 +111,8 @@ const OutputFiles = ({executionStatus}) => {
 };
 
 OutputFiles.propTypes = {
-  executionStatus: PropTypes.string
+  executionStatus: PropTypes.string,
+  handleOpenDownloadAsset: PropTypes.func
 };
 
 export default OutputFiles;

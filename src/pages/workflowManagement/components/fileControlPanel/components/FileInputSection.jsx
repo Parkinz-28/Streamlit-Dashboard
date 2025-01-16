@@ -20,11 +20,15 @@ const FileInputSection = () => {
   //declared all selector here
   const inDataModel = useSelector((store) => store.workspaceStore.canvas.selectedNode?.Input?.Input_jsonb);
   const inputMetadata = useSelector((store) => store.workspaceStore.canvas.selectedNode?.InputMetadata);
-  
-  const sources = useMemo(() => {
+
+  //For test, will remove U
+  const sourcesU = useMemo(() => {
     const { resolve } = metaDataService(inputMetadata);
     return [...resolve(inDataModel?.sources)];
   }, [inDataModel, inputMetadata]);
+
+  //For testing: will remove
+  const sources = sourcesU.map(source => source.node_id === 3 ? {...source, node_id: 4000} : source);
 
   /**
    * Method to render button for edit sources

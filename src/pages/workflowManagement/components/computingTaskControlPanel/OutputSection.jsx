@@ -40,22 +40,22 @@ const OutputSection = ({executionStatus, loadingInOut, loadingOut}) => {
   const outputLoader = executionStatus === taskExecutionStatus.Queued || executionStatus === taskExecutionStatus.Calculating || loadingInOut || loadingOut || outputUpdate;
   const matFiles = fileList?.filter(item => HARMONICS_FILE_EXT.some(extension => item?.fileName?.endsWith(extension)));
   const isFileProducer = additionalConfigurationDetails?.IsFileProducer;
-  const isSearchParamRequired = !additionalConfigurationDetails?.isSearchParmetersNotRequired
+  const isSearchParamRequired = !additionalConfigurationDetails?.isSearchParmetersNotRequired;
+
+  const closeAsset = () => {
+    setIsAssetDialogOpened(false);
+  };
+
+  const handleOpenDownloadAsset = () => {
+    setIsAssetDialogOpened(true);
+  };
 
   const renderDataModel = isFileProducer ?
     (<OutputFiles
       executionStatus={executionStatus}
+      handleOpenDownloadAsset={handleOpenDownloadAsset}
     />) :
     (<OutputDataModelTable outputSearchText={outputSearchText} />);
-
-
-  const closeAsset = () => {
-    setIsAssetDialogOpened(false);
-  }
-
-  const handleOpenDownloadAsset = () => {
-    setIsAssetDialogOpened(true);
-  }
 
   return (
     <>
@@ -68,9 +68,9 @@ const OutputSection = ({executionStatus, loadingInOut, loadingOut}) => {
           <div className={classes.bannerRightAlign}>
             {nodeStatus === taskExecutionStatus.Success && isFileProducer && matFiles?.length > 1 &&
               (
-                <div className={classes.collectorOutputBtnSection}>
+                <div className={classes.outputBtnSection}>
                   <HvTypography className={classes.fileCount}>{`${matFiles?.length} FILES`}</HvTypography>
-                  <HvButton variant="semantic" className={classes.downloadAssetsBtn} onClick={() => handleOpenDownloadAsset()}>
+                  <HvButton variant="semantic" className={classes.downloadAssetsBtn} onClick={handleOpenDownloadAsset}>
                     <img alt="download-assets-icon" src={ICONS.DOWNLOADBLUE} className={classes.downloadBtnIcon} />
                     {t("DownloadAssests")}
                   </HvButton>
