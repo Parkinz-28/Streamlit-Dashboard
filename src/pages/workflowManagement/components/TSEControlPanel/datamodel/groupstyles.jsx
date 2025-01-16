@@ -44,6 +44,10 @@ const styles = {
   }),
   loading: css({
     height: "100%"
+  }),
+  searchtext: css({
+    alignItems:"flex-start",
+    paddingTop:"10px"
   })
 };
 

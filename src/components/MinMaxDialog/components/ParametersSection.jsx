@@ -175,9 +175,9 @@ function ParametersSection({ taskInstances, defaultParamsList, preventDefaultPar
           }
           {/* Search result not found message */}
           {
-            !filteredGroups.length && searchText &&
+            !filteredGroups?.length && searchText &&
             <HvEmptyState
-              message={t("MMnTSearchEmptyMessage", { searchText })}
+              message={t("SearchEmptyMessage", { searchText })}
               icon={<Info />}
             />
           }
