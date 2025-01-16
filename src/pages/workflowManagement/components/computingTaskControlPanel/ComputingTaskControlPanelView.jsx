@@ -731,7 +731,7 @@ function ComputingTaskControlPanelView(props) {
                 {
                   isRecalculationNeeded && 
                   <div className={classes.recalculationBadge}>
-                    <Info/>
+                    <Fail/>
                     {t("NewDataAvailable")}
                     <HvButton 
                       onClick={()=>{initiateRecalculation()}}
