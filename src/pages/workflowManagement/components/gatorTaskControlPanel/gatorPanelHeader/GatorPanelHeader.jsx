@@ -154,7 +154,6 @@ unEditable,
 readOnly,
 isViewerRole,
 isProjectArchived,
-isCanvasLockedExcludePublish,
 isPublished,
 toggleEdit,
 studyName,
@@ -393,7 +392,7 @@ setSearchTerm
 
   const toShowHistoryDropdown = () => {
     const renderIfViewer = isAggregator ? renderDropdown() : <></>;
-    return isViewerRole ? renderIfViewer : !isCanvasLockedExcludePublish && renderDropdown();
+    return isViewerRole ? renderIfViewer : !isProjectArchived && renderDropdown();
   };
 
   return(
