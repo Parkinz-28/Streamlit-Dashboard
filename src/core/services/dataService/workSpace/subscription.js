@@ -30,7 +30,7 @@ export const GET_NODE_STATUS_ID = gql`
 `;
 
 export const GET_INTEGRATOR_SUBSCRIPTION_DATA = gql`
-subscription get_aggregator_table_instance_data($workspaceid: Int!, $aggregatorinstanceid: Int, $aggregatortableid: Int!, $p_station_name: String!, $node_id: Int) {
+subscription get_aggregator_table_instance_data($workspaceid: Int!, $aggregatorinstanceid: Int, $aggregatortableid: Int!, $p_station_name: String, $node_id: Int) {
   get_aggregator_table_instance_data(
     args: {aggregatorinstanceid: $aggregatorinstanceid, workspaceid: $workspaceid, aggregatortableid: $aggregatortableid, p_station_name: $p_station_name, p_node_id:$node_id}
   ) {
