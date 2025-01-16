@@ -107,5 +107,6 @@ export const NODE_UPGRADE_DATA = gql`subscription GetNodeUpgradeData($workspaceI
 export const TASK_UPGRADE_PROGRESS = gql `subscription TaskUpgradeProgress($workspaceId: Int!) {
   fn_batch_upgrade_progress(args: {workspaceid: $workspaceId}) {
     progress
+    trn_id
   }
 }`;

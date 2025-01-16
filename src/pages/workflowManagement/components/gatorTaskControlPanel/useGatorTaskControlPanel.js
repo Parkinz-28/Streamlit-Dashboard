@@ -116,8 +116,7 @@ const useGatorTaskControlPanel = (props) => {
     { fetchPolicy: "no-cache" }
   );
 
-  const isVectorValidationRequired = isDimensionsAllowed(additionalConfData);
-  const isProjectArchived = isCanvasLocked;  
+  const isVectorValidationRequired = isDimensionsAllowed(additionalConfData);  
   const tableId = selectedTaskNodeDetails?.data?.tableId;
   const historyParamId = searchParams?.get(HISTORY);
   const aggInstanceId = selectedTaskNodeDetails?.data?.aggregator_instance_id;
@@ -402,7 +401,6 @@ const useGatorTaskControlPanel = (props) => {
     autoBindClickHandler,
     isCanvasLocked,
     selectedTaskNodeDetails,
-    isProjectArchived,
     handleAutoBindResponse,
     resetAggregatorTable,
     updateModifiedTag,
