@@ -4,6 +4,7 @@ import PropTypes from "prop-types";
 import { useTranslation } from "react-i18next";
 import { theme } from "@hitachivantara/uikit-react-core";
 import styled, { keyframes } from "styled-components";
+import { ICONS } from "@assets/icons/icons";
 
 import TaskNodeSvg from "../TaskNodeSvg";
 import { taskExecutionStatus } from "@core/enums";
@@ -252,7 +253,11 @@ const TaskNode = (props) => {
       }`,
       alignContent:'center'
     }),
-  
+    TimeIconStyle:css({
+      top:"42px",
+      position:"absolute",
+      right:"0px"
+    }),
     normalTag:css({
       top:"40px",
     }),
@@ -362,6 +367,11 @@ const TaskNode = (props) => {
       <div className={`${classes.commonTagStyle} ${(props?.data?.station===undefined || props?.data?.station === NO_TAG) ? classes.hiddenTag : "" } ${ invalidMetadata ? classes.invalidNode : "" }`}>
         {props?.data?.station && props?.data?.station}
       </div>
+      {statusData?.task_instance_execution?.[0]?.execution_status === taskExecutionStatus.Queued && 
+        <div >
+          <img className={classes.TimeIconStyle} alt="time-icon" src={ICONS.TIMEICON} />
+        </div>
+      }
         {statusData && statusData?.task_instance_execution?.length > 0 && (
             badgeDisplay(statusData?.task_instance_execution?.[0])
           )}

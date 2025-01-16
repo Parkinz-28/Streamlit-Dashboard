@@ -64,11 +64,10 @@ const useParameterInputDisplay = (props) => {
       taskType: nodeDetails?.data?.taskType,
       taskId: nodeDetails?.data?.taskId,
       currentStatus: nodeDetails?.data?.current_status,
-      studyResourceGroupId: nodeDetails?.data?.study_resource_group_id,
     })
   );
 
-  const {label, taskType, currentStatus, studyResourceGroupId} = useSelector(getNodeDetails)
+  const {label, taskType, currentStatus} = useSelector(getNodeDetails)
   
   const getSelectedNode = createSelector((state) => state.workspaceStore.canvas.selectedNode,(selectedNode)=>({
       inputMetaDataDetails: selectedNode.InputMetadata,
@@ -354,7 +353,6 @@ const useParameterInputDisplay = (props) => {
     isCanvasLocked,
     label,
     currentStatus,
-    studyResourceGroupId,
     isArresterTask
   };
 };

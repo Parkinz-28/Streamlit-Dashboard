@@ -31,6 +31,7 @@ const useTSETaskControlPanel = (props) => {
   const [isCalculating , setIsCalculating] = useState(false);
   const workSpaceId = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.workSpaceId);
   const [searchText, setSearchText] = useState("");
+  const [taskDescription, setTaskDescription] = useState("");
   const { isCanvasLocked } = useCanvasLocked();
   const shouldTriggerCalculation = useSelector((state) => state.workspaceStore.shouldTriggerCalculation);
   const isDirty = useSelector((state) => state.workspaceStore.canvas?.selectedNode?.Input.IsInputDirty);
@@ -161,6 +162,7 @@ const useTSETaskControlPanel = (props) => {
     }, {
       fetchPolicy: 'network-only'
     }).then((res) => {
+      setTaskDescription(res?.data?.get_task_instance_data?.[0]?.task?.description)
       handlePanelResponseData(res, null);
       setIsEdit(res?.data?.get_task_instance_data[0]?.current_status === MARK_SUCCESS)
       dispatch(setNodeExecutionStatus(res?.data?.get_task_instance_data[0]?.current_status));
@@ -351,7 +353,8 @@ const useTSETaskControlPanel = (props) => {
     checkIsValid,
     searchText,
     setSearchText,
-    isCalculating
+    isCalculating,
+    taskDescription
   };
 };
 

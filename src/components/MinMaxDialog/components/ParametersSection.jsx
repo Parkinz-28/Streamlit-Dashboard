@@ -31,7 +31,7 @@ const styling = {
   })
 };
 
-function ParametersSection({ taskInstances, defaultParamsList, preventDefaultParameterDeselection, updateSelectedParameterData, error }) {
+function ParametersSection({ taskInstances, defaultParamsList, preventDefaultParameterDeselection, updateSelectedParameterData, error, initallySelectedParameters }) {
   const { t } = useTranslation();
 
   const currentWorkSpaceId = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.workSpaceId);
@@ -66,7 +66,7 @@ function ParametersSection({ taskInstances, defaultParamsList, preventDefaultPar
   // TO-DO: this feels awkward, ideally we should only be using either react-hook form or react state, not both. Explore.
   useEffect(() => {
     // get the list of selected param objects from the group list
-    const selectedParamObjects = parameterGroups.flatMap(group => 
+    const selectedParamObjects = parameterGroups.flatMap(group =>
       Object.values(group).filter(val => val.type === PARAMETER).filter(param => selectedParamsMap[param.key])
     );
     updateSelectedParameterData(selectedParamObjects, false);
@@ -86,16 +86,28 @@ function ParametersSection({ taskInstances, defaultParamsList, preventDefaultPar
     if (!res?.get_task_instance_data?.length) { return; }
     const processedGroups = processDataModel(res?.get_task_instance_data[0]?.out_data_model);
 
-    const allParameterKeys = processedGroups.flatMap(grp => Object.keys(grp).filter(key => grp[key].type === PARAMETER));
-    // to set the default parameters that are selected,
-    // we can't just rely on the default params defined in the config, as those defaults are for all versions of task type
-    // some specific version selected by the user might not have all the parameters defined in the default param list
-    const validDefaultParamKeys = defaultParamsList.filter(paramKey => allParameterKeys.includes(paramKey));
-    const validDefaultParamsMap = {};
-    validDefaultParamKeys.forEach(key => validDefaultParamsMap[key] = true);
+    // return selected prameters list
+    const getValidParamsMapFromList = (paramList) => {
+      const allParameterKeys = processedGroups.flatMap(grp => Object.keys(grp).filter(key => grp[key].type === PARAMETER));
 
+      // we can't just rely on the default params defined in the config, as those defaults are for all versions of task type
+      // some specific version selected by the user might not have all the parameters defined in the default param list
+      const validParamsList = paramList?.filter(paramKey => allParameterKeys.includes(paramKey)) || [];
+
+      const validParamsMap = {};
+      validParamsList.forEach(key => validParamsMap[key] = true);
+      return validParamsMap;
+    };
+
+    // to set the default parameters that are selected,
+    const validDefaultParamsMap = getValidParamsMapFromList(defaultParamsList);
     setDefaultParamsMap(validDefaultParamsMap);
-    setSelectedParamsMap({ ...validDefaultParamsMap });
+
+    // to set initially selected parameters
+    const validInitiallySelectedParamMap = getValidParamsMapFromList(initallySelectedParameters);
+
+    // either we set it to initially selectd params or we set it to default params
+    setSelectedParamsMap(initallySelectedParameters ? validInitiallySelectedParamMap : validDefaultParamsMap);
 
     setParameterGroups(processedGroups);
   };
@@ -109,8 +121,8 @@ function ParametersSection({ taskInstances, defaultParamsList, preventDefaultPar
     // helper fn to basically add some properties inside each parameter object of the group
     // and also filter out parameters that aren't numbers (if this needs to be flexible in futuer the filtering rule should be a prop to this comopnent)
     const processGroup = (group, groupKey) => {
-      return { 
-        key: groupKey, 
+      return {
+        key: groupKey,
         ...Object.keys(group).reduce((processingGroup, key) => {
           // if key is an attribute of group like display name etc, pass it through as is
           if (group[key]?.type !== PARAMETER) {
@@ -154,10 +166,10 @@ function ParametersSection({ taskInstances, defaultParamsList, preventDefaultPar
   return (
     <>
       { loading && (<HvLoading className={styling.loader}/>)}
-      { 
+      {
         !loading && !!parameterGroups?.length &&
         <>
-          <ParametersActionRow 
+          <ParametersActionRow
             parameterGroups={parameterGroups}
             selectedParamsMap={selectedParamsMap}
             defaultParamsMap={defaultParamsMap}
@@ -168,16 +180,16 @@ function ParametersSection({ taskInstances, defaultParamsList, preventDefaultPar
           />
           {/* error message */}
           {
-            !Object.keys(selectedParamsMap).length && error && 
+            !Object.keys(selectedParamsMap).length && error &&
             <HvWarningText className={`${styling.parameterErroMessageClass}`} isVisible={true}>
               {error}
             </HvWarningText>
           }
           {/* Search result not found message */}
           {
-            !filteredGroups.length && searchText &&
+            !filteredGroups?.length && searchText &&
             <HvEmptyState
-              message={t("MMnTSearchEmptyMessage", { searchText })}
+              message={t("SearchEmptyMessage", { searchText })}
               icon={<Info />}
             />
           }
@@ -196,16 +208,17 @@ function ParametersSection({ taskInstances, defaultParamsList, preventDefaultPar
         </>
       }
     </>
-    
+
   )
 }
 
 export default React.memo(ParametersSection);
 
 ParametersSection.propTypes = {
-  taskInstances: PropTypes.array, 
-  defaultParamsList: PropTypes.array, 
+  taskInstances: PropTypes.array,
+  defaultParamsList: PropTypes.array,
+  initallySelectedParameters: PropTypes.array,
   preventDefaultParameterDeselection: PropTypes.bool,
-  updateSelectedParameterData: PropTypes.func, 
+  updateSelectedParameterData: PropTypes.func,
   error: PropTypes.string
 };

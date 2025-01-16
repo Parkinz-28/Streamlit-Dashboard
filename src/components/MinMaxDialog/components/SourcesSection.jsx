@@ -38,8 +38,16 @@ const styling = {
   })
 };
 
-function SourcesSection({ selectedTaskType, handleTaskTypeChange, onTaskInstanceChange, control, errors }) {
-
+function SourcesSection({
+  selectedTaskType,
+  selectedTaskInstances,
+  handleTaskTypeChange,
+  onTaskInstanceChange,
+  control,
+  errors,
+  initiallySelectedTaskTypeName,
+  initallySelectedTaskInstanceIds,
+}) {
   const { t } = useTranslation();
 
   // the first dropdown options list (these are not directly mapped to executables as MCT V2 and MCT V3 would be treated as one here)
@@ -54,7 +62,7 @@ function SourcesSection({ selectedTaskType, handleTaskTypeChange, onTaskInstance
   * query to get executable task & task instances list
   */
    const { loading } = useQuery(
-    GET_TASK_LIST, 
+    GET_TASK_LIST,
     {
       variables: {
         p_workspace_id: currentWorkSpaceId,
@@ -81,7 +89,7 @@ function SourcesSection({ selectedTaskType, handleTaskTypeChange, onTaskInstance
         taskid: instance.taskInstanceId,
         mainTaskId: instance.taskId,
         selected: false,
-        taskName: task.task_name
+        taskName: task.task_name,
       })).sort((a, b) => a.label.localeCompare(b.label))
     })).sort((a, b) => a.label.localeCompare(b.label));
 
@@ -93,6 +101,15 @@ function SourcesSection({ selectedTaskType, handleTaskTypeChange, onTaskInstance
     // in this particular case, we still need to automatically mark that task as selected in state (as if the user had manually chosen the option)
     if (isTaskTypeDropdownNotRequired) {
       handleTaskTypeChange(transformedTasks[0], false);
+    }
+
+    // initiallySelectedTaskTypeName: Initially selected task executable name
+    // if initiallySelectedTaskTypeName is available means, it is a edit operation and emitting the intially selected task instance and task type data to parent component
+    if (initiallySelectedTaskTypeName) {
+      const intiallySelectedTaskData = transformedTasks.find(taskType => taskType.label === initiallySelectedTaskTypeName);
+      const initallySelectedInstances = intiallySelectedTaskData.taskInstances.filter(instanceData => initallySelectedTaskInstanceIds.includes(parseInt(instanceData.taskid)));
+      handleTaskTypeChange(intiallySelectedTaskData, false);
+      onTaskInstanceChange(initallySelectedInstances);
     }
   }
 
@@ -109,7 +126,7 @@ function SourcesSection({ selectedTaskType, handleTaskTypeChange, onTaskInstance
           loading ? (<HvLoading className={styling.loader} />) : (
           <>
             {/* task type dropdown */}
-            {!isTaskTypeDropdownNotRequired && 
+            {!isTaskTypeDropdownNotRequired &&
               <HvGrid item xs={6} className={styling.dropDownContainer}>
                 <Controller
                   name="taskField"
@@ -145,7 +162,7 @@ function SourcesSection({ selectedTaskType, handleTaskTypeChange, onTaskInstance
                     aria-label="Single selection"
                     hasTooltips={true}
                     label={t("Tasks")}
-                    values={selectedTaskType?.taskInstances || []}
+                    values={selectedTaskType?.taskInstances.map((taskInstance => ({ ...taskInstance, selected: selectedTaskInstances.some((selectedTaskInstance => selectedTaskInstance.taskid === taskInstance.taskid))}))) || []}
                     placeholder={t("SelectTaskLabel")}
                     status={errors[name] ? INVALID : VALID}
                     statusMessage={errors[name]?.message || ''}
@@ -169,9 +186,12 @@ function SourcesSection({ selectedTaskType, handleTaskTypeChange, onTaskInstance
 export default React.memo(SourcesSection);
 
 SourcesSection.propTypes = {
-  selectedTaskType: PropTypes.object, 
-  handleTaskTypeChange: PropTypes.func, 
+  selectedTaskType: PropTypes.object,
+  selectedTaskInstances: PropTypes.array,
+  initallySelectedTaskInstanceIds: PropTypes.array,
+  initiallySelectedTaskTypeName: PropTypes.string,
+  handleTaskTypeChange: PropTypes.func,
   onTaskInstanceChange: PropTypes.func,
-  control: PropTypes.object, 
+  control: PropTypes.object,
   errors: PropTypes.object
 };

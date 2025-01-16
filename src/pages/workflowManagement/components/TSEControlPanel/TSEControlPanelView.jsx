@@ -61,12 +61,12 @@ function TSETaskControlPanelView(props) {
     taskId,
     label,
     taskName,
-    description,
     nodeDetails,
     checkIsValid,
     searchText,
     setSearchText,
-    isCalculating
+    isCalculating,
+    taskDescription
   } = useTSEControlPanel(props);
   const classes = styles;
   const appStyles = defaultAppStyles;
@@ -165,7 +165,7 @@ function TSETaskControlPanelView(props) {
                   {versionNum?.task?.ts_version}
                 </HvTypography>
                 <HvTypography variant="body">
-                  {description}
+                  {taskDescription}
                 </HvTypography>
                 <HvTypography
                   className={classes.versionGroup}

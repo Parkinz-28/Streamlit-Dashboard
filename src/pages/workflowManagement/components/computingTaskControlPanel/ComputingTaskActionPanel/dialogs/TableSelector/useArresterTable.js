@@ -68,15 +68,15 @@ const useArresterTable = (props) => {
   const workSpaceId = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.workSpaceId);
   const getNodes = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.reactFlowInstance?.getNodes);
   const selectedNode = useSelector((state) => state.workspaceStore.canvas.selectedNode);
-  const {label, taskId, studyResourceGroupId} = useSelector((state) => {
+  const {label, taskId} = useSelector((state) => {
     const nodeDetails = state.workspaceStore.canvas.selectedNode?.nodeDetails;
     return {
       label: nodeDetails.data?.label,
-      taskId: nodeDetails.data?.taskId,
-      studyResourceGroupId: nodeDetails?.data?.study_resource_group_id,
+      taskId: nodeDetails.data?.taskId
     };
   });
   const isDirty = useSelector((store) => store.workspaceStore.canvas.selectedNode.Input.IsInputDirty)
+  const studyResourceGroupId = useSelector((store) => store.workspaceStore.canvas.selectedNode?.study_resource_group_id)
   const targetInputModel = useSelector((state) => state.workspaceStore?.canvas?.selectedNode?.Input?.Input_jsonb);
   const selectedArresterTableRecord = useSelector((store) => store.arresterTableStore.selectedArresterTableRecord);
   const isDirtyArresterTable = useSelector((store) => store.arresterTableStore.isDirtyArresterTable);
@@ -98,6 +98,7 @@ const useArresterTable = (props) => {
   let filter = [];
   let errorParamKey = [];
   const { resolve } = metaDataService(tempInputMetaData);
+
   //This function is to check validation of each parameter in the First Table Arrester
   const checkValidationRules = (selectedNode, item, index) => {
     let errors = getValidationRuleErrors(selectedNode, item);

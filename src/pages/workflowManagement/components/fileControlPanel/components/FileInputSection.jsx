@@ -3,10 +3,10 @@ import { useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
 import { ICONS } from "@assets/icons/icons";
 import metaDataService from "@core/utilities/metaDataService";
+import { DataModelTable } from "@components";
 import { HvButton, HvLoading, HvTypography } from "@hitachivantara/uikit-react-core";
 import fileInputOutputStyles from "../styles/FileInputOutputStyles";
 import SourceListDropdownView from "./SourceListDropdownView";
-import GeneralRow from "./GeneralRow";
 import InputTaskFileGroup from "./InputTaskFileGroup";
 
 /**
@@ -20,15 +20,19 @@ const FileInputSection = () => {
   //declared all selector here
   const inDataModel = useSelector((store) => store.workspaceStore.canvas.selectedNode?.Input?.Input_jsonb);
   const inputMetadata = useSelector((store) => store.workspaceStore.canvas.selectedNode?.InputMetadata);
-  
-  const sources = useMemo(() => {
+
+  //For test, will remove U
+  const sourcesU = useMemo(() => {
     const { resolve } = metaDataService(inputMetadata);
     return [...resolve(inDataModel?.sources)];
   }, [inDataModel, inputMetadata]);
 
+  //For testing: will remove
+  const sources = sourcesU.map(source => source.node_id === 100 ? {...source, node_id: 4000} : source);
+
   /**
    * Method to render button for edit sources
-   * @returns 
+   * @returns
    */
   const editSourceButton = (
     <HvButton className={classes.editSourceBtn} variant="semantic">
@@ -39,7 +43,7 @@ const FileInputSection = () => {
 
   /**
    * Method to render input banner/header for the input section.
-   * @returns 
+   * @returns
    */
   const renderInputBanner = () => {
     return (
@@ -54,15 +58,15 @@ const FileInputSection = () => {
       </div>
     );
   };
-  
+
   return (
     <div className={classes.input}>
       {renderInputBanner()}
       {!inDataModel && <HvLoading className={classes.loader} />}
       {
-        inDataModel && 
+        inDataModel &&
         <div className={classes.inputContainer}>
-          <GeneralRow />
+          <DataModelTable />
           {
             sources?.map(source => (
               <InputTaskFileGroup source={source} key={source.node_id} />
@@ -70,7 +74,7 @@ const FileInputSection = () => {
           }
         </div>
       }
-    </div>  
+    </div>
   );
 };
 

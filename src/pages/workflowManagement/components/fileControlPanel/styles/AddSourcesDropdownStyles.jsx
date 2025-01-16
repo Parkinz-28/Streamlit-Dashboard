@@ -26,7 +26,7 @@ const styles = {
   }),
   checkBoxListContainer: css({
     "&.MuiContainer-root.HvContainer-root": css({
-      padding: "10px 20px 10px 11px"
+      padding: "10px 11px"
     }),
   }),
   checkBoxStyle: css({

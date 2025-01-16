@@ -67,7 +67,7 @@ import { GET_PROJECT_SELECTED_STUDIES, GET_PROJECT_NAME, GET_WORKSPACE_DETAIL, G
 import { UPDATE_TIME_SUBSCRIPTION, CONTEXT_UPDATE_STATUS, GET_EDGES, TASK_UPGRADE_PROGRESS } from "@core/services/dataService/workSpace/subscription";
 import { displayTemplates, loadSelectedStudies, resetTemplates, updateSelectedStudyId, cancelTemplate } from "@components/predefinedTemplates/store/predefinedTemplatesSlice.js";
 import { setSelectedNodeDetails, setWorkSpaceData, setControlPanelDirty, addingNodeToWorkspace, setInitialNodesData, confirmtionModalPopup, updateIsPublished, updateNavigationNodeDetails, setselectedNodeId, setArresterError, loadProjectDetails, setStationData, setOpenOutdatedContextPopup, controlPanelOpen, controlPanelClose, resetSelectedNode, setPossibleSources, initiateCalculation, resetCalculationTrigger, resetNodeStatusObject, setOutdatePopup, setIsTaskUpgradeInProgress, setBatchUpgradeProgress, setIsContextOutdated } from "./components/store/workspaceSlice";
-import { setAggregatorPanelDirty, setGatorRenderData, setGatorValuesData } from '@pages/workflowManagement/components/gatorTaskControlPanel/store/gatorSlice';
+import { setAggregatorPanelDirty } from '@pages/workflowManagement/components/gatorTaskControlPanel/store/gatorSlice';
 
 import { GET_USER_ROLE_PRIVILEGES } from "@core/services/dataService/role/queries";
 import { getToken } from "@core/services/authService/authService";
@@ -206,7 +206,6 @@ const useWorkSpaceCanvas = () => {
     const [updatedAt, setUpdatedAt] = useState("");
     const [isOverride, setIsOverride] = useState(false);
     const projectVisibility = useSelector((appStore) => appStore.predefinedTemplatesStore.selectedStudies);
-    const stationData = useSelector((store) => store.workspaceStore.stationData);
     const openOutdatedContextPopup = useSelector((store) => store.workspaceStore.openOutdatedContextPopup);
     const isPanelOpen = useSelector(  (state) => state.workspaceStore.isPanelOpen);
     const shouldTriggerCalculation = useSelector((state) => state.workspaceStore.shouldTriggerCalculation);
@@ -902,8 +901,6 @@ const useWorkSpaceCanvas = () => {
                 }
                 setSearchParams({ expand: node?.data?.label.toLowerCase(), id: node?.data?.id });
                 handleNodeSelection(node);
-                dispatch(setGatorRenderData([]));
-                dispatch(setGatorValuesData([]));
                 setOpenDrawer(false);
                 return;
             } else if (node?.type === taskNodeTypes?.integrator) {
@@ -1085,8 +1082,6 @@ const useWorkSpaceCanvas = () => {
             }
           });
 
-        let defaultStationSiteName = stationData?.filter((data)=>data?.station_shortname === DEFAULT_STATION)[0]?.station_name
-
         newNode = {
             id: nodeId,
             type:
@@ -1102,17 +1097,9 @@ const useWorkSpaceCanvas = () => {
                 label: `${data?.task_name} ${counter === 0 ? "" : counter}`.trim(),
                 id: nodeId,
                 taskId: data?.task_id,
-                description: data?.description,
                 taskName: data?.task_name,
-                study_resource_group_id: data?.study_resource_group_id,
-                study_id: data?.source_study_id,
-                taskType: data?.task_type,
-                version: data?.version,
-                workspaceId: currentWorkspace.workspaceId,
-                station:DEFAULT_STATION,
-                station_name:defaultStationSiteName,
-                node_icons: data?.node_icons,
-                default_status: data?.default_status
+                additional_configuration: data?.additional_configuration,
+                station:DEFAULT_STATION
             },
         };
 
@@ -1295,8 +1282,8 @@ const useWorkSpaceCanvas = () => {
 
         // Destructure only the necessary data fields
         const {
-            taskId, taskName, study_resource_group_id, description, workspaceId,
-            default_status, version, current_status, station
+            taskId, taskName,  workspaceId,
+            default_status,  current_status, station ,additional_configuration
         } = copiedNode.data;
 
         const newNode = {
@@ -1311,12 +1298,10 @@ const useWorkSpaceCanvas = () => {
                 label: newNodeLabel?.replace(/\s+/g, ' ').trim(),
                 taskId,
                 taskName,
-                study_resource_group_id,
-                description,
+                additional_configuration,
                 workspaceId,
                 copiedFrom:copiedNode.id,
                 default_status,
-                version,
                 current_status: (current_status === taskExecutionStatus.Uninitialized || !current_status)
                     ? current_status
                     : taskExecutionStatus.New,

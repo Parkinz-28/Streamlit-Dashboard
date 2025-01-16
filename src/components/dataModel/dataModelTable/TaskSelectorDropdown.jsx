@@ -13,7 +13,7 @@ import { GET_NODE_SELECTOR_BINDING_OPTIONS } from "@core/services/dataService/wo
 import React from "react";
 import PropTypes from "prop-types";
 
-function TaskSelectorDropdown({nodeSelectorFilter, parameterKey, groupKey, parameterDetails, initInputKeys}) {
+function TaskSelectorDropdown({nodeSelectorFilter, parameterKey, groupKey, parameterDetails, initInputKeys, isEnabled}) {
 
   const workSpaceId = useSelector((state) => state.workSpaceSaveInfo?.workSpaceId);
 
@@ -108,6 +108,7 @@ function TaskSelectorDropdown({nodeSelectorFilter, parameterKey, groupKey, param
         id = {parameterKey + "InputValue"}
         status="valid"
         variableWidth={ true }
+        disabled= {!isEnabled}
         values={ nodeSelectorBindingOptions?.nodeOptions.map((option) => {
           return {
             id: option.node_id,
@@ -136,7 +137,8 @@ TaskSelectorDropdown.propTypes = {
     parameterKey: PropTypes.string,
     groupKey: PropTypes.string,
     parameterDetails: PropTypes.object,
-    initInputKeys: PropTypes.array
+    initInputKeys: PropTypes.array,
+    isEnabled: PropTypes.bool
 };
 
 export default React.memo(TaskSelectorDropdown);

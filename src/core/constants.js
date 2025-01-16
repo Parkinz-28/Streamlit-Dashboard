@@ -544,11 +544,13 @@ export const CONTEXT_CLICKED_FLAG = "contextClicked";
 export const TASK_UPGRADE_TYPE = ["Discontinued",'New','Add', 'Upgrade'];
 export const PROJECTS = "Projects"
 export const CUSTOM_PARAMS = ["V500A", "V10kA", "UrefN", "Ucmax","UrefdcN", "CCOVmax"];
-export const GATOR_UPGRADE_ACTIONS = ["AGGREGATOR_DISCONTINUED", "AGGREGATOR_UPGRADED", "AGGREGATOR_ADDED"];
-export const GATOR_UPGRADE = {
+export const TASK_AND_GATOR_UPGRADE_ACTIONS = ["AGGREGATOR_DISCONTINUED", "AGGREGATOR_UPGRADED", "AGGREGATOR_ADDED",
+  "TASK_UPGRADED"];
+export const TASK_AND_GATOR_UPGRADE = {
   AGGREGATOR_DISCONTINUED: "Deleted (discontinued)",
   AGGREGATOR_UPGRADED: "Upgraded",
-  AGGREGATOR_ADDED: "Added (new)"
+  AGGREGATOR_ADDED: "Added (new)",
+  TASK_UPGRADED: "Upgraded"
 }
 export const CSS_MMNT_CONFIG = {
   value: { width: 209 },

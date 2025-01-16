@@ -50,6 +50,7 @@ query GetStudyResourceGroups($study_id: Int!) {
       node_icons
       default_status
       revision
+      additional_configuration
       __typename
     }
     __typename
@@ -135,10 +136,14 @@ export const GET_TASK_DETAILS = gql`query GetTaskInstanceData($workspace_id: Int
       is_vector_validation
       additional_configuration
     task{
+      task_name
       task_id
       ts_version:version
       gs_version:revision
       is_decommisioned
+      description
+      node_icons
+      study_resource_group_id
     }
     task_instance{
       is_recalculation_needed
@@ -386,7 +391,7 @@ export const GET_AUTOBIND_SOURCES = gql`query GetAutoBindSources($p_workspace_id
 }`
 
 export const GET_AGGREGATOR_DATA = gql`
-query get_aggregator_table_instance_data($workspaceid: Int!, $aggregatorinstanceid: Int, $aggregatortableid: Int!, $p_station_name: String!) {
+query get_aggregator_table_instance_data($workspaceid: Int!, $aggregatorinstanceid: Int, $aggregatortableid: Int!, $p_station_name: String) {
   get_aggregator_table_instance_data(args: {aggregatorinstanceid: $aggregatorinstanceid, workspaceid: $workspaceid, aggregatortableid: $aggregatortableid, p_station_name: $p_station_name}) {
     gator_type
     gator_type
@@ -519,3 +524,12 @@ export const GET_NODE_SELECTOR_BINDING_OPTIONS = gql`query fn_get_node_selector_
     param_for_data_binding
   }
 }`;
+
+export const GET_MMNT_TASK_INSTANCE_METADATA = gql`query GetMmntTaskInstanceMetadata($workspace_id: Int!, $task_instance_id: Int!) {
+  get_mmnt_task_instance_metadata(args: {p_workspace_id: $workspace_id, p_task_instance_id: $task_instance_id}) {
+    source_node_ids
+    param_names
+    tasktype
+  }
+}`
+

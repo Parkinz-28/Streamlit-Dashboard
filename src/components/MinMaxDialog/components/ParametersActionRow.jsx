@@ -50,16 +50,16 @@ const styling = {
   })
 }
 
-function ParametersActionRow({ 
+function ParametersActionRow({
   parameterGroups,
   selectedParamsMap,
   defaultParamsMap,
   setSelectedParamsMap,
-  searchText, 
+  searchText,
   setSearchText,
   preventDefaultParameterDeselection,
 }) {
-  
+
   const { t } = useTranslation();
 
   /* select all parameter checkbox change */
@@ -86,7 +86,7 @@ function ParametersActionRow({
       return true
     }
 
-    // if no parameters are selected, the the select all should be un-checked state
+    // if no parameters are selected, the select all should be un-checked state
     if (Object.keys(selectedParamsMap).length === 0) {
       return false;
     }

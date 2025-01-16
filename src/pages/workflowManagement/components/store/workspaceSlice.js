@@ -223,6 +223,7 @@ export const workspaceSlice = createSlice({
       state.canvas.selectedNode.Input.IsInputDirty = false;
       state.canvas.selectedNode.Output = action.payload.out_data_model;
       state.canvas.selectedNode.OutputCopy = action.payload.out_data_model;
+      state.canvas.selectedNode.study_resource_group_id = action.payload.task.study_resource_group_id;
       state.canvas.selectedNode.PreviousOutput =
         action.payload.prev_execution_out_jsonb;
       state.canvas.selectedNode.OutputToggle = false;
@@ -733,7 +734,7 @@ export const workspaceSlice = createSlice({
     setBatchUpgradeTransactionId:(state,action) => {
       state.batchUpgradeTransactionId = action.payload;
     },
-    setInJsonBValues: (state, action) => {
+    setInFileValue: (state, action) => {
       state.canvas.selectedNode.Input.IsInputDirty = true;
       state.canvas.selectedNode.Input.initInputValues = action.payload;
     }
@@ -799,7 +800,7 @@ export const {
   isWorkSpaceOutdated,
   setBatchUpgradeProgress,
   setBatchUpgradeTransactionId,
-  setInJsonBValues
+  setInFileValue
 } = workspaceSlice.actions;
 
 export default workspaceSlice.reducer;
