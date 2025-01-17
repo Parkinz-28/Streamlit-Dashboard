@@ -10,12 +10,9 @@ import { taskNodeTypes, integratorStatus } from "@core/enums";
 import AddEditColumnModel from "./dialog/AddEditColumn/AddEditColumnModel";
 import GatorPanelHeader from "./gatorPanelHeader/GatorPanelHeader";
 import { css } from "@emotion/css";
-// import HarmonicsAggregator from "./HarmonicsAggregator";
-import harmonicsData from "@core/utilities/harmonics_data.json";
-
-import { HarmonicsProvider } from "./harmonicsAggregator/HarmonicsContext";
-import Sidebar from "./harmonicsAggregator/Sidebar";
-import ContentArea from "./harmonicsAggregator/ContentArea";
+// import HarmonicsAggregator from "./harmonicsAggregator/HarmonicsAggregator";
+// import harmonicsData from "@core/utilities/harmonics_data.json";
+import CtlGatorDataModel from "./ctlGatorDataModel/CtlGatorDataModel";
 
 const styles = {
   panelRoot: css({
@@ -101,8 +98,8 @@ function GatorTaskControlPanelView(props) {
         }
     }
   }
-
   
+
   const bannerDisplayed = isCanvasLocked ? classes.expandedWithBanner : classes.expanded;
   return (
     <>
@@ -141,20 +138,18 @@ function GatorTaskControlPanelView(props) {
           {isLoading ? (
             <HvLoading className={classes.loader} />
           ) : (
-            // <GatorDataModel
-            //   readOnly={readOnly}
-            //   pulledStatus={pulledStatus}
-            //   nodeType={selectedTaskNodeDetails?.type}
-            //   handleAutoBindResponse={handleAutoBindResponse}
-              searchTerm={searchTerm}
-            // />
-            // <HarmonicsAggregator data={harmonicsData}/>
-            <HarmonicsProvider initialData={harmonicsData}>
-              <div style={{ display: "flex", height: "100%" }}>
-                <Sidebar columns={harmonicsData.columns} />
-                <ContentArea parameters={harmonicsData.parameters} />
-              </div>
-            </HarmonicsProvider>
+              // <GatorDataModel
+              //   readOnly={readOnly}
+              //   pulledStatus={pulledStatus}
+              //   nodeType={selectedTaskNodeDetails?.type}
+              //   handleAutoBindResponse={handleAutoBindResponse}
+              //   searchTerm={searchTerm}
+              // />
+              // <HarmonicsAggregator data={harmonicsData}/>
+            <CtlGatorDataModel 
+              readOnly={readOnly}
+              pulledStatus={pulledStatus}
+              nodeType={selectedTaskNodeDetails?.type}/>
           )}
         </HvPanel>
       <AddEditColumnModel />

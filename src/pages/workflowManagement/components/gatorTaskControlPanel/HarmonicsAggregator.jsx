@@ -1,5 +1,4 @@
-
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { HvPanel, HvTypography, theme } from "@hitachivantara/uikit-react-core";
 import { css } from "@emotion/css";
 import { ICONS } from "@assets/icons/icons";
@@ -18,11 +17,6 @@ const styles = {
     padding: "10px",
     overflowY: "auto",
   }),
-  sidebarHeader: css({
-    margin: "10px 0",
-    fontSize: "18px",
-    color: theme.colors.secondary,
-  }),
   columnItem: css({
     padding: "10px",
     marginBottom: "5px",
@@ -37,7 +31,7 @@ const styles = {
   columnItemSelected: css({
     backgroundColor: "var(--Accent-Acce-2s, rgba(23, 117, 224, 0.10))",
     color: "var(--Accent-Acce-2, #2064B4)",
-    fontWeight: "bold", 
+    fontWeight: "bold",
   }),
   contentArea: css({
     flex: 1,
@@ -87,7 +81,7 @@ const styles = {
   }),
   noData: css({
     border: `1px solid ${theme.colors.atmo4}`,
-    borderRadius: "4px", 
+    borderRadius: "4px",
     padding: "16px",
     textAlign: "center",
     display: "flex",
@@ -113,17 +107,34 @@ const styles = {
 };
 
 const HarmonicsAggregator = ({ data }) => {
-  const [selectedColumn, setSelectedColumn] = useState(null);
-  const [tableData, setTableData] = useState(() => {
+  const aggregatorInstance = data?.data?.get_aggregator_table_instance_data?.[0];
+
+  if (!aggregatorInstance) {
+    return (
+      <HvPanel className={styles.container}>
+        <p className={styles.noData}>No aggregator data available.</p>
+      </HvPanel>
+    );
+  }
+
+  const { aggregator_data_model, aggregator_instance_data } = aggregatorInstance;
+  const { columns, parameters } = aggregator_data_model;
+
+  const initializeTableData = () => {
     const initialData = {};
-    for (const column of data.columns) {
-      for (const param of data.parameters) {
+    columns.forEach((column) => {
+      parameters.forEach((param) => {
         const key = `${column.key}.${param.key}`;
-        initialData[key] = data.values[key]?.values || [];
-      }
-    }
+        const instanceData = aggregator_instance_data[key];
+        initialData[key] = instanceData?.value || "";
+      });
+    });
     return initialData;
-  });
+  };
+
+  const [selectedColumn, setSelectedColumn] = useState(columns?.[0]?.key || null);
+  const [tableData, setTableData] = useState(initializeTableData());
+
   const tableIconSrc = ICONS.TABLE;
 
   const handleColumnClick = (columnKey) => {
@@ -132,24 +143,31 @@ const HarmonicsAggregator = ({ data }) => {
 
   const handleInputChange = (paramKey, value) => {
     const rows = value
-      .split(";") 
+      .split(";")
       .map((row) => row.split(",").map((cell) => cell.trim()));
-  
+
     setTableData((prev) => ({
       ...prev,
-      [paramKey]: rows,
+      [paramKey]: value,
     }));
+  };
+
+  const parseTableData = (value) => {
+    if (!value) return [];
+    return value
+      .split(";")
+      .map((row) => row.split(",").map((cell) => cell.trim()));
   };
 
   return (
     <HvPanel className={styles.container}>
-      {/* Left Sidebar for Columns */}
       <div className={styles.sidebar}>
-        {/* <h3 className={styles.sidebarHeader}>Columns</h3> */}
-        {data.columns.map((column) => (
+        {columns.map((column) => (
           <div
             key={column.key}
-            className={`${styles.columnItem} ${selectedColumn === column.key ? styles.columnItemSelected : ""}`}
+            className={`${styles.columnItem} ${
+              selectedColumn === column.key ? styles.columnItemSelected : ""
+            }`}
             onClick={() => handleColumnClick(column.key)}
           >
             {column.sourceDisplayName}
@@ -157,29 +175,31 @@ const HarmonicsAggregator = ({ data }) => {
         ))}
       </div>
 
-      {/* Right Content Area for Parameters and Values */}
       <div className={styles.contentArea}>
         {selectedColumn ? (
           <div>
             <div className={styles.parameterTables}>
-              {data.parameters.map((param) => {
+              {parameters.map((param) => {
                 const paramKey = `${selectedColumn}.${param.key}`;
+                const rawValue = tableData[paramKey];
+                const parsedRows = parseTableData(rawValue);
+
                 return (
                   <div key={param.key} className={styles.tableContainer}>
                     <HvTypography className={styles.parameterHeader}>
-                      {param.targetDisplayName || "Unnamed Parameter"}
+                      {param.targetDisplayName || "Unnamed Parameter"} {param.guiunit && `(${param.guiunit})`}
                     </HvTypography>
                     <input
                       className={styles.inputBox}
-                      value={tableData[paramKey].map((row) => row.join(",")).join(";")}
+                      value={rawValue}
                       onChange={(e) => handleInputChange(paramKey, e.target.value)}
-                      placeholder="Enter data (e.g., h,I [A]; 5,5; 5,5; 5,5)"
+                      placeholder="Enter data (e.g., 5,82.002; 9,82.002; 3,82.002)"
                     />
                     <table className={styles.table}>
                       <thead>
-                        {tableData[paramKey]?.[0] && (
+                        {parsedRows[0] && (
                           <tr>
-                            {tableData[paramKey][0].map((_, index) => (
+                            {parsedRows[0].map((_, index) => (
                               <th key={index} className={styles.tableHeader}>
                                 Col {index + 1}
                               </th>
@@ -188,26 +208,28 @@ const HarmonicsAggregator = ({ data }) => {
                         )}
                       </thead>
                       <tbody>
-                        {tableData[paramKey]?.length > 0 && tableData[paramKey][0]?.length > 0 ? (
-                          tableData[paramKey].map((row, rowIndex) => (
+                        {parsedRows.length > 0 && parsedRows[0].length > 0 ? (
+                          parsedRows.map((row, rowIndex) => (
                             <tr key={rowIndex}>
-                              {row.map((cell, cellIndex) => {
-                                // Ensure the cell is a string before applying the replace method
-                                const formattedCell = typeof cell === "string" ? cell.replace(/^\[|\]$/g, "") : cell;
-                                return (
-                                  <td key={cellIndex} className={styles.tableCell}>
-                                    {formattedCell}
-                                  </td>
-                                );
-                              })}
+                              {row.map((cell, cellIndex) => (
+                                <td key={cellIndex} className={styles.tableCell}>
+                                  {cell.replace(/^[\[\]]+|[\[\]]+$/g, "")}
+                                </td>
+                              ))}
                             </tr>
                           ))
                         ) : (
                           <tr>
                             <td colSpan="100%" className={styles.noData}>
-                              <img className={styles.noDataImage} alt="Table Icon" src={tableIconSrc} />
+                              <img
+                                className={styles.noDataImage}
+                                alt="Table Icon"
+                                src={tableIconSrc}
+                              />
                               <span className={styles.noDataText}>No table data</span>
-                              <span className={styles.noDataSubtext}>Enter vector/matrix to generate table</span>
+                              <span className={styles.noDataSubtext}>
+                                Enter vector/matrix to generate table
+                              </span>
                             </td>
                           </tr>
                         )}
@@ -219,7 +241,19 @@ const HarmonicsAggregator = ({ data }) => {
             </div>
           </div>
         ) : (
-          <p className={styles.noData}>Please select a column to view its parameters and values.</p>
+          <div className={styles.noData}>
+            <img
+              className={styles.noDataImage}
+              alt="Table Icon"
+              src={tableIconSrc}
+            />
+            <span className={styles.noDataText}>
+              Please select a column to view its parameters and values.
+            </span>
+            <span className={styles.noDataSubtext}>
+              Select a column from the sidebar to get started.
+            </span>
+          </div>
         )}
       </div>
     </HvPanel>
@@ -227,9 +261,3 @@ const HarmonicsAggregator = ({ data }) => {
 };
 
 export default React.memo(HarmonicsAggregator);
-
-
-
-
-
-
