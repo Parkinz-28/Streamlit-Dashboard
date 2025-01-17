@@ -74,6 +74,7 @@ const styles = {
 
 function BindingCellRender({
   nodeType,
+  displayEdit,
   param,
   cellKey,
   readOnly,
@@ -206,6 +207,7 @@ function BindingCellRender({
 
       <EditDataBindingPopup
           anchorEl={anchorEl}
+          displayEdit ={displayEdit}
           setAnchorEl={setAnchorEl}
           onEdit={onEditBindingHandler}
           onDelete={onDeleteBindingHandler}
@@ -229,5 +231,6 @@ BindingCellRender.propTypes = {
   anchorEl: PropTypes.object,
   setAnchorEl: PropTypes.func,
   setOpenDataBindingDialog: PropTypes.func,
-  onDeleteBindingHandler: PropTypes.func
+  onDeleteBindingHandler: PropTypes.func,
+  displayEdit: PropTypes.bool
 }
