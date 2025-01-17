@@ -113,7 +113,6 @@ const PredefinedTemplatesPopup = (props) => {
     dialogContent: css({
       display: "grid",
       overflowY: "auto",
-      height: 90,
       paddingRight: 7,
       margin: 0,
       paddingTop:"10px !important ",
