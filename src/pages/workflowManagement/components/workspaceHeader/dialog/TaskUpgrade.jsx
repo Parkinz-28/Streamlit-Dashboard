@@ -63,7 +63,7 @@ const styles = {
     width: 300,
   }),
   loaderStyle:css({
-    height: "400px",
+    height: "100px",
     justifyContent: "center",
     display: "flex"
   })
@@ -97,10 +97,12 @@ const TaskUpgrade = (props) => {
         className={styling.dialogTitle}
       >
         <HvGrid
+          item
           display="flex"
           flexDirection="row"
           alignItems="center"
-          width="calc(300% - 32px)"
+          width="480px"
+          minWidth="200px"
           justifyContent="space-between"
         >
           <HvTypography variant="label">{t("NodeUpgrade")}</HvTypography>

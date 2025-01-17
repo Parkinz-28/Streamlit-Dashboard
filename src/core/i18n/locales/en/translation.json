@@ -739,5 +739,6 @@
   "Recalculate":"Recalculate",
   "TaskUpgradeNodeSelectionErrorMessage": "A minimum of 1 node is required",
   "NoFiles": "No files",
-  "AtLeastOneFileSelected": "At least one file needs to be selected."
+  "AtLeastOneFileSelected": "At least one file needs to be selected.",
+  "NodeUpgradeSuccessfull":"Node upgrades successfull"
 }
