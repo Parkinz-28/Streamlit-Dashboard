@@ -1,7 +1,7 @@
 import React from "react";
 import { useSelector } from "react-redux";
 import { css } from "@emotion/css";
-import CsvTable from "../CsvTable"; 
+import CsvTable from "./CsvTable"; 
 
 const styles = {
   contentArea: css({

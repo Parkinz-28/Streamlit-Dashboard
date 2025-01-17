@@ -3,7 +3,6 @@ import { css } from "@emotion/css";
 import TableOutput from "./TableOutput";
 import { HvTypography } from "@hitachivantara/uikit-react-core";
 import { theme } from "@hitachivantara/uikit-react-core";
-import InputCellRender from "../../gatorDataModel/components/InputCellRender";
 import GatorTableCell from "../../gatorDataModel/components/GatorTableCell";
 
 const styles = {
