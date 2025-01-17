@@ -138,7 +138,9 @@ function ComputingTaskControlPanelView(props) {
         !loadingInOut &&
         !currentExecutingStatus(nodeStatus) &&
         !newCalculateButtonVisible;
+  const isArresterNode = !additionalConfigurationDetails?.arresterConfiguration
   const isNonCalculatableTask = additionalConfigurationDetails?.isNonCalculatableTask;
+  const isRecalculationButtonVisible = ( isArresterNode && isRecalculationNeeded && !isNonCalculatableTask && !isCanvasLocked)
   const isValidateVectorGeneratorFlag = `1px solid ${theme.colors.brand}`
   const styles = {
     vectorgeneratedStyle: css({
@@ -728,7 +730,8 @@ function ComputingTaskControlPanelView(props) {
                   ""
                 )}
                 {
-                  isRecalculationNeeded &&
+                  !loadingInOut && !isLoading &&
+                  isRecalculationButtonVisible &&
                   <div className={classes.recalculationBadge}>
                     <Fail/>
                     {t("NewDataAvailable")}
