@@ -121,8 +121,8 @@ const PublishDialogView = (props) => {
           {!isPublished || (isEyeCanvasPublished === true) ?
             <div className={styling.toggleStyle}>
               <HvSwitchWrapper 
-                {...AccessData.resultSwitchToggel.accessId}
-                id={"result-switchToggel"}
+                {...AccessData.resultSwitchToggle.accessId}
+                id={"result-switchToggle"}
                 className={styling.outputToggle}
                 onChange={handleSwitch}
               />
@@ -165,7 +165,7 @@ const PublishDialogView = (props) => {
             >
               {t("Cancel")}
             </HvButton>
-            <HvButtonWrapper {...AccessData.resultSwitchToggel.accessId}
+            <HvButtonWrapper {...AccessData.resultSwitchToggle.accessId}
               id="Submit"
               type="submit"
               variant="positive"
