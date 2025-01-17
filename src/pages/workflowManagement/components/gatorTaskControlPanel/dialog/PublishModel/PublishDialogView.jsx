@@ -14,7 +14,7 @@ import { useTranslation } from "react-i18next";
 import { Controller } from "react-hook-form";
 import usePublishDialog from "./usePublishDialog";
 import { HvTextAreaWrapper, HvSwitchWrapper, HvButtonWrapper } from '@core/controls/Wrappers';
-import { AccessData, AccessType } from '@core/controlAccessIds';
+import { AccessData } from '@core/controlAccessIds';
 import { css } from '@emotion/css';
 
 const styles = {
