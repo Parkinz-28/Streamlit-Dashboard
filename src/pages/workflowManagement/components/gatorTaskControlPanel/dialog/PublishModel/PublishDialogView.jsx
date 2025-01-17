@@ -138,7 +138,6 @@ const PublishDialogView = (props) => {
             render={({ field: { name } }) => (
               <HvTextAreaWrapper 
                 accessId= {AccessData.publishNotes.accessId} 
-                accessType = {AccessType.readOnly.accessId} 
                 andAccess= {isPublished && isEyeCanvasPublished !== true}
                 hideCounter
                 blockMax
