@@ -559,3 +559,5 @@ export const CSS_MMNT_CONFIG = {
 };
 export const NODESELECTOR = "NodeSelector";
 export const GENERAL = "General";
+export const OneDimension = '1D';
+export const TwoDimension = '2D';

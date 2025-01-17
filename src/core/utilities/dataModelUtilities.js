@@ -1,4 +1,4 @@
-import { SOURCE_NODE_UNDEFINED_MSG, PARAMETER, GUIUNIT, VALUE, GROUP, OBJECT, DROPDOWN, CHECKBOX, FLOAT, COMPLEX, STRING, ERRORS_MESSAGES, EMPTY_VAL, INF, NEGATIVE_INF, EMPTY_VALUE, MODEL_KEYS, TSEMODEL_KEYS, REQUIRED } from '../constants';
+import { SOURCE_NODE_UNDEFINED_MSG, PARAMETER, GUIUNIT, VALUE, GROUP, OBJECT, DROPDOWN, CHECKBOX, FLOAT, COMPLEX, STRING, ERRORS_MESSAGES, EMPTY_VAL, INF, NEGATIVE_INF, EMPTY_VALUE, MODEL_KEYS, TSEMODEL_KEYS, REQUIRED, OneDimension, TwoDimension} from '../constants';
 import { convertVectorArrayToString, splitByChar, hasAnEntry } from './misc';
 import { trimSpecialchars, getVectorType } from './vectorValidation';
 import { floatRegex, NumberwithSeparator, COMPLEXNUMBERREGEX, ExponentialRegex } from '@core/utilities/regex';
@@ -376,7 +376,7 @@ export const getValidationRuleErrors = (selectedNode, item, isVectorValidationRe
   }
   //implicit validation of user entry based on additional_configuration
   if(!isVectorValidationRequired){
-    isVectorValidationRequired = item?.InputParameterDimensionType === '1D' || item?.InputParameterDimensionType === '2D'
+    isVectorValidationRequired =  selectedNode?.additional_configuration?.InputParameterDimensionType === OneDimension ||  selectedNode?.additional_configuration?.InputParameterDimensionType === TwoDimension
   }
   if (hasAnEntry(item.value)) {
     let valueType = getVectorType(item.value);
