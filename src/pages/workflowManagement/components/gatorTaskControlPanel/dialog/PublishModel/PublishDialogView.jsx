@@ -138,13 +138,12 @@ const PublishDialogView = (props) => {
             render={({ field: { name } }) => (
               <HvTextAreaWrapper 
                 accessId= {AccessData.publishNotes.accessId} 
-                andAccess= {isPublished && isEyeCanvasPublished !== true}
                 hideCounter
                 blockMax
                 className={styling.textArea}
                 defaultValue={isEyeCanvasPublished === true ? '' : releasedNotes?.trim()}
                 onBlur={(e) => getReleaseNotes(e)}
-                readOnly={isPublished && isEyeCanvasPublished !== true}
+                readOnly={isPublished && !isEyeCanvasPublished}
                 label={t("ReleaseNotes")}
                 status={parseStatus(name)}
                 statusMessage={parseStatusMessage(name)}

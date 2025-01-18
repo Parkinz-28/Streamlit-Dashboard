@@ -630,7 +630,7 @@ const WorkspaceHeaderView = (props) => {
 
               {(isEditWorkSpacePriv && (!isCanvasLocked || isPublished)) ? (
                 <>
-                  {!isPublished || isEyeCanvasPublished === true ? (
+                  {!isPublished || isEyeCanvasPublished ? (
                     <HvButtonWrapper {...AccessData.publishStudyBtn.accessId}
                       andAccess={showTemplatePopup || isCanvasLocked}
                       startIcon={<Deploy color="atmo1" />}
