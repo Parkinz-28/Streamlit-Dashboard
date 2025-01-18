@@ -259,8 +259,8 @@ export const EDIT_TEMPLATE = gql`mutation EditPredefinedTemplate($studyId: Int!,
   }
 }`
 
-export const TASK_INSTANCE_HISTORY = gql`mutation TaskInstanceHistory($task_instance_id:Int!, $workspace_id:Int!) {
-  fn_get_task_instance_audit(args: {w_task_instance_id: $task_instance_id, w_workspace_id: $workspace_id}) {
+export const TASK_INSTANCE_HISTORY = gql`mutation TaskInstanceHistory($task_instance_id: Int!, $workspace_id: Int!) {
+  fn_get_task_instance_audit(args: {w_task_instance_id: $task_instance_id, w_workspace_id: $workspace_id}, order_by: {audit_id: desc}) {
     action
     audit_id
     attempt_number
