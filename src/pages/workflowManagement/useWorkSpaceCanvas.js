@@ -66,7 +66,7 @@ import { GET_PROJECT_SELECTED_STUDIES, GET_PROJECT_NAME, GET_WORKSPACE_DETAIL, G
     from "@core/services/dataService/workSpace/queries.js";
 import { UPDATE_TIME_SUBSCRIPTION, CONTEXT_UPDATE_STATUS, GET_EDGES, TASK_UPGRADE_PROGRESS } from "@core/services/dataService/workSpace/subscription";
 import { displayTemplates, loadSelectedStudies, resetTemplates, updateSelectedStudyId, cancelTemplate } from "@components/predefinedTemplates/store/predefinedTemplatesSlice.js";
-import { setSelectedNodeDetails, setWorkSpaceData, setControlPanelDirty, addingNodeToWorkspace, setInitialNodesData, confirmtionModalPopup, updateIsPublished, updateNavigationNodeDetails, setselectedNodeId, setArresterError, loadProjectDetails, setStationData, setOpenOutdatedContextPopup, controlPanelOpen, controlPanelClose, resetSelectedNode, setPossibleSources, initiateCalculation, resetCalculationTrigger, resetNodeStatusObject, setOutdatePopup, setIsTaskUpgradeInProgress, setBatchUpgradeProgress, setIsContextOutdated } from "./components/store/workspaceSlice";
+import { setSelectedNodeDetails, setWorkSpaceData, setControlPanelDirty, addingNodeToWorkspace, setInitialNodesData, confirmtionModalPopup, updateIsPublished, updateNavigationNodeDetails, setselectedNodeId, setArresterError, loadProjectDetails, setStationData, setOpenOutdatedContextPopup, controlPanelOpen, controlPanelClose, resetSelectedNode, setPossibleSources, initiateCalculation, resetCalculationTrigger, resetNodeStatusObject, setOutdatePopup, setIsTaskUpgradeInProgress, setBatchUpgradeProgress, setIsContextOutdated ,updateNodeStatusObject } from "./components/store/workspaceSlice";
 import { setAggregatorPanelDirty } from '@pages/workflowManagement/components/gatorTaskControlPanel/store/gatorSlice';
 
 import { GET_USER_ROLE_PRIVILEGES } from "@core/services/dataService/role/queries";
@@ -371,7 +371,7 @@ const useWorkSpaceCanvas = () => {
         },
             {
                 fetchPolicy: 'network-only'
-            }).then((res) => {
+            }).then((res) => {             
                 if (res?.data?.get_specific_or_latest_workspace_version[0]?.workspace_jsonb?.nodes?.length > 0) {
                     res?.data?.get_specific_or_latest_workspace_version[0]?.workspace_jsonb?.nodes.map((val) => {
                         val.selected = false
@@ -484,6 +484,9 @@ const useWorkSpaceCanvas = () => {
                     dispatch(setUpdatePullClicked(false));
                 }
                 dispatch(resetNodeStatusObject())
+                res?.data?.get_specific_or_latest_workspace_version[0]?.workspace_jsonb?.nodes.forEach(node => {
+                    dispatch(updateNodeStatusObject({ id: node.id, status: node.data.execution_status }));
+                });
             });
     }
 
