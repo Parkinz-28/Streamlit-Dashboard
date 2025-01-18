@@ -1101,7 +1101,8 @@ const useWorkSpaceCanvas = () => {
                 taskId: data?.task_id,
                 taskName: data?.task_name,
                 additional_configuration: data?.additional_configuration,
-                station:DEFAULT_STATION
+                station:DEFAULT_STATION,
+                default_status: data?.default_status
             },
         };
 
