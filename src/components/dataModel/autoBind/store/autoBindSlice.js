@@ -20,6 +20,8 @@ const initialState = {
     targetColumnSuggestions: [],
     selectedTargetColumn: null,
     isCircularConnection: false,
+    subMapSuggestions: null,
+    selectedSubMapId: null
 };
 const hasAnySources = (state) => {
     // checking the if the node type is task and has suggestions
@@ -69,7 +71,24 @@ const resetTargetColumn = (state) => {
         item.selected = false
     })
 } 
+const updateParametersMappingState = (state,value) =>{
+    state.shouldRefreshParameterMappings = value
+    if(state.shouldRefreshParameterMappings){
+        state.selectedSubMapId = null;
+        state.subMapSuggestions = null;
+    }
+}
 
+const setSelectedSubmap = (submaps, selectedId) => {
+    const result = submaps?.map((suggestion) => {
+        const isSelected = suggestion.key === selectedId;
+        return {
+            ...suggestion,
+            selected: isSelected
+        }
+    })
+    return result;
+}
 export const autoBindSlice = createSlice({
     name: "autoBindStore",
     initialState,
@@ -92,7 +111,7 @@ export const autoBindSlice = createSlice({
             state.selectedSourceNodes = [];
             state.sourceSuggestions = [];
             state.canAddSource = true;
-            state.shouldRefreshParameterMappings = false;
+            updateParametersMappingState(state,false);
             state.mappings = {
                 appliedMappings: [],
                 deletedMappings: []
@@ -155,10 +174,11 @@ export const autoBindSlice = createSlice({
                 !state.targetColumnSuggestions?.length) ||
               (selectedNode?.type === NODE_TASK && isTargetSuggestionSelected)
             ) {
-              state.shouldRefreshParameterMappings = true;
+            updateParametersMappingState(state,true);
             }
             state.canAddSource = hasAnySources(state);
             state.hasError = false;
+            
         },
         deleteSource: (state, action) => {
             state.selectedSourceNodes = state.selectedSourceNodes.filter((node) => node.precedence !== action.payload.precedence);
@@ -168,7 +188,7 @@ export const autoBindSlice = createSlice({
                 }
             })
             state.canAddSource = hasAnyEmptySource(state);
-            state.shouldRefreshParameterMappings = true;
+            updateParametersMappingState(state,true);
             if (state.selectedSourceNodes.length === 0) {
                 state.selectedSourceNodes = [{
                     sourceInstance: null,
@@ -176,7 +196,8 @@ export const autoBindSlice = createSlice({
                 }];
                 state.canAddSource = false;
             }
-            state.hasError={}
+            state.hasError={};
+           
         },
         increasePrecedence: (state, action) => {
             const currentPrecedence = action.payload.precedence;
@@ -184,7 +205,7 @@ export const autoBindSlice = createSlice({
             const prevSource = state.selectedSourceNodes.find((node) => node.precedence === currentPrecedence - 1)
             prevSource.precedence = prevSource.precedence + 1;
             currentSource.precedence = currentSource.precedence - 1;
-            state.shouldRefreshParameterMappings = true;
+            updateParametersMappingState(state,true);
         },
         decreasePrecedence: (state, action) => {
             const currentPrecedence = action.payload.precedence;
@@ -192,13 +213,13 @@ export const autoBindSlice = createSlice({
             const nextSource = state.selectedSourceNodes.find((node) => node.precedence === currentPrecedence + 1)
             nextSource.precedence = nextSource.precedence - 1;
             currentSource.precedence = currentSource.precedence + 1;
-            state.shouldRefreshParameterMappings = true;
+            updateParametersMappingState(state,true);
         },
         refreshParameterMappings: (state) => {
-            state.shouldRefreshParameterMappings = true;
+            updateParametersMappingState(state,true);
         },
         resetRefreshParameterMappings: (state) => {
-            state.shouldRefreshParameterMappings = false;
+            updateParametersMappingState(state,false);
         },
         loadParameterMappings: (state, action) => {
             const { appliedMappings, deletedMappings } = action.payload;
@@ -258,7 +279,7 @@ export const autoBindSlice = createSlice({
             if(selectedSource?.sourceInstance) {
             selectedSource.sourceInstance.selectedColumn = selectedSourceColumn
             selectedSource.sourceInstance.selectedColumnKey = selectedSourceColumnKey
-            state.shouldRefreshParameterMappings = true;
+            updateParametersMappingState(state,true);
             }
             state.hasError = {};
             state.canAddSource = hasAnySources(state)
@@ -272,12 +293,29 @@ export const autoBindSlice = createSlice({
            if(targetColumn) {
             const selectedColumn = state.targetColumnSuggestions?.find((column)=> column?.label === targetColumn?.label);
             selectedColumn.selected = true;
-           state.shouldRefreshParameterMappings = true;
+            updateParametersMappingState(state,true);
            }
            state.hasError = {};
         },
         setCircularConnection: (state, action) => {
             state.isCircularConnection = action.payload;
+        },
+        updateSubMapSuggestions: (state, action) => {
+            const { default_submap_id, submaps } = action.payload;
+            const converted = submaps?.map((suggestion) => {
+                return {
+                    key: +suggestion?.submapid,
+                    label: suggestion?.submapname,
+                    selected: false
+                }
+            })
+            state.selectedSubMapId = default_submap_id
+            state.subMapSuggestions = setSelectedSubmap(converted, default_submap_id);
+        },
+        updateSubMapSelection: (state, action) => {
+            state.selectedSubMapId = action.payload
+            state.subMapSuggestions = setSelectedSubmap(state.subMapSuggestions,action.payload);
+            state.shouldRefreshParameterMappings = true;
         }
     }
 });
@@ -302,6 +340,8 @@ export const {
     loadTargetDetails,
     updateSourceColumnName,
     setCircularConnection,
+    updateSubMapSuggestions,
+    updateSubMapSelection
 } = autoBindSlice.actions;
 
 export default autoBindSlice.reducer;

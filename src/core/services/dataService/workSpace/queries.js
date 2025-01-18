@@ -339,6 +339,9 @@ export const GETNODENAME = gql`query GetSavedNodesDetails($workspaceId: Int!, $p
     node_name
     execution_status
     task_id
+    task {
+      additional_configuration
+    }
   }
   project:view_project(where: {project_id: {_eq: $projectId}}) {
     project_name
@@ -522,6 +525,31 @@ export const GET_NODE_SELECTOR_BINDING_OPTIONS = gql`query fn_get_node_selector_
     node_type
     station_name
     param_for_data_binding
+  }
+}`;
+
+export const GET_MAPPING_PARAMETERS_LIST = gql `
+query GetListMappingParameter($workspaceid: Int!, $target: jsonb!, $sources: jsonb!, $source_node_ids: _int4, $p_target_node_id: Int!, $submap_id: Int) {
+  fn_check_circular_reference(args: {new_source_node_id: $source_node_ids, target_node_id: $p_target_node_id, workspaceid: $workspaceid}) {
+    workspace_id
+  }
+  fn_get_node_parameter_list_mapping(args: {workspaceid: $workspaceid, sources_json: $sources, target: $target, param_submapid: $submap_id}) {
+    mappings
+    non_applied_mappings
+    target_task_instance_id
+    workspace_id
+  }
+}`;
+
+export const GET_SUBMAPS_LIST = gql `
+query GetAutobindSubmapList($workspaceId: Int!, $sourcesJson: jsonb!, $targetJson: jsonb!) {
+  fn_get_autobind_submap_list(args: {
+    in_workspace_id: $workspaceId,
+    in_sources_json: $sourcesJson,
+    in_target_json: $targetJson}
+  ) {
+    default_submap_id
+    submaps
   }
 }`;
 

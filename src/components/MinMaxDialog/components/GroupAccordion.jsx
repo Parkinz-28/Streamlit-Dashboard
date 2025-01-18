@@ -14,7 +14,6 @@ import { Down } from "@hitachivantara/uikit-react-icons";
 const styling = {
   accordionHeader: css({
     margin: "0 !important",
-    padding: "0px 16px 16px 16px",
     boxShadow: "none",
     '&:before':{
       height: '0px'

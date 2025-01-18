@@ -347,21 +347,6 @@ export const CANVAS_HISTORY = gql `mutation GetCanvasHistory($workspaceid: Int!)
   }
 }`
 
-export const GET_MAPPING_PARAMETERS_LIST = gql `
-query GetListMappingParameter($workspaceid: Int!, $target: jsonb!, $sources: jsonb!, $source_node_ids:  _int4,$p_target_node_id:Int!) {
-  fn_check_circular_reference(args: {new_source_node_id: $source_node_ids, target_node_id: $p_target_node_id, workspaceid: $workspaceid}) {
-    workspace_id
-  }
-  fn_get_node_parameter_list_mapping(
-    args: {workspaceid: $workspaceid, sources_json: $sources, target: $target}
-  ) {
-    mappings
-    non_applied_mappings
-    target_task_instance_id
-    workspace_id
-  }
-}`;
-
 export const AUTO_SAVE_TEXT_NODE_TO_CANVAS = gql`
 mutation ManageNodeTextToCanvas($workspaceid:Int,$node_id : Int,$height:Int,$node_text:String,$position_x:String,$position_y:String,$width:Int,$fontsize:String)
 {

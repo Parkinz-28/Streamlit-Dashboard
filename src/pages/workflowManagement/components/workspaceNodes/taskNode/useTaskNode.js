@@ -187,7 +187,7 @@ const useTaskNode = (props) => {
     textareaRef,
     selectedStudyId,
     taskInstanceId,
-    getControlPermission
+    getControlPermission,
   };
 };
 

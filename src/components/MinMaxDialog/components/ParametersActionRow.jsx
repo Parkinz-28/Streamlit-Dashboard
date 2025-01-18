@@ -28,17 +28,15 @@ const styling = {
   }),
   dialogTitlePara: css({
     fontSize: "14px",
-    fontWeight: 400,
     lineHeight: "20px",
     letterSpacing: "0.36px",
-    paddingLeft: "16px"
+    paddingLeft: "0px"
   }),
   paramTitleRightSection: css({
     display: 'flex',
     justifyContent: 'end'
   }),
   searchBox: css({
-    paddingRight: "16px",
     width: '200px',
     marginLeft: '8px'
   }),
@@ -106,7 +104,7 @@ function ParametersActionRow({
     <HvGrid container className={`${styling.marginTopZero} ${styling.titleSearchSection}`}>
       <HvGrid className={styling.paddingTopZero} item xs={5} sm={5} md={5} lg={5}>
         <HvTypography
-          variant={"xxsTitle"}
+          variant={"label"}
           className={styling.dialogTitlePara}
           id="ParametersBtn"
         >
