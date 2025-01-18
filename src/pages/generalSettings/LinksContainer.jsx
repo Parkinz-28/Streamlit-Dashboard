@@ -35,7 +35,7 @@ const LinksInput = React.memo(({ label, value, error, errorMessage, onChange, on
   );
 });
 
-LinksContainer.propTypes = {
+LinksInput.propTypes = {
   label: PropTypes.string,
   value: PropTypes.object,
   errors: PropTypes.object,
