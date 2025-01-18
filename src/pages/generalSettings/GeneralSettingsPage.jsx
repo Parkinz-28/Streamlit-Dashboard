@@ -17,7 +17,6 @@ import { useQuery, useMutation } from "@apollo/client";
 import { GET_GENERAL_SETTINGS_DETAILS } from "@core/services/dataService/workSpace/queries";
 import { UPDATE_GENERAL_SETTINGS } from "@core/services/dataService/workSpace/mutations";
 import useSnackBarService from "@core/utilities/useSnackBarService";
-import PropTypes from "prop-types";
 import LinksContainer from "./LinksContainer";
 
 const styles = {
@@ -223,10 +222,6 @@ const GeneralSettingsPage = () => {
     )}
     </>
   );
-};
-
-GeneralSettingsPage.propTypes = {
-  
 };
 
 export default React.memo(GeneralSettingsPage);

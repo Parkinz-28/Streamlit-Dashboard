@@ -76,6 +76,7 @@ const LinksContainer = ({ linksData, onInputChange, errors, onBlurChange }) => {
 LinksContainer.propTypes = {
   label: PropTypes.string,
   value: PropTypes.object,
+  errors: PropTypes.object,
   error: PropTypes.string,
   errorMessage: PropTypes.string,
   onChange: PropTypes.func,
@@ -83,7 +84,7 @@ LinksContainer.propTypes = {
   linksData: PropTypes.array,
   onInputChange: PropTypes.func,
   onBlurChange: PropTypes.func,
-  
+
 }
 
 
