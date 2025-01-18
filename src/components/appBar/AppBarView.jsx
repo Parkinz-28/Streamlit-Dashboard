@@ -30,7 +30,7 @@ const AppBarView = () => {
     updatedBannerDetails,
     navigateToTemplate,
     hasAccessPermissionTemplateBtn,
-    navigateToBannerDashboard,
+    navigateToSettings,
     hasAccessPermissionBannerSettingsBtn
   } = useAppBar();
   const styles ={
@@ -179,7 +179,7 @@ const AppBarView = () => {
               title={<HvTypography>{t("Settings")}</HvTypography>}
             >
               <HvButton
-                onClick={() => navigateToBannerDashboard()}
+                onClick={() => navigateToSettings()}
                 className={classes.templateButton}
                 variant="secondaryGhost"
                 startIcon={<Settings />}

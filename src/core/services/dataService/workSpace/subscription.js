@@ -110,3 +110,17 @@ export const TASK_UPGRADE_PROGRESS = gql `subscription TaskUpgradeProgress($work
     trn_id
   }
 }`;
+
+export const GET_SITE_TITLE = gql `subscription GetGeneralSettingsDetail{
+  general_settings (where: {setting_name: {_eq: "Site Title"}}){
+    setting_name
+    setting_value
+  }
+}`;
+
+export const GET_GENERAL_SETTINGS_DETAILS = gql `subscription GetGeneralSettingsDetail{
+  general_settings {
+    setting_name
+    setting_value
+  }
+}`;

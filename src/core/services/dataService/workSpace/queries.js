@@ -531,5 +531,11 @@ export const GET_MMNT_TASK_INSTANCE_METADATA = gql`query GetMmntTaskInstanceMeta
     param_names
     tasktype
   }
-}`
+}`;
 
+export const GET_GENERAL_SETTINGS_DETAILS = gql `query GetGeneralSettingsDetail{
+  general_settings (order_by: {id: asc}){
+    setting_name
+    setting_value
+  }
+}`;

@@ -9,7 +9,7 @@ import {
   NoAccess,
   ProjectDashboard,
   Templates,
-  BannerDashboardPage
+  SettingsDashboard
 } from "../pages";
 import PropTypes from "prop-types";
 
@@ -43,8 +43,8 @@ const AppRoutes = (props) => (
       element={props.isNotAuthorised ? <NoAccess /> : <ProjectDashboard />}
     />
     <Route
-      path={`/${ROUTECONSTANT.BannerSettings}`}
-      element={props.isBannerRole && props.loadMainPage ? <BannerDashboardPage /> :  <NoAccess /> }
+      path={`/${ROUTECONSTANT.GridStarSettings}/:tab?`}
+      element={props.isSuperAdmin ? <SettingsDashboard /> :  <NoAccess /> }
     />
     <Route exact path="*" element={<NotFound />} />
     <Route exact path={`/${ROUTECONSTANT.NOTFOUND}`} element={<NotFound />} />
@@ -55,8 +55,8 @@ const AppRoutes = (props) => (
 
 AppRoutes.propTypes = {
   isNotAuthorised: PropTypes.bool,
-  isBannerRole: PropTypes.bool,
-  loadMainPage: PropTypes.bool
+  loadMainPage: PropTypes.bool,
+  isSuperAdmin: PropTypes.bool
 };
 
 export default React.memo(AppRoutes);
