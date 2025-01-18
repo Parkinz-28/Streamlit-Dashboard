@@ -33,17 +33,17 @@ const LinksInput = React.memo(({ label, value, error, errorMessage, onChange, on
       statusMessage={error ? errorMessage : ""}
     />
   );
-
-  LinksContainer.propTypes = {
-    label: PropTypes.string,
-    value: PropTypes.object,
-    errors: PropTypes.object,
-    error: PropTypes.string,
-    errorMessage: PropTypes.string,
-    onChange: PropTypes.func,
-    onBlur: PropTypes.func,
-  }
 });
+
+LinksContainer.propTypes = {
+  label: PropTypes.string,
+  value: PropTypes.object,
+  errors: PropTypes.object,
+  error: PropTypes.string,
+  errorMessage: PropTypes.string,
+  onChange: PropTypes.func,
+  onBlur: PropTypes.func,
+}
 
 
 const LinksContainer = ({ linksData, onInputChange, errors, onBlurChange }) => {
