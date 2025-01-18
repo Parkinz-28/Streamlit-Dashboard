@@ -43,6 +43,15 @@ LinksInput.propTypes = {
   errorMessage: PropTypes.string,
   onChange: PropTypes.func,
   onBlur: PropTypes.func,
+  errors: PropTypes.shape({
+    links: PropTypes.arrayOf(
+      PropTypes.shape({
+        value: PropTypes.shape({
+          message: PropTypes.string,
+        }),
+      })
+    ),
+  })
 }
 
 

@@ -9,7 +9,7 @@ const useProfilepopup = (props) => {
     const { data: settingsDetails } = useSubscription(GET_GENERAL_SETTINGS_DETAILS);
     const urls = settingsDetails?.general_settings || [];
 
-    const urlMap = settingsDetails?.general_settings.reduce((acc, setting) => {
+    const urlMap = urls.reduce((acc, setting) => {
       acc[setting.setting_name] = setting.setting_value;
       return acc;
     }, {});
