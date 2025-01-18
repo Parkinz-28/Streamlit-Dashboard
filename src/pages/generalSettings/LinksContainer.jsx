@@ -2,6 +2,7 @@ import React from "react";
 import { HvInput, HvTypography } from "@hitachivantara/uikit-react-core";
 import { css } from "@emotion/css";
 import { useTranslation } from "react-i18next";
+import PropTypes from "prop-types";
 
 const styles = {
   inputDefaultStyle: css({
@@ -71,6 +72,19 @@ const LinksContainer = ({ linksData, onInputChange, errors, onBlurChange }) => {
     </>
   );
 };
+
+LinksContainer.propTypes = {
+  label: PropTypes.string,
+  value: PropTypes.object,
+  error: PropTypes.string,
+  errorMessage: PropTypes.string,
+  onChange: PropTypes.func,
+  onBlur: PropTypes.func,
+  linksData: PropTypes.array,
+  onInputChange: PropTypes.func,
+  onBlurChange: PropTypes.func,
+  
+}
 
 
 export default React.memo(LinksContainer);
