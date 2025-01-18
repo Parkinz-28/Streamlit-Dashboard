@@ -20,18 +20,7 @@ const styling = {
   dropDownContainer: css({
     paddingRight: "4px"
   }),
-  container: css({
-    paddingLeft: "16px",
-    paddingRight: "16px"
-  }),
-  sectionTitle: css({
-    fontSize: "14px",
-    fontWeight: 400,
-    lineHeight: "20px",
-    marginBottom: "8px",
-    letterSpacing: "0.36px",
-    paddingLeft: "16px"
-  }),
+
   loader: css({
     width: '100%',
     margin: '20px 0'
@@ -116,12 +105,11 @@ function SourcesSection({
   return (
     <>
       <HvTypography
-        variant={"xxsTitle"}
-        className={styling.sectionTitle}
+        variant={"label"}
       >
         {t("Sources")}
       </HvTypography>
-      <HvGrid container spacing={1} className={styling.container}>
+      <HvGrid container spacing={1}>
         {
           loading ? (<HvLoading className={styling.loader} />) : (
           <>
