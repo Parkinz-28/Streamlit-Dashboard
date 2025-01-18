@@ -38,7 +38,6 @@ const LinksInput = React.memo(({ label, value, error, errorMessage, onChange, on
 LinksInput.propTypes = {
   label: PropTypes.string,
   value: PropTypes.object,
-  errors: PropTypes.object,
   error: PropTypes.string,
   errorMessage: PropTypes.string,
   onChange: PropTypes.func,
@@ -96,7 +95,6 @@ LinksContainer.propTypes = {
   linksData: PropTypes.array,
   onInputChange: PropTypes.func,
   onBlurChange: PropTypes.func,
-
 }
 
 
