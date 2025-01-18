@@ -37,21 +37,12 @@ const LinksInput = React.memo(({ label, value, error, errorMessage, onChange, on
 
 LinksInput.propTypes = {
   label: PropTypes.string,
-  value: PropTypes.object,
-  error: PropTypes.string,
+  value: PropTypes.string,
+  error: PropTypes.bool, 
   errorMessage: PropTypes.string,
   onChange: PropTypes.func,
-  onBlur: PropTypes.func,
-  errors: PropTypes.shape({
-    links: PropTypes.arrayOf(
-      PropTypes.shape({
-        value: PropTypes.shape({
-          message: PropTypes.string,
-        }),
-      })
-    ),
-  })
-}
+  onBlur: PropTypes.func
+};
 
 
 const LinksContainer = ({ linksData, onInputChange, errors, onBlurChange }) => {
@@ -92,10 +83,23 @@ const LinksContainer = ({ linksData, onInputChange, errors, onBlurChange }) => {
 };
 
 LinksContainer.propTypes = {
-  linksData: PropTypes.array,
+  linksData: PropTypes.arrayOf(
+    PropTypes.shape({
+      label: PropTypes.string,
+      value: PropTypes.string
+    })
+  ).isRequired,
   onInputChange: PropTypes.func,
   onBlurChange: PropTypes.func,
-}
-
+  errors: PropTypes.shape({
+    links: PropTypes.arrayOf(
+      PropTypes.shape({
+        value: PropTypes.shape({
+          message: PropTypes.string,
+        }),
+      })
+    ),
+  }),
+};
 
 export default React.memo(LinksContainer);
