@@ -740,5 +740,8 @@
   "TaskUpgradeNodeSelectionErrorMessage": "A minimum of 1 node is required",
   "NoFiles": "No files",
   "AtLeastOneFileSelected": "At least one file needs to be selected.",
+  "MultipleSources" : "Multiple sources",
+  "SelectMap":"Select map...",
+  "SubMapErrorMessage": "Submap selection not supported with multiple sources",
   "NodeUpgradeSuccessfull":"Node upgrades successfull"
 }

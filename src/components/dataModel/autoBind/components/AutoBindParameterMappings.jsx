@@ -14,6 +14,7 @@ import useAutoBindSources from './useAutoBindSources';
 import { v4 as uuidv4 } from 'uuid';
 import { HvButtonWrapper } from '@core/controls/Wrappers';
 import { AccessData, AccessType } from '@core/controlAccessIds';
+import SubMaps from './SubMaps';
 
 const AutoBindParameterMappings = (props) => {
   const dispatch = useDispatch();
@@ -47,8 +48,8 @@ const AutoBindParameterMappings = (props) => {
   const onDeleteParameterMapping = (mapping) => {
     dispatch(deleteParameter(mapping));
   }
-
-  const hasSources = selectedSourceNodes.filter((s) => s.sourceInstance !== null).length > 0
+  const selectedSources = selectedSourceNodes.filter((s) => s.sourceInstance !== null);
+  const hasSources = selectedSources.length > 0
   const getDisplayName = (displayName,key) =>{
     if(displayName === null){
       return key;
@@ -57,6 +58,7 @@ const AutoBindParameterMappings = (props) => {
   }
   return (<>
     {parametersLoading && <HvLoading></HvLoading>}
+    {!parametersLoading && hasSources && <SubMaps noofSources={selectedSources?.length}></SubMaps>}
     {!parametersLoading &&
       hasSources &&
       <Accordion expanded={expanded} onChange={handleExpandChange}
