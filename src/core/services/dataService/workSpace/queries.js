@@ -339,6 +339,9 @@ export const GETNODENAME = gql`query GetSavedNodesDetails($workspaceId: Int!, $p
     node_name
     execution_status
     task_id
+    task {
+      additional_configuration
+    }
   }
   project:view_project(where: {project_id: {_eq: $projectId}}) {
     project_name

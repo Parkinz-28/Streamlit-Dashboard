@@ -197,6 +197,7 @@ const styles = {
     display: "flex",
     alignItems: "center",
     borderBottom: `1px solid ${theme.colors.atmo3}`,
+    borderRight: `1px solid ${theme.colors.atmo3}`,
 
     "&:not(:last-child)": css({
       marginBottom: "0"

@@ -227,18 +227,19 @@ const ExportCanvas = (props) => {
               </HvTypography>
               <>{showAlertMsg ? <HvWarningText isVisible={true}>{t("SelectAtLeastOneNode")}</HvWarningText> : null}</>
               {nodeDetails?.fn_get_saved_nodes_details?.slice().sort((e1, e2) => e1?.node_name?.trim().localeCompare(e2?.node_name, "en", { numeric: true })).map((item) => {
+                const isCheckedAndDisabled = item?.execution_status === UNINITIALISED || item?.task?.additional_configuration?.IsFileProcessor;
                 return (
                   <div>
                     <HvCheckBox
                       checked={
-                        item.execution_status === UNINITIALISED
+                        isCheckedAndDisabled
                           ? false
                           : selectedItems?.map(i => i.taskInstanceId).includes(item?.task_instance_id)
                       }
                       value={item?.node_name}
                       onChange={(e) => handleCheckboxClick(e, item)}
                       label={item?.node_name}
-                      disabled={item?.execution_status === UNINITIALISED}
+                      disabled={isCheckedAndDisabled}
                       id={`selection-of-node-${item?.task_instance_id}`}
                     />
                   </div>

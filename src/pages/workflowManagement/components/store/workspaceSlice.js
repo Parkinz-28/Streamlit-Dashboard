@@ -207,7 +207,7 @@ export const workspaceSlice = createSlice({
       // if (shouldDisable) {
       //   newInputPayload = DisableAllParameters(action.payload.in_data_model);
       // }
-      if(isFileEstimationRequired) {
+      if(isFileEstimationRequired && state?.canvas?.selectedNode?.Input?.Input_jsonb?.operating_points) {
         state.OperatingPoint = ctlOperatingPoint[0]
       }
       state.nodeStatusObject[action.payload.task_instance_id] = action.payload.current_status;
