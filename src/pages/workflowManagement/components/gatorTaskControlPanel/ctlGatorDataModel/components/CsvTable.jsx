@@ -4,6 +4,7 @@ import TableOutput from "./TableOutput";
 import { HvTypography } from "@hitachivantara/uikit-react-core";
 import { theme } from "@hitachivantara/uikit-react-core";
 import GatorTableCell from "../../gatorDataModel/components/GatorTableCell";
+import { useSelector } from "react-redux";
 
 const styles = {
   parameterTable: css({
@@ -35,18 +36,12 @@ const CsvTable = ({
   paramIndex,
   columnIndex,
 }) => {
-  const [tableData, setTableData] = useState("");
 
-  const handleInputChange = (event) => {
-    const { value } = event.target;
-
-    // Update the inputValues state
-    setTableData((prevValues) => {
-      const updatedValues = [...prevValues];
-      updatedValues[paramIndex] = { column, value };
-      return updatedValues;
-    });
-  };
+  // Access the Redux store to get updated values
+  const gatorDataValues = useSelector((state) => state.gatorStore.gatorDataValues);
+  // Get the specific value for this 
+  const groupKey = `${column.key}.${param.key}`;
+  const tableData = gatorDataValues[groupKey]?.value || "";
 
   return (
     <div className={styles.parameterTable}>
