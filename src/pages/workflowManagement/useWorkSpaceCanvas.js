@@ -1003,7 +1003,8 @@ const useWorkSpaceCanvas = () => {
         let allNodesLabelNumber = [];
         let lastNumber = 0;
         const dragData = JSON.parse(event.dataTransfer.getData("application/reactflow"));
-       
+        const isNotVaildStudy = dragData?.study_id && dragData.study_id !== studyId;
+
          // Check if the drag operation originated from a in different window in different Study
          // Check  the drag && drop operation if studies is plublished  in different windows
          if (isNotVaildStudy || isCanvasLocked) {
