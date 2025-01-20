@@ -17,12 +17,15 @@ import { useCtlGatorDataModel } from "./useCtlGatorDataModel";
 const styles = {
   container: css({
     display: "flex",
-    height: "calc(100% - 52px)",
+    maxHeight: "calc(100% - 52px)",
     padding: "initial",
+    overflowY: "auto"
   }),
   inputOutputContainer: css({
     marginTop: "5px",
-    flex: 1
+    flex: 1,
+    overflowY: "auto",
+    maxHeight: "100vh"
   }),
   loading: css({
     height: "100%",
@@ -31,7 +34,8 @@ const styles = {
     maxWidth: "25%",
     padding: "0px, 0px, 24px, 16px",
     gap: "24px",
-    minHeight: "100vh",
+    overflowY: "auto",
+    maxHeight: "100vh",
      "& .HvVerticalNavigationTreeViewItem-selected>.HvVerticalNavigationTreeViewItem-content":{
       position: 'relative',
       borderRadius: '6px',
