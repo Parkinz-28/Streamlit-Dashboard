@@ -1,7 +1,7 @@
 import React from "react";
 import { useSelector } from "react-redux";
 import { css } from "@emotion/css";
-import CsvTable from "./CsvTable"; 
+import CsvParameter from "./CsvParameter"; 
 
 const styles = {
   contentArea: css({
@@ -29,7 +29,7 @@ const ContentArea = ({
     <div className={styles.contentArea}>
       <div className={styles.parameterTables}>
         {parameters.map((param, paramIndex) => (
-          <CsvTable
+          <CsvParameter
             key={param.key}
             param={param}
             columnKey={selectedColumn.key}

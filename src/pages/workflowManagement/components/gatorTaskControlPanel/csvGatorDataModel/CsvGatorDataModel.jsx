@@ -12,7 +12,7 @@ import Sidebar from "./components/Sidebar";
 import ContentArea from "./components/ContentArea";
 import PropTypes from "prop-types";
 import { css } from "@emotion/css";
-import { useCtlGatorDataModel } from "./useCtlGatorDataModel";
+import { useCsvGatorDataModel } from "./useCsvGatorDataModel";
 
 const styles = {
   container: css({
@@ -50,14 +50,14 @@ const styles = {
         bottom: '0',
         width: '3px',
         backgroundColor: theme.colors.secondary,
-        borderRadius: '0', // No rounding
+        borderRadius: '0',
       }
     },
     backgroundColor: "#F4F5F5",
     }),
 };
 
-function CtlGatorDataModel(props) {
+function CsvGatorDataModel(props) {
   const {
     t,
     selectedColumn,
@@ -70,7 +70,7 @@ function CtlGatorDataModel(props) {
     readOnly,
     pulledStatus,
     nodeType,
-  } = useCtlGatorDataModel(props);
+  } = useCsvGatorDataModel(props);
 
   const getContentArea = () => (
     <ContentArea
@@ -109,11 +109,11 @@ function CtlGatorDataModel(props) {
   );
 }
 
-CtlGatorDataModel.propTypes = {
+CsvGatorDataModel.propTypes = {
   readOnly: PropTypes.bool,
   pulledStatus: PropTypes.string,
   nodeType: PropTypes.string,
   searchTerm: PropTypes.string,
 };
 
-export default React.memo(CtlGatorDataModel);
+export default React.memo(CsvGatorDataModel);

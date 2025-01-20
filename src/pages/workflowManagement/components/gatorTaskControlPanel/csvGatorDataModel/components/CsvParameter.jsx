@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { css } from "@emotion/css";
-import TableOutput from "./TableOutput";
+import CsvTable from "./CsvTable";
 import { HvTypography } from "@hitachivantara/uikit-react-core";
 import { theme } from "@hitachivantara/uikit-react-core";
 import GatorTableCell from "../../gatorDataModel/components/GatorTableCell";
@@ -28,7 +28,7 @@ const styles = {
   }),
 };
 
-const CsvTable = ({
+const CsvParameter = ({
   param,
   nodeType,
   pulledStatus,
@@ -43,7 +43,7 @@ const CsvTable = ({
   const gatorDataValues = useSelector((state) => state.gatorStore.gatorDataValues);
   // Get the specific value for this 
   const groupKey = `${column.key}.${param.key}`;
-  const tableData = gatorDataValues[groupKey]?.value || "";
+  const tableData = gatorDataValues[cellKey]?.value || ""; //
 
   return (
     <div className={styles.parameterTable}>
@@ -65,9 +65,9 @@ const CsvTable = ({
         />
       </div>
 
-      <TableOutput tableData={tableData} />
+      <CsvTable tableData={tableData} />
     </div>
   );
 };
 
-export default CsvTable;
+export default CsvParameter;

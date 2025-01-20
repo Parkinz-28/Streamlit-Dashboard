@@ -3,7 +3,7 @@ import { useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
 import { applySearchOnParametersList } from "@core/utilities/searchDataModelUtilities";
 
-export const useCtlGatorDataModel = (props) => {
+export const useCsvGatorDataModel = (props) => {
   const { readOnly, pulledStatus, nodeType, searchTerm } = props;
   const { t } = useTranslation();
 
@@ -31,7 +31,7 @@ export const useCtlGatorDataModel = (props) => {
     if (selectedItem) {
     setSelectedColumn(selectedItem);
     setSelectedColumnIndex(transformedColumns.findIndex((item) => item.id === data.id));
-    console.log('Selected column and index passed to CtlGatorDataModel:', selectedItem, data.id);
+    console.log('Selected column and index passed to CsvGatorDataModel:', selectedItem, data.id);
   }}
 
   // Filter parameters based on the search term

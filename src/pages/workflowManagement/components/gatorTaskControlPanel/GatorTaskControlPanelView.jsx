@@ -10,9 +10,7 @@ import { taskNodeTypes, integratorStatus } from "@core/enums";
 import AddEditColumnModel from "./dialog/AddEditColumn/AddEditColumnModel";
 import GatorPanelHeader from "./gatorPanelHeader/GatorPanelHeader";
 import { css } from "@emotion/css";
-// import HarmonicsAggregator from "./harmonicsAggregator/HarmonicsAggregator";
-// import harmonicsData from "@core/utilities/harmonics_data.json";
-import CtlGatorDataModel from "./ctlGatorDataModel/CtlGatorDataModel";
+import CsvGatorDataModel from "./csvGatorDataModel/CsvGatorDataModel";
 
 const styles = {
   panelRoot: css({
@@ -145,8 +143,7 @@ function GatorTaskControlPanelView(props) {
               //   handleAutoBindResponse={handleAutoBindResponse}
               //   searchTerm={searchTerm}
               // />
-              // <HarmonicsAggregator data={harmonicsData}/>
-            <CtlGatorDataModel 
+            <CsvGatorDataModel 
               readOnly={readOnly}
               pulledStatus={pulledStatus}
               nodeType={selectedTaskNodeDetails?.type}

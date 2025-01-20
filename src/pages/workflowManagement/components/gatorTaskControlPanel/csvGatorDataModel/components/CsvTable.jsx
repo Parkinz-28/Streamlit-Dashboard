@@ -5,20 +5,33 @@ import { ICONS } from "@assets/icons/icons";
 const styles = {
   table: css({
     width: "100%",
-    borderCollapse: "collapse",
+    borderCollapse: "separate",
+    borderSpacing: "0",
+    margin: "10px 0",
+    tableLayout: "fixed",
+    border: "1px solid #ccc",
+    borderRadius: "8px",
+    overflow: "hidden",
   }),
   tableHeader: css({
-    backgroundColor: "#f7f7f7",
-    border: "1px solid #ccc",
-    padding: "8px",
-    textAlign: "center",
+    backgroundColor: "#f4f5f5",
+    fontWeight: "bold",
+    padding: "10px",
+    textAlign: "left",
+    borderBottom: "1px solid #ccc",
     fontSize: "14px",
   }),
+  tableBody: css({
+    padding: "2px"
+  }),
   tableCell: css({
-    border: "1px solid #ccc",
-    padding: "8px",
-    textAlign: "center",
-    fontSize: "14px",
+    padding: "10px",
+    textAlign: "left",
+    borderBottom: "1px solid #ccc",
+    fontSize: "14px", 
+  }),
+  lastRowCell: css({
+    borderBottom: "none",
   }),
   noDataContainer: css({
     display: "flex",
@@ -36,8 +49,8 @@ const styles = {
   noDataImage: css({
     marginBottom: "20px",
     marginTop: "10px",
-    height: "48px",
-    width: "48px",
+    height: "24px",
+    width: "24px",
   }),
   noDataText: css({
     marginBottom: "5px",
@@ -54,7 +67,7 @@ const styles = {
   }),
 };
 
-const TableOutput = ({ tableData }) => {
+const CsvTable = ({ tableData }) => {
   const rows = tableData
     ? tableData.split(";").map((row) => row.split(",").map((cell) => cell.trim()))
     : [];
@@ -73,11 +86,16 @@ const TableOutput = ({ tableData }) => {
           ))}
         </tr>
       </thead>
-      <tbody>
+      <tbody className={styles.tableBody}>
         {tableBody.map((row, rowIndex) => (
           <tr key={rowIndex}>
             {row.map((cell, cellIndex) => (
-              <td key={cellIndex} className={styles.tableCell}>
+              <td
+                key={cellIndex}
+                className={`${styles.tableCell} ${
+                  rowIndex === tableBody.length - 1 ? styles.lastRowCell : ""
+                }`}
+              >
                 {cell}
               </td>
             ))}
@@ -100,4 +118,4 @@ const TableOutput = ({ tableData }) => {
   );
 };
 
-export default TableOutput;
+export default CsvTable;
