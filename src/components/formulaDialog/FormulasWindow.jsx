@@ -264,6 +264,7 @@ function FormulasWindow(props) {
             {t("EvaluateBtnLabel")}
           </HvButtonWrapper>
           <HvButtonWrapper {...AccessData.inputPanelAccess}
+          disabled={!expressionList.length}
             id="formula-dialog-insert"
             onClick={insetValuesClickHandler}
           >
