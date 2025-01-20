@@ -20,6 +20,10 @@ const styles = {
     width: '243px',
     transform: "scale(0.97)"
   }),
+  tableRowError: css({
+    border: `2px solid ${theme.colors.negative}`,
+    padding: 0,
+  }),
   inputOutputContainer: css({
     marginTop: "5px",
     overflowX: "auto",
@@ -69,17 +73,21 @@ function GatorDataModel(props) {
                 {gatorData.columns.map((column, index) => {
                   let cellKey = `${column.key}.${param.key}`;
                   return (
-                    <GatorTableCell 
-                      key={`${column.key}.${param.key}`} 
-                      cellKey={cellKey}
-                      param={param}
-                      column={column}
-                      paramIndex={paramIndex}
-                      columnIndex={index}
-                      nodeType={nodeType}
-                      pulledStatus={pulledStatus}
-                      readOnly={readOnly}
-                    />
+                    <td key={cellKey}
+                      className={param?.errors?.length? classes.tableRowError: classes.tableRow}
+                      id={`cell_${paramIndex}_${index}`}>
+                      <GatorTableCell 
+                        key={`${column.key}.${param.key}`} 
+                        cellKey={cellKey}
+                        param={param}
+                        column={column}
+                        paramIndex={paramIndex}
+                        columnIndex={index}
+                        nodeType={nodeType}
+                        pulledStatus={pulledStatus}
+                        readOnly={readOnly}
+                      />
+                    </td>
                   );
                 })}
               </tr>

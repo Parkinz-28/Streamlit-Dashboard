@@ -21,6 +21,8 @@ const styles = {
   tableRow: css({ // Check if this is required later
     display: "flex",
     flexDirection: "row",
+    border: "1px solid #ccc",
+    borderRadius: "6px",
     alignItems: "center",
     marginBottom: "8px",
   }),

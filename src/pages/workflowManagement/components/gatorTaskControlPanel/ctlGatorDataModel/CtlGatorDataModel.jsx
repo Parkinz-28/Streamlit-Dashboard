@@ -1,15 +1,20 @@
-import React, { useState } from "react";
+import React from "react";
 import {
   HvPanel,
   HvVerticalNavigation,
   HvVerticalNavigationTree,
   theme,
+  HvLoading,
+  HvEmptyState,
+  HvVerticalNavigation,
+  HvVerticalNavigationTree,
 } from "@hitachivantara/uikit-react-core";
-import { useSelector } from "react-redux";
+import { Info } from "@hitachivantara/uikit-react-icons";
 import Sidebar from "./components/Sidebar";
 import ContentArea from "./components/ContentArea";
 import PropTypes from "prop-types";
 import { css } from "@emotion/css";
+import { useCtlGatorDataModel } from "./useCtlGatorDataModel";
 
 const styles = {
   container: css({
@@ -17,68 +22,87 @@ const styles = {
     height: "calc(100% - 52px)",
     padding: "initial",
   }),
-  navigationWidth: css({
-   maxWidth: "200px",
-   padding: "0px, 0px, 24px, 16px",
-   gap: "24px",
-   minHeight: "100vh",
-   "& .HvVerticalNavigationTreeViewItem-selected>.HvVerticalNavigationTreeViewItem-content":{
-       borderLeft:`2px solid ${theme.colors.secondary}`,
-       backgroundColor: "white",
-       fontWeight: "bold",
-   },
-   backgroundColor: "#F4F5F5",
+  inputOutputContainer: css({
+    marginTop: "5px",
+    flex: 1
   }),
+  loading: css({
+    height: "100%",
+  }),
+  navigationWidth: css({
+    maxWidth: "25%",
+    padding: "0px, 0px, 24px, 16px",
+    gap: "24px",
+    minHeight: "100vh",
+     "& .HvVerticalNavigationTreeViewItem-selected>.HvVerticalNavigationTreeViewItem-content":{
+      position: 'relative',
+      borderRadius: '6px',
+      backgroundColor: 'white',
+      fontWeight: 'bold',
+      borderLeft: 'none',
+      '&::before': {
+        content: "''",
+        position: 'absolute',
+        left: '0',
+        top: '0',
+        bottom: '0',
+        width: '3px',
+        backgroundColor: theme.colors.secondary,
+        borderRadius: '0', // No rounding
+      }
+    },
+    backgroundColor: "#F4F5F5",
+    }),
 };
 
 function CtlGatorDataModel(props) {
-  const { readOnly, pulledStatus, nodeType } = props;
+  const {
+    t,
+    selectedColumn,
+    selectedColumnIndex,
+    handleColumnSelect,
+    filteredParams,
+    transformedColumns,
+    parameters,
+    searchTerm,
+    readOnly,
+    pulledStatus,
+    nodeType,
+  } = useCtlGatorDataModel(props);
 
-  // Fetch column data from Redux store
-  const gatorData = useSelector((state) => state.gatorStore.gatorRenderData);
-  const columns = gatorData.columns || [];
-
-  // Initialize state with the first column
-  const [selectedColumn, setSelectedColumn] = useState(
-    columns.length > 0 ? columns[0] : null
+  const getContentArea = () => (
+    <ContentArea
+      parameters={filteredParams} // Passing filtered parameters
+      selectedColumn={selectedColumn}
+      selectedColumnIndex={selectedColumnIndex}
+      nodeType={nodeType}
+      pulledStatus={pulledStatus}
+      readOnly={readOnly}
+    />
   );
-  const [selectedColumnIndex, setSelectedColumnIndex] = useState(0);
-
-  const transformedColumns = columns.map((col, index) => ({
-    id: col.key,
-    label: col.sourceDisplayName,
-  }));
-
-
-
-  // Handle column selection from HvVerticalNavigationTree
-
-  const handleColumnSelect = (data) => {
-   const selectedItem = columns.find((col) => col.key === data.id);
-   if (selectedItem) {
-     setSelectedColumn(selectedItem);
-     setSelectedColumnIndex(transformedColumns.findIndex((item) => item.id === data.id));
-     console.log('Selected column and index passed to CtlGatorDataModel:', selectedItem, data.id);
-   }}
 
   return (
-    <HvPanel className={styles.container}>
-      <HvVerticalNavigation className={styles.navigationWidth}>
-        <HvVerticalNavigationTree
-          defaultExpanded
-          selected={selectedColumn?.key}
-          onChange={(event, data) => {handleColumnSelect(data)}}
-          data={transformedColumns}
-        />
-      </HvVerticalNavigation>
+    <HvPanel className={styles.container}>
+      <HvVerticalNavigation className={styles.navigationWidth}>
+        <HvVerticalNavigationTree
+          defaultExpanded
+          selected={selectedColumn?.key}
+          onChange={(event, data) => {handleColumnSelect(data)}}
+          data={transformedColumns}
+        />
+      </HvVerticalNavigation>
 
-      <ContentArea
-        selectedColumn={selectedColumn}
-        selectedColumnIndex={selectedColumnIndex}
-        nodeType={nodeType}
-        pulledStatus={pulledStatus}
-        readOnly={readOnly}
-      />
+      <div className={styles.inputOutputContainer}>
+        {filteredParams.length > 0 && getContentArea()}
+
+        {filteredParams.length === 0 && parameters && searchTerm && (
+          <HvEmptyState title={t("NoParameterFound")} icon={<Info />} />
+        )}
+
+        {filteredParams.length === 0 && !parameters && (
+          <HvLoading className={styles.loading} />
+        )}
+      </div>
     </HvPanel>
   );
 }
