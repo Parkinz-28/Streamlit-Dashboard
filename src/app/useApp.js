@@ -6,7 +6,7 @@ import { useLazyQuery, useSubscription } from "@apollo/client";
 import { handleLogout, getToken } from "@core/services/authService/authService";
 import { GET_USER_ROLE_PRIVILEGES } from "@core/services/dataService/role/queries";
 import { GET_SITE_TITLE } from "@core/services/dataService/workSpace/subscription";
-import { setPrivileges, setViewerRole } from "./appSlice";
+import { setPrivileges, setViewerRole, setSiteTitle } from "./appSlice";
 import { ERROR_CODE_NO_ACCESS, IS_LOGGED_IN, EDIT_BANNER_SETTINGS, SYNC_ROLE_INTERVAL } from "@core/constants";
 import { useTranslation } from "react-i18next";
 import { getViewerRole } from "@core/utilities/misc";
@@ -111,9 +111,7 @@ const useApp = () => {
     // Update title directly
   if (settings?.general_settings) {
     const siteTitle = settings?.general_settings[0]?.setting_value;
-    document.title =
-      siteTitle ||
-      `${import.meta.env.REACT_APP_NAME} ${import.meta.env.REACT_APP_ENV_NAME}`;
+    dispatch(setSiteTitle(siteTitle));
   }
 
 

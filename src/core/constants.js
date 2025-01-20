@@ -561,3 +561,10 @@ export const NODESELECTOR = "NodeSelector";
 export const GENERAL = "General";
 export const OneDimension = '1D';
 export const TwoDimension = '2D';
+
+export const SETTINGS_LINKS = {
+  REPORT_ISSUE: "Report Issue or Suggestion",
+  CHANGE_ACCESS: "Change Access Level",
+  DOCUMENTATION: "Documentation",
+  WHATS_NEW: "What's New"
+};

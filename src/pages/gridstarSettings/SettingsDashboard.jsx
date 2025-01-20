@@ -88,9 +88,6 @@ const SettingsDashboard = () => {
     { id: "banner", label: t("Banner (Super admin)") }
   ];
 
-  // If tab is not valid or undefined, navigate to "general" tab by default
-  const activeTab = tab && navItems.find((item) => item.id === tab) ? tab : "general";
-
   // Handle tab click
   const handleTabClick = (id) => {
     Navigate(`/site-settings/${id}`);
@@ -107,8 +104,8 @@ const SettingsDashboard = () => {
   }
 
   // Render content based on the active tab
-  const changeTab = () => {
-    switch (activeTab) {
+  const renderTab = () => {
+    switch (tab) {
       case "general":
         return <GeneralSettingsPage />;
       case "banner":
@@ -142,14 +139,14 @@ const SettingsDashboard = () => {
         <HvVerticalNavigation className={classes.navigationWidth}>
           <HvVerticalNavigationTree
             defaultExpanded
-            selected={activeTab}
+            selected={tab || 'general'}
             onChange={(event, data) => handleTabClick(data.id)}
             data={navItems}
           />
         </HvVerticalNavigation>
 
-        {/* Right-side Content  make it renderTab*/}
-        <div className={classes.content}>{changeTab()}</div>
+        {/* Right-side Content*/}
+        <div className={classes.content}>{renderTab()}</div>
       </div>
     </>
   );

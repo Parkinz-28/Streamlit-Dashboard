@@ -1,7 +1,8 @@
 import { ESCAPE } from "@core/constants";
 import { useSelector } from "react-redux";
 import { useSubscription } from "@apollo/client";
-import { GET_GENERAL_SETTINGS_DETAILS } from "@core/services/dataService/workSpace/subscription"; // Replace with your subscription query
+import { SETTINGS_LINKS } from "@core/constants";
+import { GET_GENERAL_SETTINGS_DETAILS } from "@core/services/dataService/workSpace/subscription";
 
 const useProfilepopup = (props) => {
     const appRoles = useSelector((store) => store.permissionsStore?.appRole);
@@ -23,22 +24,22 @@ const useProfilepopup = (props) => {
         }
     };
     const openReportIssueWindow = () => {
-        const url = urlMap["Report Issue or Suggestion"];
+        const url = urlMap[SETTINGS_LINKS.REPORT_ISSUE];
         window.open(url, "_blank");
     };
 
     const openAccessWindow = () => {
-        const url = urlMap["Change Access Level"];
+        const url = urlMap[SETTINGS_LINKS.CHANGE_ACCESS];
         window.open(url, "_blank");
     };
 
     const openDocumentationWindow = () => {
-        const url = urlMap["Documentation"];
+        const url = urlMap[SETTINGS_LINKS.DOCUMENTATION];
         window.open(url, "_blank");
     };
 
     const openWhatsNewWindow = () => {
-        const url = urlMap["What's New"];
+        const url = urlMap[SETTINGS_LINKS.WHATS_NEW];
         window.open(url, "_blank");
     };
 
