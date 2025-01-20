@@ -90,7 +90,7 @@ const useTaskUpgrade = (props) => {
       }
     }).then((res) => {
       let data = res?.data?.fn_create_node_upgrade_request;
-      dispatch(setBatchUpgradeTransactionId(data?.reduce((max,transaction) => transaction?.trn_id > max ? transaction?.trn_id : max, data[0]?.trn_id )));
+      dispatch(setBatchUpgradeTransactionId(data?.reduce((max,transaction) => transaction?.workspace_upgrade_id > max ? transaction?.workspace_upgrade_id : max, data[0]?.workspace_upgrade_id )));
     })
     dispatch(setIsTaskUpgradeInProgress(true));
     handleCloseTaskUpgrade();

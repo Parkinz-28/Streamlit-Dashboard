@@ -429,14 +429,7 @@ export const RESET_AGGREGATOR_DATA = gql`
 
 export const NODE_UPGRADE = gql`mutation TriggerUpgrades($payload_json: jsonb!, $workspaceid: Int!) {
   fn_create_node_upgrade_request(args: {payload_json: $payload_json, workspaceid: $workspaceid}) {
-    node_upgrade_status
-    trn_id
+    workspace_upgrade_id
   }
 }
 `
-
-export const CANCEL_BATCH_REQUEST = gql`mutation CancelBatchRequest($requestid: Int!) {
-  cancel_batch_upgrade_request(args: {requestid: $requestid}) {
-    trn_id
-  }
-}`;
