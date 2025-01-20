@@ -55,7 +55,6 @@ const AppRoutes = (props) => (
 
 AppRoutes.propTypes = {
   isNotAuthorised: PropTypes.bool,
-  loadMainPage: PropTypes.bool,
   isSuperAdmin: PropTypes.bool
 };
 

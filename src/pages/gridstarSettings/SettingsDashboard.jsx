@@ -9,7 +9,6 @@ import {
   HvTypography,
   theme
 } from "@hitachivantara/uikit-react-core";
-import { useSelector } from 'react-redux';
 import { css } from "@emotion/css";
 import { useTranslation } from "react-i18next";
 import Breadcrumbs from "@mui/material/Breadcrumbs";
@@ -81,7 +80,6 @@ const SettingsDashboard = () => {
   const { t } = useTranslation();
   const { tab } = useParams(); // Get 'tab' from the URL
   const Navigate = useNavigate();
-  const appSliceInfo = useSelector((appSlice) => appSlice.appPrivileges);
 
   const navItems = [
     { id: "general", label: t("General (Super admin)") },
@@ -100,7 +98,6 @@ const SettingsDashboard = () => {
 
   const homeNavigation = () => {
     Navigate("/");
-    document.title = appSliceInfo.siteTitle;
   }
 
   // Render content based on the active tab

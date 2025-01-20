@@ -1,7 +1,6 @@
-import { ESCAPE } from "@core/constants";
+import { ESCAPE, SETTINGS_LINKS } from "@core/constants";
 import { useSelector } from "react-redux";
 import { useSubscription } from "@apollo/client";
-import { SETTINGS_LINKS } from "@core/constants";
 import { GET_GENERAL_SETTINGS_DETAILS } from "@core/services/dataService/workSpace/subscription";
 
 const useProfilepopup = (props) => {

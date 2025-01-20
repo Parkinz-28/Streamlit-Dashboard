@@ -36,6 +36,7 @@ const useAppBar = () => {
   const [anchorEl, setAnchorEl] = useState(null);
   const [projectNavColor, setProjectNavColor] = useState(false);
   const [updatedBannerDetails, setUpdatedBannerDetails] = useState()
+  const [isInProject, setIsInProject] = useState(false);
 
   const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
   let param = location.pathname.split('/');
@@ -68,6 +69,10 @@ const useAppBar = () => {
       dispatch(setBannerDetails(result?.data?.data?.banner[0]))
     }
   });
+
+  const finalSiteTitle = isInProject && projectDetail?.project_name
+  ? `${siteTitle} - ${projectDetail?.project_name}` 
+  : `${siteTitle}`;
 
   
   useEffect(() => {
@@ -116,7 +121,7 @@ const useAppBar = () => {
       sessionStorage.setItem(SELECTED_VERSION, NO_STORAGE_VERSION);
       dispatch(setWorkspaceId(null));
     }
-    document.title = siteTitle;
+    setIsInProject(false);
   };
 
   const handleConfirmationWindow = () => {
@@ -184,16 +189,18 @@ const useAppBar = () => {
             setProjectDetail(res?.data?.project[0]);
           }
         });
+        setIsInProject(true);  
     }
 
   }, [projectId]);
   
   useEffect(() => {
-    if (projectDetail?.project_name || param[1] === ROUTECONSTANT.WORKSPACE) {
-      document.title = `${siteTitle} - ${projectDetail?.project_name}`
-    }
     dispatch(setWorkspaceUsedBy(value));
   }, [projectDetail?.project_name]);
+
+  useEffect(() => {
+    document.title = finalSiteTitle;
+  }, [finalSiteTitle])
 
   // function to handle dirty check on click of Logout button
   const redirectToLogout = () => {
