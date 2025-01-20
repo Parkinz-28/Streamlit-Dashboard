@@ -79,7 +79,7 @@ const GeneralSettingsPage = () => {
 
   const { displayErrorSnackBar, displaySuccessSnackBar } = useSnackBarService();
   
-  const { data, loading } = useQuery(GET_GENERAL_SETTINGS_DETAILS, 
+  const { loading } = useQuery(GET_GENERAL_SETTINGS_DETAILS, 
   { 
       fetchPolicy: "network-only",
       onCompleted: (data) => {
