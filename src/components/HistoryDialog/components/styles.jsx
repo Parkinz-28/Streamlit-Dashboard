@@ -133,9 +133,8 @@ export const styles = {
     margin: "10px 0px 7px 10px",
   }),
   taskCreated: css({
-    margin: "0px 5px 0px 24px",
+    margin: "0px 5px 0px 28px",
     display: "flex",
-    marginTop:"-4px"
   }),
   taskCreatedNoUser: css({
     margin: "0px 5px 0px 0px",
@@ -385,14 +384,14 @@ export const styles = {
     "& .HvTag-label": {
       fontSize: theme.fontSizes.sm,
     },
-    height: "20px",
+    height: "21px !important",
   }),
   upgradeTagStyle: css({
     "& .HvTag-label": {
       fontSize: theme.fontSizes.sm,
       textDecoration: "line-through"
     },
-    height: "20px",
+    height: "21px !important",
   }),
   nextIcon: css({
     height: "20px"

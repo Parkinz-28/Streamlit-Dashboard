@@ -90,7 +90,6 @@ const useFormulasDialog = (props) => {
   const [showExpressionExpanded, setShowExpressionExpanded] = useState(false);
   const [previousValueID, setPreviousValueID] = useState(-1);
   const [presentExpressionIndex, setPresentExpressionIndex] = useState("");
-  const [tempExpressions, setTempExpressions] = useState();
   const [displayEdit, setDisplayEdit] = useState(true);
 
   const { formulaVariables, formulaDirtyPopup, suggestedVariables, suggestedVariablesSource, aliasesData, isFormSubmitted } = useSelector(
@@ -128,7 +127,7 @@ const useFormulasDialog = (props) => {
     SIPL: SIPLANDLIPLINITIALSTATE,
     LIPL: SIPLANDLIPLINITIALSTATE,
   };
-
+  const [tempExpressions, setTempExpressions] = useState(defaultExpressions);
   let expressionErrorArray = [];
 
   const { loading: loadingPredefinedLiplSipl, data: predefinedLiplSiplData } =

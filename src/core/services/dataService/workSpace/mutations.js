@@ -259,8 +259,8 @@ export const EDIT_TEMPLATE = gql`mutation EditPredefinedTemplate($studyId: Int!,
   }
 }`
 
-export const TASK_INSTANCE_HISTORY = gql`mutation TaskInstanceHistory($task_instance_id:Int!, $workspace_id:Int!) {
-  fn_get_task_instance_audit(args: {w_task_instance_id: $task_instance_id, w_workspace_id: $workspace_id}) {
+export const TASK_INSTANCE_HISTORY = gql`mutation TaskInstanceHistory($task_instance_id: Int!, $workspace_id: Int!) {
+  fn_get_task_instance_audit(args: {w_task_instance_id: $task_instance_id, w_workspace_id: $workspace_id}, order_by: {audit_id: desc}) {
     action
     audit_id
     attempt_number
@@ -429,17 +429,10 @@ export const RESET_AGGREGATOR_DATA = gql`
 
 export const NODE_UPGRADE = gql`mutation TriggerUpgrades($payload_json: jsonb!, $workspaceid: Int!) {
   fn_create_node_upgrade_request(args: {payload_json: $payload_json, workspaceid: $workspaceid}) {
-    node_upgrade_status
-    trn_id
+    workspace_upgrade_id
   }
 }
 `
-
-export const CANCEL_BATCH_REQUEST = gql`mutation CancelBatchRequest($requestid: Int!) {
-  cancel_batch_upgrade_request(args: {requestid: $requestid}) {
-    trn_id
-  }
-}`;
 
 export const UPDATE_GENERAL_SETTINGS = gql `mutation UpdateMultipleSettings($settings: [general_settings_insert_input!]!) {
   insert_general_settings(
@@ -455,4 +448,5 @@ export const UPDATE_GENERAL_SETTINGS = gql `mutation UpdateMultipleSettings($set
       setting_value
     }
   }
-}`
+}
+`

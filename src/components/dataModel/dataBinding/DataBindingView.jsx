@@ -471,9 +471,9 @@ const DataBindingView = (props) => {
       >
         <span className={classes.paramLogo}>
           {type === INPUT ? (
-            <img alt="" src={ICONS.INPUTICON} className={classes.paraInputIcon} />
+            <img alt="input-icon" src={ICONS.INPUTICON} className={classes.paraInputIcon} />
           ) : (
-            <img alt="" src={ICONS.OUTPUTICON} className={classes.paraInputIcon} />
+            <img alt="output-icon" src={ICONS.OUTPUTICON} className={classes.paraInputIcon} />
           )}
         </span>
         <HvTooltip

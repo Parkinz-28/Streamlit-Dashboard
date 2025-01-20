@@ -115,6 +115,8 @@ const FormulasDialog = (props) => {
     isPublished   
   } = useFormulasDialog(props);
   const { resolve } = metaDataService({aliases:aliasesData});
+  
+  const isFormulaNullOrUndefined = !tempExpressions.LIPL?.formula && !tempExpressions.SIPL?.formula;
 
   const styles = {
     dialogStyle: css({
@@ -325,7 +327,7 @@ const FormulasDialog = (props) => {
     })
   };
   const classes = styles;
-
+  
   const displayVariableInput = () => {
     const formulaVariablesNames = formulaVariables.map((v) => v.name);
     const filteredSuggestions = suggestedVariables.filter(
@@ -780,7 +782,7 @@ const FormulasDialog = (props) => {
               >
                   {t("EvaluateBtnLabel")}
               </HvButtonWrapper>
-              <HvButtonWrapper {...AccessData.formaulaBindingAccess} accessType={AccessType.enablement} andAccess={loadingPredefinedLiplSipl || isPublished}
+              <HvButtonWrapper {...AccessData.formaulaBindingAccess} accessType={AccessType.enablement} andAccess={loadingPredefinedLiplSipl || isPublished || isFormulaNullOrUndefined }
                 className={
                   isCanvasLocked || props.currentNodeStatus === taskExecutionStatus.Success ||
                     props.currentNodeStatus === taskExecutionStatus.Failed
