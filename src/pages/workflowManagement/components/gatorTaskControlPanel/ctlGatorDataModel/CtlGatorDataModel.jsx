@@ -1,8 +1,6 @@
 import React from "react";
 import {
   HvPanel,
-  HvVerticalNavigation,
-  HvVerticalNavigationTree,
   theme,
   HvLoading,
   HvEmptyState,
