@@ -17,18 +17,14 @@ const styles = {
 };
 
 const ContentArea = ({
+  parameters, // Receive filtered parameters as a prop
   selectedColumn,
   selectedColumnIndex,
   nodeType,
   pulledStatus,
   readOnly,
   onInputChange,
-  
 }) => {
-  // Fetch parameters from Redux store
-  const gatorData = useSelector((state) => state.gatorStore.gatorRenderData);
-  const parameters = gatorData.parameters || [];
-
   return (
     <div className={styles.contentArea}>
       <div className={styles.parameterTables}>
@@ -45,7 +41,7 @@ const ContentArea = ({
             cellKey={`${selectedColumn.key}.${param.key}`}
             paramIndex={paramIndex}
             columnIndex={selectedColumnIndex}
-        />
+          />
         ))}
       </div>
     </div>

@@ -400,10 +400,7 @@ function GatorTableCell({
   }
 
   return (
-    <td
-      className={data?.errors?.length ? classes.tableRowError : classes.tableRow}
-      id={`cell_${paramIndex}_${columnIndex}`}
-    >
+    <>
       <div className={cellStyling()}>
         {renderCell()}
       </div>
@@ -428,7 +425,7 @@ function GatorTableCell({
           isVector={true}
         ></DataBindingView>
       )}
-    </td>
+    </>
   )
 }
 

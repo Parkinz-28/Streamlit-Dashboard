@@ -98,7 +98,7 @@ function GatorTaskControlPanelView(props) {
         }
     }
   }
-  
+
 
   const bannerDisplayed = isCanvasLocked ? classes.expandedWithBanner : classes.expanded;
   return (
@@ -149,7 +149,8 @@ function GatorTaskControlPanelView(props) {
             <CtlGatorDataModel 
               readOnly={readOnly}
               pulledStatus={pulledStatus}
-              nodeType={selectedTaskNodeDetails?.type}/>
+              nodeType={selectedTaskNodeDetails?.type}
+              searchTerm={searchTerm}/>
           )}
         </HvPanel>
       <AddEditColumnModel />
