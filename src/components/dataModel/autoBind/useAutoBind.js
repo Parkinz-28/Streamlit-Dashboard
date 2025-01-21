@@ -16,7 +16,7 @@ const useAutoBind = () => {
     const dispatch = useDispatch();
     const { t } = useTranslation();
     const {getDisplayMessage} = useDisplayMessage();
-    const { displaySuccessSnackBar } = useSnackBarService();
+    const { displaySuccessSnackBar, displayErrorSnackBar } = useSnackBarService();
     const [isSourcesLoading, setIsSourcesloading] = useState(true);
     const [buttonLoader, setButtonLoader] = useState(false);
     const [getAutoBindSourcesData] = useLazyQuery(GET_AUTOBIND_SOURCES, { fetchPolicy: 'no-cache' });
@@ -69,6 +69,7 @@ const useAutoBind = () => {
                     }
                 }).catch(()=>{
                     dispatch(updateLoadingDataStatus(false));
+                    displayErrorSnackBar(t("APIErrorMeesage"));
                 })
         }
     }, [openAutobind]);

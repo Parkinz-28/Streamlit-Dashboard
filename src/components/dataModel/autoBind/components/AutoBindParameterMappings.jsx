@@ -39,7 +39,8 @@ const AutoBindParameterMappings = (props) => {
     open,
     hoveredRow,
     isDataLoading,
-    parametersLoading
+    parametersLoading,
+    subMapsLoading
   } = useAutoBindSources(props);
 
   const handleExpandChange = () => {
@@ -57,8 +58,8 @@ const AutoBindParameterMappings = (props) => {
     return displayName;
   }
   return (<>
-    {parametersLoading && <HvLoading></HvLoading>}
-    {!parametersLoading && hasSources && <SubMaps noofSources={selectedSources?.length}></SubMaps>}
+    {!subMapsLoading && hasSources && <SubMaps noofSources={selectedSources?.length}></SubMaps>}
+    {(parametersLoading || subMapsLoading) && <HvLoading></HvLoading>}
     {!parametersLoading &&
       hasSources &&
       <Accordion expanded={expanded} onChange={handleExpandChange}
