@@ -14,7 +14,7 @@ const styles = {
   }),
 };
 
-const LinksInput = React.memo(({ key, label, control, name, error, errorMessage, onBlur }) => {
+const LinksInput = React.memo(({ label, control, name, error, errorMessage, onBlur }) => {
   const classes = styles;
 
   return (
