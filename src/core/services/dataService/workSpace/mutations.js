@@ -433,6 +433,23 @@ export const NODE_UPGRADE = gql`mutation TriggerUpgrades($payload_json: jsonb!, 
   }
 }
 `
+
+export const UPDATE_GENERAL_SETTINGS = gql `mutation UpdateMultipleSettings($settings: [general_settings_insert_input!]!) {
+  insert_general_settings(
+    objects: $settings,
+    on_conflict: {
+      constraint: general_settings_setting_name_key, 
+      update_columns: [setting_value]
+    }
+  ) {
+    returning {
+      id
+      setting_name
+      setting_value
+    }
+  }
+}
+`
 export const CANCEL_BATCH_REQUEST = gql`mutation CancelBatchRequest($workspaceid: Int!) {
   cancel_batch_upgrade_request(args: {workspaceid: $workspaceid}) {
     workspace_upgrade_id

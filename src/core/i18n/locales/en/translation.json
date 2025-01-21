@@ -456,7 +456,7 @@
   "DeleteHallLabel": "Deleting Hall/Room",
   "DeleteHallMsg": "Are you sure you want to delete this hall/room?",
   "AddFormula": "Add Formula",
-  "ReportIssueText": "Report issue or suggestion",
+  "ReportIssueText": "Report Issue or Suggestion",
   "ChangeAccessLevelText": "Change Access Level",
   "DocumentationText": "Documentation",
   "ExportToExcel": "Export Table to Excel",
@@ -707,7 +707,7 @@
   "NodeIsCalculating": "Unable to publish due to calculation in progress",
   "Settings": "Settings",
   "NoResultMessage": "No results, try adjusting your search or filters.",
-  "WhatsNew": "What's new",
+  "WhatsNew": "What's New",
   "AddSources": "Add sources",
   "EditSources": "Edit sources",
   "SelectSources": "Select sources",
@@ -744,5 +744,6 @@
   "SelectMap":"Select map...",
   "SubMapErrorMessage": "Submap selection not supported with multiple sources",
   "NodeUpgradeSuccessfull":"Node upgrades successfull",
+  "SiteTitle": "Site Title",
   "APIErrorMeesage": "Error occurred while fetching data."
 }

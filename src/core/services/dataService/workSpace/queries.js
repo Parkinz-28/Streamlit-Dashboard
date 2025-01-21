@@ -559,5 +559,4 @@ export const GET_MMNT_TASK_INSTANCE_METADATA = gql`query GetMmntTaskInstanceMeta
     param_names
     tasktype
   }
-}`
-
+}`;
