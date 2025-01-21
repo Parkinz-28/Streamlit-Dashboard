@@ -2,10 +2,10 @@ import { useState, useEffect, useRef } from "react";
 import { useDispatch } from "react-redux";
 import { useMsal } from "@azure/msal-react";
 import { useNavigate } from "react-router-dom";
-import { useLazyQuery, useSubscription } from "@apollo/client";
+import { useLazyQuery, useQuery } from "@apollo/client";
 import { handleLogout, getToken } from "@core/services/authService/authService";
 import { GET_USER_ROLE_PRIVILEGES } from "@core/services/dataService/role/queries";
-import { GET_SITE_TITLE } from "@core/services/dataService/workSpace/subscription";
+import { GET_SITE_TITLE } from "@core/services/dataService/shared/queries";
 import { setPrivileges, setViewerRole, setSiteTitle } from "./appSlice";
 import { ERROR_CODE_NO_ACCESS, IS_LOGGED_IN, EDIT_BANNER_SETTINGS, SYNC_ROLE_INTERVAL } from "@core/constants";
 import { useTranslation } from "react-i18next";
@@ -104,7 +104,7 @@ const useApp = () => {
     }
   }, [])
 
-  const { data: settings } = useSubscription(GET_SITE_TITLE, {
+  const { data: settings } = useQuery(GET_SITE_TITLE, {
     skip: !isConfigured, // Only subscribe if configured
   });
 
