@@ -14,7 +14,7 @@ const styles = {
   }),
 };
 
-const LinksInput = React.memo(({ label, control, name, error, errorMessage, onBlur }) => {
+const LinksInput = React.memo(({ key, label, control, name, error, errorMessage, onBlur }) => {
   const classes = styles;
 
   return (
@@ -40,6 +40,7 @@ const LinksInput = React.memo(({ label, control, name, error, errorMessage, onBl
 });
 
 LinksInput.propTypes = {
+  key: PropTypes.string,
   label: PropTypes.string,
   control: PropTypes.object.isRequired,
   name: PropTypes.string.isRequired,
@@ -71,6 +72,7 @@ const LinksContainer = ({ control, linksData, errors, onBlurChange }) => {
 
         return (
           <LinksInput
+            key={field.label}
             label={field.label}
             name={`links[${index}].value`}
             control={control}
