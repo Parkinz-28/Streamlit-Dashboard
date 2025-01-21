@@ -14,7 +14,7 @@ const styles = {
   }),
 };
 
-const LinksInput = React.memo(({ key, label, control, name, error, errorMessage, trigger, onBlur }) => {
+const LinksInput = React.memo(({ key, label, control, name, error, errorMessage, onBlur }) => {
   const classes = styles;
 
   return (
@@ -71,7 +71,6 @@ const LinksContainer = ({ control, linksData, errors, onBlurChange }) => {
 
         return (
           <LinksInput
-            key={field.label}
             label={field.label}
             name={`links[${index}].value`}
             control={control}
