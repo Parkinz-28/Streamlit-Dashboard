@@ -121,8 +121,10 @@ const GeneralSettingsPage = () => {
     resolver: yupResolver(schema),
     defaultValues: {
       siteTitle: { value: "" }, // Ensure it's an object
-      links: [],
+      links: [{ value: "" }],
     },
+    mode: "onBlur",
+    reValidateMode: "onBlur",
   });
 
   const { fields } = useFieldArray({
@@ -165,16 +167,10 @@ const GeneralSettingsPage = () => {
     });
   };
 
-  const onInputChange = (label, value) => {
-    const updatedLinks = watch("links").map((link) =>
-      link.label === label ? { ...link, value } : link
-    );
-
-    setValue("links", updatedLinks);
-  };
-
   const handleBlur = (label, value) => {
-    trigger(`links.${fields.findIndex((field) => field.label === label)}.value`);
+    requestAnimationFrame(() => {
+      trigger(`links.${fields.findIndex((field) => field.label === label)}.value`);
+    });
   };
   
 
@@ -214,8 +210,8 @@ const GeneralSettingsPage = () => {
         <LinksContainer
           linksData={fields}
           errors={errors}
-          onInputChange={onInputChange}
           onBlurChange={handleBlur}
+          control={control}
         />
       </form>
     </HvContainer>

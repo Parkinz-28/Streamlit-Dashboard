@@ -1,4 +1,5 @@
 import React from "react";
+import { Controller } from "react-hook-form";
 import { HvInput, HvTypography } from "@hitachivantara/uikit-react-core";
 import { css } from "@emotion/css";
 import { useTranslation } from "react-i18next";
@@ -13,44 +14,46 @@ const styles = {
   }),
 };
 
-const LinksInput = React.memo(({ label, value, error, errorMessage, onChange, onBlur }) => {
+const LinksInput = React.memo(({ key, label, control, name, error, errorMessage, trigger, onBlur }) => {
   const classes = styles;
 
   return (
-    <HvInput
-      id={`general-${label}`}
-      name={label}
-      disabled={false}
-      label={label}
-      disableClear
-      inputProps={{ autoComplete: "off", "aria-label": label }}
-      className={classes.inputDefaultStyle}
-      placeholder="Enter a valid URL"
-      value={value}
-      onChange={(e) => onChange(label, e.target.value)}
-      onBlur={(e) => onBlur(label, e.target.value)}
-      status={error ? "invalid" : "valid"} // Check if there's an error for this link
-      statusMessage={error ? errorMessage : ""}
+    <Controller
+      name={name}
+      control={control}
+      render={({ field }) => (
+        <HvInput
+          {...field}
+          id={`general-${label}`}
+          label={label}
+          disableClear
+          inputProps={{ autoComplete: "off", "aria-label": label }}
+          className={classes.inputDefaultStyle}
+          placeholder="Enter a valid URL"
+          onBlur={(e) => onBlur(label, e.target.value)}
+          status={error ? "invalid" : "valid"}
+          statusMessage={error ? errorMessage : ""}
+        />
+      )}
     />
   );
 });
 
 LinksInput.propTypes = {
   label: PropTypes.string,
-  value: PropTypes.string,
-  error: PropTypes.bool, 
+  control: PropTypes.object.isRequired,
+  name: PropTypes.string.isRequired,
+  error: PropTypes.bool,
   errorMessage: PropTypes.string,
-  onChange: PropTypes.func,
-  onBlur: PropTypes.func
+  onBlur: PropTypes.func,
 };
 
-
-const LinksContainer = ({ linksData, onInputChange, errors, onBlurChange }) => {
+const LinksContainer = ({ control, linksData, errors, onBlurChange }) => {
   const classes = styles;
   const { t } = useTranslation();
 
   if (!linksData || linksData.length === 0) {
-    return null; // or display a loading state
+    return null;
   }
 
   return (
@@ -70,10 +73,10 @@ const LinksContainer = ({ linksData, onInputChange, errors, onBlurChange }) => {
           <LinksInput
             key={field.label}
             label={field.label}
-            value={field.value}
+            name={`links[${index}].value`}
+            control={control}
             error={error}
             errorMessage={errorMessage}
-            onChange={onInputChange}
             onBlur={onBlurChange}
           />
         );
@@ -83,13 +86,13 @@ const LinksContainer = ({ linksData, onInputChange, errors, onBlurChange }) => {
 };
 
 LinksContainer.propTypes = {
+  control: PropTypes.object,
   linksData: PropTypes.arrayOf(
     PropTypes.shape({
       label: PropTypes.string,
-      value: PropTypes.string
+      value: PropTypes.string,
     })
   ).isRequired,
-  onInputChange: PropTypes.func,
   onBlurChange: PropTypes.func,
   errors: PropTypes.shape({
     links: PropTypes.arrayOf(
