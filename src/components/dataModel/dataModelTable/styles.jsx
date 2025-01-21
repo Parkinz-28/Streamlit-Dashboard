@@ -730,7 +730,12 @@ const styles = {
     background: theme.colors.neutral_20,
     width: 299,
     height: 31,
-    justifyContent: "flex-end"
+    justifyContent: "flex-end",
+    "& .HvBaseDropdown-header": {
+      border: "none",
+      marginTop:"1px",
+      background: "transparent"
+    }
   }),
   fontItalicStyle: css({
     fontWeight: "bold",

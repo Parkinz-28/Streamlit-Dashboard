@@ -17,7 +17,7 @@ const SubMaps = (props) => {
   const subMapSuggestions = useSelector((state) => state.autoBindStore.subMapSuggestions);
 
   const handleDropdownSelection = (selection) => {
-    dispatch(updateSubMapSelection(selection.key));
+    dispatch(updateSubMapSelection(selection?.key));
   }
 
   if (noofSources > 1) {
@@ -43,7 +43,6 @@ const SubMaps = (props) => {
     {
       <div className={classes.subMapPlaceholder}>
         <HvDropdownWrapper {...AccessData.autoBindAccess} accessType={AccessType.enablement}
-        singleSelectionToggle={false}
           placeholder={t("SelectMap")}
           className={classes.subMapDropdown}
           id={"submap"}

@@ -252,7 +252,7 @@ const styles = {
   }),
   shortNameStationDecreasePadding: css({
     "&:first-child": {
-      padding: "28px 3px 0 0",
+      padding: "32px 3px 0 0",
       maxWidth: "16px",
     },
   }),

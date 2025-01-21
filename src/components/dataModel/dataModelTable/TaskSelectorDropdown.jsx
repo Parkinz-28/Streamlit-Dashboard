@@ -98,7 +98,7 @@ function TaskSelectorDropdown({nodeSelectorFilter, parameterKey, groupKey, param
       ) : (
         <HvButtonWrapper
           variant="secondaryGhost"
-          className={styling.bindIcon}
+          className={`${!isEnabled && styling.opacityClass} ${styling.bindIcon}`}
           startIcon={<img alt="" src={ICONS.BIND} />}
         />
       )}

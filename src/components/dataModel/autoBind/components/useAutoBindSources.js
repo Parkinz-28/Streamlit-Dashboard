@@ -17,14 +17,14 @@ const useAutoBindSources = (props) => {
     const { workSpaceId, TargetInstance } = props;
     const { displayErrorSnackBar } = useSnackBarService();
     const [getMappingParameters, { loading: parametersLoading  }] = useLazyQuery(GET_MAPPING_PARAMETERS_LIST, { fetchPolicy: 'no-cache' });
-    const [getSubMaps] = useLazyQuery(GET_SUBMAPS_LIST, { fetchPolicy: 'no-cache' });
+    const [getSubMaps, { loading: subMapsLoading  }] = useLazyQuery(GET_SUBMAPS_LIST, { fetchPolicy: 'no-cache' });
     const getCanvasDetails = useSelector(
         (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo
       );
     const targetNodeId = useSelector((store) => store?.workspaceStore?.canvas?.selectedNode?.nodeDetails?.data?.id)
     const selectedSubMapId = useSelector((state) => state.autoBindStore.selectedSubMapId);
     const  targetStation = getCanvasDetails?.reactFlowInstance?.getNode(targetNodeId)?.data?.station
-    const { hasError, selectedSourceNodes, sourceSuggestions, shouldRefreshParameterMappings, appliedMappings, isDataLoading, targetColumnSuggestions } = useSelector(
+    const { hasError, selectedSourceNodes, sourceSuggestions, shouldRefreshParameterMappings, appliedMappings, isDataLoading, targetColumnSuggestions, isSubMapChange } = useSelector(
         (state) => {
             const store = state.autoBindStore;
             return {
@@ -34,7 +34,8 @@ const useAutoBindSources = (props) => {
                 selectedSourceNodes: store.selectedSourceNodes || [],
                 shouldRefreshParameterMappings: store.shouldRefreshParameterMappings || false,
                 appliedMappings: store.mappings.appliedMappings || [],
-                targetColumnSuggestions: store.targetColumnSuggestions || []
+                targetColumnSuggestions: store.targetColumnSuggestions || [],
+                isSubMapChange: store.isSubMapChange,
             }
         }
     );
@@ -84,7 +85,7 @@ const useAutoBindSources = (props) => {
         "p_target_node_id": TargetInstance?.id,
         "submap_id": null
       }
-      if (selectedSubMapId || sourceInstances.length > 1) {
+      if (isSubMapChange || sourceInstances.length > 1) {
         getMappingsData({ ...parametersPayload, submap_id: selectedSubMapId })
         return;
       }
@@ -111,6 +112,7 @@ const useAutoBindSources = (props) => {
     })
       .catch(() => {
         dispatch(updateLoadingDataStatus(false));
+        displayErrorSnackBar(t("APIErrorMeesage"));
       })
       .finally(() => {
         setIsSourceChanged(false);
@@ -127,6 +129,9 @@ const useAutoBindSources = (props) => {
       dispatch(updateSubMapSuggestions(response))
       getMappingsData({ ...parametersPayload, submap_id: submapid })
     })
+    .catch(() => {
+      displayErrorSnackBar(t("APIErrorMeesage"));
+    });
   }
 
 
@@ -263,6 +268,7 @@ const useAutoBindSources = (props) => {
         hoveredRow,
         isDataLoading,
         parametersLoading,
+        subMapsLoading,
         columnSuggestionData,
         handleSourceColumnChange,
         setToggle,

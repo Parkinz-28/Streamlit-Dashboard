@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useMutation, useSubscription } from "@apollo/client";
 import { NODE_UPGRADE_DATA } from "@core/services/dataService/workSpace/subscription";
-import { setIsTaskUpgradeInProgress, setBatchUpgradeTransactionId } from "../../store/workspaceSlice";
+import { setBatchUpgradeTransactionId } from "../../store/workspaceSlice";
 import { NODE_UPGRADE } from "@core/services/dataService/workSpace/mutations";
 import { AGGREGATOR, TASK, TASK_UPGRADE_TYPE } from "@core/constants";
 
@@ -92,7 +92,6 @@ const useTaskUpgrade = (props) => {
       let data = res?.data?.fn_create_node_upgrade_request;
       dispatch(setBatchUpgradeTransactionId(data?.reduce((max,transaction) => transaction?.workspace_upgrade_id > max ? transaction?.workspace_upgrade_id : max, data[0]?.workspace_upgrade_id )));
     })
-    dispatch(setIsTaskUpgradeInProgress(true));
     handleCloseTaskUpgrade();
   };
 

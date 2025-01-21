@@ -744,5 +744,6 @@
   "SelectMap":"Select map...",
   "SubMapErrorMessage": "Submap selection not supported with multiple sources",
   "NodeUpgradeSuccessfull":"Node upgrades successfull",
-  "SiteTitle": "Site Title"
+  "SiteTitle": "Site Title",
+  "APIErrorMeesage": "Error occurred while fetching data."
 }

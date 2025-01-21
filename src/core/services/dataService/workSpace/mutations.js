@@ -450,3 +450,8 @@ export const UPDATE_GENERAL_SETTINGS = gql `mutation UpdateMultipleSettings($set
   }
 }
 `
+export const CANCEL_BATCH_REQUEST = gql`mutation CancelBatchRequest($workspaceid: Int!) {
+  cancel_batch_upgrade_request(args: {workspaceid: $workspaceid}) {
+    workspace_upgrade_id
+  }
+}`;
