@@ -14,7 +14,7 @@ import { useDispatch } from "react-redux";
 import { setSiteTitle } from "@app/appSlice";
 import { css } from "@emotion/css";
 import { useQuery, useMutation } from "@apollo/client";
-import { GET_GENERAL_SETTINGS_DETAILS } from "@core/services/dataService/workSpace/queries";
+import { GET_GENERAL_SETTINGS_DETAILS } from "@core/services/dataService/shared/queries";
 import { UPDATE_GENERAL_SETTINGS } from "@core/services/dataService/workSpace/mutations";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import LinksContainer from "./LinksContainer";
