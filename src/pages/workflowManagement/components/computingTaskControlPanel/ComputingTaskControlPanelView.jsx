@@ -140,6 +140,7 @@ function ComputingTaskControlPanelView(props) {
         !newCalculateButtonVisible;
   const isArresterNode = !additionalConfigurationDetails?.arresterConfiguration
   const isNonCalculatableTask = additionalConfigurationDetails?.isNonCalculatableTask;
+  const isOutputPanelHidden = additionalConfigurationDetails?.isOutputPanelHidden;
   const isRecalculationButtonVisible = ( isArresterNode && isRecalculationNeeded && !isNonCalculatableTask && !isCanvasLocked)
   const isValidateVectorGeneratorFlag = `1px solid ${theme.colors.brand}`
   const styles = {
@@ -340,7 +341,7 @@ function ComputingTaskControlPanelView(props) {
     display: "flex",
   }),
   nonCalculatableTaskInputContainer : css({
-    width: "100%",
+    width: "50%",
     margin: "0 auto"
    }),
    nonCalculatableTaskInputItem : css({
@@ -513,8 +514,8 @@ function ComputingTaskControlPanelView(props) {
   const renderInputOutputContainer = () => {
     return checkInputOutputContainerRender ? (<HvLoading className={classes.loader} />) :
     (
-      <div className={`${classes.inputOutputContainer} ${isNonCalculatableTask ? classes.nonCalculatableTaskInputContainer : ""}`}>
-        <div className={`${classes.inputOutputItem} ${isNonCalculatableTask ? classes.nonCalculatableTaskInputItem : ""}`}>
+      <div className={`${classes.inputOutputContainer} ${isOutputPanelHidden ? classes.nonCalculatableTaskInputContainer : ""}`}>
+        <div className={`${classes.inputOutputItem} ${isOutputPanelHidden ? classes.nonCalculatableTaskInputItem : ""}`}>
           <div className={classes.inputOutputHeader}>
           <div className={classes.inputOutputText}>
             <img src={ICONS.INPUTICON} alt="tasknode" />
@@ -552,7 +553,7 @@ function ComputingTaskControlPanelView(props) {
             )}
           </div>
         </div>
-        {!isNonCalculatableTask &&
+        {!isOutputPanelHidden &&
           (<OutputSection
             executionStatus={executionStatus}
             loadingInOut={loadingInOut}
@@ -660,7 +661,6 @@ function ComputingTaskControlPanelView(props) {
               </HvTooltip>
             </div>
             <div className={classes.calculateAlign}>
-              <>
                 <div className ={classes.leftPanelHeader} >
                 {!loadingInOut && !isLoading &&
                   (isInputsHasAnyValidationErrors ||
@@ -805,7 +805,6 @@ function ComputingTaskControlPanelView(props) {
                   </HvButton>
                 </HvTooltip>
                 </div>
-              </>
             </div>
           </HvContainer>
           {renderControlPanelContent()}
