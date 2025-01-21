@@ -1960,8 +1960,8 @@ const useWorkSpaceCanvas = () => {
         onNodeDragStart,
         onSelectionDragStart,
         onSelectionDragStop,   
-        updatedAt
-        
+        updatedAt,
+        getWorkspaceDetailsApi
     };
 };
 

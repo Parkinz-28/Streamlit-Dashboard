@@ -445,10 +445,11 @@ const useWorkspaceHeader = (props) => {
     if(workspaceOutdated){ 
       dispatch(setOutdatePopup(true))
      }
-     if( isContextOutdated ){
+     if(isContextOutdated){
        dispatch(setOpenOutdatedContextPopup(true))
      }
      if(isTaskUpgradeInProgress){
+      props.getWorkspaceDetailsApi();
       dispatch(setIsTaskUpgradeInProgress(false));
      }
   }
