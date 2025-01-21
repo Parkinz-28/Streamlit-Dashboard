@@ -1,5 +1,5 @@
 import React from "react";
-import { useForm, useFieldArray } from "react-hook-form";
+import { useForm, useFieldArray, useController } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
 import {
@@ -81,31 +81,31 @@ const GeneralSettingsPage = () => {
   
   const { loading } = useQuery(GET_GENERAL_SETTINGS_DETAILS, 
   { 
-      fetchPolicy: "network-only",
-      onCompleted: (data) => {
-        if (data?.general_settings) {
-          const siteTitleData = data.general_settings.find(
-            (item) => item.setting_name === "Site Title"
-          );
+    fetchPolicy: "network-only",
+    onCompleted: (data) => {
+      if (data?.general_settings) {
+        const siteTitleData = data.general_settings.find(
+          (item) => item.setting_name === "Site Title"
+        );
 
-          if (siteTitleData) {
-            setValue(controllerName.siteTitle, {
-              label: siteTitleData.setting_name,
-              value: siteTitleData.setting_value
-            });
-            dispatch(setSiteTitle(siteTitleData.setting_value));
-          }
-
-          const linksData = data.general_settings
-            .filter((item) => item.setting_name !== "Site Title")
-            .map((item) => ({
-              label: item.setting_name,
-              value: item.setting_value,
-            }));
-
-          setValue(controllerName.links, linksData);
+        if (siteTitleData) {
+          setValue(controllerName.siteTitle, {
+            label: siteTitleData.setting_name,
+            value: siteTitleData.setting_value
+          });
+          dispatch(setSiteTitle(siteTitleData.setting_value));
         }
+
+        const linksData = data.general_settings
+          .filter((item) => item.setting_name !== "Site Title")
+          .map((item) => ({
+            label: item.setting_name,
+            value: item.setting_value,
+          }));
+
+        setValue(controllerName.links, linksData);
       }
+    }
   });
 
   const [updateMultipleSettings] = useMutation(UPDATE_GENERAL_SETTINGS);
@@ -115,19 +115,23 @@ const GeneralSettingsPage = () => {
     formState: { errors },
     setValue,
     control,
-    watch,
-    trigger
+    trigger,
   } = useForm({
     resolver: yupResolver(schema),
     defaultValues: {
-      siteTitle: { value: "" }, // Ensure it's an object
+      siteTitle: { value: "" },
       links: [{ value: "" }],
     },
     mode: "onBlur",
     reValidateMode: "onBlur",
   });
 
-  const { fields } = useFieldArray({
+  const siteTitleController = useController({
+    name: controllerName.siteTitle,
+    control,
+  });
+
+  const { fields: linkFields } = useFieldArray({
     control,
     name: controllerName.links,
   });
@@ -169,53 +173,56 @@ const GeneralSettingsPage = () => {
 
   const handleBlur = (label, value) => {
     requestAnimationFrame(() => {
-      trigger(`links.${fields.findIndex((field) => field.label === label)}.value`);
+      trigger(`links.${linkFields.findIndex((field) => field.label === label)}.value`);
     });
   };
-  
 
   return (
     <>
-    {loading ? (
-      <HvLoading id={"loading"} className={classes.loadingStyle}></HvLoading>
-    ) : (
-    <HvContainer className={classes.bannerContainer} disableGutters>
-      <form onSubmit={handleSubmit(onSubmit)} mode="onBlur">
-        <div id="header-bar" className={classes.headerBarContent}>
-          <HvTypography id="active-banner" variant="3xlTitle" className={classes.tabTitle}>
-            {t("General")}
-          </HvTypography>
-          <HvButton
-            id="submit"
-            type="submit"
-            variant="primary"
-          >
-            {t("Save")}
-          </HvButton>
-        </div>
-        <HvInput
-          id="site-title"
-          name="siteTitle.value" 
-          label={t("SiteTitle")}
-          disableClear
-          inputProps={{ autoComplete: "off", "aria-label": t("SiteTitle") }}
-          className={classes.inputDefaultStyle}
-          placeholder={t("Enter site title")}
-          value={watch("siteTitle.value") || ""}
-          status={errors.siteTitle?.value ? "invalid" : "valid"}
-          statusMessage={errors.siteTitle?.value ? t("Enter Site Title") : ""}
-          onChange={(e) => setValue("siteTitle.value", e.target.value)}
-          onBlur={() => trigger("siteTitle.value")}
-        />
-        <LinksContainer
-          linksData={fields}
-          errors={errors}
-          onBlurChange={handleBlur}
-          control={control}
-        />
-      </form>
-    </HvContainer>
-    )}
+      {loading ? (
+        <HvLoading id={"loading"} className={classes.loadingStyle}></HvLoading>
+      ) : (
+        <HvContainer className={classes.bannerContainer} disableGutters>
+          <form onSubmit={handleSubmit(onSubmit)}>
+            <div id="header-bar" className={classes.headerBarContent}>
+              <HvTypography id="active-banner" variant="3xlTitle" className={classes.tabTitle}>
+                {t("General")}
+              </HvTypography>
+              <HvButton
+               id="submit"
+               type="submit"
+               variant="primary"
+              >
+                {t("Save")}
+              </HvButton>
+            </div>
+            <HvInput
+              id="site-title"
+              label={t("SiteTitle")}
+              disableClear
+              inputProps={{ autoComplete: "off", "aria-label": t("SiteTitle") }}
+              className={classes.inputDefaultStyle}
+              placeholder={t("Enter site title")}
+              value={siteTitleController.field.value?.value || ""}
+              onChange={(e) =>
+                siteTitleController.field.onChange({
+                  ...siteTitleController.field.value,
+                  value: e.target.value,
+                })
+              }
+              onBlur={siteTitleController.field.onBlur}
+              status={errors.siteTitle?.value ? "invalid" : "valid"}
+              statusMessage={errors.siteTitle?.value?.message || ""}
+            />
+            <LinksContainer
+              linksData={linkFields}
+              errors={errors}
+              onBlurChange={handleBlur}
+              control={control}
+            />
+          </form>
+        </HvContainer>
+      )}
     </>
   );
 };
