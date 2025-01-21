@@ -8,7 +8,7 @@ import ROUTECONSTANT from "@core/routeConstants";
 import { DROPDOWN_VERSION, SAVE_TEMPLATE, EXPORT_CANVAS, DELETE_VERSIONS, VERSION_HISTORY, OUTDATED, ID, HISTORY, SELECTED_VERSION, NO_STORAGE_VERSION, NEW_VERSION, CURRENTSTATUS, NODE_UPGRADE } from "@core/constants";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { displayTemplates } from '@components/predefinedTemplates/store/predefinedTemplatesSlice';
-import { DELETE_VERSION, CANVAS_HISTORY } from "@core/services/dataService/workSpace/mutations";
+import { DELETE_VERSION, CANVAS_HISTORY, CANCEL_BATCH_REQUEST } from "@core/services/dataService/workSpace/mutations";
 import { UPDATE_TIME_SUBSCRIPTION } from "@core/services/dataService/workSpace/subscription";
 import { getPublishedButtonStatus, updateIsPublished, setSelectedNodeDetails, controlPanelClose, setControlPanelDirty, setOpenOutdatedContextPopup, setOutdatePopup, setIsTaskUpgradeInProgress } from "../store/workspaceSlice";
 import { setAggregatorPanelDirty } from '@pages/workflowManagement/components/gatorTaskControlPanel/store/gatorSlice';
@@ -69,7 +69,12 @@ const useWorkspaceHeader = (props) => {
   const workSpaceNodes = getCanvasDetails?.reactFlowInstance?.getNodes?.() ?? [];
   const workspaceOutdated = useSelector((store) => store.workspaceStore.workspaceOutdated);
   const isPublished = useSelector((state) => state.workspaceStore.isPublished);
-  
+  const [cancelRequest] = useMutation(CANCEL_BATCH_REQUEST,{
+    onCompleted:(res) => {
+      dispatch(setIsTaskUpgradeInProgress(false));
+      props.getWorkspaceDetailsApi();
+    }
+  });
   const { data: latestUpdatedWorkspaceTime } = useSubscription(
     UPDATE_TIME_SUBSCRIPTION,
     {
@@ -449,8 +454,11 @@ const useWorkspaceHeader = (props) => {
        dispatch(setOpenOutdatedContextPopup(true))
      }
      if(isTaskUpgradeInProgress){
-      props.getWorkspaceDetailsApi();
-      dispatch(setIsTaskUpgradeInProgress(false));
+      cancelRequest({                     
+        variables:{
+            workspaceid: workSpaceId
+        }
+       });
      }
   }
 

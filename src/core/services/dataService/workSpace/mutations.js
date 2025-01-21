@@ -433,3 +433,8 @@ export const NODE_UPGRADE = gql`mutation TriggerUpgrades($payload_json: jsonb!, 
   }
 }
 `
+export const CANCEL_BATCH_REQUEST = gql`mutation CancelBatchRequest($workspaceid: Int!) {
+  cancel_batch_upgrade_request(args: {workspaceid: $workspaceid}) {
+    workspace_upgrade_id
+  }
+}`;
