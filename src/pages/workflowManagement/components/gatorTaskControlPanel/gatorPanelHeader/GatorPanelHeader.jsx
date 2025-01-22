@@ -184,6 +184,7 @@ setSearchTerm
   const pulledVersion = useSelector((state) => state.gatorStore.gatorPulledWorkspaceVersion);
   const [getPulledData] = useMutation(COPY_DATA_MASTER_TO_LOCAL);
   const isAggregatorPanelDirty = useSelector((state) => state.gatorStore.IsAggreInputDirty);
+  const isAddResetEnabled = useSelector((state) => state.gatorStore.additionalConfData?.isAddResetEnabled);
   const getWorkSpaceSaveInfo = createSelector( (state)=> state.workSpaceSaveInfo, (store)=>({
     workSpaceId : store?.workSpaceId,
     })
@@ -437,7 +438,7 @@ setSearchTerm
                   onClick={() => { openResetConfirmation() }}
                   variant="secondaryGhost"
                   className={`${classes.resetButton} ${classes.responsiveButton}`}
-                  disabled={!isModifiedDataModel()}
+                  disabled={!isModifiedDataModel() || isAddResetEnabled === false}
                   startIcon={<img alt="" src={ICONS.RESET_TO_DEFUALT} className={!isModifiedDataModel() && classes.disableButton} />}
                   icon={isIconOnly}
                 >
@@ -450,6 +451,7 @@ setSearchTerm
                   onClick={() => { addRowClickHandler() }}
                   variant="secondaryGhost"
                   className={`${classes.controlPanelButtonStyle} ${classes.responsiveButton}`}
+                  disabled={isAddResetEnabled === false}
                   startIcon={<img alt="" src={ICONS.ROWADDGATOR} />}
                   icon={isIconOnly}
                 >
@@ -463,6 +465,7 @@ setSearchTerm
                   variant="secondaryGhost"
                   placement = "left"
                   className={`${classes.controlPanelButtonStyle} ${classes.responsiveButton}`}
+                  disabled={isAddResetEnabled === false}
                   startIcon={<img alt="" src={ICONS.ADDCOLUMN} />}
                   icon={isIconOnly}
                 >

@@ -25,7 +25,6 @@ export const useCsvGatorDataModel = (props) => {
   }));
 
   // Handle column selection from HvVerticalNavigationTree
-
   const handleColumnSelect = (data) => {
     const selectedItem = columns.find((col) => col.key === data.id);
     if (selectedItem) {

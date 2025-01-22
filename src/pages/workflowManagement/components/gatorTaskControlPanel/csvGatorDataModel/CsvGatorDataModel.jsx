@@ -8,7 +8,6 @@ import {
   HvVerticalNavigationTree,
 } from "@hitachivantara/uikit-react-core";
 import { Info } from "@hitachivantara/uikit-react-icons";
-import Sidebar from "./components/Sidebar";
 import ContentArea from "./components/ContentArea";
 import PropTypes from "prop-types";
 import { css } from "@emotion/css";
@@ -32,6 +31,7 @@ const styles = {
   }),
   navigationWidth: css({
     maxWidth: "25%",
+    width: "15%",
     padding: "0px, 0px, 24px, 16px",
     gap: "24px",
     overflowY: "auto",
@@ -85,6 +85,7 @@ function CsvGatorDataModel(props) {
 
   return (
     <HvPanel className={styles.container}>
+      {/* Navigation for selecting columns */}
       <HvVerticalNavigation className={styles.navigationWidth}>
         <HvVerticalNavigationTree
           defaultExpanded
@@ -95,12 +96,15 @@ function CsvGatorDataModel(props) {
       </HvVerticalNavigation>
 
       <div className={styles.inputOutputContainer}>
+        {/* Show content area if parameters are available */}
         {filteredParams.length > 0 && getContentArea()}
 
+        {/* Show empty message when no parameters match search */}
         {filteredParams.length === 0 && parameters && searchTerm && (
           <HvEmptyState title={t("NoParameterFound")} icon={<Info />} />
         )}
 
+        {/* Show loader when parameters are unavailable */}
         {filteredParams.length === 0 && !parameters && (
           <HvLoading className={styles.loading} />
         )}

@@ -11,6 +11,7 @@ import AddEditColumnModel from "./dialog/AddEditColumn/AddEditColumnModel";
 import GatorPanelHeader from "./gatorPanelHeader/GatorPanelHeader";
 import { css } from "@emotion/css";
 import CsvGatorDataModel from "./csvGatorDataModel/CsvGatorDataModel";
+import { useSelector } from 'react-redux';
 
 const styles = {
   panelRoot: css({
@@ -97,8 +98,9 @@ function GatorTaskControlPanelView(props) {
     }
   }
 
-
   const bannerDisplayed = isCanvasLocked ? classes.expandedWithBanner : classes.expanded;
+  const isCsvAggregator = useSelector((state) => state.gatorStore.additionalConfData?.isCsvAggregator);
+  
   return (
     <>
         <HvPanel
@@ -135,19 +137,21 @@ function GatorTaskControlPanelView(props) {
           />
           {isLoading ? (
             <HvLoading className={classes.loader} />
-          ) : (
-              // <GatorDataModel
-              //   readOnly={readOnly}
-              //   pulledStatus={pulledStatus}
-              //   nodeType={selectedTaskNodeDetails?.type}
-              //   handleAutoBindResponse={handleAutoBindResponse}
-              //   searchTerm={searchTerm}
-              // />
-            <CsvGatorDataModel 
-              readOnly={readOnly}
-              pulledStatus={pulledStatus}
-              nodeType={selectedTaskNodeDetails?.type}
-              searchTerm={searchTerm}/>
+            ) : isCsvAggregator ? (
+              <CsvGatorDataModel 
+                readOnly={readOnly}
+                pulledStatus={pulledStatus}
+                nodeType={selectedTaskNodeDetails?.type}
+                searchTerm={searchTerm}
+              />
+            ) : (
+              <GatorDataModel
+                readOnly={readOnly}
+                pulledStatus={pulledStatus}
+                nodeType={selectedTaskNodeDetails?.type}
+                handleAutoBindResponse={handleAutoBindResponse}
+                searchTerm={searchTerm}
+              />
           )}
         </HvPanel>
       <AddEditColumnModel />

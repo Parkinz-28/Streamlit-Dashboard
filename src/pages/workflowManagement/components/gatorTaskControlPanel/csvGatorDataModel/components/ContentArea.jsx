@@ -1,5 +1,4 @@
 import React from "react";
-import { useSelector } from "react-redux";
 import { css } from "@emotion/css";
 import CsvParameter from "./CsvParameter"; 
 
@@ -17,7 +16,7 @@ const styles = {
 };
 
 const ContentArea = ({
-  parameters, // Receive filtered parameters as a prop
+  parameters, // filtered parameters
   selectedColumn,
   selectedColumnIndex,
   nodeType,

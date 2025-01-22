@@ -250,6 +250,7 @@ function InputCellRender({
   const classes = styles;
   const dispatch = useDispatch();
   const data = useSelector((state) => state.gatorStore.gatorDataValues ? state.gatorStore.gatorDataValues[cellKey] : null);
+  const isParameterGuiUnitVisible = useSelector((state) => state.gatorStore.additionalConfData?.isParameterGuiUnitVisible);
   const isPublished = useSelector((store) => store.workspaceStore.isPublished);
   const inputMetaDataDetails = useSelector((state) => state.gatorStore.InputMetadata);
   const { resolve  } = metaDataService(inputMetaDataDetails);
@@ -384,13 +385,15 @@ function InputCellRender({
           onKeyDown={handleKeyDown}
         />
       </HvTooltip>
-      <HvLabel
-        id="parameterLabel"
-        label={
-          <HvOverflowTooltip data={param.guiunit} placement="top" className={classes.guiunitTooltip} />
-        }
-        className={classes.labelParameter}
-      />
+      {isParameterGuiUnitVisible !== false && (
+        <HvLabel
+          id="parameterLabel"
+          label={
+            <HvOverflowTooltip data={param.guiunit} placement="top" className={classes.guiunitTooltip} />
+          }
+          className={classes.labelParameter}
+        />
+      )}
 
       <DropRightXS
         className={classes.inputEditIconStyle}

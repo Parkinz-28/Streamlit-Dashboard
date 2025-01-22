@@ -31,6 +31,7 @@ function AutoBindAndFormulas({
 
   const InputMetadata = useSelector((state) => state.gatorStore.InputMetadata);
   const isFormulaGenerated = InputMetadata?.formulas?.parameters?.length;
+  const isFormulasRequired = useSelector((state) => state.gatorStore.additionalConfData?.isFormulasRequired);
 
   const { t } = useTranslation();
   const classes = styles;
@@ -53,32 +54,36 @@ function AutoBindAndFormulas({
       >
         {t("AutoBind")}
       </HvButtonWrapper>
-      <HvButtonWrapper {...AccessData.inputPanelAccess}
-        id="formula-btn"
-        onClick={handleFormulasButtonClick}
-        variant={isFormulaGenerated? "primaryGhost":"secondaryGhost"}
-        className={isFormulaGenerated? `${classes.formulaButtonStyleGenerated} ${classes.buttonIcon}` : classes.buttonIcon}
-        startIcon={
-          <img
-            alt=""
-            src={
-              isFormulaGenerated
-                ? ICONS.FORMULAICONEXECUTED
-                : ICONS.FORMULAICON
+      {isFormulasRequired !== false && (
+        <>
+          <HvButtonWrapper {...AccessData.inputPanelAccess}
+            id="formula-btn"
+            onClick={handleFormulasButtonClick}
+            variant={isFormulaGenerated? "primaryGhost":"secondaryGhost"}
+            className={isFormulaGenerated? `${classes.formulaButtonStyleGenerated} ${classes.buttonIcon}` : classes.buttonIcon}
+            startIcon={
+              <img
+                alt=""
+                src={
+                  isFormulaGenerated
+                    ? ICONS.FORMULAICONEXECUTED
+                    : ICONS.FORMULAICON
+                }
+                className={classes.formulaIconStyle}
+              />
             }
-            className={classes.formulaIconStyle}
-          />
-        }
-      >
-        {t("Formulas")}
-      </HvButtonWrapper>
-      {openFormulaDialog && (
-        <FormulasWindow
-          formulaWindowDisplay={openFormulaDialog}
-          updateFormulaWindowDisplay={setOpenFormulaDialog}
-          metaData={InputMetadata}
-          readOnly={readOnly}
-        />
+          >
+            {t("Formulas")}
+          </HvButtonWrapper>
+          {openFormulaDialog && (
+            <FormulasWindow
+              formulaWindowDisplay={openFormulaDialog}
+              updateFormulaWindowDisplay={setOpenFormulaDialog}
+              metaData={InputMetadata}
+              readOnly={readOnly}
+            />
+          )}
+        </>
       )}
     </>
   )

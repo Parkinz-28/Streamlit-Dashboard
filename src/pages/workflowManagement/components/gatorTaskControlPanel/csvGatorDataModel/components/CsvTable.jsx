@@ -1,6 +1,8 @@
 import React from "react";
 import { css } from "@emotion/css";
 import { ICONS } from "@assets/icons/icons";
+import { theme } from "@hitachivantara/uikit-react-core";
+import { defaultAppTheme } from "@core/themes/defaultTheme";
 
 const styles = {
   table: css({
@@ -9,25 +11,22 @@ const styles = {
     borderSpacing: "0",
     margin: "10px 0",
     tableLayout: "fixed",
-    border: "1px solid #ccc",
+    border: `1px solid ${defaultAppTheme.hv.palette.accent.acce7}`,
     borderRadius: "8px",
     overflow: "hidden",
   }),
   tableHeader: css({
     backgroundColor: "#f4f5f5",
     fontWeight: "bold",
-    padding: "10px",
+    padding: "8px 16px",
     textAlign: "left",
-    borderBottom: "1px solid #ccc",
+    borderBottom: `1px solid ${defaultAppTheme.hv.palette.accent.acce7}`,
     fontSize: "14px",
   }),
-  tableBody: css({
-    padding: "2px"
-  }),
   tableCell: css({
-    padding: "10px",
+    padding: "10px 16px",
     textAlign: "left",
-    borderBottom: "1px solid #ccc",
+    borderBottom: `1px solid ${defaultAppTheme.hv.palette.accent.acce7}`,
     fontSize: "14px", 
   }),
   lastRowCell: css({
@@ -40,40 +39,37 @@ const styles = {
     justifyContent: "center",
     width: "100%",
     padding: "16px",
-    border: "1px solid #ccc",
+    border: "1px solid #D1D1D1",
     borderRadius: "4px",
     boxSizing: "border-box",
-    gap: "20px",
+    gap: "16px",
     alignSelf: "stretch",
   }),
   noDataImage: css({
-    marginBottom: "20px",
-    marginTop: "10px",
     height: "24px",
     width: "24px",
   }),
   noDataText: css({
-    marginBottom: "5px",
-    color: "#666",
-    fontSize: "10px",
+    color: theme.colors.secondary,
+    fontSize: "16px",
     fontStyle: "normal",
-    fontWeight: "700",
-    lineHeight: "normal",
-    textTransform: "uppercase",
+    fontWeight: "600",
+    lineHeight: "24px",
   }),
   noDataSubtext: css({
-    fontSize: "12px",
-    color: "#999",
+    fontSize: "14px",
+    color: theme.colors.secondary,
   }),
 };
 
 const CsvTable = ({ tableData }) => {
-  const rows = tableData
-    ? tableData.split(";").map((row) => row.split(",").map((cell) => cell.trim()))
+  const tableDataString = tableData ? String(tableData) : "";
+  const rows = tableDataString
+    ? tableDataString.split(";").map((row) => row.split(",").map((cell) => cell.trim()))
     : [];
 
-  const columnHeaders = rows.length > 0 ? rows[0] : [];
-  const tableBody = rows.length > 1 ? rows.slice(1) : [];
+  const columnHeaders = rows.length > 0 ? rows[0] : []; // First row as headers
+  const tableBody = rows.length > 1 ? rows.slice(1) : []; // Remaining rows as table body
 
   return rows.length > 0 && columnHeaders.length > 0 ? (
     <table className={styles.table}>
@@ -81,22 +77,22 @@ const CsvTable = ({ tableData }) => {
         <tr>
           {columnHeaders.map((header, index) => (
             <th key={index} className={styles.tableHeader}>
-              {header || `Column ${index + 1}`}
+              {header}
             </th>
           ))}
         </tr>
       </thead>
-      <tbody className={styles.tableBody}>
+      <tbody>
         {tableBody.map((row, rowIndex) => (
           <tr key={rowIndex}>
             {row.map((cell, cellIndex) => (
               <td
                 key={cellIndex}
                 className={`${styles.tableCell} ${
-                  rowIndex === tableBody.length - 1 ? styles.lastRowCell : ""
+                  rowIndex === tableBody.length - 1 ? styles.lastRowCell : "" // Remove border for last row
                 }`}
               >
-                {cell}
+                {cell} {/* Display cell content */}
               </td>
             ))}
           </tr>
@@ -112,7 +108,7 @@ const CsvTable = ({ tableData }) => {
       />
       <span className={styles.noDataText}>No table data</span>
       <span className={styles.noDataSubtext}>
-        Enter matrix data to generate table
+        Enter vector/matrix data to generate table
       </span>
     </div>
   );
