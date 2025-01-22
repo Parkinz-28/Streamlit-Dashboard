@@ -15,7 +15,7 @@ import ROUTECONSTANT from "@core/routeConstants";
 import { convertYYYMMDDFormat, convertTime, formatEndTime } from "@pages/Utilities/banner.utils";
 import { setBannerPageDirty } from "@pages/workflowManagement/components/store/workspaceSlice";
 
-const useBannerDashboard = () => {
+const useBannerSettings = () => {
   const { t } = useTranslation();
   const controlerName = {
     inputName: "inputName",
@@ -284,4 +284,4 @@ const useBannerDashboard = () => {
     datePickerChange, control, redirectToHome
   }
 }
-export default useBannerDashboard;
+export default useBannerSettings;

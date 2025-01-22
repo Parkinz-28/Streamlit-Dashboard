@@ -370,6 +370,7 @@ function GatorTableCell({
         <BindingCellRender 
           param={param}
           cellKey={cellKey}
+          displayEdit={true}
           nodeType={nodeType}
           readOnly={readOnly}
           getBindingButtonStyle={getBindingButtonStyle}

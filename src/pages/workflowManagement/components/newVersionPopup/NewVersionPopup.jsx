@@ -218,7 +218,7 @@ const NewVersionPopup = (props) => {
         id="alert-dialog-title"
         customIcon={<img alt="version-img" src={ICONS.VERSION} />}
       >
-        {t("newVersion")}
+        <HvTypography variant="label"> {t("newVersion")} </HvTypography>       
       </HvDialogTitle>
       <HvDialogContent className={classes.contentStyle}>
         {hasAccessPermission && <HvTextArea

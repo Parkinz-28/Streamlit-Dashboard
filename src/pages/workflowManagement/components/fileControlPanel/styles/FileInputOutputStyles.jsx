@@ -8,7 +8,7 @@ const styles = {
     width: "100%",
     display: "flex",
     flexDirection: "row",
-    height: "calc(100% - 50px)",
+    height: "calc(100% - 54px)",
   }),
   input: css({
     width: "100%",
@@ -21,7 +21,7 @@ const styles = {
     display: "flex",
     alignItems: "center",
     borderBottom: `2px solid  ${theme.colors.atmo3}`,
-    padding: "0 5px",
+    padding: "6px 5px",
   }),
   bannerLeftAlign: css({
     display: "flex",
@@ -31,7 +31,6 @@ const styles = {
     display: "flex",
     alignItems: "center",
     marginLeft: "auto",
-    padding: "6px 0"
   }),
   searchBox: css({
     width: "180px",
@@ -51,23 +50,20 @@ const styles = {
     display: "flex",
     justifyContent: "center",
     alignItems: "center",
-    height: "calc(100% - 42px)",
+    height: "100%",
   }),
   outputFileSection: css({
     display: "flex",
     justifyContent: "center",
     alignItems: "center",
-    flexDirection: "column",
-
+    flexDirection: "column"
   }),
   outputFolderText: css({
     marginTop: "20px",
     fontSize: "12px"
   }),
   downloadTextColor: css({
-    marginTop: "20px",
-    fontSize: "10px",
-    fontWeight: "700",
+    marginTop: "15px",
     color: theme.colors.primary,
   }),
   downloadButton: css({
@@ -75,25 +71,60 @@ const styles = {
     border: `1px solid ${theme.colors.primary}`,
     padding: "7px 0px",
     zIndex: 100,
-    marginTop: "10px",
+    marginTop: "5px",
     width: "115px"
   }),
   inputContainer: css({
-    height: "calc(100% - 42px)",
+    height: "calc(100% - 46px)",
     overflowY: "auto",
   }),
-  accordionStyle: css({
-    "& .HvAccordion-container": {
-      padding: 0
-    },
-    "& .HvAccordion-label": {
-      backgroundColor: theme.colors.atmo2,
-      border: `1px solid ${theme.colors.atmo3}`
+  accordionRoot: css({
+    borderLeft: 0,
+    boxShadow:"none !important",
+    "&.MuiAccordion-root:before": {
+      backgroundColor: "transparent",
+      boxShadow:"none"
     },
   }),
+  accordionHeader: css({
+    margin: "0 !important",
+    "&[data-error='true']": {
+      backgroundColor: theme.colors.negative_20
+    },
+  }),
+  accordionContainer: css({
+    width: "100%",
+    maxHeight: "32px",
+    minHeight: "32px !important",
+    margin: "0",
+    backgroundColor: theme.colors.atmo2,
+    flexDirection: "row-reverse",
+    border: `1px solid ${theme.colors.atmo4}`,
+    "&:hover": {
+      "& $rightBase": {
+        visibility: "visible",
+      },
+    },
+    "& .MuiAccordionSummary-expandIconWrapper.Mui-expanded": {
+      transform: "rotate(180deg)",
+    },
+    "& .MuiAccordionSummary-content": {
+      marginLeft: theme.spacing(1),
+      display: "flow-root",
+    },
+    "&[data-error='true']": {
+      backgroundColor: theme.colors.negative_20
+    },
+  }),
+  dataAccordionTable: css({
+    padding: "0",
+    borderLeft: `1px solid ${theme.colors.atmo4}`,
+    borderRight: `1px solid ${theme.colors.atmo4}`,
+  }),
   listItem: css({
-    paddingLeft: "60px",
+    padding: "0 0 0 75px",
     minWidth: "400px",
+    borderRight: `1px solid ${theme.colors.atmo3}`,
     borderBottom: `1px solid ${theme.colors.atmo3}`,
 
     "& .HvCheckBox-container:hover": {
@@ -106,27 +137,11 @@ const styles = {
       marginBottom: 0
     }
   }),
-  listItemGeneral: css({
-    paddingLeft: "15px"
-  }),
-  itemGeneralRow: css({
-    display: "flex",
-    alignItems: "center",
-    height: "95%"
-  }),
-  generalFileSection: css({
-    marginLeft: "auto",
-    marginRight: "30px",
-    display: "flex",
-    height: "100%",
-    alignItems: "center",
-    width: "260px",
-    minWidth: "180px",
-    borderLeft: `1px solid ${theme.colors.atmo3}`,
-    borderRight: `1px solid ${theme.colors.atmo3}`
-  }),
   inputItemCheckbox: css({
-    width: "94%"
+    position: "relative",
+    float: "left",
+    width: "calc(100% - 32px)",
+    borderRight: `1px solid ${theme.colors.atmo3}`
   }),
   inputItemLabel: css({
     height: "95%",
@@ -134,6 +149,9 @@ const styles = {
     alignItems: "center",
     paddingRight: "7px",
     backgroundColor: theme.colors.neutral_20
+  }),
+  labelPadding: css({
+    paddingRight: 0
   }),
   inputItemNavIcon: css({
     fontSize: "17px",
@@ -144,13 +162,13 @@ const styles = {
     padding: "8px 10px"
   }),
   inputFileText: css({
-    fontWeight: "bold"
+    fontSize: "12px"
   }),
   inputRowLabel: css({
-    fontSize: "12px",
-    fontWeight: 600
+    position: "relative",
+    float: "left"
   }),
-  collectorOutputBtnSection: css({
+  outputBtnSection: css({
     marginRight: "5px",
     display: "flex",
     alignItems: "center"
@@ -169,7 +187,7 @@ const styles = {
   downloadBtnIcon: css({
     marginRight: "10px"
   }),
-  collectorOutputContainer: css({
+  outputContainer: css({
     overflowY: "auto",
     height: "calc(100% - 42px)"
   }),
@@ -177,10 +195,47 @@ const styles = {
     display: "flex",
     alignItems: "center",
     borderBottom: `1px solid ${theme.colors.atmo3}`,
+    borderRight: `1px solid ${theme.colors.atmo3}`,
 
     "&:not(:last-child)": css({
       marginBottom: "0"
     })
+  }),
+  outputFileRowName: css({
+    fontSize: "12px"
+  }),
+  loader: css({
+    height: "calc(100% - 42px)"
+  }),
+  toolTip: css({
+    display: "flex",
+    justifyContent: "center",
+    marginLeft: "auto",
+    width: "32px",
+    height: "32px"
+  }),
+  ttMessage: css({
+    width: "300px"
+  }),
+  ttHeaderStyles: css({
+    display: "flex",
+    alignItems: "center",
+    paddingBottom: "5px",
+    color: theme.colors.negative,
+  }),
+  ttBodyTextStyles: css({
+    display: "flex",
+    marginBottom: "5px",
+  }),
+  outputToggle: css({
+    display: "flex",
+    alignItems: "center"
+  }),
+  switchStyle: css({
+    paddingRight: "8px;",
+  }),
+  accordionPadding: css({
+    paddingRight: "1px"
   })
 };
 

@@ -24,13 +24,16 @@ export const GET_NODE_STATUS_ID = gql`
       }
       task_instance {
         is_recalculation_needed
+        deleted_sources{
+          source_node_id
+        }
       }
     }
   }
 `;
 
 export const GET_INTEGRATOR_SUBSCRIPTION_DATA = gql`
-subscription get_aggregator_table_instance_data($workspaceid: Int!, $aggregatorinstanceid: Int, $aggregatortableid: Int!, $p_station_name: String!, $node_id: Int) {
+subscription get_aggregator_table_instance_data($workspaceid: Int!, $aggregatorinstanceid: Int, $aggregatortableid: Int!, $p_station_name: String, $node_id: Int) {
   get_aggregator_table_instance_data(
     args: {aggregatorinstanceid: $aggregatorinstanceid, workspaceid: $workspaceid, aggregatortableid: $aggregatortableid, p_station_name: $p_station_name, p_node_id:$node_id}
   ) {
@@ -107,5 +110,6 @@ export const NODE_UPGRADE_DATA = gql`subscription GetNodeUpgradeData($workspaceI
 export const TASK_UPGRADE_PROGRESS = gql `subscription TaskUpgradeProgress($workspaceId: Int!) {
   fn_batch_upgrade_progress(args: {workspaceid: $workspaceId}) {
     progress
+    workspace_upgrade_id
   }
 }`;

@@ -61,11 +61,12 @@ function TSETaskControlPanelView(props) {
     taskId,
     label,
     taskName,
-    description,
     nodeDetails,
     checkIsValid,
     searchText,
     setSearchText,
+    isCalculating,
+    taskDescription
   } = useTSEControlPanel(props);
   const classes = styles;
   const appStyles = defaultAppStyles;
@@ -164,7 +165,7 @@ function TSETaskControlPanelView(props) {
                   {versionNum?.task?.ts_version}
                 </HvTypography>
                 <HvTypography variant="body">
-                  {description}
+                  {taskDescription}
                 </HvTypography>
                 <HvTypography
                   className={classes.versionGroup}
@@ -211,6 +212,7 @@ function TSETaskControlPanelView(props) {
                       id={"Mark-Button"}
                       startIcon={<CompletedStep color={"atmo1"} />}
                       onClick={handleMarkAsCompleted}
+                      disabled={isCalculating}
                     >
                       {t("MarkAsCompleted")}
                     </HvButtonWrapper>

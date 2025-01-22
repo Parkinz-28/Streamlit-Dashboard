@@ -233,11 +233,7 @@ const styles = {
     "& .HvBaseDropdown-header": {
       border: "none",
       marginTop:"1px",
-      background: "transparent"
-    },
-    "& .HvBaseDropdown-selection":  {
-      paddingLeft: 0
-    },
+    }
   }),
   bodyTextStyles: css({
     color: `${theme.colors.brand} !important`,
@@ -606,9 +602,6 @@ const styles = {
   }),
   dropdownListContainerInner: css({
     minWidth: 100,
-    "& .HvDropdownList-listContainer": {
-      padding: 5,
-    },
     "& .HvDropdownList-dropdownListContainer": {
       maxHeight: "fit-content"
     }
@@ -737,7 +730,12 @@ const styles = {
     background: theme.colors.neutral_20,
     width: 299,
     height: 31,
-    justifyContent: "flex-end"
+    justifyContent: "flex-end",
+    "& .HvBaseDropdown-header": {
+      border: "none",
+      marginTop:"1px",
+      background: "transparent"
+    }
   }),
   fontItalicStyle: css({
     fontWeight: "bold",

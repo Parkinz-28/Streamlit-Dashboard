@@ -84,8 +84,7 @@ function ParameterInputDisplay(props) {
     setSourceNodeId,
     sourceNodeId,
     handleBinidngBtnClick,
-    isArresterTask,
-    isFileEstimationRequired
+    isArresterTask
   } = useParameterInputDisplay(props);
 
   const isexcutionSuccessorFailed = props.nodeStatus === taskExecutionStatus.Success || props.nodeStatus === taskExecutionStatus.Failed;
@@ -221,7 +220,6 @@ function ParameterInputDisplay(props) {
                       updateKey: "value",
                       value: parsedValue,
                       eventType: e?.type,
-                      isFileEstimationRequired: isFileEstimationRequired
                     })
                   );
                 }

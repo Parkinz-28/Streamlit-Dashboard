@@ -97,7 +97,7 @@ const useSaveDraft = (props) => {
   };
 
   return {
-    handleSaveDraftClick, isDirty, buttonLoader
+    handleSaveDraftClick, isDirty, buttonLoader, initInputValues
   }
 
 };

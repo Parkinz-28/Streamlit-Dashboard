@@ -68,7 +68,6 @@ function GatorTaskControlPanelView(props) {
     isPublished,
     pulledStatus,
     releaseStatus,
-    isViewerRole,  
     studyId,
     isPublishedOutdated,
     showVersion,
@@ -76,7 +75,6 @@ function GatorTaskControlPanelView(props) {
     autoBindClickHandler,
     isCanvasLocked,
     selectedTaskNodeDetails,
-    isProjectArchived,
     handleAutoBindResponse,
     resetAggregatorTable,
     updateModifiedTag,
@@ -113,8 +111,6 @@ function GatorTaskControlPanelView(props) {
           <div className={statusBorderStyle(selectedTaskNodeDetails?.type)}></div>
           <GatorPanelHeader
             isLoading={isLoading}
-            isViewerRole={isViewerRole}
-            isProjectArchived={isProjectArchived}
             unEditable={unEditable}
             readOnly={readOnly}
             isPublished={isPublished}

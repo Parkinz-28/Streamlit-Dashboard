@@ -85,7 +85,6 @@ const PredefinedTemplatesPopup = (props) => {
         marginLeft: 4,
       },
       padding: 16,
-      borderBottom: `1px solid ${theme.colors.atmo2}`,
     }),
     cardBackgroundColor: css({
       background: theme.colors.atmo4,
@@ -114,7 +113,6 @@ const PredefinedTemplatesPopup = (props) => {
     dialogContent: css({
       display: "grid",
       overflowY: "auto",
-      height: 90,
       paddingRight: 7,
       margin: 0,
       paddingTop:"10px !important ",
@@ -304,7 +302,7 @@ const PredefinedTemplatesPopup = (props) => {
         className={classes.dialogTitle}
         customIcon={<img alt="" src={ICONS.TEMPLATE}></img>}
       >
-        <HvTypography variant="xxsTitle" id="templates">{t("Templates")}</HvTypography>
+        <HvTypography variant="label" id="templates">{t("Templates")}</HvTypography>
       </HvDialogTitle>
       <HvDialogContent className={classes.dialogContent} indentContent>
         {loadingTemplates ? (

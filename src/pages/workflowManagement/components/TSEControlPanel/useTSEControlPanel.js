@@ -12,7 +12,7 @@ import { GET_NODE_STATUS_ID } from "@core/services/dataService/workSpace/subscri
 import { cleanInput } from "@core/utilities/clearInput";
 import { setPropValue } from "@core/utilities/dataModelUtilities";
 import { openProjectHistoryDialog, setOpenTaskHistoryView, setTaskData, setTaskResponse, setTaskInitialData, setTaskLastSeen, setHistoryTitle, setTaskComponentName } from "@components/HistoryDialog/store/projectHistorySlice";
-import { updateSelectedNodeInputDetails, updateTaskDetails, resetSelectedNode, setNodeExecutionStatus, initiateCalculation, resetCalculationTrigger, callSaveDraft, controlPanelClose, setSelectedNodeDetails} from "@pages/workflowManagement/components/store/workspaceSlice";
+import { updateSelectedNodeInputDetails, updateTaskDetails, resetSelectedNode, setNodeExecutionStatus, initiateCalculation, resetCalculationTrigger, callSaveDraft, controlPanelClose, setSelectedNodeDetails,setControlPanelDirty} from "@pages/workflowManagement/components/store/workspaceSlice";
 import useCanvasLocked from "@customHooks/useCanvasLocked";
 
 const useTSETaskControlPanel = (props) => {
@@ -28,10 +28,10 @@ const useTSETaskControlPanel = (props) => {
   const [executionStatus, setExecutionStatus] = useState(taskExecutionStatus.NotStarted);
   const [openTseExportDialog, setOpenTseExportDialog] = useState(false);
   const [versionNum, setVersionNum] = useState(); 
-  const [isCalculating, setIsCalculating] = useState(false);
-  
+  const [isCalculating , setIsCalculating] = useState(false);
   const workSpaceId = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.workSpaceId);
   const [searchText, setSearchText] = useState("");
+  const [taskDescription, setTaskDescription] = useState("");
   const { isCanvasLocked } = useCanvasLocked();
   const shouldTriggerCalculation = useSelector((state) => state.workspaceStore.shouldTriggerCalculation);
   const isDirty = useSelector((state) => state.workspaceStore.canvas?.selectedNode?.Input.IsInputDirty);
@@ -64,6 +64,7 @@ const useTSETaskControlPanel = (props) => {
 
   useEffect(() => {
     getTaskDetailsInOut();
+    setSearchText("");
   }, [workSpaceId, taskInstanceId, taskId]);
 
   useEffect(() => {
@@ -73,7 +74,7 @@ const useTSETaskControlPanel = (props) => {
       setDisplayPanel(false);
     }
   }, [nodeDetails]);
-
+  
   const LastSeenData = async () => {
     try {
       const res = await GetLastAuditSeen({
@@ -139,6 +140,7 @@ const useTSETaskControlPanel = (props) => {
 
   useEffect(() => {
     if (shouldTriggerCalculation) {
+      setIsCalculating(true);
       handleTSENodeClickApi(true);
       dispatch(resetCalculationTrigger());
     }
@@ -160,6 +162,7 @@ const useTSETaskControlPanel = (props) => {
     }, {
       fetchPolicy: 'network-only'
     }).then((res) => {
+      setTaskDescription(res?.data?.get_task_instance_data?.[0]?.task?.description)
       handlePanelResponseData(res, null);
       setIsEdit(res?.data?.get_task_instance_data[0]?.current_status === MARK_SUCCESS)
       dispatch(setNodeExecutionStatus(res?.data?.get_task_instance_data[0]?.current_status));
@@ -268,41 +271,42 @@ const useTSETaskControlPanel = (props) => {
   }
 
   const handleTSENodeClickApi = async (isMarkCompleted)=>{
-    if (isDirty){
-      dispatch(callSaveDraft());
-    }
-    let cleanedInputData = cleanInput(JSON.parse(JSON.stringify(inputJsonb)), false, inputMetadata);
-    const inputTSEDataModel = isTseControlPanel ? cleanedInputData : null; 
-   await markAsCompleted({
-      variables:{
-        "workspace_id": workSpaceId,
-        "task_instance_id": taskInstanceId,
-        "inputjsonbui": initInputValues,
-        "updated_input_data_model":inputTSEDataModel,
-        "input_metadata": inputMetadata || {},
-        "mark_complete":isMarkCompleted
+    try {
+      if (isDirty){
+        dispatch(callSaveDraft());
       }
-    }).then((res)=>{
+      let cleanedInputData = cleanInput(JSON.parse(JSON.stringify(inputJsonb)), false, inputMetadata);
+      const inputTSEDataModel = isTseControlPanel ? cleanedInputData : null; 
+      const res =  await markAsCompleted({
+        variables:{
+          "workspace_id": workSpaceId,
+          "task_instance_id": taskInstanceId,
+          "inputjsonbui": initInputValues,
+          "updated_input_data_model":inputTSEDataModel,
+          "input_metadata": inputMetadata || {},
+          "mark_complete":isMarkCompleted
+        }
+      })
+      setIsCalculating(false);
       setIsEdit(res?.data?.get_task_instance_data[0]?.current_status === t("Success"))
       dispatch(setNodeExecutionStatus(res?.data?.get_task_instance_data[0]?.current_status));
-    })
-  }
-
-  const handleMarkAsCompleted = async()=>{
-  if(!isCalculating) {
-      setIsCalculating(!isInputsHasAnyValidationErrors);
-      dispatch(initiateCalculation({aliasError: false, triggerCalculate: true, setSearchParams: false}))
+    } catch (error) {
+      setIsCalculating(false);   
     }
   }
+  
 
-  const checkIsValid = async(triggerCalculate) => {
+  const handleMarkAsCompleted=()=>{
+    dispatch(setControlPanelDirty(false));
+    dispatch(initiateCalculation({aliasError: false, triggerCalculate: true, setSearchParams: false}));
+  }
+
+  const checkIsValid=(triggerCalculate) => {
     dispatch(initiateCalculation({aliasError: false, triggerCalculate: triggerCalculate, setSearchParams: false}));
-    return false;
   }
 
   const handleEditClick = async()=>{
     await handleTSENodeClickApi(false);
-    setIsCalculating(false)
   }
 
   const onDownloadClick = (item) => {
@@ -349,7 +353,9 @@ const useTSETaskControlPanel = (props) => {
     nodeDetails,
     checkIsValid,
     searchText,
-    setSearchText
+    setSearchText,
+    isCalculating,
+    taskDescription
   };
 };
 

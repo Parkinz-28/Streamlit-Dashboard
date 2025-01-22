@@ -9,8 +9,6 @@ import { taskExecutionStatus } from "@core/enums";
 import {
   EXPORT_TO_CSV,
   DOWNLOAD_ASSETS,
-  MCA_OFF, 
-  MCA_ON,
   TASK_HISTORY,
 } from "@core/constants";
 import styled, { keyframes } from "styled-components";
@@ -74,9 +72,9 @@ function CalculateButton(props) {
     enableInputControlPanel,
     calculateClicked,
     numberOfFiles,
-    taskName,
     isCanvasLocked,
-    isArresterTask
+    isArresterTask,
+    additionalConfigurationDetails
   } = useCalculateButton(props);
 
   const styles = {
@@ -94,6 +92,7 @@ function CalculateButton(props) {
     })
   };
 
+  const inFiles = useSelector((store) => store.workspaceStore.canvas.selectedNode?.Input?.initInputValues?.in_files);
   const copiedNodeCurrentStatus = useSelector((store) => store.workSpaceSaveInfo.copiedNodeCurrentStatus)
   const classes = styles;
   const getExecutionMessage = (executionStatus) => {
@@ -121,6 +120,13 @@ function CalculateButton(props) {
     return message;
   };
 
+  const exportToCSVRender = additionalConfigurationDetails?.IsFileProcessor ? [] : [{
+    label: t("ExportToCSV"),
+    name: EXPORT_TO_CSV,
+    disabled: executionStatus === taskExecutionStatus.Failed,
+    icon: <DocCSV />,
+  }];
+
   const dropDownMenus =[
   {
     label: t("TaskHistoryLabel"),
@@ -138,12 +144,7 @@ function CalculateButton(props) {
       icon: <Download />,
       id: "DownloadAssetsBtn"
     },
-    {
-      label: t("ExportToCSV"),
-      name: EXPORT_TO_CSV,
-      disabled:(executionStatus === taskExecutionStatus.Failed)?true:false,
-      icon: <DocCSV />,
-    }
+    ...exportToCSVRender
   ] 
   : [])
 ]
@@ -151,7 +152,8 @@ function CalculateButton(props) {
   const checkedForDisable = (isArresterTask && (executionStatus === "" || executionStatus === taskExecutionStatus.NotSaved)) || props.hasFormulaErrors || calculateClicked;
   const copyedCheck = checkedForDisable ||  (executionStatus === taskExecutionStatus.CopiedNotSaved && copiedNodeCurrentStatus === taskExecutionStatus.Uninitialized);
   const executionStatusCheck = copyedCheck || executionStatus === taskExecutionStatus.Uninitialized || executionStatus === taskExecutionStatus.PreparationNeeded;
-  const checkAllStatus = executionStatusCheck || (taskName === MCA_OFF || taskName === MCA_ON) || numberOfFiles === 0
+  const checkAllStatus = executionStatusCheck ||numberOfFiles === 0 || inFiles?.value === null || inFiles?.value?.length === 0;
+
   return (
     <>
       {!calculating && (
@@ -167,7 +169,7 @@ function CalculateButton(props) {
               {t("NewCalculation")}
             </HvButtonWrapper>
           ) : ( !isCanvasLocked &&
-            <HvButtonWrapper accessId ={AccessData.calculate.accessId} accessType={numberOfFiles === 0 ? AccessType.enablement : AccessType.visibility} andAccess={checkAllStatus}
+            <HvButtonWrapper accessId ={AccessData.calculate.accessId} accessType={numberOfFiles === 0 || inFiles?.value === null || inFiles?.value?.length === 0 ? AccessType.enablement : AccessType.visibility} andAccess={checkAllStatus}
               id="calculate"
               variant="primary"
               aria-label={t("Play")}
@@ -215,7 +217,6 @@ function CalculateButton(props) {
       )}
       {isDownloadDialogOpened && (
         <ExportToCSV
-          modelData={props.modelData} //TODO
           openDialog={isDownloadDialogOpened}
           closeDialog={closeDownload}
         />

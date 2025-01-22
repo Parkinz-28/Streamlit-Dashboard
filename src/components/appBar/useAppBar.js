@@ -11,7 +11,7 @@ import { GET_PROJECT_NAME } from "@core/services/dataService/workSpace/queries";
 import { ROLE_CHANGE_MESSAGE, ROLE_REMOVE_MESSAGE, EVENTS, SESSION_EXPIRY_DURATION, SELECTED_VERSION, NO_STORAGE_VERSION, IS_LOGGED_IN } from "@core/constants";
 import { minutesDiff } from "@core/utilities/dateFormatUtilities";
 import { displayTemplates } from '@components/predefinedTemplates/store/predefinedTemplatesSlice';
-import { updateIsPublished, setSelectedNodeDetails, controlPanelClose, setControlPanelDirty, setBannerPageDirty } from "@pages/workflowManagement/components/store/workspaceSlice";
+import { updateIsPublished, setSelectedNodeDetails, controlPanelClose, setControlPanelDirty, setBannerPageDirty , setIsTaskUpgradeInProgress } from "@pages/workflowManagement/components/store/workspaceSlice";
 import { setAggregatorPanelDirty } from '@pages/workflowManagement/components/gatorTaskControlPanel/store/gatorSlice';
 import useReduxSideEffects from "@core/utilities/reduxSideEffects";
 import { GET_UPDATED_BANNER_SETTINGS, GET_CONTROL_PERMISSIONS } from "@core/services/dataService/workSpace/subscription";
@@ -36,10 +36,15 @@ const useAppBar = () => {
   const [anchorEl, setAnchorEl] = useState(null);
   const [projectNavColor, setProjectNavColor] = useState(false);
   const [updatedBannerDetails, setUpdatedBannerDetails] = useState()
+  const [isInProject, setIsInProject] = useState(false);
 
   const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
   let param = location.pathname.split('/');
-  const [getProjectNameInWorkspace] = useLazyQuery(GET_PROJECT_NAME, { fetchPolicy: 'no-cache' })
+  const [getProjectNameInWorkspace] = useLazyQuery(GET_PROJECT_NAME, { fetchPolicy: 'no-cache' });
+
+  // Selector to get the site title from the appSlice
+  const siteTitle = useSelector((appSlice) => appSlice.appPrivileges.siteTitle);
+
   const dispatch = useDispatch();
   const [projectDetail, setProjectDetail] = useState();
   const isDirty = useSelector((state) => state.workspaceStore.canvas?.selectedNode?.Input.IsInputDirty);
@@ -64,6 +69,10 @@ const useAppBar = () => {
       dispatch(setBannerDetails(result?.data?.data?.banner[0]))
     }
   });
+
+  const finalSiteTitle = isInProject && projectDetail?.project_name
+  ? `${siteTitle} - ${projectDetail?.project_name}` 
+  : `${siteTitle}`;
 
   
   useEffect(() => {
@@ -107,11 +116,12 @@ const useAppBar = () => {
       Navigate(`/${ROUTECONSTANT.PROJECT}`)
       dispatch(setAllVersions([]));
       dispatch(updateIsPublished(false));
+      dispatch(setIsTaskUpgradeInProgress(false));
       dispatch(setSelectedNodeDetails({}));
       sessionStorage.setItem(SELECTED_VERSION, NO_STORAGE_VERSION);
       dispatch(setWorkspaceId(null));
     }
-    document.title = `${import.meta.env.REACT_APP_NAME} ${import.meta.env.REACT_APP_ENV_NAME}`;
+    setIsInProject(false);
   };
 
   const handleConfirmationWindow = () => {
@@ -179,16 +189,18 @@ const useAppBar = () => {
             setProjectDetail(res?.data?.project[0]);
           }
         });
+        setIsInProject(true);  
     }
 
   }, [projectId]);
   
   useEffect(() => {
-    if (projectDetail?.project_name || param[1] === ROUTECONSTANT.WORKSPACE) {
-      document.title = `${import.meta.env.REACT_APP_NAME} ${import.meta.env.REACT_APP_ENV_NAME} - ${projectDetail?.project_name}`
-    }
     dispatch(setWorkspaceUsedBy(value));
   }, [projectDetail?.project_name]);
+
+  useEffect(() => {
+    document.title = finalSiteTitle;
+  }, [finalSiteTitle])
 
   // function to handle dirty check on click of Logout button
   const redirectToLogout = () => {
@@ -225,12 +237,12 @@ const useAppBar = () => {
     }
   }
 
-  const navigateToBannerDashboard = () => {
-    Navigate(`/${ROUTECONSTANT.BannerSettings}`)
+  const navigateToSettings = () => {
+    Navigate(`/${ROUTECONSTANT.GridStarSettings}`)
   }
 
   return { redirectToLogout, anchorEl, onHome, onProfile, setAnchorEl, userInfo, updatedBannerDetails, navigateToTemplate,
-    hasAccessPermissionTemplateBtn, navigateToBannerDashboard, hasAccessPermissionBannerSettingsBtn
+    hasAccessPermissionTemplateBtn, navigateToSettings, hasAccessPermissionBannerSettingsBtn
    }
 };
 

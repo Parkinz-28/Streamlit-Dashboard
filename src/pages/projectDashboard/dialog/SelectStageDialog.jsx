@@ -76,8 +76,7 @@ const SelectStageDialog = (props) => {
       gap: 8,
     }),
     dialongContentBorder: css({
-      padding: "16px !important",
-      borderTop: `1px solid ${theme.colors.atmo2}`,
+      padding: "0 16px 16px !important"
     }),
     dialogActionsBorder: css({
       borderTop: `1px solid ${theme.colors.atmo2}`,
@@ -242,7 +241,7 @@ const SelectStageDialog = (props) => {
       >
         <form onSubmit={handleSubmit(onSubmit)}>
           <HvDialogTitle id={"new-stage-text"} className={classes.dialogTitle}>
-            {t("ChangeStageLabel")}
+            <HvTypography variant="label"> {t("ChangeStageLabel")} </HvTypography>
           </HvDialogTitle>
 
           <HvDialogContent id='stage-dialog-content' className={classes.dialongContentBorder}>

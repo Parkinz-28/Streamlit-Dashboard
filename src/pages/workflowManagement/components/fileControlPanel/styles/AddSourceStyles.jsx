@@ -5,7 +5,7 @@ const styles = {
     position: "relative",
     float: "left",
     width: "100%",
-    height: "calc(100% - 45px)",
+    height: "calc(100% - 50px)",
     display: "flex",
     alignItems: "end",
     justifyContent: "center"

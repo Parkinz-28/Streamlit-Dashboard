@@ -60,6 +60,7 @@ const initialState = {
     },
     selectedTextNode: null,
     selectedNode: {
+      recalculationNeeded: false,
       triggerSaveControlPanel: false,
       nodeDetails: {},
       Input: {
@@ -87,6 +88,7 @@ const initialState = {
       OutputCopy: {},
       panelNavigationData:[],
       possibleSources: {},
+      deletedSources: [],
       versionDetails: {},
       isVectorValidationRequired: false,
       showOutputToggle: false
@@ -184,7 +186,7 @@ export const workspaceSlice = createSlice({
       state.canvas.selectedNode.nodeDetails = action.payload;
     },
     updateTaskDetails: (state, action) => {
-      const isFileEstimationRequired = action.payload?.additional_configuration?.isFileEstimationRequired
+      const isFileEstimationRequired = state?.canvas?.selectedNode?.additional_configuration?.isFileEstimationRequired;
       let newInputPayload = action.payload.in_data_model;
       let metaDataDetails =
         action?.payload?.in_metadata &&
@@ -206,10 +208,11 @@ export const workspaceSlice = createSlice({
       // if (shouldDisable) {
       //   newInputPayload = DisableAllParameters(action.payload.in_data_model);
       // }
-      if(isFileEstimationRequired) {
+      if(isFileEstimationRequired && state?.canvas?.selectedNode?.Input?.Input_jsonb?.operating_points) {
         state.OperatingPoint = ctlOperatingPoint[0]
       }
       state.nodeStatusObject[action.payload.task_instance_id] = action.payload.current_status;
+      state.canvas.selectedNode.recalculationNeeded = action.payload.task_instance?.is_recalculation_needed
       state.canvas.selectedNode.Input.initInputValues = action.payload.in_jsonb;
       state.canvas.selectedNode.Input.initOutputValue = action.payload.out_jsonb;
       state.canvas.selectedNode.versionDetails = action.payload.task;
@@ -221,6 +224,7 @@ export const workspaceSlice = createSlice({
       state.canvas.selectedNode.Input.IsInputDirty = false;
       state.canvas.selectedNode.Output = action.payload.out_data_model;
       state.canvas.selectedNode.OutputCopy = action.payload.out_data_model;
+      state.canvas.selectedNode.study_resource_group_id = action.payload.task.study_resource_group_id;
       state.canvas.selectedNode.PreviousOutput =
         action.payload.prev_execution_out_jsonb;
       state.canvas.selectedNode.OutputToggle = false;
@@ -709,6 +713,9 @@ export const workspaceSlice = createSlice({
     setPossibleSources: (state, action) => {
       state.canvas.selectedNode.possibleSources = action.payload;
     },
+    setDeletedSources: (state, action) => {
+      state.canvas.selectedNode.deletedSources = [...action.payload];
+    },
     setOutdatePopup: (state,action) => {                      //managing canvas outdatd pop-up
       state.outdatedPopup = action.payload;
     },
@@ -730,6 +737,10 @@ export const workspaceSlice = createSlice({
     },
     setBatchUpgradeTransactionId:(state,action) => {
       state.batchUpgradeTransactionId = action.payload;
+    },
+    setInFileValue: (state, action) => {
+      state.canvas.selectedNode.Input.IsInputDirty = true;
+      state.canvas.selectedNode.Input.initInputValues = action.payload;
     }
   },
 });
@@ -786,13 +797,15 @@ export const {
   controlPanelOpen,
   controlPanelClose,
   setPossibleSources,
+  setDeletedSources,
   updateNodeStatusObject,
   resetNodeStatusObject,
   setIsTaskUpgradeInProgress,
   setOutdatePopup,
   isWorkSpaceOutdated,
   setBatchUpgradeProgress,
-  setBatchUpgradeTransactionId
+  setBatchUpgradeTransactionId,
+  setInFileValue
 } = workspaceSlice.actions;
 
 export default workspaceSlice.reducer;

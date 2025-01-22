@@ -37,8 +37,7 @@ const styles = {
     }
   }),
   titleStyle: css({
-    borderBottom: `1px solid ${theme.colors.atmo2}`,
-    padding: 16,
+    padding: 16
   }),
   name_Style: css({
     marginTop: "20px",

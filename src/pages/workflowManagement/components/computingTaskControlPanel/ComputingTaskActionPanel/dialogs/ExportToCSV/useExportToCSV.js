@@ -20,6 +20,9 @@ const useExportToCSV = (props) => {
     const [isCheckAll, setIsCheckAll] = useState(true);
     const [isError, setIsError] = useState(false);
     const [checkboxChecked, setCheckboxChecked] = useState(true);
+    const inputJson = useSelector((state) => state.workspaceStore.canvas.selectedNode.Input.Input_jsonb);
+    const outputJson = useSelector((state) => state.workspaceStore.canvas.selectedNode.Output);
+    const [modelData,] = useState({input: inputJson, output: outputJson});
     const additionalConfigurationDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.additional_configuration);
 
     const dataExport = (e, val) => {
@@ -30,7 +33,7 @@ const useExportToCSV = (props) => {
                 modifiedGroup[key].type === PARAMETER &&
                 modifiedGroup[key].displayName === e.target.value &&
                 modifiedGroup[key].path === val?.path &&
-                modifiedGroup[key].order === val?.order && 
+                modifiedGroup[key].order === val?.order &&
                 modifiedGroup[key].source === val?.source
               ) {
                 modifiedGroup[key].checked = !modifiedGroup[key].checked;
@@ -45,7 +48,7 @@ const useExportToCSV = (props) => {
             Object.keys(modifiedGroup).forEach((key) => {
               if (
                 modifiedGroup[key].type === PARAMETER &&
-                modifiedGroup[key].displayName === e.target.value && 
+                modifiedGroup[key].displayName === e.target.value &&
                 modifiedGroup[key].path === val.path &&
                 modifiedGroup[key].order === val?.order &&
                 modifiedGroup[key].source === val?.source
@@ -148,12 +151,12 @@ const useExportToCSV = (props) => {
     }
 
     useEffect(() => {
-        let inputDataJson = displayInputOutputData(props.modelData.input, ORIGINS.input)
-        let outputData = displayInputOutputData(props.modelData.output, ORIGINS.output)
+        let inputDataJson = displayInputOutputData({...modelData.input}, ORIGINS.input)
+        let outputData = displayInputOutputData({...modelData.output}, ORIGINS.output)
         setParameter(outputData);
         setInputData(inputDataJson);
-    }, [props.modelData.input, props.modelData.output]);
-
+    }, [modelData]);
+ 
     const onDownloadCloseClick = () => {
         props.closeDialog();
     }
@@ -175,12 +178,13 @@ const useExportToCSV = (props) => {
     let outputObjectLength = getAllCheckedParams(parameter);
 
     const processObjectToArray = (modelData) => {
-        if (modelData !== undefined && modelData !== null) {
+       let tempModelData = JSON.parse(JSON.stringify(modelData));
+        if (tempModelData !== undefined && tempModelData !== null) {
           let output = [];
-          Object.entries(modelData).forEach((item) => {
+          Object.entries(tempModelData).forEach((item) => {
             const [key, value] = item;
             if (Object.keys(value).length) {
-              value.checked = true;
+              value['checked'] = true;
               value.pathName = key;
               output.push(value);
             }

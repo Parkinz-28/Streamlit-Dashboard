@@ -93,7 +93,8 @@ const styles = {
   }),
   textStyles: css({
     fontSize: "15px",
-    padding: 16,
+    margin: "10px 15px",
+    display: "block"
   }),
   errorDiv: css({
     padding: "4px 0px 16px 16px",
@@ -211,9 +212,8 @@ const CurrentSharingView = (props) => {
         id="data-binding-title"
         className={classes.titleStyle}
         classes={{ xxsTitle: classes.variantStyle }}
-        variant="xxsTitle"
       >
-        {`${t("CurrentSharing")}`}
+        <HvTypography variant="label"> {`${t("CurrentSharing")}`} </HvTypography>       
       </HvDialogTitle>
       <HvDialogContent className={classes.contentStyle}>
         <HvGrid container spacing={2}>

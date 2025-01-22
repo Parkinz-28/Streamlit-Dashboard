@@ -8,18 +8,21 @@ import useControlPermissionService from "@core/controls/useControlPermissionServ
 import addSourceStyles from "../styles/AddSourceStyles";
 import SourceListDropdownView from "./SourceListDropdownView";
  
-
 /**
  * This is the layout for the add sources button section in the file control panel
  */
 const AddSourceButtonView = () => {
+  //declared all predefined initial here
   const classes = addSourceStyles;
   const { t } = useTranslation();
   const { getControlPermission } = useControlPermissionService();
+
+  //declared all selector here
   const isPublished = useSelector((state) => state.workspaceStore.isPublished);
   const isAddParameterBtnDisabled = useSelector((state) => state.workspaceStore.canvas.selectedNode.possibleSources?.length === 0);
-  const hasAccess = getControlPermission(AccessData.arresterTableAccess.accessId) && !isPublished;
 
+  //declared all dependent initial here
+  const hasAccess = getControlPermission(AccessData.arresterTableAccess.accessId) && !isPublished;
   const addSourceButton = (
     <div className={classes.addSourcesButtonContent}>
       <HvButton id="addSources" className={`${(!hasAccess || isAddParameterBtnDisabled) && classes.disabledButton} ${classes.addSourcesButton}`} variant="primarySubtle" disabled={!hasAccess || isAddParameterBtnDisabled}>
@@ -36,7 +39,7 @@ const AddSourceButtonView = () => {
           src={!hasAccess || isAddParameterBtnDisabled ? ICONS.NOPARAMETERS : ICONS.NO_PARAMETER_BLUE}
           alt="noParmeterIcon"
         />
-        <SourceListDropdownView buttonHeader={addSourceButton} />
+        <SourceListDropdownView buttonHeader={addSourceButton} isEdit={false} />
         {hasAccess && isAddParameterBtnDisabled && (
           <HvTypography className={classes.warningMsgStyle} variant="placeholderText">
             {isAddParameterBtnDisabled && t("SourcesErrorMsg")}

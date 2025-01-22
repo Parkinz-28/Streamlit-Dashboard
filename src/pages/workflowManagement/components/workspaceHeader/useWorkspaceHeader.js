@@ -8,7 +8,7 @@ import ROUTECONSTANT from "@core/routeConstants";
 import { DROPDOWN_VERSION, SAVE_TEMPLATE, EXPORT_CANVAS, DELETE_VERSIONS, VERSION_HISTORY, OUTDATED, ID, HISTORY, SELECTED_VERSION, NO_STORAGE_VERSION, NEW_VERSION, CURRENTSTATUS, NODE_UPGRADE } from "@core/constants";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { displayTemplates } from '@components/predefinedTemplates/store/predefinedTemplatesSlice';
-import { DELETE_VERSION, CANVAS_HISTORY } from "@core/services/dataService/workSpace/mutations";
+import { DELETE_VERSION, CANVAS_HISTORY, CANCEL_BATCH_REQUEST } from "@core/services/dataService/workSpace/mutations";
 import { UPDATE_TIME_SUBSCRIPTION } from "@core/services/dataService/workSpace/subscription";
 import { getPublishedButtonStatus, updateIsPublished, setSelectedNodeDetails, controlPanelClose, setControlPanelDirty, setOpenOutdatedContextPopup, setOutdatePopup, setIsTaskUpgradeInProgress } from "../store/workspaceSlice";
 import { setAggregatorPanelDirty } from '@pages/workflowManagement/components/gatorTaskControlPanel/store/gatorSlice';
@@ -32,7 +32,7 @@ const useWorkspaceHeader = (props) => {
   const saveDraftAggregator = useSelector((state) => state.workspaceStore.canvas?.selectedNode?.Input.isAggregatorPanelDirty);
   const isAggregatorPanelDirty = useSelector((state) => state.gatorStore.IsAggreInputDirty);
   const [loader,setLoader] = useState(false);
-  const {isCanvasLocked} = useCanvasLocked();
+  const {isCanvasLocked, isCanvasLockedExcludePublishArchived} = useCanvasLocked();
   const isEyeCanvasPublished = useSelector((store) => store.workspaceStore.isEyeCanvasPublished);
   const isContextOutdated = useSelector((store) => store.workspaceStore.isContextOutdated);
   const [searchParams, setSearchParams] = useSearchParams();
@@ -69,7 +69,12 @@ const useWorkspaceHeader = (props) => {
   const workSpaceNodes = getCanvasDetails?.reactFlowInstance?.getNodes?.() ?? [];
   const workspaceOutdated = useSelector((store) => store.workspaceStore.workspaceOutdated);
   const isPublished = useSelector((state) => state.workspaceStore.isPublished);
-  
+  const [cancelRequest] = useMutation(CANCEL_BATCH_REQUEST,{
+    onCompleted:(res) => {
+      dispatch(setIsTaskUpgradeInProgress(false));
+      props.getWorkspaceDetailsApi();
+    }
+  });
   const { data: latestUpdatedWorkspaceTime } = useSubscription(
     UPDATE_TIME_SUBSCRIPTION,
     {
@@ -118,7 +123,9 @@ const useWorkspaceHeader = (props) => {
   const handleStudyTabsChange = (data) => {
     dispatch(setInvalidTaskDuplicateNodes([]));
     dispatch(updateIsPublished(false));
-
+    if (isTaskUpgradeInProgress) {
+      dispatch(setIsTaskUpgradeInProgress(false));
+    }
     props.setShowPaneContext(false);
     if (data?.study_id !== props.studyId && majorVersion.length === undefined) {
       dispatch(displayTemplates(false));
@@ -263,7 +270,10 @@ const useWorkspaceHeader = (props) => {
 
   const handleVersionChange = (selectedVersion) => {
     dispatch(setInvalidTaskDuplicateNodes([]));
-    props.setOpenDrawer(false)
+    props.setOpenDrawer(false);
+    if (isTaskUpgradeInProgress) {
+      dispatch(setIsTaskUpgradeInProgress(false));
+    }
     if (selectedVersion === undefined || selectedVersion === null || majorVersion === selectedVersion?.version) {
       return;
     } else {
@@ -311,6 +321,7 @@ const useWorkspaceHeader = (props) => {
         handleConfirmationPopUp();
         break;
       case NODE_UPGRADE:
+        setSearchParams({});
         setOpenTaskUpgradeDialog(true);
         break;
       default: break;
@@ -439,11 +450,15 @@ const useWorkspaceHeader = (props) => {
     if(workspaceOutdated){ 
       dispatch(setOutdatePopup(true))
      }
-     if( isContextOutdated ){
+     if(isContextOutdated){
        dispatch(setOpenOutdatedContextPopup(true))
      }
      if(isTaskUpgradeInProgress){
-      dispatch(setIsTaskUpgradeInProgress(false));
+      cancelRequest({                     
+        variables:{
+            workspaceid: workSpaceId
+        }
+       });
      }
   }
 
@@ -468,6 +483,7 @@ const useWorkspaceHeader = (props) => {
     setLoader,
     navigateToLandingPage,
     isCanvasLocked,
+    isCanvasLockedExcludePublishArchived,
     isContextOutdated,
     isPublished,
     workspaceOutdated,

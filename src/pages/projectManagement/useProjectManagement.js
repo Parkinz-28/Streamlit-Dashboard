@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { projectListDisplayType } from "@core/enums";
 import ROUTECONSTANT from "@core/routeConstants";
 import { useNavigate, useLocation } from 'react-router-dom';
-import { ARCHIVED_PROJECTS, SORTING_PREFERENCE, ACTIVE, ARCHIVED } from "@core/constants";
+import { ARCHIVED_PROJECTS, SORTING_PREFERENCE, ACTIVE, ARCHIVED,PROJECTS } from "@core/constants";
 import { GET_PINNED_PROJECTS, GET_ASSIGNED_TO_YOU_PROJECTS, GET_ALL_PROJECTS } from "@core/services/dataService/projects/queries";
 import { useLazyQuery } from "@apollo/client";
 import { useMsal } from "@azure/msal-react";
@@ -53,9 +53,9 @@ const useProjectManagement = () => {
     {
       onCompleted: (res) => {
         dispatch(setPinnedProjects(res?.get_pinned_projects))
-      }
-    },
-    { fetchPolicy: "no-cache" }
+      },
+      fetchPolicy: "no-cache"
+    }
   );
 
   useEffect(() => {
@@ -73,10 +73,9 @@ const useProjectManagement = () => {
           userid: instance.getActiveAccount()?.idTokenClaims?.oid,
           orderby: orderBy || null,
         },
-      },
-      {
         fetchPolicy: 'network-only',
-      });
+      }
+    );
   }
 
   const Navigate = useNavigate();
@@ -121,10 +120,9 @@ const useProjectManagement = () => {
           userid: instance.getActiveAccount()?.idTokenClaims?.oid,
           orderby: orderBy || null,
         },
-      },
-      {
         fetchPolicy: 'network-only',
-      });
+      }
+    );
   }
   const getProjects = (options = {}) => {
     const {
@@ -148,8 +146,6 @@ const useProjectManagement = () => {
           filter_offset: null,
           user_id: instance.getActiveAccount()?.idTokenClaims?.oid
         },
-      },
-      {
         fetchPolicy: 'network-only',
       }
     )
@@ -215,8 +211,10 @@ const useProjectManagement = () => {
   useEffect(() => {
     const currentPage = param[1];
     if (currentPage === ROUTECONSTANT.ARCHIVEDPROJECTS) {
+      setProjectTypeSelectOption(ARCHIVED_PROJECTS);
       setDisplayNewProjectButton(false);
     } else if (currentPage === ROUTECONSTANT.PROJECT) {
+      setProjectTypeSelectOption(PROJECTS);
       setDisplayNewProjectButton(true);
     }
   }, [param, selectProjectTypeOption]);

@@ -379,7 +379,9 @@ function InputCellRender({
           }}
           onBlur={(e) => {
             const parsedValue = getParsedValues(e.target.value);
-            dispatch(updatevalues({ value: parsedValue, param, column }));
+            if(!readOnly){
+              dispatch(updatevalues({ value: parsedValue, param, column }));
+            }
           }}
           readOnly={readOnly}
           onKeyDown={handleKeyDown}

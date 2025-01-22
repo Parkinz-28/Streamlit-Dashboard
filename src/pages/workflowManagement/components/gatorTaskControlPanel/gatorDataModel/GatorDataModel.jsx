@@ -37,6 +37,10 @@ const styles = {
   }),
   loading: css({
     height: "100%"
+  }),
+  searchtext: css({
+    alignItems:"flex-start",
+    paddingTop:"10px"
   })
 };
 function GatorDataModel(props) {
@@ -106,9 +110,9 @@ function GatorDataModel(props) {
             margin-left: 14.5rem;
             }`}
       </style>
-      {filteredParams.length > 0 && getGatorTable()}
-      {filteredParams.length === 0 && parameters && props.searchTerm && <HvEmptyState title={t("NoParameterFound")} icon={<Info />}/>}
-      {filteredParams.length === 0 && !parameters && <HvLoading className={classes.loading} /> }
+      {filteredParams?.length > 0 && getGatorTable()}
+      {filteredParams?.length === 0 && parameters && props.searchTerm && <HvEmptyState className={classes.searchtext} message={t("SearchEmptyMessage",{ searchText:props.searchTerm })} icon={<Info />}/>}
+      {filteredParams?.length === 0 && !parameters && <HvLoading className={classes.loading} /> }
     </div>
   );
 }

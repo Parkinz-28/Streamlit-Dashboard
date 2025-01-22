@@ -1,0 +1,140 @@
+import React, { useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { useTranslation } from "react-i18next";
+import { useSearchParams } from 'react-router-dom';
+import { ID, HARMONICS_FILE_EXT } from "@core/constants";
+import { ICONS } from "@assets/icons/icons";
+import { taskExecutionStatus } from "@core/enums";
+import { defaultAppStyles } from "@core/themes/defaultAppStyles";
+import { HvButton, HvInput, HvLoading, HvSwitch, HvTypography } from "@hitachivantara/uikit-react-core";
+import { updateToggleView } from "../store/workspaceSlice";
+import fileInputOutputStyles from "../fileControlPanel/styles/FileInputOutputStyles";
+import OutputFiles from "../fileControlPanel/components/OutputFiles";
+import OutputDataModelTable from "@components/dataModel/OutputDataModelTable";
+import DownloadAssetDialog from "./ComputingTaskActionPanel/dialogs/DownloadAsset/DownloadAssetDialog";
+import PropTypes from "prop-types";
+
+/**
+ * Component design to render the layout of output section of file task control panel.
+ */
+const OutputSection = ({executionStatus, loadingInOut, loadingOut}) => {
+  //declared all predefined initial here
+  const classes = fileInputOutputStyles;
+  const appStyles = defaultAppStyles;
+  const { t } = useTranslation();
+  const [searchParams] = useSearchParams();
+  const dispatch = useDispatch();
+
+  const [outputUpdate, setOutputUpdate] = useState(false);
+  const [isAssetDialogOpened, setIsAssetDialogOpened] = useState(false);
+  const [outputSearchText, setOutputSearchText] = useState("");
+
+  const additionalConfigurationDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.additional_configuration);
+  const showOutputToggle = useSelector((state) => state.workspaceStore.canvas.selectedNode?.showOutputToggle ?? false);
+  const outputToggleValue = useSelector((state) => state.workspaceStore.canvas.selectedNode?.OutputToggle);
+  const fileList = useSelector((state) => state.workspaceStore.assetList);
+
+  //declared all dependent initial here
+  const taskInstanceId = searchParams?.get(ID);
+  const nodeStatus = useSelector((state) => state.workspaceStore.nodeStatusObject?.[taskInstanceId]);
+  const outputLoader = executionStatus === taskExecutionStatus.Queued || executionStatus === taskExecutionStatus.Calculating || loadingInOut || loadingOut || outputUpdate;
+  const matFiles = fileList?.filter(item => HARMONICS_FILE_EXT.some(extension => item?.fileName?.endsWith(extension)));
+  const isFileProducer = additionalConfigurationDetails?.IsFileProducer;
+  const isSearchParamRequired = !additionalConfigurationDetails?.isSearchParmetersNotRequired;
+
+  const closeAsset = () => {
+    setIsAssetDialogOpened(false);
+  };
+
+  const handleOpenDownloadAsset = () => {
+    setIsAssetDialogOpened(true);
+  };
+
+  const renderDataModel = isFileProducer ?
+    (<OutputFiles
+      executionStatus={executionStatus}
+      handleOpenDownloadAsset={handleOpenDownloadAsset}
+    />) :
+    (<OutputDataModelTable outputSearchText={outputSearchText} />);
+
+  return (
+    <>
+      <div className={classes.output}>
+        <div className={classes.inputOutputBanner}>
+          <div className={classes.bannerLeftAlign}>
+            <img src={ICONS.OUTPUTICON} alt="output-icon" />
+            <HvTypography>{t("Outputs")}</HvTypography>
+          </div>
+          <div className={classes.bannerRightAlign}>
+            {nodeStatus === taskExecutionStatus.Success && isFileProducer && matFiles?.length > 1 &&
+              (
+                <div className={classes.outputBtnSection}>
+                  <HvTypography className={classes.fileCount}>{`${matFiles?.length} FILES`}</HvTypography>
+                  <HvButton variant="semantic" className={classes.downloadAssetsBtn} onClick={handleOpenDownloadAsset}>
+                    <img alt="download-assets-icon" src={ICONS.DOWNLOADBLUE} className={classes.downloadBtnIcon} />
+                    {t("DownloadAssests")}
+                  </HvButton>
+                </div>
+              )
+            }
+            {showOutputToggle && !isFileProducer && (
+              <div className={classes.outputToggle}>
+                <HvSwitch
+                  className={classes.toggleStyle}
+                  onChange={(e) => {
+                    setOutputUpdate(true);
+                    dispatch(updateToggleView(!outputToggleValue));
+                    setTimeout(() => {
+                      setOutputUpdate(false);
+                    }, 10);
+                  }}
+                  checked={outputToggleValue}
+                />
+                <HvTypography id="PreviousOutput" className={classes.switchStyle}>
+                  {t("PreviousOutput")}
+                </HvTypography>
+              </div>
+            )}
+            {isSearchParamRequired &&
+              (
+                <HvInput
+                  id="search-output"
+                  type="search"
+                  placeholder={t("Search")}
+                  value={outputSearchText}
+                  onChange={(e) => {
+                    setOutputSearchText(e.target.value || "");
+                  }}
+                  className={`${appStyles.inputDefaultStyle} ${classes.searchBox}`}
+                />
+              )
+            }
+          </div>
+        </div>
+        <div className={classes.inputContainer}>
+          {
+          outputLoader || nodeStatus === undefined ?
+            (
+              <HvLoading className={classes.loader} />
+            )
+            : renderDataModel
+          }
+        </div>
+      </div>
+      {isAssetDialogOpened && (
+        <DownloadAssetDialog
+          openDialog={isAssetDialogOpened}
+          closeDialog={closeAsset}
+        />
+      )}
+    </>
+  );
+};
+
+OutputSection.propTypes = {
+  executionStatus : PropTypes.string,
+  loadingInOut: PropTypes.bool,
+  loadingOut: PropTypes.bool
+};
+
+export default OutputSection;

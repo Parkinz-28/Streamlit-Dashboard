@@ -172,6 +172,7 @@ export const BINDING_UNIQUE_VECTOR_VALUE =
 export const PATH = "path";
 export const INVALID_NUMBER = "Invalid number";
 export const SOURCEVALUE = "sourceValue";
+export const SOURCEUNIT = "sourceUnit";
 export const SOURCENODEID = "sourceNodeId";
 export const ALIAS_START = "[[";
 export const ALIAS_END = "]]";
@@ -186,30 +187,12 @@ export const SYMMETRICAL = "Symmetrical";
 export const DROPDOWN_VERSION = "dropDownVersion";
 export const SIPL = "SIPL";
 export const LIPL = "LIPL";
-export const AC_DC_ARRESTOR_TASKIDS = [
-  7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26,
-  27, 28, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76,
-];
 export const currentSharingParamkeys = [
   "ArresterType",
   "columnsSIPL",
   "CordCurrentSIPL",
   "energyFactor",
 ];
-export const CONVERTER_REACTOR_TASKID = 30;
-export const SMOOTHING_REACTOR_SYMMETRICAL_TASKID = 31;
-export const SMOOTHING_REACTOR_ASYMMETRICAL_TASKID = 32;
-export const SMOOTHING_REACTOR_NEUTRAL_TASKID = 33;
-export const DC_DISCONNECTOR_POLES_TASKID = 34;
-export const DC_DISCONNECTOR_NEUTRAL_TASKID = 35;
-export const VALVE_ARM_TASKID = 36;
-export const AC_BUS_TASKID = 37;
-export const CONVERTER_AC_BUS_TASKID = 38;
-export const CONVERTER_VALVE_BUS_TASKID = 39;
-export const CONVERTER_DC_BUS_TASKID = 40;
-export const DC_POLE_TASKID = 41;
-export const DC_CABLE_TERMINATION_TASKID = 42;
-export const PH_PH_VOLTAGE_TASKID = 43;
 export const GETARRESTERTABLE_URL_ENDPOINT = "/v1.4/r1.0.0/ArresterTable";
 export const GETEXPORTTOCSV_URL_ENDPOINT =
   "/ExportParamInfoToCSV/ExportParamInfoToCSV";
@@ -363,7 +346,6 @@ export const ON_CANCEL_CONFIMATION_MESSAGE = "OnCancelConfimationMessage";
 export const CONFIRMATION = "Confirmation";
 export const MCA_OFF = "Environment-MCA Off-Shore";
 export const MCA_ON = "Environment-MCA On-Shore";
-export const TSE_TASK_IDS = [47, 48];
 export const TSE_CONTROL_PANEL =  "tseControlPanel";
 export const DELETE_NODE = "DeleteNodeTitle";
 export const ARRESTERTYPE = "ArresterType";
@@ -536,8 +518,8 @@ export const PENDING = "Pending";
 export const REJECTED = "Rejected";
 export const WHITE_ICON_PREFIX = "WHITE";
 export const FILE_PROCESSING = "FileProcessing";
-export const NEW_TABLE = "new_tables";
-export const DISCONTINUE_TABLE = "discontinue_tables";
+export const NEW_TABLE = "New";
+export const DISCONTINUE_TABLE = "Discontinued";
 export const COLLECTOR = "COLLECTORCUSTOM";
 export const MERGER = "MERGERCUSTOM";
 export const STAIONINSTANCED = "StationInstanced";
@@ -562,15 +544,27 @@ export const CONTEXT_CLICKED_FLAG = "contextClicked";
 export const TASK_UPGRADE_TYPE = ["Discontinued",'New','Add', 'Upgrade'];
 export const PROJECTS = "Projects"
 export const CUSTOM_PARAMS = ["V500A", "V10kA", "UrefN", "Ucmax","UrefdcN", "CCOVmax"];
-export const GATOR_UPGRADE_ACTIONS = ["AGGREGATOR_DISCONTINUED", "AGGREGATOR_UPGRADED", "AGGREGATOR_ADDED"];
-export const GATOR_UPGRADE = {
+export const TASK_AND_GATOR_UPGRADE_ACTIONS = ["AGGREGATOR_DISCONTINUED", "AGGREGATOR_UPGRADED", "AGGREGATOR_ADDED",
+  "TASK_UPGRADED"];
+export const TASK_AND_GATOR_UPGRADE = {
   AGGREGATOR_DISCONTINUED: "Deleted (discontinued)",
   AGGREGATOR_UPGRADED: "Upgraded",
-  AGGREGATOR_ADDED: "Added (new)"
+  AGGREGATOR_ADDED: "Added (new)",
+  TASK_UPGRADED: "Upgraded"
 }
 export const CSS_MMNT_CONFIG = {
   value: { width: 209 },
   guiUnit: { width: 90 },
   empty: { width: 32 }
 };
-export const NODESELECTOR = "NodeSelector"
+export const NODESELECTOR = "NodeSelector";
+export const GENERAL = "General";
+export const OneDimension = '1D';
+export const TwoDimension = '2D';
+
+export const SETTINGS_LINKS = {
+  REPORT_ISSUE: "Report Issue or Suggestion",
+  CHANGE_ACCESS: "Change Access Level",
+  DOCUMENTATION: "Documentation",
+  WHATS_NEW: "What's New"
+};

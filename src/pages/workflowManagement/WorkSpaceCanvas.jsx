@@ -18,8 +18,8 @@ import {
     AGGREGATOR,
     INTEGRATOR,
     GRIDSTAR_APP_INSIGHTS, 
-    TSE_TASK_IDS,
-    ID
+    ID,
+    TSE_CONTROL_PANEL
 } from "@core/constants";
 import { useAppInsightsContext } from '@microsoft/applicationinsights-react-js';
 import { HvLoading } from "@hitachivantara/uikit-react-core";
@@ -113,9 +113,10 @@ const WorkSpaceCanvas = (props) => {
         redirectToHome,
         onNodeDragStart,
         onSelectionDragStart,
-        onSelectionDragStop
+        onSelectionDragStop,
+        updatedAt,
+        getWorkspaceDetailsApi
     } = useWorkSpaceCanvas(props);
-
     const classes = styles;
     const wrapperRef = useRef(null);
     useCloseIfOutsideWindow(wrapperRef);
@@ -129,7 +130,7 @@ const WorkSpaceCanvas = (props) => {
     const displayControlPanel = () => {
         const expandDescription = searchParams.get(ID);
         switch (true) {
-            case TSE_TASK_IDS.includes(selectedNode?.data?.taskId): 
+            case selectedNode?.data?.additional_configuration?.ControlPanelType === TSE_CONTROL_PANEL: 
                 return (<TSEControlPanelView
                         handleConfirmationModal={handleConfirmationModal}
                     />)
@@ -144,6 +145,7 @@ const WorkSpaceCanvas = (props) => {
                     <ComputingTaskControlPanelView
                         key={selectedNode?.id}
                         handleConfirmationModal={handleConfirmationModal}
+                        updatedTime = {updatedAt}
                     />
                 );
             default:
@@ -177,6 +179,7 @@ const WorkSpaceCanvas = (props) => {
                                 dropDownOpen={dropDownOpenHeader}
                                 setDropDownOpen={setDropDownOpenHeader}
                                 onHomeClick={redirectToHome}
+                                getWorkspaceDetailsApi={getWorkspaceDetailsApi}
                             />
                             
                         <div className={classes.wrapperStyle} ref={reactFlowWrapper}>

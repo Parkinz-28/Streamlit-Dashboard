@@ -50,7 +50,7 @@ const updateValueDictionary = (
   fakePropertyKey
 ) => {
   valueDict[fakeParamKey] = valueDict[fakeParamKey] || {};
-  valueDict[fakeParamKey][fakePropertyKey] = valueDict[originalParamKey].value;
+  valueDict[fakeParamKey][fakePropertyKey] = valueDict[originalParamKey]?.value;
 };
 
 /* create fake groups data*/

@@ -21,7 +21,7 @@ import {
 } from "@hitachivantara/uikit-react-icons";
 import { useSelector, useDispatch } from 'react-redux';
 import { AccessData, AccessType } from "@core/controlAccessIds";
-import {  EXPORT_TABLE_TO_EXCEL, TASK_HISTORY, EXPAND, ID } from "@core/constants";
+import {  EXPORT_TABLE_TO_EXCEL, TASK_HISTORY, EXPAND, ID, ARCHIVED } from "@core/constants";
 import { COPY_DATA_MASTER_TO_LOCAL } from "@core/services/dataService/workSpace/mutations";
 import { GET_PARAMETER_DATA_TYPE, GET_MODIFIED_STATUS } from "@core/services/dataService/workSpace/queries";
 import { useMutation, useLazyQuery } from "@apollo/client";
@@ -152,8 +152,6 @@ function GatorPanelHeader({
 isLoading,
 unEditable,
 readOnly,
-isViewerRole,
-isProjectArchived,
 isPublished,
 toggleEdit,
 studyName,
@@ -184,6 +182,8 @@ setSearchTerm
   const pulledVersion = useSelector((state) => state.gatorStore.gatorPulledWorkspaceVersion);
   const [getPulledData] = useMutation(COPY_DATA_MASTER_TO_LOCAL);
   const isAggregatorPanelDirty = useSelector((state) => state.gatorStore.IsAggreInputDirty);
+  const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
+  const isProjectArchived = useSelector(store => store.workspaceStore.selectedProject?.projectStatus) === ARCHIVED;
   const isAddResetEnabled = useSelector((state) => state.gatorStore.additionalConfData?.isAddResetEnabled);
   const getWorkSpaceSaveInfo = createSelector( (state)=> state.workSpaceSaveInfo, (store)=>({
     workSpaceId : store?.workSpaceId,
@@ -379,7 +379,7 @@ setSearchTerm
 
   const renderDropdown = () => {
     return (
-      <HvDropDownMenu
+        <HvDropDownMenu
         id="download_dropdown"
         keepOpened={false}
         dataList={isViewerRole ? dropDownMenusWhenViewer : dropDownMenus}

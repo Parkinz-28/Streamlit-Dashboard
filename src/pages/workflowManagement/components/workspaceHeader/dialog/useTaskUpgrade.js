@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useMutation, useSubscription } from "@apollo/client";
 import { NODE_UPGRADE_DATA } from "@core/services/dataService/workSpace/subscription";
-import { setIsTaskUpgradeInProgress, setBatchUpgradeTransactionId } from "../../store/workspaceSlice";
+import { setBatchUpgradeTransactionId } from "../../store/workspaceSlice";
 import { NODE_UPGRADE } from "@core/services/dataService/workSpace/mutations";
 import { AGGREGATOR, TASK, TASK_UPGRADE_TYPE } from "@core/constants";
 
@@ -11,11 +11,12 @@ const useTaskUpgrade = (props) => {
   const workspaceId = useSelector((store) => store.workSpaceSaveInfo?.workSpaceId);
   const [nodeUpgrade] = useMutation(NODE_UPGRADE,{fetchPolicy:'no-cache'});
   const [tasks, setTasks] = useState({});
+  const [errorMessage,setErrorMessage] = useState(false);
   const totalTaskLength = Object.values(tasks).reduce((acc,val) => {
     return acc + val?.length;
   },0);
 
-  const count =  Object.values(tasks).reduce((acc,val) => {
+  const checkedItemsCount =  Object.values(tasks).reduce((acc,val) => {
     return acc + val?.filter(item => item.checked).length;
   },0);
 
@@ -44,6 +45,10 @@ const useTaskUpgrade = (props) => {
   };
 
   const handleUpgradeBtnClick = () => {
+    if (checkedItemsCount === 0) {
+      setErrorMessage(true);
+      return;
+    }
     const payload = [];
     Object.entries(tasks).forEach(([key,value]) => {
       if(key === TASK_UPGRADE_TYPE[0] || key === TASK_UPGRADE_TYPE[1]){
@@ -85,9 +90,8 @@ const useTaskUpgrade = (props) => {
       }
     }).then((res) => {
       let data = res?.data?.fn_create_node_upgrade_request;
-      dispatch(setBatchUpgradeTransactionId(data?.reduce((max,transaction) => transaction?.trn_id > max ? transaction?.trn_id : max, data[0]?.trn_id )));
+      dispatch(setBatchUpgradeTransactionId(data?.reduce((max,transaction) => transaction?.workspace_upgrade_id > max ? transaction?.workspace_upgrade_id : max, data[0]?.workspace_upgrade_id )));
     })
-    dispatch(setIsTaskUpgradeInProgress(true));
     handleCloseTaskUpgrade();
   };
 
@@ -100,21 +104,28 @@ const useTaskUpgrade = (props) => {
     setTasks(updatedObj);
   };
   const handleAllCheck = (event) => {
+    if (event.target.checked && errorMessage) {
+      setErrorMessage(false);
+    }
     handleSelectAllCheckBoxs(event.target.checked);
   };
   const handleCheckBoxClick = (event, task) => {
+    if (event?.target.checked && errorMessage) {
+      setErrorMessage(false);
+    }
     task.checked = event?.target.checked;
     setTasks(prevState => ({...prevState}));
   }
 
   return {
-    count,
+    checkedItemsCount,
     tasks,
     handleCloseTaskUpgrade,
     handleUpgradeBtnClick,
     handleAllCheck,
     handleCheckBoxClick,
-    totalTaskLength
+    totalTaskLength,
+    errorMessage
   };
 };
 
