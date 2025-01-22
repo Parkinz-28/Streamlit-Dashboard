@@ -158,5 +158,5 @@ ParametersActionRow.propTypes = {
   setSelectedParamsMap: PropTypes.func,
   searchText: PropTypes.string,
   setSearchText: PropTypes.func,
-  preventDefaultParameterDeselection: PropTypes.bool
+  preventDefaultParameterDeselection: PropTypes.bool,
 };

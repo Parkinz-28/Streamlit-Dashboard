@@ -77,7 +77,8 @@ const MinMaxDialogView = (props) => {
     updateSelectedParameterData,
     defaultParamsList,
     initallySelectedData,
-    loading
+    loading,
+    markFormDirty
   } = useMinMaxDialog(props);
 
   const { t } = useTranslation();
@@ -130,6 +131,7 @@ const MinMaxDialogView = (props) => {
                     updateSelectedParameterData={updateSelectedParameterData}
                     error={errors.parameter?.message || ''}
                     initallySelectedParameters={initallySelectedData?.initallySelectedParameters}
+                    markFormDirty={markFormDirty}
                   />
                 }
                 {

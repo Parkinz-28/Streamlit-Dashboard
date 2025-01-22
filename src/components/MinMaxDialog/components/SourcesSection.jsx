@@ -98,7 +98,7 @@ function SourcesSection({
       const intiallySelectedTaskData = transformedTasks.find(taskType => taskType.label === initiallySelectedTaskTypeName);
       const initallySelectedInstances = intiallySelectedTaskData.taskInstances.filter(instanceData => initallySelectedTaskInstanceIds.includes(parseInt(instanceData.taskid)));
       handleTaskTypeChange(intiallySelectedTaskData, false);
-      onTaskInstanceChange(initallySelectedInstances);
+      onTaskInstanceChange(initallySelectedInstances, false);
     }
   }
 
