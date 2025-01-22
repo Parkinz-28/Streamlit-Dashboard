@@ -38,7 +38,6 @@ const styles = {
   toggleStyle: css({
     display: "flex",
     alignItems: "center",
-    marginTop: "10px",
     paddingBottom: 12,
     "&.HvDialogContent-root": {
       paddingTop: 9,
@@ -108,13 +107,16 @@ const PublishDialogView = (props) => {
         autoComplete="off"
       >
         <HvDialogTitle>
-          <div id={"publish-dialog"} className={styling.dialogStyles}>
+          <HvTypography
+            id={"publish-dialog"}
+            variant="label"
+            className={styling.dialogStyles}
+          >
             <Deploy />
             {!isPublished ? t("Publish") : t("Published")}
-          </div>
+          </HvTypography>
         </HvDialogTitle>
 
-        <Divider className={styling.divider}></Divider>
         <HvDialogContent>
           {!isPublished || (isEyeCanvasPublished === true) ?
             <div className={styling.toggleStyle}>

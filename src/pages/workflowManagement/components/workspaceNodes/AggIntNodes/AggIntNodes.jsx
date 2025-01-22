@@ -163,7 +163,7 @@ const AggIntNodes = (props) => {
       return nodeColor;
     }
     if(
-      pulledStatus === integratorStatus.Latest || isPublished 
+      pulledStatus === integratorStatus.Latest
     ) {
       nodeColor = classes.activeStatus;
     } else {

@@ -42,21 +42,16 @@ const useCalculateButton = (props) => {
   const numberOfFiles = useSelector((state) => state.workspaceStore.canvas.selectedNode.Input?.numberOfFiles);
   const isDirty = useSelector((state) => state.workspaceStore.canvas?.selectedNode?.Input.IsInputDirty);
   const isInputsHasAnyValidationErrors = useSelector((state) => state.workspaceStore.canvas.selectedNode?.Input?.isInputsHasAnyValidationErrors);
-  const {taskId, taskName} = useSelector((store) => {
-    const nodeDetails = store.workspaceStore.canvas.selectedNode.nodeDetails;
-    return {
-      taskId: nodeDetails?.data?.taskId,
-      taskName: nodeDetails?.data?.taskName,
-    };
-  });
+  const taskId = useSelector((state) => state.workspaceStore.canvas.selectedNode?.nodeDetails?.data?.taskId);
   const isAggregatorPanelDirty = useSelector((state) => state.gatorStore.IsAggreInputDirty);
   const taskInstanceId = searchParams?.get(ID);
   const expandParamLabel = searchParams?.get(EXPAND);
   const historyParamId = searchParams?.get(HISTORY);
   const { handlePanelResponseData } = useDataProcessing();
-  const updatedNodeStatus = useSelector((state) => state.workspaceStore.nodeStatusObject?.[taskInstanceId])
-  const isArresterTask = useSelector((state) => !!state.workspaceStore.canvas.selectedNode.additional_configuration?.arresterConfiguration); 
-
+  const updatedNodeStatus = useSelector((state) => state.workspaceStore.nodeStatusObject?.[taskInstanceId]);
+  const additionalConfigurationDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.additional_configuration);
+  const isArresterTask = useSelector((state) => !!state.workspaceStore.canvas.selectedNode.additional_configuration?.arresterConfiguration);
+  
   useEffect(() => {
     setExecutionStatus(updatedNodeStatus)
     if (updatedNodeStatus == taskExecutionStatus.Queued
@@ -208,7 +203,7 @@ const useCalculateButton = (props) => {
 
   return {
     calculateClicked, handleCancelRunningExecution, handleCalculate, calculating, executionStatus, onDownloadClick, isDownloadDialogOpened, closeDownload, selectOption, isAssetDialogOpened, closeAsset, enableInputControlPanel,
-    numberOfFiles, taskId, taskName, isCanvasLocked, isArresterTask
+    numberOfFiles, taskId, isCanvasLocked, isArresterTask, additionalConfigurationDetails
   };
 };
 

@@ -1,10 +1,10 @@
-import React from "react";
+import React, { useMemo } from "react";
 import { Handle } from "reactflow";
 import PropTypes from "prop-types";
 import { useTranslation } from "react-i18next";
 import { theme } from "@hitachivantara/uikit-react-core";
 import styled, { keyframes } from "styled-components";
-
+import { ICONS } from "@assets/icons/icons";
 import TaskNodeSvg from "../TaskNodeSvg";
 import { taskExecutionStatus } from "@core/enums";
 import { ROWS } from "@core/constants";
@@ -70,13 +70,19 @@ const TaskNode = (props) => {
     selectedStudyId,
     taskInstanceId,
     findDuplicateORStationTaggingError,
-    getControlPermission
+    getControlPermission,
   } = useTaskNode(props);
-  
-  const Success = statusData?.task_instance_execution?.[0]?.execution_status  === taskExecutionStatus.Success;
-  const Fail = statusData?.task_instance_execution?.[0]?.execution_status === taskExecutionStatus.Failed;
-  const { isCanvasLocked } = useCanvasLocked();
 
+  const nodeExecutionStatus =   useSelector((state) => state.workspaceStore.nodeStatusObject[props.id])
+  const Success = nodeExecutionStatus === taskExecutionStatus.Success;
+  const Fail = nodeExecutionStatus === taskExecutionStatus.Failed;
+  const nodeStatus = nodeExecutionStatus ?? props?.data?.default_status;
+  const { isCanvasLocked } = useCanvasLocked();
+  const deletedSources = statusData?.task_instance_execution[0]?.task_instance?.deleted_sources;
+
+  const isDeleted = useMemo(() => {
+    return deletedSources?.some((node) => node.source_node_id !== null);
+  }, [statusData]);
 
   const styles = {
     executedStyle: css({
@@ -252,7 +258,11 @@ const TaskNode = (props) => {
       }`,
       alignContent:'center'
     }),
-  
+    TimeIconStyle:css({
+      top:"42px",
+      position:"absolute",
+      right:"0px"
+    }),
     normalTag:css({
       top:"40px",
     }),
@@ -269,29 +279,24 @@ const TaskNode = (props) => {
   const workSpaceSliceInfo = useSelector(
     (workspaceManagementSlice) => workspaceManagementSlice?.workSpaceSaveInfo?.reactFlowInstance
   );
-  const taskNodeStatus = statusData?.task_instance_execution?.[0]?.execution_status ?? props?.data?.current_status ?? props?.data?.default_status
   const classes = styles;
   let reactFlowInstance = workSpaceSliceInfo;
   let className = "";
   
   switch (true) {
-    case taskNodeStatus === taskExecutionStatus.Uninitialized:
+    case nodeStatus === taskExecutionStatus.Uninitialized:
       className = `${classes.uninitializedStyle} ${props?.data?.id === taskInstanceId ? classes.selectedExecutedMinMaxNode : ""
         } ${classes.nodeWrapper}`;
       break;
-    case statusData?.task_instance_execution?.[0]?.execution_status ===
-      taskExecutionStatus.Draft :
+    case nodeStatus === taskExecutionStatus.Draft:
       className = `${classes.notExecutedStyle} ${props?.data?.id === taskInstanceId ? classes.selectedNotExecutedNode : ""
         }`;
       break;
-    case statusData?.task_instance_execution?.[0]?.execution_status ===
-      taskExecutionStatus.Calculating:
+    case nodeStatus === taskExecutionStatus.Calculating:
       className = `${classes.executedStyle} ${classes.calculatingNode}`;
       break;
-    case statusData?.task_instance_execution?.[0]?.execution_status ===
-      taskExecutionStatus.Success ||
-      statusData?.task_instance_execution?.[0]?.execution_status ===
-      taskExecutionStatus.Failed:
+    case nodeStatus === taskExecutionStatus.Success ||
+      nodeStatus === taskExecutionStatus.Failed:
       className = `${classes.executedStyle} ${classes.successfulNode} ${props?.data?.id === taskInstanceId ? classes.selectedExecutedNode : ""
         } `;
       break;
@@ -333,6 +338,15 @@ const TaskNode = (props) => {
         text: t("TaskErrorMessage"),
       });
     }
+    //It is generic so it will be display for all node if node came under this scenerio.
+    if (data === taskExecutionStatus.Success && isDeleted) {
+      badgeColor = theme.colors.brand;
+      overallData.unshift({
+        headingColor: theme.colors.brand,
+        heading: t("SourceNotFound"),
+        text: t("SourceNotFoundText"),
+      });
+    };
 
     return (
       <>
@@ -362,16 +376,21 @@ const TaskNode = (props) => {
       <div className={`${classes.commonTagStyle} ${(props?.data?.station===undefined || props?.data?.station === NO_TAG) ? classes.hiddenTag : "" } ${ invalidMetadata ? classes.invalidNode : "" }`}>
         {props?.data?.station && props?.data?.station}
       </div>
-        {statusData && statusData?.task_instance_execution?.length > 0 && (
-            badgeDisplay(statusData?.task_instance_execution?.[0])
+      {nodeStatus === taskExecutionStatus.Queued && 
+        <div >
+          <img className={classes.TimeIconStyle} alt="time-icon" src={ICONS.TIMEICON} />
+        </div>
+      }
+        {nodeStatus && (
+            badgeDisplay(nodeStatus)
           )}
-        {statusData?.task_instance_execution?.[0]?.execution_status ===
+        {nodeStatus ===
           taskExecutionStatus.Calculating && <Spinner theme={theme}/>}
         <TaskNodeSvg
           className={classes.iconWrapper}
-          taskState={statusData?.task_instance_execution?.[0]?.execution_status}
+          taskState={nodeStatus}
           size={
-            statusData?.task_instance_execution?.[0]?.execution_status ===
+            nodeStatus ===
             taskExecutionStatus.Calculating
               ? 20
               : 30

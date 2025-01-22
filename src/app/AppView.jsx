@@ -60,7 +60,7 @@ const styles = {
   }),
 };
 function AppView() {
-  const { isNotAuthorised, loadMainPage, userDetails, isBannerRole } = useApp();
+  const { isNotAuthorised, loadMainPage, userDetails, isSuperAdmin } = useApp();
   const classes = styles;
   return (
     <AppInsightsContext.Provider value={reactPlugin}>
@@ -95,7 +95,7 @@ function AppView() {
           {userDetails !== null ? (
             loadMainPage ? (
               <AuthenticatedTemplate>
-                <AppRoutes isNotAuthorised={isNotAuthorised} isBannerRole={isBannerRole} loadMainPage={loadMainPage} />
+                <AppRoutes isNotAuthorised={isNotAuthorised} isSuperAdmin={isSuperAdmin} loadMainPage={loadMainPage} />
               </AuthenticatedTemplate>
             ) : (
               window.location.pathname !== ERROR_CODE_NO_ACCESS ?

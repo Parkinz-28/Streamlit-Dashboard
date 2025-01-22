@@ -114,7 +114,8 @@ const WorkSpaceCanvas = (props) => {
         onNodeDragStart,
         onSelectionDragStart,
         onSelectionDragStop,
-        updatedAt
+        updatedAt,
+        getWorkspaceDetailsApi
     } = useWorkSpaceCanvas(props);
     const classes = styles;
     const wrapperRef = useRef(null);
@@ -178,6 +179,7 @@ const WorkSpaceCanvas = (props) => {
                                 dropDownOpen={dropDownOpenHeader}
                                 setDropDownOpen={setDropDownOpenHeader}
                                 onHomeClick={redirectToHome}
+                                getWorkspaceDetailsApi={getWorkspaceDetailsApi}
                             />
                             
                         <div className={classes.wrapperStyle} ref={reactFlowWrapper}>

@@ -259,8 +259,8 @@ export const EDIT_TEMPLATE = gql`mutation EditPredefinedTemplate($studyId: Int!,
   }
 }`
 
-export const TASK_INSTANCE_HISTORY = gql`mutation TaskInstanceHistory($task_instance_id:Int!, $workspace_id:Int!) {
-  fn_get_task_instance_audit(args: {w_task_instance_id: $task_instance_id, w_workspace_id: $workspace_id}) {
+export const TASK_INSTANCE_HISTORY = gql`mutation TaskInstanceHistory($task_instance_id: Int!, $workspace_id: Int!) {
+  fn_get_task_instance_audit(args: {w_task_instance_id: $task_instance_id, w_workspace_id: $workspace_id}, order_by: {audit_id: desc}) {
     action
     audit_id
     attempt_number
@@ -272,7 +272,8 @@ export const TASK_INSTANCE_HISTORY = gql`mutation TaskInstanceHistory($task_inst
       family_name
       given_name
     }
-    metadata
+    metadata,
+    note
   }
 }`
 export const UPDATE_CONTEXT = gql`mutation Update_Workspace_Context ($workspaceid: Int!) {
@@ -345,21 +346,6 @@ export const CANVAS_HISTORY = gql `mutation GetCanvasHistory($workspaceid: Int!)
     }
   }
 }`
-
-export const GET_MAPPING_PARAMETERS_LIST = gql `
-query GetListMappingParameter($workspaceid: Int!, $target: jsonb!, $sources: jsonb!, $source_node_ids:  _int4,$p_target_node_id:Int!) {
-  fn_check_circular_reference(args: {new_source_node_id: $source_node_ids, target_node_id: $p_target_node_id, workspaceid: $workspaceid}) {
-    workspace_id
-  }
-  fn_get_node_parameter_list_mapping(
-    args: {workspaceid: $workspaceid, sources_json: $sources, target: $target}
-  ) {
-    mappings
-    non_applied_mappings
-    target_task_instance_id
-    workspace_id
-  }
-}`;
 
 export const AUTO_SAVE_TEXT_NODE_TO_CANVAS = gql`
 mutation ManageNodeTextToCanvas($workspaceid:Int,$node_id : Int,$height:Int,$node_text:String,$position_x:String,$position_y:String,$width:Int,$fontsize:String)
@@ -443,14 +429,29 @@ export const RESET_AGGREGATOR_DATA = gql`
 
 export const NODE_UPGRADE = gql`mutation TriggerUpgrades($payload_json: jsonb!, $workspaceid: Int!) {
   fn_create_node_upgrade_request(args: {payload_json: $payload_json, workspaceid: $workspaceid}) {
-    node_upgrade_status
-    trn_id
+    workspace_upgrade_id
   }
 }
 `
 
-export const CANCEL_BATCH_REQUEST = gql`mutation CancelBatchRequest($requestid: Int!) {
-  cancel_batch_upgrade_request(args: {requestid: $requestid}) {
-    trn_id
+export const UPDATE_GENERAL_SETTINGS = gql `mutation UpdateMultipleSettings($settings: [general_settings_insert_input!]!) {
+  insert_general_settings(
+    objects: $settings,
+    on_conflict: {
+      constraint: general_settings_setting_name_key, 
+      update_columns: [setting_value]
+    }
+  ) {
+    returning {
+      id
+      setting_name
+      setting_value
+    }
+  }
+}
+`
+export const CANCEL_BATCH_REQUEST = gql`mutation CancelBatchRequest($workspaceid: Int!) {
+  cancel_batch_upgrade_request(args: {workspaceid: $workspaceid}) {
+    workspace_upgrade_id
   }
 }`;

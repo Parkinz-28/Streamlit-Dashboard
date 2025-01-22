@@ -11,7 +11,7 @@ import { updateTaskDetails } from "@pages/workflowManagement/components/store/wo
 import PropTypes from "prop-types";
 import addSourcesDropdownStyles from "../styles/AddSourcesDropdownStyles";
 
-const SourceListDropdownView = ({ buttonHeader }) => {
+const SourceListDropdownView = ({ buttonHeader, isEdit }) => {
   // declared all predefined initial here
   const classes = addSourcesDropdownStyles;
   const { t } = useTranslation();
@@ -53,8 +53,9 @@ const SourceListDropdownView = ({ buttonHeader }) => {
       variables: { 
         sourceNodeIds: `{${Object.keys(selectedSourcesMap).toString()}}`, 
         workspaceid: workSpaceId, 
-        taskId, 
-        taskInstanceId
+        taskId,
+        taskInstanceId,
+        isEdit
       },
       fetchPolicy: 'network-only'
     });
@@ -178,7 +179,8 @@ const SourceListDropdownView = ({ buttonHeader }) => {
 };
 
 SourceListDropdownView.propTypes = {
-  buttonHeader : PropTypes.element
+  buttonHeader : PropTypes.element,
+  isEdit: PropTypes.bool
 };
 
 export default SourceListDropdownView;

@@ -14,7 +14,7 @@ const createEmptyFakeParameter = (originalParameter, coalasceParametersBy) => {
       originalParameter.displayName,
       coalasceParametersBy
     ),
-    // INFO: Add other needed attributes here
+    order: originalParameter?.order
   };
 };
 
@@ -50,7 +50,7 @@ const updateValueDictionary = (
   fakePropertyKey
 ) => {
   valueDict[fakeParamKey] = valueDict[fakeParamKey] || {};
-  valueDict[fakeParamKey][fakePropertyKey] = valueDict[originalParamKey].value;
+  valueDict[fakeParamKey][fakePropertyKey] = valueDict[originalParamKey]?.value;
 };
 
 /* create fake groups data*/

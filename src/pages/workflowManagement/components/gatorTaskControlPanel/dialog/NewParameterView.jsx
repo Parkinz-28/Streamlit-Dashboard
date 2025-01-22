@@ -7,7 +7,8 @@ import {
   HvDialogActions,
   HvDialogContent,
   HvButton,
-  theme
+  theme,
+  HvTypography,
 } from "@hitachivantara/uikit-react-core";
 import useNewParameter from "./useNewParameter";
 import PropTypes from "prop-types";
@@ -34,14 +35,10 @@ const styles ={
       lineHeight: "21px",
     },
   }),
-  title_Style: css({
-    border: `1px solid ${theme.colors.atmo2}`,
-  }),
   content_Style: css({
     padding: "0px 62px 16px 52px" ,
   }),
   name_Style: css({
-    marginTop: "20px",
     marginBottom:"20px",
     "& .HvBaseInput-root":{
       border: `1px solid ${theme.colors.atmo2}`,
@@ -183,8 +180,8 @@ const NewParameterView = (props) => {
       aria-describedby="alert-dialog-description"
       id="New-data-dialog-cross-btn"
     >
-       <HvDialogTitle className={classes.title_Style}>
-        {t("NewParameter")}
+      <HvDialogTitle>
+        <HvTypography variant="label"> {t("NewParameter")} </HvTypography> 
       </HvDialogTitle>
       
       <form onSubmit={handleSubmit(onSubmit)} mode="onBlur" >

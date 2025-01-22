@@ -67,9 +67,12 @@ const metaDataService = (inputMetaData) => {
       metaDataKey = editBindingKey;
     }
 
-    const validatedParamValue = (sourceParamValue?.includes(",") || sourceParamValue?.includes(";") || isNaN(sourceParamValue))
-                                  ? sourceParamValue
-                                  : parseFloat(sourceParamValue);
+    const validatedParamValue =
+      isNaN(sourceParamValue) ||
+      sourceParamValue?.includes(",") ||
+      sourceParamValue?.includes(";")
+        ? sourceParamValue
+        : parseFloat(sourceParamValue);
 
     const sourceValue =
       sourceParamValue === EMPTY_VAL || sourceParamValue === null

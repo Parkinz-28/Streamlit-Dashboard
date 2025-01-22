@@ -15,7 +15,6 @@ import {
 } from "@hitachivantara/uikit-react-core";
 import { Accordion, AccordionDetails, AccordionSummary } from "@mui/material";
 import Checkbox from "@mui/material/Checkbox";
-import Divider from "@mui/material/Divider";
 import { DocCSV, Down } from "@hitachivantara/uikit-react-icons";
 import { useTranslation } from "react-i18next";
 import FormControlLabel from "@mui/material/FormControlLabel";
@@ -64,7 +63,7 @@ const ExportToCSV = (props) => {
       color: "white",
     }),
     switchBtn: css({
-      padding: "20px 0 0 10px",
+      padding: "0 0 0 10px",
     }),
     switchText: css({
       position: "relative",
@@ -336,9 +335,8 @@ const ExportToCSV = (props) => {
         onClose={onDownloadCloseClick}
       >
         <HvDialogTitle customIcon={<DocCSV />} className={styling.dialogTitle}>
-          <HvTypography variant="xxsTitle">{t("ExportToCSV")}</HvTypography>
+          <HvTypography variant="label">{t("ExportToCSV")}</HvTypography>
         </HvDialogTitle>
-        <Divider />
 
         <div className={styling.switchBtn} id="exportSwitch">
           <HvSwitch

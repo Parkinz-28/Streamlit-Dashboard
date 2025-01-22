@@ -473,7 +473,9 @@ const ProjectMemberDialog = (props) => {
           className={classes.dialogTitle}
           customIcon={<img alt="user-info" src={ICONS.PEOPLE_ICON}></img>}
         >
-          {t("ProjectMemberLabel")}
+          <HvTypography variant="label">
+            {t("ProjectMemberLabel")}
+          </HvTypography> 
           {!isArchivedProject ? renderRequestToJoin() : ""}
         </HvDialogTitle>
         <form onSubmit={handleSubmit(onSubmit, onError)} autoComplete="off">

@@ -154,7 +154,6 @@ const Parameter = (props) => {
 
   const { getControlPermission } = useControlPermissionService();
   const hasAccessPermission = getControlPermission(AccessData.inputPanelAccess.accessId);
-  const isFileEstimationRequired =  useSelector((state) => state.workspaceStore.canvas.selectedNode.additional_configuration?.isFileEstimationRequired ?? false);
   const unitColumnNotRequired =  useSelector((state) => state.workspaceStore.canvas.selectedNode.additional_configuration?.unitColumnNotRequiredForInputs ?? false);
 
 
@@ -285,7 +284,7 @@ const Parameter = (props) => {
               groupKey={groupKey}
               parameterKey={parameterKey}
               checkBoxDisplay={"value"}
-              defaultValue={initInputValues[parameterKey]["value"]}
+              defaultValue={initInputValues[parameterKey]?.["value"]}
               currentExecutingStatus={currentExecutingStatus}
               isEnabled={parameterDetails["value"]?.isEnabled}
               readOnly={readOnly}
@@ -331,6 +330,7 @@ const Parameter = (props) => {
               parameterDetails={parameterDetails}
               nodeSelectorFilter={parameterDetails?.value?.nodeSelectorFilter}
               initInputKeys={initInputValues[parameterKey]}
+              isEnabled={parameterDetails.value?.isEnabled}
             />
           )
         }
@@ -422,8 +422,7 @@ const Parameter = (props) => {
                       valueKey: "tolPctMin",
                       updateKey: "value",
                       value: parsedValue,
-                      eventType: e?.type,
-                      isFileEstimationRequired: isFileEstimationRequired
+                      eventType: e?.type
                     })
                   );
                 }
@@ -447,8 +446,7 @@ const Parameter = (props) => {
                       valueKey: "tolPctMax",
                       updateKey: "value",
                       value: parsedValue,
-                      eventType: e?.type,
-                      isFileEstimationRequired: isFileEstimationRequired
+                      eventType: e?.type
                     })
                   );
                 }

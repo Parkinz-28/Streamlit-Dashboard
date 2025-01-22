@@ -28,32 +28,36 @@ const styling = {
   }),
   dialogTitlePara: css({
     fontSize: "14px",
-    fontWeight: 400,
     lineHeight: "20px",
     letterSpacing: "0.36px",
-    paddingLeft: "16px"
+    paddingLeft: "0px"
   }),
   paramTitleRightSection: css({
     display: 'flex',
     justifyContent: 'end'
   }),
   searchBox: css({
-    paddingRight: "16px",
     width: '200px',
     marginLeft: '8px'
   }),
+  resetButton: css({
+    paddingRight: "25px"
+  }),
+  resetIcon: css({
+    maxHeight:"29px"
+  })
 }
 
-function ParametersActionRow({ 
+function ParametersActionRow({
   parameterGroups,
   selectedParamsMap,
   defaultParamsMap,
   setSelectedParamsMap,
-  searchText, 
+  searchText,
   setSearchText,
   preventDefaultParameterDeselection,
 }) {
-  
+
   const { t } = useTranslation();
 
   /* select all parameter checkbox change */
@@ -80,7 +84,7 @@ function ParametersActionRow({
       return true
     }
 
-    // if no parameters are selected, the the select all should be un-checked state
+    // if no parameters are selected, the select all should be un-checked state
     if (Object.keys(selectedParamsMap).length === 0) {
       return false;
     }
@@ -100,7 +104,7 @@ function ParametersActionRow({
     <HvGrid container className={`${styling.marginTopZero} ${styling.titleSearchSection}`}>
       <HvGrid className={styling.paddingTopZero} item xs={5} sm={5} md={5} lg={5}>
         <HvTypography
-          variant={"xxsTitle"}
+          variant={"label"}
           className={styling.dialogTitlePara}
           id="ParametersBtn"
         >
@@ -113,10 +117,10 @@ function ParametersActionRow({
           id="resetParameter-btn"
           onClick={() => setSelectedParamsMap({...defaultParamsMap})}
           variant="secondaryGhost"
-          className={""}
+          className={styling.resetButton}
           disabled={!parameterGroups.length}
-          startIcon={<img alt="" src={ICONS.RESET_TO_DEFUALT} />}
         >
+          <img alt="" className={styling.resetIcon} src={ICONS.RESET_TO_DEFUALT} />
           {t("Reset")}
         </HvButtonWrapper>
         <HvCheckBoxWrapper {...AccessData.selectParameters}
@@ -154,5 +158,5 @@ ParametersActionRow.propTypes = {
   setSelectedParamsMap: PropTypes.func,
   searchText: PropTypes.string,
   setSearchText: PropTypes.func,
-  preventDefaultParameterDeselection: PropTypes.bool
+  preventDefaultParameterDeselection: PropTypes.bool,
 };

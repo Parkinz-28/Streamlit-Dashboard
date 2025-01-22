@@ -74,7 +74,6 @@ const EditTextModelPopUp = (props) => {
   );
 
   const { isCanvasLocked } = useCanvasLocked();
-  const isFileEstimationRequired =  useSelector((state) => state.workspaceStore.canvas.selectedNode.additional_configuration?.isFileEstimationRequired ?? false);
   const isReadOnly =
     props?.parameterDetails?.value?.isReadOnly ||
     nodeStatus === taskExecutionStatus.Success ||
@@ -141,7 +140,6 @@ const EditTextModelPopUp = (props) => {
                   keyPath: props?.keyPath + '.value.value',
                   value: formValue,
                   eventType: evt?.type,
-                  isFileEstimationRequired: isFileEstimationRequired
                 })
               );
             }}

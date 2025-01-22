@@ -100,7 +100,6 @@ function ComputingTaskControlPanelView(props) {
     autoBindClickHandler,
     versionNum,
     taskName,
-    description,
     label,
     taskInstanceId,
     isCanvasLocked,
@@ -109,7 +108,8 @@ function ComputingTaskControlPanelView(props) {
     inputSearchText,
     setInputSearchText,
     isRecalculationNeeded,
-    initiateRecalculation
+    initiateRecalculation,
+    taskDescription
   } = useComputingTaskControlPanel(props);
 
   const isVectorGenerated =
@@ -138,7 +138,10 @@ function ComputingTaskControlPanelView(props) {
         !loadingInOut &&
         !currentExecutingStatus(nodeStatus) &&
         !newCalculateButtonVisible;
+  const isArresterNode = !additionalConfigurationDetails?.arresterConfiguration
   const isNonCalculatableTask = additionalConfigurationDetails?.isNonCalculatableTask;
+  const isOutputPanelHidden = additionalConfigurationDetails?.isOutputPanelHidden;
+  const isRecalculationButtonVisible = ( isArresterNode && isRecalculationNeeded && !isNonCalculatableTask && !isCanvasLocked)
   const isValidateVectorGeneratorFlag = `1px solid ${theme.colors.brand}`
   const styles = {
     vectorgeneratedStyle: css({
@@ -158,7 +161,6 @@ function ComputingTaskControlPanelView(props) {
       width: "100%",
     }),
     panelHeader: css({
-      height: "50px",
       justifyContent: "space-between",
       display: "flex",
       borderBottom: `2px solid ${theme.colors.atmo3}`,
@@ -385,8 +387,7 @@ function ComputingTaskControlPanelView(props) {
     executionStatus === taskExecutionStatus.Uninitialized;
 
   //condition to display the edit parameter button
-  //INFO: for temporary purpose we are using the isAddParameterButton flag but in next story need to new flag which come from the backend
-  const isEditParameterBtnVisible = additionalConfigurationDetails?.isAddParameterButton && (nodeStatus === taskExecutionStatus.Draft || nodeStatus === taskExecutionStatus.Failed);
+  const isEditParameterBtnVisible = !additionalConfigurationDetails?.isParametersNotEditable && additionalConfigurationDetails?.isAddParameterButton && (nodeStatus === taskExecutionStatus.New || nodeStatus === taskExecutionStatus.Draft);
 
   const showFormulaIcon = () => {
     if(statusEqualityCheck(executionStatus, taskExecutionStatus.Calculating) || currentExecutingStatus(nodeStatus)){
@@ -398,7 +399,7 @@ function ComputingTaskControlPanelView(props) {
     }
   };
   const bannerDisplayed = isCanvasLocked ? classes.expandedWithBanner : classes.expanded;
-  
+
   const renderAutoBindButton = () => {
     return isAutoBindButtonVisible &&
       (
@@ -513,8 +514,8 @@ function ComputingTaskControlPanelView(props) {
   const renderInputOutputContainer = () => {
     return checkInputOutputContainerRender ? (<HvLoading className={classes.loader} />) :
     (
-      <div className={`${classes.inputOutputContainer} ${isNonCalculatableTask ? classes.nonCalculatableTaskInputContainer : ""}`}>
-        <div className={`${classes.inputOutputItem} ${isNonCalculatableTask ? classes.nonCalculatableTaskInputItem : ""}`}>
+      <div className={`${classes.inputOutputContainer} ${isOutputPanelHidden ? classes.nonCalculatableTaskInputContainer : ""}`}>
+        <div className={`${classes.inputOutputItem} ${isOutputPanelHidden ? classes.nonCalculatableTaskInputItem : ""}`}>
           <div className={classes.inputOutputHeader}>
           <div className={classes.inputOutputText}>
             <img src={ICONS.INPUTICON} alt="tasknode" />
@@ -552,7 +553,7 @@ function ComputingTaskControlPanelView(props) {
             )}
           </div>
         </div>
-        {!isNonCalculatableTask &&
+        {!isOutputPanelHidden &&
           (<OutputSection
             executionStatus={executionStatus}
             loadingInOut={loadingInOut}
@@ -642,7 +643,7 @@ function ComputingTaskControlPanelView(props) {
                     {t("DerivedFrom")}: {taskName} {t("v")}{versionNum?.ts_version}
                   </HvTypography>
                   <HvTypography variant="body">
-                    {description}
+                    {taskDescription}
                   </HvTypography>
                   <HvTypography
                     className={classes.versionGroup}
@@ -660,7 +661,6 @@ function ComputingTaskControlPanelView(props) {
               </HvTooltip>
             </div>
             <div className={classes.calculateAlign}>
-              <>
                 <div className ={classes.leftPanelHeader} >
                 {!loadingInOut && !isLoading &&
                   (isInputsHasAnyValidationErrors ||
@@ -680,7 +680,7 @@ function ComputingTaskControlPanelView(props) {
                 {checkEditWorkSpacePriv &&
                   !isCanvasLocked &&
                   !loadingInOut && !isLoading &&
-                  executionStatus === DRAFT_NODE && !checkCalculatingStatus && (
+                  nodeStatus === DRAFT_NODE && !checkCalculatingStatus && (
                     <HvButtonWrapper {...AccessData.controlPanelDiscardDraftBtn}
                       id={"discard-draft-btn"}
                       variant="secondaryGhost"
@@ -713,6 +713,7 @@ function ComputingTaskControlPanelView(props) {
                           variant="semantic"
                           startIcon={<List />}
                           aria-label="Edit Parameter"
+                          onClick={onAddParameterClick}
                         >
                           {t("EditParameter")}
                         </HvButtonWrapper>
@@ -729,11 +730,12 @@ function ComputingTaskControlPanelView(props) {
                   ""
                 )}
                 {
-                  isRecalculationNeeded && 
+                  !loadingInOut && !isLoading &&
+                  isRecalculationButtonVisible &&
                   <div className={classes.recalculationBadge}>
-                    <Info/>
+                    <Fail/>
                     {t("NewDataAvailable")}
-                    <HvButton 
+                    <HvButton
                       onClick={()=>{initiateRecalculation()}}
                       className={classes.recalculationButton}
                     >
@@ -803,7 +805,6 @@ function ComputingTaskControlPanelView(props) {
                   </HvButton>
                 </HvTooltip>
                 </div>
-              </>
             </div>
           </HvContainer>
           {renderControlPanelContent()}
@@ -815,6 +816,7 @@ function ComputingTaskControlPanelView(props) {
           closeDialog={closeMinMaxDialog}
           handleApiResponse={handleApiResponse}
           setIsLoading={setIsLoading}
+          isEditParameterMode={isEditParameterBtnVisible}
         />
       )}
 
@@ -858,7 +860,7 @@ function ComputingTaskControlPanelView(props) {
 }
 ComputingTaskControlPanelView.propTypes = {
   taskId : PropTypes.number,
-  updatedTime: PropTypes.string,
+  updatedTime: PropTypes.string
 };
 
 export default React.memo(ComputingTaskControlPanelView);

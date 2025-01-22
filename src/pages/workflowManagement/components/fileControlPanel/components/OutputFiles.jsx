@@ -14,7 +14,7 @@ import fileInputOutputStyles from "../styles/FileInputOutputStyles";
 import { setAssetList } from "../../store/workspaceSlice";
 import PropTypes from "prop-types";
 
-const OutputFiles = ({executionStatus}) => {
+const OutputFiles = ({executionStatus, handleOpenDownloadAsset}) => {
   //declared all predefined initial here
   const classes = fileInputOutputStyles;
   const { t } = useTranslation();
@@ -31,17 +31,18 @@ const OutputFiles = ({executionStatus}) => {
   const numberOfFiles = useSelector((state) => state.workspaceStore.canvas.selectedNode.Input.numberOfFiles);
   const label = useSelector((store) => store.workspaceStore.canvas.selectedNode.nodeDetails.data?.label);
   const currentWorkSpaceId = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.workSpaceId);
-  const inFiles = useSelector((store) => store.workspaceStore.canvas.selectedNode?.Input?.initInputValues?.in_files);
+  const inFileNames = useSelector((store) => store.workspaceStore.canvas.selectedNode?.Input?.initInputValues?.in_files?.value);
+  const additionalConfigurationDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.additional_configuration);
 
   //declared all dependent initial here
   const taskInstanceId = searchParams?.get(ID);
   const nodeStatus = useSelector((state) => state.workspaceStore.nodeStatusObject?.[taskInstanceId]);
   const isSuccessStatus = isValidExecution && nodeStatus === taskExecutionStatus.Success;
   const matFiles = assetList?.filter(item => HARMONICS_FILE_EXT.some(extension => item?.fileName?.endsWith(extension)));
-  const MultipleFiles = numberOfFiles === 0 || inFiles?.length === 1 ? t('SingleFile') :t('MoreFileFiles');
-  const fileCount = numberOfFiles !== undefined ? numberOfFiles : inFiles?.length;
-  const displayFileCount = numberOfFiles !== undefined || (inFiles?.length !== undefined && inFiles?.length > 0) ? `(${fileCount} ${MultipleFiles})` : '';
-  const calculateGenerateAssetText = isNaN(numberOfFiles) && isNaN(inFiles?.length) ? t("CalculateToGenerateAssets") : `${t("CalculateToGenerateAssets")} ${displayFileCount}`;
+  const MultipleFiles = numberOfFiles === 0 || inFileNames?.length === 1 ? t('SingleFile') :t('MoreFileFiles');
+  const fileCount = numberOfFiles !== undefined ? numberOfFiles : inFileNames?.length;
+  const displayFileCount = numberOfFiles !== undefined || (inFileNames?.length !== undefined && inFileNames?.length > 0) ? `(${fileCount} ${MultipleFiles})` : '';
+  const calculateGenerateAssetText = additionalConfigurationDetails?.isFileEstimationRequired && !(isNaN(numberOfFiles) && isNaN(inFileNames?.length)) ? `${t("CalculateToGenerateAssets")} ${displayFileCount}` : t("CalculateToGenerateAssets");
 
   const payload = {
     workspaceId: currentWorkSpaceId,
@@ -70,12 +71,12 @@ const OutputFiles = ({executionStatus}) => {
     <div className={classes.folderOutputContent}>
       <div className={classes.outputFileSection}>
         <img src={isSuccessStatus ? ICONS.DOCBLUE : ICONS.DOC} alt="doc-icon" />
-        <HvTypography className={isSuccessStatus ? classes.downloadTextColor : classes.outputFolderText} variant="normalText">
-          {isSuccessStatus ? "THE MOST AMAZING FILE.FILE" : calculateGenerateAssetText}
+        <HvTypography className={isSuccessStatus ? classes.downloadTextColor : classes.outputFolderText} variant="caption1">
+          {isSuccessStatus ? matFiles[0]?.fileName : calculateGenerateAssetText}
         </HvTypography>
         {
           isSuccessStatus && (
-            <HvButton className={classes.downloadButton} variant="primaryGhost">
+            <HvButton className={classes.downloadButton} variant="primaryGhost" onClick={handleOpenDownloadAsset}>
               {t("Download")}
             </HvButton>
           )
@@ -86,7 +87,7 @@ const OutputFiles = ({executionStatus}) => {
 
   const renderOutput = isSuccessStatus && matFiles?.length > 1 ?
     (
-      <div className={classes.collectorOutputContainer}>
+      <div className={classes.outputContainer}>
         <HvListContainer>
           {
             matFiles?.map((fileDetail) => (
@@ -111,7 +112,8 @@ const OutputFiles = ({executionStatus}) => {
 };
 
 OutputFiles.propTypes = {
-  executionStatus: PropTypes.string
+  executionStatus: PropTypes.string,
+  handleOpenDownloadAsset: PropTypes.func
 };
 
 export default OutputFiles;

@@ -57,9 +57,6 @@ const styles = {
       padding: 8,
     },
   }),
-  dialongContentBorder:css({
-    borderTop: `1px solid ${theme.colors.atmo2}`
-  }),
   dialogActionsBorder:css({
     borderTop: `1px solid ${theme.colors.atmo2}`
   }),
@@ -82,8 +79,7 @@ const styles = {
     },
   }),
   gridContainer:css({
-    display: "block",
-    marginTop:"20px"
+    display: "block"
   }),
   textFontStyle:css({
     marginLeft: 4, 
@@ -205,9 +201,11 @@ const SaveTemplatePopup = ({...props}) => {
     <div>
       <HvDialog id={"save-template-dialog"} className={styling.dialogPopUp} open={props?.enable ?  props?.open : props?.open && (hasAccessPermission || isSuperAdmin || isProjectArchived)} onClose={handleCancelButton}>
         <HvDialogTitle id={"new-template-title"} className={styling.dialogTitle} customIcon={<img alt='' src={ props?.enable ? ICONS.TEMPLATE: ICONS.SAVETEMPLATE}  id={"new-template-title-icon"} className={styling.dialogTitleImg}></img>}>
-          {props?.enable ? t("EditTemplate") : t("NewTemplate")}
+          <HvTypography variant="label">
+            {props?.enable ? t("EditTemplate") : t("NewTemplate")}
+          </HvTypography> 
         </HvDialogTitle>
-        <HvDialogContent className={styling.dialongContentBorder}>
+        <HvDialogContent>
           <HvGrid container spacing={0} className={styling.gridContainer}>
             <HvGrid item className={styling.dialogContent} md={12} lg={12} xl={12}>
               <HvInput

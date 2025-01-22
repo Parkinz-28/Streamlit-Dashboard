@@ -212,9 +212,8 @@ const CurrentSharingView = (props) => {
         id="data-binding-title"
         className={classes.titleStyle}
         classes={{ xxsTitle: classes.variantStyle }}
-        variant="xxsTitle"
       >
-        {`${t("CurrentSharing")}`}
+        <HvTypography variant="label"> {`${t("CurrentSharing")}`} </HvTypography>       
       </HvDialogTitle>
       <HvDialogContent className={classes.contentStyle}>
         <HvGrid container spacing={2}>
