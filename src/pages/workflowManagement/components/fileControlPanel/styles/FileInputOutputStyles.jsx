@@ -205,7 +205,7 @@ const styles = {
     fontSize: "12px"
   }),
   loader: css({
-    height: "calc(100% - 42px)"
+    height: "100%"
   }),
   toolTip: css({
     display: "flex",
