@@ -240,9 +240,6 @@ const styles = {
   bindingBtnPublish: css({
     minWidth: "45px",
     pointerEvents: "none",
-    "&.fromCsv" : {
-      width: "45px",
-    }
   }),
 }
 
@@ -329,7 +326,7 @@ function InputCellRender({
 
   const getBindingButtonForInputStyle = () => {
     if (pulledStatus === integratorStatus.Available) { return classes.bindingButton; }
-    return readOnly ? (fromCsvDataModel ? `${classes.bindingBtnPublish} fromCsv` : classes.bindingBtnPublish) : classes.bindingButtonStyle;
+    return readOnly ? classes.bindingBtnPublish : classes.bindingButtonStyle;
   }
 
   /*
