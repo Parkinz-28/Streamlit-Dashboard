@@ -120,4 +120,18 @@ CsvGatorDataModel.propTypes = {
   searchTerm: PropTypes.string,
 };
 
+CsvGatorDataModel.propTypes = {
+  readOnly: PropTypes.bool,
+  pulledStatus: PropTypes.string,
+  nodeType: PropTypes.string,
+  searchTerm: PropTypes.string,
+  selectedColumn: PropTypes.object.isRequired,
+  selectedColumnIndex: PropTypes.number,
+  handleColumnSelect: PropTypes.func.isRequired,
+  filteredParams: PropTypes.array.isRequired,
+  transformedColumns: PropTypes.array.isRequired,
+  parameters: PropTypes.array.isRequired,
+  t: PropTypes.func,
+};
+
 export default React.memo(CsvGatorDataModel);

@@ -1,6 +1,7 @@
 import React from "react";
 import { css } from "@emotion/css";
 import CsvParameter from "./CsvParameter"; 
+import PropTypes from "prop-types";
 
 const styles = {
   contentArea: css({
@@ -45,6 +46,16 @@ const ContentArea = ({
       </div>
     </div>
   );
+};
+
+ContentArea.propTypes = {
+  parameters: PropTypes.object.isRequired,
+  selectedColumn: PropTypes.object.isRequired,
+  selectedColumnIndex: PropTypes.number.isRequired,
+  nodeType: PropTypes.string.isRequired,
+  pulledStatus: PropTypes.bool,
+  readOnly: PropTypes.bool,
+  onInputChange: PropTypes.func,
 };
 
 export default React.memo(ContentArea);

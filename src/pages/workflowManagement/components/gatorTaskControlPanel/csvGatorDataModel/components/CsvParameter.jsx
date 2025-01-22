@@ -7,6 +7,7 @@ import GatorTableCell from "../../gatorDataModel/components/GatorTableCell";
 import { useSelector } from "react-redux";
 import { ICONS } from "@assets/icons/icons";
 import { defaultAppTheme } from "@core/themes/defaultTheme";
+import PropTypes from "prop-types";
 
 const styles = {
   parameterTable: css({
@@ -97,6 +98,17 @@ const CsvParameter = ({
       <CsvTable tableData={tableData?.value} />
     </div>
   );
+};
+
+CsvParameter.propTypes = {
+  param: PropTypes.object,
+  nodeType: PropTypes.string,
+  pulledStatus: PropTypes.bool,
+  readOnly: PropTypes.bool,
+  column: PropTypes.object,
+  cellKey: PropTypes.string,
+  paramIndex: PropTypes.number,
+  columnIndex: PropTypes.number,
 };
 
 export default CsvParameter;
