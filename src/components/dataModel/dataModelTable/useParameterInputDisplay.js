@@ -95,7 +95,7 @@ const useParameterInputDisplay = (props) => {
         ? returnStringValue(resolvedValue)
         : EMPTY_VALUE
     );
-  }, [inputMetaDataDetails]);
+  }, [initInputKeys ,inputMetaDataDetails]);
 
   const hasBinding = (item) => {
     return (
