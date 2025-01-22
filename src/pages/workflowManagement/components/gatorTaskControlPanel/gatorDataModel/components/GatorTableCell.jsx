@@ -121,7 +121,6 @@ function GatorTableCell({
   pulledStatus,
   readOnly,
   fromCsvDataModel,
-  tableRowWidth
 }) {
 
   const { t } = useTranslation();
@@ -401,7 +400,6 @@ function GatorTableCell({
         pulledStatus={pulledStatus}
         handleBinidngBtnClick={handleBinidngBtnClick} 
         fromCsvDataModel={fromCsvDataModel}
-        tableRowWidth={tableRowWidth}
       />
     );
   }
