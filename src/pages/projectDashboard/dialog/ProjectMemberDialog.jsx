@@ -104,20 +104,20 @@ const ProjectMemberDialog = (props) => {
     }
 
     const defaultDropdownValues = [
-        { label: t("Owner"), value: t("Owner") },
-        { label: t("Editor"), value: t("Editor") },
-        { label: t("Viewer"), value: t("Viewer") },
+        { label: t("Projects.Owner"), value: t("Projects.Owner") },
+        { label: t("Projects.Editor"), value: t("Projects.Editor") },
+        { label: t("Projects.Viewer"), value: t("Projects.Viewer") },
     ];
 
     const getRestrictedDropdown = (role) => {
         return role?.project_role === OWNER ?
             [
-                { label: t("Owner"), value: t("Owner") },
-                { label: t("Viewer"), value: t("Viewer") },
+                { label: t("Projects.Owner"), value: t("Projects.Owner") },
+                { label: t("Projects.Viewer"), value: t("Projects.Viewer") },
             ] :
             [
-                { label: t("Editor"), value: t("Editor") },
-                { label: t("Viewer"), value: t("Viewer") },
+                { label: t("Projects.Editor"), value: t("Projects.Editor") },
+                { label: t("Projects.Viewer"), value: t("Projects.Viewer") },
             ];
     };
 
@@ -147,7 +147,7 @@ const ProjectMemberDialog = (props) => {
             <HvInput
                 id="search-member"
                 type="search"
-                placeholder={t("InviteGridStarUser")}
+                placeholder={t("Placeholders.InviteGridStarUser")}
                 value={searchAllMember}
                 ref={inputRef}
                 onChange={(e, value) => searchValueChange(e, value)}
@@ -166,13 +166,13 @@ const ProjectMemberDialog = (props) => {
             <div className={classes.infoContainer}>
             <HvTooltip title={
                 <div className={classes.accessMessage}>
-                    <HvTypography >{t("AccessMessage")}</HvTypography>
+                    <HvTypography >{t("Projects.AccessMessage")}</HvTypography>
                     <div className={classes.accessMessageRequest}>
-                        <HvTypography className={classes.getAccessLabel}>{t("AskAccess")}</HvTypography>
-                        <HvTypography className={classes.linkLabel} onClick={getAccess}>{t("RequestAccessToGridStar")}</HvTypography></div></div>}>
+                        <HvTypography className={classes.getAccessLabel}>{t("Projects.AskAccess")}</HvTypography>
+                        <HvTypography className={classes.linkLabel} onClick={getAccess}>{t("Projects.RequestAccessToGridStar")}</HvTypography></div></div>}>
                 <Info/>
             </HvTooltip>
-            <HvTypography >{t("FindUser")}</HvTypography>
+            <HvTypography >{t("Projects.FindUser")}</HvTypography>
             </div>
         </div>
     }
@@ -296,7 +296,7 @@ const ProjectMemberDialog = (props) => {
                 {role?.savyintRoles?.length === 1 && role?.savyintRoles?.includes(RESTRICTED) ?
                     <HvTypography id={"username"} className={memberDialogCss.userProfileName}>
                         {role?.app_user?.given_name + " " + role?.app_user?.family_name}
-                        <HvTypography className={classes.restrictedUser}>{t("RestrictedUser")}</HvTypography>
+                        <HvTypography className={classes.restrictedUser}>{t("Projects.RestrictedUser")}</HvTypography>
                     </HvTypography> :
                     <HvTypography id={`username-${index}`} className={memberDialogCss.userProfileName}>{role?.app_user?.given_name + " " + role?.app_user?.family_name}</HvTypography>
                 }
@@ -309,10 +309,10 @@ const ProjectMemberDialog = (props) => {
 
     const getAllAddedMember = () => {
         if (searchBoxText?.length && (!searchedMemberRoleDetails || searchedMemberRoleDetails?.length === 0)) {
-            return renderNoResults(ICONS.USERMEMBER, t("NoResultsFound"), classes.userIcon);
+            return renderNoResults(ICONS.USERMEMBER, t("Projects.NoResultsFound"), classes.userIcon);
         }
         else if (!searchBoxText?.length && (!memberRoleDetails || memberRoleDetails?.length === 0)) {
-            return renderNoResults(ICONS.USERS, t("NoUsers"), classes.noUserIcon);
+            return renderNoResults(ICONS.USERS, t("Projects.NoUsers"), classes.noUserIcon);
         }
         else if (searchedMemberRoleDetails?.length) {
             return searchedMemberRoleDetails?.map((role, index) => renderMember(role, index));
@@ -328,7 +328,7 @@ const ProjectMemberDialog = (props) => {
                         id="search-existing-member"
                         type="search"
                         value={searchBoxText}
-                        placeholder={t("Search")}
+                        placeholder={t("Placeholders.Search")}
                         ref={inputRef}
                         onChange={(e, value) => searchValueMemberChange(value)}
                         className={`${appStyles.inputDefaultStyle} ${classes.searchButton}`}
@@ -341,7 +341,7 @@ const ProjectMemberDialog = (props) => {
                         startIcon={<Add />}
                         disabled={openAddMember}
                     >
-                        {t("AddMember")}
+                        {t("Projects.AddMember")}
                     </HvButton>}
             </div>
         )
@@ -357,7 +357,7 @@ const ProjectMemberDialog = (props) => {
                     onClick={openJoinProjectDialogHandler}
                     id = "request-to-join-project"
                 >
-                    {t("RequestToJoin")}
+                    {t("Projects.RequestToJoin")}
                 </HvButton>
             </div>)
         )
@@ -435,7 +435,7 @@ const ProjectMemberDialog = (props) => {
                             {role?.savyintRoles?.length === 1 && role?.savyintRoles?.includes(RESTRICTED) ?
                               <HvTypography id={"username"} className={memberDialogCss.userProfileName}>
                                 {role?.app_user?.given_name + " " + role?.app_user?.family_name}
-                                <HvTypography className={classes.restrictedUser}>{t("RestrictedUser")}</HvTypography>
+                                <HvTypography className={classes.restrictedUser}>{t("Projects.RestrictedUser")}</HvTypography>
                               </HvTypography> :
                               <HvTypography id={"username"} className={memberDialogCss.userProfileName}>{role?.app_user?.given_name + " " + role?.app_user?.family_name}</HvTypography>
                             }
@@ -448,11 +448,11 @@ const ProjectMemberDialog = (props) => {
                         <div className={memberDialogCss.userButtonSection}>
                             <HvButton id={`approve_button_${role?.user_id}`} variant="secondaryGhost" onClick={() => approvedRejectRequestHandler(role?.user_id, projectStatus?.Approved)} className={memberDialogCss.approveButton} >
                                 <img alt="user-info" src={ICONS.TICK_ICON}></img>
-                                {t("Approve")}
+                                {t("Buttons.Approve")}
                             </HvButton>
                             <HvButton id={`reject_button_${role?.user_id}`} variant="secondaryGhost" onClick={() => approvedRejectRequestHandler(role?.user_id, projectStatus?.Rejected)} className={memberDialogCss.rejectButton} >
                                 <img alt="user-info" src={ICONS.CROSS_ICON}></img>
-                                {t("Reject")}
+                                {t("Buttons.Reject")}
                             </HvButton>
                         </div>
                     </div>
@@ -473,9 +473,7 @@ const ProjectMemberDialog = (props) => {
           className={classes.dialogTitle}
           customIcon={<img alt="user-info" src={ICONS.PEOPLE_ICON}></img>}
         >
-          <HvTypography variant="label">
-            {t("ProjectMemberLabel")}
-          </HvTypography> 
+          {t("Projects.ProjectMemberLabel")}
           {!isArchivedProject ? renderRequestToJoin() : ""}
         </HvDialogTitle>
         <form onSubmit={handleSubmit(onSubmit, onError)} autoComplete="off">
@@ -491,7 +489,7 @@ const ProjectMemberDialog = (props) => {
                       id={"member"}
                       className={classes.columnTextFont}
                     >
-                      {t("Member")}
+                      {t("Projects.Member")}
                     </HvTypography>
                   </div>
                   <div className={`${memberDialogCss.userRoleDescHeader}`}>
@@ -499,13 +497,13 @@ const ProjectMemberDialog = (props) => {
                       id={"roleDescription"}
                       className={classes.columnTextFont}
                     >
-                      {t("RoleDescription")}
+                      {t("Projects.RoleDescription")}
                     </HvTypography>
                     <HvTooltip
                       title={
                         <div className={classes.popperInfoStyle}>
                           <HvTypography>
-                            {t("ProjectMemberDescription")}
+                            {t("Projects.ProjectMemberDescription")}
                           </HvTypography>
                         </div>
                       }
@@ -522,7 +520,7 @@ const ProjectMemberDialog = (props) => {
                       id={"projectRole"}
                       className={classes.columnTextFont}
                     >
-                      {t("ProjectRole")}
+                      {t("Projects.ProjectRole")}
                     </HvTypography>
                     <HvTooltip
                       title={<HvTypography>{getToolTipContent()}</HvTypography>}
@@ -547,7 +545,7 @@ const ProjectMemberDialog = (props) => {
           {errorMessage && (
             <HvPanel className={classes.errorStyle}>
               <Fail className={classes.errorIconStyle} />
-              <HvTypography>{t("MinimumOneOwner")}</HvTypography>
+              <HvTypography>{t("Projects.MinimumOneOwner")}</HvTypography>
             </HvPanel>
           )}
           <div className={classes.actionStyleContainer}>
@@ -561,10 +559,10 @@ const ProjectMemberDialog = (props) => {
                         variant="secondaryGhost"
                         onClick={closeProjectMemberDialog}
                       >
-                        {t("Cancel")}
+                        {t("Buttons.Cancel")}
                       </HvButton>
                       <HvButton id="submit-btn" type="submit" variant="primary" disabled={loading}>
-                        {t("Done")}
+                        {t("Buttons.Done")}
                       </HvButton>
                   </>
                 </HvDialogActions>
@@ -574,7 +572,7 @@ const ProjectMemberDialog = (props) => {
               <div className={classes.pendingDisclaimerWrapper}>
                 <img alt="user-info" src={ICONS.INFO} />
                 <HvTypography className={classes.pendingDisclaimerText}>
-                  {t("pendingOwnerApproval")}
+                  {t("Projects.pendingOwnerApproval")}
                 </HvTypography>
               </div>
             )}

@@ -419,7 +419,7 @@ function ComputingTaskControlPanelView(props) {
             />
           }
           >
-          {t("AutoBind")}
+          {t("ControlPanel.AutoBind")}
         </HvButtonWrapper>
       );
   };
@@ -448,7 +448,7 @@ function ComputingTaskControlPanelView(props) {
           }
           aria-label="Play"
         >
-          {t("VectorGenerator")}
+          {t("ControlPanel.VectorGenerator")}
         </HvButtonWrapper>
       ) : (
         <></>
@@ -480,7 +480,7 @@ function ComputingTaskControlPanelView(props) {
                ${!isFormulaGenerated && !hasFormulaErrors(inputMetaDataDetails) && classes.formulaButtonTextStyles
             }`}
         >
-          {t("Formulas")}
+          {t("Global.Formulas")}
         </HvButtonWrapper>
       );
   };
@@ -506,7 +506,7 @@ function ComputingTaskControlPanelView(props) {
           onClick={() => handleArresterTableDialog()}
           className={classes.arresterTableButton}
         >
-          {t("ARRESTERTABLE")}
+          {t("ControlPanel.ARRESTERTABLE")}
         </HvButtonWrapper>
       );
   };
@@ -519,14 +519,14 @@ function ComputingTaskControlPanelView(props) {
           <div className={classes.inputOutputHeader}>
           <div className={classes.inputOutputText}>
             <img src={ICONS.INPUTICON} alt="tasknode" />
-            <HvTypography>{t("Inputs")}</HvTypography>
+            <HvTypography>{t("Global.Inputs")}</HvTypography>
           </div>
           <div className={classes.inputOutputSearch}>
             {isSearchParamRequired && <HvInput
               id="in-inputsearch"
               type="search"
               value={inputSearchText}
-              placeholder={t("Search")}
+              placeholder={t("Placeholders.Search")}
               onChange={(e) => {
                 setInputSearchText(e.target.value || "");
               }}
@@ -640,7 +640,7 @@ function ComputingTaskControlPanelView(props) {
                     variant="label"
                     className={classes.taskGroupTitle}
                   >
-                    {t("DerivedFrom")}: {taskName} {t("v")}{versionNum?.ts_version}
+                    {t("ControlPanel.DerivedFrom")}: {taskName} {t("Global.v")}{versionNum?.ts_version}
                   </HvTypography>
                   <HvTypography variant="body">
                     {taskDescription}
@@ -650,7 +650,7 @@ function ComputingTaskControlPanelView(props) {
                   >
                     {(versionNum?.gs_version != "1.0.0") ?
                       <HvTypography variant="placeholderText">
-                        {t("GridStarRevision")} {versionNum?.gs_version}
+                        {t("ControlPanel.GridStarRevision")} {versionNum?.gs_version}
                       </HvTypography> : ""
                     }
                   </HvTypography>
@@ -669,7 +669,7 @@ function ComputingTaskControlPanelView(props) {
                   <HvButtonWrapper {...AccessData.inputPanelAccess} accessType={AccessType.visibility} id="warning" variant="semantic" className={classes.validationErrorStyle}>
                     <Fail />
                     <HvTypography>
-                      {t("ValidationError")}
+                      {t("ControlPanel.ValidationError")}
                     </HvTypography>
                   </HvButtonWrapper>
                 ) : (
@@ -697,7 +697,7 @@ function ComputingTaskControlPanelView(props) {
                         variant="label"
                         className=""
                       >
-                        {t("DiscardDraft")}
+                        {t("ControlPanel.DiscardDraft")}
                       </HvTypography>
                     </HvButtonWrapper>
                   )}
@@ -715,7 +715,7 @@ function ComputingTaskControlPanelView(props) {
                           aria-label="Edit Parameter"
                           onClick={onAddParameterClick}
                         >
-                          {t("EditParameter")}
+                          {t("ControlPanel.EditParameter")}
                         </HvButtonWrapper>
                     )}
                 {additionalConfigurationDetails?.imagePopup ? (
@@ -734,12 +734,12 @@ function ComputingTaskControlPanelView(props) {
                   isRecalculationButtonVisible &&
                   <div className={classes.recalculationBadge}>
                     <Fail/>
-                    {t("NewDataAvailable")}
+                    {t("Global.NewDataAvailable")}
                     <HvButton
                       onClick={()=>{initiateRecalculation()}}
                       className={classes.recalculationButton}
                     >
-                      {t("Recalculate")}
+                      {t("ControlPanel.Recalculate")}
                     </HvButton>
                   </div>
                 }
@@ -771,7 +771,7 @@ function ComputingTaskControlPanelView(props) {
                       id={"markAsCompleteButton"}
                       startIcon={<CompletedStep color={"atmo1"} />}
                     >
-                      {t("MarkAsCompleted")}
+                      {t("Buttons.MarkAsCompleted")}
                     </HvButtonWrapper>
                   )}
                 </div>
@@ -790,7 +790,7 @@ function ComputingTaskControlPanelView(props) {
                 <HvTooltip
                   placement="bottom"
                   title={
-                    <HvTypography position="bottom">{t("Close")}</HvTypography>
+                    <HvTypography position="bottom">{t("Global.Close")}</HvTypography>
                   }
                 >
                   <HvButton

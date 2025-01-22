@@ -35,7 +35,7 @@ const InputTaskFileItem = ({file, onSelection, isChecked, targetLabel, targetNod
 
   const navigateToSource = () => {
     if (isSourceDeleted) {
-      displayErrorSnackBar(t("SourceNotFound"));
+      displayErrorSnackBar(t("ControlPanel.SourceNotFound"));
     } else {
       setSearchParams({
         expand: targetLabel?.toLowerCase(),
@@ -51,7 +51,7 @@ const InputTaskFileItem = ({file, onSelection, isChecked, targetLabel, targetNod
    */
   const handleNodeNavigation = () => {
     if (isDirty) {
-      displayDefaultConfirmation({ message: t("DirtyWarningMsg"), onSubmitCallBackFn: () => { navigateToSource(); } });
+      displayDefaultConfirmation({ message: t("Global.DirtyWarningMsg"), onSubmitCallBackFn: () => { navigateToSource(); } });
     } else {
       navigateToSource();
     };

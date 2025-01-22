@@ -138,7 +138,7 @@ const ArresterTable = (props) => {
         }
       >
         <HvDialogTitle className={styling.dialogTitle} customIcon={<Table />} variant="xxsTitle" >
-          <HvTypography variant="label">{!toggleTableArresterWindow ? t("GeneralInputs") : t("ARRESTERTABLE") }</HvTypography>
+          <HvTypography variant="label">{!toggleTableArresterWindow ? t("Arrester.GeneralInputs") : t("ControlPanel.ARRESTERTABLE") }</HvTypography>
         </HvDialogTitle>
         <HvDialogContent indentContent className={styling.dialogContent}>
           {!toggleTableArresterWindow ? (
@@ -173,7 +173,7 @@ const ArresterTable = (props) => {
                 dispatch(setToggleTableArresterWindow(false));
               }}
             >
-              {t("Edit")}
+              {t("Buttons.Edit")}
             </HvButtonWrapper>
           )}
           <HvButton className={styling.buttonStyle} id="cancel-btn-arrester" variant="secondaryGhost" onClick={() => onCloseClick()} disabled={isLoading}>
@@ -188,7 +188,7 @@ const ArresterTable = (props) => {
               id="table-btn-arrester"
               startIcon={ isLoading && <HvLoading small color="white" style={{padding:'0 2px 0 2px'}}></HvLoading>}
             >
-              {t("GenerateTable")}
+              {t("Buttons.GenerateTable")}
             </HvButtonWrapper>
           ) : (
             <HvButtonWrapper {...AccessData.arresterTableAccess} 
@@ -197,7 +197,7 @@ const ArresterTable = (props) => {
               className={styling.buttonStyle} 
               id="insert-value-btn" 
               onClick={() => onInsertValuesClick()}>
-              {t("InsertValues")}
+              {t("Buttons.InsertValues")}
             </HvButtonWrapper>
           )}
         </HvDialogActions>

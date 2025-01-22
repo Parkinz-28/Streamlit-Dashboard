@@ -108,7 +108,7 @@ function ParametersActionRow({
           className={styling.dialogTitlePara}
           id="ParametersBtn"
         >
-          {t("Parameters")}
+          {t("ControlPanel.Parameters")}
         </HvTypography>
       </HvGrid>
 
@@ -121,11 +121,11 @@ function ParametersActionRow({
           disabled={!parameterGroups.length}
         >
           <img alt="" className={styling.resetIcon} src={ICONS.RESET_TO_DEFUALT} />
-          {t("Reset")}
+          {t("ControlPanel.Reset")}
         </HvButtonWrapper>
         <HvCheckBoxWrapper {...AccessData.selectParameters}
           accessType={AccessType.readOnly}
-          label={t("SelectAllLabel")}
+          label={t("Global.SelectAllLabel")}
           checked={!!allParameterCheckboxState}
           className={`${defaultAppStyles.parameterAllCheckbox}`}
           disabled={!parameterGroups.length}
@@ -138,7 +138,7 @@ function ParametersActionRow({
           id="searchMMntModalParameter"
           type="search"
           value={searchText}
-          placeholder={t("Search")}
+          placeholder={t("Placeholders.Search")}
           onChange={(e) => { setSearchText(e.target.value || '') }}
           inputProps={{ autoComplete: "off" }}
           className={`${defaultAppStyles.inputDefaultStyle} ${styling.searchBox}`}

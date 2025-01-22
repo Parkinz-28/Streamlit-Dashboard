@@ -98,7 +98,7 @@ const useTaskUpgrade = (props) => {
       dispatch(setBatchUpgradeProgress(`...`));
     }).catch((err)=> {
       if(err){
-        displayErrorSnackBar(t("NodeUpgradesFailed"));
+        displayErrorSnackBar(t("SnackBar.NodeUpgradesFailed"));
       }
     })
     handleCloseTaskUpgrade();

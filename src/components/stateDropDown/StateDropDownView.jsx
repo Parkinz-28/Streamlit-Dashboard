@@ -39,7 +39,7 @@ function StateDropDownView(props) {
   return (
     <HvDropdown
       name={props.name}
-      label={t("State")}
+      label={t("Projects.State")}
       required
       variableWidth={true}
       values={getStateList(props.stateValues)}

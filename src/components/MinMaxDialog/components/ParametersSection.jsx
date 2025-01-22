@@ -198,7 +198,7 @@ function ParametersSection({ taskInstances, defaultParamsList, preventDefaultPar
           {
             !filteredGroups?.length && searchText &&
             <HvEmptyState
-              message={t("SearchEmptyMessage", { searchText })}
+              message={t("ControlPanel.SearchEmptyMessage", { searchText })}
               icon={<Info />}
             />
           }

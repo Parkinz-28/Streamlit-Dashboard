@@ -81,7 +81,7 @@ const usePredefinedTemplate = () => {
   const onCreateClick = () => {
     if (selectedTemplate) {
       dispatch(createTemplateWorkspace(selectedTemplate));
-    } else if (defaultClicked === t("BlankCanvas")) {
+    } else if (defaultClicked === t("PreDefinedTemplates.BlankCanvas")) {
       onCreateBlankClick();
     } else {
       setDisplayTemplateError(true);
@@ -102,7 +102,7 @@ const usePredefinedTemplate = () => {
   const handleDelete = () => {
      deleteTemplate({ variables: { template_id: selectedTemplate } })
       .then(({ data }) => {
-        displaySuccessSnackBar(t("TemplateDeleted"));
+        displaySuccessSnackBar(t("SnackBar.TemplateDeleted"));
         setIsDelete(true);
       });
     setEnable(false);
@@ -128,7 +128,7 @@ const usePredefinedTemplate = () => {
          }
         }).then(res => {
         if(res?.data){
-        displaySuccessSnackBar(t("TemplateUpdated"));
+        displaySuccessSnackBar(t("SnackBar.TemplateUpdated"));
         setEditTemplatePopup(false);
         setIsEdit(true);
         setPreviousValueID(-1);

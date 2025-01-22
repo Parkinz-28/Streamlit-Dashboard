@@ -77,7 +77,7 @@ const useProjectCard = ({data, onProjectArchiveOrUnarchive }) => {
       setOpenDuplicateConfirmationDialog(true);
     }
     if (item.id === ARCHIVE) {
-      displayAlertConfirmation({titleId: "ArchiveConfirmationTitle", submitButtonText: "Archive", message:"ArchiveConfirmationMsg", onSubmitCallBackFn:() => { handleArchiveUpdate(data);} })
+      displayAlertConfirmation({titleId: "Projects.ArchiveConfirmationTitle", submitButtonText: "Projects.Archive", message:"Projects.ArchiveConfirmationMsg", onSubmitCallBackFn:() => { handleArchiveUpdate(data);} })
     }
     else {
       if (item.id === UNARCHIVE) {
@@ -110,7 +110,7 @@ const useProjectCard = ({data, onProjectArchiveOrUnarchive }) => {
     setOpenEditProject(openEditProject);
     setOpenProjectInfo(openEditProject);
     if (successEditProject) {
-      displaySuccessSnackBar(t("CreateProjectSuccesMessage"))
+      displaySuccessSnackBar(t("SnackBar.CreateProjectSuccesMessage"))
     }
   };
 
@@ -133,7 +133,7 @@ const useProjectCard = ({data, onProjectArchiveOrUnarchive }) => {
         dispatch(toggleProjectPinned({ project: projectData, pin: false }));
       },
         (err) => {
-          displayErrorSnackBar(t("FailedToUnPinProject"))
+          displayErrorSnackBar(t("SnackBar.FailedToUnPinProject"))
         }
       )
     }
@@ -153,10 +153,10 @@ const useProjectCard = ({data, onProjectArchiveOrUnarchive }) => {
           dispatch(toggleProjectPinned({ project: projectData, pin: true }))
         },
         (err) => {
-          if (err.message === t("MaxLimitReached")) {
-            displayErrorSnackBar(t("MaxLimitReached"))
+          if (err.message === t("Projects.MaxLimitReached")) {
+            displayErrorSnackBar(t("Projects.MaxLimitReached"))
           } else {
-            displayErrorSnackBar(t("FailedToPinProject"))
+            displayErrorSnackBar(t("SnackBar.FailedToPinProject"))
           }
         })
     }

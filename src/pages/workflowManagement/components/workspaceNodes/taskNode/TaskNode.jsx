@@ -317,8 +317,8 @@ const TaskNode = (props) => {
       badgeColor = theme.colors.warning_120;
       overallData.unshift({
         headingColor: theme.colors.warning_120,
-        heading: t("NewDataAvailable"),
-        text: t("NewDataAvailableForNode"),
+        heading: t("Global.NewDataAvailable"),
+        text: t("TaskNode.NewDataAvailableForNode"),
       });
     }
     if (invalidDuplicateData) {
@@ -326,7 +326,7 @@ const TaskNode = (props) => {
       overallData.unshift({
         headingColor: "",
         heading: "",
-        text: t("DuplicateNodeErrorMsg"),
+        text: t("TaskNode.DuplicateNodeErrorMsg"),
         backgroundColor: theme.colors.negative_20,
       });
     }
@@ -334,8 +334,8 @@ const TaskNode = (props) => {
       badgeColor = theme.colors.brand;
       overallData.unshift({
         headingColor: theme.colors.brand,
-        heading: t("TaskErrorTitle"),
-        text: t("TaskErrorMessage"),
+        heading: t("TaskNode.TaskErrorTitle"),
+        text: t("TaskNode.TaskErrorMessage"),
       });
     }
     //It is generic so it will be display for all node if node came under this scenerio.
@@ -343,8 +343,8 @@ const TaskNode = (props) => {
       badgeColor = theme.colors.brand;
       overallData.unshift({
         headingColor: theme.colors.brand,
-        heading: t("SourceNotFound"),
-        text: t("SourceNotFoundText"),
+        heading: t("ControlPanel.SourceNotFound"),
+        text: t("ControlPanel.SourceNotFoundText"),
       });
     };
 
@@ -419,7 +419,7 @@ const TaskNode = (props) => {
               setCheckRightClick(false);
             }
           }}
-          placeholder={t("EnterLabel")}
+          placeholder={t("Placeholders.EnterLabel")}
           onClick={(e) => onClickEvnt(e)}
           onChange={(e) => {
             setText(e.target.value.replace(/['"]/g, ""));

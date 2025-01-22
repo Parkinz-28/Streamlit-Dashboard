@@ -93,7 +93,7 @@ function GatorDataTableHeader({
     <thead>
       <tr>
         <th className={classes.firstColumn} id="ParametersBtn">
-          {t("Parameters")}
+          {t("ControlPanel.Parameters")}
         </th>
         {gatorData.columns &&
           gatorData.columns.map((column) => (
@@ -123,7 +123,7 @@ function GatorDataTableHeader({
                           id: "deleteCol",
                           label: (
                             <HvTypography variant="selectedNavText" className={classes.FontColStyle}>
-                              {t("DeleteColumn")}
+                              {t("ControlPanel.DeleteColumn")}
                             </HvTypography>
                           ),
                           icon: <DeleteIcon color={"#CC0000"} />,

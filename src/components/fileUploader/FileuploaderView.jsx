@@ -83,7 +83,7 @@ const FileUploaderView = (props) => {
         }}
         acceptedFiles={props.fileExtensions}
         labels={{
-          dropzone: t("fileUploaderInfoHeading"),
+          dropzone: t("FileUploadView.fileUploaderInfoHeading"),
         }}
         maxFileSize={props.maxFileSizeInMB * 1024 * 1024} // converted in bytes
         multiple={false}

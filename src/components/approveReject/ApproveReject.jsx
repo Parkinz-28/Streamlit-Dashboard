@@ -71,7 +71,7 @@ const ApproveReject = (props) => {
               props?.setApproveReject(false);
             }}>
             <img alt="user-info" src={ICONS.TICK_ICON_NOCIRCLE} />
-            {t("Approve")}
+            {t("Buttons.Approve")}
           </HvButton>
           <HvButton variant="secondaryGhost" id="visibility-reject-btn" className={styling.rejectButton}
             onClick={() => {
@@ -80,7 +80,7 @@ const ApproveReject = (props) => {
               props?.setIsRequestApprove(REJECTED);
             }}>
             <img alt="user-info" src={ICONS.CROSS_ICON_NOCIRCLE} />
-            {t("Reject")}
+            {t("Buttons.Reject")}
           </HvButton>
         </div>
       </div>

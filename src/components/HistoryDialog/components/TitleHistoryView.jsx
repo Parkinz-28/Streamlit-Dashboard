@@ -15,7 +15,7 @@ const TitleHistoryView = (props) => {
   return (
       <HvDialogContent className={styling.TitleHistoryProjectNameStyle}>
         <HvTypography className={styling.TitleHistoryTitleNameStyle}>
-          {t("ResourceHeaderName")}
+          {t("Global.ResourceHeaderName")}
         </HvTypography>
         <HvTooltip>
            {props?.auditTracingData?.updated_values?.project_name?.old?.length > 13 ? < HvOverflowTooltip data = {props?.auditTracingData?.updated_values?.project_name?.old} className={styling.TitleHistoryOldTitleStyle}></ HvOverflowTooltip> : <HvTypography className={styling.TitleHistoryOldTitleStyle}> {props?.auditTracingData?.updated_values?.project_name?.old} </HvTypography>}

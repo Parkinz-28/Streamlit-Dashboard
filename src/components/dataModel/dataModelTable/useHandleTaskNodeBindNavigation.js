@@ -48,13 +48,13 @@ const useHandleTaskNodeBindNavigation = () => {
     const selectedNodeData = getSourceNodeDetails(item);
 
     if (!selectedNodeData) {
-      displayErrorSnackBar(t("SourceIsMissingErrorMsg"));
+      displayErrorSnackBar(t("SnackBar.SourceIsMissingErrorMsg"));
       return;
     }
 
     if (isDirty) {
       displayDefaultConfirmation({
-        message: "AggregatorDirtyWarningMsg",
+        message: "Global.AggregatorDirtyWarningMsg",
         onSubmitCallBackFn: () => navigateToBindedNode(selectedNodeData)
       });
     } else {

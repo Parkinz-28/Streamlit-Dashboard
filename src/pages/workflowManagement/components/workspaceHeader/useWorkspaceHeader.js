@@ -134,7 +134,7 @@ const useWorkspaceHeader = (props) => {
     }
     if (props.isDirty === true) {
       displayDefaultConfirmation({
-        message: "WorkspaceDirtyWarningMsg", onSubmitCallBackFn: () => {
+        message: "Global.WorkspaceDirtyWarningMsg", onSubmitCallBackFn: () => {
           dispatch(setIsStudyClicked(true));
           if (data?.study_id !== props.studyId) {
            handleChangeInStudy(data);
@@ -179,21 +179,21 @@ const useWorkspaceHeader = (props) => {
           if (res?.data?.fn_delete_unpublished_version[0]?.is_version_deleted) {
             dispatch(setInvalidTaskDuplicateNodes([]));
            
-            displaySuccessSnackBar(t("DeleteVersion_Successful"));
+            displaySuccessSnackBar(t("SnackBar.DeleteVersion_Successful"));
             dispatch(removeDeletedVersion());
             sessionStorage.setItem(SELECTED_VERSION, NO_STORAGE_VERSION); // clearing the session on delete version
           } else {
-            displayErrorSnackBar(t("DeleteVersion_Failed"));
+            displayErrorSnackBar(t("SnackBar.DeleteVersion_Failed"));
           }
         }
       }).catch((error) => {
-        displayErrorSnackBar(t("DeleteVersion_Failed"));
+        displayErrorSnackBar(t("SnackBar.DeleteVersion_Failed"));
       });
   }
 
   const handleConfirmationPopUp = () => {
     if(props.isDirty){
-      displayDefaultConfirmation({ message: "WorkspaceDirtyWarningMsg", onSubmitCallBackFn: () => {
+      displayDefaultConfirmation({ message: "Global.WorkspaceDirtyWarningMsg", onSubmitCallBackFn: () => {
         setOpenExportCanvasPopup(true);
         handleCommonConfirmation();
       }})
@@ -207,7 +207,7 @@ const useWorkspaceHeader = (props) => {
     props.setShowPaneContext(false);
     if (props.isDirty) {
       props.headerChangeHandler(DROPDOWN_VERSION, true);
-      displayDefaultConfirmation({ message: "WorkspaceDirtyWarningMsg", onSubmitCallBackFn: () => { handleConfirmationWindow()}});
+      displayDefaultConfirmation({ message: "Global.WorkspaceDirtyWarningMsg", onSubmitCallBackFn: () => { handleConfirmationWindow()}});
     } else {
       dispatch(setShowVersionPopup(true));
     }
@@ -215,7 +215,7 @@ const useWorkspaceHeader = (props) => {
 
   const handleVersionHistory = () =>{
     if(props.isDirty){
-      displayDefaultConfirmation({ message: "WorkspaceDirtyWarningMsg", onSubmitCallBackFn: () => { handleConfirmationWindowForHistory()}});
+      displayDefaultConfirmation({ message: "Global.WorkspaceDirtyWarningMsg", onSubmitCallBackFn: () => { handleConfirmationWindowForHistory()}});
     }
     else{
       handleConfirmationWindowForHistory();
@@ -224,14 +224,14 @@ const useWorkspaceHeader = (props) => {
   }
   const handleDeleteVersionConfirmation = () =>{
     displayOKDefaultConfirmation({
-      message: "DeleteVersionConfirmationMessage",
+      message: "WorkSpace.DeleteVersionConfirmationMessage",
       onSubmitCallBackFn:() => { handleDeleteVersion() }
     });
   }
 
   const handleSaveTemplate = () =>{
     if(props.isDirty){
-      displayDefaultConfirmation({ message: "WorkspaceDirtyWarningMsg", onSubmitCallBackFn: () => {
+      displayDefaultConfirmation({ message: "Global.WorkspaceDirtyWarningMsg", onSubmitCallBackFn: () => {
         setOpenSaveTemplatePopup(true);
         handleCommonConfirmation();
       }})
@@ -243,7 +243,7 @@ const useWorkspaceHeader = (props) => {
   const handleVersionDeletion = () =>{
     if (props?.isDirty) {
       displayOKDefaultConfirmation({
-        message: "WorkspaceDirtyWarningMsg",
+        message: "Global.WorkspaceDirtyWarningMsg",
         onSubmitCallBackFn: () => handleDeleteVersionConfirmation()()
       });
     }
@@ -278,9 +278,9 @@ const useWorkspaceHeader = (props) => {
     } else {
       props.setShowPaneContext(false);
       if (props.isDirty) {
-        props.headerChangeHandler(t("newVersion"), selectedVersion?.version);
+        props.headerChangeHandler(t("WorkSpace.newVersion"), selectedVersion?.version);
         displayDefaultConfirmation({
-          message: "WorkspaceDirtyWarningMsg", onSubmitCallBackFn: () => {
+          message: "Global.WorkspaceDirtyWarningMsg", onSubmitCallBackFn: () => {
             dispatch(setSelectedNodeDetails({}));
             sessionStorage.setItem(SELECTED_VERSION, NO_STORAGE_VERSION);
             dispatch(setSelectedDropdownVersion(selectedVersion?.version));
@@ -352,16 +352,16 @@ const useWorkspaceHeader = (props) => {
       );
     });
     if (filteredNodes.length) {
-      displayErrorSnackBar(t("NodeIsCalculating"));
+      displayErrorSnackBar(t("SnackBar.NodeIsCalculating"));
       return;
     }
     if(invalidTaskDuplicateNodes?.length > 0){
-      displayErrorSnackBar(t("DuplicateNodeErrorPublishMsg"));
+      displayErrorSnackBar(t("SnackBar.DuplicateNodeErrorPublishMsg"));
       return;
     }
     if(isAggregatorPanelDirty || props?.isDirty){
       displayDefaultConfirmation({
-        message: "WorkspaceDirtyWarningMsg", onSubmitCallBackFn: () => {
+        message: "Global.WorkspaceDirtyWarningMsg", onSubmitCallBackFn: () => {
         dispatch(setIsPublishButtonClicked(true))
         dispatch(setPublishDialog(!openPublishDialog));
         handleCommonConfirmation();
@@ -378,7 +378,7 @@ const useWorkspaceHeader = (props) => {
       dispatch(displayTemplates(false));
     }
     if (props?.isDirty) {
-      displayDefaultConfirmation({ message: "WorkspaceDirtyWarningMsg", onSubmitCallBackFn: () => { handleConfirmationWindowLandingPage()}});
+      displayDefaultConfirmation({ message: "Global.WorkspaceDirtyWarningMsg", onSubmitCallBackFn: () => { handleConfirmationWindowLandingPage()}});
     } else {
         navigate(`/${ROUTECONSTANT.ProjectLanding}/${urlProjectId}`);
         sessionStorage.setItem(SELECTED_VERSION, NO_STORAGE_VERSION);
@@ -434,7 +434,7 @@ const useWorkspaceHeader = (props) => {
           dispatch(setCanvasResponse(true))
           dispatch(openProjectHistoryDialog(true)); 
           dispatch(setOpenCanvasHistoryView(true));
-          dispatch(setHistoryTitle(t("VersionHistoryLabel")))
+          dispatch(setHistoryTitle(t("WorkSpace.VersionHistoryLabel")))
           await LastSeenData();
           await canvasVersionHistory();
         }finally{
@@ -459,7 +459,7 @@ const useWorkspaceHeader = (props) => {
             workspaceid: workSpaceId
         }
        }).catch(err => {
-          displayErrorSnackBar(t("NodeUpgradesFailed"));
+          displayErrorSnackBar(t("SnackBar.NodeUpgradesFailed"));
        });  
      }
   }

@@ -219,7 +219,7 @@ const AggIntNodes = (props) => {
               {
                 (pulledStatus === integratorStatus.Outdated || pulledStatus === integratorStatus.Available) &&
                 <NodeBadge badgeColor={theme.colors.warning}>
-                  <BadgeMessageItem headingColor={theme.colors.warning_120} heading={t("NewDataAvailable")} text={t("PublishedNewData")} />
+                  <BadgeMessageItem headingColor={theme.colors.warning_120} heading={t("Global.NewDataAvailable")} text={t("WorkSpace.PublishedNewData")} />
                 </NodeBadge>
               }
               <IntNodeSvg

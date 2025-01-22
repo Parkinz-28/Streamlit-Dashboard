@@ -11,8 +11,8 @@ const ValidationErrorIcon = ({isSourceDeleted}) => {
 
   const getToolTip = (
     <div className={classes.ttMessage}>
-      <HvTypography variant="caption1" className={classes.ttHeaderStyles}>{t("SourceNotFound")}</HvTypography>
-      <HvTypography variant="caption2" className={classes.ttBodyTextStyles}>{t("SourceNotFoundText")}</HvTypography>
+      <HvTypography variant="caption1" className={classes.ttHeaderStyles}>{t("ControlPanel.SourceNotFound")}</HvTypography>
+      <HvTypography variant="caption2" className={classes.ttBodyTextStyles}>{t("ControlPanel.SourceNotFoundText")}</HvTypography>
     </div>
   );
 

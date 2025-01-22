@@ -31,12 +31,12 @@ useEffect((e) => {
 }, []);
 
   const schemaDetails = {
-    name: yup.string().test("row-existance-validation", t("NameExists"), function (value) {
+    name: yup.string().test("row-existance-validation", t("ControlPanel.NameExists"), function (value) {
         const row = gatorRows?.find((ro) => ro.sourceDisplayName.toLowerCase() === value?.toLocaleLowerCase());
         return row === undefined;
-      }).required(t("NameRequired")).trim(),
-    description: yup.string().required(t("DescriptionRequired")).max(300, t('DescriptionError')).trim(),
-    dataType: yup.string().required(t("DataTypeRequired")),
+      }).required(t("ControlPanel.NameRequired")).trim(),
+    description: yup.string().required(t("Parameters.DescriptionRequired")).max(300, t('DescriptionError')).trim(),
+    dataType: yup.string().required(t("Parameters.DataTypeRequired")),
     unit: yup.string(),
   };
 

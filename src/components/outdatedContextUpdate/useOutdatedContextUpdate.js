@@ -55,7 +55,7 @@ const useOutdatedContextUpdate = (props) => {
     }).then(res => {
       if (res) {
         dispatch(setUpdatePullClicked(true));
-        displaySuccessSnackBar(t("ContextUpdate"));
+        displaySuccessSnackBar(t("SnackBar.ContextUpdate"));
         dispatch(setIsPublished(!workSpaceSliceInfo?.isPublished));
         closeContextPopup();
       }

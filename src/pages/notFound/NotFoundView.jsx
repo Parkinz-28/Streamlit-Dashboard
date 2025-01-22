@@ -45,7 +45,7 @@ function NotFoundView() {
   const { t } = useTranslation();
   const isAuthenticated = useIsAuthenticated();
   useEffect(() => {
-    document.title = t("404PAGENOTFOUND");
+    document.title = t("AuthScreen.404PAGENOTFOUND");
   });
   return (
     !window.pageIsSigningOut && ( // This is work around solution to hide 404 page during sign out due to match with * route
@@ -62,7 +62,7 @@ function NotFoundView() {
             variant="5xlTitle"
             className={style.mainText}
           >
-            {t("LogoLabel")}
+            {t("AuthScreen.LogoLabel")}
           </HvTypography>
         </HvGrid>
         <HvGrid container spacing={2} item className={style.notFoundWrapper}>
@@ -71,17 +71,17 @@ function NotFoundView() {
           </HvGrid>
           <HvGrid item className={style.notFoundContent}>
             <HvTypography id="error404" variant="title1">
-              {t("ERROR404")}
+              {t("AuthScreen.ERROR404")}
             </HvTypography>
             <HvTypography
               id="errorText"
               className={style.notFoundContentInner}
               variant="sTitle"
             >
-              {t("ERRORTEXT")}{" "}
+              {t("AuthScreen.ERRORTEXT")}{" "}
               {!isAuthenticated ? (
                 <span id="clickHere">
-                  {t("ClickHereLabel")} <a href="/">{t("LoginLabel")}</a>
+                  {t("AuthScreen.ClickHereLabel")} <a href="/">{t("AuthScreen.LoginLabel")}</a>
                 </span>
               ) : (
                 ""

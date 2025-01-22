@@ -97,8 +97,8 @@ function TemplateMainPage() {
 
         <DeleteConfirmatioView
           openDeleteConfirmationModal={enable}
-          headingMessage={t('ConfirmDelete')}
-          message={t('ConfirmDeleteMsg')}
+          headingMessage={t('WorkSpace.ConfirmDelete')}
+          message={t('WorkSpace.ConfirmDeleteMsg')}
           setOpenDeleteConfirmationModal={setEnable}
           onDelete={handleDelete}
           customIcon={<Info />}

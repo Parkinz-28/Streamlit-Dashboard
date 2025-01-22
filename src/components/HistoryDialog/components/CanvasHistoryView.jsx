@@ -53,13 +53,13 @@ const CanvasHistoryView = (props) => {
         return canvas?.metadata?.from === TEMPLATE ?
         (<HvDialogContent className={styling.taskName}>
             <HvTypography className={styling.taskCreated}>
-                {t("CreatedVersionBasedOn")}
+                {t("CanvaHistory.CreatedVersionBasedOn")}
             </HvTypography>
-            <HvTag className={styling.tagStyle} label={`${t("version")} ${canvas?.metadata?.source}`} color={theme.colors.atmo2} />
+            <HvTag className={styling.tagStyle} label={`${t("Global.version")} ${canvas?.metadata?.source}`} color={theme.colors.atmo2} />
         </HvDialogContent>) :
         (<HvDialogContent className={styling.taskName}>
             <HvTypography className={styling.taskCreated}>
-                {t("CreatedVersionFromBlankCanvas")}
+                {t("CanvaHistory.CreatedVersionFromBlankCanvas")}
             </HvTypography>
         </HvDialogContent>);
     };
@@ -68,7 +68,7 @@ const CanvasHistoryView = (props) => {
         return isDuplicateProject ? 
         (<HvDialogContent className={styling.taskNameNoUser}>
             <HvTypography className={styling.taskCreatedNoUser}>
-                {t("CanvasByProjectDuplication")}
+                {t("CanvaHistory.CanvasByProjectDuplication")}
             </HvTypography>
         </HvDialogContent>) :
         isTemplate(canvas);
@@ -78,12 +78,12 @@ const CanvasHistoryView = (props) => {
         return canvas?.metadata?.output_status === APPROVED ?
             <HvDialogContent className={styling.taskName}>
                 <HvTypography className={styling.taskCreated}>
-                    {t("PublishedVersionAsApproved")}
+                    {t("CanvaHistory.PublishedVersionAsApproved")}
                 </HvTypography>
             </HvDialogContent> :
             <HvDialogContent className={styling.taskName}>
                 <HvTypography className={styling.taskCreated}>
-                    {t("PublishedVersionAsPreliminary")}
+                    {t("CanvaHistory.PublishedVersionAsPreliminary")}
                 </HvTypography>
             </HvDialogContent> 
     }
@@ -102,16 +102,16 @@ const CanvasHistoryView = (props) => {
                 { canvas?.metadata?.from === COPYVERSION ?
                     <HvDialogContent className={styling.taskName}>
                         <HvTypography className={styling.taskCreated}>
-                            {t("CreatedVersionBasedOn")}
+                            {t("CanvaHistory.CreatedVersionBasedOn")}
                         </HvTypography>
-                        <HvTag className={styling.tagStyle} label={`${t("version")} ${canvas?.metadata?.source}`} color={theme.colors.atmo2} />
+                        <HvTag className={styling.tagStyle} label={`${t("Global.version")} ${canvas?.metadata?.source}`} color={theme.colors.atmo2} />
                     </HvDialogContent> :
                     duplicateProject(canvas, isDuplicateProject)
                 }
                 {canvas?.note !== "" && canvas?.note !== null &&
                     <HvDialogContent className={styling.noteContentStyle}>
                         <HvTypography className={styling.taskCreated}>
-                            {t("NoteLabel")}
+                            {t("Global.NoteLabel")}
                         </HvTypography>
                         <HvTypography className={styling.copyVersion}>
                             {canvas?.note}
@@ -132,7 +132,7 @@ const CanvasHistoryView = (props) => {
                 {renderCanvasDate(canvas,"edited-time")}
                 <HvDialogContent className={styling.taskName}>
                     <HvTypography className={styling.taskCreated}>
-                        {t("EditedTheCanvas")}
+                        {t("CanvaHistory.EditedTheCanvas")}
                     </HvTypography>
                 </HvDialogContent>
             </div>
@@ -194,7 +194,7 @@ const CanvasHistoryView = (props) => {
                 <HvLoading className={styling.loader} />
             }
             {canvasData?.length === 0 && !canvasResponse  && 
-             <HvTypography className={styling.emptyHistory}>{t("EmptyHistoryMsg")}</HvTypography>
+             <HvTypography className={styling.emptyHistory}>{t("Global.EmptyHistoryMsg")}</HvTypography>
             }
             {!canvasResponse && canvasInitialData > 0 && canvasData?.length > 0 &&
                 <HvDialogContent indentContent className={styling.contentStyle}>

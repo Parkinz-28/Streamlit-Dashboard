@@ -40,12 +40,12 @@ const AutoBindTarget = (props) => {
     return (<>
         <div className={classes.labelText}>
             <HvTypography  className={classes.textItem} variant="highlight" id='source-label'>
-                {t("Target")}
+                {t("Global.Target")}
             </HvTypography>
         </div>
         {
             <div className={classes.targetPlaceholder}>
-                <div className={`${Status === t("Success")
+                <div className={`${Status === t("Global.Success")
                        ? classes.excutedNode
                        : nodeExcutionStyle
                   }`}>
@@ -59,7 +59,7 @@ const AutoBindTarget = (props) => {
                         <HvDropdownWrapper {...AccessData.autoBindAccess} accessType={AccessType.enablement}
                             andAccess={sourceSuggestions.length === 0}
                             singleSelectionToggle={false}
-                            placeholder={t("Select_Column")}
+                            placeholder={t("Placeholders.Select_Column")}
                             className={classes.dropdownColumn}
                             id={"target-column"}
                             values={targetColumnSuggestions}
@@ -71,11 +71,11 @@ const AutoBindTarget = (props) => {
         }
         {
             sourceSuggestions?.length > 0 && hasError?.targetError &&
-            <div><HvWarningText className={classes.warningAlert} isVisible={true}>{t('SelectBindingColumn')}</HvWarningText></div>
+            <div><HvWarningText className={classes.warningAlert} isVisible={true}>{t('Autobind.SelectBindingColumn')}</HvWarningText></div>
         }
         {
             sourceSuggestions?.length === 0 && hasError?.targetError &&
-            <div><HvWarningText className={classes.warningAlert} isVisible={true}>{t('NoTargetColumnAvailable')}</HvWarningText></div>
+            <div><HvWarningText className={classes.warningAlert} isVisible={true}>{t('Autobind.NoTargetColumnAvailable')}</HvWarningText></div>
         }
 
     </>)

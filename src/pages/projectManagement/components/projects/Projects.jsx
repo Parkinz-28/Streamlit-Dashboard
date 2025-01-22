@@ -132,7 +132,7 @@ function Projects({
       <HvAccordion
         id={"assignedProjects"}
         label={<HvTypography id="assigneToYou-Projects">
-          {t("AssignedToYou")}{assignedToYouSortedProjects?.length > 0 && `${" "}(${assignedToYouSortedProjects?.length})`}
+          {t("Projects.AssignedToYou")}{assignedToYouSortedProjects?.length > 0 && `${" "}(${assignedToYouSortedProjects?.length})`}
         </HvTypography>}
         headingLevel={3}
         className={pageStyles.accodionStyle}
@@ -151,7 +151,7 @@ function Projects({
       <HvAccordion
         id={"pinnedProjects"}
         label={<HvTypography id="pinned-icon">
-          {t("Pinned")}{sortedPinedProjects?.length > 0 && `${" "}(${sortedPinedProjects?.length})`}
+          {t("Projects.Pinned")}{sortedPinedProjects?.length > 0 && `${" "}(${sortedPinedProjects?.length})`}
         </HvTypography>}
         headingLevel={3}
         className={pageStyles.accodionStyle}
@@ -173,7 +173,7 @@ function Projects({
         <HvAccordion
           id={"allProjects"}
           label={<HvTypography id="allProject-count">
-            {t("All")}{allProjectsData?.search_projects.length > 0 && `${" "}(${allProjectsData?.search_projects.length})`}
+            {t("Global.All")}{allProjectsData?.search_projects.length > 0 && `${" "}(${allProjectsData?.search_projects.length})`}
           </HvTypography>}
           headingLevel={3}
           className={pageStyles.accodionStyle}
@@ -272,17 +272,17 @@ function Projects({
         ) : allProjectsData?.search_projects.length === 0 ? (
             <>
               <HvTypography className={pageStyles.searchTextStyles}>
-                {t("Results")}{`${" "}(${allProjectsData?.search_projects.length})`}
+                {t("Projects.Results")}{`${" "}(${allProjectsData?.search_projects.length})`}
               </HvTypography>
               <HvEmptyState
-                title={t("NoResultMessage")}
+                title={t("Global.NoResultMessage")}
                 icon={<Info />}
               />
             </>
         ) : (
           <>
             <HvTypography id={"results"} className={pageStyles.searchTextStyles}>
-              {t("Results")}{allProjectsData?.search_projects.length > 0 && `${" "}(${allProjectsData?.search_projects.length})`}
+              {t("Projects.Results")}{allProjectsData?.search_projects.length > 0 && `${" "}(${allProjectsData?.search_projects.length})`}
             </HvTypography>
             {getAllSearchAndFilterResult()}
           </>  

@@ -40,7 +40,7 @@ const useProjectManagement = () => {
   const displayClearAll =  (filterStartDateDetails !== null || filterEndDateDetails !== null ||  applyFilterData?.visibility?.length > 0);
   const [displayNewProjectButton, setDisplayNewProjectButton] = useState(true);
   const getSortingOptionFromLocalStorage = () => {
-    return localStorage.getItem(SORTING_PREFERENCE) || t("Recent");
+    return localStorage.getItem(SORTING_PREFERENCE) || t("Global.Recent");
   };
   const [getAllProjects, { data: allProjectsData, loading: allProjectsLoading, refetch: allProjectsRefetch, called: allProjectsCalled }] = useLazyQuery(GET_ALL_PROJECTS,
     { fetchPolicy: "no-cache" }
@@ -81,7 +81,7 @@ const useProjectManagement = () => {
   const Navigate = useNavigate();
   const location = useLocation();
   let param = location.pathname.split('/');
-  const selectedParam = param[1] === ROUTECONSTANT.PROJECT ? t("Projects") : ARCHIVED_PROJECTS;
+  const selectedParam = param[1] === ROUTECONSTANT.PROJECT ? t("Projects.Projects") : ARCHIVED_PROJECTS;
   const [selectProjectTypeOption, setProjectTypeSelectOption] = useState(selectedParam);
   useEffect(() => {
     if (isHomeButtonClicked) {
@@ -98,7 +98,7 @@ const useProjectManagement = () => {
   }, [applyFilterData]);
 
   useEffect(() => {
-    const status =   selectProjectTypeOption === t("Projects") ?  ACTIVE : ARCHIVED
+    const status =   selectProjectTypeOption === t("Projects.Projects") ?  ACTIVE : ARCHIVED
     filterStatusDetails = `{${status}}`;
     dispatch(setFilterStatus(status));
     resetFilters();
@@ -157,7 +157,7 @@ const useProjectManagement = () => {
   const handleCreateProjectDialog = (open, successEditProject = false) => {
     setOpenCreateProjectDialog(open);
     if (successEditProject) {
-      displaySuccessSnackBar(t("CreateProjectSuccesMessage"))
+      displaySuccessSnackBar(t("SnackBar.CreateProjectSuccesMessage"))
     }
   };
 
@@ -196,9 +196,9 @@ const useProjectManagement = () => {
 
   const handleProjectTypeChange = (item) => {
     if (selectProjectTypeOption !== item?.label) {
-      setSortingOptionInLocalStorage(t("Recent"));
+      setSortingOptionInLocalStorage(t("Global.Recent"));
       setProjectTypeSelectOption(item?.label);
-      if (item?.label === t("Projects")) {
+      if (item?.label === t("Projects.Projects")) {
         setDisplayNewProjectButton(true)
         Navigate(`/${ROUTECONSTANT.PROJECT}`)
       } else if (item?.label === ARCHIVED_PROJECTS) {
@@ -233,7 +233,7 @@ const useProjectManagement = () => {
   };
 
   const updateFilterStatusDetails = () => {
-    if (selectProjectTypeOption === t("Projects")) {
+    if (selectProjectTypeOption === t("Projects.Projects")) {
       filterStatusDetails = `{${ACTIVE}}`;
     } else if (selectProjectTypeOption === ARCHIVED_PROJECTS) {
       filterStatusDetails = `{${ARCHIVED}}`;

@@ -25,7 +25,7 @@ const useApp = () => {
   const [loadMainPage, setLoadMainPage] = useState(false);
   const userDetails = instance.getActiveAccount();
   const nameSplit = userDetails?.name.split(" ");
-  const roleData = sessionStorage.getItem(t("Role"))?.split(",");
+  const roleData = sessionStorage.getItem(t("UseApp.Role"))?.split(",");
   const isViewerRole = getViewerRole(roleData);
   const clearInvalidInterval = useRef(null);
   dispatch(setViewerRole(isViewerRole));

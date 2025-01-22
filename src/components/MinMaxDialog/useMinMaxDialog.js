@@ -45,19 +45,19 @@ const useMinMaxDialog = (props) => {
    * Form Validation schema
    */
   let schemaDetails = {
-    taskField: yup.string().required(t("taskField")),
+    taskField: yup.string().required(t("MinMaxDialog.taskField")),
     taskInstances: yup
       .array()
-      .min(1, t("SelectSubTask"))
-      .required(t("SelectSubTask"))
-      .test('sub-task-instance-version-different', t("taskInstanceVersionMismatchErrorMsg"), function (currentTaskInstances) {
+      .min(1, t("MinMaxDialog.SelectSubTask"))
+      .required(t("MinMaxDialog.SelectSubTask"))
+      .test('sub-task-instance-version-different', t("MinMaxDialog.taskInstanceVersionMismatchErrorMsg"), function (currentTaskInstances) {
         // return false if different versions task instances are selected
         return !currentTaskInstances.find((x) => x.mainTaskId !== currentTaskInstances[0].mainTaskId)
       }),
     parameter: yup
       .array()
-      .min(1, t("ParameterWarningMsg"))
-      .required(t("ParameterWarningMsg")),
+      .min(1, t("MinMaxDialog.ParameterWarningMsg"))
+      .required(t("MinMaxDialog.ParameterWarningMsg")),
   };
 
   const schema = yup.object().shape(schemaDetails);
@@ -164,7 +164,7 @@ const useMinMaxDialog = (props) => {
    */
   const onMinMaxCloseClick = () => {
     if (isDirty && !isCanvasLocked) {
-      displayDefaultConfirmation({ message: "OnCancelConfimationMessage", onSubmitCallBackFn:() => { onConfirmationClick();} })
+      displayDefaultConfirmation({ message: "Global.OnCancelConfimationMessage", onSubmitCallBackFn:() => { onConfirmationClick();} })
     } else {
       props.closeDialog();
     }

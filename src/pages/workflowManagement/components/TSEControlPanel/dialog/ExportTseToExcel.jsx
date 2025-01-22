@@ -285,7 +285,7 @@ const ExportTseToExcel = (props) => {
         className={styling.selectAllCheckbox}
       >
         <HvCheckBox
-          label={t("SelectAllLabel")}
+          label={t("Global.SelectAllLabel")}
             checked={isCheckAll}
             onChange={(e) => handleSelectAll(e)}
         />
@@ -303,7 +303,7 @@ const ExportTseToExcel = (props) => {
         onClose={onDownloadCloseClick}
       >
         <HvDialogTitle customIcon={<DocExcel />} className={styling.dialogTitle}>
-          <HvTypography variant="xxsTitle">{t("ExportTaskToExcel")}</HvTypography>
+          <HvTypography variant="xxsTitle">{t("Export.ExportTaskToExcel")}</HvTypography>
         </HvDialogTitle>
         <Divider />
 
@@ -317,7 +317,7 @@ const ExportTseToExcel = (props) => {
               }
               id="ParametersBtn"
             >
-              {t("Parameters")}
+              {t("ControlPanel.Parameters")}
             </div>
             <div className={styling.showCheckbox}>
               {displaySelectAllCheckbox()}
@@ -325,7 +325,7 @@ const ExportTseToExcel = (props) => {
           </HvTypography>
           {isError ? (
             <HvWarningText isVisible={true}>
-              {t("SELECTATLEASTONEPARAMETER")}
+              {t("Export.SELECTATLEASTONEPARAMETER")}
             </HvWarningText>
           ) : null}
           {getAccordion(EMPTY_VALUE, modelData, -10)}
@@ -333,7 +333,7 @@ const ExportTseToExcel = (props) => {
 
         <HvDialogActions className={styling.dialogAction}>
           <HvButton id="cancel" variant="secondaryGhost" onClick={onDownloadCloseClick}>
-            {t("Cancel")}
+            {t("Buttons.Cancel")}
           </HvButton>
           <HvButton
             id="Export"
@@ -350,7 +350,7 @@ const ExportTseToExcel = (props) => {
               )
             }
           >            
-             {isLoading ? t("Exporting") : t("Export")}
+             {isLoading ? t("Buttons.Exporting") : t("Buttons.Export")}
           </HvButton>
         </HvDialogActions>
       </HvDialog>

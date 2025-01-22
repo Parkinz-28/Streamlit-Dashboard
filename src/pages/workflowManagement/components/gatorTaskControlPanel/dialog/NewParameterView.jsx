@@ -170,7 +170,7 @@ const NewParameterView = (props) => {
     onCheckClick
   } = useNewParameter(props);
   
-  const flag = dataType === t("String") ? true :false;
+  const flag = dataType === t("Parameters.String") ? true :false;
   return (
     <HvDialog
       className={classes.dialog_style}
@@ -181,7 +181,7 @@ const NewParameterView = (props) => {
       id="New-data-dialog-cross-btn"
     >
       <HvDialogTitle>
-        <HvTypography variant="label"> {t("NewParameter")} </HvTypography> 
+        <HvTypography variant="label"> {t("Parameters.NewParameter")} </HvTypography> 
       </HvDialogTitle>
       
       <form onSubmit={handleSubmit(onSubmit)} mode="onBlur" >
@@ -195,10 +195,10 @@ const NewParameterView = (props) => {
                   className={classes.name_Style}
                   value={props.name }
                   type="text"
-                  label={t("Name")}
+                  label={t("Global.Name")}
                   onChange={(event) => updateName(event)}
                   inputProps={{ autoComplete: "off" }}
-                  placeholder={t("EnterParaName")}
+                  placeholder={t("Placeholders.EnterParaName")}
                   status={parseStatus(name)}
                   statusMessage={parseStatusMessage(name)}
                   onBlur={(evt, value) =>
@@ -223,8 +223,8 @@ const NewParameterView = (props) => {
                   value={props.description}
                   onChange={(event) => updateDescription(event)}
                   type="text"
-                  label={t("Description")}
-                  placeholder={t("EnterDescription")}
+                  label={t("Parameters.Description")}
+                  placeholder={t("Placeholders.EnterDescription")}
                   status={parseStatus(name)}
                   statusMessage={parseStatusMessage(name)}
                   onBlur={(e) => {
@@ -262,7 +262,7 @@ const NewParameterView = (props) => {
                   handleDataTypeChange(e);
                 }}
                 className={classes.drop_Style}
-                label={t("DataType")}
+                label={t("Parameters.DataType")}
                 singleSelectionToggle={false}
               />
             )}
@@ -282,7 +282,7 @@ const NewParameterView = (props) => {
               classes={{
                 rootList: classes.dropRootList,
               }}
-              label={t("Unit")}
+              label={t("Parameters.Unit")}
               disabled={flag}
               disableClear={true}
               onChange={(e, item) => {
@@ -293,7 +293,7 @@ const NewParameterView = (props) => {
           />
         
         <HvCheckBoxWrapper {...AccessData.inputPanelAccess}
-          label = {t("VectorsAllowed")}
+          label = {t("Parameters.VectorsAllowed")}
           height={148}
           className={classes.vector_Style}
           checked = {isVectorCheck}
@@ -311,13 +311,13 @@ const NewParameterView = (props) => {
       </HvDialogContent>
       <HvDialogActions className={classes.action_Style}>
         <HvButton variant="secondaryGhost" onClick={()=>{props.setOpenNewParaView(false)}}>
-          {t("Cancel")}
+          {t("Buttons.Cancel")}
         </HvButton>
         <HvButtonWrapper {...AccessData.inputPanelAccess}
           type="submit"
           variant="primary"
         >
-          {t("Create")}
+          {t("Buttons.Create")}
         </HvButtonWrapper>
       </HvDialogActions>
       </form>

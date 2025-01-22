@@ -39,7 +39,7 @@ function EmptyComponent(props) {
         ></img>
       </HvGrid>
       <HvTypography className={classes.textStyles}>
-        {props.variant === EXPRESSION ? t("NoExpressions") : t("NoVariable")}
+        {props.variant === EXPRESSION ? t("Formulas.NoExpressions") : t("Formulas.NoVariable")}
       </HvTypography>
     </HvGrid>
   );

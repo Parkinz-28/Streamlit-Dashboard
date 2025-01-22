@@ -17,7 +17,7 @@ const AddedDeletedMemberHistoryView = (props) => {
                 {member?.role_desc?.length > 0 ?
                     <HvDialogContent className={styling.projectNameStyle}>
                         <HvTypography className={styling.stationContentStyle}>
-                            {t("RoleDescription")}
+                            {t("Projects.RoleDescription")}
                         </HvTypography>
                         <HvTooltip>
                             {member?.role_desc?.length > 30 ?
@@ -27,7 +27,7 @@ const AddedDeletedMemberHistoryView = (props) => {
                     </HvDialogContent> : ""}
                 <HvDialogContent className={styling.projectNameStyle}>
                     <HvTypography className={styling.stationContentStyle}>
-                        {t("ProjectAccessRole")}
+                        {t("Projects.ProjectAccessRole")}
                     </HvTypography>
                     <HvTypography className={styling.stateStyle}>
                         {member?.project_role}
@@ -44,7 +44,7 @@ const AddedDeletedMemberHistoryView = (props) => {
                     <>
                         <HvDialogContent className={styling.projectNameStyle}>
                             <HvTypography className={styling.stationNameStyle}>
-                                {t("AddedMember")}
+                                {t("Projects.AddedMember")}
                             </HvTypography>
                             <HvTypography className={styling.stateStyle}>
                                 {member?.username}
@@ -58,7 +58,7 @@ const AddedDeletedMemberHistoryView = (props) => {
                 return (
                     <HvDialogContent className={styling.projectNameStyle}>
                         <HvTypography className={styling.stationNameStyle}>
-                            {t("DeletedMember")}
+                            {t("Projects.DeletedMember")}
                         </HvTypography>
                         <HvTypography className={styling.stateStyle}>
                             {member?.username}
