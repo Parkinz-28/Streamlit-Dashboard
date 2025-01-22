@@ -64,8 +64,6 @@ const styles = {
   }),
   downloadTextColor: css({
     marginTop: "15px",
-    fontSize: "10px",
-    fontWeight: "700",
     color: theme.colors.primary,
   }),
   downloadButton: css({
@@ -216,19 +214,18 @@ const styles = {
     width: "32px",
     height: "32px"
   }),
+  ttMessage: css({
+    width: "300px"
+  }),
   ttHeaderStyles: css({
     display: "flex",
     alignItems: "center",
-    paddingBottom: "10px",
-  }),
-  ttBodyStyles: css({
-    border: `1px solid ${theme.colors.brand}`,
-    display: "flex",
-    marginBottom: "5px",
+    paddingBottom: "5px",
+    color: theme.colors.negative,
   }),
   ttBodyTextStyles: css({
-    color: `${theme.colors.brand} !important`,
-    padding: "5px",
+    display: "flex",
+    marginBottom: "5px",
   }),
   outputToggle: css({
     display: "flex",

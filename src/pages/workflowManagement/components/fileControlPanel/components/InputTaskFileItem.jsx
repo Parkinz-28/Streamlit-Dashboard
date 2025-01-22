@@ -7,17 +7,19 @@ import { HvButton, HvCheckBox, HvListItem, HvTypography } from "@hitachivantara/
 import useCanvasLocked from "@customHooks/useCanvasLocked";
 import { ID } from "@core/constants";
 import { taskExecutionStatus } from "@core/enums";
+import useSnackBarService from "@core/utilities/useSnackBarService";
 import useConfirmationService from "@core/utilities/useConfirmationService";
 import fileInputOutputStyles from "../styles/FileInputOutputStyles";
 import { setControlPanelDirty } from "../../store/workspaceSlice";
 import ValidationErrorIcon from "./ValidationErrorIcon";
 import PropTypes from "prop-types";
 
-const InputTaskFileItem = ({file, onSelection, isChecked, targetLabel, targetNodeId, isValid}) => {
+const InputTaskFileItem = ({file, onSelection, isChecked, targetLabel, targetNodeId, isSourceDeleted}) => {
   //declared all predefined initial here
   const classes = fileInputOutputStyles;
   const [searchParams, setSearchParams] = useSearchParams();
   const { isCanvasLocked }= useCanvasLocked();
+  const { displayErrorSnackBar } = useSnackBarService();
   const { displayDefaultConfirmation } = useConfirmationService();
   const { t } = useTranslation();
   const dispatch = useDispatch();
@@ -32,11 +34,15 @@ const InputTaskFileItem = ({file, onSelection, isChecked, targetLabel, targetNod
   const isInputDisabled = currentExecutingStatus || isCanvasLocked || isexcutionSuccessorFailed;
 
   const navigateToSource = () => {
-    setSearchParams({
-      expand: targetLabel?.toLowerCase(),
-      id: targetNodeId
-    });
-    dispatch(setControlPanelDirty(false));
+    if (isSourceDeleted) {
+      displayErrorSnackBar(t("SourceNotFound"));
+    } else {
+      setSearchParams({
+        expand: targetLabel?.toLowerCase(),
+        id: targetNodeId
+      });
+      dispatch(setControlPanelDirty(false));
+    }
   };
 
 
@@ -84,7 +90,7 @@ const InputTaskFileItem = ({file, onSelection, isChecked, targetLabel, targetNod
           label: classes.labelPadding
         }}
       />
-      <ValidationErrorIcon isValid={isValid} />
+      <ValidationErrorIcon isSourceDeleted={isSourceDeleted} />
     </HvListItem>
   );
 };
@@ -95,7 +101,7 @@ InputTaskFileItem.propTypes = {
   isChecked: PropTypes.bool,
   targetLabel: PropTypes.string,
   targetNodeId: PropTypes.number,
-  isValid: PropTypes.bool
+  isSourceDeleted: PropTypes.bool
 };
 
 export default InputTaskFileItem;

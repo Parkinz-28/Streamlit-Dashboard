@@ -1,34 +1,24 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
 import { ICONS } from "@assets/icons/icons";
-import { Caution } from "@hitachivantara/uikit-react-icons";
 import { HvTooltip, HvTypography } from "@hitachivantara/uikit-react-core";
 import fileInputOutputStyles from "../styles/FileInputOutputStyles";
 import PropTypes from "prop-types";
 
-const ValidationErrorIcon = ({isValid}) => {
+const ValidationErrorIcon = ({isSourceDeleted}) => {
   const classes = fileInputOutputStyles;
   const { t } = useTranslation();
 
   const getToolTip = (
-    <div>
-      <div className={classes.ttHeaderStyles}>
-        <Caution />
-        <HvTypography variant="title3">{t("DataValidation")}</HvTypography>
-      </div>
-      <div className={classes.ttBodyStyles}>
-        <HvTypography
-          className={classes.ttBodyTextStyles}
-        >
-          {t("FileNameRequired")}
-        </HvTypography>
-      </div>
+    <div className={classes.ttMessage}>
+      <HvTypography variant="caption1" className={classes.ttHeaderStyles}>{t("SourceNotFound")}</HvTypography>
+      <HvTypography variant="caption2" className={classes.ttBodyTextStyles}>{t("SourceNotFoundText")}</HvTypography>
     </div>
   );
 
   return (
     <div className={classes.toolTip}>
-      {isValid &&
+      {isSourceDeleted &&
         (
           <HvTooltip title={getToolTip}>
             <img id={"warning-file-name-empty"} alt="warning-icon" src={ICONS.WARNINGTRIANGLE} />
@@ -40,7 +30,7 @@ const ValidationErrorIcon = ({isValid}) => {
 };
 
 ValidationErrorIcon.propTypes = {
-  isValid: PropTypes.bool
+  isSourceDeleted: PropTypes.bool
 };
 
 export default ValidationErrorIcon;

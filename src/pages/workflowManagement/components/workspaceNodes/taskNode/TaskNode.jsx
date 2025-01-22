@@ -1,11 +1,10 @@
-import React from "react";
+import React, { useMemo } from "react";
 import { Handle } from "reactflow";
 import PropTypes from "prop-types";
 import { useTranslation } from "react-i18next";
 import { theme } from "@hitachivantara/uikit-react-core";
 import styled, { keyframes } from "styled-components";
 import { ICONS } from "@assets/icons/icons";
-
 import TaskNodeSvg from "../TaskNodeSvg";
 import { taskExecutionStatus } from "@core/enums";
 import { ROWS } from "@core/constants";
@@ -79,7 +78,11 @@ const TaskNode = (props) => {
   const Fail = nodeExecutionStatus === taskExecutionStatus.Failed;
   const nodeStatus = nodeExecutionStatus ?? props?.data?.default_status;
   const { isCanvasLocked } = useCanvasLocked();
+  const deletedSources = statusData?.task_instance_execution[0]?.task_instance?.deleted_sources;
 
+  const isDeleted = useMemo(() => {
+    return deletedSources?.some((node) => node.source_node_id !== null);
+  }, [statusData]);
 
   const styles = {
     executedStyle: css({
@@ -335,6 +338,15 @@ const TaskNode = (props) => {
         text: t("TaskErrorMessage"),
       });
     }
+    //It is generic so it will be display for all node if node came under this scenerio.
+    if (data === taskExecutionStatus.Success && isDeleted) {
+      badgeColor = theme.colors.brand;
+      overallData.unshift({
+        headingColor: theme.colors.brand,
+        heading: t("SourceNotFound"),
+        text: t("SourceNotFoundText"),
+      });
+    };
 
     return (
       <>

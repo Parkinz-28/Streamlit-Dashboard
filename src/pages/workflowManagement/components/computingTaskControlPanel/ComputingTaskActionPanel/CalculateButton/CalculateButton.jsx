@@ -152,7 +152,7 @@ function CalculateButton(props) {
   const checkedForDisable = (isArresterTask && (executionStatus === "" || executionStatus === taskExecutionStatus.NotSaved)) || props.hasFormulaErrors || calculateClicked;
   const copyedCheck = checkedForDisable ||  (executionStatus === taskExecutionStatus.CopiedNotSaved && copiedNodeCurrentStatus === taskExecutionStatus.Uninitialized);
   const executionStatusCheck = copyedCheck || executionStatus === taskExecutionStatus.Uninitialized || executionStatus === taskExecutionStatus.PreparationNeeded;
-  const checkAllStatus = executionStatusCheck ||numberOfFiles === 0 || inFiles?.value?.length === 0;
+  const checkAllStatus = executionStatusCheck ||numberOfFiles === 0 || inFiles?.value === null || inFiles?.value?.length === 0;
 
   return (
     <>
@@ -169,7 +169,7 @@ function CalculateButton(props) {
               {t("NewCalculation")}
             </HvButtonWrapper>
           ) : ( !isCanvasLocked &&
-            <HvButtonWrapper accessId ={AccessData.calculate.accessId} accessType={numberOfFiles === 0 || inFiles?.value?.length === 0 ? AccessType.enablement : AccessType.visibility} andAccess={checkAllStatus}
+            <HvButtonWrapper accessId ={AccessData.calculate.accessId} accessType={numberOfFiles === 0 || inFiles?.value === null || inFiles?.value?.length === 0 ? AccessType.enablement : AccessType.visibility} andAccess={checkAllStatus}
               id="calculate"
               variant="primary"
               aria-label={t("Play")}

@@ -71,8 +71,8 @@ const OutputFiles = ({executionStatus, handleOpenDownloadAsset}) => {
     <div className={classes.folderOutputContent}>
       <div className={classes.outputFileSection}>
         <img src={isSuccessStatus ? ICONS.DOCBLUE : ICONS.DOC} alt="doc-icon" />
-        <HvTypography className={isSuccessStatus ? classes.downloadTextColor : classes.outputFolderText} variant="normalText">
-          {isSuccessStatus ? matFiles[0]?.fileName?.toUpperCase() : calculateGenerateAssetText}
+        <HvTypography className={isSuccessStatus ? classes.downloadTextColor : classes.outputFolderText} variant="caption1">
+          {isSuccessStatus ? matFiles[0]?.fileName : calculateGenerateAssetText}
         </HvTypography>
         {
           isSuccessStatus && (

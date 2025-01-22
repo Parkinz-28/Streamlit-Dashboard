@@ -33,10 +33,10 @@ const InputTaskFileGroup = ({ source }) => {
 
   const initInputValues = useSelector((store) => store.workspaceStore.canvas.selectedNode?.Input?.initInputValues);
   const isDirty = useSelector((state) => state.workspaceStore.canvas?.selectedNode?.Input.IsInputDirty);
-  const nodesInCanvas = useSelector((store) => store.workspaceStore.canvas.workSpace?.Nodes);
-
-  const isSourceInCanvas = useMemo(() => {
-    return nodesInCanvas?.some((node) => node?.data?.id == source.node_id);
+  const deletedSources = useSelector((state) => state.workspaceStore.canvas.selectedNode?.deletedSources);
+  
+  const isSourceDeleted = useMemo(() => {
+    return deletedSources?.some((node) => node?.source_node_id === source.node_id);
   }, [source]); 
 
   // declared all dependent initial here
@@ -109,7 +109,7 @@ const InputTaskFileGroup = ({ source }) => {
         onChange={toggleSelectAll}
         disabled={isSourceFilesNotAvailable || isInputDisabled}
       />
-      <ValidationErrorIcon isValid={!isSourceInCanvas} />
+      <ValidationErrorIcon isSourceDeleted={isSourceDeleted} />
     </>
   );
 
@@ -118,7 +118,7 @@ const InputTaskFileGroup = ({ source }) => {
       className={classes.accordionHeader}
       classes={{ root: classes.accordionRoot }}
       defaultExpanded
-      data-error={!isSourceInCanvas} //this is for validation style
+      data-error={isSourceDeleted} //this is for validation style
       key={source.node_id}
     >
       <AccordionSummary
@@ -127,7 +127,7 @@ const InputTaskFileGroup = ({ source }) => {
         classes={{
           root: classes.accordionPadding
         }}
-        data-error={!isSourceInCanvas} //this is for validation style
+        data-error={isSourceDeleted} //this is for validation style
       >
         {renderAccordionLabel}
       </AccordionSummary>
@@ -140,7 +140,7 @@ const InputTaskFileGroup = ({ source }) => {
               isChecked={selectedSourceFiles?.includes(file.path)}
               targetLabel={source.node_name}
               targetNodeId={source.node_id}
-              isValid={!isSourceInCanvas}
+              isSourceDeleted={isSourceDeleted}
               key={file.path}
             />
           ))

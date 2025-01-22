@@ -88,6 +88,7 @@ const initialState = {
       OutputCopy: {},
       panelNavigationData:[],
       possibleSources: {},
+      deletedSources: [],
       versionDetails: {},
       isVectorValidationRequired: false,
       showOutputToggle: false
@@ -712,6 +713,9 @@ export const workspaceSlice = createSlice({
     setPossibleSources: (state, action) => {
       state.canvas.selectedNode.possibleSources = action.payload;
     },
+    setDeletedSources: (state, action) => {
+      state.canvas.selectedNode.deletedSources = [...action.payload];
+    },
     setOutdatePopup: (state,action) => {                      //managing canvas outdatd pop-up
       state.outdatedPopup = action.payload;
     },
@@ -793,6 +797,7 @@ export const {
   controlPanelOpen,
   controlPanelClose,
   setPossibleSources,
+  setDeletedSources,
   updateNodeStatusObject,
   resetNodeStatusObject,
   setIsTaskUpgradeInProgress,

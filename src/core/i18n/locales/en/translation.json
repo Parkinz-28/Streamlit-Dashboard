@@ -745,5 +745,7 @@
   "SubMapErrorMessage": "Submap selection not supported with multiple sources",
   "NodeUpgradeSuccessfull":"Node upgrades successfull",
   "SiteTitle": "Site Title",
-  "APIErrorMeesage": "Error occurred while fetching data."
+  "APIErrorMeesage": "Error occurred while fetching data.",
+  "SourceNotFound": "Source not found",
+  "SourceNotFoundText": "Input sources not found. Output may be compromised."
 }
