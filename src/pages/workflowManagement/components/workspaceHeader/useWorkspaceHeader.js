@@ -321,6 +321,7 @@ const useWorkspaceHeader = (props) => {
         handleConfirmationPopUp();
         break;
       case NODE_UPGRADE:
+        dispatch(controlPanelClose());
         setSearchParams({});
         setOpenTaskUpgradeDialog(true);
         break;
