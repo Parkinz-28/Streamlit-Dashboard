@@ -241,7 +241,7 @@ const styles = {
     minWidth: "45px",
     pointerEvents: "none",
     "&.fromCsv" : {
-      width: "45px%",
+      width: "45px",
     }
   }),
 }
