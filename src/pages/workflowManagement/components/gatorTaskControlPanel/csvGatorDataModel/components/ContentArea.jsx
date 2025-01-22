@@ -5,7 +5,7 @@ import CsvParameter from "./CsvParameter";
 const styles = {
   contentArea: css({
     flex: 1,
-    padding: "20px",
+    padding: "2px 16px",
     overflowY: "auto",
   }),
   parameterTables: css({

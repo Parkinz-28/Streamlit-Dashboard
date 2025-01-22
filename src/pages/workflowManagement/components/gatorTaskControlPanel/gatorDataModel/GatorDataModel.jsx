@@ -18,11 +18,11 @@ const styles = {
     border: `1px solid ${theme.colors.atmo4}`,
     padding: 0,
     width: '243px',
-    transform: "scale(0.97)"
-  }),
-  tableRowError: css({
-    border: `2px solid ${theme.colors.negative}`,
-    padding: 0,
+    transform: "scale(0.97)",
+    // Conditional border color when child has errors
+    "&:has(.table-column-error)": {
+      border: `1px solid ${theme.colors.negative}`,
+    },
   }),
   inputOutputContainer: css({
     marginTop: "5px",
@@ -78,7 +78,7 @@ function GatorDataModel(props) {
                   let cellKey = `${column.key}.${param.key}`;
                   return (
                     <td key={cellKey}
-                      className={param?.errors?.length? classes.tableRowError: classes.tableRow}
+                      className={styles.tableRow}
                       id={`cell_${paramIndex}_${index}`}>
                       <GatorTableCell 
                         key={`${column.key}.${param.key}`} 
