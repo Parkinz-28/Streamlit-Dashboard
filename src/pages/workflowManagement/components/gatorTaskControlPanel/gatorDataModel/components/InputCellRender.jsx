@@ -182,6 +182,12 @@ const styles = {
       border: `1px solid ${theme.colors.atmo4}`,
       width: "133px",
       cursor: "auto"
+    },
+    "&.fromCsv .HvBaseInput-inputRoot": {
+      width: "100% !important",
+    },
+    "&.fromCsv": {
+      width: "100%"
     }
   }),
   tooltipStyle: css({
@@ -209,6 +215,9 @@ const styles = {
     alignItems: "center",
     display: "flex",
     flex: "auto",
+    "&.fromCsv" : {
+      width: "45px",
+    }
   }),
   inputEditIconStyle: css({
     opacity: 0,
@@ -243,7 +252,8 @@ function InputCellRender({
   columnIndex,
   nodeType,
   pulledStatus,
-  handleBinidngBtnClick
+  handleBinidngBtnClick,
+  fromCsvDataModel,
 }) {
 
   const { t } = useTranslation();
@@ -311,7 +321,7 @@ function InputCellRender({
   };
 
   const gatorDataValueErrorsStyle = () => {
-    return data?.errors?.length ? classes.warningErrorStyle : `${classes.modelInputStyle} ${!readOnly && 'editable'}`;
+    return data?.errors?.length ? classes.warningErrorStyle : `${(fromCsvDataModel ? `${classes.modelInputStyle} fromCsv`: classes.modelInputStyle)} ${!readOnly && 'editable'}`;
   }
 
   const getBindingButtonForInputStyle = () => {
@@ -393,7 +403,7 @@ function InputCellRender({
           label={
             <HvOverflowTooltip data={param.guiunit} placement="top" className={classes.guiunitTooltip} />
           }
-          className={classes.labelParameter}
+          className={fromCsvDataModel ? `${classes.labelParameter} fromCsv` : classes.labelParameter}
         />
       )}
 
@@ -424,5 +434,6 @@ InputCellRender.propTypes = {
   columnIndex: PropTypes.number,
   column: PropTypes.object,
   pulledStatus: PropTypes.string,
-  handleBinidngBtnClick: PropTypes.func
+  handleBinidngBtnClick: PropTypes.func,
+  fromCsvDataModel: PropTypes.bool
 };

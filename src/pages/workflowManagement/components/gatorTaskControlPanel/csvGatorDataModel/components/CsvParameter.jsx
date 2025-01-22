@@ -83,6 +83,7 @@ const CsvParameter = ({
           nodeType={nodeType}
           pulledStatus={pulledStatus}
           readOnly={readOnly}
+          fromCsvDataModel={true}
         />
       </div>
       {/* Show error if there are validation issues */}
