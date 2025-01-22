@@ -38,6 +38,9 @@ const styles = {
   tableCell: css({
     display: "flex",
     width: 241,
+    "&.fromCsv": {
+      width: "100%"
+    }
   }),
   tableCellPublished: css({
     display: "flex",
@@ -117,6 +120,8 @@ function GatorTableCell({
   nodeType, 
   pulledStatus,
   readOnly,
+  fromCsvDataModel,
+  tableRowWidth
 }) {
 
   const { t } = useTranslation();
@@ -281,7 +286,7 @@ function GatorTableCell({
         if (isPublished) {
           return `${classes.tableCellPublished}`;
         } else {
-          return `${classes.tableCell}`;
+          return (fromCsvDataModel ? `${classes.tableCell} fromCsv` : `${classes.tableCell}`);
         }
       case taskNodeTypes.integrator:
         if (
@@ -292,8 +297,8 @@ function GatorTableCell({
         } else if (pulledStatus === integratorStatus.Latest) {
           return `${classes.tableCellPublished}`;
         } else {
-          return `${classes.tableCell}`;
-        }
+          return (fromCsvDataModel ? `${classes.tableCellFromCsv}` : `${classes.tableCell}`);
+        }  
     }
   };
 
@@ -395,6 +400,8 @@ function GatorTableCell({
         nodeType={nodeType}
         pulledStatus={pulledStatus}
         handleBinidngBtnClick={handleBinidngBtnClick} 
+        fromCsvDataModel={fromCsvDataModel}
+        tableRowWidth={tableRowWidth}
       />
     );
   }
@@ -440,4 +447,5 @@ GatorTableCell.propTypes = {
   nodeType: PropTypes.string,
   pulledStatus: PropTypes.string,
   readOnly: PropTypes.bool,
+  fromCsvDataModel: PropTypes.bool
 };
