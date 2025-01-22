@@ -266,12 +266,19 @@ const useWorkSpaceCanvas = () => {
                 workspaceId : workSpaceSliceInfo?.workSpaceId
             },
             onData:(res)=>{
-                let progress = res.data.data.fn_batch_upgrade_progress[0].progress;
-                const {queued,success, total_count} = progress;
-                if (queued !== null) {
-                    dispatch(setIsTaskUpgradeInProgress(true));
-                    dispatch(setBatchUpgradeProgress(`${success ?? 0}/${total_count}`));
-                } else {
+                let progress =
+                  res.data.data.fn_batch_upgrade_progress[0].progress;
+                const { cancelled, queued, success, total_count, in_progress } =
+                  progress;
+                if (cancelled > 0 && isTaskUpgradeInProgress) {
+                  displayErrorSnackBar(t("NodeUpgradesCancelled"));
+                  dispatch(setIsTaskUpgradeInProgress(false));
+                } else if (queued > 0 || in_progress > 0) {
+                  dispatch(setIsTaskUpgradeInProgress(true));
+                  dispatch(
+                    setBatchUpgradeProgress(`${success ?? 0}/${total_count}`)
+                  );
+                } else if (success === total_count) {
                   dispatch(setBatchUpgradeProgress(""));
                   if (isTaskUpgradeInProgress) {
                     displaySuccessSnackBar(t("NodeUpgradeSuccessfull"));

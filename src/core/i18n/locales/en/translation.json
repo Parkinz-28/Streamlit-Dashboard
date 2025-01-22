@@ -747,5 +747,7 @@
   "SiteTitle": "Site Title",
   "APIErrorMeesage": "Error occurred while fetching data.",
   "SourceNotFound": "Source not found",
-  "SourceNotFoundText": "Input sources not found. Output may be compromised."
+  "SourceNotFoundText": "Input sources not found. Output may be compromised.",
+  "NodeUpgradesCancelled": "Node upgrades cancelled",
+  "NodeUpgradesFailed": "Node upgrades failed"
 }

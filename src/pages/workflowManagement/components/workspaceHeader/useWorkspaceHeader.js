@@ -71,7 +71,6 @@ const useWorkspaceHeader = (props) => {
   const isPublished = useSelector((state) => state.workspaceStore.isPublished);
   const [cancelRequest] = useMutation(CANCEL_BATCH_REQUEST,{
     onCompleted:(res) => {
-      dispatch(setIsTaskUpgradeInProgress(false));
       props.getWorkspaceDetailsApi();
     }
   });
@@ -459,7 +458,9 @@ const useWorkspaceHeader = (props) => {
         variables:{
             workspaceid: workSpaceId
         }
-       });
+       }).catch(err => {
+          displayErrorSnackBar(t("NodeUpgradesFailed"));
+       });  
      }
   }
 
