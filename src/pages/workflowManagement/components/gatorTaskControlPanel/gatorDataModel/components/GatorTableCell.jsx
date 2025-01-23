@@ -40,7 +40,7 @@ const styles = {
     display: "flex",
     width: 241,
   }),
-  tableCellFromCsv: css({
+  tableCellFreeWidth: css({
     display: "flex",
     width: "100%",
   }),
@@ -290,7 +290,7 @@ function GatorTableCell({
         if (isPublished) {
           return `${classes.tableCellPublished}`;
         } else {
-          return (freeWidth ? `${classes.tableCellFromCsv}` : `${classes.tableCell}`);
+          return (freeWidth ? `${classes.tableCellFreeWidth}` : `${classes.tableCell}`);
         }
       case taskNodeTypes.integrator:
         if (
@@ -301,7 +301,7 @@ function GatorTableCell({
         } else if (pulledStatus === integratorStatus.Latest) {
           return `${classes.tableCellPublished}`;
         } else {
-          return (freeWidth ? `${classes.tableCellFromCsv}` : `${classes.tableCell}`);
+          return (freeWidth ? `${classes.tableCellFreeWidth}` : `${classes.tableCell}`);
         }  
     }
   };
