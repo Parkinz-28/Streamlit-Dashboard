@@ -118,19 +118,12 @@ CsvGatorDataModel.propTypes = {
   pulledStatus: PropTypes.string,
   nodeType: PropTypes.string,
   searchTerm: PropTypes.string,
-};
-
-CsvGatorDataModel.propTypes = {
-  readOnly: PropTypes.bool,
-  pulledStatus: PropTypes.string,
-  nodeType: PropTypes.string,
-  searchTerm: PropTypes.string,
-  selectedColumn: PropTypes.object.isRequired,
+  selectedColumn: PropTypes.object,
   selectedColumnIndex: PropTypes.number,
-  handleColumnSelect: PropTypes.func.isRequired,
-  filteredParams: PropTypes.array.isRequired,
-  transformedColumns: PropTypes.array.isRequired,
-  parameters: PropTypes.array.isRequired,
+  handleColumnSelect: PropTypes.func,
+  filteredParams: PropTypes.array,
+  transformedColumns: PropTypes.array,
+  parameters: PropTypes.array,
   t: PropTypes.func,
 };
 

@@ -49,10 +49,10 @@ const ContentArea = ({
 };
 
 ContentArea.propTypes = {
-  parameters: PropTypes.object.isRequired,
-  selectedColumn: PropTypes.object.isRequired,
-  selectedColumnIndex: PropTypes.number.isRequired,
-  nodeType: PropTypes.string.isRequired,
+  parameters: PropTypes.object,
+  selectedColumn: PropTypes.object,
+  selectedColumnIndex: PropTypes.number,
+  nodeType: PropTypes.string,
   pulledStatus: PropTypes.bool,
   readOnly: PropTypes.bool,
   onInputChange: PropTypes.func,

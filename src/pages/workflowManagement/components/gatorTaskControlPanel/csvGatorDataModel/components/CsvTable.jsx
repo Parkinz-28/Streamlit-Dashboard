@@ -3,6 +3,7 @@ import { css } from "@emotion/css";
 import { ICONS } from "@assets/icons/icons";
 import { theme } from "@hitachivantara/uikit-react-core";
 import { defaultAppTheme } from "@core/themes/defaultTheme";
+import PropTypes from "prop-types";
 
 const styles = {
   table: css({
@@ -76,7 +77,7 @@ const CsvTable = ({ tableData }) => {
       <thead>
         <tr>
           {columnHeaders.map((header, index) => (
-            <th key={index} className={styles.tableHeader}>
+            <th key={`header-${header}-${index}`} className={styles.tableHeader}>
               {header}
             </th>
           ))}
@@ -84,10 +85,10 @@ const CsvTable = ({ tableData }) => {
       </thead>
       <tbody>
         {tableBody.map((row, rowIndex) => (
-          <tr key={rowIndex}>
+          <tr key={`row-${rowIndex}`}>
             {row.map((cell, cellIndex) => (
               <td
-                key={cellIndex}
+                key={`cell-${rowIndex}-${cellIndex}`}
                 className={`${styles.tableCell} ${
                   rowIndex === tableBody.length - 1 ? styles.lastRowCell : "" // Remove border for last row
                 }`}
@@ -112,6 +113,10 @@ const CsvTable = ({ tableData }) => {
       </span>
     </div>
   );
+};
+
+CsvTable.propTypes = {
+  tableData: PropTypes.string,
 };
 
 export default CsvTable;

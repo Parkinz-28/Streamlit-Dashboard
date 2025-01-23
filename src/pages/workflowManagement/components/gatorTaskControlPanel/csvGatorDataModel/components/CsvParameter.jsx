@@ -1,8 +1,7 @@
-import React, { useState } from "react";
+import React from "react";
 import { css } from "@emotion/css";
 import CsvTable from "./CsvTable";
-import { HvTypography } from "@hitachivantara/uikit-react-core";
-import { theme } from "@hitachivantara/uikit-react-core";
+import { theme, HvTypography } from "@hitachivantara/uikit-react-core";
 import GatorTableCell from "../../gatorDataModel/components/GatorTableCell";
 import { useSelector } from "react-redux";
 import { ICONS } from "@assets/icons/icons";
@@ -12,7 +11,6 @@ import PropTypes from "prop-types";
 const styles = {
   parameterTable: css({
     padding: "8px",
-    marginBottom: "16px",
     backgroundColor: theme.colors.atmo1,
   }),
   parameterHeader: css({
