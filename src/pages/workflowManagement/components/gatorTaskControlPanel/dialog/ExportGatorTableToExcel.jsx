@@ -38,7 +38,6 @@ const ExportGatorTableToExcel = (props) => {
     }),
     dialogTitle: css({
       maxHeight: "68px",
-      paddingTop: "16px",
       "& .HvDialogTitle-textWithIcon": {
         marginLeft: 4
       }
@@ -150,9 +149,7 @@ const ExportGatorTableToExcel = (props) => {
         customIcon={<DocExcel />}
         className={styling.dialogTitle}
       >
-        <HvTypography variant="label">
-          {t("Export.ExportTableToExcel")}
-        </HvTypography>
+        {t("Export.ExportTableToExcel")}
       </HvDialogTitle>
 
       <HvDialogContent indentContent className={styling.dialogContentStyle}>

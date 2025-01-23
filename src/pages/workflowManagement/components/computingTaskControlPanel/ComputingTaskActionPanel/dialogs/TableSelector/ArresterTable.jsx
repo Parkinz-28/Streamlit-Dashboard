@@ -8,8 +8,7 @@ import {
   HvDialogContent,
   HvDialogTitle,
   HvLoading,
-  theme,
-  HvTypography
+  theme
 } from "@hitachivantara/uikit-react-core";
 import FirstTableSelector from "./Fragments/FirstTableSelector";
 import SecondTableSelector from "./Fragments/SecondTableSelector";
@@ -40,7 +39,6 @@ const styles = {
     },
     "& .HvDialog-closeButton": {
       minWidth: 30,
-      marginTop: -4,
       marginRight: -4
     },
   }),
@@ -138,7 +136,7 @@ const ArresterTable = (props) => {
         }
       >
         <HvDialogTitle className={styling.dialogTitle} customIcon={<Table />} variant="xxsTitle" >
-          <HvTypography variant="label">{!toggleTableArresterWindow ? t("Arrester.GeneralInputs") : t("ControlPanel.ARRESTERTABLE") }</HvTypography>
+          {!toggleTableArresterWindow ? t("Arrester.GeneralInputs") : t("ControlPanel.ARRESTERTABLE") }
         </HvDialogTitle>
         <HvDialogContent indentContent className={styling.dialogContent}>
           {!toggleTableArresterWindow ? (

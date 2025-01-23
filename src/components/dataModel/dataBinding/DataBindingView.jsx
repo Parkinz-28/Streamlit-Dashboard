@@ -51,10 +51,11 @@ const styles = {
     },
     "& .HvDialog-closeButton": {
       minWidth: "auto",
+      marginTop: "-4px"
     },
   }),
-  titleStyle: css({
-    height: 75,
+  titleIcon:css({
+    height:"16px"
   }),
   contentStyle: css({
     padding: "none",
@@ -621,7 +622,7 @@ const DataBindingView = (props) => {
     >
       <HvDialogTitle
         id="data-binding-title"
-        customIcon={<img alt="" src={ICONS.BINDTITLE} />}
+        customIcon={<img alt="" className={classes.titleIcon} src={ICONS.BINDTITLE} />}
         className={classes.titleStyle}
       >
         {`${t("DataBinding.BindingTitle")}${props.title}`}

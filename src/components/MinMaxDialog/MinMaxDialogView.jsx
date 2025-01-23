@@ -38,7 +38,6 @@ const styling = {
   }),
   dialogTitle: css({
     flex: "none !important",
-    padding: "20px"
   }),
   parameterEmpty: css({
     fontSize: "10px",

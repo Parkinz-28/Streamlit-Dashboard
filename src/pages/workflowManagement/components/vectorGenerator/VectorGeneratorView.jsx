@@ -214,7 +214,7 @@ const VectorGeneratorView = (props) => {
           id="data-binding-title"
           customIcon={<img alt="" src={ICONS.VECTORGENERATOR} />}
         >
-          <HvTypography variant="label">{`${t("ControlPanel.VectorGenerator")}`}</HvTypography>
+          {`${t("ControlPanel.VectorGenerator")}`}
         </HvDialogTitle>
         {!isPreviewMode ? (
           <HvDialogContent className={hasAnyParameters ? classes.contentStyle : classes.contentStyleNoParam}>

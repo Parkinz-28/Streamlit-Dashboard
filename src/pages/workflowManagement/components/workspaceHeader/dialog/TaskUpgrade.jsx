@@ -105,7 +105,7 @@ const TaskUpgrade = (props) => {
           minWidth="200px"
           justifyContent="space-between"
         >
-          <HvTypography variant="label">{t("TaskUpgrade.NodeUpgrade")}</HvTypography>
+          {t("TaskUpgrade.NodeUpgrade")}
           <HvTooltip
             title={t("TaskUpgrade.NodeUpgradeMsg")}
             classes={{ popper: styling.infoTooltip }}

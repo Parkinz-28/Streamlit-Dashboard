@@ -7,8 +7,7 @@ import {
   HvDialogActions,
   HvDialogContent,
   HvButton,
-  theme,
-  HvTypography
+  theme
 } from "@hitachivantara/uikit-react-core";
 import useAddEditColumnModel from "./useAddEditColumnModel";
 import { Fail } from "@hitachivantara/uikit-react-icons";
@@ -20,7 +19,6 @@ const styles = {
   dialog_style: css({
     "& .HvDialog-paper": {
       minWidth: 800,
-      minHeight: 400,
       marginTop: "15px",
       borderRadius: 4,
     },
@@ -94,7 +92,7 @@ const AddEditColumnModel = (props) => {
       id="add-edit-column-dialog-cross-btn"
     >
       <HvDialogTitle>
-        <HvTypography variant="label"> {isEdit ? t("ControlPanel.EditColumn") : t("ControlPanel.NewColumn")} </HvTypography> 
+        {isEdit ? t("ControlPanel.EditColumn") : t("ControlPanel.NewColumn")}
       </HvDialogTitle>
       <HvDialogContent className={classes.themeContainer}>
         <form onSubmit={handleSubmit(onCreateClickHandler)}>

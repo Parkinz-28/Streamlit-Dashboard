@@ -56,6 +56,7 @@ function FormulasWindow(props) {
       },
       "& .HvDialog-closeButton": {
         minWidth: 30,
+        marginTop: "-4px"
       },
     }),
     contentStyle: css({
@@ -139,9 +140,7 @@ function FormulasWindow(props) {
         customIcon={<img alt="formulaIcon" src={ICONS.FORMULAICON} />}
         className={classes.titleStyle}
       >
-          <HvTypography variant="label">
-          {t("Global.Formulas")}
-        </HvTypography> 
+        {t("Global.Formulas")}
        
       </HvDialogTitle>
       <HvDialogContent indentContent className={classes.contentStyle}>

@@ -106,15 +106,8 @@ const PublishDialogView = (props) => {
         mode="onBlur"
         autoComplete="off"
       >
-        <HvDialogTitle>
-          <HvTypography
-            id={"publish-dialog"}
-            variant="label"
-            className={styling.dialogStyles}
-          >
-            <Deploy />
-            {!isPublished ? t("WorkSpace.Publish") : t("WorkSpace.Published")}
-          </HvTypography>
+        <HvDialogTitle className={styling.dialogStyles} customIcon ={<Deploy />}>
+          {!isPublished ? t("WorkSpace.Publish") : t("WorkSpace.Published")}
         </HvDialogTitle>
 
         <HvDialogContent>

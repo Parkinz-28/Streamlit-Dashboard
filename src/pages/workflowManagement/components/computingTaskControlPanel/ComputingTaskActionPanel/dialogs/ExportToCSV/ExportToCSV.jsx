@@ -42,7 +42,6 @@ const ExportToCSV = (props) => {
       margin:0
     }),
     dialogTitle: css({
-      paddingTop: "20px",
       maxHeight:"fit-content"
     }),
     dialogSubTitle: css({
@@ -326,7 +325,6 @@ const ExportToCSV = (props) => {
   };
 
   return (
-    <>
       <HvDialog
         disableBackdropClick
         id="downloadDialog"
@@ -335,7 +333,7 @@ const ExportToCSV = (props) => {
         onClose={onDownloadCloseClick}
       >
         <HvDialogTitle customIcon={<DocCSV />} className={styling.dialogTitle}>
-          <HvTypography variant="xxsTitle">{t("ControlPanel.ExportToCSV")}</HvTypography>
+          {t("ControlPanel.ExportToCSV")}
         </HvDialogTitle>
 
         <div className={styling.switchBtn} id="exportSwitch">
@@ -407,7 +405,6 @@ const ExportToCSV = (props) => {
           </HvButton>
         </HvDialogActions>
       </HvDialog>
-    </>
   );
 };
 
