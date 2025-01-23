@@ -321,8 +321,15 @@ function InputCellRender({
   };
 
   const gatorDataValueErrorsStyle = () => {
-    return data?.errors?.length ? classes.warningErrorStyle : `${(fromCsvDataModel ? `${classes.modelInputStyle} fromCsv`: classes.modelInputStyle)} ${!readOnly && 'editable'}`;
-  }
+    if (data?.errors?.length) {
+      return classes.warningErrorStyle;
+    }
+    let baseStyle = fromCsvDataModel ? `${classes.modelInputStyle} fromCsv` : classes.modelInputStyle; 
+    if (!readOnly) {
+      baseStyle += ' editable';
+    }  
+    return baseStyle;
+  };
 
   const getBindingButtonForInputStyle = () => {
     if (pulledStatus === integratorStatus.Available) { return classes.bindingButton; }
