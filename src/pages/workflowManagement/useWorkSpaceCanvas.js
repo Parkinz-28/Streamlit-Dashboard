@@ -39,6 +39,7 @@ import {
     ACTIVE,
     CALCULATE,
     CONTEXT_CLICKED_FLAG,
+    STRING,
     RECALCULATE,
 } from "@core/constants";
 import {
@@ -1754,7 +1755,7 @@ const useWorkSpaceCanvas = () => {
                     setAddText(false);
                 }
                 if (ref.current && !ref.current.contains(event.target) && !NodeType) {
-                    let className = typeof event?.target?.className === 'string' ? event.target.className.split(" ") : [];
+                    let className = typeof event?.target?.className === STRING ? event.target.className.split(" ") : [];
                     let filteredClasses = className.filter((data) => data === TEXT_NODE_FONT_SIZE);
 
                     if (filteredClasses.length === 0) {

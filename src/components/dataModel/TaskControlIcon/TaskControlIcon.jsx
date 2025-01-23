@@ -4,7 +4,7 @@ import { css } from "@emotion/css";
 import PropTypes from "prop-types";
 import { HvTooltip, HvTypography, theme } from "@hitachivantara/uikit-react-core";
 import { integratorStatus, taskNodeTypes } from "@core/enums";
-import { MAX_TASK_NAME_LENGTH , NO_TAG,   MARK_SUCCESS } from "@core/constants";
+import { MAX_TASK_NAME_LENGTH , NO_TAG,   MARKSUCCESS } from "@core/constants";
 
 const TaskControlIcon = ({ Status, label, type, disabledTask, id ,station}) => {
     const styles = {
@@ -110,7 +110,7 @@ const TaskControlIcon = ({ Status, label, type, disabledTask, id ,station}) => {
     return (
         <div className={classes.parentBox}>
             <span
-                className={`${Status === MARK_SUCCESS
+                className={`${Status === MARKSUCCESS
                         ? classes.blueNodeStyle
                         : nodeExcutionStyle
                     } ${disabledTask ? classes.disablingText : ""}`}

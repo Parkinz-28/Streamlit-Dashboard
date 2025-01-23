@@ -5,7 +5,7 @@ import { useSearchParams } from 'react-router-dom';
 import { createSelector } from "@reduxjs/toolkit";
 import { useLazyQuery, useMutation, useSubscription } from "@apollo/client";
 import { taskExecutionStatus } from "@core/enums";
-import { DEFAULTVECTORTABNAME, MARK_SUCCESS,TSE_CONTROL_PANEL, EXPORT_TABLE_TO_EXCEL, HISTORY, EXPAND, ID, MCA } from "@core/constants";
+import { DEFAULTVECTORTABNAME, MARKSUCCESS,TSE_CONTROL_PANEL, EXPORT_TABLE_TO_EXCEL, HISTORY, EXPAND, ID, MCA } from "@core/constants";
 import { MARK_AS_COMPLETED, TASK_INSTANCE_HISTORY } from "@core/services/dataService/workSpace/mutations";
 import { GET_TASK_DETAILS, GET_LAST_AUDIT_SEEN } from "@core/services/dataService/workSpace/queries";
 import { GET_NODE_STATUS_ID } from "@core/services/dataService/workSpace/subscription.js";
@@ -50,7 +50,7 @@ const useTSETaskControlPanel = (props) => {
   const {label, description, taskId, taskName, nodeExecutionStatus, nodeDetails} = useSelector(getNodeDetails);
   const controlPanelType  =  useSelector((state) => state.workspaceStore.canvas.selectedNode?.additional_configuration?.ControlPanelType);
   const isTseControlPanel = controlPanelType === TSE_CONTROL_PANEL;
-  const [isEdit, setIsEdit] = useState(nodeExecutionStatus === t("Global.Success"));
+  const [isEdit, setIsEdit] = useState(nodeExecutionStatus === MARKSUCCESS);
 
   const [taskHistory] = useMutation(TASK_INSTANCE_HISTORY);
   const [markAsCompleted] = useMutation(MARK_AS_COMPLETED);
@@ -164,7 +164,7 @@ const useTSETaskControlPanel = (props) => {
     }).then((res) => {
       setTaskDescription(res?.data?.get_task_instance_data?.[0]?.task?.description)
       handlePanelResponseData(res, null);
-      setIsEdit(res?.data?.get_task_instance_data[0]?.current_status === MARK_SUCCESS)
+      setIsEdit(res?.data?.get_task_instance_data[0]?.current_status === MARKSUCCESS)
       dispatch(setNodeExecutionStatus(res?.data?.get_task_instance_data[0]?.current_status));
     }).catch((err) => {
       if(err){
@@ -288,7 +288,7 @@ const useTSETaskControlPanel = (props) => {
         }
       })
       setIsCalculating(false);
-      setIsEdit(res?.data?.get_task_instance_data[0]?.current_status === t("Global.Success"))
+      setIsEdit(res?.data?.get_task_instance_data[0]?.current_status === MARKSUCCESS )
       dispatch(setNodeExecutionStatus(res?.data?.get_task_instance_data[0]?.current_status));
     } catch (error) {
       setIsCalculating(false);   

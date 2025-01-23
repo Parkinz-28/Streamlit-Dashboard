@@ -3,6 +3,7 @@ import { useSelector, useDispatch } from "react-redux";
 import { setAutoScrollBar } from "../store/gatorSlice";
 import { useTranslation } from "react-i18next";
 import { applySearchOnParametersList } from '@core/utilities/searchDataModelUtilities';
+import { Horizontal, Vertical } from "@core/constants";
 
 
 
@@ -17,11 +18,11 @@ const useGatorDataModel = (props) => {
 
 
     useEffect(()=>{
-        if(rowColAutoScroll.current && autoScrollBar === t("ControlPanel.horizontal")){
+        if(rowColAutoScroll.current && autoScrollBar === Horizontal){
             rowColAutoScroll.current.scrollLeft += rowColAutoScroll.current.scrollWidth;
             dispatch(setAutoScrollBar(""));
         }
-        if(rowColAutoScroll.current && autoScrollBar === t("ControlPanel.vertical")){
+        if(rowColAutoScroll.current && autoScrollBar === Vertical){
             rowColAutoScroll.current.scrollTop += rowColAutoScroll.current.scrollHeight;
             dispatch(setAutoScrollBar(""));
         }
