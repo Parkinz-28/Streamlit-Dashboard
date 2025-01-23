@@ -108,7 +108,7 @@ const SettingsDashboard = () => {
       case "banner":
         return <BannerSettingsPage />;
       default:
-        return <div>{t("PageNotFound")}</div>;
+        return <GeneralSettingsPage />;
     }
   };
 

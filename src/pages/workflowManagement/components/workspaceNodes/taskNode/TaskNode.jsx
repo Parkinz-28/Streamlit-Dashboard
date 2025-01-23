@@ -74,16 +74,16 @@ const TaskNode = (props) => {
   } = useTaskNode(props);
 
   const nodeExecutionStatus =   useSelector((state) => state.workspaceStore.nodeStatusObject[props.id])
-  const Success = nodeExecutionStatus === taskExecutionStatus.Success;
-  const Fail = nodeExecutionStatus === taskExecutionStatus.Failed;
+  const success = nodeExecutionStatus === taskExecutionStatus.Success;
+  const fail = nodeExecutionStatus === taskExecutionStatus.Failed;
+  const queued = nodeExecutionStatus === taskExecutionStatus.Queued;
   const nodeStatus = nodeExecutionStatus ?? props?.data?.default_status;
   const { isCanvasLocked } = useCanvasLocked();
-  const deletedSources = statusData?.task_instance_execution[0]?.task_instance?.deleted_sources;
+  const nodeData = statusData?.task_instance_execution[0]?.task_instance;
 
   const isDeleted = useMemo(() => {
-    return deletedSources?.some((node) => node.source_node_id !== null);
+    return nodeData?.deleted_sources?.some((node) => node.source_node_id !== null);
   }, [statusData]);
-
   const styles = {
     executedStyle: css({
       position:"relative",
@@ -247,12 +247,12 @@ const TaskNode = (props) => {
       fontSize:"10px",
       left:"2px",
       color: `${
-        Success || Fail
+        success || fail
           ? theme.colors.atmo1
           : theme.colors.secondary
       }`,
       backgroundColor: `${
-        Success || Fail
+        success || fail
           ? "rgba(252,252,252,0.2)"
           : "rgba(62,62,62,0.1)"
       }`,
@@ -313,7 +313,7 @@ const TaskNode = (props) => {
   const badgeDisplay = (data) => {
     const overallData = [];
     let badgeColor = "";
-    if (data?.task_instance?.is_recalculation_needed) {
+    if (nodeData?.is_recalculation_needed && !queued) {
       badgeColor = theme.colors.warning_120;
       overallData.unshift({
         headingColor: theme.colors.warning_120,

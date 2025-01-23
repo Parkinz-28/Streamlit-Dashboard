@@ -75,6 +75,10 @@ function ParametersActionRow({
     setSelectedParamsMap(newSelectionMap);
   }
 
+  const areSelectedAndDefaultParamsSame = useMemo(() => {
+    Object.keys(selectedParamsMap).length === Object.keys(defaultParamsMap).length && Object.keys(selectedParamsMap).every((key) => key in defaultParamsMap);
+  }, [selectedParamsMap, defaultParamsMap]);
+
   // the current state of the select-all params checkbox (true / false / null)
   const allParameterCheckboxState = useMemo(() => {
     const allParameterKeys = parameterGroups.flatMap(grp => Object.keys(grp).filter(key => grp[key].type === PARAMETER));
@@ -118,7 +122,7 @@ function ParametersActionRow({
           onClick={() => setSelectedParamsMap({...defaultParamsMap})}
           variant="secondaryGhost"
           className={styling.resetButton}
-          disabled={!parameterGroups.length}
+          disabled={!parameterGroups.length || areSelectedAndDefaultParamsSame}
         >
           <img alt="" className={styling.resetIcon} src={ICONS.RESET_TO_DEFUALT} />
           {t("ControlPanel.Reset")}
