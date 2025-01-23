@@ -7,6 +7,7 @@ import { useSelector } from "react-redux";
 import { ICONS } from "@assets/icons/icons";
 import { defaultAppTheme } from "@core/themes/defaultTheme";
 import PropTypes from "prop-types";
+import { useTranslation } from "react-i18next";
 
 const styles = {
   parameterTable: css({
@@ -56,7 +57,8 @@ const CsvParameter = ({
 
   // Access the Redux store to get updated values
   const tableData = useSelector((state) => state.gatorStore.gatorDataValues ? state.gatorStore.gatorDataValues[cellKey] : "");  
-
+  const { t } = useTranslation();
+  
   return (
     <HvContainer className={styles.parameterTable}>
       {/* Header for the parameter */}
@@ -85,7 +87,7 @@ const CsvParameter = ({
           <div className={styles.errorIcon}>
             <img src={ICONS.DANGER} alt="Error Icon" />
           </div>
-          <span className={styles.errorText}>Invalid input</span>
+          <HvTypography className={styles.errorText}>{t("GatorModel.InvalidInput")}</HvTypography>
         </div>
       )}
       {/* Table to display the input data */}

@@ -131,22 +131,18 @@ function GatorTaskControlPanelView(props) {
           searchTerm={searchTerm}
           setSearchTerm={setSearchTerm}
         />
-        {(() => {
-          if (isLoading) {
-            return <HvLoading className={classes.loader} />;
-          }
-          if (isCsvAggregator) {
-            return (
-              <CsvGatorDataModel
-                readOnly={readOnly}
-                pulledStatus={pulledStatus}
-                nodeType={selectedTaskNodeDetails?.type}
-                searchTerm={searchTerm}
-                handleAutoBindResponse={handleAutoBindResponse}
-              />
-            );
-          }
-          return (
+        <>
+          {isLoading && <HvLoading className={classes.loader} />}
+          {!isLoading && isCsvAggregator && (
+            <CsvGatorDataModel
+              readOnly={readOnly}
+              pulledStatus={pulledStatus}
+              nodeType={selectedTaskNodeDetails?.type}
+              searchTerm={searchTerm}
+              handleAutoBindResponse={handleAutoBindResponse}
+            />
+          )}
+          {!isLoading && !isCsvAggregator && (
             <GatorDataModel
               readOnly={readOnly}
               pulledStatus={pulledStatus}
@@ -154,8 +150,8 @@ function GatorTaskControlPanelView(props) {
               handleAutoBindResponse={handleAutoBindResponse}
               searchTerm={searchTerm}
             />
-          );
-        })()}
+          )}
+        </>
       </HvPanel>
       <AddEditColumnModel />
     </>

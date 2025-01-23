@@ -6,6 +6,7 @@ import {
   HvEmptyState,
   HvVerticalNavigation,
   HvVerticalNavigationTree,
+  HvTypography,
 } from "@hitachivantara/uikit-react-core";
 import { Info } from "@hitachivantara/uikit-react-icons";
 import ContentArea from "./components/ContentArea";
@@ -36,32 +37,8 @@ const styles = {
   navigationWidth: css({
     maxWidth: "25%",
     width: "15%",
-    padding: "0px, 0px, 24px, 16px",
-    gap: "24px",
-    overflowY: "auto",
-    maxHeight: "100vh",
-    "&.HvVerticalNavigationTreeViewItem-content": {
-      display: "flex",
-    },
     "& .HvVerticalNavigationTreeViewItem-label > .HvOverflowTooltip-tooltipAnchor": {
       width: "100%",
-    },
-    "& .HvVerticalNavigationTreeViewItem-selected>.HvVerticalNavigationTreeViewItem-content":{
-      position: 'relative',
-      borderRadius: '6px',
-      backgroundColor: 'white',
-      fontWeight: 'bold',
-      borderLeft: 'none',
-      '&::before': {
-        content: "''",
-        position: 'absolute',
-        left: '0',
-        top: '0',
-        bottom: '0',
-        width: '3px',
-        backgroundColor: theme.colors.secondary,
-        borderRadius: '0',
-      },
     },
     backgroundColor: theme.colors.atmo2,
   }),
@@ -82,7 +59,7 @@ const styles = {
   }),
 };
 
-function CsvGatorDataModel(props) {
+function CsvGatorDataModel({ readOnly, pulledStatus, nodeType, searchTerm, handleAutoBindResponse }) {
   const {
     t,
     selectedColumn,
@@ -90,13 +67,7 @@ function CsvGatorDataModel(props) {
     handleColumnSelect,
     filteredParams,
     transformedColumns,
-    parameters,
-    searchTerm,
-    readOnly,
-    pulledStatus,
-    nodeType,
-    handleAutoBindResponse
-  } = useCsvGatorDataModel(props);
+  } = useCsvGatorDataModel({ readOnly, pulledStatus, nodeType, searchTerm });
 
   const dispatch = useDispatch();
 
@@ -104,7 +75,7 @@ function CsvGatorDataModel(props) {
     dispatch(displayAutoBind({ includeAutoSaveDraft: false, selectedTargetColumn: column?.sourceDisplayName, callBackFunc: handleAutoBindResponse }));
   }
 
-  const getContentArea = () => (
+  const renderContentArea = () => (
     <ContentArea
       parameters={filteredParams} // Passing filtered parameters
       selectedColumn={selectedColumn}
@@ -129,7 +100,7 @@ function CsvGatorDataModel(props) {
             ...column,
             label: (
               <div className={styles.columnButtonWrapper}>
-                <span>{column.label}</span>
+                <HvTypography>{column.label}</HvTypography>
                 {!readOnly && (
                   <HvButtonWrapper
                     variant="secondaryGhost"
@@ -151,7 +122,7 @@ function CsvGatorDataModel(props) {
 
       <div className={styles.inputOutputContainer}>
         {/* Show content area if parameters are available */}
-        {filteredParams.length > 0 && getContentArea()}
+        {filteredParams.length > 0 && renderContentArea()}
 
         {/* Show empty message when no parameters match search */}
         {filteredParams.length === 0 && parameters && searchTerm && (
@@ -172,13 +143,7 @@ CsvGatorDataModel.propTypes = {
   pulledStatus: PropTypes.string,
   nodeType: PropTypes.string,
   searchTerm: PropTypes.string,
-  selectedColumn: PropTypes.object,
-  selectedColumnIndex: PropTypes.number,
-  handleColumnSelect: PropTypes.func,
-  filteredParams: PropTypes.array,
-  transformedColumns: PropTypes.array,
-  parameters: PropTypes.array,
-  t: PropTypes.func,
+  handleAutoBindResponse: PropTypes.func,
 };
 
 export default React.memo(CsvGatorDataModel);

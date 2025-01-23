@@ -16,8 +16,12 @@ export const useCsvGatorDataModel = (props) => {
   const [selectedColumn, setSelectedColumn] = useState(
     columns.length > 0 ? columns[0] : null
   );
-  const [selectedColumnIndex, setSelectedColumnIndex] = useState(0);
 
+  // Derive selectedColumnIndex from selectedColumn using useMemo
+  const selectedColumnIndex = useMemo(() => {
+    const foundIndex = columns.findIndex((col) => col === selectedColumn);
+    return foundIndex !== -1 ? foundIndex : 0;
+  }, [selectedColumn, columns]);
 
   const transformedColumns = columns.map((col, index) => ({
     id: col.key,
@@ -28,10 +32,9 @@ export const useCsvGatorDataModel = (props) => {
   const handleColumnSelect = (data) => {
     const selectedItem = columns.find((col) => col.key === data.id);
     if (selectedItem) {
-    setSelectedColumn(selectedItem);
-    setSelectedColumnIndex(transformedColumns.findIndex((item) => item.id === data.id));
-    console.log('Selected column and index passed to CsvGatorDataModel:', selectedItem, data.id);
-  }}
+      setSelectedColumn(selectedItem);
+    }
+  };
 
   // Filter parameters based on the search term
   const filteredParams = useMemo(() => {

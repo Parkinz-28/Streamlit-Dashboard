@@ -1,9 +1,10 @@
 import React from "react";
 import { css } from "@emotion/css";
 import { ICONS } from "@assets/icons/icons";
-import { theme } from "@hitachivantara/uikit-react-core";
+import { HvTypography, theme } from "@hitachivantara/uikit-react-core";
 import { defaultAppTheme } from "@core/themes/defaultTheme";
 import PropTypes from "prop-types";
+import { useTranslation } from "react-i18next";
 
 const styles = {
   table: css({
@@ -25,7 +26,6 @@ const styles = {
   }),
   tableCell: css({
     padding: "10px 16px",
-    textAlign: "left",
     borderBottom: `1px solid ${defaultAppTheme.hv.palette.accent.acce7}`,
   }),
   lastRowCell: css({
@@ -60,6 +60,7 @@ const styles = {
 };
 
 const CsvTable = ({ tableData }) => {
+  const { t } = useTranslation();
   const tableDataString = tableData ? String(tableData) : "";
   const rows = tableDataString
     ? tableDataString.split(";").map((row) => row.split(",").map((cell) => cell.trim()))
@@ -103,10 +104,10 @@ const CsvTable = ({ tableData }) => {
         alt="No Data Icon"
         src={ICONS.TABLE}
       />
-      <span className={styles.noDataText}>No table data</span>
-      <span className={styles.noDataSubtext}>
-        Enter vector/matrix data to generate table
-      </span>
+      <HvTypography className={styles.noDataText}>{t("GatorModel.NoTableData")}</HvTypography>
+      <HvTypography className={styles.noDataSubtext}>
+        {t("GatorModel.EnterVector/matrixDataToGenerateTable")}
+      </HvTypography>
     </div>
   );
 };
