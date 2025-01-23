@@ -20,7 +20,7 @@ const styles = {
     width: '243px',
     transform: "scale(0.97)",
     // Conditional border color when child has errors
-    "&:has(.table-column-error)": {
+    "&:has(.tableColumnCellError)": {
       border: `1px solid ${theme.colors.negative}`,
     },
   }),

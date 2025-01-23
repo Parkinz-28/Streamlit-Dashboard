@@ -12,6 +12,10 @@ import ContentArea from "./components/ContentArea";
 import PropTypes from "prop-types";
 import { css } from "@emotion/css";
 import { useCsvGatorDataModel } from "./useCsvGatorDataModel";
+import { ICONS } from "@assets/icons/icons";
+import { HvButtonWrapper } from "@core/controls/Wrappers";
+import { displayAutoBind } from "@components/dataModel/autoBind/store/autoBindSlice";
+import { useDispatch } from "react-redux";
 
 const styles = {
   container: css({
@@ -36,7 +40,13 @@ const styles = {
     gap: "24px",
     overflowY: "auto",
     maxHeight: "100vh",
-     "& .HvVerticalNavigationTreeViewItem-selected>.HvVerticalNavigationTreeViewItem-content":{
+    "&.HvVerticalNavigationTreeViewItem-content": {
+      display: "flex",
+    },
+    "& .HvVerticalNavigationTreeViewItem-label > .HvOverflowTooltip-tooltipAnchor": {
+      width: "100%",
+    },
+    "& .HvVerticalNavigationTreeViewItem-selected>.HvVerticalNavigationTreeViewItem-content":{
       position: 'relative',
       borderRadius: '6px',
       backgroundColor: 'white',
@@ -51,10 +61,25 @@ const styles = {
         width: '3px',
         backgroundColor: theme.colors.secondary,
         borderRadius: '0',
-      }
+      },
     },
     backgroundColor: "#F4F5F5",
-    }),
+  }),
+  columnButtonWrapper: css({
+    display: "flex",
+    justifyContent: "space-between",
+    alignItems: "center",
+    padding: "0 0 0 8px",
+  }),
+  autoBindIcon: css({
+    width: "32px",
+    height: "32px",
+    cursor: "pointer",
+  }),
+  bindingBtn: css({
+    minWidth: "32px",
+    padding: "0px",
+  }),
 };
 
 function CsvGatorDataModel(props) {
@@ -70,7 +95,14 @@ function CsvGatorDataModel(props) {
     readOnly,
     pulledStatus,
     nodeType,
+    handleAutoBindResponse
   } = useCsvGatorDataModel(props);
+
+  const dispatch = useDispatch();
+
+  const autoBindClickHandler = (column) => {
+    dispatch(displayAutoBind({ includeAutoSaveDraft: false, selectedTargetColumn: column?.sourceDisplayName, callBackFunc: handleAutoBindResponse }));
+  }
 
   const getContentArea = () => (
     <ContentArea
@@ -90,8 +122,30 @@ function CsvGatorDataModel(props) {
         <HvVerticalNavigationTree
           defaultExpanded
           selected={selectedColumn?.key}
-          onChange={(event, data) => {handleColumnSelect(data)}}
-          data={transformedColumns}
+          onChange={(event, data) => {
+            handleColumnSelect(data);
+          }}
+          data={transformedColumns.map((column) => ({
+            ...column,
+            label: (
+              <div className={styles.columnButtonWrapper}>
+                <span>{column.label}</span>
+                {!readOnly && (
+                  <HvButtonWrapper
+                    variant="secondaryGhost"
+                    onClick={() => autoBindClickHandler(column)}
+                    className={styles.bindingBtn}
+                  >
+                    <img
+                      alt="Auto-bind"
+                      src={ICONS.AUTOBIND}
+                      className={styles.autoBindIcon}
+                    />
+                  </HvButtonWrapper>
+                )}
+              </div>
+            ),
+          }))}
         />
       </HvVerticalNavigation>
 

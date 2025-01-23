@@ -24,6 +24,7 @@ import DataBindingView from "@components/dataModel/dataBinding/DataBindingView";
 import BindingCellRender from './BindingCellRender';
 import { extractAliasName, wrapAlias } from '@core/utilities/metaDataUtilities';
 import metaDataService from "@core/utilities/metaDataService";
+import clsx from "clsx";
 
 const styles = {
   tableRow: css({
@@ -41,6 +42,9 @@ const styles = {
     "&.fromCsv": {
       width: "100%"
     }
+  }),
+  tableColumnCell: css({
+    width: "100%"
   }),
   tableCellPublished: css({
     display: "flex",
@@ -406,7 +410,7 @@ function GatorTableCell({
   }
 
   return (
-    <div className={data?.errors?.length ? "table-column-error" : ""}>
+    <div className={clsx(styles.tableColumnCell, data?.errors?.length ? "tableColumnCellError" : "")}>
       <div className={cellStyling()}>
         {renderCell()}
       </div>

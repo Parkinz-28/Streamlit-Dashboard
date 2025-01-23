@@ -142,6 +142,7 @@ function GatorTaskControlPanelView(props) {
                 pulledStatus={pulledStatus}
                 nodeType={selectedTaskNodeDetails?.type}
                 searchTerm={searchTerm}
+                handleAutoBindResponse={handleAutoBindResponse}
               />
             );
           }
