@@ -14,7 +14,7 @@ import { useTranslation } from "react-i18next";
 import { Controller } from "react-hook-form";
 import usePublishDialog from "./usePublishDialog";
 import { HvTextAreaWrapper, HvSwitchWrapper, HvButtonWrapper } from '@core/controls/Wrappers';
-import { AccessData } from '@core/controlAccessIds';
+import { AccessData, AccessType } from '@core/controlAccessIds';
 import { css } from '@emotion/css';
 
 const styles = {
@@ -138,12 +138,13 @@ const PublishDialogView = (props) => {
             render={({ field: { name } }) => (
               <HvTextAreaWrapper 
                 accessId= {AccessData.publishNotes.accessId} 
+                accessType= {AccessType.readOnly}
+                orAccess= {isPublished && isEyeCanvasPublished}
                 hideCounter
                 blockMax
                 className={styling.textArea}
                 defaultValue={isEyeCanvasPublished === true ? '' : releasedNotes?.trim()}
                 onBlur={(e) => getReleaseNotes(e)}
-                readOnly={isPublished && !isEyeCanvasPublished}
                 label={t("ReleaseNotes")}
                 status={parseStatus(name)}
                 statusMessage={parseStatusMessage(name)}
