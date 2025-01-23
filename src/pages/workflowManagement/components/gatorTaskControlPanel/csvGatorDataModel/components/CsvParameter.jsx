@@ -1,7 +1,7 @@
 import React from "react";
 import { css } from "@emotion/css";
 import CsvTable from "./CsvTable";
-import { theme, HvTypography } from "@hitachivantara/uikit-react-core";
+import { theme, HvContainer, HvTypography } from "@hitachivantara/uikit-react-core";
 import GatorTableCell from "../../gatorDataModel/components/GatorTableCell";
 import { useSelector } from "react-redux";
 import { ICONS } from "@assets/icons/icons";
@@ -16,15 +16,11 @@ const styles = {
   parameterHeader: css({
     fontWeight: "bold",
     marginBottom: "8px",
-    fontSize: "14px",
     color: theme.colors.secondary,
   }),
   tableRow: css({
-    display: "flex",
-    flexDirection: "row",
-    border: "1px solid #6C6B6B",
+    border: `1px solid ${theme.colors.atmo4}`,
     borderRadius: "6px",
-    alignItems: "center",
     marginBottom: "8px",
   }),
   errorIcon: css({
@@ -39,11 +35,10 @@ const styles = {
     display: "flex",
     alignItems: "center",
     color: defaultAppTheme.hv.palette.semantic.sema4,
-    fontSize: "12px",
+    fontSize: theme.fontSizes.sm,
     fontStyle: "normal",
     fontWeight: "400",
     lineHeight: "21px",
-    letterSpacing: "0.36px",
     marginBottom: "8px",
   }),
 };
@@ -63,7 +58,7 @@ const CsvParameter = ({
   const tableData = useSelector((state) => state.gatorStore.gatorDataValues ? state.gatorStore.gatorDataValues[cellKey] : "");  
 
   return (
-    <div className={styles.parameterTable}>
+    <HvContainer className={styles.parameterTable}>
       {/* Header for the parameter */}
       <HvTypography className={styles.parameterHeader}>
         {param.targetDisplayName}
@@ -95,7 +90,7 @@ const CsvParameter = ({
       )}
       {/* Table to display the input data */}
       <CsvTable tableData={tableData?.value} />
-    </div>
+    </HvContainer>
   );
 };
 

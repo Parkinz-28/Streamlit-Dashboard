@@ -1,18 +1,14 @@
 import React from "react";
 import { css } from "@emotion/css";
-import CsvParameter from "./CsvParameter"; 
+import CsvParameter from "./CsvParameter";
 import PropTypes from "prop-types";
+import { HvContainer, HvGrid } from "@hitachivantara/uikit-react-core";
 
 const styles = {
   contentArea: css({
     flex: 1,
     padding: "2px 16px",
     overflowY: "auto",
-  }),
-  parameterTables: css({
-    display: "grid",
-    gridTemplateColumns: "repeat(3, 1fr)",
-    gap: "16px",
   }),
 };
 
@@ -26,25 +22,26 @@ const ContentArea = ({
   onInputChange,
 }) => {
   return (
-    <div className={styles.contentArea}>
-      <div className={styles.parameterTables}>
+    <HvContainer className={styles.contentArea}>
+      <HvGrid container spacing={2}>
         {parameters.map((param, paramIndex) => (
-          <CsvParameter
-            key={param.key}
-            param={param}
-            columnKey={selectedColumn.key}
-            nodeType={nodeType}
-            pulledStatus={pulledStatus}
-            readOnly={readOnly}
-            onInputChange={onInputChange}
-            column={selectedColumn}
-            cellKey={`${selectedColumn.key}.${param.key}`}
-            paramIndex={paramIndex}
-            columnIndex={selectedColumnIndex}
-          />
+          <HvGrid key={param.key} item xs={12} sm={6} md={4}>
+            <CsvParameter
+              param={param}
+              columnKey={selectedColumn.key}
+              nodeType={nodeType}
+              pulledStatus={pulledStatus}
+              readOnly={readOnly}
+              onInputChange={onInputChange}
+              column={selectedColumn}
+              cellKey={`${selectedColumn.key}.${param.key}`}
+              paramIndex={paramIndex}
+              columnIndex={selectedColumnIndex}
+            />
+          </HvGrid>
         ))}
-      </div>
-    </div>
+      </HvGrid>
+    </HvContainer>
   );
 };
 

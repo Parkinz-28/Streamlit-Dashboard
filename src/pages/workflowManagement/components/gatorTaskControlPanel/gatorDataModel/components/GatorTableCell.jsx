@@ -27,15 +27,6 @@ import metaDataService from "@core/utilities/metaDataService";
 import clsx from "clsx";
 
 const styles = {
-  tableRow: css({
-    border: `1px solid ${theme.colors.atmo4}`,
-    padding: 0,
-    width: '243px'
-  }),
-  tableRowError: css({
-    border: `1px solid ${theme.colors.negative}`,
-    padding: 0,
-  }),
   tableCell: css({
     display: "flex",
     width: 241,

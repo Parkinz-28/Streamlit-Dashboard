@@ -17,18 +17,16 @@ const styles = {
     overflow: "hidden",
   }),
   tableHeader: css({
-    backgroundColor: "#f4f5f5",
+    backgroundColor: theme.colors.atmo2,
     fontWeight: "bold",
     padding: "8px 16px",
     textAlign: "left",
     borderBottom: `1px solid ${defaultAppTheme.hv.palette.accent.acce7}`,
-    fontSize: "14px",
   }),
   tableCell: css({
     padding: "10px 16px",
     textAlign: "left",
     borderBottom: `1px solid ${defaultAppTheme.hv.palette.accent.acce7}`,
-    fontSize: "14px", 
   }),
   lastRowCell: css({
     borderBottom: "none",
@@ -40,7 +38,7 @@ const styles = {
     justifyContent: "center",
     width: "100%",
     padding: "16px",
-    border: "1px solid #D1D1D1",
+    border: `1px solid ${theme.colors.atmo4}`,
     borderRadius: "4px",
     boxSizing: "border-box",
     gap: "16px",
@@ -52,13 +50,11 @@ const styles = {
   }),
   noDataText: css({
     color: theme.colors.secondary,
-    fontSize: "16px",
     fontStyle: "normal",
     fontWeight: "600",
     lineHeight: "24px",
   }),
   noDataSubtext: css({
-    fontSize: "14px",
     color: theme.colors.secondary,
   }),
 };

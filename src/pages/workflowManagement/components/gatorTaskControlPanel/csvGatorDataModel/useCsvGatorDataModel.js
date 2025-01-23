@@ -35,7 +35,7 @@ export const useCsvGatorDataModel = (props) => {
 
   // Filter parameters based on the search term
   const filteredParams = useMemo(() => {
-    return applySearchOnParametersList(parameters, searchTerm);
+    return applySearchOnParametersList(parameters, searchTerm, nodeType);
   }, [parameters, searchTerm]);
 
   return {

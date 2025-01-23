@@ -63,7 +63,7 @@ const styles = {
         borderRadius: '0',
       },
     },
-    backgroundColor: "#F4F5F5",
+    backgroundColor: theme.colors.atmo2,
   }),
   columnButtonWrapper: css({
     display: "flex",
