@@ -73,10 +73,10 @@ const DownloadAssetDialog = (props) => {
         onClose={isLoading ? null : onDownloadCloseClick}
       >
         <HvDialogTitle className={styling.dialogTitle}>
-          <HvTypography id="DownloadAssetsBtn" variant="label">{t("DownloadAssets")}</HvTypography>
+          <HvTypography id="DownloadAssetsBtn" variant="xxsTitle">{t("ControlPanel.DownloadAssets")}</HvTypography>
         </HvDialogTitle>
         <HvTypography className={styling.dialogSubTitle}>
-          {t("DownloadAssetsSubTitle")}
+          {t("ControlPanel.DownloadAssetsSubTitle")}
         </HvTypography>
 
         <HvDialogContent className={styling.dialogBorder} indentContent>
@@ -101,7 +101,7 @@ const DownloadAssetDialog = (props) => {
             disabled={isLoading}
             onClick={onDownloadCloseClick}
           >
-            {t("Cancel")}
+            {t("Buttons.Cancel")}
           </HvButton>
           <HvButton
             id="download"
@@ -114,7 +114,7 @@ const DownloadAssetDialog = (props) => {
               }
             }}
           >
-            {isLoading ? t("DownloadingFiles") : t("Download")}
+            {isLoading ? t("Buttons.DownloadingFiles") : t("Buttons.Download")}
           </HvButton>
         </HvDialogActions>
       </HvDialog>

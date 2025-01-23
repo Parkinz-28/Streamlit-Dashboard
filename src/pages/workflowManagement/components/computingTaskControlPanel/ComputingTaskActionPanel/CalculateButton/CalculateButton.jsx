@@ -99,29 +99,29 @@ function CalculateButton(props) {
     let message = "";
     switch (executionStatus) {
       case taskExecutionStatus.Initiated:
-        message = t("Initiated");
+        message = t("ControlPanel.Initiated");
         break;
       case taskExecutionStatus.FailedToInitiate:
-        message = t("FailedToInitiate");
+        message = t("ControlPanel.FailedToInitiate");
         break;
       case taskExecutionStatus.Queued:
-        message = t("Queued");
+        message = t("Buttons.Queued");
         break;
       case taskExecutionStatus.Calculating:
-        message = t("Calculating");
+        message = t("Buttons.Calculating");
         break;
       case taskExecutionStatus.Success:
-        message = t("ExecutationSuccess");
+        message = t("Buttons.ExecutationSuccess");
         break;
       case taskExecutionStatus.Failed:
-        message = t("ExecutationFailed");
+        message = t("Buttons.ExecutationFailed");
         break;
     }
     return message;
   };
 
   const exportToCSVRender = additionalConfigurationDetails?.IsFileProcessor ? [] : [{
-    label: t("ExportToCSV"),
+    label: t("ControlPanel.ExportToCSV"),
     name: EXPORT_TO_CSV,
     disabled: executionStatus === taskExecutionStatus.Failed,
     icon: <DocCSV />,
@@ -129,7 +129,7 @@ function CalculateButton(props) {
 
   const dropDownMenus =[
   {
-    label: t("TaskHistoryLabel"),
+    label: t("ControlPanel.TaskHistoryLabel"),
     id: "TaskHistoryLabelBtn",
     name: TASK_HISTORY,
     icon: (
@@ -139,7 +139,7 @@ function CalculateButton(props) {
    ...(executionStatus === taskExecutionStatus.Success || executionStatus === taskExecutionStatus.Failed ? 
   [
     {
-      label: t("DownloadAssets"),
+      label: t("ControlPanel.DownloadAssets"),
       name: DOWNLOAD_ASSETS,
       icon: <Download />,
       id: "DownloadAssetsBtn"
@@ -163,20 +163,20 @@ function CalculateButton(props) {
               id="new_calculation"
               variant="secondarySubtle"
               startIcon={<Add />}
-              aria-label={t("Add")}
+              aria-label={t("Buttons.Add")}
               onClick={enableInputControlPanel}
             >
-              {t("NewCalculation")}
+              {t("Buttons.NewCalculation")}
             </HvButtonWrapper>
           ) : ( !isCanvasLocked &&
             <HvButtonWrapper accessId ={AccessData.calculate.accessId} accessType={numberOfFiles === 0 || inFiles?.value === null || inFiles?.value?.length === 0 ? AccessType.enablement : AccessType.visibility} andAccess={checkAllStatus}
               id="calculate"
               variant="primary"
-              aria-label={t("Play")}
+              aria-label={t("ControlPanel.Play")}
               onClick={handleCalculate}
             >
               <img alt="" src={ICONS.PLAY} className={classes.playButton}></img>
-              {t("Calculate")}
+              {t("Global.Calculate")}
             </HvButtonWrapper>
           )} 
            <HvDropDownMenu
@@ -210,7 +210,7 @@ function CalculateButton(props) {
               }}
               variant="semantic"
             >
-              {t("Cancel")}
+              {t("Buttons.Cancel")}
             </HvButtonWrapper>
           )}
         </>

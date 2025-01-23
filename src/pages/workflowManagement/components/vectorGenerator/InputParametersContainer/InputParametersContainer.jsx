@@ -239,15 +239,15 @@ const InputParametersContainer = (props) => {
             <img
               className={classes.imagePadding}
               src={ICONS.NOPARAMETERS}
-              alt={`${t("NoParametres")}`}
+              alt={`${t("ControlPanel.NoParametres")}`}
             />
             <HvTypography
               className={classes.textPadding}
               variant="disabledText"
             >
-              {t("NoParametres")}
+              {t("ControlPanel.NoParametres")}
             </HvTypography>
-          </div> : !props.showNoParameters && t("Parameter")}
+          </div> : !props.showNoParameters && t("ControlPanel.Parameter")}
         </HvTypography>
       </div>
       <div className={classes.parameterSettings}>{Parameters}</div>

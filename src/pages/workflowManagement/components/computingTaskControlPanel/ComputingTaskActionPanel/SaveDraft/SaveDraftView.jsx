@@ -40,7 +40,7 @@ const SaveDraftView = (props) => {
         aria-label="Save"
         onClick={handleSaveDraftClick}
       >
-       {!buttonLoader && t("SaveDraft")}
+       {!buttonLoader && t("Buttons.SaveDraft")}
       </HvButtonWrapper>
   );
 };

@@ -50,7 +50,7 @@ const FileInputSection = () => {
     <div>
       <HvButtonWrapper className={classes.editSourceBtn} variant="semantic" accessType={AccessType.visibility} orAccess={!isVisibleEditSources}>
         <img alt="sources-edit-btn-icon" src={ICONS.NO_PARAMETER_BLACK} className={classes.editSourceBtnIcon} />
-        {t("EditSources")}
+        {t("ControlPanel.EditSources")}
       </HvButtonWrapper>
     </div>
   );
@@ -64,7 +64,7 @@ const FileInputSection = () => {
       <div className={classes.inputOutputBanner}>
         <div className={classes.bannerLeftAlign}>
           <img src={ICONS.INPUTICON} alt="input-icon" />
-          <HvTypography>{t("Inputs")}</HvTypography>
+          <HvTypography>{t("Global.Inputs")}</HvTypography>
         </div>
         <div className={classes.bannerRightAlign}>
           {<SourceListDropdownView buttonHeader={editSourceButton} isEdit={true} />}

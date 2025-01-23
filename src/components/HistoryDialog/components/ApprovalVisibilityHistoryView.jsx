@@ -16,16 +16,16 @@ const ApprovalVisibilityHistoryView = (props) => {
 
     switch (auditTracingData.action) {
         case approvalVisibilityActions.VISIBILITY_REQUEST_APPROVED:
-            auditMessage = t("ApproveChangeVisibility");
+            auditMessage = t("Projects.ApproveChangeVisibility");
             break;
         case approvalVisibilityActions.VISIBILITY_REQUEST_REJECTED:
-            auditMessage = t("RejectChangeVisibility");
+            auditMessage = t("Projects.RejectChangeVisibility");
             break;
         case approvalVisibilityActions.VISIBILITY_REQUEST_CANCELLED:
-            auditMessage = t("CancelChangeVisibility");
+            auditMessage = t("Projects.CancelChangeVisibility");
             break;
         case approvalVisibilityActions.VISIBILITY_REQUEST_CREATED:
-            auditMessage = t("RequestedChangeVisibility");
+            auditMessage = t("Projects.RequestedChangeVisibility");
             break;
         default:
             auditMessage = "";

@@ -74,7 +74,7 @@ function TSETaskControlPanelView(props) {
   const dropDownMenus = (isEdit === true) ? 
   [
     {
-      label: t("TaskHistoryLabel"),
+      label: t("ControlPanel.TaskHistoryLabel"),
       id: "TaskHistoryLabelBtn",
       name: TASK_HISTORY,
       icon: (
@@ -82,14 +82,14 @@ function TSETaskControlPanelView(props) {
       )
     },
     {
-      label: t("ExportExcel"),
+      label: t("ControlPanel.ExportExcel"),
       name: EXPORT_TABLE_TO_EXCEL,
       icon: <DocExcel />,
       id: "ExportExcelBtn"
     },
   ] : [
     {
-      label: t("TaskHistoryLabel"),
+      label: t("ControlPanel.TaskHistoryLabel"),
       id: "TaskHistoryLabelBtn",
       name: TASK_HISTORY,
       icon: (
@@ -161,7 +161,7 @@ function TSETaskControlPanelView(props) {
                   variant="label"
                   className={classes.taskGroupTitle}
                 >
-                  {t("DerivedFrom")}: {taskName} {t("v")}
+                  {t("ControlPanel.DerivedFrom")}: {taskName} {t("Global.v")}
                   {versionNum?.task?.ts_version}
                 </HvTypography>
                 <HvTypography variant="body">
@@ -173,7 +173,7 @@ function TSETaskControlPanelView(props) {
                 >
                   {versionNum?.task?.gs_version != "1.0.0" ? (
                     <HvTypography variant="placeholderText">
-                      {t("GridStarRevision")} {versionNum?.task?.gs_version}
+                      {t("ControlPanel.GridStarRevision")} {versionNum?.task?.gs_version}
                     </HvTypography>
                   ) : (
                     ""
@@ -189,7 +189,7 @@ function TSETaskControlPanelView(props) {
                   className={classes.validationErrorImg}
                 >
                   <Fail />
-                  <HvTypography>{t("ValidationError")}</HvTypography>
+                  <HvTypography>{t("ControlPanel.ValidationError")}</HvTypography>
                 </HvButtonWrapper>
               ) : (
                 ""
@@ -214,7 +214,7 @@ function TSETaskControlPanelView(props) {
                       onClick={handleMarkAsCompleted}
                       disabled={isCalculating}
                     >
-                      {t("MarkAsCompleted")}
+                      {t("Buttons.MarkAsCompleted")}
                     </HvButtonWrapper>
                   ) : (
                     <HvButtonWrapper {...AccessData.inputPanelAccess}
@@ -225,7 +225,7 @@ function TSETaskControlPanelView(props) {
                       onClick={handleEditClick}
                       className={classes.editBtnStyle}
                     >
-                      {t("Edit")}
+                      {t("Buttons.Edit")}
                     </HvButtonWrapper>
                   )}
                 </>
@@ -259,7 +259,7 @@ function TSETaskControlPanelView(props) {
               <HvTooltip
                 placement="bottom"
                 title={
-                  <HvTypography position="bottom">{t("Close")}</HvTypography>
+                  <HvTypography position="bottom">{t("Global.Close")}</HvTypography>
                 }
               >
                 <HvButton
@@ -281,11 +281,11 @@ function TSETaskControlPanelView(props) {
               <div className={classes.inputOutputHeader}>
               <div className={classes.inputOutputText}>
                 <img src={ICONS.INPUTICON} alt="tasknode" />
-                <HvTypography>{t("Inputs")}</HvTypography>
+                <HvTypography>{t("Global.Inputs")}</HvTypography>
                 </div>
                 <HvInput
                   value={searchText}
-                  placeholder={t("Search")}
+                  placeholder={t("Placeholders.Search")}
                   id="aggregator-searchinput"
                   type="search"
                   onChange={(e) => {

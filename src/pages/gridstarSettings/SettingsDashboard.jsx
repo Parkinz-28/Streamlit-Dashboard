@@ -126,7 +126,7 @@ const SettingsDashboard = () => {
             />
             <HvTypography className={classes.displayBanner} variant="highlight" id={"banner-settings"}>
               <Settings id="gridstar-setting-logo" />
-              {t("BannerSettings")}
+              {t("BannerSettings.BannerSettings")}
             </HvTypography>
           </Breadcrumbs>
         </div>

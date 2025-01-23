@@ -69,7 +69,7 @@ const useAutoBind = () => {
                     }
                 }).catch(()=>{
                     dispatch(updateLoadingDataStatus(false));
-                    displayErrorSnackBar(t("APIErrorMeesage"));
+                    displayErrorSnackBar(t("SnackBar.APIErrorMeesage"));
                 })
         }
     }, [openAutobind]);

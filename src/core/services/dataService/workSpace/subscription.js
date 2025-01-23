@@ -99,14 +99,6 @@ subscription GetWorkspaceEdges($workspace_id: Int!) {
 }
 `;
 
-export const NODE_UPGRADE_DATA = gql`subscription GetNodeUpgradeData($workspaceId: Int!) {
-  fn_get_node_upgrades(args: {p_workspace_id: $workspaceId}) {
-    New:new_tables  
-    Discontinued:discontinue_tables
-    Upgrades:upgrades
-  }
-}`
-
 export const TASK_UPGRADE_PROGRESS = gql `subscription TaskUpgradeProgress($workspaceId: Int!) {
   fn_batch_upgrade_progress(args: {workspaceid: $workspaceId}) {
     progress

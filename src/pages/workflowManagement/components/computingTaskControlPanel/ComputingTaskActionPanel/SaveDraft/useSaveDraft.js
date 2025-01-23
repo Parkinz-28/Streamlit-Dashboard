@@ -60,7 +60,7 @@ const useSaveDraft = (props) => {
     }).then(res => {
       setButtonLoader(false);
       if (res?.data?.get_task_instance_data[0]?.is_outdated && shouldDisplayToastMessage) {
-        displayErrorSnackBar(t("failedSaveDraftMessage"))
+        displayErrorSnackBar(t("SnackBar.failedSaveDraftMessage"))
       } else {
         dispatch(
           setWorkspaceUpdatedAt(
@@ -70,7 +70,7 @@ const useSaveDraft = (props) => {
         handleSaveDraftResponse(res);
         props.checkIsValid(false);
         if(shouldDisplayToastMessage) {
-          displaySuccessSnackBar(t("SaveDraftMessage"));
+          displaySuccessSnackBar(t("SnackBar.SaveDraftMessage"));
         }
         if(!isTSE_Node) {
           dispatch(checkErrorOnSaveDraft(cleanedInputData));
@@ -80,7 +80,7 @@ const useSaveDraft = (props) => {
     }).catch(error => {
       setButtonLoader(false);
       if(shouldDisplayToastMessage){
-        displayErrorSnackBar(t("failedSaveDraftMessage"))
+        displayErrorSnackBar(t("SnackBar.failedSaveDraftMessage"))
       }
     });
   }

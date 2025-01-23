@@ -75,14 +75,14 @@ const NewDataDialogView = (props) => {
             <img alt="dialog-info" src={ICONS.INFO}></img>
         }
       >
-        {t("NewDataAvailable")}
+        {t("Global.NewDataAvailable")}
       </HvDialogTitle>
       <HvDialogContent id="dialog-content" className={classes.content_Style}>
-        {t("DeviationNextMsg")}
+        {t("ControlPanel.DeviationNextMsg")}
       </HvDialogContent>
       <HvDialogActions className={classes.action_Style}>
         <HvButton variant="secondaryGhost" onClick={() => props.setOpenNewDataView(false)}>
-          {t("Cancel")}
+          {t("Buttons.Cancel")}
         </HvButton>
         <HvButton
           id="Override-btn"
@@ -92,7 +92,7 @@ const NewDataDialogView = (props) => {
           }}
           variant="primarySubtle"
         >
-          {t("OverrideVersion")}
+          {t("ControlPanel.OverrideVersion")}
         </HvButton>
         <HvButton
           id="Create-new-version-btn"
@@ -100,7 +100,7 @@ const NewDataDialogView = (props) => {
             handleCreateVersion();
           }}
         >
-          {t("CreateNewVersion")}
+          {t("Buttons.CreateNewVersion")}
         </HvButton>
       </HvDialogActions>
     </HvDialog>

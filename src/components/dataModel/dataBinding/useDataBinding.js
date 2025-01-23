@@ -157,8 +157,8 @@ const useDataBinding = (props) => {
   };
   // Form validation
   const schema = yup.object().shape({
-    task: yup.string().required(t("TaskMsg")),
-    parameter: yup.string().required(t("ParamMsg")),
+    task: yup.string().required(t("DataBinding.TaskMsg")),
+    parameter: yup.string().required(t("DataBinding.ParamMsg")),
   });
   
   const targetNodeStation = workSpaceSliceInfo?.reactFlowInstance?.getNode(targetNodeId)?.data?.station
@@ -269,7 +269,7 @@ const useDataBinding = (props) => {
           setOrigin(origin);
           setParamValue(editParamValue);
           setValue(BIND_PARAM, editParamValue);
-          setValue(t("TargetUnitOperatorValue"), operatorValue);
+          setValue(t("DataBinding.TargetUnitOperatorValue"), operatorValue);
           setIsEditBinding(null);
           setIsTaskLoading(false);
   }
@@ -379,7 +379,7 @@ const useDataBinding = (props) => {
                 }
               }
               if (res?.error?.message === ERROR_CIRCULAR_CONNECTION) {
-                displayErrorSnackBar(t("CircularReferenceDetected"));
+                displayErrorSnackBar(t("SnackBar.CircularReferenceDetected"));
               }
             })
             .catch(() => {

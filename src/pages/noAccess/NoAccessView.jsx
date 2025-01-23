@@ -156,14 +156,14 @@ function NoAccessView() {
                 alt=""
               />
               <HvTypography id="ERROR401" className={style.erroMsgStyle}>
-                {t('ERROR401')}
+                {t('AuthScreen.ERROR401')}
               </HvTypography>
               <HvTypography id="AccessDeniedText" className={style.accesStyle}>
-                {t('AccessDeniedText')}
+                {t('AuthScreen.AccessDeniedText')}
               </HvTypography>
               <div id="RequestAccessMain" className={style.accessButton}>
                 <HvButton id="RequestBtn" className={style.RequestBtn} onClick={onHome}>
-                  <span id="RequestAccess">{t("RequestAccess")}</span>
+                  <span id="RequestAccess">{t("AuthScreen.RequestAccess")}</span>
                 </HvButton>
               </div>
             </div>

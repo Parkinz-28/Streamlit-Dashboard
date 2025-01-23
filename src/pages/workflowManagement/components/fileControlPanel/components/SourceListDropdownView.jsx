@@ -123,7 +123,7 @@ const SourceListDropdownView = ({ buttonHeader, isEdit }) => {
   const renderDialogFooter = (
     <HvDialogActions className={classes.actionStyle} id="add-sources-dialog-action">
       <HvButton id="add-source-cancel-btn" variant="secondaryGhost" onClick={toggleDropdown}>
-        {t("Cancel")}
+        {t("Buttons.Cancel")}
       </HvButton>
       <HvButton 
         id="add-source-submit-btn" 
@@ -140,7 +140,7 @@ const SourceListDropdownView = ({ buttonHeader, isEdit }) => {
         }
       >
         {/* TO-DO: this "dateApplyLabel" doesn't seem right, we should change this name to just Apply or something */}
-        {t("DateApplyLabel")}
+        {t("Filters.DateApplyLabel")}
       </HvButton>
     </HvDialogActions>
   );
@@ -163,7 +163,7 @@ const SourceListDropdownView = ({ buttonHeader, isEdit }) => {
             src={ICONS.NOPARAMETERS}
             alt="tasknode"
           />
-          {t("SelectSources")}
+          {t("ControlPanel.SelectSources")}
         </HvTypography>
         <form onSubmit={onSubmit} autoComplete="off" >
           <HvListContainer className={classes.contentScrollStyle}>

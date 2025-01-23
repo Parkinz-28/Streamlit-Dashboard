@@ -24,7 +24,7 @@ const useAutoSave = () => {
             },
         })
         .catch(() => {
-            displayErrorSnackBar(t("WorkspaceFailedMsg"));
+            displayErrorSnackBar(t("SnackBar.WorkspaceFailedMsg"));
             reloadOnApiFail();
         });
     }
@@ -38,7 +38,7 @@ const useAutoSave = () => {
             },
         })
         .catch(() => {
-            displayErrorSnackBar(t("WorkspaceFailedMsg"));
+            displayErrorSnackBar(t("SnackBar.WorkspaceFailedMsg"));
             reloadOnApiFail();
         });
     }
@@ -51,7 +51,7 @@ const useAutoSave = () => {
             }
         })
         .catch(() => {
-            displayErrorSnackBar(t("WorkspaceFailedMsg"));
+            displayErrorSnackBar(t("SnackBar.WorkspaceFailedMsg"));
             reloadOnApiFail();
         });
     }
@@ -69,7 +69,7 @@ const useAutoSave = () => {
                 fontsize: fontSize,
             }
         }).catch(() => {
-            displayErrorSnackBar(t("WorkspaceFailedMsg"));
+            displayErrorSnackBar(t("SnackBar.WorkspaceFailedMsg"));
             reloadOnApiFail();
         });
     }
@@ -82,7 +82,7 @@ const useAutoSave = () => {
                 workspaceid: currentWorkspaceId
             }
         }).catch(() => {
-            displayErrorSnackBar(t("WorkspaceFailedMsg"));
+            displayErrorSnackBar(t("SnackBar.WorkspaceFailedMsg"));
             reloadOnApiFail();
         });
     }
@@ -110,7 +110,7 @@ const useAutoSave = () => {
                 workspaceid: currentWorkspaceId
             }
         }).catch(() => {
-            displayErrorSnackBar(t("WorkspaceFailedMsg"));
+            displayErrorSnackBar(t("SnackBar.WorkspaceFailedMsg"));
             reloadOnApiFail();
         })
     }

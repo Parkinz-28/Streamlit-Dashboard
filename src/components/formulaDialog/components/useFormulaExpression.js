@@ -70,7 +70,7 @@ const useFormulaExpression = (props) => {
 
 // function to check for dirty and display popup when user tries to refresh page
 const handleLeavePage = (e) => {
-    let confirmationMessage = t("WorkspaceDirtyWarningMsg");
+    let confirmationMessage = t("Global.WorkspaceDirtyWarningMsg");
     e.returnValue = confirmationMessage;
     return confirmationMessage;
 };

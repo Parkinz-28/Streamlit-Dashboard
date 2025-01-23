@@ -61,7 +61,7 @@ const PlaneTextNode = (props) => {
     <React.Fragment>
       <textarea
         id="textArea"
-        placeholder={t("AddText")}
+        placeholder={t("Placeholders.AddText")}
         readOnly={
           editText
         }

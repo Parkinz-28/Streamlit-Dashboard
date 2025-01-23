@@ -311,13 +311,13 @@ const WorkspaceDrawer = (props) => {
                     <img alt='' src={ICONS.COMPUTINGTASK} draggable={false}/>
                   </div>
                   <HvTypography variant="xxsTitle" className={classes.headingStyle}>
-                    {t("TaskDrawer")}
+                    {t("WorkSpace.TaskDrawer")}
                   </HvTypography>
                 </div>
                 <HvTooltip
                   placement="bottom"
                   title={
-                    <HvTypography position="bottom">{t("Close")}</HvTypography>
+                    <HvTypography position="bottom">{t("Global.Close")}</HvTypography>
                   }
                 >
                   <HvButton
@@ -400,7 +400,7 @@ const WorkspaceDrawer = (props) => {
                                 return insideData;
                             })
                             .map((insideData, index) => {
-                              let revisionNumber = insideData.revision !== MIN_REVISION_NUMBER ? t("RevisionNumber", { number: insideData.revision }) : "";
+                              let revisionNumber = insideData.revision !== MIN_REVISION_NUMBER ? t("Global.RevisionNumber", { number: insideData.revision }) : "";
                               return (
                                 <div key={insideData?.task_id}>
                                   <HvListItem
@@ -424,7 +424,7 @@ const WorkspaceDrawer = (props) => {
                                               data={
                                                 insideData.task_name
                                                   ? insideData.task_name
-                                                  : t("NoTaskFound")
+                                                  : t("WorkSpace.NoTaskFound")
                                               }
                                             />
                                           </HvTypography>
@@ -438,8 +438,8 @@ const WorkspaceDrawer = (props) => {
                                               INTEGRATOR[1]
                                               ? ""
                                               : insideData.version
-                                                ? `${"v"}${insideData.version} ${revisionNumber}`
-                                                : t("NoTaskFound")}{" "}
+                                                ? `${"Global.v"}${insideData.version} ${revisionNumber}`
+                                                : t("WorkSpace.NoTaskFound")}{" "}
                                           </HvTypography>
                                         </div>
                                       </div>
@@ -475,7 +475,7 @@ const WorkspaceDrawer = (props) => {
                         ) : (
                           <div className={classes.headerContent}>
                             <Info />
-                            <HvLabel>{`${t("NoTaskFound")} ${data?.name
+                            <HvLabel>{`${t("WorkSpace.NoTaskFound")} ${data?.name
                               }`}</HvLabel>
                           </div>
                         )}

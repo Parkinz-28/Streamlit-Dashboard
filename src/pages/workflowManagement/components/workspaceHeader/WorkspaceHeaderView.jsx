@@ -434,14 +434,14 @@ const WorkspaceHeaderView = (props) => {
 
   const dropdownList = [
     ...newVersionAccess ? [{
-      label: <HvTypography id="new-version-btn" >{t("newVersion")}</HvTypography>,
+      label: <HvTypography id="new-version-btn" >{t("WorkSpace.newVersion")}</HvTypography>,
       id: "new-version-btn",
       icon: <Add />,
       name: NEW_VERSION,
       disabled: isTaskUpgradeInProgress
     }]:[],
     {
-      label: <HvTypography id="version-history-label" >{t("VersionHistoryLabel") }</HvTypography>,
+      label: <HvTypography id="version-history-label" >{t("WorkSpace.VersionHistoryLabel") }</HvTypography>,
       id: "version-history-label",
       icon: (
         <img alt="" src={ICONS.HISTORY}></img>
@@ -454,7 +454,7 @@ const WorkspaceHeaderView = (props) => {
         variant="selectedNavText"
         className={classes.deleteVersionTextStyle}
         >
-          {t("DeleteVersion")}
+          {t("WorkSpace.DeleteVersion")}
         </HvTypography>
       ),
       id: "delete-version-label",
@@ -468,7 +468,7 @@ const WorkspaceHeaderView = (props) => {
         
         className={classes.saveTemplateStyle}
         >
-          {t("SaveTemplate")}
+          {t("WorkSpace.SaveTemplate")}
         </HvTypography>
       ),
       id: "save-template-label",
@@ -483,13 +483,13 @@ const WorkspaceHeaderView = (props) => {
       name: SAVE_TEMPLATE,
     }]: [],
     ...!disableExportCanvas ? [{
-      label:<HvTypography > {t("ExportCanvas")}</HvTypography>,
+      label:<HvTypography > {t("WorkSpace.ExportCanvas")}</HvTypography>,
       id: "export-canvas",
       icon: <DocExcel color="secondary" />,
       name: EXPORT_CANVAS
     }] : [],
     ...isNodeUpgradeAvailable && !isCanvasLocked ? [{
-      label: <HvTypography id="node-upgrade-label" className={classes.saveTemplateStyle}>{t("NodeUpgradeLabel")}
+      label: <HvTypography id="node-upgrade-label" className={classes.saveTemplateStyle}>{t("WorkSpace.NodeUpgradeLabel")}
         <img alt="" src={ICONS.DOT} className={classes.dotIcon}/>
       </HvTypography>,
       icon: (
@@ -503,7 +503,7 @@ const WorkspaceHeaderView = (props) => {
   const isEditWorkSpacePriv = checkPrivileges(getPrivilegesData, ROLE_PRIVILEGES.EDIT_WORKSPACE, props?.selectedStudies?.project[0]?.project_id !== undefined ? props?.selectedStudies?.project[0]?.project_id : 0);
   const dropdownListForViewerRole = [
     {
-      label: <HvTypography>{t("VersionHistoryLabel")}</HvTypography>,
+      label: <HvTypography>{t("WorkSpace.VersionHistoryLabel")}</HvTypography>,
       id: "version-history-label",
       icon: (
         <img alt="" src={ICONS.HISTORY}></img>
@@ -528,8 +528,8 @@ const WorkspaceHeaderView = (props) => {
     return item.name
   }
 
-  const bannerLabel = isContextOutdated ? CANVAS_OBSOLETE_WARNING : isTaskUpgradeInProgress && t('NodeUpgradeInpProgress',{progress: batchUpgradeProgress});
-  const bannerActionButtonLabel = isTaskUpgradeInProgress ? t("Cancel") : t("updateBtnTitle");
+  const bannerLabel = isContextOutdated ? CANVAS_OBSOLETE_WARNING : isTaskUpgradeInProgress && t('WorkSpace.NodeUpgradeInpProgress',{progress: batchUpgradeProgress});
+  const bannerActionButtonLabel = isTaskUpgradeInProgress ? t("Buttons.Cancel") : t("Buttons.updateBtnTitle");
   return (
     <>
       <HvContainer className={classes.appBorder} disableGutters={true}>
@@ -569,7 +569,7 @@ const WorkspaceHeaderView = (props) => {
                 <>
                  {autoUpdateTime &&
                  <HvTypographyWrapper {...AccessData.lastSavedInfo} className={classes.autoSavedText} id= "last-saved-info">
-                    <span className={classes.lastSavedText}>{`${t("LastSaved")}`}</span>
+                    <span className={classes.lastSavedText}>{`${t("WorkSpace.LastSaved")}`}</span>
                     <span className={classes.formatTimeSentenceCase}>
                       <HvTimeAgo
                         justText={true}
@@ -638,7 +638,7 @@ const WorkspaceHeaderView = (props) => {
                       aria-label="Play"
                       onClick={handlePublishDialog}
                     >
-                      {t("Publish")}
+                      {t("WorkSpace.Publish")}
                     </HvButtonWrapper>
                   ) : (
                     <HvButton
@@ -649,7 +649,7 @@ const WorkspaceHeaderView = (props) => {
                       aria-label="Published"
                       onClick={handlePublishDialog}
                     >
-                      {t("Published")}
+                      {t("WorkSpace.Published")}
                     </HvButton>
                   )}
                 </>
@@ -660,11 +660,11 @@ const WorkspaceHeaderView = (props) => {
       </HvContainer>
       {(workspaceOutdated || isContextOutdated || isTaskUpgradeInProgress) && (
         <WorkspaceBanner 
-          label = {workspaceOutdated ? t("Outdated_Canvas") : bannerLabel}
+          label = {workspaceOutdated ? t("WorkSpace.Outdated_Canvas") : bannerLabel}
           variant = {workspaceOutdated || (!isEyeCanvasPublished && isContextOutdated) ? "error" : "default"} 
           customIcon = {workspaceOutdated || (!isEyeCanvasPublished && isContextOutdated) ? <Fail id="fail" color={"brand"} size="s" aria-label="Error" /> : <Info id='default-info' color={"secondary"} size="s" aria-label="Info" />} 
           actions = {[
-            { id: "banner-action", label: isEyeCanvasPublished && isContextOutdated ? t("Info") : bannerActionButtonLabel }
+            { id: "banner-action", label: isEyeCanvasPublished && isContextOutdated ? t("WorkSpace.Info") : bannerActionButtonLabel }
           ]}
           onAction={bannerAction}
         />
@@ -677,7 +677,7 @@ const WorkspaceHeaderView = (props) => {
           }}
           customIcon={<Fail color={["brand", "secondary"]} size="s" aria-label="Error" />}
           showIcon
-          content={t("NodeNameAlreadyExists")}
+          content={t("WorkSpace.NodeNameAlreadyExists")}
           variant={'error'}
         />
       }

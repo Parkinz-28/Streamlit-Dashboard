@@ -85,10 +85,10 @@ const useGatorTaskControlPanel = (props) => {
         setMarkAsDoneAfterSave(false);
         setReadOnly(true);
       }
-      displaySuccessSnackBar(t("Aggregatordatasaved"));
+      displaySuccessSnackBar(t("SnackBar.Aggregatordatasaved"));
     },
     onError: () => {
-      displayErrorSnackBar(t("FailedToSaveData"));
+      displayErrorSnackBar(t("SnackBar.FailedToSaveData"));
     }
   });
 
@@ -101,10 +101,10 @@ const useGatorTaskControlPanel = (props) => {
       dispatch(setAggregatorPanelDirty(false));
       setUpdateModifiedTag(false);
       dispatch(setIsAddOrDeleteCol(false));
-      displaySuccessSnackBar(t("AggregatorResetSuccess"));
+      displaySuccessSnackBar(t("SnackBar.AggregatorResetSuccess"));
     },
     onError: () => {
-      displayErrorSnackBar(t("FailedToResetAggregator"));
+      displayErrorSnackBar(t("SnackBar.FailedToResetAggregator"));
     }
   }
   );
@@ -180,7 +180,7 @@ const useGatorTaskControlPanel = (props) => {
           dispatch(openProjectHistoryDialog(true)); 
           dispatch(setOpenTaskHistoryView(true));
           dispatch(setTaskComponentName(AGGREGATOR[1]))
-          dispatch(setHistoryTitle(t("TaskHistoryLabel")))
+          dispatch(setHistoryTitle(t("ControlPanel.TaskHistoryLabel")))
           await lastSeenData();
           await taskInstanceHistory();
         }catch(error){

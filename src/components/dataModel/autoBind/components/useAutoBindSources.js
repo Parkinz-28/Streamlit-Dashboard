@@ -102,7 +102,7 @@ const useAutoBindSources = (props) => {
     ).then((res) => {
       if (res?.error?.message === ERROR_CIRCULAR_CONNECTION) {
         dispatch(setCircularConnection(true))
-        displayErrorSnackBar(t("CircularReferenceDetected"));
+        displayErrorSnackBar(t("SnackBar.CircularReferenceDetected"));
         return;
       }
       dispatch(setCircularConnection(false))
@@ -112,7 +112,7 @@ const useAutoBindSources = (props) => {
     })
       .catch(() => {
         dispatch(updateLoadingDataStatus(false));
-        displayErrorSnackBar(t("APIErrorMeesage"));
+        displayErrorSnackBar(t("SnackBar.APIErrorMeesage"));
       })
       .finally(() => {
         setIsSourceChanged(false);
@@ -130,7 +130,7 @@ const useAutoBindSources = (props) => {
       getMappingsData({ ...parametersPayload, submap_id: submapid })
     })
     .catch(() => {
-      displayErrorSnackBar(t("APIErrorMeesage"));
+      displayErrorSnackBar(t("SnackBar.APIErrorMeesage"));
     });
   }
 

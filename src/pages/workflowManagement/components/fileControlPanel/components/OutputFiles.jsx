@@ -39,10 +39,10 @@ const OutputFiles = ({executionStatus, handleOpenDownloadAsset}) => {
   const nodeStatus = useSelector((state) => state.workspaceStore.nodeStatusObject?.[taskInstanceId]);
   const isSuccessStatus = isValidExecution && nodeStatus === taskExecutionStatus.Success;
   const matFiles = assetList?.filter(item => HARMONICS_FILE_EXT.some(extension => item?.fileName?.endsWith(extension)));
-  const MultipleFiles = numberOfFiles === 0 || inFileNames?.length === 1 ? t('SingleFile') :t('MoreFileFiles');
+  const MultipleFiles = numberOfFiles === 0 || inFileNames?.length === 1 ? t('ControlPanel.SingleFile') :t('ControlPanel.MoreFileFiles');
   const fileCount = numberOfFiles !== undefined ? numberOfFiles : inFileNames?.length;
   const displayFileCount = numberOfFiles !== undefined || (inFileNames?.length !== undefined && inFileNames?.length > 0) ? `(${fileCount} ${MultipleFiles})` : '';
-  const calculateGenerateAssetText = additionalConfigurationDetails?.isFileEstimationRequired && !(isNaN(numberOfFiles) && isNaN(inFileNames?.length)) ? `${t("CalculateToGenerateAssets")} ${displayFileCount}` : t("CalculateToGenerateAssets");
+  const calculateGenerateAssetText = additionalConfigurationDetails?.isFileEstimationRequired && !(isNaN(numberOfFiles) && isNaN(inFileNames?.length)) ? `${t("ControlPanel.CalculateToGenerateAssets")} ${displayFileCount}` : t("ControlPanel.CalculateToGenerateAssets");
 
   const payload = {
     workspaceId: currentWorkSpaceId,
@@ -77,7 +77,7 @@ const OutputFiles = ({executionStatus, handleOpenDownloadAsset}) => {
         {
           isSuccessStatus && (
             <HvButton className={classes.downloadButton} variant="primaryGhost" onClick={handleOpenDownloadAsset}>
-              {t("Download")}
+              {t("Buttons.Download")}
             </HvButton>
           )
         }

@@ -273,7 +273,7 @@ function InputCellRender({
       <div>
         <div className={classes.headerStyles}>
           <Caution />
-          <HvTypography variant="title3">{t("DataValidation")}</HvTypography>
+          <HvTypography variant="title3">{t("ControlPanel.DataValidation")}</HvTypography>
         </div>
         {errorMessages.map((e) => (
           <div key={e} className={classes.bodyStyles}>

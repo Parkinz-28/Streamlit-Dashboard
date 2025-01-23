@@ -135,15 +135,15 @@ const TemplateCard = ({ templateData, search, handleClick, handleToggle, editTem
     // Extracting the ternary operation into a variable for better readability and to avoid sonar error
     const emptyStateComponent = search !== "" ? (
         <HvEmptyState
-            title={t("NoResultMessage")}
+            title={t("Global.NoResultMessage")}
             icon={<Info />}
         />
     ) : null;
     const { userRolePermissions } =  useControlPermissionService();
     const { isStandard, isAdministrator } = userRolePermissions;
     const nodeDataList = (value)=>{
-        const deleteOption = { label: t("Delete"), id: DELETE_TEMPLATE_POPUP, icon: <Delete color={["brand", "secondary"]} /> }
-        const result = [{ label: t("Edit"), id: EDIT_TEMPLATE_POPUP, icon: <Edit /> }]
+        const deleteOption = { label: t("Global.Delete"), id: DELETE_TEMPLATE_POPUP, icon: <Delete color={["brand", "secondary"]} /> }
+        const result = [{ label: t("Global.Edit"), id: EDIT_TEMPLATE_POPUP, icon: <Edit /> }]
         const isPendingWithAdmin = isAdministrator &&  value?.template_visibility_request_status === PENDING_APPROVAL;
         if (!isPendingWithAdmin){
           return [...result,deleteOption]

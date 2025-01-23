@@ -563,3 +563,11 @@ export const GET_MMNT_TASK_INSTANCE_METADATA = gql`query GetMmntTaskInstanceMeta
     tasktype
   }
 }`;
+
+export const NODE_UPGRADE_DATA = gql`query GetNodeUpgradeData($workspaceId: Int!) {
+  fn_get_node_upgrades(args: {p_workspace_id: $workspaceId}) {
+    New:new_tables  
+    Discontinued:discontinue_tables
+    Upgrades:upgrades
+  }
+}`;

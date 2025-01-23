@@ -111,7 +111,7 @@ function GatorDataModel(props) {
             }`}
       </style>
       {filteredParams?.length > 0 && getGatorTable()}
-      {filteredParams?.length === 0 && parameters && props.searchTerm && <HvEmptyState className={classes.searchtext} message={t("SearchEmptyMessage",{ searchText:props.searchTerm })} icon={<Info />}/>}
+      {filteredParams?.length === 0 && parameters && props.searchTerm && <HvEmptyState className={classes.searchtext} message={t("ControlPanel.SearchEmptyMessage",{ searchText:props.searchTerm })} icon={<Info />}/>}
       {filteredParams?.length === 0 && !parameters && <HvLoading className={classes.loading} /> }
     </div>
   );

@@ -51,15 +51,15 @@ const DuplicateProjectDialogView = (props) => {
       <HvDialogTitle id="alert-dialog-title">
         <div id="dialog-info" className={classes.dialogStyles}>
           <Save />
-          {t("DuplicateConfirmationHeader")}
+          {t("Projects.DuplicateConfirmationHeader")}
         </div>
       </HvDialogTitle>
       <HvDialogContent className={classes.dialogContentStyles}>
-        {t("DuplicateConfirmationMsg")}
+        {t("Projects.DuplicateConfirmationMsg")}
       </HvDialogContent>
       <HvDialogActions>
         <HvButton id="cancel-dialog" onClick={handleClose} variant="secondaryGhost">
-          {t("Cancel")}
+          {t("Buttons.Cancel")}
         </HvButton>
         <HvButton
           disabled= {isDisabled}
@@ -70,7 +70,7 @@ const DuplicateProjectDialogView = (props) => {
           className={classes.clearDataStyles}
           id="clearData-button"
         >
-          {t("ClearData")}
+          {t("Projects.ClearData")}
         </HvButton>
         <HvButton
           disabled= {isDisabled}
@@ -80,7 +80,7 @@ const DuplicateProjectDialogView = (props) => {
           autoFocus
           id="keepData-button"
         >
-          {t("KeepData")}
+          {t("Projects.KeepData")}
         </HvButton>
       </HvDialogActions>
     </HvDialog>

@@ -226,7 +226,7 @@ function TSEDataModel(props) {
   return (
     <>
       {Object.keys(filteredGroups)?.length > 0 && getAccordion(EMPTY_VALUE, filteredGroups, -10)}
-      {Object.keys(filteredGroups)?.length === 0 && InputGroups && props.searchText && <HvEmptyState className={styling.searchtext} message={t("SearchEmptyMessage",{ searchText:props.searchText })} icon={<Info />}/>}
+      {Object.keys(filteredGroups)?.length === 0 && InputGroups && props.searchText && <HvEmptyState className={styling.searchtext} message={t("ControlPanel.SearchEmptyMessage",{ searchText:props.searchText })} icon={<Info />}/>}
       {Object.keys(filteredGroups)?.length === 0 && !InputGroups && <HvLoading className={styling.loading} /> }
       {openDeleteConfirmationModal && (
         <DeleteConfirmatioView

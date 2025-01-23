@@ -63,7 +63,7 @@ const OutputSection = ({executionStatus, loadingInOut, loadingOut}) => {
         <div className={classes.inputOutputBanner}>
           <div className={classes.bannerLeftAlign}>
             <img src={ICONS.OUTPUTICON} alt="output-icon" />
-            <HvTypography>{t("Outputs")}</HvTypography>
+            <HvTypography>{t("Global.Outputs")}</HvTypography>
           </div>
           <div className={classes.bannerRightAlign}>
             {nodeStatus === taskExecutionStatus.Success && isFileProducer && matFiles?.length > 1 &&
@@ -72,7 +72,7 @@ const OutputSection = ({executionStatus, loadingInOut, loadingOut}) => {
                   <HvTypography className={classes.fileCount}>{`${matFiles?.length} FILES`}</HvTypography>
                   <HvButton variant="semantic" className={classes.downloadAssetsBtn} onClick={handleOpenDownloadAsset}>
                     <img alt="download-assets-icon" src={ICONS.DOWNLOADBLUE} className={classes.downloadBtnIcon} />
-                    {t("DownloadAssests")}
+                    {t("ControlPanel.DownloadAssests")}
                   </HvButton>
                 </div>
               )
@@ -91,7 +91,7 @@ const OutputSection = ({executionStatus, loadingInOut, loadingOut}) => {
                   checked={outputToggleValue}
                 />
                 <HvTypography id="PreviousOutput" className={classes.switchStyle}>
-                  {t("PreviousOutput")}
+                  {t("ControlPanel.PreviousOutput")}
                 </HvTypography>
               </div>
             )}
@@ -100,7 +100,7 @@ const OutputSection = ({executionStatus, loadingInOut, loadingOut}) => {
                 <HvInput
                   id="search-output"
                   type="search"
-                  placeholder={t("Search")}
+                  placeholder={t("Placeholders.Search")}
                   value={outputSearchText}
                   onChange={(e) => {
                     setOutputSearchText(e.target.value || "");

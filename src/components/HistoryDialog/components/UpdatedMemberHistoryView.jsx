@@ -66,7 +66,7 @@ const UpdatedMemberHistoryView = (props) => {
                 <>
                     <HvDialogContent className={styling.updatedMemberProjectNameStyle}>
                         <HvTypography className={styling.changeSnNameStyle}>
-                            {t("MemberModified")}
+                            {t("Projects.MemberModified")}
                         </HvTypography>
                         <HvTypography className={styling.stateStyle}>
                             {user_name}
@@ -77,7 +77,7 @@ const UpdatedMemberHistoryView = (props) => {
                             {member?.attribute === ROLE_DESC ? (
                                 <>
                                     <HvTypography className={styling.stationFieldStyle}>
-                                        {t("RoleDescription")}
+                                        {t("Projects.RoleDescription")}
                                     </HvTypography>
                                     {renderRoleDescription(member)}
                                 </>
@@ -85,7 +85,7 @@ const UpdatedMemberHistoryView = (props) => {
                             {member?.attribute === PROJECT_ROLE ? (
                                 <>
                                     <HvTypography className={styling.stationFieldStyle}>
-                                        {t("ProjectAccessRole")}
+                                        {t("Projects.ProjectAccessRole")}
                                     </HvTypography>
                                     <HvTypography className={styling.resourceOldNameStyle}>
                                         {member?.old}

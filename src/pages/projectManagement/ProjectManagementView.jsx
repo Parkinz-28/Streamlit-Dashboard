@@ -131,11 +131,11 @@ function ProjectManagementView() {
   const styling = styles;
   const appStyles = defaultAppStyles;
   const projectSortingDropdownOptions = [
-    { label: t("Recent"), value: t("Recent") },
-    { label: t("Alphabetical"), value: t("Alphabetical") }
+    { label: t("Global.Recent"), value: t("Global.Recent") },
+    { label: t("Global.Alphabetical"), value: t("Global.Alphabetical") }
   ];
   const projectDropdownValues = [
-    { id:"projects", label: t("Projects"), value: t("Projects") },
+    { id:"projects", label: t("Projects.Projects"), value: t("Projects.Projects") },
     { id:"archived-projects",label: t("Archived Projects"), value: t("Archived Projects") }
   ];
   const { getControlPermissionWithoutContextOutdated }=useControlPermissionService();
@@ -206,7 +206,7 @@ function ProjectManagementView() {
                 id="newProject"
               >
                 {" "}
-                {t("NewProject")}
+                {t("Projects.projectLabel")}
               </HvButtonWrapper>
             )}
             {openCreateProjectDialog && (
