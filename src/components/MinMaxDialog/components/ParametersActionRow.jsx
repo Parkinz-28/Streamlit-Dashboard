@@ -76,7 +76,7 @@ function ParametersActionRow({
   }
 
   const areSelectedAndDefaultParamsSame = useMemo(() => {
-    Object.keys(selectedParamsMap).length === Object.keys(defaultParamsMap).length && Object.keys(selectedParamsMap).every((key) => key in defaultParamsMap);
+    return (Object.keys(selectedParamsMap).length === Object.keys(defaultParamsMap).length && Object.keys(selectedParamsMap).every((key) => key in defaultParamsMap));
   }, [selectedParamsMap, defaultParamsMap]);
 
   // the current state of the select-all params checkbox (true / false / null)
