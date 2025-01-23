@@ -19,7 +19,6 @@ import { getParsedValues } from "@core/utilities/dataModelUtilities";
 import { taskNodeTypes, integratorStatus } from "@core/enums";
 import metaDataService from "@core/utilities/metaDataService";
 import { css } from '@emotion/css';
-import clsx from 'clsx'
 import PropTypes from 'prop-types';
 
 const styles = {
