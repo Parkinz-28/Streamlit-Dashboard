@@ -39,9 +39,10 @@ const styles = {
   tableCell: css({
     display: "flex",
     width: 241,
-    "&.fromCsv": {
-      width: "100%"
-    }
+  }),
+  tableCellFromCsv: css({
+    display: "flex",
+    width: "100%",
   }),
   tableColumnCell: css({
     width: "100%"
@@ -124,7 +125,7 @@ function GatorTableCell({
   nodeType, 
   pulledStatus,
   readOnly,
-  fromCsvDataModel,
+  freeWidth,
 }) {
 
   const { t } = useTranslation();
@@ -289,7 +290,7 @@ function GatorTableCell({
         if (isPublished) {
           return `${classes.tableCellPublished}`;
         } else {
-          return (fromCsvDataModel ? `${classes.tableCell} fromCsv` : `${classes.tableCell}`);
+          return (freeWidth ? `${classes.tableCellFromCsv}` : `${classes.tableCell}`);
         }
       case taskNodeTypes.integrator:
         if (
@@ -300,7 +301,7 @@ function GatorTableCell({
         } else if (pulledStatus === integratorStatus.Latest) {
           return `${classes.tableCellPublished}`;
         } else {
-          return (fromCsvDataModel ? `${classes.tableCellFromCsv}` : `${classes.tableCell}`);
+          return (freeWidth ? `${classes.tableCellFromCsv}` : `${classes.tableCell}`);
         }  
     }
   };
@@ -404,7 +405,7 @@ function GatorTableCell({
         nodeType={nodeType}
         pulledStatus={pulledStatus}
         handleBinidngBtnClick={handleBinidngBtnClick} 
-        fromCsvDataModel={fromCsvDataModel}
+        freeWidth={freeWidth}
       />
     );
   }
@@ -450,5 +451,5 @@ GatorTableCell.propTypes = {
   nodeType: PropTypes.string,
   pulledStatus: PropTypes.string,
   readOnly: PropTypes.bool,
-  fromCsvDataModel: PropTypes.bool
+  freeWidth: PropTypes.bool
 };

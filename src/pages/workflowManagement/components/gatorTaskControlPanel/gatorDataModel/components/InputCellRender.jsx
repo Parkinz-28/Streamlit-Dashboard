@@ -201,7 +201,7 @@ const styles = {
   labelParameter: css({
     fontSize: "12px",
     fontWeight: 400,
-    width: "max-content",
+    width: "45px",
     /*
     The below number is calculated by assuming 0.6em as average character width * 4 characters.
     4 characters is a good number to make most of the gui units to display in a nice way.
@@ -253,7 +253,7 @@ function InputCellRender({
   nodeType,
   pulledStatus,
   handleBinidngBtnClick,
-  fromCsvDataModel,
+  freeWidth,
 }) {
 
   const { t } = useTranslation();
@@ -324,7 +324,7 @@ function InputCellRender({
     if (data?.errors?.length) {
       return classes.warningErrorStyle;
     }
-    let baseStyle = fromCsvDataModel ? `${classes.modelInputStyle} fromCsv` : classes.modelInputStyle; 
+    let baseStyle = freeWidth ? `${classes.modelInputStyle} fromCsv` : classes.modelInputStyle; 
     if (!readOnly) {
       baseStyle += ' editable';
     }  
@@ -410,7 +410,7 @@ function InputCellRender({
           label={
             <HvOverflowTooltip data={param.guiunit} placement="top" className={classes.guiunitTooltip} />
           }
-          className={fromCsvDataModel ? `${classes.labelParameter} fromCsv` : classes.labelParameter}
+          className={classes.labelParameter}
         />
       )}
 
@@ -442,5 +442,5 @@ InputCellRender.propTypes = {
   column: PropTypes.object,
   pulledStatus: PropTypes.string,
   handleBinidngBtnClick: PropTypes.func,
-  fromCsvDataModel: PropTypes.bool
+  freeWidth: PropTypes.bool
 };
