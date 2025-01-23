@@ -388,7 +388,8 @@
     "ContextOutdatedWarningMsg": "context is outdated. Wait for {{studyName}} to publish again.",
     "DeleteParameter": "Delete Parameter",
     "ExportExcel": "Export to excel",
-    "ExportToExcel": "Export Table to Excel"
+    "ExportToExcel": "Export Table to Excel",
+    "NoSources": "No sources"
   },
   "Arrester": {
     "UREFDCMIN": "Urefdcmin",

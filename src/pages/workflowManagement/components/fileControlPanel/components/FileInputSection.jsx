@@ -14,6 +14,7 @@ import { HvLoading, HvTypography } from "@hitachivantara/uikit-react-core";
 import fileInputOutputStyles from "../styles/FileInputOutputStyles";
 import SourceListDropdownView from "./SourceListDropdownView";
 import InputTaskFileGroup from "./InputTaskFileGroup";
+import NoSourcesSection from "./NoSourcesSection";
 
 /**
  * Component design to render the layout of input section of file task control panel.
@@ -81,10 +82,10 @@ const FileInputSection = () => {
         inDataModel &&
         <div className={classes.inputContainer}>
           <DataModelTable />
-          {
+          { sources?.length !== 0 ?
             sources?.map(source => (
               <InputTaskFileGroup source={source} key={source.node_id} />
-            ))
+            )) : <NoSourcesSection />
           }
         </div>
       }
