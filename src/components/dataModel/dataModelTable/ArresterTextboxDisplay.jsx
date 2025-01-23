@@ -12,7 +12,6 @@ import PropTypes from "prop-types";
 
 const ArresterTextboxDisplay = (props) => {
   const {groupKey, parameterKey, readOnly} = props;
-  const {t} = useTranslation();
   const appStyles = defaultAppStyles;
   const styling = styles;
   const dispatch = useDispatch();

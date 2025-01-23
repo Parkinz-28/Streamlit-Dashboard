@@ -11,7 +11,6 @@ const useGatorDataModel = (props) => {
     const dispatch = useDispatch();
     const rowColAutoScroll = useRef(null);
     const gatorData = useSelector((state) => state.gatorStore.gatorRenderData);
-    const { t } = useTranslation();
     const autoScrollBar = useSelector((state)=>state.gatorStore.autoScrollBar);
 
     const handleAutoBindResponse = props.handleAutoBindResponse;

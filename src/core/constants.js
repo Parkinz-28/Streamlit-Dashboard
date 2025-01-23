@@ -1,4 +1,3 @@
-// export const PI = 3.14159;
 export const INF = "Inf";
 export const NEGATIVE_INF = "-Inf";
 export const INVALID = "invalid";
@@ -284,7 +283,7 @@ export const CONTENT_TYPE = "application/octet-stream";
 export const Arrester_Table_First_Step = "first";
 export const Arrester_Table_Second_Step = "second";
 export const BlankCanvas = "Blank Canvas";
-export const String = "String";
+export const STRING_CONSTANT = "String";
 export const Horizontal = "horizontal";
 export const Vertical = "vertical";
 export const RANGE_CHECK = "RangeCheck";
