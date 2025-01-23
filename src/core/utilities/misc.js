@@ -30,6 +30,10 @@ export const getRolesByTitleCase = (string) => {
 }
 
 export const convertVectorToArray = (value) => {
+  // Remove trailing semicolon if there are no rows following it
+  if (value.endsWith(';')) {
+    value = value.slice(0, -1);
+  }
   let array = value.split(';').map(item => {
     return item?.split(',').map(i => { return (i.includes("i") || i.includes("Inf") || hasBinding(i)) ? i.toString() : parseFloat(i) })
   }).filter(item => { return item });

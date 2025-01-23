@@ -8,7 +8,6 @@ import {
   HvDialogContent,
   HvButton,
   theme,
-  HvTypography,
 } from "@hitachivantara/uikit-react-core";
 import useNewParameter from "./useNewParameter";
 import PropTypes from "prop-types";
@@ -181,7 +180,7 @@ const NewParameterView = (props) => {
       id="New-data-dialog-cross-btn"
     >
       <HvDialogTitle>
-        <HvTypography variant="label"> {t("Parameters.NewParameter")} </HvTypography> 
+        {t("Parameters.NewParameter")}
       </HvDialogTitle>
       
       <form onSubmit={handleSubmit(onSubmit)} mode="onBlur" >

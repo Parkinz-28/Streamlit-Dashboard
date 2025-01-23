@@ -64,7 +64,6 @@ const DownloadAssetDialog = (props) => {
   const { t } = useTranslation();
 
   return (
-    <>
       <HvDialog
         disableBackdropClick
         id="assetDialog"
@@ -73,7 +72,7 @@ const DownloadAssetDialog = (props) => {
         onClose={isLoading ? null : onDownloadCloseClick}
       >
         <HvDialogTitle className={styling.dialogTitle}>
-          <HvTypography id="DownloadAssetsBtn" variant="xxsTitle">{t("ControlPanel.DownloadAssets")}</HvTypography>
+          {t("ControlPanel.DownloadAssets")}
         </HvDialogTitle>
         <HvTypography className={styling.dialogSubTitle}>
           {t("ControlPanel.DownloadAssetsSubTitle")}
@@ -118,8 +117,6 @@ const DownloadAssetDialog = (props) => {
           </HvButton>
         </HvDialogActions>
       </HvDialog>
-
-    </>
   );
 };
 

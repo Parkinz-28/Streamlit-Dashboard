@@ -1,6 +1,6 @@
 import React from "react";
 import {
-  HvDialog, HvDialogTitle, HvTypography
+  HvDialog, HvDialogTitle
 } from "@hitachivantara/uikit-react-core";
 import { styles } from './components/styles';
 import { ICONS } from "@assets/icons/icons";
@@ -34,7 +34,7 @@ const HistoryDialogView = (props) => {
             customIcon={<img alt='' src={ICONS.HISTORY} />}
             className={styling.dialogTitle}
           >
-            <HvTypography variant="label"> {historyTitle} </HvTypography> 
+            {historyTitle} 
           </HvDialogTitle>
           {openProjectHistory && <ProjectHistoryView />}
           {openTaskHistoryView && <TaskHistoryView/>}

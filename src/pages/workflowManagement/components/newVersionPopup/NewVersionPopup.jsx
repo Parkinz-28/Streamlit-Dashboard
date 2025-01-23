@@ -58,7 +58,6 @@ const styles = {
     },
     "& .HvDialog-closeButton": {
       minWidth: "auto ",
-      marginTop: -4,
       marginRight: -4,
     },
     "& .HvTypography-body": {
@@ -218,7 +217,7 @@ const NewVersionPopup = (props) => {
         id="alert-dialog-title"
         customIcon={<img alt="version-img" src={ICONS.VERSION} />}
       >
-        <HvTypography variant="label"> {t("WorkSpace.newVersion")} </HvTypography>       
+        {t("WorkSpace.newVersion")}  
       </HvDialogTitle>
       <HvDialogContent className={classes.contentStyle}>
         {hasAccessPermission && <HvTextArea

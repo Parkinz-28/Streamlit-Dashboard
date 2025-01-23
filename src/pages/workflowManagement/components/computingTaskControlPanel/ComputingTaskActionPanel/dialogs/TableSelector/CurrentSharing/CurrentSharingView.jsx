@@ -29,6 +29,7 @@ const styles = {
       minWidth: "auto",
       top: 16,
       right: 16,
+      marginTop: "-4px"
     },
   }),
   parentGridStyle: css({
@@ -213,7 +214,7 @@ const CurrentSharingView = (props) => {
         className={classes.titleStyle}
         classes={{ xxsTitle: classes.variantStyle }}
       >
-        <HvTypography variant="label"> {`${t("Arrester.CurrentSharing")}`} </HvTypography>       
+        {`${t("Arrester.CurrentSharing")}`}    
       </HvDialogTitle>
       <HvDialogContent className={classes.contentStyle}>
         <HvGrid container spacing={2}>

@@ -1,4 +1,4 @@
-import { HvButtonWrapper, HvDropdownWrapper } from "@core/controls/Wrappers";
+import { HvDropdownWrapper } from "@core/controls/Wrappers";
 import styles from "./styles";
 import TaskControlIcon from "../TaskControlIcon/TaskControlIcon";
 import { useSelector, useDispatch } from "react-redux"
@@ -96,11 +96,13 @@ function TaskSelectorDropdown({nodeSelectorFilter, parameterKey, groupKey, param
           <img alt="binded-value" src={ICONS.AMPERSAND} />
        </HvButton>
       ) : (
-        <HvButtonWrapper
+        <HvButton icon
+          className={`${!isEnabled && styling.opacityClass} ${
+            styling.dropdownBindIcon}`}
           variant="secondaryGhost"
-          className={`${!isEnabled && styling.opacityClass} ${styling.bindIcon}`}
-          startIcon={<img alt="" src={ICONS.BIND} />}
-        />
+        >
+          <img alt="bind-value" src={ICONS.BIND} />
+        </HvButton>
       )}
 
       <HvDropdownWrapper
@@ -119,7 +121,7 @@ function TaskSelectorDropdown({nodeSelectorFilter, parameterKey, groupKey, param
                 label={option?.node_label}
                 id={ option.node_id }
                 station={option.station_name}
-                status = { option.node_status }
+                Status = { option.node_status }
               />
             ),
             selected:

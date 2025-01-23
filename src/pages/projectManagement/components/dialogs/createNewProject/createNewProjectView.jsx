@@ -671,11 +671,11 @@ function CreateNewProject(props) {
   const renderDialogTitle = () => {
     return !isNewProject ? (
       <HvDialogTitle id="projectDialogTitle" customIcon={<Edit />}>
-        <HvTypography variant="label">{t("Projects.editProjectLabel")}</HvTypography>
+        {t("Projects.editProjectLabel")}
       </HvDialogTitle>
     ) : (
       <HvDialogTitle id="projectDialogTitle" customIcon={<Add />}>
-        <HvTypography variant="label">{t("Projects.projectLabel")}</HvTypography>
+        {t("Projects.projectLabel")}
       </HvDialogTitle>
     );
   };
@@ -734,7 +734,7 @@ function CreateNewProject(props) {
         {
           checkProjectConfigClicked ?
             <HvDialogTitle id="config-title" customIcon={<Tool />}>
-              <HvTypography variant="label"> {t('Projects.ProjectConfiguration')} </HvTypography> 
+              {t('Projects.ProjectConfiguration')}
             </HvDialogTitle> :
             renderDialogTitle()
         }

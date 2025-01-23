@@ -197,7 +197,6 @@ const ExportCanvas = (props) => {
     );
   };
   return (
-    <>
       <HvDialog
         disableBackdropClick
         id="downloadCanvasDialog"
@@ -210,7 +209,7 @@ const ExportCanvas = (props) => {
           className={styling.dialogTitle}
           disabled={nodeDetails === undefined}
         >
-          <HvTypography variant='label'>{t("WorkSpace.ExportCanvas")}</HvTypography>
+          {t("WorkSpace.ExportCanvas")}
         </HvDialogTitle>
        { selectedAggreItems === undefined ? <HvLoading className={styling.loadingStyle} /> :
         <div className={styling.mainContainer}>
@@ -300,7 +299,6 @@ const ExportCanvas = (props) => {
           </HvButton>
         </HvDialogActions>
       </HvDialog>
-    </>
   );
 };
 

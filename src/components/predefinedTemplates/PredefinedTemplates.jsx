@@ -302,7 +302,7 @@ const PredefinedTemplatesPopup = (props) => {
         className={classes.dialogTitle}
         customIcon={<img alt="" src={ICONS.TEMPLATE}></img>}
       >
-        <HvTypography variant="xxsTitle" id="templates">{t("PreDefinedTemplates.Templates")}</HvTypography>
+        {t("PreDefinedTemplates.Templates")}
       </HvDialogTitle>
       <HvDialogContent className={classes.dialogContent} indentContent>
         {loadingTemplates ? (

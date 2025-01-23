@@ -434,6 +434,9 @@ export const getValidationRuleErrors = (selectedNode, item, isVectorValidationRe
     let dimensionType = selectedNode?.additional_configuration?.InputParameterDimensionType;
     if (item?.InputParameterDimensionType !== undefined) {
       dimensionType = item?.InputParameterDimensionType;
+      if (dimensionType === OneDimension || dimensionType === TwoDimension) {
+        isVectorValidationRequired = true;
+      }
     }
     switch (dimensionType) {
       case 'Scalar':
