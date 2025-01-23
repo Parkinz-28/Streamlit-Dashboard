@@ -19,6 +19,7 @@ import { getParsedValues } from "@core/utilities/dataModelUtilities";
 import { taskNodeTypes, integratorStatus } from "@core/enums";
 import metaDataService from "@core/utilities/metaDataService";
 import { css } from '@emotion/css';
+import clsx from 'clsx'
 import PropTypes from 'prop-types';
 
 const styles = {
@@ -183,12 +184,12 @@ const styles = {
       width: "133px",
       cursor: "auto"
     },
-    "&.fromCsv .HvBaseInput-inputRoot": {
+  }),
+  freeWidth: css({
+    width: "100%",
+    "& .HvBaseInput-inputRoot": {
       width: "100% !important",
     },
-    "&.fromCsv": {
-      width: "100%"
-    }
   }),
   tooltipStyle: css({
     maxHeight: 220,
@@ -215,9 +216,6 @@ const styles = {
     alignItems: "center",
     display: "flex",
     flex: "auto",
-    "&.fromCsv" : {
-      width: "45px",
-    }
   }),
   inputEditIconStyle: css({
     opacity: 0,
@@ -324,7 +322,7 @@ function InputCellRender({
     if (data?.errors?.length) {
       return classes.warningErrorStyle;
     }
-    let baseStyle = freeWidth ? `${classes.modelInputStyle} fromCsv` : classes.modelInputStyle; 
+    let baseStyle = `${classes.modelInputStyle} ${freeWidth && classes.freeWidth}`
     if (!readOnly) {
       baseStyle += ' editable';
     }  
