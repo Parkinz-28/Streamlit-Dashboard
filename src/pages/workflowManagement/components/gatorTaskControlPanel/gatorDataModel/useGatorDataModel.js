@@ -1,7 +1,6 @@
 import { useEffect, useRef,useMemo } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { setAutoScrollBar } from "../store/gatorSlice";
-import { useTranslation } from "react-i18next";
 import { applySearchOnParametersList } from '@core/utilities/searchDataModelUtilities';
 import { Horizontal, Vertical } from "@core/constants";
 
