@@ -40,6 +40,7 @@ import {
     CALCULATE,
     CONTEXT_CLICKED_FLAG,
     STRING,
+    NEWVERSION,
     RECALCULATE,
 } from "@core/constants";
 import {
@@ -1687,7 +1688,7 @@ const useWorkSpaceCanvas = () => {
                 dispatch(setShowVersionPopup(versionValue));
                 dispatch(controlPanelClose());
                 setVersionValue();
-            } else if (studyOrStageLabel === t("WorkSpace.newVersion")) {
+            } else if (studyOrStageLabel === NEWVERSION) {
                 dispatch(setSelectedDropdownVersion(versionValue));
                 dispatch(setMajorVersion(versionValue));
                 dispatch(controlPanelClose());
@@ -1717,7 +1718,7 @@ const useWorkSpaceCanvas = () => {
                 dispatch(setShowVersionPopup(versionValue));
                 dispatch(controlPanelClose());
             }
-            if (studyOrStageLabel === t("WorkSpace.newVersion")) {
+            if (studyOrStageLabel === NEWVERSION) {
                 dispatch(setSelectedDropdownVersion(versionValue));
                 dispatch(setMajorVersion(versionValue));
                 dispatch(controlPanelClose());
@@ -1771,7 +1772,7 @@ const useWorkSpaceCanvas = () => {
     }
     
     useEffect(() => {
-        if ((studyOrStageLabel === t("WorkSpace.newVersion") || clicked.isTextLabelClicked || workSpaceSliceInfo.isDashboardButtonClicked)) {
+        if ((studyOrStageLabel === NEWVERSION || clicked.isTextLabelClicked || workSpaceSliceInfo.isDashboardButtonClicked)) {
             handleConfirmationModal()
         }
     }, [studyOrStageLabel, clicked.isTextLabelClicked, workSpaceSliceInfo.isDashboardButtonClicked]);

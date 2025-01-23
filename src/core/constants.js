@@ -448,6 +448,7 @@ export const EDITOR = "Editor";
 export const VIEWER = "Viewer";
 export const ROLE_DESC = "role_desc";
 export const PROJECT_ROLE = "project_role";
+export const NEWVERSION= 'New Version';
 export const OK = "OK";
 export const PROJECTROLEDROPDOWN = "projectRole";
 export const ROLEDESCRIPTIONVALUE = "roleDescription";
