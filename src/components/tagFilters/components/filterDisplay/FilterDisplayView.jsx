@@ -142,7 +142,7 @@ function FilterDisplayView(props) {
           props?.data?.visibility?.length !== 0 &&
             props?.data?.visibility?.filter((val) => val?.selected === true).length > 0 && (
             <HvBaseDropdown
-              id={t("Visibility")}
+              id={t("Filters.Visibility")}
               placeholder={getPlaceholderData(props?.data?.visibility)}
               role="combobox"
               variableWidth
@@ -172,10 +172,10 @@ function FilterDisplayView(props) {
                 }
                 <HvStack className={containerStyles.visibilityButtonsGroup}>
                   <HvButton id="edit-filter-visibility-clear" variant="secondarySubtle" onClick={onVisibilityClearHandler}>
-                    {t("Clear")}
+                    {t("Buttons.Clear")}
                   </HvButton>
                   <HvButton id="edit-filter-visibility-apply" onClick={onVisibilityApplyHandler}>
-                    {t("ApplyFilter")}
+                    {t("Buttons.ApplyFilter")}
                   </HvButton>
                 </HvStack>
               </HvPanel>
@@ -188,7 +188,7 @@ function FilterDisplayView(props) {
           props.data.date.startDate !== null &&
           props.data.date.endDate !== null ? (
           <HvBaseDropdown
-            placeholder={`${t("DateFilter")} | ${formatData(
+            placeholder={`${t("Filters.DateFilter")} | ${formatData(
               props.data.date.startDate
             )} - ${formatData(props.data.date.endDate)}`}
             role="combobox"
@@ -208,24 +208,24 @@ function FilterDisplayView(props) {
               <HvDatePicker
                 rangeMode
                 className={containerStyles.datePicker}
-                placeholder={t("DatePlaceHolderText")}
-                statusMessage={t("DateStatusMessage")}
+                placeholder={t("Placeholders.DatePlaceHolderText")}
+                statusMessage={t("Filters.DateStatusMessage")}
                 startValue={startDatePlaceHolder}
                 endValue={endDatePlaceHolder}
                 onChange={dateChange}
                 status={dateError}
                 labels={{
-                  applyLabel: t("DateApplyLabel"),
-                  cancelLabel: t("DateCancelLabel"),
+                  applyLabel: t("Filters.DateApplyLabel"),
+                  cancelLabel: t("Filters.DateCancelLabel"),
                 }}
               />
               <HvGrid className={containerStyles.buttonsGroup}>
                 <HvButton id="edit-filter-date-clear" variant="secondarySubtle" onClick={onDateClearHandler}>
-                  {t("Clear")}
+                  {t("Buttons.Clear")}
                 </HvButton>
                 {startDatePlaceHolder && endDatePlaceHolder ? (
                   <HvButton id="edit-filter-date-apply" variant="primary" onClick={onDateApplyHandler}>
-                    {t("ApplyFilter")}
+                    {t("Buttons.ApplyFilter")}
                   </HvButton>
                 ) : (
                   <HvButton
@@ -234,7 +234,7 @@ function FilterDisplayView(props) {
                     disabled
                     onClick={onDateApplyHandler}
                   >
-                    {t("ApplyFilter")}
+                    {t("Buttons.ApplyFilter")}
                   </HvButton>
                 )}
               </HvGrid>

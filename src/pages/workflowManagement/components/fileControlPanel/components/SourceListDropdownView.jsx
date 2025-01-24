@@ -8,8 +8,9 @@ import { ID, NO_TAG } from "@core/constants";
 import { CREATE_FILE_TASK_DATAMODEL } from "@core/services/dataService/studyManagement/tasks/mutations";
 import { HvBaseDropdown, HvButton, HvCheckBox, HvContainer, HvDialogActions, HvListContainer, HvLoading, HvPanel, HvTypography } from "@hitachivantara/uikit-react-core";
 import { updateTaskDetails } from "@pages/workflowManagement/components/store/workspaceSlice";
-import PropTypes from "prop-types";
+import NoSourcesSection from "./NoSourcesSection";
 import addSourcesDropdownStyles from "../styles/AddSourcesDropdownStyles";
+import PropTypes from "prop-types";
 
 const SourceListDropdownView = ({ buttonHeader, isEdit }) => {
   // declared all predefined initial here
@@ -42,6 +43,7 @@ const SourceListDropdownView = ({ buttonHeader, isEdit }) => {
   const taskInstanceId = searchParams?.get(ID);
 
   const toggleDropdown = () => setDropdownExpanded((prevState) => !prevState);
+  const isApplyButtonDisable = Object.keys(selectedSourcesMap).length === 0 || possibleSources?.length === 0;
 
   /**
    * Submit the form to call api to merge the selected files to create file task data-modal.
@@ -102,7 +104,7 @@ const SourceListDropdownView = ({ buttonHeader, isEdit }) => {
    */
   const renderCheckboxes = (
     <HvContainer className={classes.checkBoxListContainer}>
-      {
+      { possibleSources?.length !== 0 ?
         possibleSources?.map(node => (
           <HvCheckBox
             label={renderCheckboxLabel(node)}
@@ -112,7 +114,7 @@ const SourceListDropdownView = ({ buttonHeader, isEdit }) => {
             checked={!!selectedSourcesMap[node.task_instance_id]}
             disabled={loading}
           />
-        ))
+        )) : <NoSourcesSection height="230px" />
       }
     </HvContainer>
   );
@@ -123,12 +125,12 @@ const SourceListDropdownView = ({ buttonHeader, isEdit }) => {
   const renderDialogFooter = (
     <HvDialogActions className={classes.actionStyle} id="add-sources-dialog-action">
       <HvButton id="add-source-cancel-btn" variant="secondaryGhost" onClick={toggleDropdown}>
-        {t("Cancel")}
+        {t("Buttons.Cancel")}
       </HvButton>
       <HvButton 
         id="add-source-submit-btn" 
         type="submit" 
-        disabled={Object.keys(selectedSourcesMap).length === 0}
+        disabled={isApplyButtonDisable}
         startIcon={
           loading && (
             <HvLoading
@@ -140,7 +142,7 @@ const SourceListDropdownView = ({ buttonHeader, isEdit }) => {
         }
       >
         {/* TO-DO: this "dateApplyLabel" doesn't seem right, we should change this name to just Apply or something */}
-        {t("DateApplyLabel")}
+        {t("Filters.DateApplyLabel")}
       </HvButton>
     </HvDialogActions>
   );
@@ -163,7 +165,7 @@ const SourceListDropdownView = ({ buttonHeader, isEdit }) => {
             src={ICONS.NOPARAMETERS}
             alt="tasknode"
           />
-          {t("SelectSources")}
+          {t("ControlPanel.SelectSources")}
         </HvTypography>
         <form onSubmit={onSubmit} autoComplete="off" >
           <HvListContainer className={classes.contentScrollStyle}>

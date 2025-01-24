@@ -17,11 +17,11 @@ const useGatorDataModel = (props) => {
 
 
     useEffect(()=>{
-        if(rowColAutoScroll.current && autoScrollBar === t("horizontal")){
+        if(rowColAutoScroll.current && autoScrollBar === t("ControlPanel.horizontal")){
             rowColAutoScroll.current.scrollLeft += rowColAutoScroll.current.scrollWidth;
             dispatch(setAutoScrollBar(""));
         }
-        if(rowColAutoScroll.current && autoScrollBar === t("vertical")){
+        if(rowColAutoScroll.current && autoScrollBar === t("ControlPanel.vertical")){
             rowColAutoScroll.current.scrollTop += rowColAutoScroll.current.scrollHeight;
             dispatch(setAutoScrollBar(""));
         }

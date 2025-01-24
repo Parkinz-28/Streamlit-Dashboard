@@ -162,7 +162,7 @@ const EditTextModelPopUp = (props) => {
               form="dialog-form"
               variant="secondaryGhost"
             >
-              {t("OK")}
+              {t("Buttons.OK")}
             </HvButtonWrapper>
           </HvDialogActions>
         ) : (

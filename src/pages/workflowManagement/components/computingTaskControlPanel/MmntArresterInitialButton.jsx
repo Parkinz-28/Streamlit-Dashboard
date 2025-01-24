@@ -65,7 +65,7 @@ const MmntArresterInitialButton = ({
           onClick: onAddParameterClick,
           iconSrc: isDisabled ? ICONS.MMnTCONTROL_PANEL_DISABLED_ICON : ICONS.MMnTCONTROL_PANEL_ICON,
           iconAlt: t("AddParameterIconAlt"),
-          label: t("AddParameters"),
+          label: t("Buttons.AddParameters"),
           disabled: isDisabled
         };
          break;
@@ -83,7 +83,7 @@ const MmntArresterInitialButton = ({
               src={tableIconSrc}
             />
           ),
-          label: t("GenerateTable")
+          label: t("Buttons.GenerateTable")
         };
          break;
         case indexMatchType :
@@ -93,7 +93,7 @@ const MmntArresterInitialButton = ({
           onClick: onAddParameterClick,
           iconSrc: isDisabled ? ICONS.NOPARAMETERS : ICONS.NO_PARAMETER_BLUE,
           iconAlt: t("AddParameterIconAlt"),
-          label: t("AddParameters"),
+          label: t("Buttons.AddParameters"),
           disabled: isDisabled,
         };
           break;
@@ -105,7 +105,7 @@ const MmntArresterInitialButton = ({
         {buttonProps && <MmntArresterButtonComp {...buttonProps} />}
         { noPossibleSources && (
           <HvTypography className={classes.warningMsgStyle} variant="placeholderText">
-            {t("SourcesErrorMsg")}
+            {t("Global.SourcesErrorMsg")}
           </HvTypography>
         )}
       </div>

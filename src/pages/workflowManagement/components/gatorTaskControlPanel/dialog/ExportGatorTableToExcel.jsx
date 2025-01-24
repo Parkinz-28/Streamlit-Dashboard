@@ -38,7 +38,6 @@ const ExportGatorTableToExcel = (props) => {
     }),
     dialogTitle: css({
       maxHeight: "68px",
-      paddingTop: "16px",
       "& .HvDialogTitle-textWithIcon": {
         marginLeft: 4
       }
@@ -111,7 +110,7 @@ const ExportGatorTableToExcel = (props) => {
         className={styling.selectAllCheckbox}
       >
         <HvCheckBox
-          label={t("SelectAllLabel")}
+          label={t("Global.SelectAllLabel")}
           indeterminate={isIndeterminate}
           checked={isCheckAll}
           onChange={handleSelectAll}
@@ -130,7 +129,7 @@ const ExportGatorTableToExcel = (props) => {
         className={styling.selectAllCheckbox}
       >
         <HvCheckBox
-          label={t("Transpose")}
+          label={t("Export.Transpose")}
           checked={isTransposeChecked}
           onChange={handleTransposeClick}
         />
@@ -150,9 +149,7 @@ const ExportGatorTableToExcel = (props) => {
         customIcon={<DocExcel />}
         className={styling.dialogTitle}
       >
-        <HvTypography variant="label">
-          {t("ExportTableToExcel")}
-        </HvTypography>
+        {t("Export.ExportTableToExcel")}
       </HvDialogTitle>
 
       <HvDialogContent indentContent className={styling.dialogContentStyle}>
@@ -160,13 +157,13 @@ const ExportGatorTableToExcel = (props) => {
           variant="xxsTitle"
           className={styling.typographyContainer}
         >
-          <div className={styling.nodeLabel}>{t("Columns")}</div>
+          <div className={styling.nodeLabel}>{t("Export.Columns")}</div>
           <div className={styling.showCheckbox}>
             {displayTransposeCheckbox()}
           </div>
           <div className={styling.selectAll}>{displaySelectAllCheckbox()}</div>
         </HvTypography>
-        <>{showAlertMsg ? <HvWarningText isVisible={true}>{t("SelectAtleastOneColumn")}</HvWarningText> : null}</>
+        <>{showAlertMsg ? <HvWarningText isVisible={true}>{t("Export.SelectAtleastOneColumn")}</HvWarningText> : null}</>
         {selectedItems?.map((item) => {
           return (
             <div key={item.id}>
@@ -183,7 +180,7 @@ const ExportGatorTableToExcel = (props) => {
 
       <HvDialogActions className={styling.dialogAction}>
         <HvButton id="cancel" variant="secondaryGhost" onClick={closeExportPopup}>
-          {t("Cancel")}
+          {t("Buttons.Cancel")}
         </HvButton>
         <HvButton
           id="Export"
@@ -199,7 +196,7 @@ const ExportGatorTableToExcel = (props) => {
             )
           }
         >
-          {isLoading ? t("Exporting") : t("Export")}
+          {isLoading ? t("Buttons.Exporting") : t("Buttons.Export")}
         </HvButton>
       </HvDialogActions>
     </HvDialog>

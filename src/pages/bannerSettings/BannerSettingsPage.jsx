@@ -264,7 +264,7 @@ const BannerSettingsPage = (props) => {
               onClick={updatedBanner?.bannerActivate === false && onSubmit}
               variant="primary"
             >
-              {t("Save")}
+              {t("Buttons.Save")}
             </HvButton>
           </div>  
             <div id="studies-text" className={classes.bannerWindow}>
@@ -274,7 +274,7 @@ const BannerSettingsPage = (props) => {
                   checked={bannerActivate}
                   onChange={handleSwitch}
                 />
-                <HvTypography id={"active-banner"}>{t("ActivateBanner")}</HvTypography>
+                <HvTypography id={"active-banner"}>{t("BannerSettings.ActivateBanner")}</HvTypography>
               </div>
               <Controller
                 name={controlerName.inputName}
@@ -284,11 +284,11 @@ const BannerSettingsPage = (props) => {
                     id={"banner-Text"}
                     name={name}
                     disabled={!bannerActivate}
-                    label={t("BannerText")}
+                    label={t("BannerSettings.BannerText")}
                     disableClear
                     inputProps={{ autoComplete: "off" }}
                     className={classes.inputDefaultStyle}
-                    placeholder={t("DescriptionAreaPlaceHolder")}
+                    placeholder={t("Placeholders.DescriptionAreaPlaceHolder")}
                     value={bannerText}
                     status={parseStatus(errors, name)}
                     statusMessage={parseStatusMessage(errors, name)}
@@ -300,7 +300,7 @@ const BannerSettingsPage = (props) => {
               <div className={classes.typeStyleRoot}>
                 <HvDropdown
                   id={"types"}
-                  label={t("Type")}
+                  label={t("BannerSettings.Type")}
                   className={classes.typeStyle}
                   disabled={!bannerActivate}
                   values={updatedTypes}
@@ -316,7 +316,7 @@ const BannerSettingsPage = (props) => {
                     render={({ field: { name } }) => (
                       <HvDatePicker
                         id={"datePicker-first"}
-                        label={t("Start")}
+                        label={t("BannerSettings.Start")}
                         className={`${classes.datePickerStyle} ${classes.startDateTimeStyle}`}
                         calendarProps={{minimumDate: new Date()}}
                         endValue={updatedBanner.startDate}
@@ -334,7 +334,7 @@ const BannerSettingsPage = (props) => {
                       <HvDatePicker
                         id={"datePicker-second"}
                         disabled={!bannerActivate}
-                        label={t("End")}
+                        label={t("BannerSettings.End")}
                         variant="label"
                         endValue={updatedBanner.endDate}
                         className={classes.datePickerStyle}
@@ -379,9 +379,9 @@ const BannerSettingsPage = (props) => {
                 </div>
               </div>
               <div className={classes.previewStyle}>
-                <HvTypography id={"preview"} variant="label">{t("Preview")}</HvTypography>
+                <HvTypography id={"preview"} variant="label">{t("BannerSettings.Preview")}</HvTypography>
                 <div className={classes.bannerContentStyle}>
-                  {!bannerActivate ? <HvTypography id={"notActivated"} className={classes.notActivate}>{t("BannerNotActivated")}</HvTypography> :
+                  {!bannerActivate ? <HvTypography id={"notActivated"} className={classes.notActivate}>{t("BannerSettings.BannerNotActivated")}</HvTypography> :
                     <HvBannerContent
                       id={"bannerContent"}
                       classes={{ root: classes.variantTestStyle }}

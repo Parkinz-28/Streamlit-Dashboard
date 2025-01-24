@@ -38,7 +38,6 @@ const styling = {
   }),
   dialogTitle: css({
     flex: "none !important",
-    padding: "20px"
   }),
   parameterEmpty: css({
     fontSize: "10px",
@@ -98,7 +97,7 @@ const MinMaxDialogView = (props) => {
         className={styling.dialogTitle}
         customIcon={<img alt='' src={ICONS.PARAMETER_SMALL_ICON} />}
       >
-        <HvTypography variant="label"> {t("SelectParameters")} </HvTypography>
+        {t("MinMaxDialog.SelectParameters")}
       </HvDialogTitle>
       <form
         onSubmit={handleSubmit(onSubmit)}
@@ -143,7 +142,7 @@ const MinMaxDialogView = (props) => {
                       component="p"
                       className={styling.parameterEmpty}
                     >
-                      {t("AddSourcetoselectParameters")}
+                      {t("MinMaxDialog.AddSourcetoselectParameters")}
                     </HvTypography>
                   </div>
                 }
@@ -154,7 +153,7 @@ const MinMaxDialogView = (props) => {
 
         <HvDialogActions>
           <HvButton id="cancel" variant="secondaryGhost" onClick={onMinMaxCloseClick}>
-            {t("Cancel")}
+            {t("Buttons.Cancel")}
           </HvButton>
           <HvButtonWrapper {...AccessData.selectParameters}
             id="Submit"
@@ -162,7 +161,7 @@ const MinMaxDialogView = (props) => {
             type="submit"
             onClick={onSubmit}
           >
-            {t("SubmitBtnLabel")}
+            {t("Buttons.SubmitBtnLabel")}
           </HvButtonWrapper>
         </HvDialogActions>
       </form>

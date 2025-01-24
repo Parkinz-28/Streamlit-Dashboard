@@ -105,9 +105,9 @@ const TaskUpgrade = (props) => {
           minWidth="200px"
           justifyContent="space-between"
         >
-          <HvTypography variant="label">{t("NodeUpgrade")}</HvTypography>
+          {t("TaskUpgrade.NodeUpgrade")}
           <HvTooltip
-            title={t("NodeUpgradeMsg")}
+            title={t("TaskUpgrade.NodeUpgradeMsg")}
             classes={{ popper: styling.infoTooltip }}
           >
             <img alt="info" src={ICONS.INFO} />
@@ -121,7 +121,7 @@ const TaskUpgrade = (props) => {
               indeterminate={
                 totalTaskLength !== checkedItemsCount && checkedItemsCount !== 0
               }
-              label={`${t("All")} (${checkedItemsCount})`}
+              label={`${t("Global.All")} (${checkedItemsCount})`}
               className={styling.totalListInfo}
               checked={
                 totalTaskLength === checkedItemsCount && checkedItemsCount !== 0
@@ -133,9 +133,9 @@ const TaskUpgrade = (props) => {
                 return acc + item.count;
               }, 0);
               const discontinuedMessage =
-                key === DISCONTINUE_TABLE ? t("WillBeDeleted") : "";
+                key === DISCONTINUE_TABLE ? t("TaskUpgrade.WillBeDeleted") : "";
               const titleMessage =
-                key === NEW_TABLE ? t("WillBeAdded") : discontinuedMessage;
+                key === NEW_TABLE ? t("TaskUpgrade.WillBeAdded") : discontinuedMessage;
               return (
                 <>
                   <div className={styling.titleGroup}>
@@ -153,7 +153,7 @@ const TaskUpgrade = (props) => {
               );
             })}
             <HvWarningText isVisible={errorMessage} disableBorder={true}>
-              {t("TaskUpgradeNodeSelectionErrorMessage")}
+              {t("TaskUpgrade.TaskUpgradeNodeSelectionErrorMessage")}
             </HvWarningText>
           </>
         ) : (
@@ -168,14 +168,14 @@ const TaskUpgrade = (props) => {
           variant="secondaryGhost"
           onClick={handleCloseTaskUpgrade}
         >
-          {t("Cancel")}
+          {t("Buttons.Cancel")}
         </HvButton>
         <HvButton
           id="upgrade"
           variant="primary"
           onClick={handleUpgradeBtnClick}
         >
-          {t("Submit")}
+          {t("Buttons.SubmitBtnLabel")}
         </HvButton>
       </HvDialogActions>
     </HvDialog>

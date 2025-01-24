@@ -37,7 +37,7 @@ function NodeInfoTooltip({ isModifiedDataModel }) {
               className={classes.taskGroupTitle}
               variant="label"
             >
-              {t("DerivedFrom")}: {selectedTaskNodeDetails?.data?.taskName} {isModifiedDataModel && <span>({t("Modified")})</span>}
+              {t("ControlPanel.DerivedFrom")}: {selectedTaskNodeDetails?.data?.taskName} {isModifiedDataModel && <span>({t("ControlPanel.Modified")})</span>}
             </HvTypography>
             <HvTypography variant="body">
               {selectedTaskNodeDetails?.data?.description}
@@ -46,7 +46,7 @@ function NodeInfoTooltip({ isModifiedDataModel }) {
               className={classes.versionGroup}
               variant="body"
             >
-              {t("version")} {selectedTaskNodeDetails?.data?.version}
+              {t("Global.version")} {selectedTaskNodeDetails?.data?.version}
             </HvTypography>
           </div>
         }

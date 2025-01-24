@@ -324,23 +324,23 @@ const ProjectDashboard = (props) => {
 
   const projectHistoryButton = {
     id: PROJECT_HISTORY,
-    label: <HvTypography className={classes.optionStyle}>{t("ProjectHistoryLabel")}</HvTypography>,
+    label: <HvTypography className={classes.optionStyle}>{t("Projects.ProjectHistoryLabel")}</HvTypography>,
     icon: <Reset />,
   }
   const leaveProjectButton = {
     id: EXIT_PROJECT,
-    label: <HvTypography className={classes.leaveProjectbtnStyle}>{t("LeaveProjectMenu")}</HvTypography>,
+    label: <HvTypography className={classes.leaveProjectbtnStyle}>{t("Projects.LeaveProjectMenu")}</HvTypography>,
     icon: <LogOut color= {theme.colors.negative }/>,
   };
 
   const unArchivedButton = {
     id: UNARCHIVE,
-    label: <HvTypography className={classes.optionStyle} id="unarchive-label">{t("UnarchiveLabel")}</HvTypography>,
+    label: <HvTypography className={classes.optionStyle} id="unarchive-label">{t("Projects.UnarchiveLabel")}</HvTypography>,
     icon: <ArchiveDropUp />,
   }
   const archivedButton= {
     id: ARCHIVED,
-    label: <HvTypography className={classes.optionStyle} id="archive-label">{t("Archive")}</HvTypography>,
+    label: <HvTypography className={classes.optionStyle} id="archive-label">{t("Projects.Archive")}</HvTypography>,
     icon: <Archives />,
   }
 
@@ -394,7 +394,7 @@ const ProjectDashboard = (props) => {
                   onClick={() => handleProjectConfig()}
                   id="config-button"
                 >
-                  {t("Configuration")}
+                  {t("Global.Configuration")}
                 </HvButton>
                 <HvButton
                   variant="secondaryGhost"
@@ -402,7 +402,7 @@ const ProjectDashboard = (props) => {
                   onClick={() => handleProjectMember()}
                   id="member-button"
                 >
-                  {t("UsersFilter")}
+                  {t("Buttons.UsersFilter")}
                 </HvButton>
                 {projectInfo?.projectStatus?.toUpperCase() === projectStatus?.Archived?.toUpperCase() && (
                   <HvButton
@@ -411,7 +411,7 @@ const ProjectDashboard = (props) => {
                     startIcon={<Archives />}
                     id="archive-btn"
                   >
-                    {t("ArchivedLabel")}
+                    {t("Buttons.ArchivedLabel")}
                   </HvButton>
                 )}
                  {
@@ -450,7 +450,7 @@ const ProjectDashboard = (props) => {
             </div>
           </HvContainer>
           <div id="studies-text" className={classes.studyLabel}>
-            {t("Studies")}
+            {t("Projects.Studies")}
           </div>
           <HvSimpleGrid
             className={classes.container}
@@ -477,11 +477,11 @@ const ProjectDashboard = (props) => {
                           <>
                           <HvTooltip title={isContextOutdated ? 
                             <HvTypography className={classes.obsoleteText}>
-                              {t('CanvasObsolete')}
+                              {t('Global.CanvasObsolete')}
                             </HvTypography> : ''
                           }>
                               <div className={classes.publishDetails}>
-                              <div className={versionNum}>{`${t('Version')} ${pitem?.version_num}`}</div>
+                              <div className={versionNum}>{`${t('Global.Version')} ${pitem?.version_num}`}</div>
                               <div className={outputStatus}>{pitem?.output_status}</div>
                               <div className={iconImage}><img src={isContextOutdated ? ICONS.OBSOLETEROCKET : ICONS.PUBLISHED} alt=""/></div>
                               </div>

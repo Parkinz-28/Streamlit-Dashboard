@@ -140,7 +140,7 @@ const TagsView = (props) => {
                   disableClear
                   value={name.toString()}
                   onChange={tagNameChange}
-                  placeholder={t("EnterName")}
+                  placeholder={t("Placeholders.EnterName")}
                   status={isTagPresent(name)}
                   className={classes.errorDisplay}
                   onBlur={handleOnBlur}
@@ -166,7 +166,7 @@ const TagsView = (props) => {
                   value={value.toString()}
                   onChange={tagValueChange}
                   status={isTagPresent(value)}
-                  placeholder={t("EnterValue")}
+                  placeholder={t("Placeholders.EnterValue")}
                   className={classes.errorDisplay}
                   onBlur={handleOnBlur}
                   inputRef={inputRefValue}
@@ -194,7 +194,7 @@ const TagsView = (props) => {
                       resetTagNameValue();
                     }}
                   >
-                    {t("AddTagButton")}
+                    {t("Buttons.AddTagButton")}
                   </HvButton>
                 </div>
               </HvGrid>
@@ -206,7 +206,7 @@ const TagsView = (props) => {
                   size="XS"
                   disabled
                 >
-                  {t("AddTagButton")}
+                  {t("Buttons.AddTagButton")}
                 </HvButton>
               </HvGrid>
             )}
@@ -281,7 +281,7 @@ const TagsView = (props) => {
             variant="secondaryGhost"
             startIcon={<Add />}
           >
-            {t("AddButton")}
+            {t("Buttons.AddButton")}
           </HvButton>
         </>
       )}

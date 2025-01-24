@@ -49,7 +49,7 @@ const SortSearchTemplate = ({ handleSearchChange, handleDropDownChange, selected
     return (
         <HvContainer className={classes.mainCointainer}>
             <HvInput
-                placeholder={t("SearchTemplates")}
+                placeholder={t("Placeholders.SearchTemplates")}
                 type="search"
                 onChange={(e,value) => handleSearchChange(value)}
                 value={search}
@@ -58,7 +58,7 @@ const SortSearchTemplate = ({ handleSearchChange, handleDropDownChange, selected
             />
             <div className={classes.infoSortDropDownStyle}>
             <RequestBanner
-                status = {t("TemplateMangementInfoMsg")}
+                status = {t("SortSearchTemplate.TemplateMangementInfoMsg")}
                 variant={DEFAULT}
             />
             <HvDropdown

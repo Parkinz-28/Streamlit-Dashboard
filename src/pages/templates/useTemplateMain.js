@@ -9,12 +9,12 @@ import { t } from "i18next";
 function useTemplateMain() {
 
   const templateSortingDropdownOptions = [
-    { label: t("Recent"), value: RECENT, selected: true },
-    { label: t("Alphabetical"), value: ALPHABATICAL, selected: false }
+    { label: t("Global.Recent"), value: RECENT, selected: true },
+    { label: t("Global.Alphabetical"), value: ALPHABATICAL, selected: false }
   ];
 
   const getSortingOptionFromLocalStorage = () => {
-    return localStorage.getItem(TEMPLATE_SORT_PREFERENCE) || t("Recent");
+    return localStorage.getItem(TEMPLATE_SORT_PREFERENCE) || t("Global.Recent");
   };
 
   const setLocalStorageForSorting = () => {
@@ -154,7 +154,7 @@ function useTemplateMain() {
   const handleDelete = useCallback(async () => {
     try {
       await deleteTemplate({ variables: { template_id: state.selectedTemplate } });
-      displaySuccessSnackBar(t("TemplateDeleted"));
+      displaySuccessSnackBar(t("SnackBar.TemplateDeleted"));
       setState(prevState => ({ ...prevState, isDelete: true, enable: false, selectedTemplate: null, previousValueID: -1 }));
     } catch (error) {
       displayErrorSnackBar(error.message);
@@ -218,7 +218,7 @@ function useTemplateMain() {
         }
       }).then(res => {
         if (res?.data) {
-          displaySuccessSnackBar(t("TemplateUpdated"));
+          displaySuccessSnackBar(t("SnackBar.TemplateUpdated"));
           setState(prevState => ({
             ...prevState,
             editTemplatePopup: false,

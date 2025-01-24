@@ -8,7 +8,7 @@ const styles = {
     width: "100%",
     display: "flex",
     flexDirection: "row",
-    height: "calc(100% - 54px)",
+    height: "calc(100% - 52px)",
   }),
   input: css({
     width: "100%",
@@ -59,8 +59,9 @@ const styles = {
     flexDirection: "column"
   }),
   outputFolderText: css({
-    marginTop: "20px",
-    fontSize: "12px"
+    marginTop: "15px",
+    fontSize: "12px",
+    color: theme.colors.secondary_60
   }),
   downloadTextColor: css({
     marginTop: "15px",
@@ -75,6 +76,8 @@ const styles = {
     width: "115px"
   }),
   inputContainer: css({
+    display: "flex",
+    flexDirection: "column",
     height: "calc(100% - 46px)",
     overflowY: "auto",
   }),

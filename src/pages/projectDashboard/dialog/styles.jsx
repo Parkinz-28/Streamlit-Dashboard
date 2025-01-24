@@ -215,6 +215,7 @@ const styles = {
       minWidth: "auto ",
       top: "16px",
       right: "16px",
+      marginTop: "2px",
     },
     "& .HvDialogContent-root": {
       padding: "0 16px 20px",

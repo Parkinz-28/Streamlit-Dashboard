@@ -330,7 +330,7 @@ const useComputingTaskControlPanel = (props) => {
   */
   const onAddParameterClick = () => {
     if (isDecommissioned) {
-      return displayErrorSnackBar(t("DecommissionedErrorMsg"));
+      return displayErrorSnackBar(t("SnackBar.DecommissionedErrorMsg"));
     }
 
     setOpenMinMaxDialog(true);
@@ -398,7 +398,7 @@ const useComputingTaskControlPanel = (props) => {
   }
 
   const onDiscardDraftClick = () => {
-    displayDefaultConfirmation({ message: "DiscardDraftWarningMsg", onSubmitCallBackFn: handleDiscardDraft });
+    displayDefaultConfirmation({ message: "ControlPanel.DiscardDraftWarningMsg", onSubmitCallBackFn: handleDiscardDraft });
   }
 
   const handleDiscardDraft = () => {
@@ -413,7 +413,7 @@ const useComputingTaskControlPanel = (props) => {
         }
       }).then((res) => {
         if(res?.data?.get_task_instance_data[0]?.is_outdated){
-          displayErrorSnackBar(t("failedDiscardDraftMessage"));
+          displayErrorSnackBar(t("SnackBar.failedDiscardDraftMessage"));
         }else{
           const aliasesData = res?.data?.get_task_instance_data[0]?.in_metadata?.aliases;
           let allAliasesData = Object.values(aliasesData || {});
@@ -435,7 +435,7 @@ const useComputingTaskControlPanel = (props) => {
           })
           if(foundNodes.length!==0)
           dispatch(setonClickDiscardButton(false));
-          displaySuccessSnackBar(t("DiscardDraftMsg"));
+          displaySuccessSnackBar(t("SnackBar.DiscardDraftMsg"));
           enableOrDisableParameters(res.data.get_task_instance_data[0]);
       }
       })

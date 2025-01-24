@@ -100,7 +100,7 @@ function LoginView() {
         <HvGrid item xs={4} sm={8}>
           <img
             src={ICONS.LOGINIMAGE}
-            alt={`${t("LandingImage")}`}
+            alt={`${t("AuthScreen.LandingImage")}`}
             className={pageStyles.imageSpecs}
           />
         </HvGrid>
@@ -125,14 +125,14 @@ function LoginView() {
               variant="title1"
               id="loginLabel"
             >
-             {t("LogoLabel")}
+             {t("AuthScreen.LogoLabel")}
             </HvTypography>
             <HvTypography
               className={pageStyles.middlePadding}
               variant="xxsTitle"
               id="loginSignIn"
             >
-              {t("SignInWith")}
+              {t("AuthScreen.SignInWith")}
             </HvTypography>
             <HvGrid>
               <HvButton
@@ -148,13 +148,13 @@ function LoginView() {
                   variant="xxsTitle"
                   className={pageStyles.buttonTextStyle}
                 >
-                  {t("SignIn")}
+                  {t("AuthScreen.SignIn")}
                 </HvTypography>
               </HvButton>
             </HvGrid>
             <div className={pageStyles.newUser}>
-                {t("NewUser")}
-                <HvTypography className={pageStyles.linkText} variant="highlight" onClick={getAccess}>{t("GetAccessLink")}</HvTypography>
+                {t("AuthScreen.NewUser")}
+                <HvTypography className={pageStyles.linkText} variant="highlight" onClick={getAccess}>{t("AuthScreen.GetAccessLink")}</HvTypography>
             </div>
             <div className={pageStyles.hitachiNextLogoContainer}>
               <img

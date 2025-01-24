@@ -75,6 +75,10 @@ function ParametersActionRow({
     setSelectedParamsMap(newSelectionMap);
   }
 
+  const areSelectedAndDefaultParamsSame = useMemo(() => {
+    return (Object.keys(selectedParamsMap).length === Object.keys(defaultParamsMap).length && Object.keys(selectedParamsMap).every((key) => key in defaultParamsMap));
+  }, [selectedParamsMap, defaultParamsMap]);
+
   // the current state of the select-all params checkbox (true / false / null)
   const allParameterCheckboxState = useMemo(() => {
     const allParameterKeys = parameterGroups.flatMap(grp => Object.keys(grp).filter(key => grp[key].type === PARAMETER));
@@ -108,7 +112,7 @@ function ParametersActionRow({
           className={styling.dialogTitlePara}
           id="ParametersBtn"
         >
-          {t("Parameters")}
+          {t("ControlPanel.Parameters")}
         </HvTypography>
       </HvGrid>
 
@@ -118,14 +122,14 @@ function ParametersActionRow({
           onClick={() => setSelectedParamsMap({...defaultParamsMap})}
           variant="secondaryGhost"
           className={styling.resetButton}
-          disabled={!parameterGroups.length}
+          disabled={!parameterGroups.length || areSelectedAndDefaultParamsSame}
         >
           <img alt="" className={styling.resetIcon} src={ICONS.RESET_TO_DEFUALT} />
-          {t("Reset")}
+          {t("ControlPanel.Reset")}
         </HvButtonWrapper>
         <HvCheckBoxWrapper {...AccessData.selectParameters}
           accessType={AccessType.readOnly}
-          label={t("SelectAllLabel")}
+          label={t("Global.SelectAllLabel")}
           checked={!!allParameterCheckboxState}
           className={`${defaultAppStyles.parameterAllCheckbox}`}
           disabled={!parameterGroups.length}
@@ -138,7 +142,7 @@ function ParametersActionRow({
           id="searchMMntModalParameter"
           type="search"
           value={searchText}
-          placeholder={t("Search")}
+          placeholder={t("Placeholders.Search")}
           onChange={(e) => { setSearchText(e.target.value || '') }}
           inputProps={{ autoComplete: "off" }}
           className={`${defaultAppStyles.inputDefaultStyle} ${styling.searchBox}`}

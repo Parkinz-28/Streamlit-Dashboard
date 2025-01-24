@@ -186,21 +186,21 @@ const GeneralSettingsPage = () => {
           <form onSubmit={handleSubmit(onSubmit)}>
             <div id="header-bar" className={classes.headerBarContent}>
               <HvTypography id="active-banner" variant="3xlTitle" className={classes.tabTitle}>
-                {t("General")}
+                {t("ControlPanel.General")}
               </HvTypography>
               <HvButton
                id="submit"
                type="submit"
                variant="primary"
               >
-                {t("Save")}
+                {t("Buttons.Save")}
               </HvButton>
             </div>
             <HvInput
               id="site-title"
-              label={t("SiteTitle")}
+              label={t("ControlPanel.SiteTitle")}
               disableClear
-              inputProps={{ autoComplete: "off", "aria-label": t("SiteTitle") }}
+              inputProps={{ autoComplete: "off", "aria-label": t("ControlPanel.SiteTitle") }}
               className={classes.inputDefaultStyle}
               placeholder={t("Enter site title")}
               value={siteTitleController.field.value?.value || ""}

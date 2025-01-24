@@ -17,7 +17,7 @@ const CreatedHistoryView = (props) => {
             {props?.auditTracingData?.updated_values?.is_duplicate?.new === FALSE ? (
                 <HvDialogContent className={styling.projectNameStyle}>
                     <HvTypography>
-                        {t("CreatedProject")}
+                        {t("Projects.CreatedProject")}
                     </HvTypography>
                     < HvTypography className={styling.resourceNameStyle} id="historyProject-name">
                         {props?.auditTracingData?.updated_values?.project_name?.new}
@@ -26,7 +26,7 @@ const CreatedHistoryView = (props) => {
                 <>
                     <HvDialogContent className={styling.projectNameStyle}>
                         <HvTypography>
-                            {t("CreatedProject")}
+                            {t("Projects.CreatedProject")}
                         </HvTypography>
                         < HvTypography className={styling.resourceNameStyle} id="historyProject-name">
                             {props?.auditTracingData?.updated_values?.project_name?.new}

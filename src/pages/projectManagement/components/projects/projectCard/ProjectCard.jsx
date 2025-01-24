@@ -265,19 +265,19 @@ function ProjectCard({
     return status.toUpperCase() === projectStatus?.Archived.toUpperCase()
     ? {
         id: UNARCHIVE,
-        label: t("UnarchiveLabel"),
+        label: t("Projects.UnarchiveLabel"),
         icon: <ArchiveDropUp />,
       }
     : {
         id: ARCHIVE,
-        label: t("Archive"),
+        label: t("Projects.Archive"),
         icon: <Archives />,
       }
   }
 
   const duplicateProjectMenuBtn = {
     id: DUPLICATE_PROJECT,
-    label: t("DuplicateProjectLabel"),
+    label: t("Projects.DuplicateProjectLabel"),
     icon: <div><img alt="" src={ICONS.DUPLICATE} /></div>,
   }
  

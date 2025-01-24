@@ -84,18 +84,18 @@ const useTaskNode = (props) => {
     //if duplicate text found revert value to initial value
     if (isDuplicate.length > 0) {
       if (initialText.trim().toLowerCase() !== trimmedText.trim().toLowerCase()) {
-        displayErrorSnackBar(t("NameAlreadyTaken"))
+        displayErrorSnackBar(t("SnackBar.NameAlreadyTaken"))
         setText(initialText);
       }
     } else if (
       text?.trim()?.toLowerCase()?.includes(DOT)
     ) {
-      displayErrorSnackBar(t("DISALLOWEDNAME"))
+      displayErrorSnackBar(t("SnackBar.DISALLOWEDNAME"))
       setText(initialText);
     }
     //if text is empty revert it to previous value
     if (text.trim() === "") {
-      displayErrorSnackBar(t("NodeEmpty"))
+      displayErrorSnackBar(t("SnackBar.NodeEmpty"))
       setText(initialText);
     }
     //if name is unique and not empty then set node name

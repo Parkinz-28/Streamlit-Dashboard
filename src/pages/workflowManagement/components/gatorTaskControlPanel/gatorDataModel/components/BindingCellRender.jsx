@@ -142,7 +142,7 @@ function BindingCellRender({
 
       if (isAggregatorPanelDirtyRef.current) {
           displayDefaultConfirmation({
-              message: "AggregatorDirtyWarningMsg",
+              message: "Global.AggregatorDirtyWarningMsg",
               onSubmitCallBackFn: () => handleBindButtonNavigation(selectedNodeData)
           });
       } else {

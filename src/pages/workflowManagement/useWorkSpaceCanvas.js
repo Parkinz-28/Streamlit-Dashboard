@@ -212,7 +212,7 @@ const useWorkSpaceCanvas = () => {
     const nodeDetails = useSelector((state) => state?.workspaceStore?.canvas?.selectedNode?.nodeDetails)
     const additionalConfigurationDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.additional_configuration);    
     const isTaskUpgradeInProgress = useSelector(store => store.workspaceStore.isTaskUpgradeInProgress);
-    const checkToDisplayConfMessage = isAggregatorPanelDirty  ? "AggregatorDirtyWarningMsg" : "DirtyWarningMsg"
+    const checkToDisplayConfMessage = isAggregatorPanelDirty  ? "Global.AggregatorDirtyWarningMsg" : "Global.DirtyWarningMsg"
     const { initiateRecalculation } = useReCalculate(updatedAt);
     const isNonCalculatableTask = useSelector((state) => state.workspaceStore.canvas.selectedNode.additional_configuration?.isNonCalculatableTask ?? false);
 
@@ -271,7 +271,7 @@ const useWorkSpaceCanvas = () => {
                 const { cancelled, queued, success, total_count, in_progress } =
                   progress;
                 if (cancelled > 0 && isTaskUpgradeInProgress) {
-                  displayErrorSnackBar(t("NodeUpgradesCancelled"));
+                  displayErrorSnackBar(t("SnackBar.NodeUpgradesCancelled"));
                   dispatch(setIsTaskUpgradeInProgress(false));
                 } else if (queued > 0 || in_progress > 0) {
                   dispatch(setIsTaskUpgradeInProgress(true));
@@ -281,7 +281,7 @@ const useWorkSpaceCanvas = () => {
                 } else if (success === total_count) {
                   dispatch(setBatchUpgradeProgress(""));
                   if (isTaskUpgradeInProgress) {
-                    displaySuccessSnackBar(t("NodeUpgradeSuccessfull"));
+                    displaySuccessSnackBar(t("WorkSpace.NodeUpgradeSuccessfull"));
                     dispatch(setIsTaskUpgradeInProgress(false));
                     getWorkspaceDetailsApi();
                   }
@@ -595,7 +595,7 @@ const useWorkSpaceCanvas = () => {
 
     // function to check for dirty and display popup when user tries to refresh page
     const handleLeavePage = (e) => {
-        let confirmationMessage = t("WorkspaceDirtyWarningMsg");
+        let confirmationMessage = t("Global.WorkspaceDirtyWarningMsg");
         e.returnValue = confirmationMessage;
         return confirmationMessage;
     };
@@ -607,7 +607,7 @@ const useWorkSpaceCanvas = () => {
             !workspaceOutdated
         ) {
 
-            displayDefaultConfirmation({ message: "UnSavedCanvas", onSubmitCallBackFn: () => { handleSaveConfirmation(); }, onCloseCallBackFn: () => { confirmationDialogClose(); } });
+            displayDefaultConfirmation({ message: "WorkSpace.UnSavedCanvas", onSubmitCallBackFn: () => { handleSaveConfirmation(); }, onCloseCallBackFn: () => { confirmationDialogClose(); } });
 
         }
     }, [
@@ -1491,7 +1491,7 @@ const useWorkSpaceCanvas = () => {
             );
 
             const alertOptions = {
-                submitButtonText: "Delete",
+                submitButtonText: "Global.Delete",
                 onSubmitCallBackFn: () => {
                     deletNodeConfirmation();
                     setOpenContext(false);
@@ -1502,14 +1502,14 @@ const useWorkSpaceCanvas = () => {
             if (foundEdges.length > 0) {
                 displayAlertConfirmation({
                     ...alertOptions,
-                    titleId: "deleteDependentNodeTitle",
-                    message: "deleteDependentNodeMessage",
+                    titleId: "WorkSpace.deleteDependentNodeTitle",
+                    message: "WorkSpace.deleteDependentNodeMessage",
                 });
             } else {
                 displayAlertConfirmation({
                     ...alertOptions,
-                    titleId: "DeleteNodeTitle",
-                    message: "DeleteNodeWarning",
+                    titleId: "WorkSpace.DeleteNodeTitle",
+                    message: "WorkSpace.DeleteNodeWarning",
                 });
             }
             reactFlowWrapper.current.focus();
@@ -1552,17 +1552,17 @@ const useWorkSpaceCanvas = () => {
                 // Source node present with dependency
                 displayAlertConfirmation({
                     ...alertOptions,
-                    titleId: "multiDeleteTitle",
-                    submitButtonText: "Delete",
-                    message: "multiDeleteteMessage",
+                    titleId: "WorkSpace.multiDeleteTitle",
+                    submitButtonText: "Global.Delete",
+                    message: "WorkSpace.multiDeleteteMessage",
                 });
             } else {
                 // No source node detected, no dependency
                 displayAlertConfirmation({
                     ...alertOptions,
-                    titleId: "multiDeleteNoEdgesTitle",
-                    submitButtonText: "Delete",
-                    message: "multiDeleteNoEdgesMessage",
+                    titleId: "WorkSpace.multiDeleteNoEdgesTitle",
+                    submitButtonText: "Global.Delete",
+                    message: "WorkSpace.multiDeleteNoEdgesMessage",
                 });
             }
         }
@@ -1686,7 +1686,7 @@ const useWorkSpaceCanvas = () => {
                 dispatch(setShowVersionPopup(versionValue));
                 dispatch(controlPanelClose());
                 setVersionValue();
-            } else if (studyOrStageLabel === t("newVersion")) {
+            } else if (studyOrStageLabel === t("WorkSpace.newVersion")) {
                 dispatch(setSelectedDropdownVersion(versionValue));
                 dispatch(setMajorVersion(versionValue));
                 dispatch(controlPanelClose());
@@ -1716,7 +1716,7 @@ const useWorkSpaceCanvas = () => {
                 dispatch(setShowVersionPopup(versionValue));
                 dispatch(controlPanelClose());
             }
-            if (studyOrStageLabel === t("newVersion")) {
+            if (studyOrStageLabel === t("WorkSpace.newVersion")) {
                 dispatch(setSelectedDropdownVersion(versionValue));
                 dispatch(setMajorVersion(versionValue));
                 dispatch(controlPanelClose());
@@ -1770,7 +1770,7 @@ const useWorkSpaceCanvas = () => {
     }
     
     useEffect(() => {
-        if ((studyOrStageLabel === t("newVersion") || clicked.isTextLabelClicked || workSpaceSliceInfo.isDashboardButtonClicked)) {
+        if ((studyOrStageLabel === t("WorkSpace.newVersion") || clicked.isTextLabelClicked || workSpaceSliceInfo.isDashboardButtonClicked)) {
             handleConfirmationModal()
         }
     }, [studyOrStageLabel, clicked.isTextLabelClicked, workSpaceSliceInfo.isDashboardButtonClicked]);
@@ -1815,17 +1815,17 @@ const useWorkSpaceCanvas = () => {
             deleteNodeRequest(token, payload)
                 .then(() => {
                     if(isTextNode){
-                        displaySuccessSnackBar(t("TextDeleted"));
+                        displaySuccessSnackBar(t("SnackBar.TextDeleted"));
                     }
                     else if (Array.isArray(nodeId[0]) && nodeId[0]?.length > 1) {
-                        displaySuccessSnackBar(t("tasksDeleted"));
+                        displaySuccessSnackBar(t("SnackBar.tasksDeleted"));
                     }
                     else if(nodeId) {
-                        displaySuccessSnackBar(t("taskDeleted"));
+                        displaySuccessSnackBar(t("SnackBar.taskDeleted"));
                     }
                 })
                 .catch(() => {
-                    displayErrorSnackBar(t("WorkspaceFailedMsg"));
+                    displayErrorSnackBar(t("SnackBar.WorkspaceFailedMsg"));
                     reloadOnApiFail();
                 });
         });

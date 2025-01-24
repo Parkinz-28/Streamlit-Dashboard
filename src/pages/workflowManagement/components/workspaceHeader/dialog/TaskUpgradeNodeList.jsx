@@ -61,8 +61,8 @@ const TaskUpgradeNodeList = (props) => {
   return (
     <HvListContainer>
       {props?.tasks.map((task) => {
-        const taskInstance = t("TaskInstance",{count:task.count, plural:+ task?.count > 1 ? 's' : ""});
-        const stationInstance = t("StationInstance",{count:task.count, plural:task.count > 1 ? 's' : ''});
+        const taskInstance = t("TaskUpgrade.TaskInstance",{count:task.count, plural:+ task?.count > 1 ? 's' : ""});
+        const stationInstance = t("TaskUpgrade.StationInstance",{count:task.count, plural:task.count > 1 ? 's' : ''});
         return (
         <div key={task?.id} className={styling.alignListElement}>
           <HvListItem disableGutters>
@@ -74,14 +74,14 @@ const TaskUpgradeNodeList = (props) => {
                 }}
               />
               {taskNodeIcon(task.type)}
-              <HvTypography>{task?.name + " " + `v${task?.latest_version} ${ task.latest_revision !== undefined && task.latest_revision !== null? t("RevisionNumber",{number:task.latest_revision}) :""}`}</HvTypography>
+              <HvTypography>{task?.name + " " + `v${task?.latest_version} ${ task.latest_revision !== undefined && task.latest_revision !== null? t("Global.RevisionNumber",{number:task.latest_revision}) :""}`}</HvTypography>
               {task.release_notes && (
                 <HvTypography
                   variant="label"
                   className={styling.releaseNoteStyle}
                 >
                   <a href={task.release_notes} target="_blank">
-                    {t("ReleaseNote")}
+                    {t("TaskUpgrade.ReleaseNote")}
                   </a>
                 </HvTypography>
               )}

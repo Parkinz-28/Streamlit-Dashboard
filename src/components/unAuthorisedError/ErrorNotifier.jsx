@@ -12,7 +12,7 @@ function ErrorNotifier({ children }) {
 
   useEffect(() => {
     if(doShowError){
-      displayErrorSnackBar(t("UNAUTHORISED_ACCESS"));
+      displayErrorSnackBar(t("SnackBar.UNAUTHORISED_ACCESS"));
     };
   }, [doShowError]);
 

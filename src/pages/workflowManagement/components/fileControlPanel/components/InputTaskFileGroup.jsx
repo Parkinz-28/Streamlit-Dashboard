@@ -51,7 +51,7 @@ const InputTaskFileGroup = ({ source }) => {
 
   useEffect(() => {   
     if(inFilesValue?.length === 0 && isDirty){
-      displayErrorSnackBar(t("AtLeastOneFileSelected"));
+      displayErrorSnackBar(t("SnackBar.AtLeastOneFileSelected"));
     };
     const groupedFiles = sourceFiles?.filter(file => inFilesValue?.includes(file.path))?.map(file => file.path) || [];
     setSelectedSourceFiles([...groupedFiles]);
@@ -94,7 +94,7 @@ const InputTaskFileGroup = ({ source }) => {
    */
   const renderNoFile = (
     <HvListItem className={classes.listItem}>
-      <HvTypography variant="body">{t("NoFiles")}</HvTypography>
+      <HvTypography variant="body">{t("ControlPanel.NoFiles")}</HvTypography>
     </HvListItem>
   );
 

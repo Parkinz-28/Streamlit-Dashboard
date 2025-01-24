@@ -14,6 +14,7 @@ import { HvLoading, HvTypography } from "@hitachivantara/uikit-react-core";
 import fileInputOutputStyles from "../styles/FileInputOutputStyles";
 import SourceListDropdownView from "./SourceListDropdownView";
 import InputTaskFileGroup from "./InputTaskFileGroup";
+import NoSourcesSection from "./NoSourcesSection";
 
 /**
  * Component design to render the layout of input section of file task control panel.
@@ -50,7 +51,7 @@ const FileInputSection = () => {
     <div>
       <HvButtonWrapper className={classes.editSourceBtn} variant="semantic" accessType={AccessType.visibility} orAccess={!isVisibleEditSources}>
         <img alt="sources-edit-btn-icon" src={ICONS.NO_PARAMETER_BLACK} className={classes.editSourceBtnIcon} />
-        {t("EditSources")}
+        {t("ControlPanel.EditSources")}
       </HvButtonWrapper>
     </div>
   );
@@ -64,7 +65,7 @@ const FileInputSection = () => {
       <div className={classes.inputOutputBanner}>
         <div className={classes.bannerLeftAlign}>
           <img src={ICONS.INPUTICON} alt="input-icon" />
-          <HvTypography>{t("Inputs")}</HvTypography>
+          <HvTypography>{t("Global.Inputs")}</HvTypography>
         </div>
         <div className={classes.bannerRightAlign}>
           {<SourceListDropdownView buttonHeader={editSourceButton} isEdit={true} />}
@@ -81,10 +82,10 @@ const FileInputSection = () => {
         inDataModel &&
         <div className={classes.inputContainer}>
           <DataModelTable />
-          {
+          { sources?.length !== 0 ?
             sources?.map(source => (
               <InputTaskFileGroup source={source} key={source.node_id} />
-            ))
+            )) : <NoSourcesSection />
           }
         </div>
       }

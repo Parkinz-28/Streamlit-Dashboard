@@ -23,10 +23,10 @@ const SubMaps = (props) => {
   if (noofSources > 1) {
     return (
       <div className={classes.subMapPlaceholder}>
-        <HvTooltip title={t("SubMapErrorMessage")} placement='bottom-start'>
+        <HvTooltip title={t("Autobind.SubMapErrorMessage")} placement='bottom-start'>
           <HvDropdown
             disabled={true}
-            placeholder={t("MultipleSources")}
+            placeholder={t("Autobind.MultipleSources")}
             className={classes.subMapDropdown}
             id={"submap-multiplesources"}
           />
@@ -43,7 +43,7 @@ const SubMaps = (props) => {
     {
       <div className={classes.subMapPlaceholder}>
         <HvDropdownWrapper {...AccessData.autoBindAccess} accessType={AccessType.enablement}
-          placeholder={t("SelectMap")}
+          placeholder={t("Placeholders.SelectMap")}
           className={classes.subMapDropdown}
           id={"submap"}
           values={subMapSuggestions}

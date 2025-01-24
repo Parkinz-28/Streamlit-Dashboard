@@ -679,7 +679,7 @@ const FormulasDialog = (props) => {
           customIcon={<img alt="" src={ICONS.FORMULAICON} />}
           className={classes.titleStyle}
         >
-          {`${t("Formulas")}`}
+          {`${t("Global.Formulas")}`}
         </HvDialogTitle>
         <HvDialogContent indentContent className={classes.contentStyle}>
           {!loadingPredefinedLiplSipl ? (
@@ -713,7 +713,7 @@ const FormulasDialog = (props) => {
                         onClick={addVariableClickHandler}
                         id="add-variable-btn"
                       >
-                        {`${t("AddVariable")}`}
+                        {`${t("ControlPanel.AddVariable")}`}
                       </HvButtonWrapper>
                     </div>
                   </div>
@@ -758,7 +758,7 @@ const FormulasDialog = (props) => {
                 }
                 onClick={clearAllClickHandler}
               >
-                {t("ClearAll")}
+                {t("Buttons.ClearAll")}
               </HvButtonWrapper>
             </HvGrid>
             <HvGrid item xs={6} className={classes.actionBarStyles} gap="10px">
@@ -767,7 +767,7 @@ const FormulasDialog = (props) => {
                 variant="secondaryGhost"
                 onClick={cancelClickHandler}
               >
-                {t("CancelBtnLabel")}
+                {t("Buttons.CancelBtnLabel")}
               </HvButton>
               <HvButtonWrapper {...AccessData.formaulaBindingAccess} accessType={AccessType.enablement} andAccess={loadingPredefinedLiplSipl}
                 variant="primarySubtle"
@@ -780,7 +780,7 @@ const FormulasDialog = (props) => {
                 }
                 id="evaluate-btn"
               >
-                  {t("EvaluateBtnLabel")}
+                  {t("Buttons.EvaluateBtnLabel")}
               </HvButtonWrapper>
               <HvButtonWrapper {...AccessData.formaulaBindingAccess} accessType={AccessType.enablement} andAccess={loadingPredefinedLiplSipl || isPublished || isFormulaNullOrUndefined }
                 className={
@@ -792,7 +792,7 @@ const FormulasDialog = (props) => {
                 id="insert-values-btn"
                 onClick={submitClickHandler}
               >
-                {t("InsertValuesBtnLabel")}
+                {t("Buttons.InsertValuesBtnLabel")}
               </HvButtonWrapper>
             </HvGrid>
           </HvGrid>

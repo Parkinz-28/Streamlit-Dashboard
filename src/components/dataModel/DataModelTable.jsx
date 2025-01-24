@@ -82,7 +82,7 @@ function DataModelTable(props) {
     return (
     <>
       {filteredGroups?.length > 0 && getAccordion()}
-      {filteredGroups?.length === 0 && InputGroups && inputSearchText && (<HvEmptyState className={classes.searchtext} message={t("SearchEmptyMessage",{searchText :inputSearchText })} icon={<Info />} />)}
+      {filteredGroups?.length === 0 && InputGroups && inputSearchText && (<HvEmptyState className={classes.searchtext} message={t("ControlPanel.SearchEmptyMessage",{searchText :inputSearchText })} icon={<Info />} />)}
       {filteredGroups?.length === 0 && !InputGroups && (<HvLoading className={classes.loading} />)}
     </>
   );
