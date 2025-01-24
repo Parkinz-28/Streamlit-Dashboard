@@ -149,6 +149,7 @@ export const ERRORS_MESSAGES = {
 export const DEFAULTVECTORTABNAME = "tabName1";
 export const BINDING = "binding";
 export const FLOAT = "float";
+export const CSV = "csv";
 export const TEXTBOX = "Textbox";
 export const COMPLEX = "complex";
 export const STRING = "string";

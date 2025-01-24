@@ -127,7 +127,7 @@ export const convert2DArrayToString = (input) => {
 };
 
 export const convertBindingValueToString = (resolvedValue) => {
-  if (resolvedValue?.toString().length === 0) return EMPTY_VAL;
+  if (resolvedValue?.toString().length === 0 || resolvedValue === null) return EMPTY_VAL;
   if (Array.isArray(resolvedValue)) {
     return resolvedValue.some(Array.isArray)
       ? convert2DArrayToString(resolvedValue)
