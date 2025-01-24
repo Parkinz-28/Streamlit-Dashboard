@@ -322,7 +322,7 @@ export const getInputCheckError = (item, errorRule, isVectorValidationRequired, 
       }
       break;
     case CSV: {
-      if (typeof item.value !== "string" || !item.value.includes(";")) {
+      if (typeof item.value !== STRING || !item.value.includes(";")) {
         // If the value is not a string or does not contain rows separated by semicolons, it's invalid.
         errorFound = true;
         break;
