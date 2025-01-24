@@ -363,7 +363,7 @@ function InputCellRender({
         disabled={readOnly}
         tabIndex={-1}
       />
-      {data?.errors?.length && (
+      {data?.errors?.length && isParameterGuiUnitVisible !== false && (
         <HvTooltip title={getErrorsTooltip(data.errors)}>
           <img alt="warning" src={ICONS.WARNINGTRIANGLE} />
         </HvTooltip>

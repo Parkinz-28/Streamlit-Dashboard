@@ -32,6 +32,9 @@ const styles = {
     height: "32px",
     marginRight: "8px",
   }),
+  errorText: css({
+    color: defaultAppTheme.hv.palette.semantic.sema4,
+  }),
   errorContainer: css({
     display: "flex",
     alignItems: "center",
