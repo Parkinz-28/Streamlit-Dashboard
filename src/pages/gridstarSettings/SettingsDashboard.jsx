@@ -26,8 +26,7 @@ const styles = {
     zIndex: "1"
 }),
   displayBanner: css({
-    fontSize: "20px",
-    fontWeight: 400,
+    fontWeight: 800,
     lineHeight: "30px",
     color: theme.colors.secondary,
     display: "flex",
@@ -50,7 +49,6 @@ const styles = {
     }
   }),
   navigationWidth: css({
-    maxWidth: "200px",
     padding: "0px, 0px, 24px, 16px",
     gap: "24px",
     minHeight: "100vh",
@@ -66,6 +64,7 @@ const styles = {
     overflow: "hidden"
   }),
   content: css({
+    height: "calc(100vh - 120px)",
     background: "white",
     padding: "8px",
     flexGrow: 1,
@@ -82,8 +81,8 @@ const SettingsDashboard = () => {
   const Navigate = useNavigate();
 
   const navItems = [
-    { id: "general", label: t("General (Super admin)") },
-    { id: "banner", label: t("Banner (Super admin)") }
+    { id: "general", label: t("General [Super admin]") },
+    { id: "banner", label: t("Banner [Super admin]") }
   ];
 
   // Handle tab click
@@ -126,7 +125,7 @@ const SettingsDashboard = () => {
             />
             <HvTypography className={classes.displayBanner} variant="highlight" id={"banner-settings"}>
               <Settings id="gridstar-setting-logo" />
-              {t("BannerSettings")}
+              {t("GridstarSettings")}
             </HvTypography>
           </Breadcrumbs>
         </div>
