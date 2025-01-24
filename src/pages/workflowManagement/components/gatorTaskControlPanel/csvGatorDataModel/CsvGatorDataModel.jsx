@@ -40,7 +40,6 @@ const styles = {
     "& .HvVerticalNavigationTreeViewItem-label > .HvOverflowTooltip-tooltipAnchor": {
       width: "100%",
     },
-    backgroundColor: theme.colors.atmo2,
   }),
   columnButtonWrapper: css({
     display: "flex",

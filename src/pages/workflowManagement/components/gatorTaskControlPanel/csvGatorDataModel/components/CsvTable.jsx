@@ -28,9 +28,6 @@ const styles = {
     padding: "10px 16px",
     borderBottom: `1px solid ${defaultAppTheme.hv.palette.accent.acce7}`,
   }),
-  lastRowCell: css({
-    borderBottom: "none",
-  }),
   noDataContainer: css({
     display: "flex",
     flexDirection: "column",
@@ -61,36 +58,36 @@ const styles = {
 
 const CsvTable = ({ tableData }) => {
   const { t } = useTranslation();
-  const tableDataString = tableData ? String(tableData) : "";
-  const rows = tableDataString
-    ? tableDataString.split(";").map((row) => row.split(",").map((cell) => cell.trim()))
+
+  // Process tableData into an array of rows to have unique IDs
+  const tableDataArray = tableData
+    ? tableData.split(";").map((row, index) => ({
+        id: `row-${index}`,
+        cells: row.split(",").map((cell) => cell.trim()),
+      }))
     : [];
 
-  const columnHeaders = rows.length > 0 ? rows[0] : []; // First row as headers
-  const tableBody = rows.length > 1 ? rows.slice(1) : []; // Remaining rows as table body
+  const columnHeaders =
+    tableDataArray.length > 0 ? tableDataArray[0].cells : [];
+  const tableBody = tableDataArray.length > 1 ? tableDataArray.slice(1) : [];
 
-  return rows.length > 0 && columnHeaders.length > 0 ? (
+  return tableDataArray.length > 0 && columnHeaders.length > 0 ? (
     <table className={styles.table}>
       <thead>
         <tr>
-          {columnHeaders.map((header, index) => (
-            <th key={`header-${header}-${index}`} className={styles.tableHeader}>
+          {columnHeaders.map((header) => (
+            <th key={header} className={styles.tableHeader}>
               {header}
             </th>
           ))}
         </tr>
       </thead>
       <tbody>
-        {tableBody.map((row, rowIndex) => (
-          <tr key={`row-${rowIndex}`}>
-            {row.map((cell, cellIndex) => (
-              <td
-                key={`cell-${rowIndex}-${cellIndex}`}
-                className={`${styles.tableCell} ${
-                  rowIndex === tableBody.length - 1 ? styles.lastRowCell : "" // Remove border for last row
-                }`}
-              >
-                {cell} {/* Display cell content */}
+        {tableBody.map((row) => (
+          <tr key={row.id}>
+            {row.cells.map((cell) => (
+              <td key={`${row.id}-${cell}`} className={styles.tableCell}>
+                {cell}
               </td>
             ))}
           </tr>
@@ -104,7 +101,9 @@ const CsvTable = ({ tableData }) => {
         alt="No Data Icon"
         src={ICONS.TABLE}
       />
-      <HvTypography className={styles.noDataText}>{t("GatorModel.NoTableData")}</HvTypography>
+      <HvTypography className={styles.noDataText}>
+        {t("GatorModel.NoTableData")}
+      </HvTypography>
       <HvTypography className={styles.noDataSubtext}>
         {t("GatorModel.EnterVector/matrixDataToGenerateTable")}
       </HvTypography>
