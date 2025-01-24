@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from 'react-router-dom';
-import { ID, HARMONICS_FILE_EXT } from "@core/constants";
+import { ID } from "@core/constants";
 import { ICONS } from "@assets/icons/icons";
 import { taskExecutionStatus } from "@core/enums";
 import { defaultAppStyles } from "@core/themes/defaultAppStyles";
@@ -32,13 +32,12 @@ const OutputSection = ({executionStatus, loadingInOut, loadingOut}) => {
   const additionalConfigurationDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.additional_configuration);
   const showOutputToggle = useSelector((state) => state.workspaceStore.canvas.selectedNode?.showOutputToggle ?? false);
   const outputToggleValue = useSelector((state) => state.workspaceStore.canvas.selectedNode?.OutputToggle);
-  const fileList = useSelector((state) => state.workspaceStore.assetList);
+  const outputFilesValue = useSelector((state) => state.workspaceStore.canvas.selectedNode.Input.initOutputValue?.out_files?.value);
 
   //declared all dependent initial here
   const taskInstanceId = searchParams?.get(ID);
   const nodeStatus = useSelector((state) => state.workspaceStore.nodeStatusObject?.[taskInstanceId]);
   const outputLoader = executionStatus === taskExecutionStatus.Queued || executionStatus === taskExecutionStatus.Calculating || loadingInOut || loadingOut || outputUpdate;
-  const matFiles = fileList?.filter(item => HARMONICS_FILE_EXT.some(extension => item?.fileName?.endsWith(extension)));
   const isFileProducer = additionalConfigurationDetails?.IsFileProducer;
   const isSearchParamRequired = !additionalConfigurationDetails?.isSearchParmetersNotRequired;
 
@@ -66,10 +65,10 @@ const OutputSection = ({executionStatus, loadingInOut, loadingOut}) => {
             <HvTypography>{t("Global.Outputs")}</HvTypography>
           </div>
           <div className={classes.bannerRightAlign}>
-            {nodeStatus === taskExecutionStatus.Success && isFileProducer && matFiles?.length > 1 &&
+            {nodeStatus === taskExecutionStatus.Success && isFileProducer && outputFilesValue?.length > 1 &&
               (
                 <div className={classes.outputBtnSection}>
-                  <HvTypography className={classes.fileCount}>{`${matFiles?.length} FILES`}</HvTypography>
+                  <HvTypography className={classes.fileCount}>{`${outputFilesValue?.length} FILES`}</HvTypography>
                   <HvButton variant="semantic" className={classes.downloadAssetsBtn} onClick={handleOpenDownloadAsset}>
                     <img alt="download-assets-icon" src={ICONS.DOWNLOADBLUE} className={classes.downloadBtnIcon} />
                     {t("ControlPanel.DownloadAssests")}

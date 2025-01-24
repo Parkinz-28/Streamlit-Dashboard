@@ -438,7 +438,7 @@ const WorkspaceDrawer = (props) => {
                                               INTEGRATOR[1]
                                               ? ""
                                               : insideData.version
-                                                ? `${"Global.v"}${insideData.version} ${revisionNumber}`
+                                                ? `${"v"}${insideData.version} ${revisionNumber}`
                                                 : t("WorkSpace.NoTaskFound")}{" "}
                                           </HvTypography>
                                         </div>

@@ -177,7 +177,7 @@ const styles = {
     alignItems: "center"
   }),
   fileCount: css({
-    color: theme.colors.secondary_60,
+    color: theme.colors.secondary,
     fontSize: "10px",
     fontWeight: "700",
     marginRight: "5px"

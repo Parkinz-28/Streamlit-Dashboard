@@ -149,10 +149,8 @@ const ExportToCSV = (props) => {
   };
 
   const {
-    parameter,
     isSwitchClicked,
     handleSwitchClick,
-    inputData,
     onDownloadCloseClick,
     dataExport,
     onExportClick,
@@ -164,7 +162,9 @@ const ExportToCSV = (props) => {
     isError,
     checkboxChecked,
     outputObjectLength,
-    additionalConfigurationDetails
+    additionalConfigurationDetails,
+    resolvedInputData,
+    resolvedOutputData
   } = useExportToCSV(props);
 
   const styling = styles;
@@ -191,7 +191,7 @@ const ExportToCSV = (props) => {
   };
 
   const getInputAccordion = () => {
-    return inputData?.map((group, id) => {
+    return resolvedInputData?.map((group, id) => {
       if (group?.hasOwnProperty(EXCLUDE_FROM_EXPORT)) {
         return null;
       }
@@ -262,7 +262,7 @@ const ExportToCSV = (props) => {
   };
 
   const getOutputAccordion = () => {
-    return parameter?.map((group, id) => {
+    return resolvedOutputData?.map((group, id) => {
       let isChecked = getAllCheckboxValues(group);
       return (
         <Accordion
