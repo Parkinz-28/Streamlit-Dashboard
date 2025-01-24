@@ -59,6 +59,8 @@ const TaskControlIcon = ({ Status, label, type, disabledTask, id ,station}) => {
         allInputIcon: css({
             width: "30px",
             height:'30px',
+            minWidth:"30px",
+            minHeight:"30px"
         }),
         tooltipValue: css({
             maxHeight: "250px",

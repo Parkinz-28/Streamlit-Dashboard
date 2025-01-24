@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useCallback } from "react";
 import { useSelector } from "react-redux";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
@@ -45,19 +45,19 @@ const useMinMaxDialog = (props) => {
    * Form Validation schema
    */
   let schemaDetails = {
-    taskField: yup.string().required(t("taskField")),
+    taskField: yup.string().required(t("MinMaxDialog.taskField")),
     taskInstances: yup
       .array()
-      .min(1, t("SelectSubTask"))
-      .required(t("SelectSubTask"))
-      .test('sub-task-instance-version-different', t("taskInstanceVersionMismatchErrorMsg"), function (currentTaskInstances) {
+      .min(1, t("MinMaxDialog.SelectSubTask"))
+      .required(t("MinMaxDialog.SelectSubTask"))
+      .test('sub-task-instance-version-different', t("MinMaxDialog.taskInstanceVersionMismatchErrorMsg"), function (currentTaskInstances) {
         // return false if different versions task instances are selected
         return !currentTaskInstances.find((x) => x.mainTaskId !== currentTaskInstances[0].mainTaskId)
       }),
     parameter: yup
       .array()
-      .min(1, t("ParameterWarningMsg"))
-      .required(t("ParameterWarningMsg")),
+      .min(1, t("MinMaxDialog.ParameterWarningMsg"))
+      .required(t("MinMaxDialog.ParameterWarningMsg")),
   };
 
   const schema = yup.object().shape(schemaDetails);
@@ -129,10 +129,13 @@ const useMinMaxDialog = (props) => {
    * To handle Task instance drop down change
    * @selectedInstances - it is array of selected task instance nodes
    */
-  const onTaskInstanceChange = (selectedInstances) => {
+  const onTaskInstanceChange = (selectedInstances, isUserChange = true) => {
     setSelectedTaskInstances(selectedInstances);
+    // if user changes the task instances then marking as dirty
+    if (isUserChange) {
+      setIsDirty(true);
+    }
 
-    setIsDirty(true);
     setValue("taskInstances", selectedInstances, { shouldValidate: true });
 
     //resetting error message for parameter list
@@ -161,7 +164,7 @@ const useMinMaxDialog = (props) => {
    */
   const onMinMaxCloseClick = () => {
     if (isDirty && !isCanvasLocked) {
-      displayDefaultConfirmation({ message: "OnCancelConfimationMessage", onSubmitCallBackFn:() => { onConfirmationClick();} })
+      displayDefaultConfirmation({ message: "Global.OnCancelConfimationMessage", onSubmitCallBackFn:() => { onConfirmationClick();} })
     } else {
       props.closeDialog();
     }
@@ -211,8 +214,11 @@ const useMinMaxDialog = (props) => {
   /* updated selected paramter data and run the validation*/
   const updateSelectedParameterData = (data, shouldValidate=true) => {
     setValue("parameter", data, { shouldValidate: shouldValidate });
-    setIsDirty(true);
   }
+
+  const markFormDirty = useCallback(() => {
+    setIsDirty(true);
+  });
 
   return {
     onMinMaxCloseClick,
@@ -229,7 +235,8 @@ const useMinMaxDialog = (props) => {
     updateSelectedParameterData,
     defaultParamsList,
     initallySelectedData,
-    loading
+    loading,
+    markFormDirty
   };
 };
 

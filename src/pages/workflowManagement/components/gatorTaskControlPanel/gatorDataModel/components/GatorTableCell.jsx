@@ -226,7 +226,7 @@ function GatorTableCell({
   ) => {
     const isInvalidValue = isNaN(sourceParamValue) && sourceParamValue !== EMPTY_VAL && !isVectorValidationRequired && currentParam?.value_type === FLOAT;
     if (isInvalidValue) {
-      displayErrorSnackBar(t("BindingDataTypeErrorMsg"));
+      displayErrorSnackBar(t("SnackBar.BindingDataTypeErrorMsg"));
       setButtonLoader(false);
     }
     else {

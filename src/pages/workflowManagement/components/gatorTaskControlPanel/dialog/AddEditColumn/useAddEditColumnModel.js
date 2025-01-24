@@ -28,8 +28,8 @@ const useAddEditColumnModel = () => {
 
     const schemaDetails = {
         name: yup.string()
-            .required(t("NameRequired"))
-            .test('column-existance-validation', t("NameExists"), function (value) {
+            .required(t("ControlPanel.NameRequired"))
+            .test('column-existance-validation', t("ControlPanel.NameExists"), function (value) {
                 if(isEdit){
                     return true;
                 }

@@ -69,10 +69,10 @@ const ReleaseNotesView = (props) => {
         onClose={closeDialog}
       >
         <HvDialogTitle maxHeight={50} className={styling.outputStatus}>
-            <HvTypography id={"output-status"} classes={{root: styling.outputStatusTextColor}}>{t("Result") + " " + releaseStatus}</HvTypography>
+            <HvTypography id={"output-status"} classes={{root: styling.outputStatusTextColor}}>{t("Global.Result") + " " + releaseStatus}</HvTypography>
         </HvDialogTitle>
         <HvDialogContent className={styling.contentStyling}> 
-            <HvTypography variant='label'>{t("ReleaseNotes")}</HvTypography>
+            <HvTypography variant='label'>{t("Global.ReleaseNotes")}</HvTypography>
             <HvTypography className={styling.releaseNotes}>{releaseNotes}</HvTypography>
         </HvDialogContent>
       </HvDialog>

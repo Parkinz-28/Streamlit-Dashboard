@@ -210,7 +210,7 @@ const useArresterTable = (props) => {
   //Confirmation pop when form is dirty
   const onCloseClick = () => {
     if (isDirtyArresterTable && !isCanvasLocked) {
-      displayDefaultConfirmation({ message: "OnCancelConfimationMessage", onSubmitCallBackFn:() => { onConfirmationClick();} })
+      displayDefaultConfirmation({ message: "Global.OnCancelConfimationMessage", onSubmitCallBackFn:() => { onConfirmationClick();} })
     } else {
       dispatch(setToggleTableArresterWindow(false));
       props.handleArresterTableDialogPopup();
@@ -360,13 +360,13 @@ const useArresterTable = (props) => {
     setBindingItem(item);
     if ( isDirty || isDirtyArresterTable) {
       if (isSourceNodeUndefined) {
-        displayErrorSnackBar(t("SourceIsMissingErrorMsg"));
+        displayErrorSnackBar(t("SnackBar.SourceIsMissingErrorMsg"));
       }else{
-        displayDefaultConfirmation({ message: "NavigationWarningMsg", onSubmitCallBackFn:() => {  closingBindingPopup(item);} })
+        displayDefaultConfirmation({ message: "Global.NavigationWarningMsg", onSubmitCallBackFn:() => {  closingBindingPopup(item);} })
       }
     } else {
       if (isSourceNodeUndefined) {
-        displayErrorSnackBar(t("SourceIsMissingErrorMsg"));
+        displayErrorSnackBar(t("SnackBar.SourceIsMissingErrorMsg"));
       }else{
         closingBindingPopup(item);
       }

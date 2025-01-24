@@ -56,7 +56,7 @@ const useAppBar = () => {
     isProjectRoleChanged: store.isProjectRoleChanged, 
     projectRole: store.projectRole 
 }));
-  const dirtyMessageToDisplay = isBannerDirty ? "OnCancelConfimationMessage" : "WorkspaceDirtyWarningMsg"
+  const dirtyMessageToDisplay = isBannerDirty ? "Global.OnCancelConfimationMessage" : "Global.WorkspaceDirtyWarningMsg"
   const { isAppRoleChanged, isProjectRoleChanged, projectRole } = useSelector(permissionsStoreDetails);
   const { displaySuccessSnackBar } = useSnackBarService();
   const { getControlPermissionWithoutContextOutdated }=useControlPermissionService();
@@ -206,7 +206,7 @@ const useAppBar = () => {
   const redirectToLogout = () => {
     if (isDirty || isAggregatorPanelDirty || isBannerDirty) {
       setAnchorEl(null);
-      displayDefaultConfirmation({ message: "OnCancelConfimationMessage", onSubmitCallBackFn:() => { onLogout();} })
+      displayDefaultConfirmation({ message: "Global.OnCancelConfimationMessage", onSubmitCallBackFn:() => { onLogout();} })
     }
     else {
       onLogout()

@@ -72,13 +72,13 @@ const useDuplicateProjectDialog = (props) => {
       }
     }).then((res) => {
       handleClose();
-      displaySuccessSnackBar(`${t("ProjectDuplicated")} as ${res.data.fn_duplicate_project[0].project_name}`)
+      displaySuccessSnackBar(`${t("SnackBar.ProjectDuplicated")} as ${res.data.fn_duplicate_project[0].project_name}`)
       props.allProjectsRefetch();
       props.assignedToYouProjectsRefetch();
     },
       (err) => {
         setIsDisabled(false);
-        displayErrorSnackBar(t("FailedToDuplicateProject"))
+        displayErrorSnackBar(t("SnackBar.FailedToDuplicateProject"))
       })
   }
 

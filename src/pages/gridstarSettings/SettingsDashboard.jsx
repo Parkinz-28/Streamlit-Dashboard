@@ -107,7 +107,7 @@ const SettingsDashboard = () => {
       case "banner":
         return <BannerSettingsPage />;
       default:
-        return <div>{t("PageNotFound")}</div>;
+        return <GeneralSettingsPage />;
     }
   };
 
@@ -125,7 +125,7 @@ const SettingsDashboard = () => {
             />
             <HvTypography className={classes.displayBanner} variant="highlight" id={"banner-settings"}>
               <Settings id="gridstar-setting-logo" />
-              {t("GridstarSettings")}
+              {t("BannerSettings.GridStarSettings")}
             </HvTypography>
           </Breadcrumbs>
         </div>

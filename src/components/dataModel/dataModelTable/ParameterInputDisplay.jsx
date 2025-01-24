@@ -121,12 +121,12 @@ function ParameterInputDisplay(props) {
             onClick={() => {
                 props?.groupKey === GENERAL_INPUTS
                 ? handleArresterBtnClick(
-                  t("Arrester_Table_First_Step")
+                  t("ControlPanel.Arrester_Table_First_Step")
                 )
                 :parameterDetails?.errors? handleArresterBtnClick(
-                  t("Arrester_Table_First_Step")
+                  t("ControlPanel.Arrester_Table_First_Step")
                 ) :  handleArresterBtnClick(
-                  t("Arrester_Table_Second_Step")
+                  t("ControlPanel.Arrester_Table_Second_Step")
                 );
             }}
             focusVisibleClassName={appStyles.bindingButtonShadowStyles}

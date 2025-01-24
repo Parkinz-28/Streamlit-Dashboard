@@ -22,7 +22,7 @@ const ArresterTextboxDisplay = (props) => {
   const inputMetaDataDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.InputMetadata);
   const initParameterData = useSelector((store) => store.workspaceStore.canvas.selectedNode.Input.initInputValues);
   const handleArresterBtnClick = (page) => {
-    if (page === t("Arrester_Table_First_Step")) {
+    if (page === t("ControlPanel.Arrester_Table_First_Step")) {
       dispatch(setInitArresterInputData(JSON.parse(JSON.stringify(initParameterData))));
       dispatch(setToggleTableArresterWindow(false));
     }

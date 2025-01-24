@@ -133,7 +133,7 @@ const ExportCanvas = (props) => {
       >
         <HvCheckBox
         indeterminate={isIndeterminate}
-          label={t("SelectAllLabel")}
+          label={t("Global.SelectAllLabel")}
           checked={isCheckAll}
           onChange={handleSelectAll}
           disabled={initialisedNodeCB}
@@ -152,7 +152,7 @@ const ExportCanvas = (props) => {
         className={styling.selectAllCheckbox}
       >
         <HvCheckBox
-          label={t("Transpose")}
+          label={t("Export.Transpose")}
           indeterminate={isIndeterminateCheckAll}
           checked={isTransposeChecked}
           onChange={()=>handleTransposeClick()}
@@ -189,7 +189,7 @@ const ExportCanvas = (props) => {
       >
         <HvCheckBox
         indeterminate={isAggregatorIndeterminate}
-          label={t("SelectAllLabel")}
+          label={t("Global.SelectAllLabel")}
           checked={isAggregatorCheckAll}
           onChange={handleAggrgatorSelectAll}
         />
@@ -197,7 +197,6 @@ const ExportCanvas = (props) => {
     );
   };
   return (
-    <>
       <HvDialog
         disableBackdropClick
         id="downloadCanvasDialog"
@@ -210,7 +209,7 @@ const ExportCanvas = (props) => {
           className={styling.dialogTitle}
           disabled={nodeDetails === undefined}
         >
-          <HvTypography variant='label'>{t("ExportCanvas")}</HvTypography>
+          {t("WorkSpace.ExportCanvas")}
         </HvDialogTitle>
        { selectedAggreItems === undefined ? <HvLoading className={styling.loadingStyle} /> :
         <div className={styling.mainContainer}>
@@ -220,12 +219,12 @@ const ExportCanvas = (props) => {
                 variant="xxsTitle"
                 className={styling.typographyContainer}
               >
-                <div className={styling.nodeLabel}>{t("NodesTextLabel")}</div>
+                <div className={styling.nodeLabel}>{t("Export.NodesTextLabel")}</div>
                 <div className={styling.showCheckbox}>
                   {displaySelectAllCheckbox()}
                 </div>
               </HvTypography>
-              <>{showAlertMsg ? <HvWarningText isVisible={true}>{t("SelectAtLeastOneNode")}</HvWarningText> : null}</>
+              <>{showAlertMsg ? <HvWarningText isVisible={true}>{t("Export.SelectAtLeastOneNode")}</HvWarningText> : null}</>
               {nodeDetails?.fn_get_saved_nodes_details?.slice().sort((e1, e2) => e1?.node_name?.trim().localeCompare(e2?.node_name, "en", { numeric: true })).map((item) => {
                 const isCheckedAndDisabled = item?.execution_status === UNINITIALISED || item?.task?.additional_configuration?.IsFileProcessor;
                 return (
@@ -260,7 +259,7 @@ const ExportCanvas = (props) => {
                 {displayTransposeCheckbox()}
               </div>
             </HvTypography>
-            <>{showAlertMsg && nodeDetails?.fn_get_saved_nodes_details.length === 0 ? <HvWarningText isVisible={true}>{t("SelectAtLeastOneNode")}</HvWarningText> : null}</>
+            <>{showAlertMsg && nodeDetails?.fn_get_saved_nodes_details.length === 0 ? <HvWarningText isVisible={true}>{t("Export.SelectAtLeastOneNode")}</HvWarningText> : null}</>
             {selectedAggreItems !== undefined ? selectedAggreItems?.slice().sort((e1, e2) => e1?.aggregator_node_name?.trim().localeCompare(e2?.aggregator_node_name, "en", { numeric: true })).map((item) => {
               return (
                 <div key={item.id} className={styling.aggregatorItem}>
@@ -280,7 +279,7 @@ const ExportCanvas = (props) => {
         </div>}
         <HvDialogActions className={styling.dialogAction}>
           <HvButton id="cancel" variant="secondaryGhost" onClick={closeExportCanvas}>
-            {t("Cancel")}
+            {t("Buttons.Cancel")}
           </HvButton>
           <HvButton
             id="Export"
@@ -296,11 +295,10 @@ const ExportCanvas = (props) => {
               )
             }
           >
-            {isLoading ? t("Exporting") : t("Export")}
+            {isLoading ? t("Buttons.Exporting") : t("Buttons.Export")}
           </HvButton>
         </HvDialogActions>
       </HvDialog>
-    </>
   );
 };
 

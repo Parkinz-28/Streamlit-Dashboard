@@ -1,10 +1,12 @@
 import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { useMutation, useSubscription } from "@apollo/client";
-import { NODE_UPGRADE_DATA } from "@core/services/dataService/workSpace/subscription";
-import { setBatchUpgradeTransactionId } from "../../store/workspaceSlice";
+import { useMutation, useQuery } from "@apollo/client";
+import { NODE_UPGRADE_DATA } from "@core/services/dataService/workSpace/queries";
 import { NODE_UPGRADE } from "@core/services/dataService/workSpace/mutations";
 import { AGGREGATOR, TASK, TASK_UPGRADE_TYPE } from "@core/constants";
+import useSnackBarService from "@core/utilities/useSnackBarService";
+import { useTranslation } from "react-i18next";
+import { setIsTaskUpgradeInProgress, setBatchUpgradeProgress } from "../../store/workspaceSlice";
 
 const useTaskUpgrade = (props) => {
   const dispatch = useDispatch();
@@ -12,6 +14,9 @@ const useTaskUpgrade = (props) => {
   const [nodeUpgrade] = useMutation(NODE_UPGRADE,{fetchPolicy:'no-cache'});
   const [tasks, setTasks] = useState({});
   const [errorMessage,setErrorMessage] = useState(false);
+  const { displayErrorSnackBar } = useSnackBarService();
+  const { t } = useTranslation();
+
   const totalTaskLength = Object.values(tasks).reduce((acc,val) => {
     return acc + val?.length;
   },0);
@@ -20,12 +25,12 @@ const useTaskUpgrade = (props) => {
     return acc + val?.filter(item => item.checked).length;
   },0);
 
-  useSubscription(NODE_UPGRADE_DATA,{
+  useQuery(NODE_UPGRADE_DATA,{
     variables:{
       workspaceId : workspaceId
     },
-    onData:(result) => {
-      let data = result?.data?.data?.fn_get_node_upgrades[0];
+    onCompleted:(result) => {
+      let data = result?.fn_get_node_upgrades[0];
       let newData = {};
       for (let key in data) {
         if (data[key] !== null && typeof data[key] !== 'string') {
@@ -88,9 +93,13 @@ const useTaskUpgrade = (props) => {
         payload_json: payload,
         workspaceid: workspaceId
       }
-    }).then((res) => {
-      let data = res?.data?.fn_create_node_upgrade_request;
-      dispatch(setBatchUpgradeTransactionId(data?.reduce((max,transaction) => transaction?.workspace_upgrade_id > max ? transaction?.workspace_upgrade_id : max, data[0]?.workspace_upgrade_id )));
+    }).then( res => {
+      dispatch(setIsTaskUpgradeInProgress(true));
+      dispatch(setBatchUpgradeProgress(`...`));
+    }).catch((err)=> {
+      if(err){
+        displayErrorSnackBar(t("SnackBar.NodeUpgradesFailed"));
+      }
     })
     handleCloseTaskUpgrade();
   };

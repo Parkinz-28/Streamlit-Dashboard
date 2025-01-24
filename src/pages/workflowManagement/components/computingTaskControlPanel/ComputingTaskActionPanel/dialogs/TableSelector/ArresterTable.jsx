@@ -8,8 +8,7 @@ import {
   HvDialogContent,
   HvDialogTitle,
   HvLoading,
-  theme,
-  HvTypography
+  theme
 } from "@hitachivantara/uikit-react-core";
 import FirstTableSelector from "./Fragments/FirstTableSelector";
 import SecondTableSelector from "./Fragments/SecondTableSelector";
@@ -40,7 +39,6 @@ const styles = {
     },
     "& .HvDialog-closeButton": {
       minWidth: 30,
-      marginTop: -4,
       marginRight: -4
     },
   }),
@@ -138,7 +136,7 @@ const ArresterTable = (props) => {
         }
       >
         <HvDialogTitle className={styling.dialogTitle} customIcon={<Table />} variant="xxsTitle" >
-          <HvTypography variant="label">{!toggleTableArresterWindow ? t("GeneralInputs") : t("ARRESTERTABLE") }</HvTypography>
+          {!toggleTableArresterWindow ? t("Arrester.GeneralInputs") : t("ControlPanel.ARRESTERTABLE") }
         </HvDialogTitle>
         <HvDialogContent indentContent className={styling.dialogContent}>
           {!toggleTableArresterWindow ? (
@@ -173,7 +171,7 @@ const ArresterTable = (props) => {
                 dispatch(setToggleTableArresterWindow(false));
               }}
             >
-              {t("Edit")}
+              {t("Buttons.Edit")}
             </HvButtonWrapper>
           )}
           <HvButton className={styling.buttonStyle} id="cancel-btn-arrester" variant="secondaryGhost" onClick={() => onCloseClick()} disabled={isLoading}>
@@ -188,7 +186,7 @@ const ArresterTable = (props) => {
               id="table-btn-arrester"
               startIcon={ isLoading && <HvLoading small color="white" style={{padding:'0 2px 0 2px'}}></HvLoading>}
             >
-              {t("GenerateTable")}
+              {t("Buttons.GenerateTable")}
             </HvButtonWrapper>
           ) : (
             <HvButtonWrapper {...AccessData.arresterTableAccess} 
@@ -197,7 +195,7 @@ const ArresterTable = (props) => {
               className={styling.buttonStyle} 
               id="insert-value-btn" 
               onClick={() => onInsertValuesClick()}>
-              {t("InsertValues")}
+              {t("Buttons.InsertValues")}
             </HvButtonWrapper>
           )}
         </HvDialogActions>

@@ -163,7 +163,7 @@ const AppBarView = () => {
             window.location.pathname === ERROR_CODE_NOT_FOUND ? null :
             (
               <HvTooltip
-                title={<HvTypography>{t("TemplateMangement")}</HvTypography>}
+                title={<HvTypography>{t("Global.TemplateMangement")}</HvTypography>}
               >
                 <HvButton
                   onClick={() => navigateToTemplate()}
@@ -176,7 +176,7 @@ const AppBarView = () => {
             )}
           {hasAccessPermissionBannerSettingsBtn &&
             <HvTooltip
-              title={<HvTypography>{t("Settings")}</HvTypography>}
+              title={<HvTypography>{t("Global.Settings")}</HvTypography>}
             >
               <HvButton
                 onClick={() => navigateToSettings()}

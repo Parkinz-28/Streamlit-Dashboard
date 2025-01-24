@@ -332,8 +332,8 @@ export const autoBindSlice = createSlice({
             const { default_submap_id, submaps } = action.payload;
             const converted = submaps?.map((suggestion) => {
                 return {
-                    key: +suggestion?.submapid,
-                    label: suggestion?.submapname,
+                    key: +suggestion?.submap_id,
+                    label: suggestion?.submap_name,
                     selected: false
                 }
             })

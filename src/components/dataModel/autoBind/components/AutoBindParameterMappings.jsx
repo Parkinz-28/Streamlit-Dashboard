@@ -74,7 +74,7 @@ const AutoBindParameterMappings = (props) => {
         >
           <HvGrid container spacing={0}>
             <HvGrid item md={12} lg={12} xl={12}>
-              <HvTypography className={classes.parameterText}>{t('Parameters')}</HvTypography>
+              <HvTypography className={classes.parameterText}>{t('ControlPanel.Parameters')}</HvTypography>
             </HvGrid>
           </HvGrid>
         </AccordionSummary>
@@ -159,8 +159,8 @@ const AutoBindParameterMappings = (props) => {
           {!isDataLoading && mappings?.appliedMappings?.length === 0 &&
             <div className={classes.NoBindingsContainer}>
               <span className={classes.NoBindidng}><img alt='' src={ICONS.ATICON}/></span>
-              <span className={classes.NoBindingMessage1}>{t("NoBindings").toLocaleUpperCase()}</span>
-              <span className={classes.NoBindingMessage2}>{t("TryAdjustSourcesAndTargetMessage")}</span>
+              <span className={classes.NoBindingMessage1}>{t("Autobind.NoBindings").toLocaleUpperCase()}</span>
+              <span className={classes.NoBindingMessage2}>{t("Autobind.TryAdjustSourcesAndTargetMessage")}</span>
             </div>
           }
           <Popper

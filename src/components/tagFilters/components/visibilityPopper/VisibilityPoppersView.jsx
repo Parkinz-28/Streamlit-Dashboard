@@ -93,7 +93,7 @@ const VisibilityPoppersView = ({
       }</div>
       <HvStack className={pageStyles.buttonsGroup}>
         <HvButton id="filter-visibility-clear" variant="secondarySubtle" onClick={visibilityClearFilter}>
-          {t("Clear")}
+          {t("Buttons.Clear")}
         </HvButton>
         <HvButton
           id="filter-visibility-apply"
@@ -107,7 +107,7 @@ const VisibilityPoppersView = ({
             )
           }
         >
-          {t("ApplyFilter")}
+          {t("Buttons.ApplyFilter")}
         </HvButton>
       </HvStack>
     </>

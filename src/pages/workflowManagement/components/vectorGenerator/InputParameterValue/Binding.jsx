@@ -110,7 +110,7 @@ const Binding = (props) => {
             if (paramterType == FLOAT) {
               onDataBindingIconClick(evt, parameterName, index);
             } else {
-              displayErrorToast(t("NotSupportedDataBinding"))
+              displayErrorToast(t("SnackBar.NotSupportedDataBinding"))
             }
           }}
           className={isEditable ? classes.publishedStyle: classes.bindingIconStyles}

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState,useMemo } from "react";
 import { useSelector } from "react-redux";
 import { useMsal } from "@azure/msal-react";
 import { useSearchParams } from 'react-router-dom';
@@ -7,6 +7,7 @@ import { getExportToCSV } from "@core/services/executionService/exportToCsvReque
 import { getToken } from "@core/services/authService/authService";
 import { utilityServiceApiRequest } from "@core/services/authService/authConfig";
 import { getTimeandDate } from "@core/utilities/dateFormatUtilities";
+import metaDataService from "@core/utilities/metaDataService";
 
 
 const useExportToCSV = (props) => {
@@ -24,6 +25,7 @@ const useExportToCSV = (props) => {
     const outputJson = useSelector((state) => state.workspaceStore.canvas.selectedNode.Output);
     const [modelData,] = useState({input: inputJson, output: outputJson});
     const additionalConfigurationDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.additional_configuration);
+    const inputMetadata = useSelector((state) => state.workspaceStore.canvas.selectedNode.InputMetadata);
 
     const dataExport = (e, val) => {
         const modifiedObject = parameter?.map((group) => {
@@ -62,6 +64,17 @@ const useExportToCSV = (props) => {
           checkAllCheckboxChecked(modifiedInputObject, modifiedObject);
           setIsError(false);
     };
+
+    // Resolve node aliases by using the input meta data and output groups
+    const resolvedInputData = useMemo(() => {
+      const { resolve } = metaDataService(inputMetadata);
+      return resolve(inputData);
+    }, [inputData, inputMetadata]);
+
+    const resolvedOutputData = useMemo(() => {
+      const { resolve } = metaDataService(inputMetadata);
+      return resolve(parameter);
+    }, [parameter, inputMetadata]);
 
     const workspaceId = useSelector((store) => store.workSpaceSaveInfo.workSpaceId);
     const {taskId, label} = useSelector((store) => {
@@ -264,10 +277,8 @@ const useExportToCSV = (props) => {
       groupLevelOutputCheckbox,
       groupLevelInputCheckbox,
       handleSelectAll,
-      parameter,
       isSwitchClicked,
       handleSwitchClick,
-      inputData,
       onDownloadCloseClick,
       dataExport,
       onExportClick,
@@ -276,7 +287,9 @@ const useExportToCSV = (props) => {
       checkboxChecked,
       outputObjectLength,
       taskId,
-      additionalConfigurationDetails
+      additionalConfigurationDetails,
+      resolvedInputData,
+      resolvedOutputData
     };
 }
 

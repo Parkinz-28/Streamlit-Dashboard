@@ -61,7 +61,7 @@ const useBinding = (props) => {
 
     const boundDataCallBack = (path, sourceParamValue, sourceParamUnitValue, sourceNodeId,  origin, setButtonLoader, name = "") => {
         if (isNaN(sourceParamValue) && sourceParamValue !== EMPTY_VAL) {
-            displayErrorToast(t("BindingDataTypeErrorMsg"));
+            displayErrorToast(t("SnackBar.BindingDataTypeErrorMsg"));
             setButtonLoader(false);
             return;
         }
@@ -118,13 +118,13 @@ const useBinding = (props) => {
         let isSourceNodeUndefined = isSourceNodeAvailable(sourceNodeId, nodes);
         if (props.isFormDirty||isDirty) {
             if (isSourceNodeUndefined) {
-               displayErrorSnackBar(t("SourceIsMissingErrorMsg"));
+               displayErrorSnackBar(t("SnackBar.SourceIsMissingErrorMsg"));
             }else{
-               displayDefaultConfirmation({ message: "WorkspaceDirtyWarningMsg", onSubmitCallBackFn: () => { closingBindingPopup(parameterValue); }});
+               displayDefaultConfirmation({ message: "Global.WorkspaceDirtyWarningMsg", onSubmitCallBackFn: () => { closingBindingPopup(parameterValue); }});
             }
         } else {
             if (isSourceNodeUndefined) {
-                displayErrorSnackBar(t("SourceIsMissingErrorMsg"));
+                displayErrorSnackBar(t("SnackBar.SourceIsMissingErrorMsg"));
             }else{
                 closingBindingPopup(parameterValue);
             }

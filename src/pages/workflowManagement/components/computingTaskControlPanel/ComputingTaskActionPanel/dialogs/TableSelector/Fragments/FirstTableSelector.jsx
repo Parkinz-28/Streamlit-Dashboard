@@ -271,7 +271,7 @@ const FirstTableSelector = (props) => {
             />
           }
         >
-          {t("AutoBind")}
+          {t("ControlPanel.AutoBind")}
         </HvButtonWrapper>
       </div>
       {parameters && parameters?.map((item, index) => (

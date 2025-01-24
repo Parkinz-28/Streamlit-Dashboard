@@ -108,7 +108,7 @@ const useCalculateButton = (props) => {
           dispatch(setTaskResponse(true))
           dispatch(openProjectHistoryDialog(true));
           dispatch(setOpenTaskHistoryView(true));
-          dispatch(setHistoryTitle(t("TaskHistoryLabel")))
+          dispatch(setHistoryTitle(t("ControlPanel.TaskHistoryLabel")))
           await LastSeenData();
           await taskInstanceHistory();
         }finally{
@@ -157,7 +157,7 @@ const useCalculateButton = (props) => {
     }).then(res => {
       props.setIsLoading(false);
       if (res?.data?.fn_new_calculation[0]?.is_outdated) {
-        displayErrorSnackBar(t("failedNewCalculateMessage"));
+        displayErrorSnackBar(t("SnackBar.failedNewCalculateMessage"));
       } else {
         dispatch(setWorkspaceUpdatedAt(res?.data?.fn_new_calculation[0]?.updated_at));
         handlePanelResponseData(res?.data, null);

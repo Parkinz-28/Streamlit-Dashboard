@@ -363,7 +363,7 @@ const SecondTableSelector = (props) => {
     ) {
       setData([...(generateArresterData?.Arrester_Table ?? [])]);
       setHeaderValues(Object.keys(generateArresterData.Arrester_Table[0]));
-      if (generateArresterData.hasOwnProperty(t("UREFMIN"))) {
+      if (generateArresterData.hasOwnProperty(t("Arrester.UREFMIN"))) {
         setUrefmin(generateArresterData?.Urefmin);
       } else {
         setUrefdcmin(generateArresterData?.Urefdcmin);
@@ -613,14 +613,14 @@ const SecondTableSelector = (props) => {
             props.handleCurrentSharing();
           }}
         >
-          {t("CurrentSharing")}
+          {t("Arrester.CurrentSharing")}
         </HvButtonWrapper>
       </div>
       <div className={classes.urefMinStyles}>
         {urefmin ? (
           <>
             <HvTypography className={classes.urefMinLabel}>
-              {t("UREFMIN")}
+              {t("Arrester.UREFMIN")}
             </HvTypography>
             <HvTypography>{urefmin?.value}</HvTypography>
           </>
@@ -628,7 +628,7 @@ const SecondTableSelector = (props) => {
           urefdcmin && (
             <>
               <HvTypography className={classes.urefMinLabel}>
-                {t("UREFDCMIN")}
+                {t("Arrester.UREFDCMIN")}
               </HvTypography>
               <HvTypography>{urefdcmin?.value}</HvTypography>
             </>
@@ -696,7 +696,7 @@ const SecondTableSelector = (props) => {
               onGenerateClick();
             }}
           >
-            {t("RegenerateTable")}
+            {t("Arrester.RegenerateTable")}
           </HvButtonWrapper>
         </div>
       )}

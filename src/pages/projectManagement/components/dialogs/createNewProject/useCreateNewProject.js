@@ -314,14 +314,14 @@ const useCreateNewProject = (props) => {
   let schemaDetails = {
     name: yup
       .string()
-      .required(t("ProjectTitleReqMessage"))
-      .max(50, t("TitleLimitErrMessage"))
+      .required(t("Projects.ProjectTitleReqMessage"))
+      .max(50, t("Projects.TitleLimitErrMessage"))
       .trim(),
     shortName: Object.keys(props?.selectedProjectData || {}).length
       ? yup
           .string()
-          .required(t("ProjectShortTitleReqMessage"))
-          .max(10, t("ShortTitleLimitErrMessage"))
+          .required(t("Projects.ProjectShortTitleReqMessage"))
+          .max(10, t("Projects.ShortTitleLimitErrMessage"))
           .trim()
       : null,
   };
@@ -329,15 +329,15 @@ const useCreateNewProject = (props) => {
   stations.forEach((element, index) => {
     schemaDetails["stationName" + index] = yup
       .string()
-      .required(t("StationNameReqMessage"))
-      .max(100, t("StationLimitErrMessage"))
+      .required(t("Projects.StationNameReqMessage"))
+      .max(100, t("Projects.StationLimitErrMessage"))
       .trim();
     schemaDetails["stationCountry" + index] = yup
       .string()
-      .required(t("CountryNameReqMessage"));
+      .required(t("Projects.CountryNameReqMessage"));
     schemaDetails["stationConfiguration" + index] = yup
       .string()
-      .required(t("ConfigurationReqMessage"));
+      .required(t("Projects.ConfigurationReqMessage"));
   });
 
   const schema = yup.object().shape(schemaDetails);
@@ -394,7 +394,7 @@ const useCreateNewProject = (props) => {
 
   const addStationEnvironment = (value, index) => {
     if(props?.openEditProject){
-      changeStationData(changedContextData, index, t("EnvName"), value);
+      changeStationData(changedContextData, index, t("Projects.EnvName"), value);
     }
     const newEnvironment = environmentList.map((item) => {
       if (item.label === value) {
@@ -417,7 +417,7 @@ const useCreateNewProject = (props) => {
 
   const addStationConfiguration = (value, index) => {
     if(props?.openEditProject){
-      changeStationData(changedContextData, index, t("ConfigName"), value);
+      changeStationData(changedContextData, index, t("Projects.ConfigName"), value);
     }
     const newConfiguration = configurationList.map((item) => {
       if (item.label === value) {
@@ -620,7 +620,7 @@ const useCreateNewProject = (props) => {
               project_name: data.name.replace(RemoveDOMElement, ""),
               short_name: !isNewProject ? data?.shortName : '',
               selected_studies:  studiesId,
-              visibility: isPublicProject ? t("Public") : t("Private"),
+              visibility: isPublicProject ? t("Projects.Public") : t("Projects.Private"),
               stations: stationsValue,
               isRequestApprove: isRequestApprove,
             }
@@ -634,7 +634,7 @@ const useCreateNewProject = (props) => {
       (res) => {
         const changedVisibility = res?.data?.fn_manage_project[0]?.visibility;
         if(!isNewProject && isAdministrator && projectRole === null && changedVisibility === PRIVATE) {
-          displaySuccessSnackBar(t("RequestSuccessMessageOnPrivate"));
+          displaySuccessSnackBar(t("SnackBar.RequestSuccessMessageOnPrivate"));
           props.handleCreateProjectDialog(false, true, false);
         }else{
           props.handleCreateProjectDialog(false, true);
@@ -646,9 +646,9 @@ const useCreateNewProject = (props) => {
         getLazyPrivilege();
         dispatch(projectConfigClickHandle(false));
       }).catch(error => {
-        const editprojectfailed = error?.message?.includes(PROJECT_UNIQUENESS_CHECK) ?  t("CreateProjectDuplicateMessage") : t("EditProjectFailedMessage");
+        const editprojectfailed = error?.message?.includes(PROJECT_UNIQUENESS_CHECK) ?  t("SnackBar.CreateProjectDuplicateMessage") : t("SnackBar.EditProjectFailedMessage");
         const displayErrorMessage = isNewProject
-          ? error?.message?.includes(PROJECT_UNIQUENESS_CHECK) ?  t("CreateProjectDuplicateMessage") : t("CreateProjectFailedMessage")
+          ? error?.message?.includes(PROJECT_UNIQUENESS_CHECK) ?  t("SnackBar.CreateProjectDuplicateMessage") : t("SnackBar.CreateProjectFailedMessage")
           : editprojectfailed;
         displayErrorSnackBar(displayErrorMessage)
       })

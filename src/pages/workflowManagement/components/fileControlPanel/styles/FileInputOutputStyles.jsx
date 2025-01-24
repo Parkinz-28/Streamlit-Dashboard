@@ -8,7 +8,7 @@ const styles = {
     width: "100%",
     display: "flex",
     flexDirection: "row",
-    height: "calc(100% - 54px)",
+    height: "calc(100% - 52px)",
   }),
   input: css({
     width: "100%",
@@ -59,13 +59,12 @@ const styles = {
     flexDirection: "column"
   }),
   outputFolderText: css({
-    marginTop: "20px",
-    fontSize: "12px"
+    marginTop: "15px",
+    fontSize: "12px",
+    color: theme.colors.secondary_60
   }),
   downloadTextColor: css({
     marginTop: "15px",
-    fontSize: "10px",
-    fontWeight: "700",
     color: theme.colors.primary,
   }),
   downloadButton: css({
@@ -77,6 +76,8 @@ const styles = {
     width: "115px"
   }),
   inputContainer: css({
+    display: "flex",
+    flexDirection: "column",
     height: "calc(100% - 46px)",
     overflowY: "auto",
   }),
@@ -207,7 +208,7 @@ const styles = {
     fontSize: "12px"
   }),
   loader: css({
-    height: "calc(100% - 42px)"
+    height: "100%"
   }),
   toolTip: css({
     display: "flex",
@@ -216,19 +217,18 @@ const styles = {
     width: "32px",
     height: "32px"
   }),
+  ttMessage: css({
+    width: "300px"
+  }),
   ttHeaderStyles: css({
     display: "flex",
     alignItems: "center",
-    paddingBottom: "10px",
-  }),
-  ttBodyStyles: css({
-    border: `1px solid ${theme.colors.brand}`,
-    display: "flex",
-    marginBottom: "5px",
+    paddingBottom: "5px",
+    color: theme.colors.negative,
   }),
   ttBodyTextStyles: css({
-    color: `${theme.colors.brand} !important`,
-    padding: "5px",
+    display: "flex",
+    marginBottom: "5px",
   }),
   outputToggle: css({
     display: "flex",

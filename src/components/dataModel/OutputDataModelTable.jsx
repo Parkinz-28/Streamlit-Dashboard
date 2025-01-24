@@ -98,7 +98,7 @@ function OutputDataModelTable(props) {
   return (
     <>
       {filteredGroups?.length > 0 && getAccordion()}
-      {filteredGroups?.length === 0 && OutputGroups && outputSearchText && <HvEmptyState className={classes.searchtext} message={t("SearchEmptyMessage",{ searchText:outputSearchText })} icon={<Info />}/>}
+      {filteredGroups?.length === 0 && OutputGroups && outputSearchText && <HvEmptyState className={classes.searchtext} message={t("ControlPanel.SearchEmptyMessage",{ searchText:outputSearchText })} icon={<Info />}/>}
       {filteredGroups?.length === 0 && !OutputGroups && <HvLoading className={classes.loading}  /> }
     </>
   );

@@ -14,17 +14,17 @@ const StatusHistoryView = (props) => {
 
     const getProjectStatus = (status) => {
         if(status === ACTIVE){
-            return t("Unarchived")
+            return t("Projects.Unarchived")
         }
         else if(status === ARCHIVED){
-            return t("Archived")
+            return t("Projects.Archived")
         }
     }
 
     return (
             <HvDialogContent className={styling.projectNameStyle}>
                 <HvTypography className={styling.resourceNameStyle}>
-                    {t("ChangedState")}
+                    {t("Projects.ChangedState")}
                 </HvTypography>
                 <HvTypography className={styling.stateStyle}>
                     {getProjectStatus(props?.auditTracingData?.updated_values?.status?.new)}

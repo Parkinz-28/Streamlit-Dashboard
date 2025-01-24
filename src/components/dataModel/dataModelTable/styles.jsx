@@ -230,6 +230,7 @@ const styles = {
     },
   }),
   dropDownWithIcon: css({
+    minWidth: "249px",
     "& .HvBaseDropdown-header": {
       border: "none",
       marginTop:"1px",
@@ -799,8 +800,8 @@ const styles = {
     cursor: 'default',
   }
   }),
-  bindIcon: css({
-    width: "65px"
+  dropdownBindIcon: css({
+    width: "55px"
   })
 };
 

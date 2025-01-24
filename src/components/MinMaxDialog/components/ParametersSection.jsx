@@ -31,7 +31,7 @@ const styling = {
   })
 };
 
-function ParametersSection({ taskInstances, defaultParamsList, preventDefaultParameterDeselection, updateSelectedParameterData, error, initallySelectedParameters }) {
+function ParametersSection({ taskInstances, defaultParamsList, preventDefaultParameterDeselection, updateSelectedParameterData, error, initallySelectedParameters, markFormDirty }) {
   const { t } = useTranslation();
 
   const currentWorkSpaceId = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.workSpaceId);
@@ -43,6 +43,14 @@ function ParametersSection({ taskInstances, defaultParamsList, preventDefaultPar
 
   const [searchText, setSearchText] = useState('');
   const filteredGroups = useMemo(() => applySearchOnGroups(parameterGroups, searchText), [parameterGroups, searchText]);
+
+  // we keep a wrapper to the normal state setter, this is reserved for user changes to selection only
+  // this is to mark form as dirty basically
+  // initial programmatic selection of default params / initially selected params, will not use this fn 
+  const userSetSelectedParamsMap = useCallback((args) => {
+    markFormDirty();
+    setSelectedParamsMap(args);
+  }, []);
 
   // Query to get parameter list
   const { loading } = useQuery(
@@ -148,6 +156,7 @@ function ParametersSection({ taskInstances, defaultParamsList, preventDefaultPar
    * @event - clicked parameter checkbox data
    */
   const parameterCheckboxChange = useCallback((parameterObject) => {
+    markFormDirty();
     setSelectedParamsMap((previousState) => {
       const currentSelectionMap = { ...previousState };
 
@@ -173,7 +182,7 @@ function ParametersSection({ taskInstances, defaultParamsList, preventDefaultPar
             parameterGroups={parameterGroups}
             selectedParamsMap={selectedParamsMap}
             defaultParamsMap={defaultParamsMap}
-            setSelectedParamsMap={setSelectedParamsMap}
+            setSelectedParamsMap={userSetSelectedParamsMap}
             searchText={searchText}
             setSearchText={setSearchText}
             preventDefaultParameterDeselection={preventDefaultParameterDeselection}
@@ -189,7 +198,7 @@ function ParametersSection({ taskInstances, defaultParamsList, preventDefaultPar
           {
             !filteredGroups?.length && searchText &&
             <HvEmptyState
-              message={t("SearchEmptyMessage", { searchText })}
+              message={t("ControlPanel.SearchEmptyMessage", { searchText })}
               icon={<Info />}
             />
           }
@@ -220,5 +229,6 @@ ParametersSection.propTypes = {
   initallySelectedParameters: PropTypes.array,
   preventDefaultParameterDeselection: PropTypes.bool,
   updateSelectedParameterData: PropTypes.func,
-  error: PropTypes.string
+  error: PropTypes.string,
+  markFormDirty: PropTypes.func
 };

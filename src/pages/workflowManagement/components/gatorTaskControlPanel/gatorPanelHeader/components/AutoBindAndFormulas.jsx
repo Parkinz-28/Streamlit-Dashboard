@@ -51,7 +51,7 @@ function AutoBindAndFormulas({
         startIcon={<img alt="" src={ICONS.AUTOBIND} />}
         className={classes.buttonIcon}
       >
-        {t("AutoBind")}
+        {t("ControlPanel.AutoBind")}
       </HvButtonWrapper>
       <HvButtonWrapper {...AccessData.inputPanelAccess}
         id="formula-btn"
@@ -70,7 +70,7 @@ function AutoBindAndFormulas({
           />
         }
       >
-        {t("Formulas")}
+        {t("Global.Formulas")}
       </HvButtonWrapper>
       {openFormulaDialog && (
         <FormulasWindow

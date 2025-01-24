@@ -105,7 +105,7 @@ function GatorDataTableParameterCell({
                     variant="selectedNavText"
                     className={classes.FontColStyle}
                   >
-                    {t("DeleteParameter")}
+                    {t("ControlPanel.DeleteParameter")}
                   </HvTypography>
                 ),
                 icon: <DeleteIcon color={"#CC0000"} />,

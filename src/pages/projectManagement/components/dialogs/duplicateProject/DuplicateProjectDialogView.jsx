@@ -21,9 +21,6 @@ const styles = {
       borderRadius: 4
     },
   }),
-  dialogStyles: css({
-    display: "flex",
-  }),
   clearDataStyles: css({
     backgroundColor: theme.colors.atmo2,
     color: theme.colors.secondary,
@@ -48,21 +45,18 @@ const DuplicateProjectDialogView = (props) => {
       className={classes.papperStyle}
       id="duplicateProject-dialog"
     >
-      <HvDialogTitle id="alert-dialog-title">
-        <div id="dialog-info" className={classes.dialogStyles}>
-          <Save />
-          {t("DuplicateConfirmationHeader")}
-        </div>
+      <HvDialogTitle id="alert-dialog-title" customIcon={<Save />}>
+        {t("Projects.DuplicateConfirmationHeader")}
       </HvDialogTitle>
       <HvDialogContent className={classes.dialogContentStyles}>
-        {t("DuplicateConfirmationMsg")}
+        {t("Projects.DuplicateConfirmationMsg")}
       </HvDialogContent>
       <HvDialogActions>
         <HvButton id="cancel-dialog" onClick={handleClose} variant="secondaryGhost">
-          {t("Cancel")}
+          {t("Buttons.Cancel")}
         </HvButton>
         <HvButton
-          disabled= {isDisabled}
+          disabled={isDisabled}
           onClick={() => {
             handleDuplicateProjectClick(false);
           }}
@@ -70,17 +64,17 @@ const DuplicateProjectDialogView = (props) => {
           className={classes.clearDataStyles}
           id="clearData-button"
         >
-          {t("ClearData")}
+          {t("Projects.ClearData")}
         </HvButton>
         <HvButton
-          disabled= {isDisabled}
+          disabled={isDisabled}
           onClick={() => {
             handleDuplicateProjectClick(true);
           }}
           autoFocus
           id="keepData-button"
         >
-          {t("KeepData")}
+          {t("Projects.KeepData")}
         </HvButton>
       </HvDialogActions>
     </HvDialog>

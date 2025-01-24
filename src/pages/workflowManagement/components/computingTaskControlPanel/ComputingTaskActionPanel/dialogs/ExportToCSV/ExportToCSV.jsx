@@ -42,7 +42,6 @@ const ExportToCSV = (props) => {
       margin:0
     }),
     dialogTitle: css({
-      paddingTop: "20px",
       maxHeight:"fit-content"
     }),
     dialogSubTitle: css({
@@ -150,10 +149,8 @@ const ExportToCSV = (props) => {
   };
 
   const {
-    parameter,
     isSwitchClicked,
     handleSwitchClick,
-    inputData,
     onDownloadCloseClick,
     dataExport,
     onExportClick,
@@ -165,7 +162,9 @@ const ExportToCSV = (props) => {
     isError,
     checkboxChecked,
     outputObjectLength,
-    additionalConfigurationDetails
+    additionalConfigurationDetails,
+    resolvedInputData,
+    resolvedOutputData
   } = useExportToCSV(props);
 
   const styling = styles;
@@ -192,7 +191,7 @@ const ExportToCSV = (props) => {
   };
 
   const getInputAccordion = () => {
-    return inputData?.map((group, id) => {
+    return resolvedInputData?.map((group, id) => {
       if (group?.hasOwnProperty(EXCLUDE_FROM_EXPORT)) {
         return null;
       }
@@ -263,7 +262,7 @@ const ExportToCSV = (props) => {
   };
 
   const getOutputAccordion = () => {
-    return parameter?.map((group, id) => {
+    return resolvedOutputData?.map((group, id) => {
       let isChecked = getAllCheckboxValues(group);
       return (
         <Accordion
@@ -317,7 +316,7 @@ const ExportToCSV = (props) => {
         className={styling.selectAllCheckbox}
       >
         <HvCheckBox
-          label={t("SelectAllLabel")}
+          label={t("Global.SelectAllLabel")}
           checked={isCheckAll}
           onChange={(e) => handleSelectAll(e)}
         />
@@ -326,7 +325,6 @@ const ExportToCSV = (props) => {
   };
 
   return (
-    <>
       <HvDialog
         disableBackdropClick
         id="downloadDialog"
@@ -335,7 +333,7 @@ const ExportToCSV = (props) => {
         onClose={onDownloadCloseClick}
       >
         <HvDialogTitle customIcon={<DocCSV />} className={styling.dialogTitle}>
-          <HvTypography variant="label">{t("ExportToCSV")}</HvTypography>
+          {t("ControlPanel.ExportToCSV")}
         </HvDialogTitle>
 
         <div className={styling.switchBtn} id="exportSwitch">
@@ -345,7 +343,7 @@ const ExportToCSV = (props) => {
             isSwitchClicked={isSwitchClicked}
             id = "exportInputParameter"
           />
-          <span className={styling.switchText}>{t("InputParameterText")}</span>
+          <span className={styling.switchText}>{t("Export.InputParameterText")}</span>
         </div>
 
         <HvDialogContent className={styling.dialogBorder} indentContent>
@@ -360,7 +358,7 @@ const ExportToCSV = (props) => {
                   : styling.hideInputLabel
               }
             >
-              {t("InputParameterLabel")}
+              {t("Export.InputParameterLabel")}
             </div>
             {isSwitchClicked && (
               <div className={styling.showCheckbox}>
@@ -370,20 +368,20 @@ const ExportToCSV = (props) => {
           </HvTypography>
           {isError ? (
             <HvWarningText isVisible={true}>
-              {t("SELECTATLEASTONEPARAMETER")}
+              {t("Export.SELECTATLEASTONEPARAMETER")}
             </HvWarningText>
           ) : null}
           {getInputAccordion()}
           {!(additionalConfigurationDetails?.IsFileProducer) ? (
           <HvTypography variant="xxsTitle" className={styling.outputParamLabel}>
-            {t("OutputParameterLabel")}
+            {t("Export.OutputParameterLabel")}
           </HvTypography>) : null}
           {getOutputAccordion()} 
         </HvDialogContent>
 
         <HvDialogActions className={styling.dialogAction}>
           <HvButton id="cancel" variant="secondaryGhost" onClick={onDownloadCloseClick}>
-            {t("Cancel")}
+            {t("Buttons.Cancel")}
           </HvButton>
           <HvButton
             id="Export"
@@ -401,13 +399,12 @@ const ExportToCSV = (props) => {
               )
             }
           >
-            {checkboxChecked === false && Object.keys(outputObjectLength).length ===0 ? t("Export")
+            {checkboxChecked === false && Object.keys(outputObjectLength).length ===0 ? t("Buttons.Export")
              : 
-             isLoading ? t("Exporting") : t("Export")}
+             isLoading ? t("Buttons.Exporting") : t("Buttons.Export")}
           </HvButton>
         </HvDialogActions>
       </HvDialog>
-    </>
   );
 };
 

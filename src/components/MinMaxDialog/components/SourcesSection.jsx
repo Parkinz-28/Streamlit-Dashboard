@@ -98,7 +98,7 @@ function SourcesSection({
       const intiallySelectedTaskData = transformedTasks.find(taskType => taskType.label === initiallySelectedTaskTypeName);
       const initallySelectedInstances = intiallySelectedTaskData.taskInstances.filter(instanceData => initallySelectedTaskInstanceIds.includes(parseInt(instanceData.taskid)));
       handleTaskTypeChange(intiallySelectedTaskData, false);
-      onTaskInstanceChange(initallySelectedInstances);
+      onTaskInstanceChange(initallySelectedInstances, false);
     }
   }
 
@@ -107,7 +107,7 @@ function SourcesSection({
       <HvTypography
         variant={"label"}
       >
-        {t("Sources")}
+        {t("Global.Sources")}
       </HvTypography>
       <HvGrid container spacing={1}>
         {
@@ -125,7 +125,7 @@ function SourcesSection({
                       id="dropdownOperator"
                       aria-label="Single selection"
                       hasTooltips={true}
-                      label={t("TaskExecutableLabel")}
+                      label={t("MinMaxDialog.TaskExecutableLabel")}
                       values={taskTypeList.map((taskType => ({ ...taskType, selected: taskType.label === selectedTaskType?.label })))}
                       disablePortal={true}
                       status={errors[name] ? INVALID : VALID}
@@ -149,9 +149,9 @@ function SourcesSection({
                     id="SubTask-Selection"
                     aria-label="Single selection"
                     hasTooltips={true}
-                    label={t("Tasks")}
+                    label={t("MinMaxDialog.Tasks")}
                     values={selectedTaskType?.taskInstances.map((taskInstance => ({ ...taskInstance, selected: selectedTaskInstances.some((selectedTaskInstance => selectedTaskInstance.taskid === taskInstance.taskid))}))) || []}
-                    placeholder={t("SelectTaskLabel")}
+                    placeholder={t("Placeholders.SelectTaskLabel")}
                     status={errors[name] ? INVALID : VALID}
                     statusMessage={errors[name]?.message || ''}
                     multiSelect

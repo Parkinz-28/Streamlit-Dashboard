@@ -88,6 +88,7 @@ const initialState = {
       OutputCopy: {},
       panelNavigationData:[],
       possibleSources: {},
+      deletedSources: [],
       versionDetails: {},
       isVectorValidationRequired: false,
       showOutputToggle: false
@@ -185,7 +186,6 @@ export const workspaceSlice = createSlice({
       state.canvas.selectedNode.nodeDetails = action.payload;
     },
     updateTaskDetails: (state, action) => {
-      const isFileEstimationRequired = state?.canvas?.selectedNode?.additional_configuration?.isFileEstimationRequired;
       let newInputPayload = action.payload.in_data_model;
       let metaDataDetails =
         action?.payload?.in_metadata &&
@@ -207,7 +207,7 @@ export const workspaceSlice = createSlice({
       // if (shouldDisable) {
       //   newInputPayload = DisableAllParameters(action.payload.in_data_model);
       // }
-      if(isFileEstimationRequired && state?.canvas?.selectedNode?.Input?.Input_jsonb?.operating_points) {
+      if (action.payload.additional_configuration?.isFileEstimationRequired && newInputPayload?.operating_points) {
         state.OperatingPoint = ctlOperatingPoint[0]
       }
       state.nodeStatusObject[action.payload.task_instance_id] = action.payload.current_status;
@@ -712,6 +712,9 @@ export const workspaceSlice = createSlice({
     setPossibleSources: (state, action) => {
       state.canvas.selectedNode.possibleSources = action.payload;
     },
+    setDeletedSources: (state, action) => {
+      state.canvas.selectedNode.deletedSources = [...action.payload];
+    },
     setOutdatePopup: (state,action) => {                      //managing canvas outdatd pop-up
       state.outdatedPopup = action.payload;
     },
@@ -793,6 +796,7 @@ export const {
   controlPanelOpen,
   controlPanelClose,
   setPossibleSources,
+  setDeletedSources,
   updateNodeStatusObject,
   resetNodeStatusObject,
   setIsTaskUpgradeInProgress,

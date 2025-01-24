@@ -191,7 +191,7 @@ function TagFilters(props) {
                     visibilityFilterClick(event);
                   }}
                 >
-                  {t("Visibility")}
+                  {t("Filters.Visibility")}
                 </HvListItem>
                 <HvListItem
                   id={"datefilter"}
@@ -200,7 +200,7 @@ function TagFilters(props) {
                     dateClick(event);
                   }}
                 >
-                  {t("DateFilter")}
+                  {t("Filters.DateFilter")}
                 </HvListItem>
               </HvSelectionList>
               <PopperComponent anchorEl={anchorEl}>
@@ -218,7 +218,7 @@ function TagFilters(props) {
             onClick={() => clearAllFilter(props.setApplyFilterData)}
             startIcon={<Close />}
           >
-            {t("ClearAll")}
+            {t("Buttons.ClearAll")}
           </HvButton>
         ) : (
           ""
