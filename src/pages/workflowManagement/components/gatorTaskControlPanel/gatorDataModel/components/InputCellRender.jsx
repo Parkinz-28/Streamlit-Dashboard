@@ -138,6 +138,12 @@ const styles = {
       width: 100,
     },
   }),
+  warningErrorStylefreeWidth: css({
+    width: "100%",
+    "& .HvBaseInput-inputRoot": {
+      width: "100% !important",
+    },
+  }),
   modelInputStyle: css({
     width: 134,
     marginLeft: 0,
@@ -319,7 +325,7 @@ function InputCellRender({
 
   const gatorDataValueErrorsStyle = () => {
     if (data?.errors?.length) {
-      return classes.warningErrorStyle;
+      return `${classes.warningErrorStyle} ${freeWidth && classes.warningErrorStylefreeWidth}`
     }
     let baseStyle = `${classes.modelInputStyle} ${freeWidth && classes.freeWidth}`
     if (!readOnly) {
