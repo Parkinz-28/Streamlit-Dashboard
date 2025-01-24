@@ -69,6 +69,12 @@ const styles = {
       },
     },
   }),
+  modelInputStylePublishedFreeWidth: css({
+    width: "100%",
+    "& .HvBaseInput-inputRoot": {
+      width: "100% !important",
+    },
+  }),
   modelInputStyleOutdatedDataInt: css({
     width: 150,
     marginLeft: 0,
@@ -100,6 +106,12 @@ const styles = {
         boxShadow: "none",
         outline: "none",
       },
+    },
+  }),
+  modelInputStyleOutdatedDataIntFreeWidth: css({
+    width: "100%",
+    "& .HvBaseInput-inputRoot": {
+      width: "100% !important",
     },
   }),
   warningErrorStyle: css({
@@ -191,7 +203,7 @@ const styles = {
     },
   }),
   freeWidth: css({
-    width: "100%",
+    width: "100% !important",
     "& .HvBaseInput-inputRoot": {
       width: "100% !important",
     },
@@ -305,7 +317,7 @@ function InputCellRender({
     switch (nodeType) {
       case taskNodeTypes.aggregator:
         if (isPublished) {
-          return `${classes.modelInputStylePublished}`;
+          return `${classes.modelInputStylePublished} ${freeWidth && classes.modelInputStylePublishedFreeWidth}`;
         } else {
           return `${gatorDataValueErrorsStyle()}`;
         }
@@ -314,9 +326,9 @@ function InputCellRender({
           pulledStatus === integratorStatus.Available ||
           pulledStatus === integratorStatus.Outdated
         ) {
-          return `${classes.modelInputStyleOutdatedDataInt}`;
+          return `${classes.modelInputStyleOutdatedDataInt} ${freeWidth && classes.modelInputStyleOutdatedDataIntFreeWidth}`;
         } else if (pulledStatus === integratorStatus.Latest) {
-          return `${classes.modelInputStylePublished}`;
+          return `${classes.modelInputStylePublished} ${freeWidth && classes.modelInputStylePublishedFreeWidth}`;
         } else {
           return `${gatorDataValueErrorsStyle()}`;
         }
