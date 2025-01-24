@@ -58,20 +58,15 @@ const styles = {
 
 const CsvTable = ({ tableData }) => {
   const { t } = useTranslation();
-
-  // Process tableData into an array of rows to have unique IDs
-  const tableDataArray = tableData
-    ? tableData.split(";").map((row, index) => ({
-        id: `row-${index}`,
-        cells: row.split(",").map((cell) => cell.trim()),
-      }))
+  const tableDataString = tableData ? String(tableData) : "";
+  const rows = tableDataString
+    ? tableDataString.split(";").map((row) => row.split(",").map((cell) => cell.trim()))
     : [];
 
-  const columnHeaders =
-    tableDataArray.length > 0 ? tableDataArray[0].cells : [];
-  const tableBody = tableDataArray.length > 1 ? tableDataArray.slice(1) : [];
+  const columnHeaders = rows.length > 0 ? rows[0] : []; // First row as headers
+  const tableBody = rows.length > 1 ? rows.slice(1) : []; // Remaining rows as table body
 
-  return tableDataArray.length > 0 && columnHeaders.length > 0 ? (
+  return rows.length > 0 && columnHeaders.length > 0 ? (
     <table className={styles.table}>
       <thead>
         <tr>
@@ -84,9 +79,9 @@ const CsvTable = ({ tableData }) => {
       </thead>
       <tbody>
         {tableBody.map((row) => (
-          <tr key={row.id}>
-            {row.cells.map((cell) => (
-              <td key={`${row.id}-${cell}`} className={styles.tableCell}>
+          <tr key={row}>
+            {row.map((cell) => (
+              <td key={`${row}-${cell}`} className={`${styles.tableCell}`}>
                 {cell}
               </td>
             ))}
