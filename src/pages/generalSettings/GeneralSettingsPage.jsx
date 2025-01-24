@@ -61,8 +61,8 @@ const GeneralSettingsPage = () => {
     siteTitle: yup.object().shape({
       value: yup
         .string()
-        .required(t("Enter Site Title"))
-        .min(1, t("Enter Site Title")),
+        .required(t("Enter Site title"))
+        .min(1, t("Enter Site title")),
     }),
     links: yup.array().of(
       yup.object().shape({
@@ -85,7 +85,7 @@ const GeneralSettingsPage = () => {
     onCompleted: (data) => {
       if (data?.general_settings) {
         const siteTitleData = data.general_settings.find(
-          (item) => item.setting_name === "Site Title"
+          (item) => item.setting_name === "Site title"
         );
 
         if (siteTitleData) {
@@ -97,7 +97,7 @@ const GeneralSettingsPage = () => {
         }
 
         const linksData = data.general_settings
-          .filter((item) => item.setting_name !== "Site Title")
+          .filter((item) => item.setting_name !== "Site title")
           .map((item) => ({
             label: item.setting_name,
             value: item.setting_value,
@@ -141,7 +141,7 @@ const GeneralSettingsPage = () => {
   
     // Add the siteTitle separately
     settingsToUpdate.push({
-      setting_name: "Site Title", 
+      setting_name: "Site title", 
       setting_value: data.siteTitle.value,
     });
   
