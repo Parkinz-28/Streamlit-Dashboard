@@ -313,7 +313,7 @@ export const GETEXPORTGATORTABLE_END_POINT =
   "/ExportGatorTablesToExcel/ExportGatorTablesToExcel";
 export const RESTRICTED = "Restricted";
 export const EXPORT_TABLE_TO_EXCEL = "ExportTableToExcel";
-export const MARKSUCCESS = "Success";
+export const MARK_SUCCESS = "Success";
 export const DOUBLEDASH = "--";
 export const EXPRESSION = "expression";
 export const VARIABLE = "variable";

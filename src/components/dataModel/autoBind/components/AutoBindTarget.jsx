@@ -5,7 +5,7 @@ import { useSelector, useDispatch } from 'react-redux';
 import { HvTypography, HvWarningText } from "@hitachivantara/uikit-react-core";
 import styles from "./styles";
 import { integratorStatus } from "@core/enums";
-import { NO_TAG, AGGREGATOR,MARKSUCCESS } from "@core/constants";
+import { NO_TAG, AGGREGATOR,MARK_SUCCESS } from "@core/constants";
 import { updateTargetColumn } from '../store/autoBindSlice';
 import { HvDropdownWrapper } from '@core/controls/Wrappers';
 import { AccessData, AccessType } from '@core/controlAccessIds';
@@ -45,7 +45,7 @@ const AutoBindTarget = (props) => {
         </div>
         {
             <div className={classes.targetPlaceholder}>
-                <div className={`${Status === MARKSUCCESS
+                <div className={`${Status === MARK_SUCCESS
                        ? classes.excutedNode
                        : nodeExcutionStyle
                   }`}>

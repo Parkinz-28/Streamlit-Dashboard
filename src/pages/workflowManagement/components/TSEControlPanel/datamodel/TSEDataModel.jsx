@@ -12,7 +12,7 @@ import {
   addGroup, deleteGroup, addRule, removeRule
 } from "@pages/workflowManagement/components/store/workspaceSlice";
 import { getValueByPath } from "@pages/workflowManagement/components/store/store.utils";
-import { MODEL_KEYS, EMPTY_VALUE, OBJECT, DEFAULT_VALUE, TSEMODEL_KEYS, MARKSUCCESS } from "@core/constants";
+import { MODEL_KEYS, EMPTY_VALUE, OBJECT, DEFAULT_VALUE, TSEMODEL_KEYS, MARK_SUCCESS } from "@core/constants";
 import DeleteConfirmatioView from "@components/appBar/component/DeleteConfirmationModal/DeleteConfirmatioView";
 import { HvButtonWrapper } from "@core/controls/Wrappers";
 import { AccessData, AccessType } from "@core/controlAccessIds";
@@ -32,7 +32,7 @@ function TSEDataModel(props) {
   );
   const [deleteGroupData, setDeleteGroupData] = useState({index:-1,keyPath:'',reorderGroups:false});
   const [openDeleteConfirmationModal, setOpenDeleteConfirmationModal] = useState(false);
-  const makeInActive = nodeStatus === MARKSUCCESS;
+  const makeInActive = nodeStatus === MARK_SUCCESS;
   const filteredGroups = useMemo(() => {
     return applySearchOnGroups(InputGroups,searchText)
   }, [InputGroups, props.searchText]);

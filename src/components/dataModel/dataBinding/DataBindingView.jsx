@@ -29,7 +29,7 @@ import {
   STRING,
   NO_TAG,
   EMPTY_VAL,
-  MARKSUCCESS
+  MARK_SUCCESS
 } from "@core/constants";
 import { Close } from "@hitachivantara/uikit-react-icons";
 import {
@@ -423,7 +423,7 @@ const DataBindingView = (props) => {
       <div>
         <div
           className={`${
-            Status === MARKSUCCESS
+            Status === MARK_SUCCESS
               ? classes.blueNodeStyle
               : nodeExcutionStyle
           } ${disabledTask ? classes.disablingText : ""}`}
