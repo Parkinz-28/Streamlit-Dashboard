@@ -402,6 +402,8 @@ function GatorTableCell({
   }
 
   return (
+    // Using `clsx` to conditionally apply CSS classes so that `styles.tableColumnCell` is always applied.
+    // If `data.errors` exists, `tableColumnCellError` is applied via the parent `GatorDataModel` using the `:has` pseudo-class.
     <div className={clsx(styles.tableColumnCell, data?.errors?.length ? "tableColumnCellError" : "")}>
       <div className={cellStyling()}>
         {renderCell()}

@@ -187,7 +187,7 @@ setSearchTerm
   const isAggregatorPanelDirty = useSelector((state) => state.gatorStore.IsAggreInputDirty);
   const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
   const isProjectArchived = useSelector(store => store.workspaceStore.selectedProject?.projectStatus) === ARCHIVED;
-  const dataModelEditable = useSelector((state) => state.gatorStore.additionalConfData?.dataModelEditable);
+  const dataModelNotEditable = useSelector((state) => state.gatorStore.additionalConfData?.dataModelNotEditable);
   const getWorkSpaceSaveInfo = createSelector( (state)=> state.workSpaceSaveInfo, (store)=>({
     workSpaceId : store?.workSpaceId,
     })
@@ -441,7 +441,7 @@ setSearchTerm
                   onClick={() => { openResetConfirmation() }}
                   variant="secondaryGhost"
                   className={`${classes.resetButton} ${classes.responsiveButton}`}
-                  disabled={!isModifiedDataModel() || dataModelEditable === false}
+                  disabled={!isModifiedDataModel() || dataModelNotEditable}
                   startIcon={<img alt="" src={ICONS.RESET_TO_DEFUALT} className={!isModifiedDataModel() && classes.disableButton} />}
                   icon={isIconOnly}
                 >
@@ -454,7 +454,7 @@ setSearchTerm
                   onClick={() => { addRowClickHandler() }}
                   variant="secondaryGhost"
                   className={`${classes.controlPanelButtonStyle} ${classes.responsiveButton}`}
-                  disabled={dataModelEditable === false}
+                  disabled={dataModelNotEditable}
                   startIcon={<img alt="" src={ICONS.ROWADDGATOR} />}
                   icon={isIconOnly}
                 >
@@ -468,7 +468,7 @@ setSearchTerm
                   variant="secondaryGhost"
                   placement = "left"
                   className={`${classes.controlPanelButtonStyle} ${classes.responsiveButton}`}
-                  disabled={dataModelEditable === false}
+                  disabled={dataModelNotEditable}
                   startIcon={<img alt="" src={ICONS.ADDCOLUMN} />}
                   icon={isIconOnly}
                 >
