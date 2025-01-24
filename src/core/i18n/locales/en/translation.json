@@ -301,7 +301,7 @@
     "WhatsNew": "What's new",
     "Signout": "Sign Out",
     "ReportIssueText": "Report issue or suggestion",
-    "ChangeAccessLevelText": "Change Access Level"
+    "ChangeAccessLevelText": "Change access level"
   },
   "SelectStageDialog": {
     "NoteTextMaxLength": "Note must be between 0 and 1000 characters long.",
@@ -325,7 +325,7 @@
   "ControlPanel": {
     "ExportToCSV": "Export to CSV",
     "NoFiles": "No files",
-    "SiteTitle": "Site Title",
+    "SiteTitle": "Site title",
     "SourceNotFoundText": "Input sources not found. Output may be compromised.",
     "SourceNotFound": "Source not found",
     "EditParameter": "Edit Parameter",
@@ -438,7 +438,7 @@
     "StartTimeTest": "start_time_test",
     "EndTimeValidationMsg": "End time must be after start time",
     "BannerNotActivated": "BANNER NOT ACTIVATED",
-    "BannerSettings": "GridStar settings",
+    "GridStarSettings": "GridStar settings",
     "End": "End"
   },
   "Formulas": {
