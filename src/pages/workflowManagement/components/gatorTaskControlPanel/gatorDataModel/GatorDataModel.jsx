@@ -18,7 +18,11 @@ const styles = {
     border: `1px solid ${theme.colors.atmo4}`,
     padding: 0,
     width: '243px',
-    transform: "scale(0.97)"
+    transform: "scale(0.97)",
+    // Conditional border color when child has errors
+    "&:has(.tableColumnCellError)": {
+      border: `1px solid ${theme.colors.negative}`,
+    },
   }),
   inputOutputContainer: css({
     marginTop: "5px",
@@ -73,17 +77,21 @@ function GatorDataModel(props) {
                 {gatorData.columns.map((column, index) => {
                   let cellKey = `${column.key}.${param.key}`;
                   return (
-                    <GatorTableCell 
-                      key={`${column.key}.${param.key}`} 
-                      cellKey={cellKey}
-                      param={param}
-                      column={column}
-                      paramIndex={paramIndex}
-                      columnIndex={index}
-                      nodeType={nodeType}
-                      pulledStatus={pulledStatus}
-                      readOnly={readOnly}
-                    />
+                    <td key={cellKey}
+                      className={styles.tableRow}
+                      id={`cell_${paramIndex}_${index}`}>
+                      <GatorTableCell 
+                        key={`${column.key}.${param.key}`} 
+                        cellKey={cellKey}
+                        param={param}
+                        column={column}
+                        paramIndex={paramIndex}
+                        columnIndex={index}
+                        nodeType={nodeType}
+                        pulledStatus={pulledStatus}
+                        readOnly={readOnly}
+                      />
+                    </td>
                   );
                 })}
               </tr>

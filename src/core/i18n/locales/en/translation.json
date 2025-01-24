@@ -391,6 +391,11 @@
     "ExportToExcel": "Export Table to Excel",
     "NoSources": "No sources"
   },
+  "GatorModel": {
+    "NoTableData": "No table data",
+    "EnterVector/matrixDataToGenerateTable": "Enter vector/matrix data to generate table",
+    "InvalidInput": "Invalid input"
+  },
   "Arrester": {
     "UREFDCMIN": "Urefdcmin",
     "NoKeepCurrentValue": "No, Keep Current Value",
