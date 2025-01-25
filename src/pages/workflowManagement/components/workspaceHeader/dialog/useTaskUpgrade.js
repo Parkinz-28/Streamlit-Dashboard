@@ -29,6 +29,7 @@ const useTaskUpgrade = (props) => {
     variables:{
       workspaceId : workspaceId
     },
+    fetchPolicy: 'no-cache',
     onCompleted:(result) => {
       let data = result?.fn_get_node_upgrades[0];
       let newData = {};
