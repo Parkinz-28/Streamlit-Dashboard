@@ -331,6 +331,7 @@ const Parameter = (props) => {
               nodeSelectorFilter={parameterDetails?.value?.nodeSelectorFilter}
               initInputKeys={initInputValues[parameterKey]}
               isEnabled={parameterDetails.value?.isEnabled}
+              readOnly={readOnly}
             />
           )
         }

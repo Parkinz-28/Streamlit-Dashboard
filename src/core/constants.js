@@ -149,6 +149,7 @@ export const ERRORS_MESSAGES = {
 export const DEFAULTVECTORTABNAME = "tabName1";
 export const BINDING = "binding";
 export const FLOAT = "float";
+export const CSV = "csv";
 export const TEXTBOX = "Textbox";
 export const COMPLEX = "complex";
 export const STRING = "string";
@@ -563,8 +564,8 @@ export const OneDimension = '1D';
 export const TwoDimension = '2D';
 
 export const SETTINGS_LINKS = {
-  REPORT_ISSUE: "Report Issue or Suggestion",
-  CHANGE_ACCESS: "Change Access Level",
+  REPORT_ISSUE: "Report issue or suggestion",
+  CHANGE_ACCESS: "Change access level",
   DOCUMENTATION: "Documentation",
-  WHATS_NEW: "What's New"
+  WHATS_NEW: "What's new"
 };

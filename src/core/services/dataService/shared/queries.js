@@ -75,7 +75,7 @@ export const GET_BANNER =gql`
             }`
 
 export const GET_SITE_TITLE = gql `query GetGeneralSettingsDetail {
-    general_settings (where: {setting_name: {_eq: "Site Title"}}) {
+    general_settings (where: {setting_name: {_eq: "Site title"}}) {
         setting_name
         setting_value
     }
