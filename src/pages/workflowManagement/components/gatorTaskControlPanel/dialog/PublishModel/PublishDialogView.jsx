@@ -106,15 +106,8 @@ const PublishDialogView = (props) => {
         mode="onBlur"
         autoComplete="off"
       >
-        <HvDialogTitle>
-          <HvTypography
-            id={"publish-dialog"}
-            variant="label"
-            className={styling.dialogStyles}
-          >
-            <Deploy />
-            {!isPublished ? t("Publish") : t("Published")}
-          </HvTypography>
+        <HvDialogTitle className={styling.dialogStyles} customIcon ={<Deploy />}>
+          {!isPublished ? t("WorkSpace.Publish") : t("WorkSpace.Published")}
         </HvDialogTitle>
 
         <HvDialogContent>
@@ -126,10 +119,10 @@ const PublishDialogView = (props) => {
                 className={styling.outputToggle}
                 onChange={handleSwitch}
               />
-              <HvTypography id={"result-approved"}>{t("ResultApprove")}</HvTypography>
+              <HvTypography id={"result-approved"}>{t("WorkSpace.ResultApprove")}</HvTypography>
             </div> :
             <div className={styling.outputStatus}>
-              <HvTypography id={"output-status"} classes={{ root: styling.outputStatusTextColor }}>{t("Result") + " " + outputStatus}</HvTypography>
+              <HvTypography id={"output-status"} classes={{ root: styling.outputStatusTextColor }}>{t("Global.Result") + " " + outputStatus}</HvTypography>
             </div>
           }
           <Controller
@@ -145,10 +138,10 @@ const PublishDialogView = (props) => {
                 className={styling.textArea}
                 defaultValue={isEyeCanvasPublished === true ? '' : releasedNotes?.trim()}
                 onBlur={(e) => getReleaseNotes(e)}
-                label={t("ReleaseNotes")}
+                label={t("Global.ReleaseNotes")}
                 status={parseStatus(name)}
                 statusMessage={parseStatusMessage(name)}
-                placeholder={t("DescriptionAreaPlaceHolder")}
+                placeholder={t("Placeholders.DescriptionAreaPlaceHolder")}
                 rows={4}
                 id = "publish-notes"
               />
@@ -163,7 +156,7 @@ const PublishDialogView = (props) => {
               variant="secondaryGhost"
               onClick={onPublishCloseClick}
             >
-              {t("Cancel")}
+              {t("Buttons.Cancel")}
             </HvButton>
             <HvButtonWrapper    
               accessId={AccessData.resultSwitchToggle.accessId}
@@ -173,8 +166,8 @@ const PublishDialogView = (props) => {
             >
               <Deploy color={"atmo1"} />
               {!publishApproveToggle
-                ? t("PublishPreliminary")
-                : t("publishApproved")}
+                ? t("ControlPanel.PublishPreliminary")
+                : t("ControlPanel.publishApproved")}
             </HvButtonWrapper>
           </HvDialogActions>
           : ''

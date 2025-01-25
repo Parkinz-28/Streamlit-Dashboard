@@ -114,7 +114,7 @@ const useProjectDashboard = () => {
   const handleCreateProjectDialog = (openEditProject, successEditProject = false, showSnackbar = true) => {
     setOpenEditProject(openEditProject);
     if (successEditProject) {
-      showSnackbar && displaySuccessSnackBar(t("CreateProjectSuccesMessage"));
+      showSnackbar && displaySuccessSnackBar(t("SnackBar.CreateProjectSuccesMessage"));
       setIsDetailsUpdated(true);
     }
   };
@@ -132,7 +132,7 @@ const useProjectDashboard = () => {
       dispatch(setAuditResponse(true));
       dispatch(openProjectHistoryDialog(true));
       dispatch(setOpenProjectHistory(true));
-      dispatch(setHistoryTitle(t("ProjectHistoryLabel")))
+      dispatch(setHistoryTitle(t("Projects.ProjectHistoryLabel")))
       await LastSeenData();
       await auditDataTracing();
     }finally{
@@ -178,10 +178,10 @@ const useProjectDashboard = () => {
       setSearchParams({ expand: item?.id.toLowerCase() });
     }
     if (item.id === EXIT_PROJECT) {
-      displayAlertConfirmation({titleId: "LeaveProject", message:"LeaveProjectMsg", submitButtonText: "Leave", onSubmitCallBackFn:() => { handleLeaveProject();} })
+      displayAlertConfirmation({titleId: "Projects.LeaveProject", message:"Projects.LeaveProjectMsg", submitButtonText: "Leave", onSubmitCallBackFn:() => { handleLeaveProject();} })
     }
     if (item.id === ARCHIVED) {
-      displayAlertConfirmation({titleId: "ArchiveConfirmationTitle", submitButtonText: "Archive", message: "ArchiveConfirmationMsg", onSubmitCallBackFn:() => { handleArchiveUpdate();} })
+      displayAlertConfirmation({titleId: "Projects.ArchiveConfirmationTitle", submitButtonText: "Projects.Archive", message: "Projects.ArchiveConfirmationMsg", onSubmitCallBackFn:() => { handleArchiveUpdate();} })
     } else {
       if (item.id === UNARCHIVE) {
         updateProjectStatus({
@@ -213,7 +213,7 @@ const useProjectDashboard = () => {
           projectId: urlProjectId
         }
       });
-      displaySuccessSnackBar(t("SuccessLeaveProjectMsg"));
+      displaySuccessSnackBar(t("SnackBar.SuccessLeaveProjectMsg"));
       Navigate(`/${ROUTECONSTANT.PROJECT}`)
     } catch (error) {
       displayErrorSnackBar(error?.graphQLErrors?.[0]?.message)

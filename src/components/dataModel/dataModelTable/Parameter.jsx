@@ -190,7 +190,7 @@ const Parameter = (props) => {
       <div>
         <div className={styling.headerStyles}>
           <Caution />
-          <HvTypography variant="title3">{t("DataValidation")}</HvTypography>
+          <HvTypography variant="title3">{t("ControlPanel.DataValidation")}</HvTypography>
         </div>
         {errorMessages.map((e) => (
           <div className={styling.bodyStyles}>
@@ -256,7 +256,7 @@ const Parameter = (props) => {
       >
         <div className={` ${styling.parameterDisplayName} ${!hasAccessPermission ? styling.cursorInput : ''} `}>
           <ParameterTooltip title={parameterDetails?.description}>
-            <HvTypography id={`${parameterKey}${"_"}${t("INPUT")}`}>
+            <HvTypography id={`${parameterKey}${"_"}${t("Parameters.INPUT")}`}>
               {parameterDetails?.displayName}
             </HvTypography>
           </ParameterTooltip>
@@ -330,6 +330,8 @@ const Parameter = (props) => {
               parameterDetails={parameterDetails}
               nodeSelectorFilter={parameterDetails?.value?.nodeSelectorFilter}
               initInputKeys={initInputValues[parameterKey]}
+              isEnabled={parameterDetails.value?.isEnabled}
+              readOnly={readOnly}
             />
           )
         }

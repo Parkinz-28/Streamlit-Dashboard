@@ -14,7 +14,7 @@ const ShortNameHistoryView = (props) => {
   return (
       <HvDialogContent className={styling.shortNameHistoryProjectNameStyle}>
         <HvTypography className={styling.shortNameHistoryResourceNameStyle}>
-          {t("ShortTitleName")}
+          {t("Projects.ShortTitleName")}
         </HvTypography>
         <HvTypography className={styling.shortNameHistoryOldTitleStyle}>
           {props?.auditTracingData?.updated_values?.short_name?.old}

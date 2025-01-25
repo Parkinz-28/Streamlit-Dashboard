@@ -30,6 +30,10 @@ export const getRolesByTitleCase = (string) => {
 }
 
 export const convertVectorToArray = (value) => {
+  // Remove trailing semicolon if there are no rows following it
+  if (value.endsWith(';')) {
+    value = value.slice(0, -1);
+  }
   let array = value.split(';').map(item => {
     return item?.split(',').map(i => { return (i.includes("i") || i.includes("Inf") || hasBinding(i)) ? i.toString() : parseFloat(i) })
   }).filter(item => { return item });
@@ -123,13 +127,15 @@ export const convert2DArrayToString = (input) => {
 };
 
 export const convertBindingValueToString = (resolvedValue) => {
-  return resolvedValue?.toString().length > 0
-  ? typeof resolvedValue === OBJECT &&
-    resolvedValue?.some(Array.isArray)
-    ? convert2DArrayToString(resolvedValue)
-    : resolvedValue?.toString()
-  : EMPTY_VAL;
-}
+  if (resolvedValue?.toString().length === 0 || resolvedValue === null) return EMPTY_VAL;
+  if (Array.isArray(resolvedValue)) {
+    return resolvedValue.some(Array.isArray)
+      ? convert2DArrayToString(resolvedValue)
+      : resolvedValue?.toString();
+  }
+  if (typeof resolvedValue === OBJECT) return resolvedValue;
+  return resolvedValue?.toString();
+};
 
 export const handleOutputValues = (input) => {
   if (Array.isArray(input)){

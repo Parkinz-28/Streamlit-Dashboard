@@ -59,7 +59,7 @@ const useFormulaVariable = (props) => {
 
   // function to check for dirty and display popup when user tries to refresh page
   const handleLeavePage = (e) => {
-  let confirmationMessage = t("WorkspaceDirtyWarningMsg");
+  let confirmationMessage = t("Global.WorkspaceDirtyWarningMsg");
   e.returnValue = confirmationMessage;
   return confirmationMessage;
   };
@@ -146,7 +146,7 @@ const useFormulaVariable = (props) => {
     name
   ) => {
     if (isNaN(sourceParamValue) && (sourceParamValue !== EMPTY_VAL || sourceParamValue?.includes(",") || sourceParamValue?.includes(";"))) {
-      displayErrorSnackBar(t("BindingDataTypeErrorMsg"));
+      displayErrorSnackBar(t("SnackBar.BindingDataTypeErrorMsg"));
       setButtonLoader(false);
       return;
     }
@@ -242,9 +242,9 @@ const useFormulaVariable = (props) => {
       workSpaceNodes
     );
     if (isAggregatorDirty || props.isFormulaWindowDirty) {
-      displayDefaultConfirmation({ message: "NavigationWarningMsg", onSubmitCallBackFn:() => { closingFormulaPopup();} })
+      displayDefaultConfirmation({ message: "Global.NavigationWarningMsg", onSubmitCallBackFn:() => { closingFormulaPopup();} })
     } else if (isSourceNodeUndefined) {
-      displayErrorSnackBar(t("SourceIsMissingErrorMsg"));
+      displayErrorSnackBar(t("SnackBar.SourceIsMissingErrorMsg"));
     } else {
       closingFormulaPopup();
     }

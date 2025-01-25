@@ -17,14 +17,14 @@ const AddedStudiesHistoryView = (props) => {
         <>
             <HvDialogContent className={styling.projectNameStyle}>
                 <HvTypography className={styling.studyChangeStyle}>
-                    {t("ChangedStudies")}
+                    {t("Projects.ChangedStudies")}
                 </HvTypography>
             </HvDialogContent>
             {props?.auditTracingData?.updated_values?.AddedStudies?.map((study) => {
                 return (
                         <HvDialogContent key={`added_${study}_${uid}`} className={styling.studyNameStyle}>
                             <HvTypography>
-                                {t("Added")}
+                                {t("Projects.Added")}
                             </HvTypography>
                             <HvTypography className={styling.resourceNameStyle}>
                                 {study}
@@ -36,7 +36,7 @@ const AddedStudiesHistoryView = (props) => {
                 return (
                         <HvDialogContent key={`removed_${study}_${uid}`} className={styling.studyNameStyle}>
                             <HvTypography>
-                                {t("Removed")}
+                                {t("Projects.Removed")}
                             </HvTypography>
                             <HvTypography className={styling.resourceNameStyle}>
                                 {study}

@@ -86,7 +86,7 @@ function TemplateHeader() {
                                 style={{ marginRight: "10px" }}
                             />
                             <HvTypography variant="highlight" id="short-name" className={classes.shortName}>
-                            {t("TemplateMangement")}
+                            {t("Global.TemplateMangement")}
                             </HvTypography>
                         </HvTypography>
                     </div>

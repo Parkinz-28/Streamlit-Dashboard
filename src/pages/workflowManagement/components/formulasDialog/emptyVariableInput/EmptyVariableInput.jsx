@@ -47,7 +47,7 @@ const EmptyVariableInput = (props) => {
         <img alt="" src={ICONS.NOVARIABLE} />
       </div>
       <HvTypography className={classes.textStyles}>
-        {t("NoVariable")}
+        {t("Formulas.NoVariable")}
       </HvTypography>
       <HvButtonWrapper {...AccessData.formaulaBindingAccess} accessType={AccessType.enablement}
         id="new-variable-btn"
@@ -56,7 +56,7 @@ const EmptyVariableInput = (props) => {
         className={props.isCnavasLocked || props.currentNodeStatus === taskExecutionStatus.Success || props.currentNodeStatus === taskExecutionStatus.Failed ?classes.btnDisplayNone:classes.buttonStyles} 
         onClick={props.addVariableClickHandler}
       >
-          {`${t("NewVariable")}`}
+          {`${t("Formulas.NewVariable")}`}
       </HvButtonWrapper>
     </div>
   );

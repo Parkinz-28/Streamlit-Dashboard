@@ -63,7 +63,7 @@ const useFormulasWindow = (props) => {
 
   const cancelClickHandler = () => {
     if (isFormulaWindowDirty) {
-      displayDefaultConfirmation({ message: "DirtyWarningMsg", onSubmitCallBackFn:() => { closeFormulaDialog();} })
+      displayDefaultConfirmation({ message: "Global.DirtyWarningMsg", onSubmitCallBackFn:() => { closeFormulaDialog();} })
     } else {
       closeFormulaDialog();
     }

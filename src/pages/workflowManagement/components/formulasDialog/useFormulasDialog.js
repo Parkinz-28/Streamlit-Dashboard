@@ -90,7 +90,6 @@ const useFormulasDialog = (props) => {
   const [showExpressionExpanded, setShowExpressionExpanded] = useState(false);
   const [previousValueID, setPreviousValueID] = useState(-1);
   const [presentExpressionIndex, setPresentExpressionIndex] = useState("");
-  const [tempExpressions, setTempExpressions] = useState();
   const [displayEdit, setDisplayEdit] = useState(true);
 
   const { formulaVariables, formulaDirtyPopup, suggestedVariables, suggestedVariablesSource, aliasesData, isFormSubmitted } = useSelector(
@@ -128,7 +127,7 @@ const useFormulasDialog = (props) => {
     SIPL: SIPLANDLIPLINITIALSTATE,
     LIPL: SIPLANDLIPLINITIALSTATE,
   };
-
+  const [tempExpressions, setTempExpressions] = useState(defaultExpressions);
   let expressionErrorArray = [];
 
   const { loading: loadingPredefinedLiplSipl, data: predefinedLiplSiplData } =
@@ -150,7 +149,7 @@ const useFormulasDialog = (props) => {
 
     // function to check for dirty and display popup when user tries to refresh page
     const handleLeavePage = (e) => {
-      let confirmationMessage = t("WorkspaceDirtyWarningMsg");
+      let confirmationMessage = t("Global.WorkspaceDirtyWarningMsg");
       e.returnValue = confirmationMessage;
       return confirmationMessage;
     };
@@ -260,7 +259,7 @@ const useFormulasDialog = (props) => {
   
   const cancelClickHandler = () => {
     if (formulaDirtyPopup) {
-      displayDefaultConfirmation({ message: "DirtyWarningMsg", onSubmitCallBackFn:() => {  closeFormulaDialog();} })
+      displayDefaultConfirmation({ message: "Global.DirtyWarningMsg", onSubmitCallBackFn:() => {  closeFormulaDialog();} })
     } else {
       closeFormulaDialog();
     }
@@ -415,7 +414,7 @@ const useFormulasDialog = (props) => {
     name
   ) => {
     if (isNaN(sourceParamValue) && sourceParamValue !== EMPTY_VAL) {
-      displayErrorSnackBar(t("BindingDataTypeErrorMsg"));
+      displayErrorSnackBar(t("SnackBar.BindingDataTypeErrorMsg"));
       setButtonLoader(false);
       return;
     }
@@ -726,10 +725,10 @@ const useFormulasDialog = (props) => {
     let isSourceNodeUndefined = isSourceNodeAvailable(sourceNodeId, workSpaceNodes);
     setEditOrDeleteIndex(index);
     if (formulaDirtyPopup || isDirty) {
-      displayDefaultConfirmation({ message: "NavigationWarningMsg", onSubmitCallBackFn:() => {  navigatingToSourceNode(index);} })
+      displayDefaultConfirmation({ message: "Global.NavigationWarningMsg", onSubmitCallBackFn:() => {  navigatingToSourceNode(index);} })
     } else {
       if (isSourceNodeUndefined) {
-        displayErrorSnackBar(t("SourceIsMissingErrorMsg"));
+        displayErrorSnackBar(t("SnackBar.SourceIsMissingErrorMsg"));
       } else {
         navigatingToSourceNode(index);
       }

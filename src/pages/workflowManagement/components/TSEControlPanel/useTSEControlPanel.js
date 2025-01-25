@@ -12,7 +12,7 @@ import { GET_NODE_STATUS_ID } from "@core/services/dataService/workSpace/subscri
 import { cleanInput } from "@core/utilities/clearInput";
 import { setPropValue } from "@core/utilities/dataModelUtilities";
 import { openProjectHistoryDialog, setOpenTaskHistoryView, setTaskData, setTaskResponse, setTaskInitialData, setTaskLastSeen, setHistoryTitle, setTaskComponentName } from "@components/HistoryDialog/store/projectHistorySlice";
-import { updateSelectedNodeInputDetails, updateTaskDetails, resetSelectedNode, setNodeExecutionStatus, initiateCalculation, resetCalculationTrigger, callSaveDraft, controlPanelClose, setSelectedNodeDetails} from "@pages/workflowManagement/components/store/workspaceSlice";
+import { updateSelectedNodeInputDetails, updateTaskDetails, resetSelectedNode, setNodeExecutionStatus, initiateCalculation, resetCalculationTrigger, callSaveDraft, controlPanelClose, setSelectedNodeDetails,setControlPanelDirty} from "@pages/workflowManagement/components/store/workspaceSlice";
 import useCanvasLocked from "@customHooks/useCanvasLocked";
 
 const useTSETaskControlPanel = (props) => {
@@ -31,6 +31,7 @@ const useTSETaskControlPanel = (props) => {
   const [isCalculating , setIsCalculating] = useState(false);
   const workSpaceId = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.workSpaceId);
   const [searchText, setSearchText] = useState("");
+  const [taskDescription, setTaskDescription] = useState("");
   const { isCanvasLocked } = useCanvasLocked();
   const shouldTriggerCalculation = useSelector((state) => state.workspaceStore.shouldTriggerCalculation);
   const isDirty = useSelector((state) => state.workspaceStore.canvas?.selectedNode?.Input.IsInputDirty);
@@ -49,7 +50,7 @@ const useTSETaskControlPanel = (props) => {
   const {label, description, taskId, taskName, nodeExecutionStatus, nodeDetails} = useSelector(getNodeDetails);
   const controlPanelType  =  useSelector((state) => state.workspaceStore.canvas.selectedNode?.additional_configuration?.ControlPanelType);
   const isTseControlPanel = controlPanelType === TSE_CONTROL_PANEL;
-  const [isEdit, setIsEdit] = useState(nodeExecutionStatus === t("Success"));
+  const [isEdit, setIsEdit] = useState(nodeExecutionStatus === t("Global.Success"));
 
   const [taskHistory] = useMutation(TASK_INSTANCE_HISTORY);
   const [markAsCompleted] = useMutation(MARK_AS_COMPLETED);
@@ -109,7 +110,7 @@ const useTSETaskControlPanel = (props) => {
           dispatch(openProjectHistoryDialog(true)); 
           dispatch(setOpenTaskHistoryView(true));
           dispatch(setTaskComponentName(MCA));
-          dispatch(setHistoryTitle(t("TaskHistoryLabel")))
+          dispatch(setHistoryTitle(t("ControlPanel.TaskHistoryLabel")))
           await LastSeenData();
           await taskInstanceHistory();
         }catch(error){
@@ -161,6 +162,7 @@ const useTSETaskControlPanel = (props) => {
     }, {
       fetchPolicy: 'network-only'
     }).then((res) => {
+      setTaskDescription(res?.data?.get_task_instance_data?.[0]?.task?.description)
       handlePanelResponseData(res, null);
       setIsEdit(res?.data?.get_task_instance_data[0]?.current_status === MARK_SUCCESS)
       dispatch(setNodeExecutionStatus(res?.data?.get_task_instance_data[0]?.current_status));
@@ -286,7 +288,7 @@ const useTSETaskControlPanel = (props) => {
         }
       })
       setIsCalculating(false);
-      setIsEdit(res?.data?.get_task_instance_data[0]?.current_status === t("Success"))
+      setIsEdit(res?.data?.get_task_instance_data[0]?.current_status === t("Global.Success"))
       dispatch(setNodeExecutionStatus(res?.data?.get_task_instance_data[0]?.current_status));
     } catch (error) {
       setIsCalculating(false);   
@@ -295,6 +297,7 @@ const useTSETaskControlPanel = (props) => {
   
 
   const handleMarkAsCompleted=()=>{
+    dispatch(setControlPanelDirty(false));
     dispatch(initiateCalculation({aliasError: false, triggerCalculate: true, setSearchParams: false}));
   }
 
@@ -351,7 +354,8 @@ const useTSETaskControlPanel = (props) => {
     checkIsValid,
     searchText,
     setSearchText,
-    isCalculating
+    isCalculating,
+    taskDescription
   };
 };
 

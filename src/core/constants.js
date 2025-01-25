@@ -149,6 +149,7 @@ export const ERRORS_MESSAGES = {
 export const DEFAULTVECTORTABNAME = "tabName1";
 export const BINDING = "binding";
 export const FLOAT = "float";
+export const CSV = "csv";
 export const TEXTBOX = "Textbox";
 export const COMPLEX = "complex";
 export const STRING = "string";
@@ -544,11 +545,13 @@ export const CONTEXT_CLICKED_FLAG = "contextClicked";
 export const TASK_UPGRADE_TYPE = ["Discontinued",'New','Add', 'Upgrade'];
 export const PROJECTS = "Projects"
 export const CUSTOM_PARAMS = ["V500A", "V10kA", "UrefN", "Ucmax","UrefdcN", "CCOVmax"];
-export const GATOR_UPGRADE_ACTIONS = ["AGGREGATOR_DISCONTINUED", "AGGREGATOR_UPGRADED", "AGGREGATOR_ADDED"];
-export const GATOR_UPGRADE = {
+export const TASK_AND_GATOR_UPGRADE_ACTIONS = ["AGGREGATOR_DISCONTINUED", "AGGREGATOR_UPGRADED", "AGGREGATOR_ADDED",
+  "TASK_UPGRADED"];
+export const TASK_AND_GATOR_UPGRADE = {
   AGGREGATOR_DISCONTINUED: "Deleted (discontinued)",
   AGGREGATOR_UPGRADED: "Upgraded",
-  AGGREGATOR_ADDED: "Added (new)"
+  AGGREGATOR_ADDED: "Added (new)",
+  TASK_UPGRADED: "Upgraded"
 }
 export const CSS_MMNT_CONFIG = {
   value: { width: 209 },
@@ -557,3 +560,12 @@ export const CSS_MMNT_CONFIG = {
 };
 export const NODESELECTOR = "NodeSelector";
 export const GENERAL = "General";
+export const OneDimension = '1D';
+export const TwoDimension = '2D';
+
+export const SETTINGS_LINKS = {
+  REPORT_ISSUE: "Report issue or suggestion",
+  CHANGE_ACCESS: "Change access level",
+  DOCUMENTATION: "Documentation",
+  WHATS_NEW: "What's new"
+};

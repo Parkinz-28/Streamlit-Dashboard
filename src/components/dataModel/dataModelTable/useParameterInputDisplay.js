@@ -64,11 +64,10 @@ const useParameterInputDisplay = (props) => {
       taskType: nodeDetails?.data?.taskType,
       taskId: nodeDetails?.data?.taskId,
       currentStatus: nodeDetails?.data?.current_status,
-      studyResourceGroupId: nodeDetails?.data?.study_resource_group_id,
     })
   );
 
-  const {label, taskType, currentStatus, studyResourceGroupId} = useSelector(getNodeDetails)
+  const {label, taskType, currentStatus} = useSelector(getNodeDetails)
   
   const getSelectedNode = createSelector((state) => state.workspaceStore.canvas.selectedNode,(selectedNode)=>({
       inputMetaDataDetails: selectedNode.InputMetadata,
@@ -96,7 +95,7 @@ const useParameterInputDisplay = (props) => {
         ? returnStringValue(resolvedValue)
         : EMPTY_VALUE
     );
-  }, [initInputKeys]);
+  }, [initInputKeys ,inputMetaDataDetails]);
 
   const hasBinding = (item) => {
     return (
@@ -119,7 +118,7 @@ const useParameterInputDisplay = (props) => {
       isVectorValidationRequired = parameterDetails?.value?.InputParameterDimensionType === '1D' ||  parameterDetails?.value?.InputParameterDimensionType === '2D'
     }
     if (isNaN(sourceParamValue) && (sourceParamValue !== EMPTY_VAL || sourceParamValue?.includes(",") || sourceParamValue?.includes(";")) && !isVectorValidationRequired && parameterDetails?.value?.value_type === FLOAT) {
-      displayErrorSnackBar(t("BindingDataTypeErrorMsg"));
+      displayErrorSnackBar(t("SnackBar.BindingDataTypeErrorMsg"));
       setButtonLoader(false);
       return;
     }
@@ -163,7 +162,7 @@ const useParameterInputDisplay = (props) => {
       parameter?.value !== undefined &&
       !(parameter?.value?.value_type === FLOAT || parameter?.value?.value_type === STRING)
     ) {
-      displayErrorSnackBar(t("BindingDataTypeErrorMsg"));
+      displayErrorSnackBar(t("SnackBar.BindingDataTypeErrorMsg"));
     } else {
       setBindingItemData({});
       setSourceNodeName("");
@@ -354,7 +353,6 @@ const useParameterInputDisplay = (props) => {
     isCanvasLocked,
     label,
     currentStatus,
-    studyResourceGroupId,
     isArresterTask
   };
 };

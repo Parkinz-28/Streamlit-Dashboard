@@ -7,6 +7,7 @@ const initialState = {
     studies: [],
     isViewerRole: false,
     isBannerDetail: {},
+    siteTitle: `${import.meta.env.REACT_APP_NAME} ${import.meta.env.REACT_APP_ENV_NAME}`
 }
 
 export const appSlice = createSlice({
@@ -32,10 +33,13 @@ export const appSlice = createSlice({
         },
         setBannerDetails: (state,action) => {
             state.isBannerDetail = action.payload
+        },
+        setSiteTitle: (state, action) => {
+          state.siteTitle = action.payload;
         }
     },
 });
 
-export const { setViewerRole, setPrivileges, setLogOutState, setBannerDetails } = appSlice.actions;
+export const { setViewerRole, setPrivileges, setLogOutState, setBannerDetails, setSiteTitle } = appSlice.actions;
 
 export default appSlice.reducer;

@@ -10,6 +10,8 @@ import { taskNodeTypes, integratorStatus } from "@core/enums";
 import AddEditColumnModel from "./dialog/AddEditColumn/AddEditColumnModel";
 import GatorPanelHeader from "./gatorPanelHeader/GatorPanelHeader";
 import { css } from "@emotion/css";
+import CsvGatorDataModel from "./csvGatorDataModel/CsvGatorDataModel";
+import { useSelector } from 'react-redux';
 
 const styles = {
   panelRoot: css({
@@ -66,7 +68,6 @@ function GatorTaskControlPanelView(props) {
     isPublished,
     pulledStatus,
     releaseStatus,
-    isViewerRole,  
     studyId,
     isPublishedOutdated,
     showVersion,
@@ -74,7 +75,6 @@ function GatorTaskControlPanelView(props) {
     autoBindClickHandler,
     isCanvasLocked,
     selectedTaskNodeDetails,
-    isProjectArchived,
     handleAutoBindResponse,
     resetAggregatorTable,
     updateModifiedTag,
@@ -96,45 +96,53 @@ function GatorTaskControlPanelView(props) {
     }
   }
 
-  
   const bannerDisplayed = isCanvasLocked ? classes.expandedWithBanner : classes.expanded;
+  const isCsvAggregator = useSelector((state) => state.gatorStore.additionalConfData?.isCsvAggregator);
+  
   return (
     <>
-        <HvPanel
-          width="100%"
-          classes={{
-            root: classes.panelRoot,
-          }}
-          className={panelToggle ? bannerDisplayed : ""}
-        >
-          <div className={statusBorderStyle(selectedTaskNodeDetails?.type)}></div>
-          <GatorPanelHeader
-            isLoading={isLoading}
-            isViewerRole={isViewerRole}
-            isProjectArchived={isProjectArchived}
-            unEditable={unEditable}
-            readOnly={readOnly}
-            isPublished={isPublished}
-            toggleEdit={toggleEdit}
-            studyName={studyName}
-            pulledStatus={pulledStatus}
-            showVersion={showVersion}
-            isPublishedOutdated={isPublishedOutdated}
-            releaseStatus={releaseStatus}
-            studyId={studyId} 
-            autoBindClickHandler={autoBindClickHandler}
-            handleExpandPanel={handleExpandPanel}
-            panelToggle={panelToggle} 
-            setPanelToggle={setPanelToggle}
-            handleConfirmationModal={props.handleConfirmationModal}
-            resetAggregatorTable={resetAggregatorTable}
-            updateModifiedTag={updateModifiedTag}
-            searchTerm={searchTerm}
-            setSearchTerm={setSearchTerm}
-          />
-          {isLoading ? (
-            <HvLoading className={classes.loader} />
-          ) : (
+      <HvPanel
+        width="100%"
+        classes={{
+          root: classes.panelRoot,
+        }}
+        className={panelToggle ? bannerDisplayed : ""}
+      >
+        <div className={statusBorderStyle(selectedTaskNodeDetails?.type)}></div>
+        <GatorPanelHeader
+          isLoading={isLoading}
+          unEditable={unEditable}
+          readOnly={readOnly}
+          isPublished={isPublished}
+          toggleEdit={toggleEdit}
+          studyName={studyName}
+          pulledStatus={pulledStatus}
+          showVersion={showVersion}
+          isPublishedOutdated={isPublishedOutdated}
+          releaseStatus={releaseStatus}
+          studyId={studyId}
+          autoBindClickHandler={autoBindClickHandler}
+          handleExpandPanel={handleExpandPanel}
+          panelToggle={panelToggle}
+          setPanelToggle={setPanelToggle}
+          handleConfirmationModal={props.handleConfirmationModal}
+          resetAggregatorTable={resetAggregatorTable}
+          updateModifiedTag={updateModifiedTag}
+          searchTerm={searchTerm}
+          setSearchTerm={setSearchTerm}
+        />
+        <>
+          {isLoading && <HvLoading className={classes.loader} />}
+          {!isLoading && isCsvAggregator && (
+            <CsvGatorDataModel
+              readOnly={readOnly}
+              pulledStatus={pulledStatus}
+              nodeType={selectedTaskNodeDetails?.type}
+              searchTerm={searchTerm}
+              handleAutoBindResponse={handleAutoBindResponse}
+            />
+          )}
+          {!isLoading && !isCsvAggregator && (
             <GatorDataModel
               readOnly={readOnly}
               pulledStatus={pulledStatus}
@@ -143,10 +151,11 @@ function GatorTaskControlPanelView(props) {
               searchTerm={searchTerm}
             />
           )}
-        </HvPanel>
+        </>
+      </HvPanel>
       <AddEditColumnModel />
     </>
   );
-};
+  };
 
 export default React.memo(GatorTaskControlPanelView);

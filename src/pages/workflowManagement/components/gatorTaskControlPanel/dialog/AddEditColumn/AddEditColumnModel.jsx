@@ -7,8 +7,7 @@ import {
   HvDialogActions,
   HvDialogContent,
   HvButton,
-  theme,
-  HvTypography
+  theme
 } from "@hitachivantara/uikit-react-core";
 import useAddEditColumnModel from "./useAddEditColumnModel";
 import { Fail } from "@hitachivantara/uikit-react-icons";
@@ -20,7 +19,6 @@ const styles = {
   dialog_style: css({
     "& .HvDialog-paper": {
       minWidth: 800,
-      minHeight: 400,
       marginTop: "15px",
       borderRadius: 4,
     },
@@ -94,7 +92,7 @@ const AddEditColumnModel = (props) => {
       id="add-edit-column-dialog-cross-btn"
     >
       <HvDialogTitle>
-        <HvTypography variant="label"> {isEdit ? t("EditColumn") : t("NewColumn")} </HvTypography> 
+        {isEdit ? t("ControlPanel.EditColumn") : t("ControlPanel.NewColumn")}
       </HvDialogTitle>
       <HvDialogContent className={classes.themeContainer}>
         <form onSubmit={handleSubmit(onCreateClickHandler)}>
@@ -106,8 +104,8 @@ const AddEditColumnModel = (props) => {
                 name={name}
                 className={classes.name_Style}
                 type="text"
-                label={t("Name")}
-                placeholder={t("EnterColumnName")}
+                label={t("Global.Name")}
+                placeholder={t("Placeholders.EnterColumnName")}
                 inputProps={{ autoComplete: "off" }}
                 onBlur={(evt, value) =>
                   setValue(name, value, { shouldValidate: true })
@@ -135,7 +133,7 @@ const AddEditColumnModel = (props) => {
             id={"column-description"}
             className= {classes.textArea}
             placeholder={"Enter parameter description"}
-            label={t("DescriptionAreaLabel")}
+            label={t("Global.DescriptionAreaLabel")}
             rows={5}
           />
             )}></Controller>
@@ -148,7 +146,7 @@ const AddEditColumnModel = (props) => {
             onCloseClickHandler();
           }}
         >
-          {t("Cancel")}
+          {t("Buttons.Cancel")}
         </HvButton>
         <HvButtonWrapper {...AccessData.inputPanelAccess}
           id="Create-new-version-btn"
@@ -156,7 +154,7 @@ const AddEditColumnModel = (props) => {
             onCreateClickHandler();
           }}
         >
-          {t("Create")}
+          {t("Buttons.Create")}
         </HvButtonWrapper>
       </HvDialogActions>
     </HvDialog>

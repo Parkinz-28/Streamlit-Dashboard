@@ -181,10 +181,10 @@ const ProfilePopup = (props) => {
           </div>
 
         <div className={classes.userActions}>
-          <HvButton id="report-issue" className={classes.actions} variant="secondaryGhost" onClick={openReportIssueWindow} startIcon={<img alt="feedback-icon" src={ICONS.FEEDBACK} />}>{t("ReportIssueText")}</HvButton>
-          <HvButton id="change-access" className={classes.actions} variant="secondaryGhost" onClick={openAccessWindow} startIcon={<Instructor />}>{t("ChangeAccessLevelText")}</HvButton>
-          <HvButton id="documentation" className={classes.actions} variant="secondaryGhost" onClick={openDocumentationWindow} startIcon={<OpenBook />}>{t("DocumentationText")}</HvButton>
-          <HvButton id="whats-new" className={classes.actions} variant="secondaryGhost" onClick={openWhatsNewWindow} startIcon={<img alt="announce-icon" src={ICONS.ANNOUNCE} />}>{t("WhatsNew")}</HvButton>
+          <HvButton id="report-issue" className={classes.actions} variant="secondaryGhost" onClick={openReportIssueWindow} startIcon={<img alt="feedback-icon" src={ICONS.FEEDBACK} />}>{t("ProfilePopup.ReportIssueText")}</HvButton>
+          <HvButton id="change-access" className={classes.actions} variant="secondaryGhost" onClick={openAccessWindow} startIcon={<Instructor />}>{t("ProfilePopup.ChangeAccessLevelText")}</HvButton>
+          <HvButton id="documentation" className={classes.actions} variant="secondaryGhost" onClick={openDocumentationWindow} startIcon={<OpenBook />}>{t("ProfilePopup.DocumentationText")}</HvButton>
+          <HvButton id="whats-new" className={classes.actions} variant="secondaryGhost" onClick={openWhatsNewWindow} startIcon={<img alt="announce-icon" src={ICONS.ANNOUNCE} />}>{t("ProfilePopup.WhatsNew")}</HvButton>
         </div>
       </Paper>
        <Divider />
@@ -197,7 +197,7 @@ const ProfilePopup = (props) => {
                 className={classes.logout}
                 onClick={props.onLogout}
               >
-                {t("Signout")}
+                {t("ProfilePopup.Signout")}
               </HvButton>
             </div>
     </HvDialog>

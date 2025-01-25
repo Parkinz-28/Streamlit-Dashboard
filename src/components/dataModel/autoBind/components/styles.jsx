@@ -540,7 +540,22 @@ const styles = {
     border: `1px solid ${theme.colors.atmo4}`,
     borderRadius:'0px 0px 2px 2px',
     margin: '-1px 0 0 16px'
-  })
+  }),
+  subMapPlaceholder: css({
+    display: "flex",
+    justifyContent:"right",
+    marginRight: '0px',
+  }),
+  subMapDropdown: css({
+    width: '280px',
+    border: `1px solid ${theme.colors.secondary}`,
+    background: theme.colors.atmo2,
+    borderRadius: '4px',
+    marginTop: '14px',
+    "& .HvBaseDropdown-header": {
+      border: `1px solid ${theme.colors.atmo3}`
+    }
+  }),
 };
 
 export default styles;

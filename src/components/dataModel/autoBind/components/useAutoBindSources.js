@@ -2,9 +2,9 @@ import {  useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLazyQuery } from "@apollo/client";
 import { useSelector, useDispatch } from 'react-redux';
-import { updateSource, deleteSource, increasePrecedence, decreasePrecedence, loadParameterMappings, resetRefreshParameterMappings, updateLoadingDataStatus, updateSourceColumnName, setCircularConnection } from '../store/autoBindSlice';
+import { updateSource, deleteSource, increasePrecedence, decreasePrecedence, loadParameterMappings, resetRefreshParameterMappings, updateLoadingDataStatus, updateSourceColumnName, setCircularConnection, updateSubMapSuggestions } from '../store/autoBindSlice';
 import { ERROR_CIRCULAR_CONNECTION, SKIPPED_PARAMS_REASON, AGGREGATOR, INTEGRATOR, INCOMPATIBLE_DATA_TYPE, NODE_TASK } from '@core/constants';
-import { GET_MAPPING_PARAMETERS_LIST } from '@core/services/dataService/workSpace/mutations';
+import { GET_MAPPING_PARAMETERS_LIST, GET_SUBMAPS_LIST } from '@core/services/dataService/workSpace/queries';
 import useSnackBarService from '@core/utilities/useSnackBarService';
  
 const useAutoBindSources = (props) => {
@@ -17,12 +17,14 @@ const useAutoBindSources = (props) => {
     const { workSpaceId, TargetInstance } = props;
     const { displayErrorSnackBar } = useSnackBarService();
     const [getMappingParameters, { loading: parametersLoading  }] = useLazyQuery(GET_MAPPING_PARAMETERS_LIST, { fetchPolicy: 'no-cache' });
+    const [getSubMaps, { loading: subMapsLoading  }] = useLazyQuery(GET_SUBMAPS_LIST, { fetchPolicy: 'no-cache' });
     const getCanvasDetails = useSelector(
         (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo
       );
     const targetNodeId = useSelector((store) => store?.workspaceStore?.canvas?.selectedNode?.nodeDetails?.data?.id)
+    const selectedSubMapId = useSelector((state) => state.autoBindStore.selectedSubMapId);
     const  targetStation = getCanvasDetails?.reactFlowInstance?.getNode(targetNodeId)?.data?.station
-    const { hasError, selectedSourceNodes, sourceSuggestions, shouldRefreshParameterMappings, appliedMappings, isDataLoading, targetColumnSuggestions } = useSelector(
+    const { hasError, selectedSourceNodes, sourceSuggestions, shouldRefreshParameterMappings, appliedMappings, isDataLoading, targetColumnSuggestions, isSubMapChange } = useSelector(
         (state) => {
             const store = state.autoBindStore;
             return {
@@ -32,7 +34,8 @@ const useAutoBindSources = (props) => {
                 selectedSourceNodes: store.selectedSourceNodes || [],
                 shouldRefreshParameterMappings: store.shouldRefreshParameterMappings || false,
                 appliedMappings: store.mappings.appliedMappings || [],
-                targetColumnSuggestions: store.targetColumnSuggestions || []
+                targetColumnSuggestions: store.targetColumnSuggestions || [],
+                isSubMapChange: store.isSubMapChange,
             }
         }
     );
@@ -45,52 +48,93 @@ const useAutoBindSources = (props) => {
         if (taskInput) taskInput.setAttribute('autocomplete', 'off');
       }, [toggle]);
 
-    const loadParameters = () => {
-        if (shouldRefreshParameterMappings || isSourceChanged) {
-            dispatch(resetRefreshParameterMappings());
-            dispatch(updateLoadingDataStatus(true));
-            const sourceInstances = [...selectedSourceNodes]?.sort((a,b) => a?.precedence - b?.precedence)?.map((node) => {
-                return {
-                    "node_id": node?.sourceInstance?.nodeId,
-                    "column_key": node?.sourceInstance?.type === INTEGRATOR[0] ? node?.sourceInstance?.selectedColumnKey : ''
-                }
-            }) || [];
-            const targetValue = targetColumnSuggestions?.find(item => item.selected === true)?.key;
-            let sourceNodeIdsString = "";
-            if(selectedSourceNodes){
-                sourceNodeIdsString =  [...selectedSourceNodes]?.sort((a,b) => a?.precedence - b?.precedence)?.map((node) => node.sourceInstance?.nodeId)?.
-                filter(item => item !== '' && item !== null && item !== undefined)?.join(',')
-            }
-                getMappingParameters({
-                    variables: {
-                        "workspaceid": workSpaceId,
-                        "target": {
-                            "node_id": TargetInstance?.id,
-                            "column_key": TargetInstance?.type === AGGREGATOR[0] ? targetValue : ''
-                        },
-                        "sources": sourceInstances,
-                        "source_node_ids":`{${sourceNodeIdsString}}`,
-                        "p_target_node_id":TargetInstance?.id,
-                    }
-                }, {
-                    fetchPolicy: 'network-only'
-                }).then((res) => {
-                    if (res?.error?.message === ERROR_CIRCULAR_CONNECTION) {
-                        dispatch(setCircularConnection(true))
-                        displayErrorSnackBar(t("CircularReferenceDetected"));
-                        return;
-                    }
-                    dispatch(setCircularConnection(false))
-                    dispatch(updateLoadingDataStatus(false));
-                    const { mappings, non_applied_mappings } = res?.data?.fn_get_node_parameter_list_mapping[0] ?? [];
-                    dispatch(loadParameterMappings({ appliedMappings: mappings, deletedMappings: non_applied_mappings }));
-                }).catch(()=>{
-                    dispatch(updateLoadingDataStatus(false));
-                }).finally(() => {
-                    setIsSourceChanged(false);
-                });
+  const loadParameters = () => {
+    if (shouldRefreshParameterMappings || isSourceChanged) {
+      dispatch(resetRefreshParameterMappings());
+      dispatch(updateLoadingDataStatus(true));
+      const sourceInstances = [...selectedSourceNodes]?.sort((a, b) => a?.precedence - b?.precedence)?.map((node) => {
+        return {
+          "node_id": node?.sourceInstance?.nodeId,
+          "column_key": node?.sourceInstance?.type === INTEGRATOR[0] ? node?.sourceInstance?.selectedColumnKey : ''
         }
+      }) || [];
+      const targetValue = targetColumnSuggestions?.find(item => item.selected === true)?.key;
+      let sourceNodeIdsString = "";
+      if (selectedSourceNodes) {
+        sourceNodeIdsString = [...selectedSourceNodes]?.sort((a, b) => a?.precedence - b?.precedence)?.map((node) => node.sourceInstance?.nodeId)?.
+          filter(item => item !== '' && item !== null && item !== undefined)?.join(',')
+      }
+
+      const submapsPayload = {
+        "workspaceId": workSpaceId,
+        "sourcesJson": sourceInstances,
+        "targetJson": {
+          "node_id": TargetInstance?.id,
+          "column_key": TargetInstance?.type === AGGREGATOR[0] ? targetValue : ''
+        }
+      }
+
+      const parametersPayload = {
+        "workspaceid": workSpaceId,
+        "target": {
+          "node_id": TargetInstance?.id,
+          "column_key": TargetInstance?.type === AGGREGATOR[0] ? targetValue : ''
+        },
+        "sources": sourceInstances,
+        "source_node_ids": `{${sourceNodeIdsString}}`,
+        "p_target_node_id": TargetInstance?.id,
+        "submap_id": null
+      }
+      if (isSubMapChange || sourceInstances.length > 1) {
+        getMappingsData({ ...parametersPayload, submap_id: selectedSubMapId })
+        return;
+      }
+      if (sourceInstances.length === 1) {
+        getSubMapsData(submapsPayload, parametersPayload);
+      }
     }
+  }
+
+  const getMappingsData = (parametersPayload) => {
+    getMappingParameters(
+      { variables: parametersPayload },
+      { fetchPolicy: 'network-only' }
+    ).then((res) => {
+      if (res?.error?.message === ERROR_CIRCULAR_CONNECTION) {
+        dispatch(setCircularConnection(true))
+        displayErrorSnackBar(t("SnackBar.CircularReferenceDetected"));
+        return;
+      }
+      dispatch(setCircularConnection(false))
+      dispatch(updateLoadingDataStatus(false));
+      const { mappings, non_applied_mappings } = res?.data?.fn_get_node_parameter_list_mapping[0] ?? [];
+      dispatch(loadParameterMappings({ appliedMappings: mappings, deletedMappings: non_applied_mappings }));
+    })
+      .catch(() => {
+        dispatch(updateLoadingDataStatus(false));
+        displayErrorSnackBar(t("SnackBar.APIErrorMeesage"));
+      })
+      .finally(() => {
+        setIsSourceChanged(false);
+      });
+  }
+
+  const getSubMapsData = (submapsPayload, parametersPayload) => {
+    getSubMaps(
+      { variables: submapsPayload },
+      { fetchPolicy: 'network-only' }
+    ).then((res) => {
+      const response = res?.data?.fn_get_autobind_submap_list[0];
+      const submapid = response?.default_submap_id;
+      dispatch(updateSubMapSuggestions(response))
+      getMappingsData({ ...parametersPayload, submap_id: submapid })
+    })
+    .catch(() => {
+      displayErrorSnackBar(t("SnackBar.APIErrorMeesage"));
+    });
+  }
+
+
     useEffect(() => {
         if(shouldRefreshParameterMappings && !isSourceChanged)
             loadParameters();
@@ -224,6 +268,7 @@ const useAutoBindSources = (props) => {
         hoveredRow,
         isDataLoading,
         parametersLoading,
+        subMapsLoading,
         columnSuggestionData,
         handleSourceColumnChange,
         setToggle,

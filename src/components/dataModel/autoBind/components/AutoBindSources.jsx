@@ -143,7 +143,7 @@ const AutoBindSources = (props) => {
     const dropDownList = (index, sourceNode) => {
         return [
             {
-                label: t("MoveUpPrecedency"),
+                label: t("Autobind.MoveUpPrecedency"),
                 name: "MOVE_UP",
                 disabled: index === 0,
                 icon: (
@@ -152,7 +152,7 @@ const AutoBindSources = (props) => {
                 source: sourceNode
             },
             {
-                label: t("MoveDownPrecedency"),
+                label: t("Autobind.MoveDownPrecedency"),
                 name: "MOVE_DOWN",
                 disabled: index === selectedSourceNodes.length - (hasUnSelectedSource ? 2 : 1),
                 icon: (
@@ -166,13 +166,13 @@ const AutoBindSources = (props) => {
     return (<>
         <div className={classes.labelText}>
             <HvTypography className={classes.textItem} variant="highlight" id='source-label'>
-                {t("Sources")}  <HvTypography className={classes.infoText} variant='highlight'>{t("InOrderOfPrecedency")}</HvTypography>
+                {t("Global.Sources")}  <HvTypography className={classes.infoText} variant='highlight'>{t("Autobind.InOrderOfPrecedency")}</HvTypography>
             </HvTypography>
         </div>
         {props?.isSourcesLoading && <HvLoading></HvLoading>}
         {!props?.isSourcesLoading && <>
             {sourceSuggestions?.length === 0 && <div className={classes.flexDisplay}>
-                <HvDropdown {...AccessData.autoBindAccess} className={classes.dropdownMenu} placeholder={t("NoCompatibleTasksErrorMessage")} disabled />
+                <HvDropdown {...AccessData.autoBindAccess} className={classes.dropdownMenu} placeholder={t("Placeholders.NoCompatibleTasksErrorMessage")} disabled />
                 {prepareRightArrow({ sourceInstance: null }, 0)}
             </div>}
             {selectedSourceNodes?.length > 0 && sourceSuggestions?.length > 0 &&
@@ -183,7 +183,7 @@ const AutoBindSources = (props) => {
                             return <div key={sourceNode.precedence}>
                                 <div className={classes.flexDisplay}>
                                     <HvDropdownWrapper {...AccessData.autoBindAccess} accessType={AccessType.enablement} 
-                                        placeholder={t("Select_Task")}
+                                        placeholder={t("Placeholders.Select_Task")}
                                         className={isSingleDropdown ? classes.singleDropdown : classes.drodownBox}
                                         id={"autoBindNodeTask"}
                                         classes={{ rootList: classes.rootDropdown }}
@@ -271,14 +271,14 @@ const AutoBindSources = (props) => {
                     })
             }
             {   sourceSuggestions?.length > 0 && hasError?.sourceError &&
-                <div><HvWarningText className={classes.warningAlert} isVisible={true}>{t("SelectSourceTask")}</HvWarningText></div>
+                <div><HvWarningText className={classes.warningAlert} isVisible={true}>{t("Autobind.SelectSourceTask")}</HvWarningText></div>
             }
             {   sourceSuggestions?.length === 0 && hasError?.sourceError &&
-                <div><HvWarningText className={classes.warningAlert} isVisible={true}>{t("NoSourcesParameterMessage")}</HvWarningText></div>
+                <div><HvWarningText className={classes.warningAlert} isVisible={true}>{t("Autobind.NoSourcesParameterMessage")}</HvWarningText></div>
             }
             {
                 hasError?.columnSourceError &&
-                <div><HvWarningText className={classes.warningAlert} isVisible={true}>{t("NoSourcesColumnParameterMessage")}</HvWarningText></div>
+                <div><HvWarningText className={classes.warningAlert} isVisible={true}>{t("Autobind.NoSourcesColumnParameterMessage")}</HvWarningText></div>
             }
             <div className={classes.addSourceButton}>
                 <HvButtonWrapper {...AccessData.autoBindAccess} accessType={AccessType.visibility}
@@ -290,7 +290,7 @@ const AutoBindSources = (props) => {
                     }}
                     disabled={!props.canAddSource}
                 >
-                    {t("AddSource")}
+                    {t("Autobind.AddSource")}
                 </HvButtonWrapper>
             </div>
         </>

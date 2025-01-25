@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useCallback } from "react";
 import { useSelector } from "react-redux";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
@@ -13,6 +13,8 @@ import postUpdateMinMaxToleranceRequest from "@core/services/executionService/up
 import { utilityServiceApiRequest } from "@core/services/authService/authConfig";
 import useConfirmationService from "@core/utilities/useConfirmationService";
 import useCanvasLocked from "@customHooks/useCanvasLocked";
+import { useQuery } from "@apollo/client";
+import { GET_MMNT_TASK_INSTANCE_METADATA } from "@core/services/dataService/workSpace/queries";
 
 const useMinMaxDialog = (props) => {
   const { t } = useTranslation();
@@ -32,27 +34,30 @@ const useMinMaxDialog = (props) => {
   const selectedCanvasNodeInstanceId = searchParams?.get(ID);
 
   const additionalConfigurationDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.additional_configuration);
+
   const defaultParamsList = additionalConfigurationDetails?.default_params[selectedTaskType?.label] || [];
   const preventDefaultParameterDeselection = additionalConfigurationDetails?.preventDefaultParameterDeselection;
 
+  // set the initally selected data
+  const [initallySelectedData, setInitallySelectedData] = useState(null);
 
   /**
    * Form Validation schema
    */
   let schemaDetails = {
-    taskField: yup.string().required(t("taskField")),
+    taskField: yup.string().required(t("MinMaxDialog.taskField")),
     taskInstances: yup
       .array()
-      .min(1, t("SelectSubTask"))
-      .required(t("SelectSubTask"))
-      .test('sub-task-instance-version-different', t("taskInstanceVersionMismatchErrorMsg"), function (currentTaskInstances) {
+      .min(1, t("MinMaxDialog.SelectSubTask"))
+      .required(t("MinMaxDialog.SelectSubTask"))
+      .test('sub-task-instance-version-different', t("MinMaxDialog.taskInstanceVersionMismatchErrorMsg"), function (currentTaskInstances) {
         // return false if different versions task instances are selected
         return !currentTaskInstances.find((x) => x.mainTaskId !== currentTaskInstances[0].mainTaskId)
       }),
     parameter: yup
       .array()
-      .min(1, t("ParameterWarningMsg"))
-      .required(t("ParameterWarningMsg")),
+      .min(1, t("MinMaxDialog.ParameterWarningMsg"))
+      .required(t("MinMaxDialog.ParameterWarningMsg")),
   };
 
   const schema = yup.object().shape(schemaDetails);
@@ -63,30 +68,59 @@ const useMinMaxDialog = (props) => {
     getValues,
     setValue,
     resetField,
+    clearErrors
   } = useForm({
     resolver: yupResolver(schema),
   });
 
+
+  /**
+   * To get the saved data
+   * skip the query if props.isEditParameterMode is false, means modal is open for add parameter
+  */
+  const { loading } = useQuery(
+    GET_MMNT_TASK_INSTANCE_METADATA,
+    {
+      variables: {
+        workspace_id: currentWorkSpaceId,
+        task_instance_id: selectedCanvasNodeInstanceId
+      },
+      fetchPolicy: "no-cache",
+      skip: !props.isEditParameterMode,
+      onCompleted: (res) => {
+        if (res?.get_mmnt_task_instance_metadata.length) {
+          //TO-DO: remove [0] once array removed
+          const initallySelectedDataObj = {
+            initiallySelectedTaskType: res?.get_mmnt_task_instance_metadata[0]?.tasktype,
+            initallySelectedTaskInstanceIds: res?.get_mmnt_task_instance_metadata[0]?.source_node_ids,
+            initallySelectedParameters: res?.get_mmnt_task_instance_metadata[0]?.param_names,
+          };
+          setInitallySelectedData(initallySelectedDataObj);;
+        } else {
+          setInitallySelectedData({});
+        }
+      }
+    }
+  );
+
   /**
    * To handle Task Type drop down change
    */
-  const handleTaskTypeChange = (taskType, markDirty = true) => {
-    if (taskType) {
-      setSelectedTaskType(taskType);
-      setSelectedTaskInstances([]);
-    } else {
-      // TO-DO: do we even need this else condition? When do we ever call this function with null / undefined argument?
-      setSelectedTaskType(null);
-      setSelectedTaskInstances([]);
-    }
-
+  const handleTaskTypeChange = (taskType, isUserChange = true) => {
+    setSelectedTaskType(taskType);
     // react hook form updates
     setValue('taskField', taskType?.label || '', { shouldValidate: true });
+
     // resetting error message for task instance dropdown
     resetField('taskInstances');
+    setSelectedTaskInstances([]);
 
+    // this will exectute on task executable change by user
+    // when the task type changes, we will no longer use anything from initially selected data
     // in the case of auto-selection of the task type without user intervention, form won't be marked dirty
-    if (markDirty) {
+    if (isUserChange) {
+      // set empty to the initially selected task instance id's and parameters
+      setInitallySelectedData({});
       setIsDirty(true);
     }
   };
@@ -95,13 +129,19 @@ const useMinMaxDialog = (props) => {
    * To handle Task instance drop down change
    * @selectedInstances - it is array of selected task instance nodes
    */
-  const onTaskInstanceChange = (selectedInstances) => {
+  const onTaskInstanceChange = (selectedInstances, isUserChange = true) => {
     setSelectedTaskInstances(selectedInstances);
+    // if user changes the task instances then marking as dirty
+    if (isUserChange) {
+      setIsDirty(true);
+    }
 
-    setIsDirty(true);
     setValue("taskInstances", selectedInstances, { shouldValidate: true });
 
     //resetting error message for parameter list
+    clearErrors('parameter');
+
+    // resetting parameter control
     resetField("parameter");
   };
 
@@ -124,7 +164,7 @@ const useMinMaxDialog = (props) => {
    */
   const onMinMaxCloseClick = () => {
     if (isDirty && !isCanvasLocked) {
-      displayDefaultConfirmation({ message: "OnCancelConfimationMessage", onSubmitCallBackFn:() => { onConfirmationClick();} })
+      displayDefaultConfirmation({ message: "Global.OnCancelConfimationMessage", onSubmitCallBackFn:() => { onConfirmationClick();} })
     } else {
       props.closeDialog();
     }
@@ -154,6 +194,12 @@ const useMinMaxDialog = (props) => {
         })),
       },
     };
+
+    // set update request flag in request payload
+    if (props.isEditParameterMode) {
+      payload.isUpdateRequested = true;
+    }
+
     getToken(instance, utilityServiceApiRequest).then((data) => {
       const token = data?.accessToken;
       props.setIsLoading(true);
@@ -168,8 +214,11 @@ const useMinMaxDialog = (props) => {
   /* updated selected paramter data and run the validation*/
   const updateSelectedParameterData = (data, shouldValidate=true) => {
     setValue("parameter", data, { shouldValidate: shouldValidate });
-    setIsDirty(true);
   }
+
+  const markFormDirty = useCallback(() => {
+    setIsDirty(true);
+  });
 
   return {
     onMinMaxCloseClick,
@@ -184,7 +233,10 @@ const useMinMaxDialog = (props) => {
     setIsDirty,
     preventDefaultParameterDeselection,
     updateSelectedParameterData,
-    defaultParamsList
+    defaultParamsList,
+    initallySelectedData,
+    loading,
+    markFormDirty
   };
 };
 

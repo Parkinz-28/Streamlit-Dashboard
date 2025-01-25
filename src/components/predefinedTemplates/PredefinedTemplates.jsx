@@ -113,7 +113,6 @@ const PredefinedTemplatesPopup = (props) => {
     dialogContent: css({
       display: "grid",
       overflowY: "auto",
-      height: 90,
       paddingRight: 7,
       margin: 0,
       paddingTop:"10px !important ",
@@ -280,9 +279,9 @@ const PredefinedTemplatesPopup = (props) => {
     { minWidth: 600, cols: 1, spacing: "sm" },
   ];
   const nodeDataList = [
-    { label: t("Edit"), id: 0, icon: <Edit/> },
+    { label: t("Global.Edit"), id: 0, icon: <Edit/> },
     {
-      label: t("Delete"), id: 1, icon: <Delete color={["brand", "secondary"]}/>,
+      label: t("Global.Delete"), id: 1, icon: <Delete color={["brand", "secondary"]}/>,
     },
   ];
   const { userRolePermissions } =  useControlPermissionService();
@@ -303,7 +302,7 @@ const PredefinedTemplatesPopup = (props) => {
         className={classes.dialogTitle}
         customIcon={<img alt="" src={ICONS.TEMPLATE}></img>}
       >
-        <HvTypography variant="label" id="templates">{t("Templates")}</HvTypography>
+        {t("PreDefinedTemplates.Templates")}
       </HvDialogTitle>
       <HvDialogContent className={classes.dialogContent} indentContent>
         {loadingTemplates ? (
@@ -319,11 +318,11 @@ const PredefinedTemplatesPopup = (props) => {
               <HvCard
                 className={classes.cardStyle}
                 bgcolor={theme.colors.atmo2}
-                selected={defaultClicked === t("BlankCanvas")}
+                selected={defaultClicked === t("PreDefinedTemplates.BlankCanvas")}
                 onClick={() => {
                   setDisplayTemplateError(false);
                   setSelectedTemplate(null);
-                  setDefaultClicked(t("BlankCanvas"));
+                  setDefaultClicked(t("PreDefinedTemplates.BlankCanvas"));
                 }}
               >
                 <HvCardHeader
@@ -333,9 +332,9 @@ const PredefinedTemplatesPopup = (props) => {
                       <HvRadio
                         id= "templateSelectionRadioBtn"
                         className={classes.radioButtonStyle}
-                        checked={defaultClicked === t("BlankCanvas")}
+                        checked={defaultClicked === t("PreDefinedTemplates.BlankCanvas")}
                         onChange={() => {
-                          setDefaultClicked(t("BlankCanvas"));
+                          setDefaultClicked(t("PreDefinedTemplates.BlankCanvas"));
                           setDisplayTemplateError(false);
                         }}
                       ></HvRadio>
@@ -359,7 +358,7 @@ const PredefinedTemplatesPopup = (props) => {
                       id={"blank-canvas-text"}
                       variant="label"
                     >
-                      {t("BlankCanvas")}
+                      {t("PreDefinedTemplates.BlankCanvas")}
                     </HvTypography>
                   </div>
                 </HvCardContent>
@@ -434,7 +433,7 @@ const PredefinedTemplatesPopup = (props) => {
                             variant="label"
                             className={classes.partlyCompatible}
                           >
-                            {t("PartialyCompatible")}
+                            {t("PreDefinedTemplates.PartialyCompatible")}
                           </HvTypography>
                         )}
                             {value.template_name}
@@ -455,7 +454,7 @@ const PredefinedTemplatesPopup = (props) => {
                                         src={ICONS.WARNING}
                                       />
                                       <HvTypography>
-                                        {t("CompatibleWarningText")}
+                                        {t("PreDefinedTemplates.CompatibleWarningText")}
                                       </HvTypography>
                                     </div>
                                   </div>
@@ -519,8 +518,8 @@ const PredefinedTemplatesPopup = (props) => {
       )}
       <DeleteConfirmatioView
         openDeleteConfirmationModal={enable}
-        headingMessage={t("ConfirmDelete")}
-        message={t("ConfirmDeleteMsg")}
+        headingMessage={t("WorkSpace.ConfirmDelete")}
+        message={t("WorkSpace.ConfirmDeleteMsg")}
         setOpenDeleteConfirmationModal={setEnable}
         onDelete={handleDelete}
         customIcon={<Info />}
@@ -532,7 +531,7 @@ const PredefinedTemplatesPopup = (props) => {
           <div className={classes.errorContainer}>
             {displayTemplateError && (
               <HvWarningText isVisible={true} disableBorder={true}>
-                {t("SelectTemplate")}
+                {t("PreDefinedTemplates.SelectTemplate")}
               </HvWarningText>
             )}
           </div>
@@ -544,7 +543,7 @@ const PredefinedTemplatesPopup = (props) => {
                 variant="secondaryGhost"
                 onClick={onCancelClick}
               >
-                {t("Cancel")}
+                {t("Buttons.Cancel")}
               </HvButton>
             )}
             <HvButton
@@ -556,7 +555,7 @@ const PredefinedTemplatesPopup = (props) => {
                 selectedTemplate === null
               }
             >
-              {t("Create")}
+              {t("Buttons.Create")}
             </HvButton>
           </div>
         </div>

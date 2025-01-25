@@ -15,7 +15,7 @@ import ROUTECONSTANT from "@core/routeConstants";
 import { convertYYYMMDDFormat, convertTime, formatEndTime } from "@pages/Utilities/banner.utils";
 import { setBannerPageDirty } from "@pages/workflowManagement/components/store/workspaceSlice";
 
-const useBannerDashboard = () => {
+const useBannerSettings = () => {
   const { t } = useTranslation();
   const controlerName = {
     inputName: "inputName",
@@ -111,10 +111,10 @@ const useBannerDashboard = () => {
    * validation msg 
    */
   let schemaDetails = {
-    inputName: yup.string().required(t("EnterBannerText")).max(280, t("BannerTextMsg")).trim().test(t("BannerText"), t("EnterBannerText"), () => {
+    inputName: yup.string().required(t("BannerSettings.EnterBannerText")).max(280, t("BannerSettings.BannerTextMsg")).trim().test(t("BannerSettings.BannerText"), t("BannerSettings.EnterBannerText"), () => {
       return updatedBanner.bannerText !== "";
     }),
-    startDate: yup.date().test(t("CompareDate"), t("StartDateErrorMsg"), (value) => {
+    startDate: yup.date().test(t("BannerSettings.CompareDate"), t("BannerSettings.StartDateErrorMsg"), (value) => {
       value = value ?? updatedBanner.startDate
       const updatedStartDate = `${convertYYYMMDDFormat(value)}`;
       const updatedEndDate = `${convertYYYMMDDFormat(updatedBanner.endDate)}`;
@@ -128,12 +128,12 @@ const useBannerDashboard = () => {
         clearErrors(controlerName.endTime);
       };
       return updatedStartDate <= updatedEndDate;
-    }).test(t("CompareDate"), t("currentStartDate"),()=>{
+    }).test(t("BannerSettings.CompareDate"), t("BannerSettings.currentStartDate"),()=>{
       const updatedStartTime = `${convertYYYMMDDFormat(updatedBanner?.startDate)}`;
       const getCurrentDateTime = `${convertYYYMMDDFormat(new Date())}`
       return updatedStartTime >= getCurrentDateTime;
     }),
-    endDate: yup.date().test(t("ComparesDate"), t("EndDateErrorMsg"), (value) => {
+    endDate: yup.date().test(t("ComparesDate"), t("BannerSettings.EndDateErrorMsg"), (value) => {
       value = value ?? updatedBanner.endDate
       const updatedStartDate = `${convertYYYMMDDFormat(watch(controlerName?.startDate) ?? updatedBanner.startDate)}`;
       const updatedEndDate = `${convertYYYMMDDFormat(value)}`;
@@ -147,7 +147,7 @@ const useBannerDashboard = () => {
         clearErrors(controlerName.endTime);
       };
       return updatedStartDate <= updatedEndDate;
-    }).test(t("CompDate"), t("currentEndDate"),()=>{
+    }).test(t("CompDate"), t("BannerSettings.currentEndDate"),()=>{
       const updatedEndTime = `${convertYYYMMDDFormat(watch(controlerName?.endDate) ?? updatedBanner?.endDate)}`;
        const getCurrentDateTime = `${convertYYYMMDDFormat(new Date())}`
       return updatedEndTime >= getCurrentDateTime;
@@ -156,14 +156,14 @@ const useBannerDashboard = () => {
       hours: yup.number().required(),
       minutes: yup.number().required(),
       seconds: yup.number().required()
-    }).test(t("StartTimeTest"), t("StartTimeValidationMsg"), (value) => {
+    }).test(t("BannerSettings.StartTimeTest"), t("BannerSettings.StartTimeValidationMsg"), (value) => {
       return isValidTime(value, updatedBanner.endTime);
     }),
     endTime: yup.object().shape({
       hours: yup.number().required(),
       minutes: yup.number().required(),
       seconds: yup.number().required()
-    }).test(t("EndTimeTest"), t("EndTimeValidationMsg"), (value) => {
+    }).test(t("BannerSettings.EndTimeTest"), t("BannerSettings.EndTimeValidationMsg"), (value) => {
       return isValidTime(updatedBanner.startTime, value);
     }
     )
@@ -217,9 +217,9 @@ const useBannerDashboard = () => {
     getBannerResponse?.then(
       (res) => {
         Navigate(`/${ROUTECONSTANT.PROJECT}`);
-        displaySuccessSnackBar(t("SettingsSaved"));
+        displaySuccessSnackBar(t("SnackBar.SettingsSaved"));
       }).catch((error) => {
-        displayErrorSnackBar(t("ErrorMsgBanner"));
+        displayErrorSnackBar(t("SnackBar.ErrorMsgBanner"));
       })
   };
 
@@ -284,4 +284,4 @@ const useBannerDashboard = () => {
     datePickerChange, control, redirectToHome
   }
 }
-export default useBannerDashboard;
+export default useBannerSettings;

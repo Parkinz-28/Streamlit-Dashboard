@@ -21,7 +21,7 @@ import {
 } from "@hitachivantara/uikit-react-icons";
 import { useSelector, useDispatch } from 'react-redux';
 import { AccessData, AccessType } from "@core/controlAccessIds";
-import {  EXPORT_TABLE_TO_EXCEL, TASK_HISTORY, EXPAND, ID } from "@core/constants";
+import {  EXPORT_TABLE_TO_EXCEL, TASK_HISTORY, EXPAND, ID, ARCHIVED } from "@core/constants";
 import { COPY_DATA_MASTER_TO_LOCAL } from "@core/services/dataService/workSpace/mutations";
 import { GET_PARAMETER_DATA_TYPE, GET_MODIFIED_STATUS } from "@core/services/dataService/workSpace/queries";
 import { useMutation, useLazyQuery } from "@apollo/client";
@@ -145,6 +145,9 @@ const styles = {
     "@media (min-width: 1351px)": {
       visibility: "hidden"
     }
+  }),
+  expandButton: css({
+    maxWidth:"fit-content"
   })
 };
 
@@ -152,8 +155,6 @@ function GatorPanelHeader({
 isLoading,
 unEditable,
 readOnly,
-isViewerRole,
-isProjectArchived,
 isPublished,
 toggleEdit,
 studyName,
@@ -184,6 +185,9 @@ setSearchTerm
   const pulledVersion = useSelector((state) => state.gatorStore.gatorPulledWorkspaceVersion);
   const [getPulledData] = useMutation(COPY_DATA_MASTER_TO_LOCAL);
   const isAggregatorPanelDirty = useSelector((state) => state.gatorStore.IsAggreInputDirty);
+  const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
+  const isProjectArchived = useSelector(store => store.workspaceStore.selectedProject?.projectStatus) === ARCHIVED;
+  const dataModelNotEditable = useSelector((state) => state.gatorStore.additionalConfData?.dataModelNotEditable);
   const getWorkSpaceSaveInfo = createSelector( (state)=> state.workSpaceSaveInfo, (store)=>({
     workSpaceId : store?.workSpaceId,
     })
@@ -226,7 +230,7 @@ setSearchTerm
   const { displayResetConfirmation } = useConfirmationService();
 
   const openResetConfirmation = () => {
-    displayResetConfirmation({ titleId: "ResetAggregatorTitle", message: "ResetAggregatorConfirmation", submitButtonText: "Reset", onSubmitCallBackFn: () => { handleResetButton(); }});
+    displayResetConfirmation({ titleId: "ControlPanel.ResetAggregatorTitle", message: "ControlPanel.ResetAggregatorConfirmation", submitButtonText: "ControlPanel.Reset", onSubmitCallBackFn: () => { handleResetButton(); }});
   }
 
   const handleResetButton = () => {
@@ -348,20 +352,20 @@ setSearchTerm
     isAggregator
       ? [
           {
-            label: t("TaskHistoryLabel"),
+            label: t("ControlPanel.TaskHistoryLabel"),
             id: "TaskHistoryLabelBtn",
             name: TASK_HISTORY,
             icon: <div><img alt="" src={ICONS.HISTORY}></img></div>,
           },
           {
-            label: t("ExportToExcel"),
+            label: t("ControlPanel.ExportToExcel"),
             name: EXPORT_TABLE_TO_EXCEL,
             icon: <DocExcel />,
           },
         ]
       : [
           {
-            label: t("ExportToExcel"),
+            label: t("ControlPanel.ExportToExcel"),
             name: EXPORT_TABLE_TO_EXCEL,
             icon: <DocExcel />,
           },
@@ -369,7 +373,7 @@ setSearchTerm
 
   const dropDownMenusWhenViewer =  [
     {
-      label: t("TaskHistoryLabel"),
+      label: t("ControlPanel.TaskHistoryLabel"),
       id: "TaskHistoryLabelBtn",
       name: TASK_HISTORY,
       icon: <img alt="" src={ICONS.HISTORY}></img>,
@@ -378,7 +382,7 @@ setSearchTerm
 
   const renderDropdown = () => {
     return (
-      <HvDropDownMenu
+        <HvDropDownMenu
         id="download_dropdown"
         keepOpened={false}
         dataList={isViewerRole ? dropDownMenusWhenViewer : dropDownMenus}
@@ -413,14 +417,14 @@ setSearchTerm
             className={classes.validationErrorStyle}
             startIcon={<Fail/>}>
             <HvTypography>
-              {t("ValidationError")}
+              {t("ControlPanel.ValidationError")}
             </HvTypography>
           </HvButtonWrapper>
           </div>
         )}
         <HvInput
         value={searchTerm} 
-        placeholder={t("Search")} 
+        placeholder={t("Placeholders.Search")} 
         id="aggregator-searchinput"
         type="search"
         onChange={(e)=>{setSearchTerm(e.target.value || '') }}
@@ -431,42 +435,44 @@ setSearchTerm
         {!isLoading && !readOnly && (
           <>
             <div className={classes.panelHeaderStyles}>
-              <HvTooltip classes={{tooltip:classes.tooltipStyle}} title={<HvTypography>{t("ResetToDefualt")}</HvTypography>}>
+              <HvTooltip classes={{tooltip:classes.tooltipStyle}} title={<HvTypography>{t("ControlPanel.ResetToDefualt")}</HvTypography>}>
                 <HvButtonWrapper {...AccessData.inputPanelAccess}
                   id="resetToDefualt-btn"
                   onClick={() => { openResetConfirmation() }}
                   variant="secondaryGhost"
                   className={`${classes.resetButton} ${classes.responsiveButton}`}
-                  disabled={!isModifiedDataModel()}
+                  disabled={!isModifiedDataModel() || dataModelNotEditable}
                   startIcon={<img alt="" src={ICONS.RESET_TO_DEFUALT} className={!isModifiedDataModel() && classes.disableButton} />}
                   icon={isIconOnly}
                 >
-                  <span className={`${classes.buttonText} buttonText`}>{t("ResetToDefualt")}</span>
+                  <span className={`${classes.buttonText} buttonText`}>{t("ControlPanel.ResetToDefualt")}</span>
                 </HvButtonWrapper>
               </HvTooltip>
-              <HvTooltip classes={{tooltip:classes.tooltipStyle}} title={<HvTypography>{t("AddParameter")}</HvTypography>}>
+              <HvTooltip classes={{tooltip:classes.tooltipStyle}} title={<HvTypography>{t("Buttons.AddParameter")}</HvTypography>}>
                 <HvButtonWrapper {...AccessData.inputPanelAccess}
                   id="add-param-btn"
                   onClick={() => { addRowClickHandler() }}
                   variant="secondaryGhost"
                   className={`${classes.controlPanelButtonStyle} ${classes.responsiveButton}`}
+                  disabled={dataModelNotEditable}
                   startIcon={<img alt="" src={ICONS.ROWADDGATOR} />}
                   icon={isIconOnly}
                 >
-                  <span className={`${classes.buttonText} buttonText`}>{t("AddParameter")}</span>
+                  <span className={`${classes.buttonText} buttonText`}>{t("Buttons.AddParameter")}</span>
                 </HvButtonWrapper>
               </HvTooltip>
-              <HvTooltip classes={{tooltip:classes.tooltipStyle}} title={<HvTypography>{t("AddColumn")}</HvTypography>}>
+              <HvTooltip classes={{tooltip:classes.tooltipStyle}} title={<HvTypography>{t("ControlPanel.AddColumn")}</HvTypography>}>
                 <HvButtonWrapper {...AccessData.inputPanelAccess}
                   id="addColumn-btn"
                   onClick={() => { addColumnClickHandler() }}
                   variant="secondaryGhost"
                   placement = "left"
                   className={`${classes.controlPanelButtonStyle} ${classes.responsiveButton}`}
+                  disabled={dataModelNotEditable}
                   startIcon={<img alt="" src={ICONS.ADDCOLUMN} />}
                   icon={isIconOnly}
                 >
-                  <span className={`${classes.buttonText} buttonText`}>{t("AddColumn")}</span>
+                  <span className={`${classes.buttonText} buttonText`}>{t("ControlPanel.AddColumn")}</span>
                 </HvButtonWrapper>
               </HvTooltip>
             </div>
@@ -482,22 +488,22 @@ setSearchTerm
         {!isLoading && !unEditable &&
           (readOnly ? (
             <HvButtonWrapper {...AccessData.inputPanelAccess}
-              id={t("Edit")}
+              id={t("Buttons.Edit")}
               startIcon={<Edit color={"atmo1"} />}
               variant="secondarySubtle"
               onClick={() => toggleEdit(true)}
               key="edit"
             >
-              {t("Edit")}
+              {t("Buttons.Edit")}
             </HvButtonWrapper>
           ) : (
             <HvButtonWrapper {...AccessData.inputPanelAccess}
-              id={t("Done")}
+              id={t("Buttons.Done")}
               startIcon={<CompletedStep color={"atmo1"} />}
               onClick={() => toggleEdit(false)}
               key="done"
             >
-              {t("Done")}
+              {t("Buttons.Done")}
             </HvButtonWrapper>
           ))}
         </div>
@@ -513,24 +519,24 @@ setSearchTerm
                     isPublishedOutdated && pulledStatus !== integratorStatus.Latest
                     ? <>
                       <HvTypography>
-                        {`${studyName} ${t('version')} ${showVersion?.version_num} ${t('OutdatedWarningMsg', {studyName})}`}
+                        {`${studyName} ${t('Global.version')} ${showVersion?.version_num} ${t('ControlPanel.OutdatedWarningMsg', {studyName})}`}
                         </HvTypography>
                       <HvButtonWrapper {...AccessData.inputPanelAccess}
                         variant="secondaryGhost"
                         classes={{ ghost: classes.updateButton }}
                         onClick={handleUpdatePulledData}
                       >
-                        {t("UpdateAnywayButton")}
+                        {t("Buttons.UpdateAnywayButton")}
                       </HvButtonWrapper>
                     </>
                     : <>
-                      <HvTypography>{t("NewDataAvailable")}</HvTypography>
+                      <HvTypography>{t("Global.NewDataAvailable")}</HvTypography>
                       <HvButtonWrapper {...AccessData.inputPanelAccess}
                         variant="secondaryGhost"
                         classes={{ ghost: classes.updateButton }}
                         onClick={handleUpdatePulledData}
                       >
-                        {t("updateBtnTitle")}
+                        {t("Buttons.updateBtnTitle")}
                       </HvButtonWrapper>
                     </>
                   }
@@ -545,7 +551,7 @@ setSearchTerm
               {
                 isPublishedOutdated && pulledStatus === integratorStatus.Latest &&
                 <HvTypography  className={classes.greenNodeWarningMsg}>
-                  <Fail/> {`${studyName} ${t('version')} ${showVersion?.version_num} ${t('ContextOutdatedWarningMsg',{studyName})}`}
+                  <Fail/> {`${studyName} ${t('Global.version')} ${showVersion?.version_num} ${t('ControlPanel.ContextOutdatedWarningMsg',{studyName})}`}
                 </HvTypography>
               }
               <HvTypography
@@ -557,7 +563,7 @@ setSearchTerm
                   }
                 `}
               >
-                {t("version") + " " + pulledVersion}
+                {t("Global.version") + " " + pulledVersion}
               </HvTypography>
               <HvTypography
                 variant="label"
@@ -601,13 +607,14 @@ setSearchTerm
           <img
             src={panelToggle ? ICONS.COLLAPSE : ICONS.EXPAND}
             alt="toggle"
+            className={classes.expandButton}
           />
         </HvButton> 
 
         <HvTooltip
           placement="bottom"
           title={
-            <HvTypography position="bottom">{t("Close")}</HvTypography>
+            <HvTypography position="bottom">{t("Global.Close")}</HvTypography>
           }
         >
           <HvButton

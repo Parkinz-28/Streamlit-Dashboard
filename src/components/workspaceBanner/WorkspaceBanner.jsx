@@ -9,6 +9,9 @@ const styles = {
         "& .HvBannerActionContainer-closeAction": {
           display: "none",
         },
+        "& .HvButton-icon": {
+          display: "none",
+        },
         "& .HvBannerActionContainer-actionsInnerContainer":  {
           marginTop: "0px"
         },

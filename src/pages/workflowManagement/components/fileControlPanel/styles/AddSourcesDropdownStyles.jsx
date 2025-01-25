@@ -18,6 +18,8 @@ const styles = {
     maxHeight: "calc(65vh - 122px)",
     overflow: "hidden",
     overflowY: "auto",
+    display: "flex",
+    flexDirection: "column",
 
     "& .HvButton-ghost.HvButton-ghostDisabled": {
       border: `1px solid ${theme.colors.atmo4}`,
@@ -26,7 +28,7 @@ const styles = {
   }),
   checkBoxListContainer: css({
     "&.MuiContainer-root.HvContainer-root": css({
-      padding: "10px 20px 10px 11px"
+      padding: "10px 11px"
     }),
   }),
   checkBoxStyle: css({
@@ -67,7 +69,7 @@ const styles = {
   }),
   loaderDisplay: css({
     padding: "0 2px 0 2px"
-  }),
+  })
 };
 
 export default styles;

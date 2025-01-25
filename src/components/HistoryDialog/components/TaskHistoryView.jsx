@@ -8,7 +8,7 @@ import { styles } from './styles';
 import { ICONS } from "@assets/icons/icons";
 import { Add, Play, Save, Edit, Next } from "@hitachivantara/uikit-react-icons";
 import { useTranslation } from "react-i18next";
-import { TASK_CREATED, GATOR_CREATED, SAVE_DRAFT, DISCARD_DRAFT, CALCULATED, NEW_CALCULATION, MARK_COMPLETED, AGGREGATOR, WORKSPACE, DUPLICATEPROJECT, COPY_PASTE_NODE, MCA, RESET, GATOR_UPGRADE_ACTIONS,GATOR_UPGRADE } from "@core/constants";
+import { TASK_CREATED, GATOR_CREATED, SAVE_DRAFT, DISCARD_DRAFT, CALCULATED, NEW_CALCULATION, MARK_COMPLETED, AGGREGATOR, WORKSPACE, DUPLICATEPROJECT, COPY_PASTE_NODE, MCA, RESET, TASK_AND_GATOR_UPGRADE_ACTIONS,TASK_AND_GATOR_UPGRADE } from "@core/constants";
 import useHistoryDialog from "../useHistoryDialog";
 
 
@@ -52,9 +52,9 @@ const TaskHistoryView = (props) => {
         const taskDate = task?.updated_at + "+00:00";
         const isWorkSpaceOrDuplicate = task?.metadata?.from === WORKSPACE || task?.metadata?.from === DUPLICATEPROJECT;
         const isUserDisplay = isWorkSpaceOrDuplicate || taskComponentName === AGGREGATOR[1];
-        const isTaskCopied = task?.metadata?.from === COPY_PASTE_NODE ? t("TaskCopied") : t("TaskCreated");
-        const isTaskInclude = isWorkSpaceOrDuplicate ? t("TaskInclude") : isTaskCopied;
-        const renderAggregatorMessage = isWorkSpaceOrDuplicate ? t("AggregatorInclude") : t("GatorTaskCreated");
+        const isTaskCopied = task?.metadata?.from === COPY_PASTE_NODE ? t("TaskHistory.TaskCopied") : t("TaskHistory.TaskCreated");
+        const isTaskInclude = isWorkSpaceOrDuplicate ? t("TaskHistory.TaskInclude") : isTaskCopied;
+        const renderAggregatorMessage = isWorkSpaceOrDuplicate ? t("TaskHistory.AggregatorInclude") : t("TaskHistory.GatorTaskCreated");
         return (   
             <div className={styling. TaskHistorySectionStyle}>
                 <HvTypography className={styling.TaskHistoryToolStyle} variant="vizTextDisabled">
@@ -90,13 +90,13 @@ const TaskHistoryView = (props) => {
                 { renderTaskDate(task) }
                 <HvDialogContent className={styling. TaskHistoryTaskName}>
                     <HvTypography className={styling.taskCreated}>
-                        {taskComponentName !== AGGREGATOR[1] ? t("SavedNewDraft") : t("AGGSaveDraft")}
+                        {taskComponentName !== AGGREGATOR[1] ? t("TaskHistory.SavedNewDraft") : t("TaskHistory.AGGSaveDraft")}
                     </HvTypography>
                     {
                         taskComponentName !== MCA &&
                         taskComponentName !== AGGREGATOR[1] &&
                         <HvTypography className={styling.taskAttempt}>
-                            {t("Attempt")} {task?.attempt_number}
+                            {t("TaskHistory.Attempt")} {task?.attempt_number}
                         </HvTypography>
                     }
                 </HvDialogContent>
@@ -114,10 +114,10 @@ const TaskHistoryView = (props) => {
                 { renderTaskDate(task) }
                 <HvDialogContent className={styling. TaskHistoryTaskName}>
                     <HvTypography className={styling.taskCreated}>
-                        {t("DiscardedDraft")}
+                        {t("TaskHistory.DiscardedDraft")}
                     </HvTypography>
                     <HvTypography className={styling.taskAttempt}>
-                        {t("Attempt")} {task?.attempt_number}
+                        {t("TaskHistory.Attempt")} {task?.attempt_number}
                     </HvTypography>
                 </HvDialogContent>
             </div>
@@ -134,7 +134,7 @@ const TaskHistoryView = (props) => {
                 { renderTaskDate(task) }
                 <HvDialogContent className={styling.taskName}>
                     <HvTypography className={styling.taskCreated}>
-                        {t("AggregatorReset")}
+                        {t("TaskHistory.AggregatorReset")}
                     </HvTypography>
                 </HvDialogContent>
             </div>
@@ -151,10 +151,10 @@ const TaskHistoryView = (props) => {
                 { renderTaskDate(task) }
                 <HvDialogContent className={styling. TaskHistoryTaskName}>
                     <HvTypography className={styling.taskCreated}>
-                        {t("Calculated")}
+                        {t("TaskHistory.Calculated")}
                     </HvTypography>
                     <HvTypography className={styling.taskAttempt}>
-                        {t("Attempt")} {task?.attempt_number}
+                        {t("TaskHistory.Attempt")} {task?.attempt_number}
                     </HvTypography>
                 </HvDialogContent>
             </div>
@@ -171,10 +171,10 @@ const TaskHistoryView = (props) => {
                 { renderTaskDate(task) }
                 <HvDialogContent className={styling. TaskHistoryTaskName}>
                     <HvTypography className={styling.taskCreated}>
-                        {t("CreatedNewCalculation")}
+                        {t("TaskHistory.CreatedNewCalculation")}
                     </HvTypography>
                     <HvTypography className={styling.taskAttempt}>
-                        {t("Attempt")} {task?.attempt_number}
+                        {t("TaskHistory.Attempt")} {task?.attempt_number}
                     </HvTypography>
                 </HvDialogContent>
             </div>
@@ -191,7 +191,7 @@ const TaskHistoryView = (props) => {
                 { renderTaskDate(task) }
                 <HvDialogContent className={styling. TaskHistoryTaskName}>
                     <HvTypography className={styling.taskCreated}>
-                        {t("MarkedCompleted")}
+                        {t("TaskHistory.MarkedCompleted")}
                     </HvTypography>
                 </HvDialogContent>
             </div>
@@ -201,9 +201,9 @@ const TaskHistoryView = (props) => {
         const renderNodeUpgrade = (task) => {
             return (
                 <HvDialogContent className={styling.taskName}>
-                    <HvTypography className={styling.taskCreated}>{GATOR_UPGRADE?.[task?.action]}</HvTypography>
+                    <HvTypography className={styling.taskCreated}>{TASK_AND_GATOR_UPGRADE?.[task?.action]}</HvTypography>
                     {
-                        task.action !== GATOR_UPGRADE_ACTIONS[1] ?
+                        task.action !== TASK_AND_GATOR_UPGRADE_ACTIONS[1] && task.action !== TASK_AND_GATOR_UPGRADE_ACTIONS[3] ?
                             (<HvTag className={styling.tagStyle} label={task?.note} color={theme.colors.atmo2} />) :
                             (
                                 <>
@@ -241,7 +241,7 @@ const TaskHistoryView = (props) => {
                 {action === CALCULATED && renderCalculated(task)}
                 {action === NEW_CALCULATION && renderNewCalculation(task)}
                 {action === MARK_COMPLETED && renderMarkCompleted(task)}
-                {GATOR_UPGRADE_ACTIONS.includes(action) && renderGatorUpgrade(task)}
+                {TASK_AND_GATOR_UPGRADE_ACTIONS.includes(action) && renderGatorUpgrade(task)}
             </>
         );
     };
@@ -250,7 +250,7 @@ const TaskHistoryView = (props) => {
         <>
             {taskResponse && <HvLoading className={styling.loader} />}
             {taskData?.length === 0 && !taskResponse &&
-                <HvTypography className={styling.emptyHistory}>{t("EmptyHistoryMsg")}</HvTypography>
+                <HvTypography className={styling.emptyHistory}>{t("Global.EmptyHistoryMsg")}</HvTypography>
             }
             {!taskResponse && taskInitialData > 0 &&
                 <HvDialogContent indentContent className={styling.contentStyle}>

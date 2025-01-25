@@ -85,10 +85,10 @@ const useGatorTaskControlPanel = (props) => {
         setMarkAsDoneAfterSave(false);
         setReadOnly(true);
       }
-      displaySuccessSnackBar(t("Aggregatordatasaved"));
+      displaySuccessSnackBar(t("SnackBar.Aggregatordatasaved"));
     },
     onError: () => {
-      displayErrorSnackBar(t("FailedToSaveData"));
+      displayErrorSnackBar(t("SnackBar.FailedToSaveData"));
     }
   });
 
@@ -101,10 +101,10 @@ const useGatorTaskControlPanel = (props) => {
       dispatch(setAggregatorPanelDirty(false));
       setUpdateModifiedTag(false);
       dispatch(setIsAddOrDeleteCol(false));
-      displaySuccessSnackBar(t("AggregatorResetSuccess"));
+      displaySuccessSnackBar(t("SnackBar.AggregatorResetSuccess"));
     },
     onError: () => {
-      displayErrorSnackBar(t("FailedToResetAggregator"));
+      displayErrorSnackBar(t("SnackBar.FailedToResetAggregator"));
     }
   }
   );
@@ -116,8 +116,7 @@ const useGatorTaskControlPanel = (props) => {
     { fetchPolicy: "no-cache" }
   );
 
-  const isVectorValidationRequired = isDimensionsAllowed(additionalConfData);
-  const isProjectArchived = isCanvasLocked;  
+  const isVectorValidationRequired = isDimensionsAllowed(additionalConfData);  
   const tableId = selectedTaskNodeDetails?.data?.tableId;
   const historyParamId = searchParams?.get(HISTORY);
   const aggInstanceId = selectedTaskNodeDetails?.data?.aggregator_instance_id;
@@ -181,7 +180,7 @@ const useGatorTaskControlPanel = (props) => {
           dispatch(openProjectHistoryDialog(true)); 
           dispatch(setOpenTaskHistoryView(true));
           dispatch(setTaskComponentName(AGGREGATOR[1]))
-          dispatch(setHistoryTitle(t("TaskHistoryLabel")))
+          dispatch(setHistoryTitle(t("ControlPanel.TaskHistoryLabel")))
           await lastSeenData();
           await taskInstanceHistory();
         }catch(error){
@@ -402,7 +401,6 @@ const useGatorTaskControlPanel = (props) => {
     autoBindClickHandler,
     isCanvasLocked,
     selectedTaskNodeDetails,
-    isProjectArchived,
     handleAutoBindResponse,
     resetAggregatorTable,
     updateModifiedTag,

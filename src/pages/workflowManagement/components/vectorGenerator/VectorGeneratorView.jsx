@@ -168,10 +168,10 @@ const VectorGeneratorView = (props) => {
   
   let vectorDetails = (
     <div>
-      <i className={classes.titleInfo}>{t("noPrameterSelected")}</i>
+      <i className={classes.titleInfo}>{t("ControlPanel.noPrameterSelected")}</i>
       <br></br>
       <br></br>
-      <i className={classes.titleInfo}>{t("clickEdit")}</i>
+      <i className={classes.titleInfo}>{t("ControlPanel.clickEdit")}</i>
     </div>
   );
 
@@ -214,7 +214,7 @@ const VectorGeneratorView = (props) => {
           id="data-binding-title"
           customIcon={<img alt="" src={ICONS.VECTORGENERATOR} />}
         >
-          <HvTypography variant="label">{`${t("VectorGenerator")}`}</HvTypography>
+          {`${t("ControlPanel.VectorGenerator")}`}
         </HvDialogTitle>
         {!isPreviewMode ? (
           <HvDialogContent className={hasAnyParameters ? classes.contentStyle : classes.contentStyleNoParam}>
@@ -258,7 +258,7 @@ const VectorGeneratorView = (props) => {
                   onAddParameter()
                 }}
               >
-                {t("AddParameter")}
+                {t("Buttons.AddParameter")}
               </HvButtonWrapper>}
             </>
           </HvDialogContent>
@@ -270,10 +270,10 @@ const VectorGeneratorView = (props) => {
                   variant="label"
                   className={classes.parameterTitle}
                 >
-                  {t("Parameter")}
+                  {t("ControlPanel.Parameter")}
                 </HvTypography>
                 <HvTypography variant="label">
-                  {t("Vector")}
+                  {t("ControlPanel.Vector")}
                 </HvTypography>
               </HvGrid>
               <HvGrid item>
@@ -291,7 +291,7 @@ const VectorGeneratorView = (props) => {
           <div className={!hasAnyParameters ? classes.parameterButtonCenteredContainer : classes.parameterButtonContainer}>
             {!hasAnyParameters && (<div className={classes.noParam}><img
                 src={ICONS.NOPARAMETERS}
-                alt={`${t("NoParametres")}`}
+                alt={`${t("ControlPanel.NoParametres")}`}
             /></div>)}
             {!isPreviewMode  && !isPublished && !hasAnyParameters && <HvButtonWrapper
               accessId = { AccessData.addParamSec.accessId}
@@ -305,7 +305,7 @@ const VectorGeneratorView = (props) => {
                 onAddParameter()
               }}         
             >          
-              {t("AddParameter")}
+              {t("Buttons.AddParameter")}
             </HvButtonWrapper>}
           </div>
         )}

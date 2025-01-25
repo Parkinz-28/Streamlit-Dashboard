@@ -19,13 +19,14 @@ const SaveDraftView = (props) => {
   const {
     handleSaveDraftClick,
     isDirty,
-    buttonLoader
+    buttonLoader,
+    initInputValues
   } = useSaveDraft(props);
 
   return (
       <HvButtonWrapper {...AccessData.inputPanelAccess}
         andAccess={!isDirty}
-        accessType={AccessType.enablement}
+        accessType={initInputValues !== null ? AccessType.enablement : AccessType.visibility}
         id="my-draft-button"
         variant="secondarySubtle"
         startIcon={
@@ -39,7 +40,7 @@ const SaveDraftView = (props) => {
         aria-label="Save"
         onClick={handleSaveDraftClick}
       >
-       {!buttonLoader && t("SaveDraft")}
+       {!buttonLoader && t("Buttons.SaveDraft")}
       </HvButtonWrapper>
   );
 };

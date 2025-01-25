@@ -1,4 +1,4 @@
-import { HvButtonWrapper, HvDropdownWrapper } from "@core/controls/Wrappers";
+import { HvDropdownWrapper } from "@core/controls/Wrappers";
 import styles from "./styles";
 import TaskControlIcon from "../TaskControlIcon/TaskControlIcon";
 import { useSelector, useDispatch } from "react-redux"
@@ -12,8 +12,9 @@ import { useQuery } from "@apollo/client";
 import { GET_NODE_SELECTOR_BINDING_OPTIONS } from "@core/services/dataService/workSpace/queries";
 import React from "react";
 import PropTypes from "prop-types";
+import { AccessData, AccessType } from "@core/controlAccessIds";
 
-function TaskSelectorDropdown({nodeSelectorFilter, parameterKey, groupKey, parameterDetails, initInputKeys}) {
+function TaskSelectorDropdown({nodeSelectorFilter, parameterKey, groupKey, parameterDetails, initInputKeys, isEnabled, readOnly}) {
 
   const workSpaceId = useSelector((state) => state.workSpaceSaveInfo?.workSpaceId);
 
@@ -96,18 +97,22 @@ function TaskSelectorDropdown({nodeSelectorFilter, parameterKey, groupKey, param
           <img alt="binded-value" src={ICONS.AMPERSAND} />
        </HvButton>
       ) : (
-        <HvButtonWrapper
+        <HvButton icon
+          className={`${!isEnabled && styling.opacityClass} ${
+            styling.dropdownBindIcon}`}
           variant="secondaryGhost"
-          className={styling.bindIcon}
-          startIcon={<img alt="" src={ICONS.BIND} />}
-        />
+        >
+          <img alt="bind-value" src={ICONS.BIND} />
+        </HvButton>
       )}
 
-      <HvDropdownWrapper
+      <HvDropdownWrapper {...AccessData.inputPanelAccess} accessType={AccessType.readOnly}
+        andAccess = {readOnly}
         className={`${styling.dropDownWithIcon}`}
         id = {parameterKey + "InputValue"}
         status="valid"
         variableWidth={ true }
+        disabled= {!isEnabled || readOnly}
         values={ nodeSelectorBindingOptions?.nodeOptions.map((option) => {
           return {
             id: option.node_id,
@@ -118,7 +123,7 @@ function TaskSelectorDropdown({nodeSelectorFilter, parameterKey, groupKey, param
                 label={option?.node_label}
                 id={ option.node_id }
                 station={option.station_name}
-                status = { option.node_status }
+                Status = { option.node_status }
               />
             ),
             selected:
@@ -136,7 +141,9 @@ TaskSelectorDropdown.propTypes = {
     parameterKey: PropTypes.string,
     groupKey: PropTypes.string,
     parameterDetails: PropTypes.object,
-    initInputKeys: PropTypes.array
+    initInputKeys: PropTypes.array,
+    isEnabled: PropTypes.bool,
+    readOnly: PropTypes.bool
 };
 
 export default React.memo(TaskSelectorDropdown);

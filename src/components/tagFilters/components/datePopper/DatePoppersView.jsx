@@ -87,29 +87,29 @@ const DatePopperView = ({
     <>
       <HvTypography className={pageStyles.dateTitle}>
         {" "}
-        {t("FromTo")}{" "}
+        {t("Filters.FromTo")}{" "}
       </HvTypography>
       <HvDatePicker
         rangeMode
         className={pageStyles.datePicker}
-        placeholder={t("DatePlaceHolderText")}
+        placeholder={t("Placeholders.DatePlaceHolderText")}
         statusMessage={
           startDate && endDate
-            ? t("DateStatusMessage")
-            : t("EndDateStatusMessage")
+            ? t("Filters.DateStatusMessage")
+            : t("Filters.EndDateStatusMessage")
         }
         startValue={startDate}
         endValue={endDate}
         onChange={dateChange}
         status={dateError}
         labels={{
-          applyLabel: t("DateApplyLabel"),
-          cancelLabel: t("DateCancelLabel"),
+          applyLabel: t("Filters.DateApplyLabel"),
+          cancelLabel: t("Filters.DateCancelLabel"),
         }}
       />
       <HvStack className={pageStyles.buttonsGroup}>
         <HvButton id="filter-date-clear" variant="secondarySubtle" onClick={dateClearFilter}>
-          {t("Clear")}
+          {t("Buttons.Clear")}
         </HvButton>
         {startDate && endDate ? (
           <HvButton
@@ -124,10 +124,10 @@ const DatePopperView = ({
               )
             }
           >
-            {t("ApplyFilter")}
+            {t("Buttons.ApplyFilter")}
           </HvButton>
         ) : (
-          <HvButton disabled>{t("ApplyFilter")}</HvButton>
+          <HvButton disabled>{t("Buttons.ApplyFilter")}</HvButton>
         )}
       </HvStack>
     </>

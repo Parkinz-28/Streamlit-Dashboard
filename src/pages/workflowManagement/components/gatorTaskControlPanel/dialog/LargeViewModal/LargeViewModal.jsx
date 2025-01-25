@@ -138,7 +138,7 @@ const displayDefaultValue = () => {
               form="dialog-form-gator-table"
               variant="secondaryGhost"
             >
-              {t("OK")}
+              {t("Buttons.OK")}
             </HvButtonWrapper>
           </HvDialogActions>
         ) : (
