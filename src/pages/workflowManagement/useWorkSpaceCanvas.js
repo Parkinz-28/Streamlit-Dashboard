@@ -1703,6 +1703,7 @@ const useWorkSpaceCanvas = () => {
             } else if(workSpaceSliceInfo.projectIconClick){
                 Navigate(`/${ROUTECONSTANT.PROJECT}`)
             }
+            dispatch(setAggregatorPanelDirty(false));
         } else {
             hideAndResetCPData();
             if (studyOrStageLabel === STUDY) {
