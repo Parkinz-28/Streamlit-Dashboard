@@ -65,6 +65,7 @@ function CsvGatorDataModel({ readOnly, pulledStatus, nodeType, searchTerm, handl
     handleColumnSelect,
     filteredParams,
     transformedColumns,
+    parameters,
   } = useCsvGatorDataModel({ readOnly, pulledStatus, nodeType, searchTerm });
 
   const dispatch = useDispatch();

@@ -321,32 +321,33 @@ export const getInputCheckError = (item, errorRule, isVectorValidationRequired, 
         errorFound = !isVectorHasAllValidEntries(item, false, isVectorValidationRequired);
       }
       break;
-    case CSV: {
-      if (typeof item.value !== STRING || !item.value.includes(";")) {
-        // If the value is not a string or does not contain rows separated by semicolons, it's invalid.
-        errorFound = true;
+      case CSV: {
+        if (typeof item.value !== STRING || !item.value.includes(";")) {
+          // If the value is not a string or does not contain rows separated by semicolons, it's invalid.
+          errorFound = true;
+          break;
+        }
+        
+        const rows = splitByChar(item.value, ";"); // Split input into rows
+        const columnCount = rows[0]?.split(",").length; // Get the number of columns in the first row
+      
+        if (
+          !columnCount || 
+          columnCount !== 2 || // The first row must have exactly 2 columns
+          rows.some(row => {
+            const columns = row.split(",");
+            return (
+              columns.length !== 2 ||            // Ensure every row has exactly 2 columns
+              columns.some(column => column.trim() === "") // Check for empty columns
+            );
+          })
+        ) {
+          // If the first row is empty, any row has inconsistent column count, or any column is empty, it's invalid.
+          errorFound = true;
+        }
+        
         break;
-      }
-      
-      const rows = splitByChar(item.value, ";"); // Split input into rows
-      const columnCount = rows[0]?.split(",").length; // Get the number of columns in the first row
-      
-      if (
-        !columnCount || 
-        rows.some(row => {
-          const columns = row.split(",");
-          return (
-            columns.length !== columnCount ||  // Check for inconsistent column counts
-            columns.some(column => column.trim() === "") // Check for empty columns
-          );
-        })
-      ) {
-        // If the first row is empty, any row has inconsistent column count, or any column is empty, it's invalid.
-        errorFound = true;
-      }
-      
-      break;
-    }
+      }      
   }
   if (errorFound)
     return [ERRORS_MESSAGES[errorRule.messageKey]];
