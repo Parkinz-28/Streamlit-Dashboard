@@ -224,7 +224,7 @@ const WorkSpaceCanvas = (props) => {
                                         onNodeDoubleClick={(event, node) => openTextNode(event, node)}
                                         onPaneContextMenu={paneContextHandler}
                                         deleteKeyCode={null}
-                                        nodesDraggable={hasAccessPermission && !isCanvasLocked}
+                                        nodesDraggable={hasAccessPermission && !isCanvasLocked && !isDirty && !isAggregatorPanelDirty}
                                         snapToGrid={true}
                                         snapGrid={[20, 20]}
                                         panOnScroll={true}
