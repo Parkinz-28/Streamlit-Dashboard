@@ -35,7 +35,7 @@ const useMinMaxDialog = (props) => {
 
   const additionalConfigurationDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.additional_configuration);
 
-  const defaultParamsList = additionalConfigurationDetails?.default_params[selectedTaskType?.label] || [];
+  const defaultParamsList = additionalConfigurationDetails?.default_params?.[selectedTaskType?.label] || [];
   const preventDefaultParameterDeselection = additionalConfigurationDetails?.preventDefaultParameterDeselection;
 
   // set the initally selected data

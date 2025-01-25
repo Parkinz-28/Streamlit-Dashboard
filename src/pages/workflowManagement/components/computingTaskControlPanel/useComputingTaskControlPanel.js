@@ -212,7 +212,7 @@ const useComputingTaskControlPanel = (props) => {
         let isCancelled = data?.execution_status === taskExecutionStatus.Cancelled
         if (data && data !== undefined && data?.task_instance_id === parseInt(taskInstanceId)) {
           setExecutionStatus(data?.execution_status);
-          if (data?.execution_status === taskExecutionStatus.Success || data?.execution_status === taskExecutionStatus.Failed || isCancelled) {
+          if (((data?.execution_status === taskExecutionStatus.Success || data?.execution_status === taskExecutionStatus.Failed) && data?.execution_status !== nodeStatus) || isCancelled) {
             getTaskDetailsOutput(modelData.input);
           }
         }

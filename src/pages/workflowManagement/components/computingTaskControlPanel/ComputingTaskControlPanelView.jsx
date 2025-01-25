@@ -578,7 +578,7 @@ function ComputingTaskControlPanelView(props) {
       return nodeStatus === taskExecutionStatus.Uninitialized ?
         (<AddSourceButtonView />) :
         (<FileInputOutputContainer
-          executionStatus={executionStatus}
+          executionStatus={nodeStatus}
           loadingInOut={loadingInOut}
           loadingOut={loadingOut} />)
     } else {
@@ -613,7 +613,7 @@ function ComputingTaskControlPanelView(props) {
         >
           <div
             className={
-              statusEqualityCheck(executionStatus, taskExecutionStatus.Success) && !loadingInOut
+              statusEqualityCheck(nodeStatus, taskExecutionStatus.Success) && !loadingInOut
                 ? classes.executionStatusBorder
                 : ""
             }
