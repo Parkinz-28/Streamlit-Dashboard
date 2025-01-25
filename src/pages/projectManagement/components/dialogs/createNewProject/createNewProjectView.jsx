@@ -238,7 +238,7 @@ const styles = {
   }),
   shortNameStation1: css({
     padding: "6px 3px 0 0",
-    maxWidth: "16px",
+    maxWidth: "25px",
   }),
   shortNameStation: css({
     "&:first-child": {
