@@ -48,6 +48,7 @@ export const AccessData = {
     dashboardProjectAchives: { accessId: "dashboard-project-achives", accessType: AccessType.enablement },
     lastSavedInfo: { accessId: "last-saved-info", accessType: AccessType.enablement },
     newVersionBtn: { accessId: "new-version-btn", accessType: AccessType.visibility },
+    upgradeCanvasNodesBtn: { accessId: "upgrade--canvas-node-btn", accessType: AccessType.visibility },
     saveTemplateLabel: { accessId: "save-template-label", accessType: AccessType.enablement },
     saveTemplateDialog: { accessId: "save-template-dialog", accessType: AccessType.enablement },
     deleteVersionLabel: { accessId: "delete-version-label", accessType: AccessType.enablement },

@@ -411,6 +411,9 @@ const WorkspaceHeaderView = (props) => {
   const isOwnerOrEditor = [OWNER, EDITOR]
   const canDeleteVersion = getControlPermissionWithoutContextOutdated(AccessData.deleteVersionLabel.accessId);
   const newVersionAccess = getControlPermissionWithoutContextOutdated(AccessData.newVersionBtn.accessId);
+
+  const upgradeCanvasNode = isNodeUpgradeAvailable && !isCanvasLocked && getControlPermissionWithoutContextOutdated(AccessData.upgradeCanvasNodesBtn.accessId);
+
   const canSaveTemplate =
     isSuperAdmin ||
     (isOwnerOrEditor.includes(projectRole) &&
@@ -488,7 +491,7 @@ const WorkspaceHeaderView = (props) => {
       icon: <DocExcel color="secondary" />,
       name: EXPORT_CANVAS
     }] : [],
-    ...isNodeUpgradeAvailable && !isCanvasLocked ? [{
+    ...upgradeCanvasNode ? [{
       label: <HvTypography id="node-upgrade-label" className={classes.saveTemplateStyle}>{t("WorkSpace.NodeUpgradeLabel")}
         <img alt="" src={ICONS.DOT} className={classes.dotIcon}/>
       </HvTypography>,
@@ -624,7 +627,7 @@ const WorkspaceHeaderView = (props) => {
                 keepOpened={false}
                 onContainerCreation={() => { }}
               />
-              {isNodeUpgradeAvailable && !isCanvasLocked && <HvBadge id="badge1" label={1} className={classes.notificationIcon}/>}
+              { upgradeCanvasNode && <HvBadge id="badge1" label={1} className={classes.notificationIcon}/>}
 
               {(isEditWorkSpacePriv && !isCanvasLocked) ? (
                 <>
