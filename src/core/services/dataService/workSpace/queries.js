@@ -120,6 +120,9 @@ export const GET_WORKSPACE_DETAIL = gql`
 export const GET_TASK_DETAILS = gql`query GetTaskInstanceData($workspace_id: Int!, $task_instance_id: Int!,$task_id:Int!) {
   get_task_instance_data(args: {workspace_id: $workspace_id,task_instance_id: $task_instance_id, task_id: $task_id})
     {
+      upgrade_available{
+      latest_version
+      }
       workspace_id
       task_instance_id
       task_id
@@ -429,7 +432,11 @@ query get_aggregator_table_instance_data($workspaceid: Int!, $aggregatorinstance
       version_num
     }
   }
-}`
+  upgrade_table_agg : view_aggregator_node_upgrade(where: {workspace_id: {_eq: $workspaceid}, aggregator_instance_id:{_eq: $aggregatorinstanceid}}) {
+    latest_version
+  }
+}
+`
 
 export const GET_ALL_STAGES = gql`
 query GetProjectStages {

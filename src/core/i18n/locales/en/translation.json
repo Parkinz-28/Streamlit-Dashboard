@@ -389,7 +389,9 @@
     "DeleteParameter": "Delete Parameter",
     "ExportExcel": "Export to excel",
     "ExportToExcel": "Export Table to Excel",
-    "NoSources": "No sources"
+    "NoSources": "No sources",
+    "UpgradeAvailable": "Upgrade available",
+    "CurrentVersion": "Current version"
   },
   "GatorModel": {
     "NoTableData": "No table data",

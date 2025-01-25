@@ -23,7 +23,7 @@ import { postFormulaEvaluationRequest } from "@core/services/executionService/fo
 import useDisplayMessage from "@components/dataModel/autoBind/autobind.utils";
 import { displayAutoBind, closeAutoBind, loadTargetDetails } from "@components/dataModel/autoBind/store/autoBindSlice";
 import { openProjectHistoryDialog, setOpenTaskHistoryView, setTaskComponentName, setTaskData, setTaskResponse, setTaskInitialData, setTaskLastSeen, setHistoryTitle } from "@components/HistoryDialog/store/projectHistorySlice";
-import { setAggregatorPanelDirty, resetAggregatorErrors, setReleaseNotesAndVersion, setIsAddOrDeleteCol } from '@pages/workflowManagement/components/gatorTaskControlPanel/store/gatorSlice';
+import { setAggregatorPanelDirty, resetAggregatorErrors, setReleaseNotesAndVersion, setIsAddOrDeleteCol, setIsLatestVersionAvailable } from '@pages/workflowManagement/components/gatorTaskControlPanel/store/gatorSlice';
 
 import { setAdditionalConfData, setGatorRenderData, setGatorValuesData, setAggregatorMetaData, updatedBindingValuesinAggIntTable, saveGatorData } from "./store/gatorSlice";
 import { returnAliasesData, returnExpressionData, returnExpressionValue, returnVariablesData, clearInputForGatorTable, returnExpressionError } from "./store/gator.utils";
@@ -252,7 +252,9 @@ const useGatorTaskControlPanel = (props) => {
       }
     ).then((res) => {
       const aggregatorResponse = res?.data?.get_aggregator_table_instance_data;
+      const aggregatorUpgradeDetails = res?.data?.upgrade_table_agg;
       processResponseData(aggregatorResponse);
+      dispatch(setIsLatestVersionAvailable(aggregatorUpgradeDetails[0]?.latest_version ?? ""));
     });
   };
 

@@ -48,6 +48,7 @@ import { css } from "@emotion/css";
 import AddSourceButtonView from "../fileControlPanel/components/AddSourceButtonView";
 import FileInputOutputContainer from "../fileControlPanel/components/FileInputOutputContainer";
 import OutputSection from "./OutputSection";
+import UpgradeInfo from "@components/upgradeInfo/UpgradeInfo";
 
 function ComputingTaskControlPanelView(props) {
   const {
@@ -109,7 +110,8 @@ function ComputingTaskControlPanelView(props) {
     setInputSearchText,
     isRecalculationNeeded,
     initiateRecalculation,
-    taskDescription
+    taskDescription,
+    latestVersionAvailable
   } = useComputingTaskControlPanel(props);
 
   const isVectorGenerated =
@@ -659,6 +661,9 @@ function ComputingTaskControlPanelView(props) {
               >
                 <Info />
               </HvTooltip>
+              {latestVersionAvailable && 
+                <UpgradeInfo latestVersionAvailable={latestVersionAvailable} taskName={taskName} currentVersionNum={versionNum?.ts_version}/>
+              }
             </div>
             <div className={classes.calculateAlign}>
                 <div className ={classes.leftPanelHeader} >
