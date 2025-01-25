@@ -83,7 +83,7 @@ export const AccessData = {
     downloadCanvasDialog: { accessId: "downloadCanvasDialog", accessType: AccessType.visibility },
     selectionOfNode: { accessId: "selection-of-node", accessType: AccessType.enablement },
     selectAllNode: { accessId: "select-all-node", accessType: AccessType.enablement },
-    resultSwitchToggel: { accessId: "result-switchToggel", accessType: AccessType.enablement },
+    resultSwitchToggle: { accessId: "result-switchToggle", accessType: AccessType.enablement },
     publishNotes: { accessId: "publish-notes", accessType: AccessType.readOnly },
     deleteTemplate: { accessId: "delete-template", accessType: AccessType.visibility },
     templateSelect: { accessId: "template-select", accessType: AccessType.visibility },

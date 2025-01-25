@@ -114,8 +114,8 @@ const PublishDialogView = (props) => {
           {!isPublished || (isEyeCanvasPublished === true) ?
             <div className={styling.toggleStyle}>
               <HvSwitchWrapper 
-                {...AccessData.resultSwitchToggel}
-                id={"result-switchToggel"}
+                accessId={AccessData.resultSwitchToggle.accessId}
+                id={"result-switchToggle"}
                 className={styling.outputToggle}
                 onChange={handleSwitch}
               />
@@ -131,8 +131,8 @@ const PublishDialogView = (props) => {
             render={({ field: { name } }) => (
               <HvTextAreaWrapper 
                 accessId= {AccessData.publishNotes.accessId} 
-                accessType = {AccessType.readOnly} 
-                andAccess= {isPublished && isEyeCanvasPublished !== true}
+                accessType= {AccessType.readOnly}
+                orAccess= {isPublished && isEyeCanvasPublished}
                 hideCounter
                 blockMax
                 className={styling.textArea}
@@ -158,7 +158,8 @@ const PublishDialogView = (props) => {
             >
               {t("Buttons.Cancel")}
             </HvButton>
-            <HvButtonWrapper {...AccessData.resultSwitchToggel}
+            <HvButtonWrapper    
+              accessId={AccessData.resultSwitchToggle.accessId}
               id="Submit"
               type="submit"
               variant="positive"
