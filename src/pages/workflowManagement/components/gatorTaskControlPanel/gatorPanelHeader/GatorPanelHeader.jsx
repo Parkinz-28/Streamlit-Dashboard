@@ -432,7 +432,7 @@ setSearchTerm
         className={`${appStyles.inputDefaultStyle} ${classes.searchbuttonMargin}`}
         />
 
-        {!isLoading && !readOnly && (
+        {!isLoading && !readOnly && !dataModelNotEditable && (
           <>
             <div className={classes.panelHeaderStyles}>
               <HvTooltip classes={{tooltip:classes.tooltipStyle}} title={<HvTypography>{t("ControlPanel.ResetToDefualt")}</HvTypography>}>
@@ -441,7 +441,7 @@ setSearchTerm
                   onClick={() => { openResetConfirmation() }}
                   variant="secondaryGhost"
                   className={`${classes.resetButton} ${classes.responsiveButton}`}
-                  disabled={!isModifiedDataModel() || dataModelNotEditable}
+                  disabled={!isModifiedDataModel()}
                   startIcon={<img alt="" src={ICONS.RESET_TO_DEFUALT} className={!isModifiedDataModel() && classes.disableButton} />}
                   icon={isIconOnly}
                 >
@@ -454,7 +454,6 @@ setSearchTerm
                   onClick={() => { addRowClickHandler() }}
                   variant="secondaryGhost"
                   className={`${classes.controlPanelButtonStyle} ${classes.responsiveButton}`}
-                  disabled={dataModelNotEditable}
                   startIcon={<img alt="" src={ICONS.ROWADDGATOR} />}
                   icon={isIconOnly}
                 >
@@ -468,7 +467,6 @@ setSearchTerm
                   variant="secondaryGhost"
                   placement = "left"
                   className={`${classes.controlPanelButtonStyle} ${classes.responsiveButton}`}
-                  disabled={dataModelNotEditable}
                   startIcon={<img alt="" src={ICONS.ADDCOLUMN} />}
                   icon={isIconOnly}
                 >
