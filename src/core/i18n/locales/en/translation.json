@@ -585,6 +585,7 @@
   },
   "Global": {
     "All": "All",
+    "Edit": "Edit",
     "ReleaseNotes": "Release Notes",
     "Name": "Name*",
     "Configuration": "Configuration",
