@@ -109,6 +109,8 @@ const useComputingTaskControlPanel = (props) => {
   const isDecommissioned = useSelector((state) => state.workspaceStore.canvas.selectedNode.versionDetails?.is_decommisioned ?? false);
   const isVectorValidationRequired = useSelector((state) => state.workspaceStore.canvas.selectedNode?.isVectorValidationRequired ?? false);
   const isArresterTask = useSelector((state) => !!state.workspaceStore.canvas.selectedNode.additional_configuration?.arresterConfiguration);
+  const latestVersionAvailable = useSelector((state) => state.workspaceStore.canvas.selectedNode.latestVersionAvailable);
+
 
   const getArresterAliasNames = gql`
         query getArresterAliasNames {
@@ -212,7 +214,7 @@ const useComputingTaskControlPanel = (props) => {
         let isCancelled = data?.execution_status === taskExecutionStatus.Cancelled
         if (data && data !== undefined && data?.task_instance_id === parseInt(taskInstanceId)) {
           setExecutionStatus(data?.execution_status);
-          if (data?.execution_status === taskExecutionStatus.Success || data?.execution_status === taskExecutionStatus.Failed || isCancelled) {
+          if (((data?.execution_status === taskExecutionStatus.Success || data?.execution_status === taskExecutionStatus.Failed) && data?.execution_status !== nodeStatus) || isCancelled) {
             getTaskDetailsOutput(modelData.input);
           }
         }
@@ -534,7 +536,8 @@ const useComputingTaskControlPanel = (props) => {
     setInputSearchText,
     isRecalculationNeeded,
     initiateRecalculation,
-    taskDescription
+    taskDescription,
+    latestVersionAvailable
   };
 };
 

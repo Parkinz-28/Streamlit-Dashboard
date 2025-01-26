@@ -12,11 +12,13 @@ import { useQuery } from "@apollo/client";
 import { GET_NODE_SELECTOR_BINDING_OPTIONS } from "@core/services/dataService/workSpace/queries";
 import React from "react";
 import PropTypes from "prop-types";
+import { AccessData, AccessType } from "@core/controlAccessIds";
+import { useTranslation } from "react-i18next";
 
-function TaskSelectorDropdown({nodeSelectorFilter, parameterKey, groupKey, parameterDetails, initInputKeys, isEnabled}) {
+function TaskSelectorDropdown({nodeSelectorFilter, parameterKey, groupKey, parameterDetails, initInputKeys, isEnabled, readOnly}) {
 
   const workSpaceId = useSelector((state) => state.workSpaceSaveInfo?.workSpaceId);
-
+  const { t } = useTranslation();
 
   const dispatch = useDispatch();
   const styling = styles;
@@ -105,12 +107,14 @@ function TaskSelectorDropdown({nodeSelectorFilter, parameterKey, groupKey, param
         </HvButton>
       )}
 
-      <HvDropdownWrapper
+      <HvDropdownWrapper {...AccessData.inputPanelAccess} accessType={AccessType.readOnly}
+        andAccess = {readOnly}
         className={`${styling.dropDownWithIcon}`}
         id = {parameterKey + "InputValue"}
         status="valid"
         variableWidth={ true }
-        disabled= {!isEnabled}
+        placeholder={t("Placeholders.Select_Task")}
+        disabled= {!isEnabled || readOnly}
         values={ nodeSelectorBindingOptions?.nodeOptions.map((option) => {
           return {
             id: option.node_id,
@@ -140,7 +144,8 @@ TaskSelectorDropdown.propTypes = {
     groupKey: PropTypes.string,
     parameterDetails: PropTypes.object,
     initInputKeys: PropTypes.array,
-    isEnabled: PropTypes.bool
+    isEnabled: PropTypes.bool,
+    readOnly: PropTypes.bool
 };
 
 export default React.memo(TaskSelectorDropdown);

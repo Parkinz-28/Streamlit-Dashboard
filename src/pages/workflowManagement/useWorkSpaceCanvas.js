@@ -1640,6 +1640,9 @@ const useWorkSpaceCanvas = () => {
 
     // handle Save confirmation Dialog  and save the workspace details
     const handleSaveConfirmation = () => {
+        if(isAggregatorPanelDirty){
+            dispatch(setAggregatorPanelDirty(false));
+        }
         if (isDirty || isAggregatorPanelDirty) {
             sessionStorage.setItem(SELECTED_VERSION, NO_STORAGE_VERSION);
             closeConfirmationPopUp();

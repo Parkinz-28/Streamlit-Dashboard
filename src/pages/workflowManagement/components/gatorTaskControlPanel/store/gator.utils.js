@@ -23,7 +23,7 @@ export const handleErrors = (isVectorValidationRequired, value, param, hasBindin
     };
   }
   let selectedNode = {additional_configuration: additionalConfData}
-  let errors = getValidationRuleErrors(selectedNode, validatableObj, isVectorValidationRequired, false);
+  let errors = getValidationRuleErrors(selectedNode, validatableObj, isVectorValidationRequired, true);
   if (errors?.length) {
     return errors;
   }

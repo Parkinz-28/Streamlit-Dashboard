@@ -24,20 +24,19 @@ import DataBindingView from "@components/dataModel/dataBinding/DataBindingView";
 import BindingCellRender from './BindingCellRender';
 import { extractAliasName, wrapAlias } from '@core/utilities/metaDataUtilities';
 import metaDataService from "@core/utilities/metaDataService";
+import clsx from "clsx";
 
 const styles = {
-  tableRow: css({
-    border: `1px solid ${theme.colors.atmo4}`,
-    padding: 0,
-    width: '243px'
-  }),
-  tableRowError: css({
-    border: `1px solid ${theme.colors.negative}`,
-    padding: 0,
-  }),
   tableCell: css({
     display: "flex",
     width: 241,
+  }),
+  tableCellFreeWidth: css({
+    display: "flex",
+    width: "100%",
+  }),
+  tableColumnCell: css({
+    width: "100%"
   }),
   tableCellPublished: css({
     display: "flex",
@@ -117,6 +116,7 @@ function GatorTableCell({
   nodeType, 
   pulledStatus,
   readOnly,
+  freeWidth,
 }) {
 
   const { t } = useTranslation();
@@ -281,7 +281,7 @@ function GatorTableCell({
         if (isPublished) {
           return `${classes.tableCellPublished}`;
         } else {
-          return `${classes.tableCell}`;
+          return (freeWidth ? `${classes.tableCellFreeWidth}` : `${classes.tableCell}`);
         }
       case taskNodeTypes.integrator:
         if (
@@ -292,8 +292,8 @@ function GatorTableCell({
         } else if (pulledStatus === integratorStatus.Latest) {
           return `${classes.tableCellPublished}`;
         } else {
-          return `${classes.tableCell}`;
-        }
+          return (freeWidth ? `${classes.tableCellFreeWidth}` : `${classes.tableCell}`);
+        }  
     }
   };
 
@@ -396,15 +396,15 @@ function GatorTableCell({
         nodeType={nodeType}
         pulledStatus={pulledStatus}
         handleBinidngBtnClick={handleBinidngBtnClick} 
+        freeWidth={freeWidth}
       />
     );
   }
 
   return (
-    <td
-      className={data?.errors?.length ? classes.tableRowError : classes.tableRow}
-      id={`cell_${paramIndex}_${columnIndex}`}
-    >
+    // Using `clsx` to conditionally apply CSS classes so that `styles.tableColumnCell` is always applied.
+    // If `data.errors` exists, `tableColumnCellError` is applied via the parent `GatorDataModel` using the `:has` pseudo-class.
+    <div className={clsx(styles.tableColumnCell, data?.errors?.length ? "tableColumnCellError" : "")}>
       <div className={cellStyling()}>
         {renderCell()}
       </div>
@@ -429,7 +429,7 @@ function GatorTableCell({
           isVector={true}
         ></DataBindingView>
       )}
-    </td>
+    </div>
   )
 }
 
@@ -444,4 +444,5 @@ GatorTableCell.propTypes = {
   nodeType: PropTypes.string,
   pulledStatus: PropTypes.string,
   readOnly: PropTypes.bool,
+  freeWidth: PropTypes.bool
 };

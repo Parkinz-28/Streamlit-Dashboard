@@ -60,6 +60,7 @@ const initialState = {
     },
     selectedTextNode: null,
     selectedNode: {
+      latestVersionAvailable: "",
       recalculationNeeded: false,
       triggerSaveControlPanel: false,
       nodeDetails: {},
@@ -232,6 +233,7 @@ export const workspaceSlice = createSlice({
         action.payload.additional_configuration;
       state.canvas.selectedNode.Input.default_Value =
         action.payload.default_value ||  {};
+      state.canvas.selectedNode.latestVersionAvailable = action.payload.upgrade_available?.latest_version ?? "";
       if (
         state?.canvas?.selectedNode?.InputMetadata?.aliases &&  Object.keys(state?.canvas?.selectedNode?.InputMetadata?.aliases).length
         && state?.selectedProject?.projectStatus !== ARCHIVED
@@ -537,6 +539,7 @@ export const workspaceSlice = createSlice({
     resetSelectedNode: (state, action) => {
       state.canvas.selectedNode = {
         ...state.canvas.selectedNode,
+        latestVersionAvailable:"",
         Input: {
           IsInputDirty: false,
           Input_jsonb: {},
