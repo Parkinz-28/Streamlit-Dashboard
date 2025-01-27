@@ -1,6 +1,7 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 import {
+    HvLoading,
     HvVerticalNavigation,
     HvVerticalNavigationTree,
     theme
@@ -32,13 +33,14 @@ const TamplateNavigation = (props) => {
 
     return (
         <HvVerticalNavigation className={classes.navigationWidth}>
+            { props.loadingdata ? <HvLoading/>:
             <HvVerticalNavigationTree
                 id={STUDY}
                 defaultExpanded
                 selected={props?.navValue}
                 onChange={(event, data) => props?.onChangeStudies(data.id)}
                 data={newStudyArray}
-            />
+            /> }
         </HvVerticalNavigation>
     );
 };

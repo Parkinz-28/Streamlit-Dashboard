@@ -59,18 +59,21 @@ function useTemplateMain() {
   const [editTemplate] = useMutation(EDIT_TEMPLATE);
   const [deleteTemplate] = useMutation(DELETE_TEMP);
   const [fetchTemplateData] = useLazyQuery(ALL_TEMPLATE_DATA, { fetchPolicy: "no-cache" });
-
+  const [loadingdata, setLoadingdata] = useState(false);
   // Fetch template data
   useEffect(() => {
     const fetchData = async () => {
       setLoadingState(true);
       try {
+        setLoadingdata(true)
         const res = await fetchTemplateData();
         if (res?.data) {
           handleResponseData(res.data);
+          setLoadingdata(false)
         }
       } catch (error) {
         setLoadingState(false);
+        setLoadingdata(false)
       }
     };
 
@@ -330,6 +333,7 @@ function useTemplateMain() {
     selectedSortOption: state.selectedSortOption,
     containerRef,
     setIsRequestApprove: (value) => setState(prevState => ({ ...prevState, isRequestApprove: value })),
+    loadingdata
   };
 }
 
