@@ -12,7 +12,7 @@ import { GET_NODE_STATUS_ID } from "@core/services/dataService/workSpace/subscri
 import { cleanInput } from "@core/utilities/clearInput";
 import { setPropValue } from "@core/utilities/dataModelUtilities";
 import { openProjectHistoryDialog, setOpenTaskHistoryView, setTaskData, setTaskResponse, setTaskInitialData, setTaskLastSeen, setHistoryTitle, setTaskComponentName } from "@components/HistoryDialog/store/projectHistorySlice";
-import { updateSelectedNodeInputDetails, updateTaskDetails, resetSelectedNode, setNodeExecutionStatus, initiateCalculation, resetCalculationTrigger, callSaveDraft, controlPanelClose, setSelectedNodeDetails,setControlPanelDirty} from "@pages/workflowManagement/components/store/workspaceSlice";
+import { updateSelectedNodeInputDetails, updateTaskDetails, resetSelectedNode, setNodeExecutionStatus, initiateCalculation,updateNodeStatusObject, resetCalculationTrigger, callSaveDraft, controlPanelClose, setSelectedNodeDetails,setControlPanelDirty} from "@pages/workflowManagement/components/store/workspaceSlice";
 import useCanvasLocked from "@customHooks/useCanvasLocked";
 
 const useTSETaskControlPanel = (props) => {
@@ -290,6 +290,8 @@ const useTSETaskControlPanel = (props) => {
       setIsCalculating(false);
       setIsEdit(res?.data?.get_task_instance_data[0]?.current_status === t("Global.Success"))
       dispatch(setNodeExecutionStatus(res?.data?.get_task_instance_data[0]?.current_status));
+      dispatch(updateNodeStatusObject({ id: taskInstanceId, status: res?.data?.get_task_instance_data[0]?.current_status }));
+
     } catch (error) {
       setIsCalculating(false);   
     }
