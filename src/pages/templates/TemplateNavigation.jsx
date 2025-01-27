@@ -51,7 +51,8 @@ TamplateNavigation.propTypes = {
         short_name: PropTypes.string.isRequired,
     })).isRequired,
     navValue: PropTypes.number.isRequired,
-    onChangeStudies: PropTypes.func.isRequired
+    onChangeStudies: PropTypes.func.isRequired,
+    loadingdata: PropTypes.bool.isRequired
 };
 
 export default TamplateNavigation;
