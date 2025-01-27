@@ -108,6 +108,7 @@ function TaskSelectorDropdown({nodeSelectorFilter, parameterKey, groupKey, param
       )}
 
       <HvDropdownWrapper {...AccessData.inputPanelAccess} accessType={AccessType.readOnly}
+        singleSelectionToggle={false}
         andAccess = {readOnly}
         className={`${styling.dropDownWithIcon}`}
         id = {parameterKey + "InputValue"}
