@@ -36,21 +36,21 @@ const useTaskNode = (props) => {
     (appStore) => appStore.predefinedTemplatesStore.selectedStudyId
   );
 
-  useSubscription(
-    GET_NODE_STATUS_ID,
-    {
-      variables: {
-        workspace_id:
-          workSpaceSliceInfo.workSpaceId || parseInt(props.data.workspaceId),
-          task_instance_id: parseInt(props.id),
-      },
-      onData: (res) => {
-        setStatusData(res?.data?.data);
-        const responseObject = res?.data?.data?.task_instance_execution?.[0]
-        dispatch(updateNodeStatusObject({ id: responseObject?.task_instance_id, status: responseObject?.execution_status }))
-      }
-    }
-  );
+  // useSubscription(
+  //   GET_NODE_STATUS_ID,
+  //   {
+  //     variables: {
+  //       workspace_id:
+  //         workSpaceSliceInfo.workSpaceId || parseInt(props.data.workspaceId),
+  //         task_instance_id: parseInt(props.id),
+  //     },
+  //     onData: (res) => {
+  //       setStatusData(res?.data?.data);
+  //       const responseObject = res?.data?.data?.task_instance_execution?.[0]
+  //       dispatch(updateNodeStatusObject({ id: responseObject?.task_instance_id, status: responseObject?.execution_status }))
+  //     }
+  //   }
+  // );
   const taskInstanceId = searchParams.get(ID);
 
   useEffect(() => {

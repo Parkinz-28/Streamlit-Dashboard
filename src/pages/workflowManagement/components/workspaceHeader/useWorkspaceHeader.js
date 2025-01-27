@@ -82,7 +82,7 @@ const useWorkspaceHeader = (props) => {
       },
     }
   );
-
+  console.log(latestUpdatedWorkspaceTime)
   const currWorkspaceIsEyeCanvas = allVersions?.find(item => item.workspace_id === workSpaceId)?.current_status === OUTDATED;
 
   const showTemplatePopup = useSelector(

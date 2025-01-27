@@ -72,17 +72,21 @@ const TaskNode = (props) => {
     getControlPermission,
   } = useTaskNode(props);
 
-  const nodeExecutionStatus =   useSelector((state) => state.workspaceStore.nodeStatusObject[props.id])
-  const success = nodeExecutionStatus === taskExecutionStatus.Success;
-  const fail = nodeExecutionStatus === taskExecutionStatus.Failed;
-  const queued = nodeExecutionStatus === taskExecutionStatus.Queued;
-  const nodeStatus = nodeExecutionStatus ?? props?.data?.default_status;
+  //const nodeExecutionStatus =   useSelector((state) => state.workspaceStore.nodeStatusObject[props.id])
+  // const success = nodeExecutionStatus === taskExecutionStatus.Success;
+  // const fail = nodeExecutionStatus === taskExecutionStatus.Failed;
+  // const queued = nodeExecutionStatus === taskExecutionStatus.Queued;
+  // const nodeStatus = nodeExecutionStatus ?? props?.data?.default_status;
+  const success = "Success";
+  const fail = "Failed";
+  const queued = "Queued";
+  const nodeStatus = "New";
   const { isCanvasLocked } = useCanvasLocked();
-  const nodeData = statusData?.task_instance_execution[0]?.task_instance;
-
-  const isDeleted = useMemo(() => {
-    return nodeData?.deleted_sources?.some((node) => node.source_node_id !== null);
-  }, [statusData]);
+//   const nodeData = statusData?.task_instance_execution[0]?.task_instance;
+// console.log(nodeData);
+//   const isDeleted = useMemo(() => {
+//     return nodeData?.deleted_sources?.some((node) => node.source_node_id !== null);
+//   }, [statusData]);
   const styles = {
     executedStyle: css({
       position:"relative",
@@ -312,14 +316,14 @@ const TaskNode = (props) => {
   const badgeDisplay = () => {
     const overallData = [];
     let badgeColor = "";
-    if (nodeData?.is_recalculation_needed && !queued) {
-      badgeColor = theme.colors.warning_120;
-      overallData.unshift({
-        headingColor: theme.colors.warning_120,
-        heading: t("Global.NewDataAvailable"),
-        text: t("TaskNode.NewDataAvailableForNode"),
-      });
-    }
+    // if (nodeData?.is_recalculation_needed && !queued) {
+    //   badgeColor = theme.colors.warning_120;
+    //   overallData.unshift({
+    //     headingColor: theme.colors.warning_120,
+    //     heading: t("Global.NewDataAvailable"),
+    //     text: t("TaskNode.NewDataAvailableForNode"),
+    //   });
+    // }
     if (invalidDuplicateData) {
       badgeColor = theme.colors.brand;
       overallData.unshift({

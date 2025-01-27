@@ -413,6 +413,7 @@ const WorkspaceHeaderView = (props) => {
   const newVersionAccess = getControlPermissionWithoutContextOutdated(AccessData.newVersionBtn.accessId);
 
   const upgradeCanvasNode = isNodeUpgradeAvailable && !isCanvasLocked && getControlPermissionWithoutContextOutdated(AccessData.upgradeCanvasNodesBtn.accessId);
+  console.log(isNodeUpgradeAvailable, !isCanvasLocked, getControlPermissionWithoutContextOutdated(AccessData.upgradeCanvasNodesBtn.accessId))
 
   const canSaveTemplate =
     isSuperAdmin ||

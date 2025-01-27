@@ -270,6 +270,7 @@ const useWorkSpaceCanvas = () => {
                   res.data.data.fn_batch_upgrade_progress[0].progress;
                 const { cancelled, queued, success, total_count, in_progress } =
                   progress;
+                  console.log("workspace canvas",res);
                 if (cancelled > 0 && isTaskUpgradeInProgress) {
                   displayErrorSnackBar(t("SnackBar.NodeUpgradesCancelled"));
                   dispatch(setIsTaskUpgradeInProgress(false));
