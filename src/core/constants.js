@@ -1,4 +1,3 @@
-export const PI = 3.14159;
 export const INF = "Inf";
 export const NEGATIVE_INF = "-Inf";
 export const INVALID = "invalid";
@@ -13,7 +12,6 @@ export const MAX_CHAR_CTRL_PANAL_INPUT = 6;
 export const CLICK_AWAY = "clickaway";
 export const DESCRIPTION = "description";
 export const INFO = "info";
-export const MEMBER = "member";
 export const STATION_NAME_SCHEMA = "stationName";
 export const STATION_ENVIRONMENT_SCHEMA = "stationEnvironment";
 export const STATION_CONFIGURATION_SCHEMA = "stationConfiguration";
@@ -22,15 +20,13 @@ export const MAX_TAGS = 3;
 export const ROLE_ACCESS_APPLICATION = "Application";
 export const ROLE_ACCESS_STUDY = "Study";
 export const PROJECT = "Project";
-export const EXECUTION = "Execution Settings";
 export const PROGRESS = "progress";
 export const FAIL = "fail";
 export const SIMPLE_POPPER = "simple-popper";
 export const ACTIVE = "ACTIVE";
 export const ARCHIVED = "ARCHIVED";
-export const COMPLETED = "COMPLETED";
+
 export const FILTER_SELECTION_LIST = "filterSelectionList";
-export const USERS = "Users";
 export const DATE = "Date";
 export const TASK = "TASK";
 export const FLIP = "flip";
@@ -41,47 +37,10 @@ export const UNARCHIVE = "unarchive";
 export const DROPDOWN = "Dropdown";
 export const STUDY = "Study";
 export const EDIT = "Edit";
-export const DUPLICATE = "Duplicate";
+
 export const DELETE = "Delete";
 export const OUTPUT = "Output";
-export const PRIVILEGES = {
-  APPLICATION: {
-    ASSIGN_APP_ROLES: "ASSIGN_APP_ROLES",
-    ASSIGN_PROJECT_ROLES: "ASSIGN_PROJECT_ROLES",
-    ASSIGN_STUDY_ROLES: "ASSIGN_STUDY_ROLES",
-    EDIT_PROJECT_STATUS: "EDIT_PROJECT_STATUS",
-    EDIT_RESOURCE: "EDIT_RESOURCE",
-    EDIT_WORKSPACE: "EDIT_WORKSPACE",
-    NEW_PROJECT: "NEW_PROJECT",
-    NEW_RESOURCE: "NEW_RESOURCE",
-    NEW_STUDY: "NEW_STUDY",
-    EDIT_STUDY: "EDIT_STUDY",
-    NEW_STUDY_GROUP: "NEW_STUDY_GROUP",
-    EDIT_STUDY_GROUP: "EDIT_STUDY_GROUP",
-    NEW_WORKSPACE: "NEW_WORKSPACE",
-    REVOKE_APP_ROLES: "REVOKE_APP_ROLES",
-    REVOKE_PROJECT_ROLES: "REVOKE_PROJECT_ROLES",
-    REVOKE_STUDY_ROLES: "REVOKE_STUDY_ROLES",
-    VIEW_ALL_DATA: "VIEW_ALL_DATA",
-  },
-  PROJECTS: {
-    ASSIGN_PROJECT_ROLES: "ASSIGN_PROJECT_ROLES",
-    EDIT_PROJECT_STATUS: "EDIT_PROJECT_STATUS",
-    EDIT_WORKSPACE: "EDIT_WORKSPACE",
-    NEW_WORKSPACE: "NEW_WORKSPACE",
-    REVOKE_PROJECT_ROLES: "REVOKE_PROJECT_ROLES",
-  },
-  STUDIES: {
-    EDIT_STUDY: "EDIT_STUDY",
-    EXECUTE_TASK: "EXECUTE_TASK",
-    ASSIGN_STUDY_ROLES: "ASSIGN_STUDY_ROLES",
-    EDIT_RESOURCE: "EDIT_RESOURCE",
-    NEW_RESOURCE: "NEW_RESOURCE",
-    NEW_STUDY_GROUP: "NEW_STUDY_GROUP",
-    EDIT_STUDY_GROUP: "EDIT_STUDY_GROUP",
-    REVOKE_STUDY_ROLES: "REVOKE_STUDY_ROLES",
-  },
-};
+
 
 export const ROLE_PRIVILEGES = {
   CREATE_PUBLIC_PROJECT: "CREATE_PUBLIC_PROJECT",
@@ -178,13 +137,13 @@ export const SOURCENODEID = "sourceNodeId";
 export const ALIAS_START = "[[";
 export const ALIAS_END = "]]";
 export const DEFAULT_ALIAS = "V1";
-export const ALIAS_PREFIX= "V";
+export const ALIAS_PREFIX = "V";
 export const UNDEFINED = "undefined";
 export const EMPTY_VECTOR_VALUES =
   "Some vectors are empty. Results may vary after dependency task(s) are recalculated.";
 export const MAX_TEXT_LIMIT = 1000;
-export const ASYMMETRICAL = "Asymmetrical";
-export const SYMMETRICAL = "Symmetrical";
+
+
 export const DROPDOWN_VERSION = "dropDownVersion";
 export const SIPL = "SIPL";
 export const LIPL = "LIPL";
@@ -199,7 +158,7 @@ export const GETEXPORTTOCSV_URL_ENDPOINT =
   "/ExportParamInfoToCSV/ExportParamInfoToCSV";
 export const FORMULA_VALUE_TOOLTIP = 8;
 export const MIN_CHAR_INPUT_LIMIT_DMT = 10;
-export const MIN_CHAR_OUTPUT_LIMIT_DMT = 20;
+
 export const CURRENTSHARE_URL = "/v1.4/r1.0.0/CurrentShare";
 export const ENERGYFACTOR = "energyFactor";
 export const DUPLICATES_NOT_ALLOWED =
@@ -218,7 +177,6 @@ export const MAX_KEYWORD = "max";
 export const MIN_KEYWORD = "min";
 export const SQRT_KEYWORD = "sqrt";
 export const CONFIG_TYPE = "ConfigType";
-export const CONFIGURATION = "Configuration";
 export const AGGREGATOR = ["aggregator", "Aggregator"];
 export const INTEGRATOR = ["integrator", "Integrator"];
 export const PRELIMINARY = "Preliminary";
@@ -240,9 +198,8 @@ export const CURRENT = "Current";
 export const OUTDATED = "Outdated";
 export const NAME = "Name";
 export const GRIDSTAR_APP_INSIGHTS = "GRIDSTAR_APP_INSIGHTS";
-export const COMPONENT_NAME = "Component Name";
-export const UC = "Uc";
-export const CCOV = "CCOV";
+
+
 export const TEXT_NODE_FONT_SIZE = "textNodeFontSize";
 export const DOT = ".";
 export const EVENTS = [
@@ -306,9 +263,8 @@ export const TSEMODEL_KEYS = {
   NOT_APPLICABLE: "N/A",
   DEFAULT_VALUE: "defaultValue",
   ACTIONS_ADD_ENABLED: 'actions.add.isEnabled',
-  OUTDOOR_RULES_TEMPLATE:'outDoorRulesTemplate'
+  OUTDOOR_RULES_TEMPLATE: 'outDoorRulesTemplate'
 }
-export const TARGET = "target";
 export const CORDCURRENTSIPL = "CordCurrentSIPL";
 export const COLUMNSIPL = "columnsSIPL";
 export const PROJECT_UNIQUENESS_CHECK = "Project name already exists";
@@ -327,6 +283,10 @@ export const HIDDEN_TEXT = "hidden";
 export const CONTENT_TYPE = "application/octet-stream";
 export const Arrester_Table_First_Step = "first";
 export const Arrester_Table_Second_Step = "second";
+export const BlankCanvas = "Blank Canvas";
+export const STRING_CONSTANT = "String";
+export const Horizontal = "horizontal";
+export const Vertical = "vertical";
 export const RANGE_CHECK = "RangeCheck";
 export const EXCLUDE_FROM_EXPORT = "excludeFromExport";
 export const EventType = {
@@ -340,15 +300,15 @@ export const ORIGINS = {
   input: "input",
   output: "output",
 };
+export const UC = "Uc";
+export const CCOV = "CCOV";
 export const MANDATORY_PARAMETER_ARRESTER = [UC, CCOV];
 export const SOURCE_NODE_UNDEFINED_MSG =
   "Data binding source is missing/deleted";
 export const ON_CANCEL_CONFIMATION_MESSAGE = "OnCancelConfimationMessage";
 export const CONFIRMATION = "Confirmation";
-export const MCA_OFF = "Environment-MCA Off-Shore";
-export const MCA_ON = "Environment-MCA On-Shore";
-export const TSE_CONTROL_PANEL =  "tseControlPanel";
-export const DELETE_NODE = "DeleteNodeTitle";
+
+
 export const ARRESTERTYPE = "ArresterType";
 export const GETEXPORTGATORTABLE_END_POINT =
   "/ExportGatorTablesToExcel/ExportGatorTablesToExcel";
@@ -382,7 +342,7 @@ export const TSE_ICON_PREFIX = "TSEICON";
 export const BLUE_ICON_PREFIX = "BLUE";
 export const MAIN_CIRCUIT_CONDITION = "Main Circuit equipment condition";
 export const ROOM_CONDITION = "Room Condition";
-export const BINDING_ICON_ARRESTER_GROUP_KEY = [UC,CCOV,DCOV];
+export const BINDING_ICON_ARRESTER_GROUP_KEY = [UC, CCOV, DCOV];
 export const IS_LOGGED_IN = 'isLoggedIn';
 export const ARRESTER_BLOCK_SELECTION = "Selected arrester block combination";
 export const BOOLEAN = "boolean";
@@ -390,13 +350,13 @@ export const PROJECT_HISTORY = "Project History";
 export const VERSION_HISTORY = "versionHistory";
 export const TASK_HISTORY = "taskHistory";
 export const NO_TAG = "No Tag";
-export const COPY_NODE="copyNode";
-export const STATION_SELECTION="stationSelection";
-export const DELETE_EDIT_PUBLIC_TEMPLATE = "DELETE_EDIT_PUBLIC_TEMPLATE";
-export const DELETE_COLUMN = "Delete Column";
+export const COPY_NODE = "copyNode";
+export const STATION_SELECTION = "stationSelection";
+
+
 export const BEFORE_UNLOAD = "beforeunload";
 export const MULTI_SELECTION = 'multiSelection';
-export const DEFAULT_STATION="S1";
+export const DEFAULT_STATION = "S1";
 export const COPY = "copy";
 export const TEMPLATE = "template";
 export const BLANK = "blank";
@@ -404,7 +364,7 @@ export const COUNTRY = "country_name";
 export const SITE = "station_name";
 export const CONFIGURATIONNAME = "configuration_name";
 export const ENVIRONMENT = "environment_name";
-export const PROJECT_CREATED ="PROJECT_CREATED";
+export const PROJECT_CREATED = "PROJECT_CREATED";
 export const DUPLICATE_PROJECT_CREATED = "DUPLICATE_PROJECT_CREATED";
 export const FALSE = "false";
 export const CANVAS_OBSOLETE_WARNING = 'Canvas is obsolete';
@@ -424,10 +384,10 @@ export const PARAMETER_KEY_Q = "Q";
 export const PARAMETER_KEY_P = "P";
 export const VALIDATION_ERROR = "Validation error";
 export const SKIPPED_PARAMS_REASON = {
-  invalidSourceParam : "Source or target parameter is missing",
-  invalidTargetParam : "Source or target parameter is missing",
-  incompatible : "Source and target parameter types are incompatible",
-  invalidUIType : "Checkbox and dropdown bindings are not supported",
+  invalidSourceParam: "Source or target parameter is missing",
+  invalidTargetParam: "Source or target parameter is missing",
+  incompatible: "Source and target parameter types are incompatible",
+  invalidUIType: "Checkbox and dropdown bindings are not supported",
   incompatibleDataType: "Source or target data type is not supported for data binding"
 };
 export const NUMBER = "number";
@@ -438,7 +398,7 @@ export const WORKSPACE = "WORKSPACE";
 export const DELETE_MULTIPLE_TASK = "deleteMultipleTask";
 export const WORKSPACE_PUBLISHED = "WORKSPACE_PUBLISHED";
 export const WORKSPACE_CREATED = "WORKSPACE_CREATED";
-export const WORKSPACE_EDITED = ["WORKSPACE_EDITED", "RENAME_NODE", "CHANGED_NODE_POSITION", "ADD_TASK_NODE", "CHANGED_NODE_STATION_TAG","TASK_NODE_ADDED","TEXT_NODE_ADDED","TEXT_NODE_CHANGED","COPY_NODE","DELETE_NODE","WORKSPACE_DELETED"];
+export const WORKSPACE_EDITED = ["WORKSPACE_EDITED", "RENAME_NODE", "CHANGED_NODE_POSITION", "ADD_TASK_NODE", "CHANGED_NODE_STATION_TAG", "TASK_NODE_ADDED", "TEXT_NODE_ADDED", "TEXT_NODE_CHANGED", "COPY_NODE", "DELETE_NODE", "WORKSPACE_DELETED"];
 export const MARK_COMPLETED = "MARK_AS_COMPLETED";
 export const COPYVERSION = "COPY_VERSION";
 export const DUPLICATEPROJECT = "DUPLICATE_PROJECT";
@@ -452,9 +412,10 @@ export const STATION_CONFIGURATION_ZERO = "stationConfiguration0";
 export const MCA = "MCA";
 export const PREFIX_OUTPUT = "output_";
 export const SELECTED_VERSION = "selectedVersion";
-export const NO_STORAGE_VERSION= "0";
-export const BANNER_VARIENT_MAP = { Info:'default',
-  Danger:'error'
+export const NO_STORAGE_VERSION = "0";
+export const BANNER_VARIENT_MAP = {
+  Info: 'default',
+  Danger: 'error'
 }
 export const URL_PROJECT = '/project';
 export const DEFAULT = "default";
@@ -465,12 +426,15 @@ export const DELETE_NODE_END_POINT = "/ExpressionEvaluationWrapper/DeleteMultiNo
 export const ZIP_FORMAT = ".zip";
 export const NEW_VERSION = "newVersion";
 export const MSAL_LOCAL_STORAGE = "localStorage"
-export const ARCHIVED_PROJECTS= "Archived Projects";
+export const ARCHIVED_PROJECTS = "Archived Projects";
 export const EXIT_PROJECT = "LeaveProject";
 export const OWNER_DESCRIPTION = "Owner has all the access of editor and can also edit project level elements such as configuration, members, stage etc.";
 export const EDITOR_DESCRIPTION = "Editor can edit study canvases, calculate, publish etc.";
 export const VIEWER_RESTRICTION = "Viewer can only view project and study canvases.";
 export const GET_ALL_PROJECT_ROLES_SUGGESTION_ENDPOINT = "/GridstarUser/GetAllGridStarUsers";
+
+
+
 export const MEMBERS_LIST_UPDATED = "MEMBERS_LIST_UPDATED"
 export const MEMBER_LEFT = "MEMBER_LEFT";
 export const NODE_UPGRADE = "Node_Upgrade";
@@ -484,6 +448,7 @@ export const EDITOR = "Editor";
 export const VIEWER = "Viewer";
 export const ROLE_DESC = "role_desc";
 export const PROJECT_ROLE = "project_role";
+export const NEWVERSION= 'New Version';
 export const OK = "OK";
 export const PROJECTROLEDROPDOWN = "projectRole";
 export const ROLEDESCRIPTIONVALUE = "roleDescription";
@@ -494,15 +459,15 @@ export const PROJECT_REQUEST_STATUS = "project_request_status";
 export const PENDING_APPROVAL = "PendingApproval";
 export const EDIT_BANNER_SETTINGS = 'EDIT_BANNER_SETTINGS';
 export const TEMPLATE_SORT_PREFERENCE = "templateSortPreference";
-export const PENDING_VISIBILITY = ['Pending Public','Private'];
+export const PENDING_VISIBILITY = ['Pending Public', 'Private'];
 export const PUBLIC = "Public";
 export const DELETE_TEMPLATE_POPUP = "templateMoreDelete";
-export const EDIT_TEMPLATE_POPUP= "templateMoreEdit";
+export const EDIT_TEMPLATE_POPUP = "templateMoreEdit";
 export const INCOMPATIBLE_DATA_TYPE = 'incompatibleDataType';
 export const COPY_NODES = "copy";
 export const ERROR_CIRCULAR_CONNECTION = "Circular reference detected";
 export const VISIBILITY_DATA = [{ label: "Public", selected: false }, { label: "Private", selected: false },
-  { label: "Pending Public", selected: false }, { label: "Pending Private", selected: false }];
+{ label: "Pending Public", selected: false }, { label: "Pending Private", selected: false }];
 export const VISIBILITY = "visibility";
 export const ROLE_CHANGE_MESSAGE = "Your role has changed. The page has been refreshed to show the updated permissions.";
 export const ROLE_REMOVE_MESSAGE = "You were removed from the project. The page has been refreshed to show the updated permissions.";
@@ -511,20 +476,19 @@ export const SYNC_ROLE_INTERVAL = 10 * 60 * 500; //5 min
 export const PENDING_PUBLIC = 'Pending Public';
 export const APPROVAL_VISIBILITY_ACTIONS = ["VISIBILITY_REQUEST_CREATED", "VISIBILITY_REQUEST_APPROVED", "VISIBILITY_REQUEST_REJECTED", "VISIBILITY_REQUEST_CANCELLED"];
 export const ERROR_CODE_NOT_FOUND = "/404";
-export const TASK_STATUS_DUPLICATE ="duplicate";
+export const TASK_STATUS_DUPLICATE = "duplicate";
 export const NULL = "NULL";
 export const CURRENTSTATUS = "current_status";
-export const TASK_STATUS_METADETA ="metadata";
+export const TASK_STATUS_METADETA = "metadata";
 export const PENDING = "Pending";
 export const REJECTED = "Rejected";
 export const WHITE_ICON_PREFIX = "WHITE";
-export const FILE_PROCESSING = "FileProcessing";
 export const NEW_TABLE = "New";
 export const DISCONTINUE_TABLE = "Discontinued";
 export const COLLECTOR = "COLLECTORCUSTOM";
 export const MERGER = "MERGERCUSTOM";
 export const STAIONINSTANCED = "StationInstanced";
-export const MAX_TASK_DRAWER_NAME_LENGTH = 23;
+
 export const INDEX_MATCH = "IndexMatch";
 export const MIN_REVISION_NUMBER = '1.0.0';
 export const RESET = "RESET";
@@ -532,6 +496,8 @@ export const aliasPrefixMap = {
   'V': 'aliases',
   'N': 'nodeAliases',
 }
+export const TSE_CONTROL_PANEL = "tseControlPanel";
+
 export const FORMULA_VARIABLE_INPUT_ID = "formula-variable-input";
 export const UN_INITIALIZED_STATES = [
   "Uninitialized",
@@ -542,9 +508,9 @@ export const UN_INITIALIZED_STATES = [
 export const CALCULATE = "Calculate";
 export const RECALCULATE = "Recalculate";
 export const CONTEXT_CLICKED_FLAG = "contextClicked";
-export const TASK_UPGRADE_TYPE = ["Discontinued",'New','Add', 'Upgrade'];
+export const TASK_UPGRADE_TYPE = ["Discontinued", 'New', 'Add', 'Upgrade'];
 export const PROJECTS = "Projects"
-export const CUSTOM_PARAMS = ["V500A", "V10kA", "UrefN", "Ucmax","UrefdcN", "CCOVmax"];
+export const CUSTOM_PARAMS = ["V500A", "V10kA", "UrefN", "Ucmax", "UrefdcN", "CCOVmax"];
 export const TASK_AND_GATOR_UPGRADE_ACTIONS = ["AGGREGATOR_DISCONTINUED", "AGGREGATOR_UPGRADED", "AGGREGATOR_ADDED",
   "TASK_UPGRADED"];
 export const TASK_AND_GATOR_UPGRADE = {
@@ -559,7 +525,6 @@ export const CSS_MMNT_CONFIG = {
   empty: { width: 32 }
 };
 export const NODESELECTOR = "NodeSelector";
-export const GENERAL = "General";
 export const OneDimension = '1D';
 export const TwoDimension = '2D';
 
@@ -569,3 +534,5 @@ export const SETTINGS_LINKS = {
   DOCUMENTATION: "Documentation",
   WHATS_NEW: "What's new"
 };
+
+

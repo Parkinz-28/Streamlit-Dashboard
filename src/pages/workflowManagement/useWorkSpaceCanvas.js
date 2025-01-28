@@ -39,6 +39,8 @@ import {
     ACTIVE,
     CALCULATE,
     CONTEXT_CLICKED_FLAG,
+    STRING,
+    NEWVERSION,
     RECALCULATE,
 } from "@core/constants";
 import {
@@ -1690,7 +1692,7 @@ const useWorkSpaceCanvas = () => {
                 dispatch(setShowVersionPopup(versionValue));
                 dispatch(controlPanelClose());
                 setVersionValue();
-            } else if (studyOrStageLabel === t("WorkSpace.newVersion")) {
+            } else if (studyOrStageLabel === NEWVERSION) {
                 dispatch(setSelectedDropdownVersion(versionValue));
                 dispatch(setMajorVersion(versionValue));
                 dispatch(controlPanelClose());
@@ -1720,7 +1722,7 @@ const useWorkSpaceCanvas = () => {
                 dispatch(setShowVersionPopup(versionValue));
                 dispatch(controlPanelClose());
             }
-            if (studyOrStageLabel === t("WorkSpace.newVersion")) {
+            if (studyOrStageLabel === NEWVERSION) {
                 dispatch(setSelectedDropdownVersion(versionValue));
                 dispatch(setMajorVersion(versionValue));
                 dispatch(controlPanelClose());
@@ -1758,7 +1760,7 @@ const useWorkSpaceCanvas = () => {
                     setAddText(false);
                 }
                 if (ref.current && !ref.current.contains(event.target) && !NodeType) {
-                    let className = typeof event?.target?.className === 'string' ? event.target.className.split(" ") : [];
+                    let className = typeof event?.target?.className === STRING ? event.target.className.split(" ") : [];
                     let filteredClasses = className.filter((data) => data === TEXT_NODE_FONT_SIZE);
 
                     if (filteredClasses.length === 0) {
@@ -1774,7 +1776,7 @@ const useWorkSpaceCanvas = () => {
     }
     
     useEffect(() => {
-        if ((studyOrStageLabel === t("WorkSpace.newVersion") || clicked.isTextLabelClicked || workSpaceSliceInfo.isDashboardButtonClicked)) {
+        if ((studyOrStageLabel === NEWVERSION || clicked.isTextLabelClicked || workSpaceSliceInfo.isDashboardButtonClicked)) {
             handleConfirmationModal()
         }
     }, [studyOrStageLabel, clicked.isTextLabelClicked, workSpaceSliceInfo.isDashboardButtonClicked]);

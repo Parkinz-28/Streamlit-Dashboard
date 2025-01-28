@@ -2,7 +2,6 @@ import { Arrester_Table_First_Step, GENERAL_INPUTS } from '@core/constants'
 import React, { useState } from 'react';
 import styles from './styles';
 import { useDispatch, useSelector } from 'react-redux';
-import { useTranslation } from 'react-i18next';
 import { HvButton, HvOverflowTooltip, HvTypography } from '@hitachivantara/uikit-react-core';
 import { ICONS } from '@assets/icons/icons';
 import { defaultAppStyles } from '@core/themes/defaultAppStyles';
@@ -12,7 +11,6 @@ import PropTypes from "prop-types";
 
 const ArresterTextboxDisplay = (props) => {
   const {groupKey, parameterKey, readOnly} = props;
-  const {t} = useTranslation();
   const appStyles = defaultAppStyles;
   const styling = styles;
   const dispatch = useDispatch();
@@ -22,7 +20,7 @@ const ArresterTextboxDisplay = (props) => {
   const inputMetaDataDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.InputMetadata);
   const initParameterData = useSelector((store) => store.workspaceStore.canvas.selectedNode.Input.initInputValues);
   const handleArresterBtnClick = (page) => {
-    if (page === t("ControlPanel.Arrester_Table_First_Step")) {
+    if (page === Arrester_Table_First_Step) {
       dispatch(setInitArresterInputData(JSON.parse(JSON.stringify(initParameterData))));
       dispatch(setToggleTableArresterWindow(false));
     }

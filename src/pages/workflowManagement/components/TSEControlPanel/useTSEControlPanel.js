@@ -50,7 +50,7 @@ const useTSETaskControlPanel = (props) => {
   const {label, description, taskId, taskName, nodeExecutionStatus, nodeDetails} = useSelector(getNodeDetails);
   const controlPanelType  =  useSelector((state) => state.workspaceStore.canvas.selectedNode?.additional_configuration?.ControlPanelType);
   const isTseControlPanel = controlPanelType === TSE_CONTROL_PANEL;
-  const [isEdit, setIsEdit] = useState(nodeExecutionStatus === t("Global.Success"));
+  const [isEdit, setIsEdit] = useState(nodeExecutionStatus === MARK_SUCCESS);
 
   const [taskHistory] = useMutation(TASK_INSTANCE_HISTORY);
   const [markAsCompleted] = useMutation(MARK_AS_COMPLETED);
@@ -288,7 +288,7 @@ const useTSETaskControlPanel = (props) => {
         }
       })
       setIsCalculating(false);
-      setIsEdit(res?.data?.get_task_instance_data[0]?.current_status === t("Global.Success"))
+      setIsEdit(res?.data?.get_task_instance_data[0]?.current_status === MARK_SUCCESS )
       dispatch(setNodeExecutionStatus(res?.data?.get_task_instance_data[0]?.current_status));
       dispatch(updateNodeStatusObject({ id: taskInstanceId, status: res?.data?.get_task_instance_data[0]?.current_status }));
 
