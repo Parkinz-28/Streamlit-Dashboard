@@ -151,7 +151,7 @@ const styles = {
     },
   }),
   warningErrorStylefreeWidth: css({
-    width: "100%",
+    width: "100% !important",
     "& .HvBaseInput-inputRoot": {
       width: "100% !important",
     },

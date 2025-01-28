@@ -15,6 +15,7 @@ import { Fail } from "@hitachivantara/uikit-react-icons";
 import { HvTextAreaWrapper, HvCheckBoxWrapper, HvButtonWrapper, HvInputWrapper, HvEmptyStateWrapper, HvDropdownWrapper } from '@core/controls/Wrappers';
 import { AccessData, AccessType } from '@core/controlAccessIds';
 import { css } from '@emotion/css';
+import { STRING_CONSTANT } from '@core/constants';
 
 const styles ={
   dialog_style: css({
@@ -169,7 +170,7 @@ const NewParameterView = (props) => {
     onCheckClick
   } = useNewParameter(props);
   
-  const flag = dataType === t("Parameters.String") ? true :false;
+  const flag = dataType === STRING_CONSTANT
   return (
     <HvDialog
       className={classes.dialog_style}

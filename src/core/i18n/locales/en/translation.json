@@ -267,7 +267,11 @@
     "DiscardedDraft": "Discarded draft",
     "TaskCopied": "Task copied from ",
     "AggregatorInclude": "Aggregator included in canvas creation",
-    "TaskInclude": "Task included in canvas creation"
+    "TaskInclude": "Task included in canvas creation",
+    "AddedTasks": "Added task(s)",
+    "AddedParameters": "Added parameter(s)",
+    "DeletedTasks": "Deleted task(s)",
+    "DeletedParameters": "Deleted parameter(s)"
   },
   "DataBinding": {
     "BindingTitle": "Data Binding to ",
@@ -389,7 +393,9 @@
     "DeleteParameter": "Delete Parameter",
     "ExportExcel": "Export to excel",
     "ExportToExcel": "Export Table to Excel",
-    "NoSources": "No sources"
+    "NoSources": "No sources",
+    "UpgradeAvailable": "Upgrade available",
+    "CurrentVersion": "Current version"
   },
   "GatorModel": {
     "NoTableData": "No table data",
@@ -583,6 +589,7 @@
   },
   "Global": {
     "All": "All",
+    "Edit": "Edit",
     "ReleaseNotes": "Release Notes",
     "Name": "Name*",
     "Configuration": "Configuration",

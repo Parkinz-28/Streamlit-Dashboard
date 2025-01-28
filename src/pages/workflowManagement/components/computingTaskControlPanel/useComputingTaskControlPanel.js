@@ -1,12 +1,11 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { useTranslation } from 'react-i18next';
 import { useMsal } from "@azure/msal-react";
 import { useSearchParams } from 'react-router-dom';
-import { useLazyQuery, useMutation, useSubscription } from "@apollo/client";
+import { useLazyQuery, useMutation } from "@apollo/client";
 
 import { GET_TASK_DETAILS, GET_TASK_DETAILS_OUTPUT } from "@core/services/dataService/workSpace/queries";
-import { GET_NODE_STATUS_ID } from "@core/services/dataService/workSpace/subscription.js";
 import { taskExecutionStatus } from "@core/enums";
 import { validateVectorGenerator, updateParameterValues, getModifiedMetaData } from '../vectorGenerator/vectorGeneratorUtil';
 import { DISCARD_DRAFT_CHANGES } from "@core/services/dataService/workSpace/mutations";
@@ -49,6 +48,7 @@ const useComputingTaskControlPanel = (props) => {
   const { isCanvasLocked } = useCanvasLocked();
   const additionalConfigurationDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.additional_configuration);
   const nodeStatus = useSelector((state) => state.workspaceStore.nodeStatusObject?.[taskInstanceId]);
+  const prevStatusRef = useRef(nodeStatus);    //Storing the initial state of the selected node
   const inputMetaDataDetails = useSelector((store) => store.workspaceStore.canvas.selectedNode?.InputMetadata);
 
   const isInputsHasAnyValidationErrors = useSelector((state) => state.workspaceStore.canvas.selectedNode?.Input?.isInputsHasAnyValidationErrors);
@@ -109,6 +109,7 @@ const useComputingTaskControlPanel = (props) => {
   const isDecommissioned = useSelector((state) => state.workspaceStore.canvas.selectedNode.versionDetails?.is_decommisioned ?? false);
   const isVectorValidationRequired = useSelector((state) => state.workspaceStore.canvas.selectedNode?.isVectorValidationRequired ?? false);
   const isArresterTask = useSelector((state) => !!state.workspaceStore.canvas.selectedNode.additional_configuration?.arresterConfiguration);
+  const latestVersionAvailable = useSelector((state) => state.workspaceStore.canvas.selectedNode.latestVersionAvailable);
 
   const getArresterAliasNames = gql`
         query getArresterAliasNames {
@@ -200,26 +201,6 @@ const useComputingTaskControlPanel = (props) => {
     }
   }, [nodeDetails]);
 
-  useSubscription(
-    GET_NODE_STATUS_ID,
-    {
-      variables: {
-        workspace_id: parseInt(currentWorkSpaceId),
-        task_instance_id: parseInt(taskInstanceId)
-      },
-      onData:(result) => {
-        let data = result.data.data.task_instance_execution?.[0];
-        let isCancelled = data?.execution_status === taskExecutionStatus.Cancelled
-        if (data && data !== undefined && data?.task_instance_id === parseInt(taskInstanceId)) {
-          setExecutionStatus(data?.execution_status);
-          if (data?.execution_status === taskExecutionStatus.Success || data?.execution_status === taskExecutionStatus.Failed || isCancelled) {
-            getTaskDetailsOutput(modelData.input);
-          }
-        }
-      }
-    }
-  );
-
   const getTaskData = async ()=>{
     await getTaskDetails({
       variables: {
@@ -289,6 +270,14 @@ const useComputingTaskControlPanel = (props) => {
     }).catch((err) => {
       setModelData(initialData);
     });
+  }
+
+  //Below condition to get the output data when nodeStatus is Success or Failed
+  if (nodeStatus !== prevStatusRef.current) {
+    if (nodeStatus === taskExecutionStatus.Success || nodeStatus === taskExecutionStatus.Failed) {
+      getTaskDetailsOutput(modelData.input);
+    }
+    prevStatusRef.current = nodeStatus;
   }
 
   /**
@@ -534,7 +523,8 @@ const useComputingTaskControlPanel = (props) => {
     setInputSearchText,
     isRecalculationNeeded,
     initiateRecalculation,
-    taskDescription
+    taskDescription,
+    latestVersionAvailable
   };
 };
 

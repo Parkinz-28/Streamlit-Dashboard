@@ -19,7 +19,8 @@ import {
   GUIUNIT,
   VALUE,
   GENERAL_INPUTS,
-  NODESELECTOR
+  NODESELECTOR,
+  ID
 } from "@core/constants";
 import { InputAdornment } from "@mui/material";
 import { useTranslation } from "react-i18next";
@@ -34,6 +35,7 @@ import { HvInputWrapper } from "@core/controls/Wrappers";
 import useControlPermissionService from "@core/controls/useControlPermissionService";
 import TaskSelectorDropdown from "./TaskSelectorDropdown";
 import useCanvasLocked from "@customHooks/useCanvasLocked";
+import { useSearchParams } from "react-router-dom";
 
 const ParameterTooltip = ({ title, children }) => (
   <HvTooltip title={<HvTypography>{title}</HvTypography>} placement="top-start">
@@ -155,7 +157,8 @@ const Parameter = (props) => {
   const { getControlPermission } = useControlPermissionService();
   const hasAccessPermission = getControlPermission(AccessData.inputPanelAccess.accessId);
   const unitColumnNotRequired =  useSelector((state) => state.workspaceStore.canvas.selectedNode.additional_configuration?.unitColumnNotRequiredForInputs ?? false);
-
+  const [searchParams] = useSearchParams();
+  const taskInstanceId = searchParams?.get(ID);
 
   const initInputValues = useSelector(
     (state) => state.workspaceStore.canvas.selectedNode.Input.initInputValues
@@ -205,10 +208,7 @@ const Parameter = (props) => {
     );
   };
 
-  const nodeStatus = useSelector(
-    (state) => state.workspaceStore.canvas.selectedNode.nodeStatus
-  );
-
+  const nodeStatus = useSelector((state) => state.workspaceStore.nodeStatusObject?.[taskInstanceId]);
   const currentExecutingStatus = Object.values(readOnlyExecutionStatus).includes(
     nodeStatus
   );

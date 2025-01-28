@@ -137,7 +137,7 @@ const ExportTseToExcel = (props) => {
     }),
     checkBoxContainer: css({
       borderBottom: `1px solid ${theme.colors.atmo4}`,
-      padding: "5px 16px 2px 75px",
+      padding: "5px 16px 2px 95px",
     }),
     checkBoxStyle: css({
       color: `${theme.colors.secondary} !important`,
@@ -155,6 +155,7 @@ const ExportTseToExcel = (props) => {
       left: '6px'
     }),
     controlLabel: css({
+      marginLeft: "-8px",
       marginRight: 0,
     }),
     exportBtn: css({
@@ -163,6 +164,12 @@ const ExportTseToExcel = (props) => {
     paramCheckboxContainer: css({
       borderBottom: `1px solid ${theme.colors.atmo4}`,
       padding: "5px 16px 0px 95px",
+    }),
+    accordionHeaderStyle: css({
+      whiteSpace: "nowrap",
+      width: "442px",
+      overflow: "hidden",
+      textOverflow: "ellipsis"
     })
   };
 
@@ -218,8 +225,8 @@ const ExportTseToExcel = (props) => {
               >
                 <HvGrid container spacing={0}>
                   <HvGrid item md={12} lg={12} xl={12}>
-                    <div className={styling.accordionHeaderStyle}>
-                      <HvTypography>
+                    <div>
+                      <HvTypography className={styling.accordionHeaderStyle} title={group.displayName}>
                         <FormControlLabel
                           aria-label="accordion"
                           onClick={(event) => {

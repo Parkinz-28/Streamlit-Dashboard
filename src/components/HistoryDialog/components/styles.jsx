@@ -153,6 +153,8 @@ export const styles = {
   taskAttempt: css({
     padding: "1px 4px 1px 4px",
     marginTop: "-2px",
+    marginRight: 4,
+    marginBottom:4,
     backgroundColor: theme.colors.atmo3,
   }),
   copyVersion: css({
@@ -291,6 +293,23 @@ export const styles = {
     flexWrap: "wrap",
     margin: "-15px 0px -15px 0px",
   }),
+  addParamorTaskStyle: css({
+    display: "flex",
+    flexWrap: "wrap",
+    margin: "0px 5px -15px 0px",
+  }),
+  editParameterStyle: css({
+    display: "flex",
+    flexDirection:"column",
+    flexWrap: "wrap",
+    margin: "0px 0px -15px 0px",
+  }),
+  taskNameorParamAlignment: css({
+    margin: "0px 0px 10px 28px",
+    display: "flex",
+    flexWrap: "wrap",
+  }),
+  
   TitleHistoryProjectNameStyle: css({
     margin: "0px 0px -18px 25px",
     display: "flex",

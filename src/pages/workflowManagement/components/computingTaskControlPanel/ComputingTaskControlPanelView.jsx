@@ -48,6 +48,8 @@ import { css } from "@emotion/css";
 import AddSourceButtonView from "../fileControlPanel/components/AddSourceButtonView";
 import FileInputOutputContainer from "../fileControlPanel/components/FileInputOutputContainer";
 import OutputSection from "./OutputSection";
+import UpgradeInfo from "@components/upgradeInfo/UpgradeInfo";
+import useControlPermissionService from "@core/controls/useControlPermissionService";
 
 function ComputingTaskControlPanelView(props) {
   const {
@@ -109,7 +111,8 @@ function ComputingTaskControlPanelView(props) {
     setInputSearchText,
     isRecalculationNeeded,
     initiateRecalculation,
-    taskDescription
+    taskDescription,
+    latestVersionAvailable
   } = useComputingTaskControlPanel(props);
 
   const isVectorGenerated =
@@ -399,6 +402,8 @@ function ComputingTaskControlPanelView(props) {
     }
   };
   const bannerDisplayed = isCanvasLocked ? classes.expandedWithBanner : classes.expanded;
+  const { getControlPermissionWithoutContextOutdated }=useControlPermissionService();
+  const hasPanelAccess  = getControlPermissionWithoutContextOutdated(AccessData.inputPanelAccess.accessId);
 
   const renderAutoBindButton = () => {
     return isAutoBindButtonVisible &&
@@ -578,7 +583,7 @@ function ComputingTaskControlPanelView(props) {
       return nodeStatus === taskExecutionStatus.Uninitialized ?
         (<AddSourceButtonView />) :
         (<FileInputOutputContainer
-          executionStatus={executionStatus}
+          executionStatus={nodeStatus}
           loadingInOut={loadingInOut}
           loadingOut={loadingOut} />)
     } else {
@@ -613,7 +618,7 @@ function ComputingTaskControlPanelView(props) {
         >
           <div
             className={
-              statusEqualityCheck(executionStatus, taskExecutionStatus.Success) && !loadingInOut
+              statusEqualityCheck(nodeStatus, taskExecutionStatus.Success) && !loadingInOut
                 ? classes.executionStatusBorder
                 : ""
             }
@@ -659,6 +664,9 @@ function ComputingTaskControlPanelView(props) {
               >
                 <Info />
               </HvTooltip>
+              {latestVersionAvailable && hasPanelAccess &&
+                <UpgradeInfo latestVersionAvailable={latestVersionAvailable} taskName={taskName} currentVersionNum={versionNum?.ts_version}/>
+              }
             </div>
             <div className={classes.calculateAlign}>
                 <div className ={classes.leftPanelHeader} >
@@ -708,7 +716,7 @@ function ComputingTaskControlPanelView(props) {
                       isEditParameterBtnVisible && (
                         <HvButtonWrapper
                           {...AccessData.inputPanelAccess}
-                          accessType={AccessType.enablement}
+                          accessType={AccessType.visibility}
                           id="edit-parameter-button"
                           variant="semantic"
                           startIcon={<List />}
@@ -731,7 +739,7 @@ function ComputingTaskControlPanelView(props) {
                 )}
                 {
                   !loadingInOut && !isLoading &&
-                  isRecalculationButtonVisible &&
+                  isRecalculationButtonVisible && hasPanelAccess &&
                   <div className={classes.recalculationBadge}>
                     <Fail/>
                     {t("Global.NewDataAvailable")}

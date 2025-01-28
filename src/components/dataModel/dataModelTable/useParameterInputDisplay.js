@@ -56,7 +56,6 @@ const useParameterInputDisplay = (props) => {
     })
   );
   const {general_inputs, sipl_and_lipl_inputs, inputParamDetails, initParamObject} =  useSelector(getNodeInput);
-    
   const getNodeDetails = createSelector(
     (state)=> state.workspaceStore.canvas.selectedNode?.nodeDetails,
     (nodeDetails) => ({

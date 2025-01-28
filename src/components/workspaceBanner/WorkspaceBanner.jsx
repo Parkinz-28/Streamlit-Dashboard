@@ -15,6 +15,9 @@ const styles = {
         "& .HvBannerActionContainer-actionsInnerContainer":  {
           marginTop: "0px"
         },
+        "& .HvBannerContent-actionsInnerContainer": {
+          marginTop: "0px"
+        },
     }),
     bannerTop:css({
         position:'relative',

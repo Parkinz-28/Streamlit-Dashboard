@@ -29,7 +29,8 @@ const initialState = {
     },
     isAddOrDeleteCol: false,
     autoScrollBar: "",
-    additionalConfData: null
+    additionalConfData: null,
+    latestVersionAvailable: ""
 };
 
 // helper fn to avoid code duplication
@@ -180,6 +181,9 @@ export const gatorSlice = createSlice({
       state.gatorPulledWorkspaceVersion = version;
       state.releaseNotes = releaseNotes;
       state.releaseStatus = releaseStatus;
+    },
+    setIsLatestVersionAvailable: (state,action) => {
+      state.latestVersionAvailable = action.payload
     },
     openAddEditColumn: (state, action) => {
       const { sourceName, description } = action.payload;
@@ -431,7 +435,8 @@ export const {
     setIsAddOrDeleteCol,
     setAutoScrollBar,
     createRow,
-    deleteRow
+    deleteRow,
+    setIsLatestVersionAvailable
 } = gatorSlice.actions;
 
 

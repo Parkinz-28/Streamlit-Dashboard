@@ -60,6 +60,7 @@ const initialState = {
     },
     selectedTextNode: null,
     selectedNode: {
+      latestVersionAvailable: "",
       recalculationNeeded: false,
       triggerSaveControlPanel: false,
       nodeDetails: {},
@@ -132,7 +133,7 @@ const initialState = {
   workspaceOutdated: false,
   isTaskUpgradeInProgress: false,
   batchUpgradeProgress: '',
-  batchUpgradeTransactionId:0
+  nodeMetaStatus: {}           //Storing isRecalculationNeeded, invalid, deletedSources for each task instance id
 };
 
 PropTypes.checkPropTypes(
@@ -232,6 +233,7 @@ export const workspaceSlice = createSlice({
         action.payload.additional_configuration;
       state.canvas.selectedNode.Input.default_Value =
         action.payload.default_value ||  {};
+      state.canvas.selectedNode.latestVersionAvailable = action.payload.upgrade_available?.latest_version ?? "";
       if (
         state?.canvas?.selectedNode?.InputMetadata?.aliases &&  Object.keys(state?.canvas?.selectedNode?.InputMetadata?.aliases).length
         && state?.selectedProject?.projectStatus !== ARCHIVED
@@ -537,6 +539,7 @@ export const workspaceSlice = createSlice({
     resetSelectedNode: (state, action) => {
       state.canvas.selectedNode = {
         ...state.canvas.selectedNode,
+        latestVersionAvailable:"",
         Input: {
           IsInputDirty: false,
           Input_jsonb: {},
@@ -728,14 +731,20 @@ export const workspaceSlice = createSlice({
       const { id, status } = action.payload;
       state.nodeStatusObject[id] = status;
     },
+    updateNodeMetaStatus: (state, action) => {
+      const { id, invalid, deletedSources, isRecalculationNeeded } = action.payload;
+      state.nodeMetaStatus[id] = {
+        invalid,
+        deletedSources,
+        isRecalculationNeeded,
+      };
+    },
     resetNodeStatusObject: (state) => {
       state.nodeStatusObject = {};
+      state.nodeMetaStatus = {};
     },
     setBatchUpgradeProgress:(state,action) => {
       state.batchUpgradeProgress = action.payload;
-    },
-    setBatchUpgradeTransactionId:(state,action) => {
-      state.batchUpgradeTransactionId = action.payload;
     },
     setInFileValue: (state, action) => {
       state.canvas.selectedNode.Input.IsInputDirty = true;
@@ -803,8 +812,8 @@ export const {
   setOutdatePopup,
   isWorkSpaceOutdated,
   setBatchUpgradeProgress,
-  setBatchUpgradeTransactionId,
-  setInFileValue
+  setInFileValue,
+  updateNodeMetaStatus
 } = workspaceSlice.actions;
 
 export default workspaceSlice.reducer;

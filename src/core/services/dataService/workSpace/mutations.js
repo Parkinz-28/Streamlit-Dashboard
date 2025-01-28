@@ -89,9 +89,9 @@ export const SAVE_DRAFT_NEW_CALCULATION = gql`
 }`
 
 export const DISCARD_DRAFT_CHANGES = gql`
-mutation DiscardDraft($workspace_id : Int!,$task_instance_id:Int!, $client_updated_at: String! )
+mutation DiscardDraft($workspace_id : Int!,$task_instance_id:Int!)
 {
-get_task_instance_data: fn_discard_draft(args:{workspaceid:$workspace_id,taskinstanceid:$task_instance_id, client_updated_at: $client_updated_at})
+get_task_instance_data: fn_discard_draft(args:{p_workspace_id:$workspace_id,p_task_instance_id:$task_instance_id})
 {
       workspace_id
       task_instance_id

@@ -37,7 +37,7 @@ const OutputSection = ({executionStatus, loadingInOut, loadingOut}) => {
   //declared all dependent initial here
   const taskInstanceId = searchParams?.get(ID);
   const nodeStatus = useSelector((state) => state.workspaceStore.nodeStatusObject?.[taskInstanceId]);
-  const outputLoader = executionStatus === taskExecutionStatus.Queued || executionStatus === taskExecutionStatus.Calculating || loadingInOut || loadingOut || outputUpdate;
+  const outputLoader = nodeStatus === taskExecutionStatus.Queued || nodeStatus === taskExecutionStatus.Calculating || loadingInOut || loadingOut || outputUpdate;
   const isFileProducer = additionalConfigurationDetails?.IsFileProducer;
   const isSearchParamRequired = !additionalConfigurationDetails?.isSearchParmetersNotRequired;
 
