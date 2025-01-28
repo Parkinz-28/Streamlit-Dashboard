@@ -66,9 +66,9 @@ import useSnackBarService from "@core/utilities/useSnackBarService";
 
 import { GET_PROJECT_SELECTED_STUDIES, GET_PROJECT_NAME, GET_WORKSPACE_DETAIL, GET_ALL_PROJECT_ID }
     from "@core/services/dataService/workSpace/queries.js";
-import { UPDATE_TIME_SUBSCRIPTION, CONTEXT_UPDATE_STATUS, GET_EDGES, TASK_UPGRADE_PROGRESS } from "@core/services/dataService/workSpace/subscription";
+import { UPDATE_TIME_SUBSCRIPTION, CONTEXT_UPDATE_STATUS, GET_EDGES, TASK_UPGRADE_PROGRESS, GET_NODE_STATUS_ID } from "@core/services/dataService/workSpace/subscription";
 import { displayTemplates, loadSelectedStudies, resetTemplates, updateSelectedStudyId, cancelTemplate } from "@components/predefinedTemplates/store/predefinedTemplatesSlice.js";
-import { setSelectedNodeDetails, setWorkSpaceData, setControlPanelDirty, addingNodeToWorkspace, setInitialNodesData, confirmtionModalPopup, updateIsPublished, updateNavigationNodeDetails, setselectedNodeId, setArresterError, loadProjectDetails, setStationData, setOpenOutdatedContextPopup, controlPanelOpen, controlPanelClose, resetSelectedNode, setPossibleSources, initiateCalculation, resetCalculationTrigger, resetNodeStatusObject, setOutdatePopup, setIsTaskUpgradeInProgress, setBatchUpgradeProgress, setIsContextOutdated ,updateNodeStatusObject } from "./components/store/workspaceSlice";
+import { setSelectedNodeDetails, setWorkSpaceData, setControlPanelDirty, addingNodeToWorkspace, setInitialNodesData, confirmtionModalPopup, updateIsPublished, updateNavigationNodeDetails, setselectedNodeId, setArresterError, loadProjectDetails, setStationData, setOpenOutdatedContextPopup, controlPanelOpen, controlPanelClose, resetSelectedNode, setPossibleSources, initiateCalculation, resetCalculationTrigger, resetNodeStatusObject, setOutdatePopup, setIsTaskUpgradeInProgress, setBatchUpgradeProgress, setIsContextOutdated, updateNodeStatusObject, updateNodeMetaStatus } from "./components/store/workspaceSlice";
 import { setAggregatorPanelDirty } from '@pages/workflowManagement/components/gatorTaskControlPanel/store/gatorSlice';
 
 import { GET_USER_ROLE_PRIVILEGES } from "@core/services/dataService/role/queries";
@@ -219,6 +219,35 @@ const useWorkSpaceCanvas = () => {
     const isNonCalculatableTask = useSelector((state) => state.workspaceStore.canvas.selectedNode.additional_configuration?.isNonCalculatableTask ?? false);
 
     useSubscription(
+        GET_NODE_STATUS_ID,
+        {
+          variables: {
+            workspace_id: currentWorkspace?.workspaceId || workSpaceSliceInfo.workSpaceId,
+          },
+          ignoreResults:true,
+          onData: (res) => {
+            const responseObject = res?.data?.data?.task_instance_execution;
+            responseObject?.forEach((node) => {
+              dispatch(
+                updateNodeStatusObject({
+                  id: node.task_instance_id,
+                  status: node.latest_execution?.execution_status
+                })
+              );
+              dispatch(
+                updateNodeMetaStatus({
+                  id: node.task_instance_id,
+                  invalid: node.task_instance.invalid,
+                  deletedSources: node.task_instance.deleted_sources,
+                  isRecalculationNeeded: node.task_instance.is_recalculation_needed
+                })
+              );
+            });
+          }
+        }
+      );
+
+    useSubscription(
         UPDATE_TIME_SUBSCRIPTION,
         {
           variables: {
@@ -272,7 +301,6 @@ const useWorkSpaceCanvas = () => {
                   res.data.data.fn_batch_upgrade_progress[0].progress;
                 const { cancelled, queued, success, total_count, in_progress } =
                   progress;
-                  console.log("workspace canvas",res);
                 if (cancelled > 0 && isTaskUpgradeInProgress) {
                   displayErrorSnackBar(t("SnackBar.NodeUpgradesCancelled"));
                   dispatch(setIsTaskUpgradeInProgress(false));

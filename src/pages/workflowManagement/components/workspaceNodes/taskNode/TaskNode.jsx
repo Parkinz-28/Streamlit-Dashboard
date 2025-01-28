@@ -53,7 +53,6 @@ const SpinnerAnimation = keyframes`
 
 const TaskNode = (props) => {
   const {
-    statusData,
     disabled,
     border,
     onDoubleClick,
@@ -72,21 +71,17 @@ const TaskNode = (props) => {
     getControlPermission,
   } = useTaskNode(props);
 
-  //const nodeExecutionStatus =   useSelector((state) => state.workspaceStore.nodeStatusObject[props.id])
-  // const success = nodeExecutionStatus === taskExecutionStatus.Success;
-  // const fail = nodeExecutionStatus === taskExecutionStatus.Failed;
-  // const queued = nodeExecutionStatus === taskExecutionStatus.Queued;
-  // const nodeStatus = nodeExecutionStatus ?? props?.data?.default_status;
-  const success = "Success";
-  const fail = "Failed";
-  const queued = "Queued";
-  const nodeStatus = "New";
+  const nodeExecutionStatus = useSelector((state) => state.workspaceStore.nodeStatusObject[props.id]);
+  const success = nodeExecutionStatus === taskExecutionStatus.Success;
+  const fail = nodeExecutionStatus === taskExecutionStatus.Failed;
+  const queued = nodeExecutionStatus === taskExecutionStatus.Queued;
+  const nodeStatus = nodeExecutionStatus ?? props?.data?.default_status;
+
   const { isCanvasLocked } = useCanvasLocked();
-//   const nodeData = statusData?.task_instance_execution[0]?.task_instance;
-// console.log(nodeData);
-//   const isDeleted = useMemo(() => {
-//     return nodeData?.deleted_sources?.some((node) => node.source_node_id !== null);
-//   }, [statusData]);
+  const nodeData = useSelector(state => state.workspaceStore.nodeMetaStatus[props.id]);
+  const isDeleted = useMemo(() => {
+    return nodeData?.deletedSources?.some((node) => node.source_node_id !== null);
+  }, [nodeData]);
   const styles = {
     executedStyle: css({
       position:"relative",
@@ -308,22 +303,22 @@ const TaskNode = (props) => {
         }`;
   }
 
-  const invalidMetadata = statusData?.task_instance_execution?.[0]?.invalid?.length > 0 &&
-  findDuplicateORStationTaggingError(statusData?.task_instance_execution?.[0]?.invalid, TASK_STATUS_METADETA);
+  const invalidMetadata = nodeData?.invalid?.length > 0 &&
+  findDuplicateORStationTaggingError(nodeData?.invalid, TASK_STATUS_METADETA);
 
-  const invalidDuplicateData =  (statusData?.task_instance_execution?.[0]?.invalid?.length > 0 && findDuplicateORStationTaggingError(statusData?.task_instance_execution?.[0]?.invalid, TASK_STATUS_DUPLICATE));
+  const invalidDuplicateData =  (nodeData?.invalid?.length > 0 && findDuplicateORStationTaggingError(nodeData?.invalid, TASK_STATUS_DUPLICATE));
 
   const badgeDisplay = () => {
     const overallData = [];
     let badgeColor = "";
-    // if (nodeData?.is_recalculation_needed && !queued) {
-    //   badgeColor = theme.colors.warning_120;
-    //   overallData.unshift({
-    //     headingColor: theme.colors.warning_120,
-    //     heading: t("Global.NewDataAvailable"),
-    //     text: t("TaskNode.NewDataAvailableForNode"),
-    //   });
-    // }
+    if (nodeData?.isRecalculationNeeded && !queued) {
+      badgeColor = theme.colors.warning_120;
+      overallData.unshift({
+        headingColor: theme.colors.warning_120,
+        heading: t("Global.NewDataAvailable"),
+        text: t("TaskNode.NewDataAvailableForNode"),
+      });
+    }
     if (invalidDuplicateData) {
       badgeColor = theme.colors.brand;
       overallData.unshift({
@@ -457,6 +452,7 @@ const TaskNode = (props) => {
 
 TaskNode.propTypes = {
   data: PropTypes.object,
+  id: PropTypes.number
 };
 
 export default React.memo(TaskNode);

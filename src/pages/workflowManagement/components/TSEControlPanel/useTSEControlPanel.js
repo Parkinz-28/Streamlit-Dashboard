@@ -88,21 +88,18 @@ const useTSETaskControlPanel = (props) => {
     taskResData();
   }, [historyParamId])
 
-  const { data: statusData, loading: statusLoading } = useSubscription(
+  useSubscription(        //TO-DO : remove subscription
     GET_NODE_STATUS_ID,
     {
       variables: {
-        workspace_id: parseInt(workSpaceId),
-        task_instance_id: parseInt(taskInstanceId)
+        workspace_id: parseInt(workSpaceId)
       },
+      onData: (res) => {
+        let id = parseInt(taskInstanceId);
+        setExecutionStatus(res?.data?.data?.task_instance_execution[id]?.execution_status);
+      }
     }
   );
-
-  useEffect(() => {
-    if (!statusLoading && statusData && statusData?.task_instance_execution !== undefined && statusData?.task_instance_execution[0]?.task_instance_id === parseInt(taskInstanceId)) {
-      setExecutionStatus(statusData?.task_instance_execution[0]?.execution_status);
-    }
-  }, [statusData, statusLoading]);
 
   useEffect(() => {
     if (shouldTriggerCalculation) {
