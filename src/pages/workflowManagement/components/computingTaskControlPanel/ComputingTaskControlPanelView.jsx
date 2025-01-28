@@ -49,6 +49,7 @@ import AddSourceButtonView from "../fileControlPanel/components/AddSourceButtonV
 import FileInputOutputContainer from "../fileControlPanel/components/FileInputOutputContainer";
 import OutputSection from "./OutputSection";
 import UpgradeInfo from "@components/upgradeInfo/UpgradeInfo";
+import useControlPermissionService from "@core/controls/useControlPermissionService";
 
 function ComputingTaskControlPanelView(props) {
   const {
@@ -401,6 +402,8 @@ function ComputingTaskControlPanelView(props) {
     }
   };
   const bannerDisplayed = isCanvasLocked ? classes.expandedWithBanner : classes.expanded;
+  const { getControlPermissionWithoutContextOutdated }=useControlPermissionService();
+  const hasPanelAccess  = getControlPermissionWithoutContextOutdated(AccessData.inputPanelAccess.accessId);
 
   const renderAutoBindButton = () => {
     return isAutoBindButtonVisible &&
@@ -661,7 +664,7 @@ function ComputingTaskControlPanelView(props) {
               >
                 <Info />
               </HvTooltip>
-              {latestVersionAvailable && 
+              {latestVersionAvailable && hasPanelAccess &&
                 <UpgradeInfo latestVersionAvailable={latestVersionAvailable} taskName={taskName} currentVersionNum={versionNum?.ts_version}/>
               }
             </div>
@@ -713,7 +716,7 @@ function ComputingTaskControlPanelView(props) {
                       isEditParameterBtnVisible && (
                         <HvButtonWrapper
                           {...AccessData.inputPanelAccess}
-                          accessType={AccessType.enablement}
+                          accessType={AccessType.visibility}
                           id="edit-parameter-button"
                           variant="semantic"
                           startIcon={<List />}
@@ -736,7 +739,7 @@ function ComputingTaskControlPanelView(props) {
                 )}
                 {
                   !loadingInOut && !isLoading &&
-                  isRecalculationButtonVisible &&
+                  isRecalculationButtonVisible && hasPanelAccess &&
                   <div className={classes.recalculationBadge}>
                     <Fail/>
                     {t("Global.NewDataAvailable")}

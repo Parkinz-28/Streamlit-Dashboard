@@ -18,6 +18,8 @@ import TaskUpgradeNodeList from "./TaskUpgradeNodeList";
 import { css } from "@emotion/css";
 import { DISCONTINUE_TABLE, NEW_TABLE } from "@core/constants";
 import PropTypes from "prop-types";
+import useControlPermissionService from "@core/controls/useControlPermissionService";
+import { AccessData } from '@core/controlAccessIds';
 
 const styles = {
   dialogPopUp: css({
@@ -83,6 +85,8 @@ const TaskUpgrade = (props) => {
 
   const { t } = useTranslation();
   const styling = styles;
+  const { getControlPermissionWithoutContextOutdated }=useControlPermissionService();
+  const hasUpgradePermission  = getControlPermissionWithoutContextOutdated(AccessData.upgradeCanvasNodesBtn.accessId);
 
   return (
     <HvDialog
@@ -174,6 +178,7 @@ const TaskUpgrade = (props) => {
           id="upgrade"
           variant="primary"
           onClick={handleUpgradeBtnClick}
+          disabled={!hasUpgradePermission}
         >
           {t("Buttons.SubmitBtnLabel")}
         </HvButton>
