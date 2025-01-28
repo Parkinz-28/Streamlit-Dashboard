@@ -6,12 +6,12 @@ import { createSelector } from "@reduxjs/toolkit";
 import { useLazyQuery, useMutation, useSubscription } from "@apollo/client";
 import { taskExecutionStatus } from "@core/enums";
 import { DEFAULTVECTORTABNAME, MARK_SUCCESS,TSE_CONTROL_PANEL, EXPORT_TABLE_TO_EXCEL, HISTORY, EXPAND, ID, MCA } from "@core/constants";
-import { MARK_AS_COMPLETED, TASK_INSTANCE_HISTORY } from "@core/services/dataService/workSpace/mutations";
-import { GET_TASK_DETAILS, GET_LAST_AUDIT_SEEN } from "@core/services/dataService/workSpace/queries";
+import { MARK_AS_COMPLETED } from "@core/services/dataService/workSpace/mutations";
+import { GET_TASK_DETAILS } from "@core/services/dataService/workSpace/queries";
 import { GET_NODE_STATUS_ID } from "@core/services/dataService/workSpace/subscription.js";
 import { cleanInput } from "@core/utilities/clearInput";
 import { setPropValue } from "@core/utilities/dataModelUtilities";
-import { openProjectHistoryDialog, setOpenTaskHistoryView, setTaskData, setTaskResponse, setTaskInitialData, setTaskLastSeen, setHistoryTitle, setTaskComponentName } from "@components/HistoryDialog/store/projectHistorySlice";
+import { openProjectHistoryDialog } from "@components/HistoryDialog/store/projectHistorySlice";
 import { updateSelectedNodeInputDetails, updateTaskDetails, resetSelectedNode, setNodeExecutionStatus, initiateCalculation,updateNodeStatusObject, resetCalculationTrigger, callSaveDraft, controlPanelClose, setSelectedNodeDetails,setControlPanelDirty} from "@pages/workflowManagement/components/store/workspaceSlice";
 import useCanvasLocked from "@customHooks/useCanvasLocked";
 
@@ -52,10 +52,8 @@ const useTSETaskControlPanel = (props) => {
   const isTseControlPanel = controlPanelType === TSE_CONTROL_PANEL;
   const [isEdit, setIsEdit] = useState(nodeExecutionStatus === MARK_SUCCESS);
 
-  const [taskHistory] = useMutation(TASK_INSTANCE_HISTORY);
   const [markAsCompleted] = useMutation(MARK_AS_COMPLETED);
 
-  const [GetLastAuditSeen] = useLazyQuery(GET_LAST_AUDIT_SEEN, { fetchPolicy: 'no-cache' });
   const [getTaskDetails, { loading: loadingInOut }] = useLazyQuery(GET_TASK_DETAILS, { fetchPolicy: 'no-cache' });
 
   const historyParamId = searchParams?.get(HISTORY);
@@ -75,47 +73,15 @@ const useTSETaskControlPanel = (props) => {
     }
   }, [nodeDetails]);
   
-  const LastSeenData = async () => {
-    try {
-      const res = await GetLastAuditSeen({
-      variables: {
-        workspaceId: workSpaceId,
-        taskInstanceId: taskInstanceId
-      },
-      fetchPolicy: 'network-only'
-    })
-      dispatch( setTaskInitialData(res?.data?.task_instance_audit_seen?.length))
-      dispatch(setTaskLastSeen(res?.data?.task_instance_audit_seen[0].last_audit_id_seen))
-   }catch(error){}
-    };
-
-  const taskInstanceHistory = async() => {
-    try {
-      const res = await taskHistory({
-      variables: {
-        task_instance_id: taskInstanceId,
-        workspace_id : workSpaceId
-      },
-      fetchPolicy: 'network-only'
-    });
-      dispatch(setTaskData(res?.data?.fn_get_task_instance_audit))
-    }catch(error){} 
-  };
-
   useEffect(() => {
     const taskResData = async () => {
       if(historyParamId && taskInstanceId !==  null){
         try {
-          dispatch(setTaskResponse(true))
           dispatch(openProjectHistoryDialog(true)); 
           dispatch(setOpenTaskHistoryView(true));
           dispatch(setTaskComponentName(MCA));
           dispatch(setHistoryTitle(t("ControlPanel.TaskHistoryLabel")))
-          await LastSeenData();
-          await taskInstanceHistory();
         }catch(error){
-        }finally{
-          dispatch(setTaskResponse(false))
         }
        } 
     };

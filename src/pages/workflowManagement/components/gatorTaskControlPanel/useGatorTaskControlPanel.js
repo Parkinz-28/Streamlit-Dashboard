@@ -13,16 +13,15 @@ import { isDimensionsAllowed } from "@core/utilities/dataModelUtilities";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 
 import {
-  GET_AGGREGATOR_DATA ,GET_LAST_AGG_AUDIT_SEEN
+  GET_AGGREGATOR_DATA 
 } from "@core/services/dataService/workSpace/queries";
-import { SAVE_AGGREGATOR_DATA, AGG_INSTANCE_HISTORY, RESET_AGGREGATOR_DATA } from "@core/services/dataService/workSpace/mutations";
+import { SAVE_AGGREGATOR_DATA, RESET_AGGREGATOR_DATA } from "@core/services/dataService/workSpace/mutations";
 import { getToken } from "@core/services/authService/authService";
 import { utilityServiceApiRequest } from "@core/services/authService/authConfig";
 import { postFormulaEvaluationRequest } from "@core/services/executionService/formulaEvaluationRequest";
 
 import useDisplayMessage from "@components/dataModel/autoBind/autobind.utils";
 import { displayAutoBind, closeAutoBind, loadTargetDetails } from "@components/dataModel/autoBind/store/autoBindSlice";
-import { openProjectHistoryDialog, setOpenTaskHistoryView, setTaskComponentName, setTaskData, setTaskResponse, setTaskInitialData, setTaskLastSeen, setHistoryTitle } from "@components/HistoryDialog/store/projectHistorySlice";
 import { setAggregatorPanelDirty, resetAggregatorErrors, setReleaseNotesAndVersion, setIsAddOrDeleteCol, setIsLatestVersionAvailable } from '@pages/workflowManagement/components/gatorTaskControlPanel/store/gatorSlice';
 
 import { setAdditionalConfData, setGatorRenderData, setGatorValuesData, setAggregatorMetaData, updatedBindingValuesinAggIntTable, saveGatorData } from "./store/gatorSlice";
@@ -108,9 +107,7 @@ const useGatorTaskControlPanel = (props) => {
     }
   }
   );
-  const [taskHistory] = useMutation(AGG_INSTANCE_HISTORY);
 
-  const [GetLastAuditSeen] = useLazyQuery(GET_LAST_AGG_AUDIT_SEEN, { fetchPolicy: 'no-cache' });
   const [getAggregatorData] = useLazyQuery(
     GET_AGGREGATOR_DATA,
     { fetchPolicy: "no-cache" }
@@ -145,48 +142,13 @@ const useGatorTaskControlPanel = (props) => {
     }
   }, []);
 
-  const lastSeenData = async () => {
-    try {
-      const res = await GetLastAuditSeen({
-      variables: {
-        aggregator_instance_id: aggInstanceId,
-        workspaceId: workSpaceId
-      },
-      fetchPolicy: 'network-only'
-    })
-      dispatch(setTaskInitialData(res?.data?.aggregator_instance_audit_seen?.length))
-      dispatch(setTaskLastSeen(res?.data?.aggregator_instance_audit_seen[0].last_audit_id_seen))
-   }catch(error){}
-    };
-
-  const taskInstanceHistory = async() => {
-    try { 
-      const res = await taskHistory({
-      variables: {
-        aggregator_instance_id: aggInstanceId,
-        workspace_id : workSpaceId
-      },
-      fetchPolicy: 'network-only'
-    });
-      dispatch(setTaskData(res?.data?.fn_get_aggregator_instance_audit))
-    }catch(error){} 
-  };
-
   useEffect(() => {
-    const taskResData = async () => {
+    const taskResData = () => {
       if(historyParamId){
-        try {
-          dispatch(setTaskResponse(true))
           dispatch(openProjectHistoryDialog(true)); 
           dispatch(setOpenTaskHistoryView(true));
           dispatch(setTaskComponentName(AGGREGATOR[1]))
           dispatch(setHistoryTitle(t("ControlPanel.TaskHistoryLabel")))
-          await lastSeenData();
-          await taskInstanceHistory();
-        }catch(error){
-        }finally{
-          dispatch(setTaskResponse(false))
-        }
        } 
     };
     taskResData();

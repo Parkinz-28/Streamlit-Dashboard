@@ -267,7 +267,11 @@
     "DiscardedDraft": "Discarded draft",
     "TaskCopied": "Task copied from ",
     "AggregatorInclude": "Aggregator included in canvas creation",
-    "TaskInclude": "Task included in canvas creation"
+    "TaskInclude": "Task included in canvas creation",
+    "AddedTasks": "Added task(s)",
+    "AddedParameters": "Added parameter(s)",
+    "DeletedTasks": "Deleted task(s)",
+    "DeletedParameters": "Deleted parameter(s)"
   },
   "DataBinding": {
     "BindingTitle": "Data Binding to ",

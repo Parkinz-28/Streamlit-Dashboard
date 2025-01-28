@@ -4,18 +4,17 @@ import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { useMsal } from "@azure/msal-react";
-import { useMutation, useLazyQuery } from "@apollo/client";
+import { useMutation } from "@apollo/client";
 import { taskExecutionStatus } from "@core/enums";
 import { EXPORT_TO_CSV, DOWNLOAD_ASSETS, TASK_HISTORY, EXPAND, HISTORY, ID } from "@core/constants";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { getToken } from "@core/services/authService/authService";
-import { REQUEST_CANCELLATION, SAVE_DRAFT_NEW_CALCULATION, TASK_INSTANCE_HISTORY } from "@core/services/dataService/workSpace/mutations";
+import { REQUEST_CANCELLATION, SAVE_DRAFT_NEW_CALCULATION } from "@core/services/dataService/workSpace/mutations";
 import { utilityServiceApiRequest } from "@core/services/authService/authConfig";
 import { callSaveDraft } from "@pages/workflowManagement/components/store/workspaceSlice";
+import { setOpenTaskHistoryView, setHistoryTitle, openProjectHistoryDialog } from "@components/HistoryDialog/store/projectHistorySlice";
 import { setWorkspaceUpdatedAt } from "@pages/workflowManagement/workspaceManagementSlice";
-import { openProjectHistoryDialog, setOpenTaskHistoryView, setTaskData, setTaskResponse, setTaskInitialData, setTaskLastSeen, setHistoryTitle } from "@components/HistoryDialog/store/projectHistorySlice";
 import { formulaEvaluationWrapperRequest } from "@core/services/executionService/formulaEvaluationRequest";
-import { GET_LAST_AUDIT_SEEN } from "@core/services/dataService/workSpace/queries";
 import useDataProcessing from "@customHooks/useDataProcessing";
 import useCanvasLocked from "@customHooks/useCanvasLocked";
 
@@ -25,10 +24,8 @@ const useCalculateButton = (props) => {
   const dispatch = useDispatch();
   const { displayErrorSnackBar } = useSnackBarService();
   const [searchParams, setSearchParams] = useSearchParams();
-  const [taskHistory] = useMutation(TASK_INSTANCE_HISTORY);
   const [updateWorkSpace] = useMutation(REQUEST_CANCELLATION);
   const [NewCalculation] = useMutation(SAVE_DRAFT_NEW_CALCULATION);
-  const [GetLastAuditSeen] = useLazyQuery(GET_LAST_AUDIT_SEEN, { fetchPolicy: 'no-cache' });
   const [calculating, setCalculating] = useState(false);
   const [executionStatus, setExecutionStatus] = useState(props?.executionStatus);
   const [isDownloadDialogOpened, setIsDownloadDialogOpened] = useState(false);
@@ -73,47 +70,13 @@ const useCalculateButton = (props) => {
       setCalculateClicked(false);
     }
   },[isInputsHasAnyValidationErrors])
-
-  const taskInstanceHistory = async() => {
-    try { 
-      const res = await taskHistory({
-      variables: {
-        task_instance_id: taskInstanceId,
-        workspace_id : currentWorkSpaceId
-      },
-      fetchPolicy: 'network-only'
-    });
-      dispatch(setTaskData(res?.data?.fn_get_task_instance_audit))
-    }catch(error){} 
-  };
   
-  const LastSeenData = async () => {
-    try {
-      const res = await GetLastAuditSeen({
-      variables: {
-        workspaceId: currentWorkSpaceId,
-        taskInstanceId: taskInstanceId
-      },
-      fetchPolicy: 'network-only'
-    })
-      dispatch(setTaskInitialData(res?.data?.task_instance_audit_seen?.length))
-      dispatch(setTaskLastSeen(res?.data?.task_instance_audit_seen[0].last_audit_id_seen))
-    }catch(error){ }
-    };
-
   useEffect(() => {
-    const taskResData = async () => {
+    const taskResData = () => {
       if(historyParamId){
-        try {
-          dispatch(setTaskResponse(true))
           dispatch(openProjectHistoryDialog(true));
           dispatch(setOpenTaskHistoryView(true));
           dispatch(setHistoryTitle(t("ControlPanel.TaskHistoryLabel")))
-          await LastSeenData();
-          await taskInstanceHistory();
-        }finally{
-          dispatch(setTaskResponse(false))
-        }
        } 
     };
     taskResData();
@@ -169,7 +132,7 @@ const useCalculateButton = (props) => {
   const onDownloadClick = (item) => {
     setSelectOption(item.name);
     if (item.name == TASK_HISTORY) {
-      setSearchParams({expand: expandParamLabel, id: taskInstanceId,  history: "1"})
+      setSearchParams({expand: expandParamLabel, id: taskInstanceId,  history: "1"});
     }
     if (item.name == EXPORT_TO_CSV) {
       setIsDownloadDialogOpened(true);
