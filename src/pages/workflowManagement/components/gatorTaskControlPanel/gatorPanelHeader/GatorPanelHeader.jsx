@@ -97,6 +97,11 @@ const styles = {
     background: `${theme.colors.warning_20}`,
     padding: '0 5px'
   }),
+  buttonIcon: css({
+    "& .HvButton-startIcon":{
+      minWidth:"32px",
+    },
+  }),
   versionText:css({
     marginLeft: 5,
     fontSize: 10
@@ -148,6 +153,10 @@ const styles = {
   }),
   expandButton: css({
     maxWidth:"fit-content"
+  }),
+  alignButtons: css({
+    display:"flex",
+    marginRight: "10px"
   })
 };
 
@@ -432,50 +441,52 @@ setSearchTerm
         className={`${appStyles.inputDefaultStyle} ${classes.searchbuttonMargin}`}
         />
 
-        {!isLoading && !readOnly && (
-          <>
-            {!dataModelNotEditable && (
-              <div className={classes.panelHeaderStyles}>
-                <HvTooltip classes={{tooltip:classes.tooltipStyle}} title={<HvTypography>{t("ControlPanel.ResetToDefualt")}</HvTypography>}>
-                  <HvButtonWrapper {...AccessData.inputPanelAccess}
-                    id="resetToDefualt-btn"
-                    onClick={() => { openResetConfirmation() }}
-                    variant="secondaryGhost"
-                    className={`${classes.resetButton} ${classes.responsiveButton}`}
-                    disabled={!isModifiedDataModel()}
-                    startIcon={<img alt="" src={ICONS.RESET_TO_DEFUALT} className={!isModifiedDataModel() && classes.disableButton} />}
-                    icon={isIconOnly}
-                  >
-                    <span className={`${classes.buttonText} buttonText`}>{t("ControlPanel.ResetToDefualt")}</span>
-                  </HvButtonWrapper>
-                </HvTooltip>
-                <HvTooltip classes={{tooltip:classes.tooltipStyle}} title={<HvTypography>{t("Buttons.AddParameter")}</HvTypography>}>
-                  <HvButtonWrapper {...AccessData.inputPanelAccess}
-                    id="add-param-btn"
-                    onClick={() => { addRowClickHandler() }}
-                    variant="secondaryGhost"
-                    className={`${classes.controlPanelButtonStyle} ${classes.responsiveButton}`}
-                    startIcon={<img alt="" src={ICONS.ROWADDGATOR} />}
-                    icon={isIconOnly}
-                  >
-                    <span className={`${classes.buttonText} buttonText`}>{t("Buttons.AddParameter")}</span>
-                  </HvButtonWrapper>
-                </HvTooltip>
-                <HvTooltip classes={{tooltip:classes.tooltipStyle}} title={<HvTypography>{t("ControlPanel.AddColumn")}</HvTypography>}>
-                  <HvButtonWrapper {...AccessData.inputPanelAccess}
-                    id="addColumn-btn"
-                    onClick={() => { addColumnClickHandler() }}
-                    variant="secondaryGhost"
-                    placement = "left"
-                    className={`${classes.controlPanelButtonStyle} ${classes.responsiveButton}`}
-                    startIcon={<img alt="" src={ICONS.ADDCOLUMN} />}
-                    icon={isIconOnly}
-                  >
-                    <span className={`${classes.buttonText} buttonText`}>{t("ControlPanel.AddColumn")}</span>
-                  </HvButtonWrapper>
-                </HvTooltip>
+      {!isLoading && !readOnly && (
+       <>
+          {!dataModelNotEditable && (
+        <div className={classes.panelHeaderStyles}>
+          <HvTooltip  title={<HvTypography>{t("ControlPanel.ResetToDefualt")}</HvTypography>}>
+              <div  className={`${classes.alignButtons}`}>
+                <HvButtonWrapper {...AccessData.inputPanelAccess}
+                  id="resetToDefualt-btn"
+                  onClick={() => { openResetConfirmation() }}
+                  variant="secondaryGhost"
+                  className={`${classes.buttonIcon}`}
+                  disabled={!isModifiedDataModel() || dataModelNotEditable}
+                  startIcon={<img alt="" src={ICONS.RESET_TO_DEFUALT} className={!isModifiedDataModel() && classes.disableButton} />}
+                  icon={true}
+                />   
               </div>
-            )}
+          </HvTooltip>
+          <HvTooltip  title={<HvTypography>{t("Buttons.AddParameter")}</HvTypography>}>
+            <div className={`${classes.alignButtons}`}>
+                <HvButtonWrapper {...AccessData.inputPanelAccess}
+                  id="add-param-btn"
+                  onClick={() => { addRowClickHandler() }}
+                  variant="secondaryGhost"
+                  className={`${classes.buttonIcon}`}
+                  disabled={dataModelNotEditable}
+                  startIcon={<img alt="" src={ICONS.ROWADDGATOR} />}
+                  icon={true}  
+                />
+            </div>
+          </HvTooltip> 
+          <HvTooltip  title={<HvTypography>{t("ControlPanel.AddColumn")}</HvTypography>}>
+            <div className={`${classes.alignButtons}`}>
+                <HvButtonWrapper {...AccessData.inputPanelAccess}
+                  id="addColumn-btn"
+                  onClick={() => { addColumnClickHandler() }}
+                  variant="secondaryGhost"
+                  placement = "left"
+                  className={`${classes.buttonIcon}`}
+                  disabled={dataModelNotEditable}
+                  startIcon={<img alt="" src={ICONS.ADDCOLUMN} />}
+                  icon={true}
+                />
+            </div>
+          </HvTooltip>
+        </div>
+        )}
             <div className={classes.panelHeaderStyles} >
               <AutoBindAndFormulas
                 autoBindClickHandler={autoBindClickHandler}
