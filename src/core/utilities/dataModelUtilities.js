@@ -323,8 +323,7 @@ export const getInputCheckError = (item, errorRule, isVectorValidationRequired, 
       break;
     case CSV: {
       if (!item.value) {
-        // If the value is empty, reset the error and exit
-        errorFound = false;
+        // If the value is empty, exit
         break;
       }
     
