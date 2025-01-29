@@ -15,7 +15,8 @@ import {
   HvSwitch,
   HvDropdown,
   HvCheckBox,
-  theme
+  theme,
+  HvTooltip
 } from "@hitachivantara/uikit-react-core";
 import { Controller } from "react-hook-form";
 import { Edit, Fail, Add, CloseXS, Tool } from "@hitachivantara/uikit-react-icons";
@@ -459,6 +460,7 @@ function CreateNewProject(props) {
 
     return hasAccessPermissionStationNameData ?
       (
+        <HvTooltip title={element?.stationName}>
         <HvInput
           id={STATION_NAME_SCHEMA + [index]}
           name={name}
@@ -477,6 +479,7 @@ function CreateNewProject(props) {
             setValue(name, value, { shouldValidate: true });
           }}
         />
+          </HvTooltip>
       ) : renderInputReadOnly(stationNameLabel, element?.stationName)
   };
 

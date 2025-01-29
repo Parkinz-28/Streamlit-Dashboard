@@ -168,9 +168,9 @@ const useComputingTaskControlPanel = (props) => {
       let requiredDetails = {};
       getNodes()?.forEach((node) => {
         if (additionalConfigurationDetails?.taskParamsRequiredForFormulaBinding) {
-          const [value1,value2,...rest] = node && node?.data?.taskName?.split(SINGLE_SPACE)
-          const taskName = additionalConfigurationDetails?.taskParamsRequiredForFormulaBinding ? `${value1}_${value2}` : node?.data?.taskName.replaceAll(SINGLE_SPACE, UNDER_SCORE)
-          requiredDetails[taskName] = requiredDetails[taskName] ? [{...node},...requiredDetails[taskName]] : [{...node}]
+          const [value1,value2,...rest] = node && taskName.split(SINGLE_SPACE)
+          const taskNameDisplay = additionalConfigurationDetails?.taskParamsRequiredForFormulaBinding ? `${value1}_${value2}` : taskName.replaceAll(SINGLE_SPACE, UNDER_SCORE)
+          requiredDetails[taskNameDisplay] = requiredDetails[taskNameDisplay] ? [{...node},...requiredDetails[taskNameDisplay]] : [{...node}]
         }
       });
       setShowFormulaDialog(true)

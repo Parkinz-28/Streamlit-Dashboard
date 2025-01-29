@@ -34,9 +34,9 @@ mutation DeleteTask($taskId: Int!) {
   }
 }`;
 
-export const CREATE_FILE_TASK_DATAMODEL = gql`
-mutation CreateFileTaskDataModal($sourceNodeIds: _int4, $workspaceid: Int!, $taskInstanceId: Int!, $taskId: Int!, $isEdit: Boolean!) {
-  fn_create_file_task_datamodel(args: {p_source_node_ids: $sourceNodeIds, p_workspace_id: $workspaceid, p_task_instance_id: $taskInstanceId, p_task_id: $taskId, is_edit: $isEdit}) {
+export const UPDATE_FILE_SOURCES = gql`
+mutation UpdateFileSources($sourceNodeIds: _int4, $workspaceid: Int!, $taskInstanceId: Int!, $taskId: Int!) {
+  fn_update_file_sources(args: {p_source_node_ids: $sourceNodeIds, p_workspace_id: $workspaceid, p_task_instance_id: $taskInstanceId, p_task_id: $taskId}) {
     workspace_id
     task_instance_id
     task_id

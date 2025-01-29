@@ -39,7 +39,7 @@ const AddSourceButtonView = () => {
           src={!hasAccess || isAddParameterBtnDisabled ? ICONS.NOPARAMETERS : ICONS.NO_PARAMETER_BLUE}
           alt="noParmeterIcon"
         />
-        <SourceListDropdownView buttonHeader={addSourceButton} isEdit={false} />
+        <SourceListDropdownView buttonHeader={addSourceButton} />
         {hasAccess && isAddParameterBtnDisabled && (
           <HvTypography className={classes.warningMsgStyle} variant="placeholderText">
             {isAddParameterBtnDisabled && t("Global.SourcesErrorMsg")}

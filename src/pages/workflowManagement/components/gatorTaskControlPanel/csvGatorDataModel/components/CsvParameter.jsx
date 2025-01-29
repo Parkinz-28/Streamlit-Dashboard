@@ -1,13 +1,14 @@
 import React from "react";
 import { css } from "@emotion/css";
 import CsvTable from "./CsvTable";
-import { theme, HvContainer, HvTypography } from "@hitachivantara/uikit-react-core";
+import { theme, HvContainer, HvTypography, HvTooltip } from "@hitachivantara/uikit-react-core";
 import GatorTableCell from "../../gatorDataModel/components/GatorTableCell";
 import { useSelector } from "react-redux";
 import { ICONS } from "@assets/icons/icons";
 import { defaultAppTheme } from "@core/themes/defaultTheme";
 import PropTypes from "prop-types";
 import { useTranslation } from "react-i18next";
+import { taskNodeTypes } from "@core/enums";
 
 const styles = {
   parameterTable: css({
@@ -65,10 +66,24 @@ const CsvParameter = ({
   return (
     <HvContainer className={styles.parameterTable}>
       {/* Header for the parameter */}
-      <HvTypography className={styles.parameterHeader}>
-        {param.targetDisplayName}
-      </HvTypography>
-     
+      <HvTooltip
+        title={
+          <HvTypography>
+            {nodeType === taskNodeTypes.integrator &&
+              param?.targetDescription
+              ? param?.targetDescription
+              : param?.sourceDescription}
+          </HvTypography>
+        }
+        placement="top-start"
+      >
+        <HvTypography className={styles.parameterHeader} id={`${param.key}${"_"}${"parameter"}`}>
+          {nodeType === taskNodeTypes.integrator &&
+            param?.targetDisplayName
+            ? param.targetDisplayName
+            : param.sourceDisplayName}
+        </HvTypography>
+      </HvTooltip>
       <div className={styles.tableRow}>
         {/* Common component used as input */}
         <GatorTableCell 

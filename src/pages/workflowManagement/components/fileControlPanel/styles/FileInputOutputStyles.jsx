@@ -125,7 +125,7 @@ const styles = {
     borderRight: `1px solid ${theme.colors.atmo4}`,
   }),
   listItem: css({
-    padding: "0 0 0 75px",
+    padding: "0 0 0 84px",
     minWidth: "400px",
     borderRight: `1px solid ${theme.colors.atmo3}`,
     borderBottom: `1px solid ${theme.colors.atmo3}`,
