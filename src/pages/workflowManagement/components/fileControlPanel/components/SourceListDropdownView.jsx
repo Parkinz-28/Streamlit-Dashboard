@@ -5,14 +5,14 @@ import { useTranslation } from "react-i18next";
 import { useMutation } from "@apollo/client";
 import { ICONS } from "@assets/icons/icons";
 import { ID, NO_TAG } from "@core/constants";
-import { CREATE_FILE_TASK_DATAMODEL } from "@core/services/dataService/studyManagement/tasks/mutations";
+import { UPDATE_FILE_SOURCES } from "@core/services/dataService/studyManagement/tasks/mutations";
 import { HvBaseDropdown, HvButton, HvCheckBox, HvContainer, HvDialogActions, HvListContainer, HvLoading, HvPanel, HvTypography } from "@hitachivantara/uikit-react-core";
 import { updateTaskDetails } from "@pages/workflowManagement/components/store/workspaceSlice";
 import NoSourcesSection from "./NoSourcesSection";
 import addSourcesDropdownStyles from "../styles/AddSourcesDropdownStyles";
 import PropTypes from "prop-types";
 
-const SourceListDropdownView = ({ buttonHeader, isEdit }) => {
+const SourceListDropdownView = ({ buttonHeader }) => {
   // declared all predefined initial here
   const classes = addSourcesDropdownStyles;
   const { t } = useTranslation();
@@ -26,15 +26,15 @@ const SourceListDropdownView = ({ buttonHeader, isEdit }) => {
   const workSpaceId = useSelector((state) => state.workSpaceSaveInfo?.workSpaceId);
   const taskId = useSelector((store) => store?.workspaceStore?.canvas?.selectedNode?.nodeDetails?.data?.taskId);
 
-  const initiallySelectedSources = useSelector((store) => store.workspaceStore.canvas.selectedNode?.Input?.Input_jsonb?.sources);
+  const initiallySelectedSources = useSelector((store) => store.workspaceStore.canvas.selectedNode?.InputMetadata?.sources);
   const [selectedSourcesMap, setSelectedSourcesMap]= useState(() => Object.fromEntries((initiallySelectedSources || []).map(source => [source.node_id, true])));
   const possibleSources = useSelector((state) => state.workspaceStore.canvas.selectedNode.possibleSources);
 
-  const [CreateFileTaskDataModal, { loading }] = useMutation(CREATE_FILE_TASK_DATAMODEL, {
+  const [updateFileSources, { loading }] = useMutation(UPDATE_FILE_SOURCES, {
     fetchPolicy: "no-cache",
     onCompleted: (data) => {
-      const createDataModelRes = data?.fn_create_file_task_datamodel[0];
-      dispatch(updateTaskDetails(JSON.parse(JSON.stringify(createDataModelRes))));
+      const updateDataModelRes = data?.fn_update_file_sources[0];
+      dispatch(updateTaskDetails(JSON.parse(JSON.stringify(updateDataModelRes))));
       toggleDropdown();
     }
   });
@@ -51,13 +51,12 @@ const SourceListDropdownView = ({ buttonHeader, isEdit }) => {
    */
   const onSubmit = (event) => {
     event.preventDefault();
-    CreateFileTaskDataModal({
+    updateFileSources({
       variables: { 
         sourceNodeIds: `{${Object.keys(selectedSourcesMap).toString()}}`, 
         workspaceid: workSpaceId, 
         taskId,
         taskInstanceId,
-        isEdit
       },
       fetchPolicy: 'network-only'
     });
@@ -105,13 +104,13 @@ const SourceListDropdownView = ({ buttonHeader, isEdit }) => {
   const renderCheckboxes = (
     <HvContainer className={classes.checkBoxListContainer}>
       { possibleSources?.length !== 0 ?
-        possibleSources?.map(node => (
+        possibleSources?.map(source => (
           <HvCheckBox
-            label={renderCheckboxLabel(node)}
+            label={renderCheckboxLabel(source)}
             className={classes.checkBoxStyle}
-            key={node?.task_instance_id}
-            onChange={() => onSourceCheckboxChange(node.task_instance_id)}
-            checked={!!selectedSourcesMap[node.task_instance_id]}
+            key={source?.task_instance_id}
+            onChange={() => onSourceCheckboxChange(source?.task_instance_id)}
+            checked={!!selectedSourcesMap[source?.task_instance_id]}
             disabled={loading}
           />
         )) : <NoSourcesSection height="230px" />
@@ -182,7 +181,6 @@ const SourceListDropdownView = ({ buttonHeader, isEdit }) => {
 
 SourceListDropdownView.propTypes = {
   buttonHeader : PropTypes.element,
-  isEdit: PropTypes.bool
 };
 
 export default SourceListDropdownView;

@@ -748,7 +748,7 @@ export const workspaceSlice = createSlice({
     },
     setInFileValue: (state, action) => {
       state.canvas.selectedNode.Input.IsInputDirty = true;
-      state.canvas.selectedNode.Input.initInputValues = action.payload;
+      state.canvas.selectedNode.Input.initInputValues.in_files.value = action.payload;
     }
   },
 });

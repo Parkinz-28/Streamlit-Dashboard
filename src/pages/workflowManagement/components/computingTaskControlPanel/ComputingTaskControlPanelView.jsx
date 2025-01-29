@@ -569,7 +569,7 @@ function ComputingTaskControlPanelView(props) {
   };
 
   const renderControlPanelContent = () => {
-    if ((!!additionalConfigurationDetails?.arresterConfiguration  || additionalConfigurationDetails?.isAddParameterButton ) && !isLoading && checkNodeStatus ) {
+    if ((!!additionalConfigurationDetails?.arresterConfiguration  || additionalConfigurationDetails?.isAddParameterButton) && !isLoading && checkNodeStatus ) {
       return (
         <MmntArresterInitialButton
           panelToggle={panelToggle}
@@ -579,14 +579,18 @@ function ComputingTaskControlPanelView(props) {
         />
       )
     } else if (additionalConfigurationDetails?.IsFileProcessor) {
-      return nodeStatus === taskExecutionStatus.Uninitialized ?
-        (<AddSourceButtonView />) :
-        (<FileInputOutputContainer
+      if (nodeStatus === taskExecutionStatus.PreparationNeeded) { 
+        return <AddSourceButtonView />; 
+      }
+      return (
+        <FileInputOutputContainer
           executionStatus={nodeStatus}
           loadingInOut={loadingInOut}
-          loadingOut={loadingOut} />)
+          loadingOut={loadingOut}
+        />
+      );
     } else {
-      return renderInputOutputContainer()
+      return renderInputOutputContainer();
     }
   };
 

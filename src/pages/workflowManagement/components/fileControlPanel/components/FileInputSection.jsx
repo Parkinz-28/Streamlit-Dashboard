@@ -24,7 +24,7 @@ const FileInputSection = () => {
   const classes = fileInputOutputStyles;
   const { t } = useTranslation();
   const [searchParams] = useSearchParams();
-  const { isCanvasLocked }= useCanvasLocked();
+  const { isCanvasLocked } = useCanvasLocked();
 
   //declared all selector here
   const inDataModel = useSelector((store) => store.workspaceStore.canvas.selectedNode?.Input?.Input_jsonb);
@@ -39,8 +39,8 @@ const FileInputSection = () => {
 
   const sources = useMemo(() => {
     const { resolve } = metaDataService(inputMetadata);
-    return [...resolve(inDataModel?.sources)];
-  }, [inDataModel, inputMetadata]);
+    return [...resolve(inputMetadata?.sources)];
+  }, [inputMetadata]);
 
 
   /**
@@ -68,7 +68,7 @@ const FileInputSection = () => {
           <HvTypography>{t("Global.Inputs")}</HvTypography>
         </div>
         <div className={classes.bannerRightAlign}>
-          {<SourceListDropdownView buttonHeader={editSourceButton} isEdit={true} />}
+          {<SourceListDropdownView buttonHeader={editSourceButton} />}
         </div>
       </div>
     );
@@ -82,10 +82,12 @@ const FileInputSection = () => {
         inDataModel &&
         <div className={classes.inputContainer}>
           <DataModelTable />
-          { sources?.length !== 0 ?
-            sources?.map(source => (
-              <InputTaskFileGroup source={source} key={source.node_id} />
-            )) : <NoSourcesSection />
+          { 
+            sources?.length
+              ? sources.map(source => (
+                <InputTaskFileGroup source={source} key={source.node_id} />
+              ))
+              : <NoSourcesSection />
           }
         </div>
       }

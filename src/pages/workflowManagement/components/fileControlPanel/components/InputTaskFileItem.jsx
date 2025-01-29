@@ -83,7 +83,7 @@ const InputTaskFileItem = ({file, onSelection, isChecked, targetLabel, targetNod
         value={file.path}
         label={renderCheckboxLabel()}
         className={classes.inputItemCheckbox}
-        onChange={(event) => onSelection(event)}
+        onChange={() => onSelection(file)}
         checked={isChecked}
         disabled={isInputDisabled}
         classes={{

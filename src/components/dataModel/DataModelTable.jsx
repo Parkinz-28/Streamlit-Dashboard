@@ -67,12 +67,14 @@ function DataModelTable(props) {
 
         {filteredGroups.map(([groupKey, group]) => {
           return (
-            <Group
-              key={groupKey}
-              groupKey={groupKey}
-              groupDetails={group}
-              displayFormulaDialogWindow={displayFormulaDialogWindow}
-            />
+            group.groupType !== 'FileList'
+              ? <Group
+                  key={groupKey}
+                  groupKey={groupKey}
+                  groupDetails={group}
+                  displayFormulaDialogWindow={displayFormulaDialogWindow}
+              />
+              : null
           );
         })}
       </>
