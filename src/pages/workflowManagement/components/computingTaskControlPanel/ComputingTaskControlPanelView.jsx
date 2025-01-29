@@ -255,7 +255,6 @@ function ComputingTaskControlPanelView(props) {
         backgroundColor: theme.colors.neutral_20,
       },
       color: theme.colors.primary,
-      margin: "5px 10px 0px -5px"
     }),
     formulaBtnErrorGeneratedStyles:css({
       border: `1px solid ${theme.colors.brand}`
