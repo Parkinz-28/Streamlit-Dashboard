@@ -16,10 +16,10 @@ import {
 import {
   Close,
   Info,
-  CompletedStep,
   Edit,
   DocExcel,
   Fail,
+  Check,
 } from "@hitachivantara/uikit-react-icons";
 import Popper from "@mui/material/Popper";
 import styles from "./styles";
@@ -210,7 +210,7 @@ function TSETaskControlPanelView(props) {
                   {isEdit !== true ? (
                     <HvButtonWrapper {...AccessData.inputPanelAccess}
                       id={"Mark-Button"}
-                      startIcon={<CompletedStep color={"atmo1"} />}
+                      startIcon={<Check color={"atmo1"} />}
                       onClick={handleMarkAsCompleted}
                       disabled={isCalculating}
                     >

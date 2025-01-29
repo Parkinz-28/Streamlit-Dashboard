@@ -18,7 +18,7 @@ import {
   Fail,
   Delete,
   List,
-  CompletedStep
+  Check
 } from "@hitachivantara/uikit-react-icons";
 
 import { ICONS } from "@assets/icons/icons";
@@ -780,7 +780,7 @@ function ComputingTaskControlPanelView(props) {
                     <HvButtonWrapper
                       {...AccessData.inputPanelAccess}
                       id={"markAsCompleteButton"}
-                      startIcon={<CompletedStep color={"atmo1"} />}
+                      startIcon={<Check color={"atmo1"} />}
                     >
                       {t("Buttons.MarkAsCompleted")}
                     </HvButtonWrapper>

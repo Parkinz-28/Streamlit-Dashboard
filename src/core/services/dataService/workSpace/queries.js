@@ -432,7 +432,7 @@ query get_aggregator_table_instance_data($workspaceid: Int!, $aggregatorinstance
       version_num
     }
   }
-  upgrade_table_agg : view_aggregator_node_upgrade(where: {workspace_id: {_eq: $workspaceid}, aggregator_instance_id:{_eq: $aggregatorinstanceid}}) {
+  upgrade_table_agg : view_aggregator_node_upgrade(where: {workspace_id: {_eq: $workspaceid}, aggregator_table_id: {_eq: $aggregatortableid}}) {
     latest_version
   }
 }

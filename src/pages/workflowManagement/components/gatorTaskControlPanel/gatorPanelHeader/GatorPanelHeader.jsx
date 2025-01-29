@@ -14,10 +14,10 @@ import {
 import {
   Close,
   Info,
-  CompletedStep,
   Edit,
   DocExcel,
-  Fail
+  Fail,
+  Check
 } from "@hitachivantara/uikit-react-icons";
 import { useSelector, useDispatch } from 'react-redux';
 import { AccessData, AccessType } from "@core/controlAccessIds";
@@ -499,7 +499,7 @@ setSearchTerm
           ) : (
             <HvButtonWrapper {...AccessData.inputPanelAccess}
               id={t("Buttons.Done")}
-              startIcon={<CompletedStep color={"atmo1"} />}
+              startIcon={<Check color={"atmo1"} />}
               onClick={() => toggleEdit(false)}
               key="done"
             >
