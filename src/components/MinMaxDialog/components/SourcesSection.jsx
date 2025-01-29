@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { useQuery } from '@apollo/client';
 import { useTranslation } from "react-i18next";
 import { useSelector } from "react-redux";
-import { AccessData } from '@core/controlAccessIds';
 import { Controller } from "react-hook-form";
 import {
   HvGrid,
@@ -13,7 +12,6 @@ import {
 import { css } from '@emotion/css';
 import { GET_TASK_LIST } from "@core/services/dataService/workSpace/queries";
 import { INVALID, VALID } from "@core/constants";
-import { HvDropdownWrapper } from '@core/controls/Wrappers';
 import PropTypes from 'prop-types';
 
 const styling = {
@@ -120,7 +118,7 @@ function SourcesSection({
                   name="taskField"
                   control={control}
                   render={({ field: { name } }) => (
-                    <HvDropdownWrapper {...AccessData.selectParameters}
+                    <HvDropdown
                       name={name}
                       id="dropdownOperator"
                       aria-label="Single selection"
@@ -133,6 +131,7 @@ function SourcesSection({
                       onChange={(e) => {
                         handleTaskTypeChange(e);
                       }}
+                      disabled={!taskTypeList.length}
                     />
                   )}
                 />

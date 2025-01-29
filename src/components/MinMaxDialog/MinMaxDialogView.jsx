@@ -17,6 +17,7 @@ import { HvButtonWrapper } from '@core/controls/Wrappers';
 import { AccessData } from '@core/controlAccessIds';
 import SourcesSection from './components/SourcesSection';
 import ParametersSection from './components/ParametersSection';
+import { useSelector } from 'react-redux';
 
 const styling = {
   dialogPopUp: css({
@@ -82,7 +83,8 @@ const MinMaxDialogView = (props) => {
 
   const { t } = useTranslation();
 
-
+  // possible sources are using to display "no compatible sources on canvas" message
+  const possibleSources = useSelector((state) =>  state.workspaceStore?.canvas?.selectedNode?.possibleSources) ;
 
   return (
     <HvDialog
@@ -142,7 +144,7 @@ const MinMaxDialogView = (props) => {
                       component="p"
                       className={styling.parameterEmpty}
                     >
-                      {t("MinMaxDialog.AddSourcetoselectParameters")}
+                      {possibleSources.length ? t("MinMaxDialog.AddSourcetoselectParameters") : t("Global.SourcesErrorMsg")}
                     </HvTypography>
                   </div>
                 }
