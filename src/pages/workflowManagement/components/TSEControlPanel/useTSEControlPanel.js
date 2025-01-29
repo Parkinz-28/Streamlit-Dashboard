@@ -11,7 +11,7 @@ import { GET_TASK_DETAILS } from "@core/services/dataService/workSpace/queries";
 import { GET_NODE_STATUS_ID } from "@core/services/dataService/workSpace/subscription.js";
 import { cleanInput } from "@core/utilities/clearInput";
 import { setPropValue } from "@core/utilities/dataModelUtilities";
-import { openProjectHistoryDialog } from "@components/HistoryDialog/store/projectHistorySlice";
+import { openProjectHistoryDialog, setOpenTaskHistoryView, setHistoryTitle, setTaskComponentName } from "@components/HistoryDialog/store/projectHistorySlice";
 import { updateSelectedNodeInputDetails, updateTaskDetails, resetSelectedNode, setNodeExecutionStatus, initiateCalculation,updateNodeStatusObject, resetCalculationTrigger, callSaveDraft, controlPanelClose, setSelectedNodeDetails,setControlPanelDirty} from "@pages/workflowManagement/components/store/workspaceSlice";
 import useCanvasLocked from "@customHooks/useCanvasLocked";
 
