@@ -419,15 +419,13 @@ function InputCellRender({
           onKeyDown={handleKeyDown}
         />
       </HvTooltip>
-      {isParameterGuiUnitVisible !== false && (
-        <HvLabel
-          id="parameterLabel"
-          label={
-            <HvOverflowTooltip data={param.guiunit} placement="top" className={classes.guiunitTooltip} />
-          }
-          className={classes.labelParameter}
-        />
-      )}
+      <HvLabel
+        id="parameterLabel"
+        label={
+          <HvOverflowTooltip data={param.guiunit} placement="top" className={classes.guiunitTooltip} />
+        }
+        className={classes.labelParameter}
+      />
 
       <DropRightXS
         className={classes.inputEditIconStyle}
