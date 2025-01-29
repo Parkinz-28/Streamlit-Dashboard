@@ -226,6 +226,7 @@ const useWorkSpaceCanvas = () => {
           },
           ignoreResults:true,
           onData: (res) => {
+            console.log(res);
             const responseObject = res?.data?.data?.task_instance_execution;
             responseObject?.forEach((node) => {
               dispatch(
