@@ -33,14 +33,17 @@ const TamplateNavigation = (props) => {
 
     return (
         <HvVerticalNavigation className={classes.navigationWidth}>
-            { props.loadingdata ? <HvLoading/>:
-            <HvVerticalNavigationTree
-                id={STUDY}
-                defaultExpanded
-                selected={props?.navValue}
-                onChange={(event, data) => props?.onChangeStudies(data.id)}
-                data={newStudyArray}
-            /> }
+            {props.loadingdata ? (
+                <HvLoading />
+            ) : (
+                <HvVerticalNavigationTree
+                    id={STUDY}
+                    defaultExpanded
+                    selected={props?.navValue}
+                    onChange={(event, data) => props?.onChangeStudies(data.id)}
+                    data={newStudyArray}
+                />
+            )}
         </HvVerticalNavigation>
     );
 };
