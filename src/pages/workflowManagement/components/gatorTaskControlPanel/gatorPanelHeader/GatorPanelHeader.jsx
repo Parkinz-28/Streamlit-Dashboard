@@ -465,7 +465,6 @@ setSearchTerm
                   onClick={() => { addRowClickHandler() }}
                   variant="secondaryGhost"
                   className={`${classes.buttonIcon}`}
-                  disabled={dataModelNotEditable}
                   startIcon={<img alt="" src={ICONS.ROWADDGATOR} />}
                   icon={true}  
                 />
@@ -479,7 +478,6 @@ setSearchTerm
                   variant="secondaryGhost"
                   placement = "left"
                   className={`${classes.buttonIcon}`}
-                  disabled={dataModelNotEditable}
                   startIcon={<img alt="" src={ICONS.ADDCOLUMN} />}
                   icon={true}
                 />
