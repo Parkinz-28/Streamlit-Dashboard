@@ -35,7 +35,8 @@ function TemplateMainPage() {
     handleDropDownChange,
     selectedSortOption,
     containerRef,
-    setIsRequestApprove
+    setIsRequestApprove,
+    loadingdata
   } = useTemplateMain();
 
   const styles = {
@@ -58,6 +59,7 @@ function TemplateMainPage() {
           navValue={navValue}
           onChangeStudies={onChangeStudies}
           templatesNames={allStudies}
+          loadingdata={loadingdata}
         />
 
         <div style={styles.contentContainer}>
