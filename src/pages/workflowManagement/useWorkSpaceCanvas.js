@@ -59,7 +59,8 @@ import {
     setIsStudyClicked,
     setIsPublishButtonClicked,
     setIsDashboardButtonClicked,
-    setInvalidTaskDuplicateNodes
+    setInvalidTaskDuplicateNodes,
+    setPublishDialog
 } from "@pages/workflowManagement/workspaceManagementSlice";
 import ROUTECONSTANT from "@core/routeConstants";
 import useSnackBarService from "@core/utilities/useSnackBarService";
@@ -1929,6 +1930,12 @@ const useWorkSpaceCanvas = () => {
         dispatch(onHomeClicked(true));
       };
 
+      useEffect(() => {
+        return () => {
+           // do clean up dispatches here
+           dispatch(setPublishDialog(false))
+        }
+     }, []);
     return {
         reactFlowWrapper,
         addTextNode,
