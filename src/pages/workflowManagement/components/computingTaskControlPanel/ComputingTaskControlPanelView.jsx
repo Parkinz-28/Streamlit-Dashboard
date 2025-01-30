@@ -579,7 +579,7 @@ function ComputingTaskControlPanelView(props) {
           onGenerateTableClick={onGenerateTableClick}
         />
       )
-    } else if (additionalConfigurationDetails?.IsFileProcessor) {
+    } else if (additionalConfigurationDetails?.isAddSourceButton) {
       if (nodeStatus === taskExecutionStatus.PreparationNeeded) { 
         return <AddSourceButtonView />; 
       }

@@ -624,7 +624,8 @@
     "Inputs": "Inputs",
     "Outputs": "Outputs",
     "Calculate": "Calculate",
-    "Target": "Target"
+    "Target": "Target",
+    "Version": "Version"
   },
   "FileUploadView": {
     "fileUploaderInfoHeading": "Executable File* should contain the executable file with its dependencies [.zip]"
