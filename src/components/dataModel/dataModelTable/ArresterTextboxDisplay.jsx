@@ -2,12 +2,14 @@ import { Arrester_Table_First_Step, GENERAL_INPUTS } from '@core/constants'
 import React, { useState } from 'react';
 import styles from './styles';
 import { useDispatch, useSelector } from 'react-redux';
-import { HvButton, HvOverflowTooltip, HvTypography } from '@hitachivantara/uikit-react-core';
+import { HvOverflowTooltip, HvTypography } from '@hitachivantara/uikit-react-core';
 import { ICONS } from '@assets/icons/icons';
 import { defaultAppStyles } from '@core/themes/defaultAppStyles';
 import { setData, setToggleTableArresterWindow, setInitArresterInputData } from '@pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice';
 import ArresterTable from '@pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/ArresterTable';
 import PropTypes from "prop-types";
+import { AccessData, AccessType } from '@core/controlAccessIds';
+import { HvButtonWrapper } from "@core/controls/Wrappers";
 
 const ArresterTextboxDisplay = (props) => {
   const {groupKey, parameterKey, readOnly} = props;
@@ -41,7 +43,7 @@ const ArresterTextboxDisplay = (props) => {
       }
     >
       {isArresterTask &&
-        <HvButton
+        <HvButtonWrapper {...AccessData.inputPanelAccess} accessType={AccessType.enablement}
           id={parameterKey + "-blueHighlightButton1"}
           variant="secondaryGhost" 
           focusVisibleClassName={appStyles.bindingButtonShadowStyles}
@@ -59,7 +61,7 @@ const ArresterTextboxDisplay = (props) => {
           isArresterTask && (
             <img alt="" src={ICONS.BLUEARRESTERTABLE}></img>
           )
-        }</HvButton>
+        }</HvButtonWrapper>
     }
       <HvTypography
         id={parameterKey + "-dropdownArrester"}
