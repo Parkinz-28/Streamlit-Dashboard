@@ -21,6 +21,7 @@ import {
   GENERAL_INPUTS,
   BINDING_ICON_ARRESTER_GROUP_KEY,
   ARRESTER_BLOCK_SELECTION,
+  CONTROL_PANEL_ID
 } from "@core/constants";
 import { taskExecutionStatus } from "@core/enums";
 import { defaultAppStyles } from "@core/themes/defaultAppStyles";
@@ -255,6 +256,7 @@ function ParameterInputDisplay(props) {
       >
         {
           <HvTooltip
+            containerId={CONTROL_PANEL_ID}
             className={`${styling.bindingBtnStyle}`}
             title={
               boundedPathValue(initInputKeys)?.toString()?.length >

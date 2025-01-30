@@ -5,7 +5,7 @@ import {
   HvTooltip,
   HvTypography,
 } from "@hitachivantara/uikit-react-core";
-import { OUTPUT, EMPTY_VAL, MODEL_KEYS } from "@core/constants";
+import { OUTPUT, EMPTY_VAL, MODEL_KEYS, CONTROL_PANEL_ID } from "@core/constants";
 import { useSelector } from "react-redux";
 import PropTypes from "prop-types";
 
@@ -83,6 +83,7 @@ const ParameterOutputDisplay = (props) => {
           <HvTooltip
             title={renderTooltipContent(parameterDetails?.description)}
             placement="top-start"
+            containerId={CONTROL_PANEL_ID}
           >
             {renderHvTypography(
               `${parameterKey}_OUTPUT`,

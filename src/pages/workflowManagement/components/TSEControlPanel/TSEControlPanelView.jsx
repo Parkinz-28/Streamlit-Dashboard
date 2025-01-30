@@ -25,7 +25,7 @@ import Popper from "@mui/material/Popper";
 import styles from "./styles";
 import SaveDraftView from "../computingTaskControlPanel/ComputingTaskActionPanel/SaveDraft/SaveDraftView";
 
-import { ID, EXPORT_TABLE_TO_EXCEL, TASK_HISTORY } from "@core/constants";
+import { ID, EXPORT_TABLE_TO_EXCEL, TASK_HISTORY, CONTROL_PANEL_ID } from "@core/constants";
 import { taskExecutionStatus } from "@core/enums";
 import { defaultAppStyles } from "@core/themes/defaultAppStyles";
 import TSEDataModel from "./datamodel/TSEDataModel";
@@ -276,7 +276,7 @@ function TSETaskControlPanelView(props) {
               </div>
             </div>
           </HvContainer>
-          <div className={classes.inputOutputContainer}>
+          <div id={CONTROL_PANEL_ID}className={classes.inputOutputContainer}>
             <div className={classes.inputOutputItem}>
               <div className={classes.inputOutputHeader}>
               <div className={classes.inputOutputText}>

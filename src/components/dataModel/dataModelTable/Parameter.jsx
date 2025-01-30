@@ -20,7 +20,8 @@ import {
   VALUE,
   GENERAL_INPUTS,
   NODESELECTOR,
-  ID
+  ID,
+  CONTROL_PANEL_ID
 } from "@core/constants";
 import { InputAdornment } from "@mui/material";
 import { useTranslation } from "react-i18next";
@@ -38,7 +39,7 @@ import useCanvasLocked from "@customHooks/useCanvasLocked";
 import { useSearchParams } from "react-router-dom";
 
 const ParameterTooltip = ({ title, children }) => (
-  <HvTooltip title={<HvTypography>{title}</HvTypography>} placement="top-start">
+  <HvTooltip containerId={CONTROL_PANEL_ID} title={<HvTypography>{title}</HvTypography>} placement="top-start">
     {children}
   </HvTooltip>
 );
@@ -459,7 +460,7 @@ const Parameter = (props) => {
 
         {hasAccessPermission && (<div className={styling.warningIcon}>
           {parameterDetails?.errors?.length ? (
-            <HvTooltip title={getToolTip(parameterDetails?.errors)}>
+            <HvTooltip title={getToolTip(parameterDetails?.errors)} containerId={CONTROL_PANEL_ID}>
               <img id={`warning_${parameterKey}`} alt="warning-icon" src={ICONS.WARNINGTRIANGLE} />
             </HvTooltip>
           ) : (

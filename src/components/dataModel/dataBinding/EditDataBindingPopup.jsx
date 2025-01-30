@@ -68,6 +68,7 @@ const EditDataBindingPopup = (props) => {
       onKeyDown={(e) => {
         keydownHandler(e);
       }}
+      disablePortal
     >
       <HvPanel className={classes.editPaper} placement="bottomStart" id={"edit-paper"}>
         <ClickAwayListener onClickAway={handleClose} mouseEvent="onMouseDown">
