@@ -62,7 +62,7 @@ const ParameterOutputDisplay = (props) => {
   const renderGuiUnit = ()=>{
     return (
       <div className={`${styling.textboxUnit} ${isIntregrator ? styling.textboxUnitAgg : ''}`}>
-          <HvTooltip title={renderTooltipContent(initOutputValue?.[parameterKey]?.guiunit)}>
+          <HvTooltip containerId={CONTROL_PANEL_ID} title={renderTooltipContent(initOutputValue?.[parameterKey]?.guiunit)}>
             {renderHvTypography(`${parameterKey}-guiunit`, !outputToggle ? 'disabledText' : '', styling.outputArea, (initOutputValue?.[parameterKey]?.value !== '') ? initOutputValue?.[parameterKey]?.guiunit : '')}
           </HvTooltip>
       </div>

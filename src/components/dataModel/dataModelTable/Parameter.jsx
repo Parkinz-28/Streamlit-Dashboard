@@ -125,6 +125,7 @@ const ParameterToleranceInput = ({
         ""
       )
     }
+    containerId={CONTROL_PANEL_ID}
   >
     <HvInputWrapper {...AccessData.inputPanelAccess} accessType={AccessType.readOnly} andAccess = {readOnly}
       id={id}
@@ -368,6 +369,7 @@ const Parameter = (props) => {
               <div className={styling.textboxUnit}>
                 {!outputToggle ? (
                   <HvTooltip
+                    containerId={CONTROL_PANEL_ID}
                     title={<HvTypography>{parameterDetails?.guiunit?.value}</HvTypography>}
                   >
                     <HvTypography

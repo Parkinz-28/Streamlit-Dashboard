@@ -77,7 +77,7 @@ function GatorDataTableParameterCell({
     <td className={classes.headerStyle}>
       <div className={classes.parameterDisplayName}>
         <HvTooltip
-            containerId={CONTROL_PANEL_ID}
+          containerId={CONTROL_PANEL_ID}
           title={
             <HvTypography>
               {nodeType === taskNodeTypes.integrator &&
