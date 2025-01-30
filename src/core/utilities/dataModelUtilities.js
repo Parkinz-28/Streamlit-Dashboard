@@ -441,7 +441,7 @@ export const getValidationRuleErrors = (selectedNode, item, isVectorValidationRe
         }
         break;
       case '1D':
-        if (hasAnEntry(item.value) && item.value !== EMPTY_VAL) {
+        if (hasAnEntry(item.value)) {
           const isScalarValue = isScalar(item, isTSENode)
           let is1Dimension = is1D(item.value);
           if (!(isScalarValue || is1Dimension)) {
@@ -450,7 +450,7 @@ export const getValidationRuleErrors = (selectedNode, item, isVectorValidationRe
         }
         break;
       case '2D':
-        if (hasAnEntry(item.value) && item.value !== EMPTY_VAL) {
+        if (hasAnEntry(item.value)) {
           const isScalarValue = isScalar(item, isTSENode)
           let is1Dimension = is1D(item.value);
           let is2Dimension = is2D(item.value);
