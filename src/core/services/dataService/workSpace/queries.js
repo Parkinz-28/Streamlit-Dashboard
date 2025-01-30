@@ -374,6 +374,9 @@ export const WORKSPACE_BINDING_SOURCES = gql`query get_workspace_binding_sources
     task_id
     table_id
     aggregator_instance_id
+    task {
+      node_icons
+    }
   }
 }`
 

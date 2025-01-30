@@ -48,6 +48,7 @@ import { css } from "@emotion/css";
 import AddSourceButtonView from "../fileControlPanel/components/AddSourceButtonView";
 import FileInputOutputContainer from "../fileControlPanel/components/FileInputOutputContainer";
 import OutputSection from "./OutputSection";
+import { getNodeIcon } from "@pages/Utilities/getNodeIcon";
 import UpgradeInfo from "@components/upgradeInfo/UpgradeInfo";
 import useControlPermissionService from "@core/controls/useControlPermissionService";
 
@@ -100,7 +101,7 @@ function ComputingTaskControlPanelView(props) {
     hasFormulaErrors,
     setIsDiscard,
     autoBindClickHandler,
-    versionNum,
+    taskDetails,
     taskName,
     label,
     taskInstanceId,
@@ -594,21 +595,6 @@ function ComputingTaskControlPanelView(props) {
     }
   };
 
-  /**
-   * This is the method to get the node icon name for the control panel
-   * @returns string
-   */
-  const getNodeIcon = () => {
-    switch(nodeIcons){
-      case "MERGERCUSTOM":
-        return ICONS.MERGERCUSTOM;
-      case "COLLECTORCUSTOM":
-        return ICONS.COLLECTORCUSTOM;
-      default:
-        return ICONS.TASKNODE
-    };
-  };
-
   return (
     <>
       {taskInstanceId && displayPanel && (
@@ -630,7 +616,7 @@ function ComputingTaskControlPanelView(props) {
             <div className={classes.title}>
               <img
                 className={classes.nodeImage}
-                src={getNodeIcon()}
+                src={getNodeIcon(nodeIcons)}
                 alt="tasknode"
               />
               <HvTypography
@@ -648,7 +634,7 @@ function ComputingTaskControlPanelView(props) {
                     variant="label"
                     className={classes.taskGroupTitle}
                   >
-                    {t("ControlPanel.DerivedFrom")}: {taskName} {t("Global.v")}{versionNum?.ts_version}
+                    {t("ControlPanel.DerivedFrom")}: {taskName} {t("Global.v")}{taskDetails?.ts_version}
                   </HvTypography>
                   <HvTypography variant="body">
                     {taskDescription}
@@ -656,9 +642,9 @@ function ComputingTaskControlPanelView(props) {
                   <HvTypography
                     className={classes.versionGroup}
                   >
-                    {(versionNum?.gs_version != "1.0.0") ?
+                    {(taskDetails?.gs_version != "1.0.0") ?
                       <HvTypography variant="placeholderText">
-                        {t("ControlPanel.GridStarRevision")} {versionNum?.gs_version}
+                        {t("ControlPanel.GridStarRevision")} {taskDetails?.gs_version}
                       </HvTypography> : ""
                     }
                   </HvTypography>
@@ -668,7 +654,7 @@ function ComputingTaskControlPanelView(props) {
                 <Info />
               </HvTooltip>
               {latestVersionAvailable && hasPanelAccess &&
-                <UpgradeInfo latestVersionAvailable={latestVersionAvailable} taskName={taskName} currentVersionNum={versionNum?.ts_version}/>
+                <UpgradeInfo latestVersionAvailable={latestVersionAvailable} taskName={taskName} currentVersionNum={taskDetails?.ts_version}/>
               }
             </div>
             <div className={classes.calculateAlign}>

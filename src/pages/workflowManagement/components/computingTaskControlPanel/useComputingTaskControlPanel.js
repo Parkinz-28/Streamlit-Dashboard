@@ -105,8 +105,8 @@ const useComputingTaskControlPanel = (props) => {
   const [taskDescription, setTaskDescription] = useState("");
   const [nodeIcons, setNodeIcons] = useState("");
 
-  const versionNum = useSelector((state) => state.workspaceStore.canvas.selectedNode.versionDetails);
-  const isDecommissioned = useSelector((state) => state.workspaceStore.canvas.selectedNode.versionDetails?.is_decommisioned ?? false);
+  const taskDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.taskDetails);
+  const isDecommissioned = useSelector((state) => state.workspaceStore.canvas.selectedNode.taskDetails?.is_decommisioned ?? false);
   const isVectorValidationRequired = useSelector((state) => state.workspaceStore.canvas.selectedNode?.isVectorValidationRequired ?? false);
   const isArresterTask = useSelector((state) => !!state.workspaceStore.canvas.selectedNode.additional_configuration?.arresterConfiguration);
   const latestVersionAvailable = useSelector((state) => state.workspaceStore.canvas.selectedNode.latestVersionAvailable);
@@ -511,7 +511,7 @@ const useComputingTaskControlPanel = (props) => {
     handleApiResponse, outputToggle, setOutputToggle, showFormulaDialog, setShowFormulaDialog, showArresterTable, handleArresterTableDialogPopup, handleFormulaDialogResults, displayFormulaDialogWindow, nodeStatus, onGenerateTableClick,handleArresterTableDialog,
     loading,
     isInputsHasAnyValidationErrors, isFormulaGenerated,
-    inputMetaDataDetails, hasFormulaErrors, setIsDiscard, autoBindClickHandler, versionNum,
+    inputMetaDataDetails, hasFormulaErrors, setIsDiscard, autoBindClickHandler, taskDetails,
     taskId,
     taskName,
     label,

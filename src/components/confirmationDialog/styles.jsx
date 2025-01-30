@@ -9,7 +9,6 @@ const styles = {
       },
       "& .HvDialog-closeButton": {
         minWidth: "auto ",
-        marginTop: -4,
         marginRight: -4,
       },
       "& .HvTypography-body": {

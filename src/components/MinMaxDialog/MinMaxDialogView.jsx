@@ -37,9 +37,6 @@ const styling = {
     minHeight: '400px',
     maxHeight: '56vh'
   }),
-  dialogTitle: css({
-    flex: "none !important",
-  }),
   parameterEmpty: css({
     fontSize: "10px",
     fontWeight: 700,
@@ -96,7 +93,6 @@ const MinMaxDialogView = (props) => {
     >
       <HvDialogTitle
         id="min-max-title"
-        className={styling.dialogTitle}
         customIcon={<img alt='' src={ICONS.PARAMETER_SMALL_ICON} />}
       >
         {t("MinMaxDialog.SelectParameters")}
