@@ -21,6 +21,16 @@ const styles = {
     "& .HvButton-startIcon":{
       minWidth:"32px",
     },
+  }),
+  responsiveButton: css({
+    "@media (max-width: 1300px)": {
+      ".buttonText": {
+        display: "none"
+      }
+    }
+  }),
+  buttonText: css({
+    display: "inline"
   })
 }
 
@@ -50,9 +60,9 @@ function AutoBindAndFormulas({
         onClick={() => autoBindClickHandler()}
         variant="secondaryGhost"
         startIcon={<img alt="" src={ICONS.AUTOBIND} />}
-        className={classes.buttonIcon}
+        className={`${classes.buttonIcon} ${classes.responsiveButton}`}
       >
-        {t("ControlPanel.AutoBind")}
+         <span className={`${classes.buttonText} buttonText`}>{t("ControlPanel.AutoBind")}</span>
       </HvButtonWrapper>
       {isFormulasRequired !== false && (
         <>
@@ -60,7 +70,7 @@ function AutoBindAndFormulas({
             id="formula-btn"
             onClick={handleFormulasButtonClick}
             variant={isFormulaGenerated? "primaryGhost":"secondaryGhost"}
-            className={isFormulaGenerated? `${classes.formulaButtonStyleGenerated} ${classes.buttonIcon}` : classes.buttonIcon}
+            className={isFormulaGenerated? `${classes.formulaButtonStyleGenerated} ${classes.buttonIcon} ${classes.responsiveButton}` : `${classes.buttonIcon} ${classes.responsiveButton}`}
             startIcon={
               <img
                 alt=""
@@ -73,7 +83,7 @@ function AutoBindAndFormulas({
               />
             }
           >
-            {t("Global.Formulas")}
+           <span className={`${classes.buttonText} buttonText`}>{t("Global.Formulas")}</span>
           </HvButtonWrapper>
           {openFormulaDialog && (
             <FormulasWindow
