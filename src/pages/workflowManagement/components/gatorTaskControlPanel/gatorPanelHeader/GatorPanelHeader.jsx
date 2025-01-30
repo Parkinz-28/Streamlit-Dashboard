@@ -97,11 +97,6 @@ const styles = {
     background: `${theme.colors.warning_20}`,
     padding: '0 5px'
   }),
-  buttonIcon: css({
-    "& .HvButton-startIcon":{
-      minWidth:"32px",
-    },
-  }),
   versionText:css({
     marginLeft: 5,
     fontSize: 10
