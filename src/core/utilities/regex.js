@@ -26,3 +26,5 @@ export const formulaSplitRegex = new RegExp(/[a-zA-Z0-9]+|[+-/^()*,]/g) //NOSONA
 export const onlyNumberRegex = new RegExp(/^(-?\d+(\.\d+)?)$/); //NOSONAR
 export const REMOVE_MOD_SUFFIX = new RegExp(/^mod_/); //NOSONAR
 export const AliasPatternRegex = new RegExp(/\[\[.*?\]\]/g); //NOSONAR
+export const NoSpecialCharacterAndNumberStartRegex = new RegExp(/^[A-Za-z][A-Za-z0-9 ]*$/); //NOSONAR
+export const VersionInputRegex = new RegExp(/^(?!0\d)\d\d{0,2}\.\d\d{0,2}\.\d\d{0,2}$/); //NOSONAR

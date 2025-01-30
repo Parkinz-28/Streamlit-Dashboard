@@ -7,6 +7,7 @@ const ROUTECONSTANT = {
   ProjectLanding: 'project-landing',
   ARCHIVEDPROJECTS:'archived-projects',
   TEMPLATEPAGE:"template-management",
+  STUDYMANAGEMENTPAGE: "study-management",
   GridStarSettings: "site-settings"
 }
 

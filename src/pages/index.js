@@ -6,6 +6,7 @@ export { default as WorkSpaceCanvas } from "./workflowManagement/WorkSpaceCanvas
 export { default as NoAccess } from "./noAccess/NoAccessView.jsx";
 export { default as ProjectDashboard} from "././projectDashboard/ProjectDashboard.jsx";
 export { default as Templates } from "./templates/TemplateMainPage.jsx";
+export { default as StudyManagement } from "./studyManagement/StudyMainPage.jsx";
 export { default as BannerSettingsPage } from "./bannerSettings/BannerSettingsPage.jsx";
 export { default as SettingsDashboard } from "./gridstarSettings/SettingsDashboard.jsx";
 export { default as GeneralSettingsPage } from "./generalSettings/GeneralSettingsPage.jsx";

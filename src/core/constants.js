@@ -528,7 +528,13 @@ export const CSS_MMNT_CONFIG = {
 export const NODESELECTOR = "NodeSelector";
 export const OneDimension = '1D';
 export const TwoDimension = '2D';
-
+export const STUDY_MANAGEMENT = {
+  Active : "Active",
+  Decommissioned : "Decommissioned",
+  ExecutableType: "CLI",
+  GENERAL: "General",
+  GET_EXECUTABLES_LIST_ENDPOINT: "/api/Executable/GetExecutableList"
+};
 export const SETTINGS_LINKS = {
   REPORT_ISSUE: "Report issue or suggestion",
   CHANGE_ACCESS: "Change access level",

@@ -1,5 +1,4 @@
 import React, { useState } from "react";
-import { useTranslation } from "react-i18next";
 import {
   HvFileUploader,
   HvPanel,
@@ -8,13 +7,15 @@ import {
 } from "@hitachivantara/uikit-react-core";
 import { Fail } from "@hitachivantara/uikit-react-icons";
 import PropTypes from "prop-types";
+import { useTranslation } from "react-i18next";
 import useFileUploader from "./useFileUploader";
 import { css } from "@emotion/css";
+import { ZIP_FORMAT, INVALID, VALID } from "@core/constants";
 
 const styles = {
   fileUploaderStyle: css({
-    marginBottom: "10px",
-    marginTop: "10px",
+    marginBottom: "8px",
+    marginTop: "8px",
     "& .HvInfoMessage-root": {
       display: "none",
     },
@@ -24,16 +25,16 @@ const styles = {
     "& .HvInfoMessage-root": {
       display: "none",
     },
-    "& .HvFileUploaderDropZone-dropZoneContainer": {
+    "& .HvDropZone-dropZoneContainer": {
       border: `1px solid ${theme.colors.brand}`,
     },
   }),
   hideFileUploaderArea: css({
     padding: "0px",
-    "& .HvFileUploaderDropZone-dropZoneLabelsGroup": {
+    "& .HvDropZone-dropZoneLabelsGroup": {
       display: "none",
     },
-    "& .HvFileUploaderDropZone-dropZoneContainerDisabled": {
+    "& .HvDropZone-dropZoneContainerDisabled": {
       display: "none",
     },
     "& .HvFileUploaderFileList-list": {
@@ -48,25 +49,32 @@ const styles = {
     display: "flex",
     alignItems: "center",
     padding: "0px",
-    marginBottom: "10px",
     "& .HvTypography-body": {
-      color: theme.colors.brand,
+      fontSize: 14,
+      lineHeight: "21px",
+      color: theme.colors.negative_120,
     },
     "& .color0": {
       fill: theme.colors.brand,
     },
   }),
+  errorIconStyle: css({
+    height: '24px',
+    width: '24px'
+  })
 };
 
 const FileUploaderView = (props) => {
+  
   const [list, setList] = useState([]);
   const classes = styles;
   const { t } = useTranslation();
-  const { addFile, removeFile, fileValidationErr } = useFileUploader(props);
+  const { addFile, removeFile } = useFileUploader(props);
 
   return (
     <>
       <HvFileUploader
+        id={props.fileType}
         className={
           list.length !== props.fileNumberLimit
             ? props.isFileError
@@ -76,32 +84,50 @@ const FileUploaderView = (props) => {
         }
         fileList={list}
         onFilesAdded={(newFiles) => {
-          newFiles.forEach((newFile) => addFile(newFile, setList));
+          newFiles.forEach((newFile) => {
+              addFile(newFile, setList);
+              props.onFilesAdded(newFile);
+          });
         }}
         onFileRemoved={(removedFile) => {
           removeFile(removedFile, setList);
         }}
-        acceptedFiles={props.fileExtensions}
+        accept={props.fileExtensions}
         labels={{
-          dropzone: t("FileUploadView.fileUploaderInfoHeading"),
+          acceptedFiles: "(json files)",
+          dropzone: props.dropzone,
         }}
         maxFileSize={props.maxFileSizeInMB * 1024 * 1024} // converted in bytes
         multiple={false}
         disabled={list.length === props.fileNumberLimit}
       />
-      {props.isFileError && !fileValidationErr && (
-        <HvPanel className={classes.errorStyle}>
-          <Fail></Fail>
-          <HvTypography>{"Upload file"}</HvTypography>
+      {(props.isDirty || props.status === INVALID) && (
+        <HvPanel id={"file-error-panel"} className={classes.errorStyle}>
+          <Fail className={classes.errorIconStyle}></Fail>
+          <HvTypography>{props.status === VALID ? t("StudyManagement.ImproperJsonSyntaxMsg"): props.statusMessage }</HvTypography>
         </HvPanel>
       )}
     </>
   );
 };
+
 FileUploaderView.propTypes = {
   fileNumberLimit: PropTypes.number,
   fileExtensions: PropTypes.array,
-  maxFileSize: PropTypes.number,
+  fileType: PropTypes.string,
+  onFilesAdded: PropTypes.func,
+  dropzone: PropTypes.string,
+  isDirty: PropTypes.bool,
+  status: PropTypes.string,
+  statusMessage: PropTypes.string,
+  maxFileSizeInMB: PropTypes.number,
+  isFileError: PropTypes.bool,
+};
+
+FileUploaderView.defaultProps = {
+  fileNumberLimit: 1,
+  fileExtensions: [ZIP_FORMAT],
+  maxFileSizeInMB: 4, // size in MB
 };
 
 export default React.memo(FileUploaderView);

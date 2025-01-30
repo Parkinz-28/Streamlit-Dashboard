@@ -12,6 +12,7 @@ import { useTranslation } from "react-i18next";
 import { getViewerRole } from "@core/utilities/misc";
 import { updateApplicationRoleRequest } from "@core/services/userService/updateApplicationRoleRequest";
 import { utilityServiceApiRequest } from "@core/services/authService/authConfig";
+import useControlPermissionService from "@core/controls/useControlPermissionService";
 
 const useApp = () => {
   const { instance } = useMsal();
@@ -26,10 +27,13 @@ const useApp = () => {
   const userDetails = instance.getActiveAccount();
   const nameSplit = userDetails?.name.split(" ");
   const roleData = sessionStorage.getItem(t("UseApp.Role"))?.split(",");
+  const { userRolePermissions } =  useControlPermissionService();
+  const { isAdministrator, isSuperAdmin, isPermissionsLoaded } = userRolePermissions;
+  const isAdminOrSuperAdmin = (isAdministrator || isSuperAdmin);
   const isViewerRole = getViewerRole(roleData);
   const clearInvalidInterval = useRef(null);
   dispatch(setViewerRole(isViewerRole));
-  const isSuperAdmin = data?.get_my_privileges[0]?.privileges.includes(EDIT_BANNER_SETTINGS);
+  const isSuperAdminRole = data?.get_my_privileges[0]?.privileges.includes(EDIT_BANNER_SETTINGS);
   const userInfo = {
     email_id: userDetails?.username,
     user_id: userDetails?.idTokenClaims?.oid,
@@ -129,7 +133,9 @@ const useApp = () => {
     isNotAuthorised: data?.get_my_privileges?.length === 0,
     loadMainPage,
     userDetails,
-    isSuperAdmin,
+    isAdminOrSuperAdmin,
+    isSuperAdminRole,
+    isPermissionsLoaded,
   };
 };
 
