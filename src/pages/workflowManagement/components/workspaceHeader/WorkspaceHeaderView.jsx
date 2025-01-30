@@ -411,8 +411,8 @@ const WorkspaceHeaderView = (props) => {
   const isOwnerOrEditor = [OWNER, EDITOR]
   const canDeleteVersion = getControlPermissionWithoutContextOutdated(AccessData.deleteVersionLabel.accessId);
   const newVersionAccess = getControlPermissionWithoutContextOutdated(AccessData.newVersionBtn.accessId);
-
-  const upgradeCanvasNode = isNodeUpgradeAvailable && !isCanvasLocked && getControlPermissionWithoutContextOutdated(AccessData.upgradeCanvasNodesBtn.accessId);
+  const istaskUpgradeVisible = getControlPermissionWithoutContextOutdated(AccessData.upgradeCanvasNodesBtn.accessId);
+  const upgradeCanvasNode = isNodeUpgradeAvailable && !isCanvasLocked && istaskUpgradeVisible ;
 
   const canSaveTemplate =
     isSuperAdmin ||
@@ -661,7 +661,7 @@ const WorkspaceHeaderView = (props) => {
           </HvGrid>
         </HvGrid>
       </HvContainer>
-      {(workspaceOutdated || isContextOutdated || isTaskUpgradeInProgress) && (
+      {(workspaceOutdated || isContextOutdated || (isTaskUpgradeInProgress && istaskUpgradeVisible)) && (
         <WorkspaceBanner 
           label = {workspaceOutdated ? t("WorkSpace.Outdated_Canvas") : bannerLabel}
           variant = {workspaceOutdated || (!isEyeCanvasPublished && isContextOutdated) ? "error" : "default"} 
