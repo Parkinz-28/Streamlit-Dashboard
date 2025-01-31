@@ -909,7 +909,6 @@ const useWorkSpaceCanvas = () => {
     }
 
     const openControlPanelClick = useCallback((event, node) => {
-        event?.stopPropagation();
         sessionStorage.removeItem(CONTEXT_CLICKED_FLAG)
         if (!isDirty && !isAggregatorPanelDirty) {
             dispatch(setSelectedNodeDetails(node));
