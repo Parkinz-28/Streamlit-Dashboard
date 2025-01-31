@@ -1,21 +1,21 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import {
-   handleErrors,
-   updateErrorsWhileDeletion,
-   getUpdatedAliases
+  handleErrors,
+  updateErrorsWhileDeletion,
+  getUpdatedAliases
 } from "./gator.utils";
 import { extractAliasName, hasBinding } from "@core/utilities/metaDataUtilities";
-import { TwoDimension } from "@core/constants";
+import { TwoDimension,Scalar } from "@core/constants";
 
 const initialState = {
   gatorRenderData: null,
   gatorDataValues: null,
   InputMetadata: {
-      aliases: {},
-      formulas: {
-          variables: [],
-          parameters: [],
-      }
+    aliases: {},
+    formulas: {
+      variables: [],
+      parameters: [],
+    }
   },
   IsAggreInputDirty: false,
   isInputsHasAnyValidationErrors: false,
@@ -23,10 +23,10 @@ const initialState = {
   releaseNotes: "",
   releaseStatus: "",
   addEditColumn:{
-      isEdit:false,
-      open:false,
-      columnName:"",
-      description: "",
+    isEdit:false,
+    open:false,
+    columnName:"",
+    description: "",
   },
   isAddOrDeleteCol: false,
   autoScrollBar: "",
@@ -325,11 +325,8 @@ export const gatorSlice = createSlice({
     },
     ///////////////////Adding Row changes////////////////
     createRow: (state, action) => {
-      let IsVectorKey;
-      const { rowKey, rowName, rowDescription, rowDataType, rowUnit, rowVectorCheck } = action.payload;
-      if (rowVectorCheck) {
-        IsVectorKey = { InputParameterDimensionType: TwoDimension }
-      }
+     
+      const { rowKey, rowName, rowDescription, rowDataType, rowUnit, isVector } = action.payload;
       if (rowKey === null) {
         const length = state.gatorRenderData.parameters.length;
         const val = state.gatorRenderData.parameters[length - 1]?.key;
@@ -347,7 +344,7 @@ export const gatorSlice = createSlice({
           guiunit: rowUnit,
           key: newParameterRowName,
           sourceDescription: rowDescription,
-          sourceDisplayName: rowName,
+          sourceDisplayName: rowName,        
           targetDescription: rowDescription,
           targetDisplayName: rowName,
 
@@ -359,7 +356,7 @@ export const gatorSlice = createSlice({
             },
           ],
           value_type: dataTypeFormat,
-          ...IsVectorKey
+          InputParameterDimenstionType: isVector ? TwoDimension : Scalar,
         });
         state.gatorRenderData.columns.forEach((column) => {
           const { key } = column;

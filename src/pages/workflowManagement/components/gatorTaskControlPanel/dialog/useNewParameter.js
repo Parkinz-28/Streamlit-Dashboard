@@ -15,7 +15,7 @@ const useNewParameter = (props) => {
   const [dataType, setDataType] = useState('');
   const [unit, setUnit] = useState('');
   const [errors, setErrors] = useState({});
-  const [isVectorCheck, setVectorCheck] = useState(true);
+  const [isVector, setVectorCheck] = useState(true);
 
   const { gatorRows } = useSelector(
     (state) => {
@@ -54,7 +54,7 @@ const useNewParameter = (props) => {
   const onSubmit = (data,event) => {
     event.preventDefault();
     props.setOpenNewParaView(false);
-    dispatch(createRow({ rowKey: null, rowName: data.name, rowDescription: data.description, rowDataType: data.dataType, rowUnit: data.unit, rowVectorCheck: isVectorCheck }));
+    dispatch(createRow({ rowKey: null, rowName: data.name, rowDescription: data.description, rowDataType: data.dataType, rowUnit: data.unit, isVector: isVector }));
   };
 
   const updateName = (event) => {
@@ -96,7 +96,7 @@ const useNewParameter = (props) => {
   };
 
   const onCheckClick = ()=>{
-    setVectorCheck(!isVectorCheck);
+    setVectorCheck(!isVector);
   }
 
   return {
@@ -113,7 +113,7 @@ const useNewParameter = (props) => {
     handleSubmit,
     control,
     setValue,
-    isVectorCheck,
+    isVector,
     onCheckClick
   };
 };

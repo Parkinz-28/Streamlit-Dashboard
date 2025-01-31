@@ -528,7 +528,7 @@ export const CSS_MMNT_CONFIG = {
 export const NODESELECTOR = "NodeSelector";
 export const OneDimension = '1D';
 export const TwoDimension = '2D';
-
+export const Scalar = 'Scalar'
 export const SETTINGS_LINKS = {
   REPORT_ISSUE: "Report issue or suggestion",
   CHANGE_ACCESS: "Change access level",
