@@ -65,13 +65,6 @@ const CsvParameter = ({
   const { resolve  } = metaDataService(inputMetaDataDetails);
   const resolvedValue = resolve(tableData?.value, {addNullIfNoValue:true});
   const { t } = useTranslation();
-
-  const getResolvedValue = (value) => {
-    if (value === 'null') {
-      return '';
-    }
-    return value;
-  };
   
   return (
     <HvContainer className={styles.parameterTable}>
@@ -119,7 +112,7 @@ const CsvParameter = ({
         </div>
       )}
       {/* Table to display the input data */}
-      <CsvTable tableData={tableData?.isBinding ? getResolvedValue(resolvedValue) : tableData?.value} />
+      <CsvTable tableData={tableData?.isBinding ? resolve(resolvedValue, { addNullIfNoValue: false }) : tableData?.value} />
     </HvContainer>
   );
 };
