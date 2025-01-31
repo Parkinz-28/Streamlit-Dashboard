@@ -27,7 +27,7 @@ const updateRoleChanges=(state,newPayload)=>{
         state.projectRole = null;
     }
     else { 
-        if(project_role !== undefined && state.projectId !== null && state.projectId === projectId){
+        if(project_role !== undefined && state.projectId !== null && state.projectId === projectId && state.projectRole){
             state.isProjectRoleChanged = project_role !== state.projectRole;
         }
     }
