@@ -240,7 +240,7 @@ const useWorkSpaceCanvas = () => {
                 updateNodeMetaStatus({
                   id: node.task_instance_id,
                   invalid: node.task_instance.invalid,
-                  deletedSources: node.task_instance.deleted_sources,
+                  //deletedSources: node.task_instance.deleted_sources,
                   isRecalculationNeeded: node.task_instance.is_recalculation_needed
                 })
               );

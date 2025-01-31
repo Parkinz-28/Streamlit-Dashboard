@@ -12,7 +12,6 @@ import useSnackBarService from "@core/utilities/useSnackBarService";
 import { setInFileValue } from "@pages/workflowManagement/components/store/workspaceSlice";
 import fileInputOutputStyles from "../styles/FileInputOutputStyles";
 import InputTaskFileItem from "./InputTaskFileItem";
-import ValidationErrorIcon from "./ValidationErrorIcon";
 import PropTypes from "prop-types";
 
 /**
@@ -27,11 +26,9 @@ const InputTaskFileGroup = ({ source }) => {
   const [searchParams] = useSearchParams();
   const { isCanvasLocked }= useCanvasLocked();
   const { displayErrorSnackBar } = useSnackBarService();
-  const sourceFiles = (source.all_files && source.all_files !== EMPTY_VAL) ? source.all_files : [];
+  const sourceFiles = (source.all_files && source.all_files !== EMPTY_VAL) && Array.isArray(source.all_files) ? source.all_files : [];
 
   const isDirty = useSelector((state) => state.workspaceStore.canvas?.selectedNode?.Input.IsInputDirty);
-  const deletedSources = useSelector((state) => state.workspaceStore.canvas.selectedNode?.deletedSources);
-  const isSourceDeleted = useMemo(() => deletedSources.map(node => node.source_node_id).includes(source.node_id), [deletedSources, source]);
 
   // TO-DO this component does not need to listen to the whole infiles value from redux, 
   // it's better if we use create selector and filter out only the files of the group (or some other approach like parent sending prop?)
@@ -41,7 +38,7 @@ const InputTaskFileGroup = ({ source }) => {
   // we transform the value of infiles parameter to a map with keys being the file path, and values being the file object itself
   // this makes it easier / efficient for us to make changes to the value on selection / de-selection
   const inFilesMap = useMemo(() => Object.fromEntries(inFilesValue.map(fileObj => [fileObj.path, fileObj])), [inFilesValue]);
-  const selectedSourceFiles = useMemo(() => sourceFiles.filter(file => file.path in inFilesMap), [sourceFiles, inFilesMap]);
+  const selectedSourceFiles = useMemo(() => sourceFiles?.filter(file => file.path in inFilesMap), [sourceFiles, inFilesMap]);
 
   // declared all dependent initial here
   const taskInstanceId = searchParams?.get(ID);
@@ -108,7 +105,6 @@ const InputTaskFileGroup = ({ source }) => {
         onChange={toggleSelectAll}
         disabled={isSourceFilesNotAvailable || isInputDisabled}
       />
-      <ValidationErrorIcon isSourceDeleted={isSourceDeleted} />
     </>
   );
 
@@ -123,7 +119,7 @@ const InputTaskFileGroup = ({ source }) => {
       className={classes.accordionHeader}
       classes={{ root: classes.accordionRoot }}
       defaultExpanded
-      data-error={isSourceDeleted} //this is for validation style
+      //data-error={isSourceDeleted} //this is for validation style
       key={source.node_id}
     >
       <AccordionSummary
@@ -132,7 +128,7 @@ const InputTaskFileGroup = ({ source }) => {
         classes={{
           root: classes.accordionPadding
         }}
-        data-error={isSourceDeleted} //this is for validation style
+        //data-error={isSourceDeleted} //this is for validation style
       >
         {renderAccordionLabel}
       </AccordionSummary>
@@ -147,7 +143,7 @@ const InputTaskFileGroup = ({ source }) => {
                 isChecked={file.path in inFilesMap}
                 targetLabel={source.node_name}
                 targetNodeId={source.node_id}
-                isSourceDeleted={isSourceDeleted}
+                //isSourceDeleted={isSourceDeleted}
                 key={file.path}
               />
             ))
