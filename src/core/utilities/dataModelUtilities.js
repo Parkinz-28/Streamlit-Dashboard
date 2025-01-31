@@ -9,6 +9,11 @@ export const isDimensionsAllowed = (additional_configuration) => {
   return additional_configuration?.InputParameterDimensionType === '1D' || additional_configuration?.InputParameterDimensionType === '2D';
 }
 
+// This Function is for adding spaces after comma in the tooltip.
+export const addSpaceAfterCommas = (str) => {
+  return str.replace(/,/g, ', ');
+};
+
 export function createParameters(dataModel, output, taskName) {
 
   for (const key in dataModel) {

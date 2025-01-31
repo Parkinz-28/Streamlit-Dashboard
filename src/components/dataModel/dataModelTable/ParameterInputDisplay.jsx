@@ -25,7 +25,7 @@ import {
 } from "@core/constants";
 import { taskExecutionStatus } from "@core/enums";
 import { defaultAppStyles } from "@core/themes/defaultAppStyles";
-import { getParsedValues, replaceNulltoItalic } from "@core/utilities/dataModelUtilities";
+import { getParsedValues, replaceNulltoItalic, addSpaceAfterCommas } from "@core/utilities/dataModelUtilities";
 import {
   setControlPanelDirty,
   updateControlPanelValues,
@@ -164,12 +164,12 @@ function ParameterInputDisplay(props) {
                 ""
               ) : parameterDetails?.value?.value_type === OBJECT ? (
                 <HvTypography>
-                  {parameterInputVal}
+                  {addSpaceAfterCommas(parameterInputVal)}
                 </HvTypography>
               ) : (
                 <div className={styling.tooltipStyling}>
                   <HvTypography>
-                    {parameterInputVal}
+                  {addSpaceAfterCommas(parameterInputVal)}
                   </HvTypography>
                 </div>
               )
