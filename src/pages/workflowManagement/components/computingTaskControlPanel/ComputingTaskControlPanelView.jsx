@@ -26,6 +26,7 @@ import {
   DEFAULTVECTORTABNAME,
   ROLE_PRIVILEGES,
   DRAFT_NODE,
+  CONTROL_PANEL_ID
 } from "@core/constants";
 import { taskExecutionStatus } from "@core/enums";
 import { checkPrivileges } from "@core/utilities/privileges";
@@ -519,7 +520,7 @@ function ComputingTaskControlPanelView(props) {
   const renderInputOutputContainer = () => {
     return checkInputOutputContainerRender ? (<HvLoading className={classes.loader} />) :
     (
-      <div className={`${classes.inputOutputContainer} ${isOutputPanelHidden ? classes.nonCalculatableTaskInputContainer : ""}`}>
+      <div id={CONTROL_PANEL_ID} className={`${classes.inputOutputContainer} ${isOutputPanelHidden ? classes.nonCalculatableTaskInputContainer : ""}`}>
         <div className={`${classes.inputOutputItem} ${isOutputPanelHidden ? classes.nonCalculatableTaskInputItem : ""}`}>
           <div className={classes.inputOutputHeader}>
           <div className={classes.inputOutputText}>

@@ -7,7 +7,7 @@ import {
   theme
 } from "@hitachivantara/uikit-react-core";
 import { HvButtonWrapper, HvInputWrapper } from '@core/controls/Wrappers';
-import { MIN_CHAR_INPUT_LIMIT_DMT, ARROWDOWN, ARROWUP } from "@core/constants";
+import { MIN_CHAR_INPUT_LIMIT_DMT, ARROWDOWN, ARROWUP, CONTROL_PANEL_ID } from "@core/constants";
 import { useTranslation } from 'react-i18next';
 import { useSelector, useDispatch } from 'react-redux';
 import { ICONS } from "@assets/icons/icons";
@@ -382,7 +382,7 @@ function InputCellRender({
         tabIndex={-1}
       />
       {data?.errors?.length && isParameterGuiUnitVisible !== false && (
-        <HvTooltip title={getErrorsTooltip(data.errors)}>
+        <HvTooltip title={getErrorsTooltip(data.errors)} containerId={CONTROL_PANEL_ID}>
           <img alt="warning" src={ICONS.WARNINGTRIANGLE} />
         </HvTooltip>
       )}

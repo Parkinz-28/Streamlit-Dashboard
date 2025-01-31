@@ -12,6 +12,7 @@ import { taskNodeTypes } from "@core/enums";
 import {
   MIN_CHAR_INPUT_LIMIT_DMT,
   EMPTY_VAL,
+  CONTROL_PANEL_ID
 } from "@core/constants";
 import { css } from '@emotion/css';
 import PropTypes from "prop-types";
@@ -80,6 +81,7 @@ function FormulaCellRender({
       <HvTooltip
         className={getBindingButtonStyle()}
         title={getBindingButtonTooltipTitle()}
+        containerId={CONTROL_PANEL_ID}
       >
         <HvTypography
           variant="link"
@@ -103,17 +105,19 @@ function FormulaCellRender({
             </HvTypography>
           ) : ""
         }
+        containerId={CONTROL_PANEL_ID}
       >
         <HvTypography className={`${getBindingStyle()} ${getEmptyBoundedValueStyle(boundFormulaValue)}`}>
           <HvOverflowTooltip
             open={false}
             className={classes.overflowTool}
             data={boundFormulaValue === null ? EMPTY_VAL : boundFormulaValue}
+            tooltipsProps={{containerId:`${CONTROL_PANEL_ID}`}}
           />
           <HvLabel
             className={classes.bindingParam}
             label={
-              <HvOverflowTooltip data={param.guiunit} placement="top" />
+              <HvOverflowTooltip data={param.guiunit} placement="top" tooltipsProps={{containerId:`${CONTROL_PANEL_ID}`}} />
             }
           />
         </HvTypography>
