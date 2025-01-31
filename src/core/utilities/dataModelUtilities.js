@@ -1,4 +1,4 @@
-import { SOURCE_NODE_UNDEFINED_MSG, PARAMETER, GUIUNIT, VALUE, GROUP, OBJECT, DROPDOWN, CHECKBOX, FLOAT, COMPLEX, STRING, ERRORS_MESSAGES, EMPTY_VAL, INF, NEGATIVE_INF, EMPTY_VALUE, MODEL_KEYS, TSEMODEL_KEYS, REQUIRED } from '../constants';
+import { SOURCE_NODE_UNDEFINED_MSG, PARAMETER, GUIUNIT, VALUE, GROUP, OBJECT, DROPDOWN, CHECKBOX, FLOAT, CSV, COMPLEX, STRING, ERRORS_MESSAGES, EMPTY_VAL, INF, NEGATIVE_INF, EMPTY_VALUE, MODEL_KEYS, TSEMODEL_KEYS, REQUIRED, OneDimension, TwoDimension} from '../constants';
 import { convertVectorArrayToString, splitByChar, hasAnEntry } from './misc';
 import { trimSpecialchars, getVectorType } from './vectorValidation';
 import { floatRegex, NumberwithSeparator, COMPLEXNUMBERREGEX, ExponentialRegex } from '@core/utilities/regex';
@@ -326,6 +326,27 @@ export const getInputCheckError = (item, errorRule, isVectorValidationRequired, 
         errorFound = !isVectorHasAllValidEntries(item, false, isVectorValidationRequired);
       }
       break;
+    case CSV: {
+      if (!item.value) {
+        // If the value is empty, exit
+        break;
+      }
+    
+      if (typeof item.value !== STRING || !item.value.includes(";")) {
+        // If the value does not contain rows separated by semicolons, it's invalid
+        errorFound = true;
+        break;
+      }
+    
+      const rows = splitByChar(item.value, ";"); // Split input into rows
+      const columnCount = rows[0]?.split(",").length; // Get the number of columns in the first row
+    
+      // Check if the first row has exactly 2 columns and all rows have exactly 2 columns
+      const isValidCSV = columnCount === 2 && rows.every(row => row.split(",").length === 2);
+    
+      errorFound = !isValidCSV;
+      break;
+    }          
   }
   if (errorFound)
     return [ERRORS_MESSAGES[errorRule.messageKey]];
@@ -381,7 +402,7 @@ export const getValidationRuleErrors = (selectedNode, item, isVectorValidationRe
   }
   //implicit validation of user entry based on additional_configuration
   if(!isVectorValidationRequired){
-    isVectorValidationRequired = item?.InputParameterDimensionType === '1D' || item?.InputParameterDimensionType === '2D'
+    isVectorValidationRequired =  selectedNode?.additional_configuration?.InputParameterDimensionType === OneDimension ||  selectedNode?.additional_configuration?.InputParameterDimensionType === TwoDimension
   }
   if (hasAnEntry(item.value)) {
     let valueType = getVectorType(item.value);
@@ -413,6 +434,9 @@ export const getValidationRuleErrors = (selectedNode, item, isVectorValidationRe
     let dimensionType = selectedNode?.additional_configuration?.InputParameterDimensionType;
     if (item?.InputParameterDimensionType !== undefined) {
       dimensionType = item?.InputParameterDimensionType;
+      if (dimensionType === OneDimension || dimensionType === TwoDimension) {
+        isVectorValidationRequired = true;
+      }
     }
     switch (dimensionType) {
       case 'Scalar':
@@ -422,7 +446,7 @@ export const getValidationRuleErrors = (selectedNode, item, isVectorValidationRe
         }
         break;
       case '1D':
-        if (hasAnEntry(item.value) && item.value !== EMPTY_VAL) {
+        if (hasAnEntry(item.value)) {
           const isScalarValue = isScalar(item, isTSENode)
           let is1Dimension = is1D(item.value);
           if (!(isScalarValue || is1Dimension)) {
@@ -431,7 +455,7 @@ export const getValidationRuleErrors = (selectedNode, item, isVectorValidationRe
         }
         break;
       case '2D':
-        if (hasAnEntry(item.value) && item.value !== EMPTY_VAL) {
+        if (hasAnEntry(item.value)) {
           const isScalarValue = isScalar(item, isTSENode)
           let is1Dimension = is1D(item.value);
           let is2Dimension = is2D(item.value);
@@ -463,7 +487,10 @@ export const getValidationRuleErrors = (selectedNode, item, isVectorValidationRe
           }
           break;
         case 'InputCheck':
-          if (isAggregator) { // TODO: try remove this InputCheck case since its been implicit validation implemented in above code.
+          // TO-DO: The isAggregator flag is currently defaulting to false, which maybe incorrect. 
+          // A temporary workaround has been implemented: isAggregator is forced to true, and the value type is checked for CSV.
+          // The underlying logic that determines the value of isAggregator needs to be investigated and corrected.
+          if ((isAggregator && item.value_type === CSV) || isTSENode) { // TO-DO: try remove this InputCheck case since its been implicit validation implemented in above code.
             const InputCheckerrors = getInputCheckError(item, errorRule, isVectorValidationRequired, isTSENode);
             if (InputCheckerrors.length > 0) {
               errors = [...errors, ...InputCheckerrors]
@@ -530,20 +557,7 @@ const validateRangeCheck = (errors, value, tolPCTMax, tolPctMin, errorRule) => {
   return errors;
 };
 
-const getErrors = (errors, errorRule, value, tolPCTMax, tolPctMin) => {
-  switch (errorRule.type) {
-    case "Required":
-      errors = validateRequired(errors, value, tolPCTMax, tolPctMin, errorRule);
-      break;
-    case "InputCheck":
-      errors = validateInputCheck(errors, value, tolPCTMax, tolPctMin, errorRule);
-      break;
-    case "RangeCheck":
-      errors = validateRangeCheck(errors, value, tolPCTMax, tolPctMin, errorRule);
-      break;
-  }
-  return errors;
-};
+
 
 const extractPropertyFromObject = (obj, path) => {
   for (let i = 0, path = path?.split('.'), len = path?.length; i < len; i++) {

@@ -81,7 +81,7 @@ const CreepageVoltageView = (props) => {
         className={`${appStyles.dialogHeight} ${classes.dialogStyle}`}
       >
         <HvDialogTitle id="data-binding-title" className={classes.titleStyle}>
-          {`${t("creepageVoltageSLD")}`}
+          {`${t("ControlPanel.creepageVoltageSLD")}`}
         </HvDialogTitle>
         <HvDialogContent className={classes.contentStyle}>
           <div className={classes.imgBoxStyle}>
@@ -100,7 +100,7 @@ const CreepageVoltageView = (props) => {
             variant="primary"
             type="submit"
           >
-            {t("Close")}
+            {t("Global.Close")}
           </HvButton>
         </HvDialogActions>
       </HvDialog>

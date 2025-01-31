@@ -2,17 +2,17 @@ import { Arrester_Table_First_Step, GENERAL_INPUTS } from '@core/constants'
 import React, { useState } from 'react';
 import styles from './styles';
 import { useDispatch, useSelector } from 'react-redux';
-import { useTranslation } from 'react-i18next';
-import { HvButton, HvOverflowTooltip, HvTypography } from '@hitachivantara/uikit-react-core';
+import { HvOverflowTooltip, HvTypography } from '@hitachivantara/uikit-react-core';
 import { ICONS } from '@assets/icons/icons';
 import { defaultAppStyles } from '@core/themes/defaultAppStyles';
 import { setData, setToggleTableArresterWindow, setInitArresterInputData } from '@pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice';
 import ArresterTable from '@pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/ArresterTable';
 import PropTypes from "prop-types";
+import { AccessData, AccessType } from '@core/controlAccessIds';
+import { HvButtonWrapper } from "@core/controls/Wrappers";
 
 const ArresterTextboxDisplay = (props) => {
   const {groupKey, parameterKey, readOnly} = props;
-  const {t} = useTranslation();
   const appStyles = defaultAppStyles;
   const styling = styles;
   const dispatch = useDispatch();
@@ -22,7 +22,7 @@ const ArresterTextboxDisplay = (props) => {
   const inputMetaDataDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.InputMetadata);
   const initParameterData = useSelector((store) => store.workspaceStore.canvas.selectedNode.Input.initInputValues);
   const handleArresterBtnClick = (page) => {
-    if (page === t("Arrester_Table_First_Step")) {
+    if (page === Arrester_Table_First_Step) {
       dispatch(setInitArresterInputData(JSON.parse(JSON.stringify(initParameterData))));
       dispatch(setToggleTableArresterWindow(false));
     }
@@ -43,7 +43,7 @@ const ArresterTextboxDisplay = (props) => {
       }
     >
       {isArresterTask &&
-        <HvButton
+        <HvButtonWrapper {...AccessData.inputPanelAccess} accessType={AccessType.enablement}
           id={parameterKey + "-blueHighlightButton1"}
           variant="secondaryGhost" 
           focusVisibleClassName={appStyles.bindingButtonShadowStyles}
@@ -61,7 +61,7 @@ const ArresterTextboxDisplay = (props) => {
           isArresterTask && (
             <img alt="" src={ICONS.BLUEARRESTERTABLE}></img>
           )
-        }</HvButton>
+        }</HvButtonWrapper>
     }
       <HvTypography
         id={parameterKey + "-dropdownArrester"}

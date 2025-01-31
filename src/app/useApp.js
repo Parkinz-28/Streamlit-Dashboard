@@ -2,19 +2,22 @@ import { useState, useEffect, useRef } from "react";
 import { useDispatch } from "react-redux";
 import { useMsal } from "@azure/msal-react";
 import { useNavigate } from "react-router-dom";
-import { useLazyQuery } from "@apollo/client";
+import { useLazyQuery, useQuery } from "@apollo/client";
 import { handleLogout, getToken } from "@core/services/authService/authService";
 import { GET_USER_ROLE_PRIVILEGES } from "@core/services/dataService/role/queries";
-import { setPrivileges, setViewerRole } from "./appSlice";
+import { GET_SITE_TITLE } from "@core/services/dataService/shared/queries";
+import { setPrivileges, setViewerRole, setSiteTitle } from "./appSlice";
 import { ERROR_CODE_NO_ACCESS, IS_LOGGED_IN, EDIT_BANNER_SETTINGS, SYNC_ROLE_INTERVAL } from "@core/constants";
 import { useTranslation } from "react-i18next";
 import { getViewerRole } from "@core/utilities/misc";
 import { updateApplicationRoleRequest } from "@core/services/userService/updateApplicationRoleRequest";
 import { utilityServiceApiRequest } from "@core/services/authService/authConfig";
+import useControlPermissionService from "@core/controls/useControlPermissionService";
 
 const useApp = () => {
   const { instance } = useMsal();
   const { t } = useTranslation();
+  const [isConfigured, setIsConfigured] = useState(false); // Track readiness
   const [getLazyPrivilege, { called, loading, data }] = useLazyQuery(
     GET_USER_ROLE_PRIVILEGES,
     { fetchPolicy: "network-only" }
@@ -23,11 +26,14 @@ const useApp = () => {
   const [loadMainPage, setLoadMainPage] = useState(false);
   const userDetails = instance.getActiveAccount();
   const nameSplit = userDetails?.name.split(" ");
-  const roleData = sessionStorage.getItem(t("Role"))?.split(",");
+  const roleData = sessionStorage.getItem(t("UseApp.Role"))?.split(",");
+  const { userRolePermissions } =  useControlPermissionService();
+  const { isAdministrator, isSuperAdmin, isPermissionsLoaded } = userRolePermissions;
+  const isAdminOrSuperAdmin = (isAdministrator || isSuperAdmin);
   const isViewerRole = getViewerRole(roleData);
   const clearInvalidInterval = useRef(null);
   dispatch(setViewerRole(isViewerRole));
-  const isBannerRole = data?.get_my_privileges[0]?.privileges.includes(EDIT_BANNER_SETTINGS);
+  const isSuperAdminRole = data?.get_my_privileges[0]?.privileges.includes(EDIT_BANNER_SETTINGS);
   const userInfo = {
     email_id: userDetails?.username,
     user_id: userDetails?.idTokenClaims?.oid,
@@ -42,7 +48,10 @@ const useApp = () => {
         updateApplicationRoleRequest(token).then((res) => {
           if(res?.success) {
             localStorage.setItem(IS_LOGGED_IN, true);
-            getLazyPrivilege().then(() => setLoadMainPage(true));
+            getLazyPrivilege().then(() => {
+              setLoadMainPage(true);
+              setIsConfigured(true); // Mark as configured
+            });
           }
         })
       });
@@ -99,6 +108,15 @@ const useApp = () => {
     }
   }, [])
 
+  const { data: settings } = useQuery(GET_SITE_TITLE, {
+    skip: !isConfigured, // Only subscribe if configured
+  });
+
+    // Update title directly
+  if (settings?.general_settings) {
+    const siteTitle = settings?.general_settings[0]?.setting_value;
+    dispatch(setSiteTitle(siteTitle));
+  }
 
 
   const checkRequiredValues = (userInfo) => {
@@ -115,7 +133,9 @@ const useApp = () => {
     isNotAuthorised: data?.get_my_privileges?.length === 0,
     loadMainPage,
     userDetails,
-    isBannerRole
+    isAdminOrSuperAdmin,
+    isSuperAdminRole,
+    isPermissionsLoaded,
   };
 };
 

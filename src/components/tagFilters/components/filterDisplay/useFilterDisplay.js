@@ -97,13 +97,13 @@ function useFilterDisplay(props) {
         const visibilityLableCount = visibility?.filter((val) => val?.selected === true).length - 1;
         if (visibility?.filter((val) => val?.selected === true)?.length > 1) {
             return (
-                `${t("Visibility")} | ${visibilityLable
+                `${t("Filters.Visibility")} | ${visibilityLable
                 } (+${visibilityLableCount
                 })`
             )
         } else {
             return (
-                `${t("Visibility")} | ${visibilityLable}`
+                `${t("Filters.Visibility")} | ${visibilityLable}`
             )
         }
     }

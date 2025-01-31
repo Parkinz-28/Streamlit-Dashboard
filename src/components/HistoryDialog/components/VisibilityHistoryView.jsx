@@ -14,7 +14,7 @@ const VisibilityHistoryView = (props) => {
     return (
             <HvDialogContent className={styling.projectNameStyle}>
                 <HvTypography className={styling.shortNameHistoryResourceNameStyle}>
-                    {t("ChangedVisibilty")}
+                    {t("Projects.ChangedVisibilty")}
                 </HvTypography>
                 <HvTypography className={styling.oldStateStyle}>
                 {props?.auditTracingData?.updated_values?.visibility?.old}

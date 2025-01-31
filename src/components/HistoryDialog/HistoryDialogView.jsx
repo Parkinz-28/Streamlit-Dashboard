@@ -34,7 +34,7 @@ const HistoryDialogView = (props) => {
             customIcon={<img alt='' src={ICONS.HISTORY} />}
             className={styling.dialogTitle}
           >
-            {historyTitle}
+            {historyTitle} 
           </HvDialogTitle>
           {openProjectHistory && <ProjectHistoryView />}
           {openTaskHistoryView && <TaskHistoryView/>}

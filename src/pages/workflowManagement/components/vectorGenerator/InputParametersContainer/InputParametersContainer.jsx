@@ -41,7 +41,7 @@ const styles = {
   }),
   parameterClose: css({
     display: "flex",
-    alignItems: "end",
+    alignItems: "flex-start",
     marginBottom: "5px",
   }),
   hasErrorContainer: css({
@@ -54,6 +54,7 @@ const styles = {
     "& .HvEmptyState-messageContainer": {
       color: theme.colors.brand,
       marginLeft: "5px",
+      whiteSpace: "nowrap",
     },
   }),
   parameterTitle: css({
@@ -172,8 +173,7 @@ const InputParametersContainer = (props) => {
     };
 
     return (
-      <>
-        <div className={classes.parameterMainContainer}>
+        <div key ={ parameterName + "parameterMainContainer" } className={classes.parameterMainContainer}>
           <div className={classes.parameterHolder}>
             <InputParameterDropDown
               parameterName={parameterName}
@@ -183,6 +183,15 @@ const InputParametersContainer = (props) => {
               executionStatusFlag={props.executionStatusFlag}
               isCanvasLocked= {props.isCanvasLocked}
             />
+          {hasError && !isFocus && formErrors && formErrors[parameterName]?.length > 0 && (
+            <div className={classes.hasErrorContainer}>
+              <HvEmptyState
+                className={classes.hasErrorStyle}
+                message={formErrors[parameterName]}
+                icon={<Fail color={theme.colors.brand} />}
+              />
+            </div>
+          )}
           </div>
           <div className={classes.parameterValuesContainer}>
             {getParameterValues(parameterName)}
@@ -210,16 +219,6 @@ const InputParametersContainer = (props) => {
            }
           </div>
         </div>
-        {hasError && !isFocus && formErrors && formErrors[parameterName]?.length > 0 && (
-          <div className={classes.hasErrorContainer}>
-            <HvEmptyState
-              className={classes.hasErrorStyle}
-              message={formErrors[parameterName]}
-              icon={<Fail color={theme.colors.brand} />}
-            />
-          </div>
-        )}
-      </>
     );
   });
   if(Parameters.length===0)
@@ -240,15 +239,15 @@ const InputParametersContainer = (props) => {
             <img
               className={classes.imagePadding}
               src={ICONS.NOPARAMETERS}
-              alt={`${t("NoParametres")}`}
+              alt={`${t("ControlPanel.NoParametres")}`}
             />
             <HvTypography
               className={classes.textPadding}
               variant="disabledText"
             >
-              {t("NoParametres")}
+              {t("ControlPanel.NoParametres")}
             </HvTypography>
-          </div> : !props.showNoParameters && t("Parameter")}
+          </div> : !props.showNoParameters && t("ControlPanel.Parameter")}
         </HvTypography>
       </div>
       <div className={classes.parameterSettings}>{Parameters}</div>

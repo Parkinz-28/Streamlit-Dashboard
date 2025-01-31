@@ -31,14 +31,11 @@ const styles = {
       borderRadius: "4px",
     },
     "& .HvDialog-closeButton": {
-      minWidth: "auto",
-      marginTop: -4,
-      marginRight: -4,
+     display: "none",
     }
   }),
   titleStyle: css({
-    borderBottom: `1px solid ${theme.colors.atmo2}`,
-    padding: 16,
+    padding: 16
   }),
   name_Style: css({
     marginTop: "20px",

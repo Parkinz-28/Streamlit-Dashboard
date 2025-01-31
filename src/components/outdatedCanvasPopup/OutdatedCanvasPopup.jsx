@@ -25,7 +25,7 @@ const styles ={
     }
   }),
   closeButton: css({
-    top: 16
+    display: "none",
   }),
   actionStyling: css({
     padding: 16,
@@ -77,24 +77,24 @@ const OutdatedCanvasPopup = (props) => {
   return (
     <div>
       <HvDialog id = "outdated-canvas-popup" open={open} classes={{ paper: classes.dialogPaper, closeButton: classes.closeButton }} onClose={handleOnClose}>
-        <HvDialogTitle className={classes.titleStyle} customIcon={<img alt='info-icon' src={ICONS.INFO}></img>}>{t("Outdated_Canvas")}</HvDialogTitle>
+        <HvDialogTitle className={classes.titleStyle} customIcon={<img alt='info-icon' src={ICONS.INFO}></img>}>{t("WorkSpace.Outdated_Canvas")}</HvDialogTitle>
         <HvDialogContent indentContent={true}>
-          {t("OutDatePopupMessage")}
+          {t("OutDated.OutDatePopupMessage")}
           <a className={classes.lastUpdatedBy} href={`mailto:${workspaceChangesDoneBy?.email_id}`}>
             <HvTypography classes={{ root: classes.usedByName }}>{workspaceChangesDoneBy?.given_name + " " + workspaceChangesDoneBy?.family_name}</HvTypography>
             <HvTypography classes={{root: classes.timestampStyling}}>
-              {t("LAST_SAVED")}
+              {t("OutDated.LAST_SAVED")}
               <HvTimeAgo timestamp={new Date(workspaceChangesDoneBy?.lastupdated_at).getTime()} justText={true} classes={{ root: classes.timestampStyling }}/>
             </HvTypography>
           </a>
         </HvDialogContent>
         <HvDialogActions classes={{ root: classes.actionStyling }}>
-          <HvButton variant='secondaryGhost' onClick={handleOnClose}>{t("Cancel")}</HvButton>
+          <HvButton variant='secondaryGhost' onClick={handleOnClose}>{t("Buttons.Cancel")}</HvButton>
           <HvButton
             variant='negative'
             onClick={onDiscardClick}
           >
-            {t("DiscardChangesAndRefresh")}
+            {t("OutDated.DiscardChangesAndRefresh")}
           </HvButton>
         </HvDialogActions>
       </HvDialog>

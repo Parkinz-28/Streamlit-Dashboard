@@ -29,6 +29,7 @@ const styles = {
       minWidth: "auto",
       top: 16,
       right: 16,
+      marginTop: "-4px"
     },
   }),
   parentGridStyle: css({
@@ -93,7 +94,8 @@ const styles = {
   }),
   textStyles: css({
     fontSize: "15px",
-    padding: 16,
+    margin: "10px 15px",
+    display: "block"
   }),
   errorDiv: css({
     padding: "4px 0px 16px 16px",
@@ -211,9 +213,8 @@ const CurrentSharingView = (props) => {
         id="data-binding-title"
         className={classes.titleStyle}
         classes={{ xxsTitle: classes.variantStyle }}
-        variant="xxsTitle"
       >
-        {`${t("CurrentSharing")}`}
+        {`${t("Arrester.CurrentSharing")}`}    
       </HvDialogTitle>
       <HvDialogContent className={classes.contentStyle}>
         <HvGrid container spacing={2}>
@@ -263,10 +264,10 @@ const CurrentSharingView = (props) => {
           </HvGrid>
           <HvGrid item className={classes.currentName}>
             <HvTypography className={classes.textStylesCurrentS}>
-              {t("CurrentSubTitle")}
+              {t("Arrester.CurrentSubTitle")}
             </HvTypography>
             <HvTypography className={classes.textStylesCurrentS}>
-              {t("CurrentSubTitleTwo")}
+              {t("Arrester.CurrentSubTitleTwo")}
             </HvTypography>
           </HvGrid>
           {(props.defualtEnergyFactor != energyFactor ||
@@ -285,11 +286,11 @@ const CurrentSharingView = (props) => {
                       variant="label"
                     >
                       {energyFactor ? (
-                        t("SuggestedEnergyText") +
+                        t("Arrester.SuggestedEnergyText") +
                         " " +
                         `${energyFactor}` +
                         ", " +
-                        t("SuggestedEnergyTextTwo")
+                        t("Arrester.SuggestedEnergyTextTwo")
                       ) : (
                         <HvLoading />
                       )}
@@ -328,7 +329,7 @@ const CurrentSharingView = (props) => {
                     props.handleCloseCurrentSharing();
                   }}
                 >
-                  {t("NoKeepCurrentValue")}
+                  {t("Arrester.NoKeepCurrentValue")}
                 </HvButton>
                 <HvButton
                   disabled={energyFactor ? false : true}
@@ -339,7 +340,7 @@ const CurrentSharingView = (props) => {
                   variant="primary"
                   type="submit"
                 >
-                  {t("YesChangeValue")}
+                  {t("Arrester.YesChangeValue")}
                 </HvButton>
               </>
             )}

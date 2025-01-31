@@ -15,9 +15,7 @@ const styles = {
   dialogTitle: css({
     maxHeight: "64px",
     paddingTop: "20px",
-    marginBottom: "15px",
     fontSize: "16px",
-    borderBottom: `1px solid ${theme.colors.atmo3}`,
 
     "& .HvDialogTitle-textWithIcon": {
       marginLeft: 4,
@@ -217,6 +215,7 @@ const styles = {
       minWidth: "auto ",
       top: "16px",
       right: "16px",
+      marginTop: "2px",
     },
     "& .HvDialogContent-root": {
       padding: "0 16px 20px",

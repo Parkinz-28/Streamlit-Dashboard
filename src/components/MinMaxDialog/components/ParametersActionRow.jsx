@@ -28,32 +28,36 @@ const styling = {
   }),
   dialogTitlePara: css({
     fontSize: "14px",
-    fontWeight: 400,
     lineHeight: "20px",
     letterSpacing: "0.36px",
-    paddingLeft: "16px"
+    paddingLeft: "0px"
   }),
   paramTitleRightSection: css({
     display: 'flex',
     justifyContent: 'end'
   }),
   searchBox: css({
-    paddingRight: "16px",
     width: '200px',
     marginLeft: '8px'
   }),
+  resetButton: css({
+    paddingRight: "25px"
+  }),
+  resetIcon: css({
+    maxHeight:"29px"
+  })
 }
 
-function ParametersActionRow({ 
+function ParametersActionRow({
   parameterGroups,
   selectedParamsMap,
   defaultParamsMap,
   setSelectedParamsMap,
-  searchText, 
+  searchText,
   setSearchText,
   preventDefaultParameterDeselection,
 }) {
-  
+
   const { t } = useTranslation();
 
   /* select all parameter checkbox change */
@@ -71,6 +75,10 @@ function ParametersActionRow({
     setSelectedParamsMap(newSelectionMap);
   }
 
+  const areSelectedAndDefaultParamsSame = useMemo(() => {
+    return (Object.keys(selectedParamsMap).length === Object.keys(defaultParamsMap).length && Object.keys(selectedParamsMap).every((key) => key in defaultParamsMap));
+  }, [selectedParamsMap, defaultParamsMap]);
+
   // the current state of the select-all params checkbox (true / false / null)
   const allParameterCheckboxState = useMemo(() => {
     const allParameterKeys = parameterGroups.flatMap(grp => Object.keys(grp).filter(key => grp[key].type === PARAMETER));
@@ -80,7 +88,7 @@ function ParametersActionRow({
       return true
     }
 
-    // if no parameters are selected, the the select all should be un-checked state
+    // if no parameters are selected, the select all should be un-checked state
     if (Object.keys(selectedParamsMap).length === 0) {
       return false;
     }
@@ -100,11 +108,11 @@ function ParametersActionRow({
     <HvGrid container className={`${styling.marginTopZero} ${styling.titleSearchSection}`}>
       <HvGrid className={styling.paddingTopZero} item xs={5} sm={5} md={5} lg={5}>
         <HvTypography
-          variant={"xxsTitle"}
+          variant={"label"}
           className={styling.dialogTitlePara}
           id="ParametersBtn"
         >
-          {t("Parameters")}
+          {t("ControlPanel.Parameters")}
         </HvTypography>
       </HvGrid>
 
@@ -113,15 +121,15 @@ function ParametersActionRow({
           id="resetParameter-btn"
           onClick={() => setSelectedParamsMap({...defaultParamsMap})}
           variant="secondaryGhost"
-          className={""}
-          disabled={!parameterGroups.length}
-          startIcon={<img alt="" src={ICONS.RESET_TO_DEFUALT} />}
+          className={styling.resetButton}
+          disabled={!parameterGroups.length || areSelectedAndDefaultParamsSame}
         >
-          {t("Reset")}
+          <img alt="" className={styling.resetIcon} src={ICONS.RESET_TO_DEFUALT} />
+          {t("ControlPanel.Reset")}
         </HvButtonWrapper>
         <HvCheckBoxWrapper {...AccessData.selectParameters}
           accessType={AccessType.readOnly}
-          label={t("SelectAllLabel")}
+          label={t("Global.SelectAllLabel")}
           checked={!!allParameterCheckboxState}
           className={`${defaultAppStyles.parameterAllCheckbox}`}
           disabled={!parameterGroups.length}
@@ -134,7 +142,7 @@ function ParametersActionRow({
           id="searchMMntModalParameter"
           type="search"
           value={searchText}
-          placeholder={t("Search")}
+          placeholder={t("Placeholders.Search")}
           onChange={(e) => { setSearchText(e.target.value || '') }}
           inputProps={{ autoComplete: "off" }}
           className={`${defaultAppStyles.inputDefaultStyle} ${styling.searchBox}`}
@@ -154,5 +162,5 @@ ParametersActionRow.propTypes = {
   setSelectedParamsMap: PropTypes.func,
   searchText: PropTypes.string,
   setSearchText: PropTypes.func,
-  preventDefaultParameterDeselection: PropTypes.bool
+  preventDefaultParameterDeselection: PropTypes.bool,
 };

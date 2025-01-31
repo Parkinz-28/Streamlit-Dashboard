@@ -12,13 +12,6 @@ const VectorGeneratorActions = (props) => {
 
   return (
     <> 
-      <HvButton
-        id="cancel-btn"
-        variant="secondaryGhost"
-        onClick={() => props.onCloseVectorGenerator(false)}
-      >
-        {t("Cancel")}
-      </HvButton>
       {isPreviewMode && (
         <HvButton
           id="edit-btn"
@@ -26,7 +19,7 @@ const VectorGeneratorActions = (props) => {
           variant="secondaryGhost"
           onClick={() => props.onEditClick()}
         >
-          {t("Edit")}
+          {t("Buttons.Edit")}
         </HvButton>
       )}
       {!isPreviewMode && !props.isCanvasLocked && (
@@ -35,7 +28,7 @@ const VectorGeneratorActions = (props) => {
           variant="primarySubtle"
           onClick={() => props.onPreviewClick()}
         >
-          {t("Preview")}
+          {t("Buttons.Preview")}
         </HvButton>
       )}
       {!props.isCanvasLocked && !props.executionStatusFlag &&
@@ -45,7 +38,7 @@ const VectorGeneratorActions = (props) => {
           variant="primary"
           onClick={() => props.onOKClick()}
         >
-          {t("InsertValues")}
+          {t("Buttons.InsertValues")}
         </HvButtonWrapper>
       }
     </>

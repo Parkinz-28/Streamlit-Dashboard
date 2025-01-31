@@ -76,8 +76,7 @@ const SelectStageDialog = (props) => {
       gap: 8,
     }),
     dialongContentBorder: css({
-      padding: "16px !important",
-      borderTop: `1px solid ${theme.colors.atmo2}`,
+      padding: "0 16px 16px !important"
     }),
     dialogActionsBorder: css({
       borderTop: `1px solid ${theme.colors.atmo2}`,
@@ -242,7 +241,7 @@ const SelectStageDialog = (props) => {
       >
         <form onSubmit={handleSubmit(onSubmit)}>
           <HvDialogTitle id={"new-stage-text"} className={classes.dialogTitle}>
-            {t("ChangeStageLabel")}
+            {t("SelectStageDialog.ChangeStageLabel")}
           </HvDialogTitle>
 
           <HvDialogContent id='stage-dialog-content' className={classes.dialongContentBorder}>
@@ -256,7 +255,7 @@ const SelectStageDialog = (props) => {
             >
               <div className={classes.buttonDiv} id='button-div'>
                 <HvLabel
-                  label={t("PresentStageLabel")}
+                  label={t("SelectStageDialog.PresentStageLabel")}
                   className={classes.labelText}
                   id='present-stage'
                 />
@@ -293,7 +292,7 @@ const SelectStageDialog = (props) => {
                       id="dropdownStage"
                       aria-label="Single selection"
                       hasTooltips={true}
-                      label={t("NewStageLabel")}
+                      label={t("SelectStageDialog.NewStageLabel")}
                       values={suggestionData(allStagesData)}
                       value={selectedDropdownValue}
                       status={parseStatus(name)}
@@ -306,7 +305,7 @@ const SelectStageDialog = (props) => {
                       classes={{
                         rootList: classes.dropDownList,
                       }}
-                      placeholder={t("SelectStatePlaceholder")}
+                      placeholder={t("Placeholders.SelectStatePlaceholder")}
                       disabled={!hasAccessPermissionChangeStage}
                     />
                   )}
@@ -318,8 +317,8 @@ const SelectStageDialog = (props) => {
               control={control}
               render={({ field: { name } }) => (
                 <HvTextArea
-                  label={t("NoteLabel")}
-                  placeholder={t("NoteDescription")}
+                  label={t("Global.NoteLabel")}
+                  placeholder={t("Placeholders.NoteDescription")}
                   id={"selected-stage-note"}
                   status={parseStatus(name)}
                   rows={4}
@@ -337,7 +336,7 @@ const SelectStageDialog = (props) => {
             <HvTypography id='published-typography' className={classes.publishedText}>
               {publishedStudyData?.view_published_data?.length ? (
                 <>
-                  <HvLabel id="published-label" className={classes.publishedVersionLabel} label={t('PublishedStudiesLabel')} />
+                  <HvLabel id="published-label" className={classes.publishedVersionLabel} label={t('Projects.PublishedStudiesLabel')} />
                     {publishedStudyData?.view_published_data?.map((item,index) => (
                       <>
                       <HvTag id="published-tag" className={classes.publishedTags} label={`${item?.study_name} v${item?.version_num}`}/>
@@ -345,25 +344,18 @@ const SelectStageDialog = (props) => {
                     ))}
                 </>
               ) : (
-                t('NoPublishedStuiesLabel')
+                t('SelectStageDialog.NoPublishedStuiesLabel')
               )}
             </HvTypography>
           </HvDialogContent>
           <HvDialogActions className={classes.dialogActionsBorder}>
-            <HvButton
-              variant="secondaryGhost"
-              id={"cancel-stage-btn"}
-              onClick={handleCancelButton}
-            >
-              {t("Cancel")}
-            </HvButton>
             <HvButton
               type="submit"
               id={"submit-btn-stage"}
               onClick={handleSubmit(onSubmit)}
               disabled={!hasAccessPermissionChangeStage}
             >
-              {t("SubmitBtnLabel")}
+              {t("Buttons.SubmitBtnLabel")}
             </HvButton>
           </HvDialogActions>
         </form>

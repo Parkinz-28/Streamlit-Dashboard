@@ -26,7 +26,7 @@ const AddSourceButtonView = () => {
   const addSourceButton = (
     <div className={classes.addSourcesButtonContent}>
       <HvButton id="addSources" className={`${(!hasAccess || isAddParameterBtnDisabled) && classes.disabledButton} ${classes.addSourcesButton}`} variant="primarySubtle" disabled={!hasAccess || isAddParameterBtnDisabled}>
-        {t("AddSources")}
+        {t("Buttons.AddSources")}
       </HvButton>
     </div>
   );
@@ -42,7 +42,7 @@ const AddSourceButtonView = () => {
         <SourceListDropdownView buttonHeader={addSourceButton} />
         {hasAccess && isAddParameterBtnDisabled && (
           <HvTypography className={classes.warningMsgStyle} variant="placeholderText">
-            {isAddParameterBtnDisabled && t("SourcesErrorMsg")}
+            {isAddParameterBtnDisabled && t("Global.SourcesErrorMsg")}
           </HvTypography>
         )}
       </div>

@@ -67,7 +67,8 @@ const useDataBinding = (props) => {
   const [selectedTaskId, setSelectedTaskId] = useState(props?.sourceNodeId ? props?.sourceNodeId : "");
   const [isEditBinding, setIsEditBinding] = useState(props?.bindingItemData?.value?.isBinding ? 1 : null);
   const { displayErrorSnackBar } = useSnackBarService();
-  const selectedNodeData = useSelector((state) => state.workspaceStore.canvas.selectedNode?.nodeDetails.data);
+  const selectedNodeData = useSelector((state) => state.workspaceStore.canvas.selectedNode);
+
 
   const getWorkSpaceStoreData = createSelector((state)=> state.workspaceStore.canvas.selectedNode, (selectedNodeData)=> ({
     inputMetaDataDetails: selectedNodeData.InputMetadata,
@@ -124,7 +125,7 @@ const useDataBinding = (props) => {
           arr.node_type === taskNodeTypes.integrator;
   
         const isNotSelectedNode =
-          parseInt(selectedNodeData?.id) !== arr?.node_id;
+          parseInt(selectedNodeData?.nodeDetails?.data?.id) !== arr?.node_id;
   
         return isTaskNode && isNotSelectedNode;
       })
@@ -138,6 +139,7 @@ const useDataBinding = (props) => {
         tableId: arr?.table_id,
         selected: selectedTaskId === arr.node_id,
         aggregatorInstanceId: arr?.aggregator_instance_id,
+        node_icon: arr?.task?.node_icons,
       }));
   
     if (filteredSuggestions?.length) {
@@ -157,8 +159,8 @@ const useDataBinding = (props) => {
   };
   // Form validation
   const schema = yup.object().shape({
-    task: yup.string().required(t("TaskMsg")),
-    parameter: yup.string().required(t("ParamMsg")),
+    task: yup.string().required(t("DataBinding.TaskMsg")),
+    parameter: yup.string().required(t("DataBinding.ParamMsg")),
   });
   
   const targetNodeStation = workSpaceSliceInfo?.reactFlowInstance?.getNode(targetNodeId)?.data?.station
@@ -269,7 +271,7 @@ const useDataBinding = (props) => {
           setOrigin(origin);
           setParamValue(editParamValue);
           setValue(BIND_PARAM, editParamValue);
-          setValue(t("TargetUnitOperatorValue"), operatorValue);
+          setValue(t("DataBinding.TargetUnitOperatorValue"), operatorValue);
           setIsEditBinding(null);
           setIsTaskLoading(false);
   }
@@ -379,7 +381,7 @@ const useDataBinding = (props) => {
                 }
               }
               if (res?.error?.message === ERROR_CIRCULAR_CONNECTION) {
-                displayErrorSnackBar(t("CircularReferenceDetected"));
+                displayErrorSnackBar(t("SnackBar.CircularReferenceDetected"));
               }
             })
             .catch(() => {
@@ -594,6 +596,7 @@ const useDataBinding = (props) => {
     isParameterDropdownOpen,
     toggleCheck,
     buttonLoader,
+    selectedNodeData
   };
 };
 export default useDataBinding;

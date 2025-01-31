@@ -1,36 +1,30 @@
 import gql from "graphql-tag";
 
 export const GET_NODE_STATUS_ID = gql`
-  subscription GetTaskInstanceExecutionStatus(
-    $workspace_id: Int!
-    $task_instance_id: Int!
-  ) {
-    task_instance_execution(
-      where: {
-        _and: {
-          task_instance_id: { _eq: $task_instance_id }
-          workspace_id: { _eq: $workspace_id }
-        }
+  subscription GetTaskInstanceExecutionStatus($workspace_id: Int!) {
+  task_instance_execution:view_node_data(where: {workspace_id: {_eq: $workspace_id}}) {
+    workspace_id
+    task_instance_id
+    task_instance {
+      is_recalculation_needed
+      deleted_sources {
+        source_node_id
       }
-      limit: 1
-      order_by: { attempt_num: desc }
-    ) {
-      execution_status
-      task_instance_id
       invalid {
         task_instance_id
         workspace_id
         type
       }
-      task_instance {
-        is_recalculation_needed
-      }
+    }
+    latest_execution {
+      execution_status
     }
   }
+}
 `;
 
 export const GET_INTEGRATOR_SUBSCRIPTION_DATA = gql`
-subscription get_aggregator_table_instance_data($workspaceid: Int!, $aggregatorinstanceid: Int, $aggregatortableid: Int!, $p_station_name: String!, $node_id: Int) {
+subscription get_aggregator_table_instance_data($workspaceid: Int!, $aggregatorinstanceid: Int, $aggregatortableid: Int!, $p_station_name: String, $node_id: Int) {
   get_aggregator_table_instance_data(
     args: {aggregatorinstanceid: $aggregatorinstanceid, workspaceid: $workspaceid, aggregatortableid: $aggregatortableid, p_station_name: $p_station_name, p_node_id:$node_id}
   ) {
@@ -96,16 +90,9 @@ subscription GetWorkspaceEdges($workspace_id: Int!) {
 }
 `;
 
-export const NODE_UPGRADE_DATA = gql`subscription GetNodeUpgradeData($workspaceId: Int!) {
-  fn_get_node_upgrades(args: {p_workspace_id: $workspaceId}) {
-    New:new_tables  
-    Discontinued:discontinue_tables
-    Upgrades:upgrades
-  }
-}`
-
 export const TASK_UPGRADE_PROGRESS = gql `subscription TaskUpgradeProgress($workspaceId: Int!) {
   fn_batch_upgrade_progress(args: {workspaceid: $workspaceId}) {
     progress
+    workspace_upgrade_id
   }
 }`;

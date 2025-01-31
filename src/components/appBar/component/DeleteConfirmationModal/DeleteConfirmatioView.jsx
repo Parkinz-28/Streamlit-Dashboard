@@ -32,10 +32,10 @@ const DeleteConfirmationView = (props) => {
         className={classes.titleStyle}
         customIcon={props.customIcon ? props.customIcon : <img alt="dialog-info" src={ICONS.DELETE}></img>} 
       >
-       {props.headingMessage ? props.headingMessage : t("DeleteHallLabel")}
+       {props.headingMessage ? props.headingMessage : t("DeleteConfirmationView.DeleteHallLabel")}
       </HvDialogTitle>
       <HvDialogContent className={classes.contentStyle}>
-        {props.message ? props.message : t("DeleteHallMsg")}
+        {props.message ? props.message : t("DeleteConfirmationView.DeleteHallMsg")}
       </HvDialogContent>
       <HvDialogActions className={classes.actionStyle}>
         <HvButton
@@ -43,14 +43,14 @@ const DeleteConfirmationView = (props) => {
           onClick={props.onCancelButtonClick ? props.onCancelButtonClick : handleClose}
           variant="secondaryGhost"
         >
-          {t("Cancel")}
+          {t("Buttons.Cancel")}
         </HvButton>
         <HvButton
           id="confirmation-dialog-delete"
           onClick={deleteRoomHandler}
           variant="negative"
         >
-          {t("Delete")}
+          {t("Global.Delete")}
         </HvButton>
       </HvDialogActions>
     </HvDialog>

@@ -73,3 +73,17 @@ export const GET_BANNER =gql`
                   end_time
               }
             }`
+
+export const GET_SITE_TITLE = gql `query GetGeneralSettingsDetail {
+    general_settings (where: {setting_name: {_eq: "Site title"}}) {
+        setting_name
+        setting_value
+    }
+}`;
+
+export const GET_GENERAL_SETTINGS_DETAILS = gql `query GetGeneralSettingsDetail{
+    general_settings (order_by: {id: asc}){
+      setting_name
+      setting_value
+    }
+}`;

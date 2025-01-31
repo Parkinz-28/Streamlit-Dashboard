@@ -91,7 +91,7 @@ function PopperComponent(props) {
                   variant="body"
                   className={pageStyles.projectHeader}
                 >
-                  {t("projectLabel")}
+                  {t("Projects.projectLabel")}
                 </HvTypography>
               </HvGrid>
             </HvGrid>
@@ -106,7 +106,7 @@ function PopperComponent(props) {
         ) : (
           <>
             <HvTypography id="projectMemberLabel" variant="title3">
-              {t("ProjectMemberLabel")}
+              {t("Projects.ProjectMemberLabel")}
             </HvTypography>
           </>
         )}

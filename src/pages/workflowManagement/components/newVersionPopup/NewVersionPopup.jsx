@@ -57,9 +57,7 @@ const styles = {
       borderRadius: 4,
     },
     "& .HvDialog-closeButton": {
-      minWidth: "auto ",
-      marginTop: -4,
-      marginRight: -4,
+      display: "none",
     },
     "& .HvTypography-body": {
       fontSize: 12,
@@ -218,11 +216,11 @@ const NewVersionPopup = (props) => {
         id="alert-dialog-title"
         customIcon={<img alt="version-img" src={ICONS.VERSION} />}
       >
-        {t("newVersion")}
+        {t("WorkSpace.newVersion")}  
       </HvDialogTitle>
       <HvDialogContent className={classes.contentStyle}>
         {hasAccessPermission && <HvTextArea
-          label={t("VERSIONNOTES")}
+          label={t("NewVersionPopup.VERSIONNOTES")}
           multiline
           rows={4}
           variant="outlined"
@@ -235,7 +233,7 @@ const NewVersionPopup = (props) => {
           hideCounter={true}
           id= "new-version-note"
         /> }
-        <div className={classes.canva} >{t("CANVAS")}</div>
+        <div className={classes.canva} >{t("NewVersionPopup.CANVAS")}</div>
         <div className={classes.buttonContainer} id = "new-version-canvas">
           <div className={classes.flexx}>
             <div
@@ -248,7 +246,7 @@ const NewVersionPopup = (props) => {
                   selectedOption === COPY ? classes.selected : ""
                 }`}
               />
-              {t("COPYPREVIOUSVERSION")}
+              {t("NewVersionPopup.COPYPREVIOUSVERSION")}
             </div>
             <HvDropdown
               id="version"
@@ -301,7 +299,7 @@ const NewVersionPopup = (props) => {
                 selectedOption === TEMPLATE ? classes.selected : ""
               }`}
             />
-            {t("CREATEFROMTEMPLATE")}
+            {t("NewVersionPopup.CREATEFROMTEMPLATE")}
           </div>
           <div
             id={CREATEFROMBLANKID}
@@ -313,13 +311,13 @@ const NewVersionPopup = (props) => {
                 selectedOption === BLANK ? classes.selected : ""
               }`}
             />
-            {t("CREATEFROMBLANK")}
+            {t("NewVersionPopup.CREATEFROMBLANK")}
           </div>
         </div>
         {selectedOption === COPY && outdatedCanvasVersionNumber?.workspace?.is_context_outdated && (
           <div className={classes.outdatedBanner}>
             <img alt="warning-icon" src={ICONS.WARNING} />
-            <HvTypography>{t("NewVersionWarning")}</HvTypography>
+            <HvTypography>{t("NewVersionPopup.NewVersionWarning")}</HvTypography>
           </div>
         )}
       </HvDialogContent>
@@ -329,13 +327,13 @@ const NewVersionPopup = (props) => {
           variant="secondaryGhost"
           onClick={handleClose}
         >
-          {t("Cancel")}
+          {t("Buttons.Cancel")}
         </HvButton>
         {charCount > 1500 ? (
-          hasAccessPermission && <HvButton {...AccessData.newVersionNote} id="based-version-btn">{t("CreateVersion")}</HvButton>
+          hasAccessPermission && <HvButton {...AccessData.newVersionNote} id="based-version-btn">{t("NewVersionPopup.CreateVersion")}</HvButton>
         ) : (
           hasAccessPermission && <HvButton onClick={handleCreateVersionAction} id="based-version-btn">
-            {t("CreateVersion")}
+            {t("NewVersionPopup.CreateVersion")}
           </HvButton>
         )}
       </HvDialogActions>

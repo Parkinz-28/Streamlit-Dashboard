@@ -179,6 +179,9 @@ import WelcomeSIT from "./envSpecific/welcome/Welcome_SIT.svg" ;
 import WelcomeUAT from "./envSpecific/welcome/Welcome_UAT.svg" ;
 import MMnTControlPanelIcon from "./MMnTExecutionPanelIcon.svg" ;
 import MMnTControlPanelDisabledIcon from "./MMnTExecutionPanelDisabledIcon.svg";
+import TimeIcon from "./TimeIcon.svg";
+import NoBorderAggregatorNode from "./NoBorderAggregatorNode.svg";
+import NoBorderComputingTask from "./NoBorderComputingTask.svg";
 
 export const ICONS = {
   NOPARAMETERS: NoParameters,
@@ -361,5 +364,8 @@ export const ICONS = {
   WELCOMESIT : WelcomeSIT ,
   WELCOMEUAT : WelcomeUAT ,
   MMnTCONTROL_PANEL_ICON : MMnTControlPanelIcon,
-  MMnTCONTROL_PANEL_DISABLED_ICON : MMnTControlPanelDisabledIcon
+  MMnTCONTROL_PANEL_DISABLED_ICON : MMnTControlPanelDisabledIcon,
+  TIMEICON: TimeIcon,
+  NOBORDERAGGREGATORNODE: NoBorderAggregatorNode,
+  NOBORDERCOMPUTINGTASK: NoBorderComputingTask
 };

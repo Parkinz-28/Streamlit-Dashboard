@@ -62,14 +62,14 @@ const ContextMenu = (props) => {
   const { t } = useTranslation();
   const { autoSaveCanvasTextNode } = useAutoSave();
   const currentState = useSelector((state) => state.workspaceStore.nodeStatusObject);
-  const additionalConfigurationDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.additional_configuration);
 
   const calculateContextOptions = (id) => {
+    const isArresterNode = !!props.contextNode?.data?.additional_configuration?.arresterConfiguration
     let status = currentState[id] ?? props.contextNode?.data?.current_status ?? props.contextNode?.data?.default_status
-    if (additionalConfigurationDetails?.isNonCalculatableTask || additionalConfigurationDetails?.arresterConfiguration) return []
-    if (status === taskExecutionStatus.Success || status === taskExecutionStatus.Failed) return [{ label: t("Recalculate"), id: RECALCULATE, icon: <Play /> }]
-    if (status === taskExecutionStatus.New || status === taskExecutionStatus.Draft) return [{ label: t("Calculate"), id: CALCULATE, icon: <Play /> }]
-    if (status === taskExecutionStatus.Initiated || status === taskExecutionStatus.Queued || status === taskExecutionStatus.Calculating) return [{ label: t("Calculate"), id: CALCULATE, icon: <Play />, disabled: true }]
+    if (props?.contextNode?.data?.additional_configuration?.isNonCalculatableTask) return []
+    if (((status === taskExecutionStatus.Success || status === taskExecutionStatus.Failed)) && !isArresterNode  ) return [{ label: t("ControlPanel.Recalculate"), id: RECALCULATE, icon: <Play /> }]
+    if (status === taskExecutionStatus.New || status === taskExecutionStatus.Draft) return [{ label: t("Global.Calculate"), id: CALCULATE, icon: <Play /> }]
+    if (status === taskExecutionStatus.Initiated || status === taskExecutionStatus.Queued || status === taskExecutionStatus.Calculating) return [{ label: t("Global.Calculate"), id: CALCULATE, icon: <Play />, disabled: true }]
     return []
   }
 
@@ -168,9 +168,9 @@ const ContextMenu = (props) => {
   let nodeDataList = [];
   let sortedStations = []
   const fontSizes = [
-    { fontSize: BIG,text:t("Big") },
-    { fontSize: MID,text:t("Medium") },
-    { fontSize: SMALL,text:t("Small") }
+    { fontSize: BIG,text:t("ContextMenu.Big") },
+    { fontSize: MID,text:t("ContextMenu.Medium") },
+    { fontSize: SMALL,text:t("ContextMenu.Small") }
   ] 
 
   const noTagObject = {
@@ -195,10 +195,10 @@ const ContextMenu = (props) => {
   const isMultiSelection = contextNode && contextNode?.type === MULTI_SELECTION
   if (isTextNode) {  
     nodeDataList = [
-      { label: t("FontSize"), id: 2, showNavIcon: true, icon: <FontSize /> },
-      { label: t("Copy"), id: 1, icon: <Duplicate /> },
+      { label: t("ContextMenu.FontSize"), id: 2, showNavIcon: true, icon: <FontSize /> },
+      { label: t("ContextMenu.Copy"), id: 1, icon: <Duplicate /> },
       {
-        label: t("Delete"),
+        label: t("Global.Delete"),
         id: 3,
         icon: <Delete color={["brand", "secondary"]} />,
       },
@@ -207,10 +207,10 @@ const ContextMenu = (props) => {
 
     nodeDataList = [
       ...(calculateContextOptions(props?.contextNode?.data?.id ?? -1)),
-      { label:t("StationTagging"), id: STATION_SELECTION, showNavIcon: true },
-      { label: t("Copy"), id: COPY_NODE, icon: <Duplicate /> },
+      { label:t("ContextMenu.StationTagging"), id: STATION_SELECTION, showNavIcon: true },
+      { label: t("ContextMenu.Copy"), id: COPY_NODE, icon: <Duplicate /> },
       {
-        label: t("Delete"),
+        label: t("Global.Delete"),
         id: 6,
         icon: <Delete color={["brand", "secondary"]} />,
       },
@@ -222,10 +222,10 @@ const ContextMenu = (props) => {
 
   else if(isMultiSelection){
     nodeDataList = [
-      { label:t("StationTagging"), id: MULTI_SELECTION, showNavIcon: true},
-      { label: t("Copy"), id: COPY_NODES, icon: <Duplicate /> },
+      { label:t("ContextMenu.StationTagging"), id: MULTI_SELECTION, showNavIcon: true},
+      { label: t("ContextMenu.Copy"), id: COPY_NODES, icon: <Duplicate /> },
       {
-        label: t("Delete"),
+        label: t("Global.Delete"),
         id: DELETE_MULTIPLE_TASK,
         icon: <Delete color={["brand", "secondary"]} />,
       },
@@ -322,7 +322,7 @@ const ContextMenu = (props) => {
           dataList={nodeDataList}
           onContainerCreation={() => {}}
           onToggle={(e, s) => {
-            if (e?.target.id === "" && e?.target.tagName === t("Div")) {
+            if (e?.target.id === "" && e?.target.tagName === t("ContextMenu.Div")) {
               setDropDownOpen(false);
             }
             setAnchorEl(false);

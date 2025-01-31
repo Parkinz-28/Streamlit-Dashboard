@@ -60,6 +60,8 @@ const initialState = {
     },
     selectedTextNode: null,
     selectedNode: {
+      latestVersionAvailable: "",
+      recalculationNeeded: false,
       triggerSaveControlPanel: false,
       nodeDetails: {},
       Input: {
@@ -87,7 +89,8 @@ const initialState = {
       OutputCopy: {},
       panelNavigationData:[],
       possibleSources: {},
-      versionDetails: {},
+      deletedSources: [],
+      taskDetails: {},
       isVectorValidationRequired: false,
       showOutputToggle: false
     },
@@ -130,7 +133,7 @@ const initialState = {
   workspaceOutdated: false,
   isTaskUpgradeInProgress: false,
   batchUpgradeProgress: '',
-  batchUpgradeTransactionId:0
+  nodeMetaStatus: {}           //Storing isRecalculationNeeded, invalid, deletedSources for each task instance id
 };
 
 PropTypes.checkPropTypes(
@@ -184,7 +187,6 @@ export const workspaceSlice = createSlice({
       state.canvas.selectedNode.nodeDetails = action.payload;
     },
     updateTaskDetails: (state, action) => {
-      const isFileEstimationRequired = action.payload?.additional_configuration?.isFileEstimationRequired
       let newInputPayload = action.payload.in_data_model;
       let metaDataDetails =
         action?.payload?.in_metadata &&
@@ -206,13 +208,14 @@ export const workspaceSlice = createSlice({
       // if (shouldDisable) {
       //   newInputPayload = DisableAllParameters(action.payload.in_data_model);
       // }
-      if(isFileEstimationRequired) {
+      if (action.payload.additional_configuration?.isFileEstimationRequired && newInputPayload?.operating_points) {
         state.OperatingPoint = ctlOperatingPoint[0]
       }
       state.nodeStatusObject[action.payload.task_instance_id] = action.payload.current_status;
+      state.canvas.selectedNode.recalculationNeeded = action.payload.task_instance?.is_recalculation_needed
       state.canvas.selectedNode.Input.initInputValues = action.payload.in_jsonb;
       state.canvas.selectedNode.Input.initOutputValue = action.payload.out_jsonb;
-      state.canvas.selectedNode.versionDetails = action.payload.task;
+      state.canvas.selectedNode.taskDetails = action.payload.task;
       state.canvas.selectedNode.isVectorValidationRequired = action.payload?.is_vector_validation ?? false;
       state.canvas.selectedNode.showOutputToggle = (action.payload?.prev_execution_status === taskExecutionStatus.Success && (action.payload?.current_status === taskExecutionStatus.New || action.payload?.current_status === taskExecutionStatus.Draft || action.payload?.current_status === taskExecutionStatus.Cancelled));
       state.canvas.selectedNode.Input.isInputsHasAnyValidationErrors = false;
@@ -221,6 +224,7 @@ export const workspaceSlice = createSlice({
       state.canvas.selectedNode.Input.IsInputDirty = false;
       state.canvas.selectedNode.Output = action.payload.out_data_model;
       state.canvas.selectedNode.OutputCopy = action.payload.out_data_model;
+      state.canvas.selectedNode.study_resource_group_id = action.payload.task.study_resource_group_id;
       state.canvas.selectedNode.PreviousOutput =
         action.payload.prev_execution_out_jsonb;
       state.canvas.selectedNode.OutputToggle = false;
@@ -229,6 +233,7 @@ export const workspaceSlice = createSlice({
         action.payload.additional_configuration;
       state.canvas.selectedNode.Input.default_Value =
         action.payload.default_value ||  {};
+      state.canvas.selectedNode.latestVersionAvailable = action.payload.upgrade_available?.latest_version ?? "";
       if (
         state?.canvas?.selectedNode?.InputMetadata?.aliases &&  Object.keys(state?.canvas?.selectedNode?.InputMetadata?.aliases).length
         && state?.selectedProject?.projectStatus !== ARCHIVED
@@ -534,6 +539,7 @@ export const workspaceSlice = createSlice({
     resetSelectedNode: (state, action) => {
       state.canvas.selectedNode = {
         ...state.canvas.selectedNode,
+        latestVersionAvailable:"",
         Input: {
           IsInputDirty: false,
           Input_jsonb: {},
@@ -559,7 +565,7 @@ export const workspaceSlice = createSlice({
         PreviousOutput: {},
         OutputCopy: {},
         additional_configuration: {},
-        versionDetails: {},
+        taskDetails: {},
         isVectorValidationRequired: false
       };
     },
@@ -709,6 +715,9 @@ export const workspaceSlice = createSlice({
     setPossibleSources: (state, action) => {
       state.canvas.selectedNode.possibleSources = action.payload;
     },
+    setDeletedSources: (state, action) => {
+      state.canvas.selectedNode.deletedSources = [...action.payload];
+    },
     setOutdatePopup: (state,action) => {                      //managing canvas outdatd pop-up
       state.outdatedPopup = action.payload;
     },
@@ -722,18 +731,24 @@ export const workspaceSlice = createSlice({
       const { id, status } = action.payload;
       state.nodeStatusObject[id] = status;
     },
+    updateNodeMetaStatus: (state, action) => {
+      const { id, invalid, deletedSources, isRecalculationNeeded } = action.payload;
+      state.nodeMetaStatus[id] = {
+        invalid,
+        deletedSources,
+        isRecalculationNeeded,
+      };
+    },
     resetNodeStatusObject: (state) => {
       state.nodeStatusObject = {};
+      state.nodeMetaStatus = {};
     },
     setBatchUpgradeProgress:(state,action) => {
       state.batchUpgradeProgress = action.payload;
     },
-    setBatchUpgradeTransactionId:(state,action) => {
-      state.batchUpgradeTransactionId = action.payload;
-    },
-    setInJsonBValues: (state, action) => {
+    setInFileValue: (state, action) => {
       state.canvas.selectedNode.Input.IsInputDirty = true;
-      state.canvas.selectedNode.Input.initInputValues = action.payload;
+      state.canvas.selectedNode.Input.initInputValues.in_files.value = action.payload;
     }
   },
 });
@@ -790,14 +805,15 @@ export const {
   controlPanelOpen,
   controlPanelClose,
   setPossibleSources,
+  setDeletedSources,
   updateNodeStatusObject,
   resetNodeStatusObject,
   setIsTaskUpgradeInProgress,
   setOutdatePopup,
   isWorkSpaceOutdated,
   setBatchUpgradeProgress,
-  setBatchUpgradeTransactionId,
-  setInJsonBValues
+  setInFileValue,
+  updateNodeMetaStatus
 } = workspaceSlice.actions;
 
 export default workspaceSlice.reducer;

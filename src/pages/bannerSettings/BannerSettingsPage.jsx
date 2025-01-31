@@ -7,21 +7,19 @@ import {
   HvTimePicker,
   HvLoading,
   HvTypography,
-  HvContainer,
   HvSwitch,
   HvBannerContent,
   theme
 } from "@hitachivantara/uikit-react-core";
 import { Controller } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import Breadcrumbs from '@mui/material/Breadcrumbs';
-import useBannerDashboard from "./useBannerDashboard";
-import { Info, Forwards, Home, Settings } from "@hitachivantara/uikit-react-icons";
+import useBannerSettings from "./useBannerSettings";
+import { Info } from "@hitachivantara/uikit-react-icons";
 import { parseStatus, parseStatusMessage } from "@pages/Utilities/banner.utils";
 import { DEFAULT } from "@core/constants";
 import { css } from "@emotion/css";
 
-const BannerDashboardPage = (props) => {
+const BannerSettingsPage = (props) => {
   const {
     control,
     handleTypeChange,
@@ -37,8 +35,7 @@ const BannerDashboardPage = (props) => {
     handleTimeChange,
     inputBlur,
     errors,
-    redirectToHome
-  } = useBannerDashboard(props);
+  } = useBannerSettings(props);
 
   const { t } = useTranslation();
 
@@ -46,31 +43,11 @@ const BannerDashboardPage = (props) => {
   const bannerText = updatedBanner?.bannerText || "";
   const styles = {
     bannerWindow: css({
-      padding: "16px",
+      padding: "4px 16px",
       maxHeight: "100%",
-      backgroundColor: theme.colors.atmo1,
-      borderTop: `2px solid ${theme.colors.atmo2}`,
-    }),
-    appBorder: css({
-      borderTop: `2px solid ${theme.colors.atmo2}`,
-      boxShadow: `0px 2px 12px rgba(65, 65, 65, 0.12)`,
-      height: "64px",
-      alignItems: "center",
-      backgroundColor: theme.colors.atmo1,
-      maxWidth: "100%",
-      padding: "16px",
-      zIndex: 1,
-      position: "relative",
-    }),
-    displayBanner: css({
-      fontSize: "20px",
-      fontWeight: 400,
-      lineHeight: "30px",
-      color: theme.colors.secondary,
-      display: "flex",
-      alignItems: "center",
     }),
     headerBarContent: css({
+      padding: "0px 20px",
       display: "flex",
       justifyContent: "space-between",
       alignItems: "center",
@@ -142,13 +119,6 @@ const BannerDashboardPage = (props) => {
     timeStyle: css({
       paddingTop: "16px",
       maxWidth: "800px",
-    }),
-    homeButton:css({
-      padding:"0px",
-      minWidth:"0px",
-      "& .HvButton-startIcon":{
-        marginLeft: "0px"
-      } 
     }),
     startDateContaner: css({
       display: "flex",
@@ -264,6 +234,9 @@ const BannerDashboardPage = (props) => {
     }),
     bannerContainer: css({
       paddingTop: "1px"
+    }),
+    tabTitle: css({
+      fontSize: "20px",
     })
   };
   const classes = styles;
@@ -277,31 +250,23 @@ const BannerDashboardPage = (props) => {
             onSubmit={updatedBanner?.bannerActivate && handleSubmit(onSubmit)}
             mode="onBlur"
           >
-            <HvContainer className={classes.appBorder} disableGutters={true}>
-              <div id={"header-bar"} className={classes.headerBarContent}>
-                <Breadcrumbs separator={<Forwards />} fontSize="medium" aria-label="breadcrumb" id="breadcrumbs-forward" >
-                  <HvButton className={classes.homeButton} onClick={() => redirectToHome()} variant="secondaryGhost" startIcon={<Home />} id="home-icon"/>
-                    <HvTypography
-                      className={classes.displayBanner}
-                      variant="highlight"
-                      id={"banner-settings"}
-                    >
-                      <Settings
-                      id="gridstar-setting-logo"
-                    />
-                      {t("BannerSettings")}
-                    </HvTypography>
-                </Breadcrumbs>
-                <div>
-                  <HvButton
-                    id={"Submit"}
-                    type="submit"
-                    onClick={updatedBanner?.bannerActivate === false && onSubmit}
-                    variant="primary"
-                  >{t("Save")}</HvButton>
-                </div>
-              </div>
-            </HvContainer>
+          <div id={"header-bar"} className={classes.headerBarContent}>
+            <HvTypography 
+              id={"active-banner"} 
+              variant="3xlTitle"
+              className={classes.tabTitle}
+            >
+              {t("Banner")}
+            </HvTypography> 
+            <HvButton
+              id={"Submit"}
+              type="submit"
+              onClick={updatedBanner?.bannerActivate === false && onSubmit}
+              variant="primary"
+            >
+              {t("Buttons.Save")}
+            </HvButton>
+          </div>  
             <div id="studies-text" className={classes.bannerWindow}>
               <div className={classes.switchStyle}>
                 <HvSwitch
@@ -309,7 +274,7 @@ const BannerDashboardPage = (props) => {
                   checked={bannerActivate}
                   onChange={handleSwitch}
                 />
-                <HvTypography id={"active-banner"}>{t("ActivateBanner")}</HvTypography>
+                <HvTypography id={"active-banner"}>{t("BannerSettings.ActivateBanner")}</HvTypography>
               </div>
               <Controller
                 name={controlerName.inputName}
@@ -319,11 +284,11 @@ const BannerDashboardPage = (props) => {
                     id={"banner-Text"}
                     name={name}
                     disabled={!bannerActivate}
-                    label={t("BannerText")}
+                    label={t("BannerSettings.BannerText")}
                     disableClear
                     inputProps={{ autoComplete: "off" }}
                     className={classes.inputDefaultStyle}
-                    placeholder={t("DescriptionAreaPlaceHolder")}
+                    placeholder={t("Placeholders.DescriptionAreaPlaceHolder")}
                     value={bannerText}
                     status={parseStatus(errors, name)}
                     statusMessage={parseStatusMessage(errors, name)}
@@ -335,7 +300,7 @@ const BannerDashboardPage = (props) => {
               <div className={classes.typeStyleRoot}>
                 <HvDropdown
                   id={"types"}
-                  label={t("Type")}
+                  label={t("BannerSettings.Type")}
                   className={classes.typeStyle}
                   disabled={!bannerActivate}
                   values={updatedTypes}
@@ -351,7 +316,7 @@ const BannerDashboardPage = (props) => {
                     render={({ field: { name } }) => (
                       <HvDatePicker
                         id={"datePicker-first"}
-                        label={t("Start")}
+                        label={t("BannerSettings.Start")}
                         className={`${classes.datePickerStyle} ${classes.startDateTimeStyle}`}
                         calendarProps={{minimumDate: new Date()}}
                         endValue={updatedBanner.startDate}
@@ -369,7 +334,7 @@ const BannerDashboardPage = (props) => {
                       <HvDatePicker
                         id={"datePicker-second"}
                         disabled={!bannerActivate}
-                        label={t("End")}
+                        label={t("BannerSettings.End")}
                         variant="label"
                         endValue={updatedBanner.endDate}
                         className={classes.datePickerStyle}
@@ -414,9 +379,9 @@ const BannerDashboardPage = (props) => {
                 </div>
               </div>
               <div className={classes.previewStyle}>
-                <HvTypography id={"preview"} variant="label">{t("Preview")}</HvTypography>
+                <HvTypography id={"preview"} variant="label">{t("BannerSettings.Preview")}</HvTypography>
                 <div className={classes.bannerContentStyle}>
-                  {!bannerActivate ? <HvTypography id={"notActivated"} className={classes.notActivate}>{t("BannerNotActivated")}</HvTypography> :
+                  {!bannerActivate ? <HvTypography id={"notActivated"} className={classes.notActivate}>{t("BannerSettings.BannerNotActivated")}</HvTypography> :
                     <HvBannerContent
                       id={"bannerContent"}
                       classes={{ root: classes.variantTestStyle }}
@@ -435,4 +400,4 @@ const BannerDashboardPage = (props) => {
   );
 };
 
-export default React.memo(BannerDashboardPage);
+export default React.memo(BannerSettingsPage);

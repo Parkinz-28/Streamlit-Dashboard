@@ -27,6 +27,9 @@ const styles = {
       minHeight: "200px",
       height: "auto",
     },
+    "& .HvDialog-closeButton": {
+      display: "none"  
+    },
   }),
   dialogTitle: css({
     paddingTop: "20px",
@@ -110,20 +113,20 @@ const OutdatedContextUpdate = (props) => {
           customIcon={<img alt="dialog-info" src={ICONS.INFO} />}
           className={classes.dialogTitle}
         >
-          {t("CanvasObsolete")}
+          {t("Global.CanvasObsolete")}
         </HvDialogTitle>
         <HvDialogContent
           id="context-dialog-content"
           className={classes.dialogContent}
           indentContent
         >
-          {isPublished?  t("publishUpdateCanvasWarningMsg") : t("UpdateCanvasWarningMsg")}
+          {isPublished?  t("OutDated.publishUpdateCanvasWarningMsg") : t("OutDated.UpdateCanvasWarningMsg")}
           <div>
             <HvTypography
               className={classes.label}
               variant="label"
             >
-              {t("Configuration")}
+              {t("Global.Configuration")}
             </HvTypography>
             {OutdatedPopupLoading ? (
               <HvLoading className={classes.loader} />
@@ -131,7 +134,7 @@ const OutdatedContextUpdate = (props) => {
               <HvGrid container className={classes.gridContainer}>
                 <HvGrid item xs={6} className={classes.gridItemStyle}>
                   <HvTypography variant="body" className={classes.labelStyle}>
-                    {t("ProjectText")}
+                    {t("OutDated.ProjectText")}
                   </HvTypography>
                   {outdatedData?.project_context?.stations?.map((item) => {
                     return (
@@ -171,7 +174,7 @@ const OutdatedContextUpdate = (props) => {
                 </HvGrid>
                 <HvGrid item xs={6} className={classes.gridItemStyle}>
                   <HvTypography variant="body" className={classes.labelStyle}>
-                    {t("CanvasText")}
+                    {t("OutDated.CanvasText")}
                   </HvTypography>
                   {outdatedData?.workspace_context?.stations?.map((item) => {
                     return (
@@ -211,7 +214,7 @@ const OutdatedContextUpdate = (props) => {
                 </HvGrid>
                 <HvGrid item xs={6} className={classes.studiesStyle}>
                   <HvTypography variant="body">
-                    {t("ProjectStudiesText")}
+                    {t("OutDated.ProjectStudiesText")}
                   </HvTypography>
                   {outdatedData?.project_context?.selected_studies?.map(
                     (item) => {
@@ -230,7 +233,7 @@ const OutdatedContextUpdate = (props) => {
                 </HvGrid>
                 <HvGrid item xs={6} className={classes.studiesStyle}>
                   <HvTypography variant="body">
-                    {t("CanvasStudiesText")}
+                    {t("OutDated.CanvasStudiesText")}
                   </HvTypography>
                   {outdatedData?.workspace_context?.selected_studies?.map(
                     (item) => {
@@ -260,13 +263,13 @@ const OutdatedContextUpdate = (props) => {
                 id={"cancel-update-btn"}
                 onClick={closeContextPopup}
               >
-                {t("Cancel")}
+                {t("Buttons.Cancel")}
               </HvButton>
               <HvButton type="submit" 
               id={"new-version"} 
               onClick={handleCreateVersion}
               >
-                {t("CreateNewVersion")}
+                {t("Buttons.CreateNewVersion")}
               </HvButton>
             </>
           </HvDialogActions>
@@ -279,13 +282,13 @@ const OutdatedContextUpdate = (props) => {
                 id={"cancel-update-btn"}
                 onClick={closeContextPopup}
               >
-                {t("Cancel")}
+                {t("Buttons.Cancel")}
               </HvButton>
               {hasAccessPermission && <HvButton type="submit" 
               id={"submit-btn-update"} 
               onClick={contextUpdate}
               >
-                {t("updateBtnTitle")}
+                {t("Buttons.updateBtnTitle")}
               </HvButton> }
             </>
           </HvDialogActions>

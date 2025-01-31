@@ -13,7 +13,6 @@ import {
   theme
 } from "@hitachivantara/uikit-react-core";
 import { Accordion, AccordionDetails, AccordionSummary } from "@mui/material";
-import Divider from "@mui/material/Divider";
 import { DocExcel, Down } from "@hitachivantara/uikit-react-icons";
 import { useTranslation } from "react-i18next";
 import FormControlLabel from "@mui/material/FormControlLabel";
@@ -36,6 +35,9 @@ const ExportTseToExcel = (props) => {
         height: "600px",
         borderRadius: '6px'
       },
+      "& .HvDialog-closeButton": {
+      display : "none" ,
+    },
     }),
     dialogAction: css({
       margin: "0px",
@@ -43,7 +45,7 @@ const ExportTseToExcel = (props) => {
       borderTop: "1px solid rgba(0, 0, 0, 0.12)"
     }),
     dialogBorder: css({
-      padding: "10px 15px 0px 24px !important",
+      padding: "0px 15px 0px 24px !important",
       borderTop: `10px solid ${theme.colors.atmo1}`,
       borderBottom: `10px solid ${theme.colors.atmo1}`,
       margin:0
@@ -137,7 +139,7 @@ const ExportTseToExcel = (props) => {
     }),
     checkBoxContainer: css({
       borderBottom: `1px solid ${theme.colors.atmo4}`,
-      padding: "5px 16px 2px 75px",
+      padding: "5px 16px 2px 95px",
     }),
     checkBoxStyle: css({
       color: `${theme.colors.secondary} !important`,
@@ -155,6 +157,7 @@ const ExportTseToExcel = (props) => {
       left: '6px'
     }),
     controlLabel: css({
+      marginLeft: "-8px",
       marginRight: 0,
     }),
     exportBtn: css({
@@ -163,6 +166,12 @@ const ExportTseToExcel = (props) => {
     paramCheckboxContainer: css({
       borderBottom: `1px solid ${theme.colors.atmo4}`,
       padding: "5px 16px 0px 95px",
+    }),
+    accordionHeaderStyle: css({
+      whiteSpace: "nowrap",
+      width: "442px",
+      overflow: "hidden",
+      textOverflow: "ellipsis"
     })
   };
 
@@ -175,7 +184,8 @@ const ExportTseToExcel = (props) => {
     isCheckAll,
     isError,
     modelData,
-    getAllCheckboxValues
+    getAllCheckboxValues,
+    groupLevelInputCheckbox
   } = useExportTseToExcel(props);
   const styling = styles;
   const { t } = useTranslation();
@@ -218,8 +228,8 @@ const ExportTseToExcel = (props) => {
               >
                 <HvGrid container spacing={0}>
                   <HvGrid item md={12} lg={12} xl={12}>
-                    <div className={styling.accordionHeaderStyle}>
-                      <HvTypography>
+                    <div>
+                      <HvTypography className={styling.accordionHeaderStyle} title={group.displayName}>
                         <FormControlLabel
                           aria-label="accordion"
                           onClick={(event) => {
@@ -285,7 +295,7 @@ const ExportTseToExcel = (props) => {
         className={styling.selectAllCheckbox}
       >
         <HvCheckBox
-          label={t("SelectAllLabel")}
+          label={t("Global.SelectAllLabel")}
             checked={isCheckAll}
             onChange={(e) => handleSelectAll(e)}
         />
@@ -294,7 +304,6 @@ const ExportTseToExcel = (props) => {
   };
 
   return (
-    <>
       <HvDialog
         disableBackdropClick
         id="downloadDialog"
@@ -303,9 +312,8 @@ const ExportTseToExcel = (props) => {
         onClose={onDownloadCloseClick}
       >
         <HvDialogTitle customIcon={<DocExcel />} className={styling.dialogTitle}>
-          <HvTypography variant="xxsTitle">{t("ExportTaskToExcel")}</HvTypography>
+          {t("Export.ExportTaskToExcel")}
         </HvDialogTitle>
-        <Divider />
 
         <HvDialogContent className={styling.dialogBorder} indentContent>
           <HvTypography
@@ -317,7 +325,7 @@ const ExportTseToExcel = (props) => {
               }
               id="ParametersBtn"
             >
-              {t("Parameters")}
+              {t("ControlPanel.Parameters")}
             </div>
             <div className={styling.showCheckbox}>
               {displaySelectAllCheckbox()}
@@ -325,7 +333,7 @@ const ExportTseToExcel = (props) => {
           </HvTypography>
           {isError ? (
             <HvWarningText isVisible={true}>
-              {t("SELECTATLEASTONEPARAMETER")}
+              {t("Export.SELECTATLEASTONEPARAMETER")}
             </HvWarningText>
           ) : null}
           {getAccordion(EMPTY_VALUE, modelData, -10)}
@@ -333,7 +341,7 @@ const ExportTseToExcel = (props) => {
 
         <HvDialogActions className={styling.dialogAction}>
           <HvButton id="cancel" variant="secondaryGhost" onClick={onDownloadCloseClick}>
-            {t("Cancel")}
+            {t("Buttons.Cancel")}
           </HvButton>
           <HvButton
             id="Export"
@@ -350,11 +358,10 @@ const ExportTseToExcel = (props) => {
               )
             }
           >            
-             {isLoading ? t("Exporting") : t("Export")}
+             {isLoading ? t("Buttons.Exporting") : t("Buttons.Export")}
           </HvButton>
         </HvDialogActions>
       </HvDialog>
-    </>
   );
 };
 

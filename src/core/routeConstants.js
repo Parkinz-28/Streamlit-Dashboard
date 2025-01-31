@@ -7,7 +7,8 @@ const ROUTECONSTANT = {
   ProjectLanding: 'project-landing',
   ARCHIVEDPROJECTS:'archived-projects',
   TEMPLATEPAGE:"template-management",
-  BannerSettings: "banner-settings"
+  STUDYMANAGEMENTPAGE: "study-management",
+  GridStarSettings: "site-settings"
 }
 
 export default ROUTECONSTANT;

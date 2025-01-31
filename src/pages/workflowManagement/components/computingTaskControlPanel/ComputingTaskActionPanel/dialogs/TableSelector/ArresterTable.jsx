@@ -2,13 +2,12 @@ import React from "react";
 import { useDispatch } from "react-redux";
 import { Table, Previous } from "@hitachivantara/uikit-react-icons";
 import {
-  HvButton,
   HvDialog,
   HvDialogActions,
   HvDialogContent,
   HvDialogTitle,
   HvLoading,
-  theme,
+  theme
 } from "@hitachivantara/uikit-react-core";
 import FirstTableSelector from "./Fragments/FirstTableSelector";
 import SecondTableSelector from "./Fragments/SecondTableSelector";
@@ -38,9 +37,8 @@ const styles = {
       minWidth: "40%",
     },
     "& .HvDialog-closeButton": {
-      minWidth: 30,
-      marginTop: -4,
-      marginRight: -4
+       minWidth: 30,
+       marginRight: -4
     },
   }),
   secondDialogPopUp: css({
@@ -58,8 +56,6 @@ const styles = {
     },
   }),
   dialogTitle: css({
-    padding: "16px 16px",
-    borderBottom: `1px solid ${theme.colors.atmo2}`,
     "& .HvDialogTitle-textWithIcon":{
       marginLeft: 4,
     }
@@ -72,7 +68,6 @@ const styles = {
   dialogContent: css({
     width: "auto",
     padding: "0px 16px 0px 16px",
-    marginTop: 16,
     marginLeft: 0,
   }),
   inputStyle: css({
@@ -140,7 +135,7 @@ const ArresterTable = (props) => {
         }
       >
         <HvDialogTitle className={styling.dialogTitle} customIcon={<Table />} variant="xxsTitle" >
-          {!toggleTableArresterWindow ? t("GeneralInputs") : t("ARRESTERTABLE") }
+          {!toggleTableArresterWindow ? t("Arrester.GeneralInputs") : t("ControlPanel.ARRESTERTABLE") }
         </HvDialogTitle>
         <HvDialogContent indentContent className={styling.dialogContent}>
           {!toggleTableArresterWindow ? (
@@ -175,12 +170,9 @@ const ArresterTable = (props) => {
                 dispatch(setToggleTableArresterWindow(false));
               }}
             >
-              {t("Edit")}
+              {t("Buttons.Edit")}
             </HvButtonWrapper>
           )}
-          <HvButton className={styling.buttonStyle} id="cancel-btn-arrester" variant="secondaryGhost" onClick={() => onCloseClick()} disabled={isLoading}>
-            Cancel
-          </HvButton>
           {!toggleTableArresterWindow ? (
             <HvButtonWrapper {...AccessData.arresterTableAccess} accessType={AccessType.enablement} andAccess ={isCanvasLocked}
               onClick={() => {
@@ -190,7 +182,7 @@ const ArresterTable = (props) => {
               id="table-btn-arrester"
               startIcon={ isLoading && <HvLoading small color="white" style={{padding:'0 2px 0 2px'}}></HvLoading>}
             >
-              {t("GenerateTable")}
+              {t("Buttons.GenerateTable")}
             </HvButtonWrapper>
           ) : (
             <HvButtonWrapper {...AccessData.arresterTableAccess} 
@@ -199,7 +191,7 @@ const ArresterTable = (props) => {
               className={styling.buttonStyle} 
               id="insert-value-btn" 
               onClick={() => onInsertValuesClick()}>
-              {t("InsertValues")}
+              {t("Buttons.InsertValues")}
             </HvButtonWrapper>
           )}
         </HvDialogActions>

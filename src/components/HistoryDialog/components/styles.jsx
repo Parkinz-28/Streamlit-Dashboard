@@ -71,9 +71,6 @@ export const styles = {
   }),
   dialogTitle: css({
     maxHeight: "fit-content",
-    paddingTop: "20px",
-    marginBottom: "20px",
-    borderBottom: `2px solid ${theme.colors.atmo3}`,
   }),
   timeStyle: css({
     margin: "-35px 0px 0px 345px", //-36px given for TaskHistoryView.jsx
@@ -85,6 +82,7 @@ export const styles = {
   }),
   toolStyle: css({
     display: "flex",
+    paddingLeft: "13px"
   }),
   toolStyleNoUser: css({
     margin: "0px 0px 0px 10px",
@@ -135,9 +133,8 @@ export const styles = {
     margin: "10px 0px 7px 10px",
   }),
   taskCreated: css({
-    margin: "0px 5px 0px 24px",
+    margin: "0px 5px 0px 28px",
     display: "flex",
-    marginTop:"-5px"
   }),
   taskCreatedNoUser: css({
     margin: "0px 5px 0px 0px",
@@ -155,6 +152,9 @@ export const styles = {
   }),
   taskAttempt: css({
     padding: "1px 4px 1px 4px",
+    marginTop: "-2px",
+    marginRight: 4,
+    marginBottom:4,
     backgroundColor: theme.colors.atmo3,
   }),
   copyVersion: css({
@@ -281,7 +281,7 @@ export const styles = {
     display: "flex",
   }),
   TaskHistorySectionStyle: css({
-    margin: "10px 0px 20px 0px",
+    margin: "10px 0px 20px 4px",
   }),
   TaskHistoryTaskName: css({
     display: "flex",
@@ -293,6 +293,23 @@ export const styles = {
     flexWrap: "wrap",
     margin: "-15px 0px -15px 0px",
   }),
+  addParamorTaskStyle: css({
+    display: "flex",
+    flexWrap: "wrap",
+    margin: "0px 5px -15px 0px",
+  }),
+  editParameterStyle: css({
+    display: "flex",
+    flexDirection:"column",
+    flexWrap: "wrap",
+    margin: "0px 0px -15px 0px",
+  }),
+  taskNameorParamAlignment: css({
+    margin: "0px 0px 10px 28px",
+    display: "flex",
+    flexWrap: "wrap",
+  }),
+  
   TitleHistoryProjectNameStyle: css({
     margin: "0px 0px -18px 25px",
     display: "flex",
@@ -383,17 +400,17 @@ export const styles = {
     gap: "2px",
   }),
   tagStyle: css({
-    "& .HvTypography-root": {
+    "& .HvTag-label": {
       fontSize: theme.fontSizes.sm,
     },
-    height: "20px",
+    height: "21px !important",
   }),
   upgradeTagStyle: css({
-    "& .HvTypography-root": {
+    "& .HvTag-label": {
       fontSize: theme.fontSizes.sm,
       textDecoration: "line-through"
     },
-    height: "20px",
+    height: "21px !important",
   }),
   nextIcon: css({
     height: "20px"

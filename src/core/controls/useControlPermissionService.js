@@ -1,7 +1,6 @@
 import { useSelector } from "react-redux";
 import { VIEWER } from "@core/constants";
 import { appRoles } from "@core/enums";
-import useCanvasLocked from "@customHooks/useCanvasLocked";
  
 const useControlPermissionService = () => {
     const appHighestRole = useSelector((store) => store.permissionsStore?.appHighestRole);
@@ -12,12 +11,13 @@ const useControlPermissionService = () => {
         isAdministrator: appHighestRole === appRoles.Administrator || false,
         isStandard: appHighestRole === appRoles.Standard || false,
         isSuperAdmin: appHighestRole === appRoles.SuperAdministrator || false,
-        isViewer:  appHighestRole === appRoles.Restricted || projectRole === VIEWER || projectRole === null 
+        isViewer:  appHighestRole === appRoles.Restricted || projectRole === VIEWER || projectRole === null,
+        isPermissionsLoaded: Object.keys(controlPermissions).length || false
     };
     const isContextOutdated = useSelector((store) => store.workSpaceSaveInfo.isContextOutdated);
-    const { isCanvasLocked } = useCanvasLocked();
+
     const getControlPermission = (accessId) => {
-        if (isContextOutdated || isCanvasLocked) {
+        if (isContextOutdated) {
             return false;
         }
         return controlPermissions?.[accessId] || false;

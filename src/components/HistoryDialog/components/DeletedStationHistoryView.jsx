@@ -17,7 +17,7 @@ const DeletedStationHistoryView = (props) => {
                 return (
                         <HvDialogContent key={station?.id} className={styling.projectNameStyle}>
                             <HvTypography>
-                                {t("DeletedStation")}
+                                {t("Projects.DeletedStation")}
                             </HvTypography>
                             <HvTypography className={styling.resourceNameStyle}>
                                 {station?.station_shortname}

@@ -21,6 +21,7 @@ import {
   GENERAL_INPUTS,
   BINDING_ICON_ARRESTER_GROUP_KEY,
   ARRESTER_BLOCK_SELECTION,
+  CONTROL_PANEL_ID
 } from "@core/constants";
 import { taskExecutionStatus } from "@core/enums";
 import { defaultAppStyles } from "@core/themes/defaultAppStyles";
@@ -84,8 +85,7 @@ function ParameterInputDisplay(props) {
     setSourceNodeId,
     sourceNodeId,
     handleBinidngBtnClick,
-    isArresterTask,
-    isFileEstimationRequired
+    isArresterTask
   } = useParameterInputDisplay(props);
 
   const isexcutionSuccessorFailed = props.nodeStatus === taskExecutionStatus.Success || props.nodeStatus === taskExecutionStatus.Failed;
@@ -122,12 +122,12 @@ function ParameterInputDisplay(props) {
             onClick={() => {
                 props?.groupKey === GENERAL_INPUTS
                 ? handleArresterBtnClick(
-                  t("Arrester_Table_First_Step")
+                  t("ControlPanel.Arrester_Table_First_Step")
                 )
                 :parameterDetails?.errors? handleArresterBtnClick(
-                  t("Arrester_Table_First_Step")
+                  t("ControlPanel.Arrester_Table_First_Step")
                 ) :  handleArresterBtnClick(
-                  t("Arrester_Table_Second_Step")
+                  t("ControlPanel.Arrester_Table_Second_Step")
                 );
             }}
             focusVisibleClassName={appStyles.bindingButtonShadowStyles}
@@ -177,6 +177,7 @@ function ParameterInputDisplay(props) {
               ""
             )
           }
+          containerId={CONTROL_PANEL_ID}
         >
           <div> 
             <HvInputWrapper {...AccessData.inputPanelAccess} accessType={AccessType.readOnly}
@@ -221,7 +222,6 @@ function ParameterInputDisplay(props) {
                       updateKey: "value",
                       value: parsedValue,
                       eventType: e?.type,
-                      isFileEstimationRequired: isFileEstimationRequired
                     })
                   );
                 }
@@ -257,6 +257,7 @@ function ParameterInputDisplay(props) {
       >
         {
           <HvTooltip
+            containerId={CONTROL_PANEL_ID}
             className={`${styling.bindingBtnStyle}`}
             title={
               boundedPathValue(initInputKeys)?.toString()?.length >
@@ -290,6 +291,7 @@ function ParameterInputDisplay(props) {
           </HvTooltip>
         }
         <HvTooltip
+          containerId={CONTROL_PANEL_ID}
           title={
             parameterInputVal?.length >
               MIN_CHAR_INPUT_LIMIT_DMT ? (
@@ -342,6 +344,7 @@ function ParameterInputDisplay(props) {
           />}
         ></HvButtonWrapper>
         <HvTooltip
+          containerId={CONTROL_PANEL_ID}
           title={
             parameterInputVal?.length > MIN_CHAR_INPUT_LIMIT_DMT ? (
               <HvTypography>
@@ -380,6 +383,7 @@ function ParameterInputDisplay(props) {
    return (
       <div className={styling.bindingBackground}>
         <HvTooltip
+        containerId={CONTROL_PANEL_ID}
           title={<HvTypography>{inputMetaDataDetails?.formulas?.[parameterDetails?.displayName]?.formula}</HvTypography>}
         >
           <HvButtonWrapper {...AccessData.inputPanelAccess} accessType={AccessType.enablement}

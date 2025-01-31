@@ -1,16 +1,15 @@
-import React from "react";
+import React, { useMemo } from "react";
 import { Handle } from "reactflow";
 import PropTypes from "prop-types";
 import { useTranslation } from "react-i18next";
 import { theme } from "@hitachivantara/uikit-react-core";
 import styled, { keyframes } from "styled-components";
-
+import { ICONS } from "@assets/icons/icons";
 import TaskNodeSvg from "../TaskNodeSvg";
 import { taskExecutionStatus } from "@core/enums";
 import { ROWS } from "@core/constants";
 import useTaskNode from "./useTaskNode";
 import {
-  TASK_STATUS_FAILED,
   NO_TAG,
   TASK_STATUS_DUPLICATE,
   TASK_STATUS_METADETA
@@ -54,7 +53,6 @@ const SpinnerAnimation = keyframes`
 
 const TaskNode = (props) => {
   const {
-    statusData,
     disabled,
     border,
     onDoubleClick,
@@ -70,14 +68,20 @@ const TaskNode = (props) => {
     selectedStudyId,
     taskInstanceId,
     findDuplicateORStationTaggingError,
-    getControlPermission
+    getControlPermission,
   } = useTaskNode(props);
-  
-  const Success = statusData?.task_instance_execution?.[0]?.execution_status  === taskExecutionStatus.Success;
-  const Fail = statusData?.task_instance_execution?.[0]?.execution_status === taskExecutionStatus.Failed;
+
+  const nodeExecutionStatus = useSelector((state) => state.workspaceStore.nodeStatusObject[props.id]);
+  const success = nodeExecutionStatus === taskExecutionStatus.Success;
+  const fail = nodeExecutionStatus === taskExecutionStatus.Failed;
+  const queued = nodeExecutionStatus === taskExecutionStatus.Queued;
+  const nodeStatus = nodeExecutionStatus ?? props?.data?.default_status;
+
   const { isCanvasLocked } = useCanvasLocked();
-
-
+  const nodeData = useSelector(state => state.workspaceStore.nodeMetaStatus[props.id]);
+  const isDeleted = useMemo(() => {
+    return nodeData?.deletedSources?.some((node) => node.source_node_id !== null);
+  }, [nodeData]);
   const styles = {
     executedStyle: css({
       position:"relative",
@@ -241,18 +245,22 @@ const TaskNode = (props) => {
       fontSize:"10px",
       left:"2px",
       color: `${
-        Success || Fail
+        success || fail
           ? theme.colors.atmo1
           : theme.colors.secondary
       }`,
       backgroundColor: `${
-        Success || Fail
+        success || fail
           ? "rgba(252,252,252,0.2)"
           : "rgba(62,62,62,0.1)"
       }`,
       alignContent:'center'
     }),
-  
+    TimeIconStyle:css({
+      top:"42px",
+      position:"absolute",
+      right:"0px"
+    }),
     normalTag:css({
       top:"40px",
     }),
@@ -264,34 +272,29 @@ const TaskNode = (props) => {
       lineHeight: "12px"
     })
   };
- 
+
   const { t } = useTranslation();
   const workSpaceSliceInfo = useSelector(
     (workspaceManagementSlice) => workspaceManagementSlice?.workSpaceSaveInfo?.reactFlowInstance
   );
-  const taskNodeStatus = statusData?.task_instance_execution?.[0]?.execution_status ?? props?.data?.current_status ?? props?.data?.default_status
   const classes = styles;
   let reactFlowInstance = workSpaceSliceInfo;
   let className = "";
-  
+
   switch (true) {
-    case taskNodeStatus === taskExecutionStatus.Uninitialized:
+    case nodeStatus === taskExecutionStatus.Uninitialized:
       className = `${classes.uninitializedStyle} ${props?.data?.id === taskInstanceId ? classes.selectedExecutedMinMaxNode : ""
         } ${classes.nodeWrapper}`;
       break;
-    case statusData?.task_instance_execution?.[0]?.execution_status ===
-      taskExecutionStatus.Draft :
+    case nodeStatus === taskExecutionStatus.Draft:
       className = `${classes.notExecutedStyle} ${props?.data?.id === taskInstanceId ? classes.selectedNotExecutedNode : ""
         }`;
       break;
-    case statusData?.task_instance_execution?.[0]?.execution_status ===
-      taskExecutionStatus.Calculating:
+    case nodeStatus === taskExecutionStatus.Calculating:
       className = `${classes.executedStyle} ${classes.calculatingNode}`;
       break;
-    case statusData?.task_instance_execution?.[0]?.execution_status ===
-      taskExecutionStatus.Success ||
-      statusData?.task_instance_execution?.[0]?.execution_status ===
-      taskExecutionStatus.Failed:
+    case nodeStatus === taskExecutionStatus.Success ||
+      nodeStatus === taskExecutionStatus.Failed:
       className = `${classes.executedStyle} ${classes.successfulNode} ${props?.data?.id === taskInstanceId ? classes.selectedExecutedNode : ""
         } `;
       break;
@@ -299,21 +302,21 @@ const TaskNode = (props) => {
       className = `${classes.notExecutedStyle} ${props?.data?.id === taskInstanceId ? classes.selectedNotExecutedNode : ""
         }`;
   }
-  
-  const invalidMetadata = statusData?.task_instance_execution?.[0]?.invalid?.length > 0 && 
-  findDuplicateORStationTaggingError(statusData?.task_instance_execution?.[0]?.invalid, TASK_STATUS_METADETA);
 
-  const invalidDuplicateData =  (statusData?.task_instance_execution?.[0]?.invalid?.length > 0 && findDuplicateORStationTaggingError(statusData?.task_instance_execution?.[0]?.invalid, TASK_STATUS_DUPLICATE));
+  const invalidMetadata = nodeData?.invalid?.length > 0 &&
+  findDuplicateORStationTaggingError(nodeData?.invalid, TASK_STATUS_METADETA);
 
-  const badgeDisplay = (data) => {
+  const invalidDuplicateData =  (nodeData?.invalid?.length > 0 && findDuplicateORStationTaggingError(nodeData?.invalid, TASK_STATUS_DUPLICATE));
+
+  const badgeDisplay = () => {
     const overallData = [];
     let badgeColor = "";
-    if (data?.task_instance?.is_recalculation_needed) {
+    if (nodeData?.isRecalculationNeeded && !queued) {
       badgeColor = theme.colors.warning_120;
       overallData.unshift({
         headingColor: theme.colors.warning_120,
-        heading: t("NewDataAvailable"),
-        text: t("NewDataAvailableForNode"),
+        heading: t("Global.NewDataAvailable"),
+        text: t("TaskNode.NewDataAvailableForNode"),
       });
     }
     if (invalidDuplicateData) {
@@ -321,18 +324,29 @@ const TaskNode = (props) => {
       overallData.unshift({
         headingColor: "",
         heading: "",
-        text: t("DuplicateNodeErrorMsg"),
+        text: t("TaskNode.DuplicateNodeErrorMsg"),
         backgroundColor: theme.colors.negative_20,
       });
     }
-    if (data?.execution_status === TASK_STATUS_FAILED) {
+
+    // this will display the red dot on top of node if we node status is failed
+    if (nodeStatus === taskExecutionStatus.Failed) {
       badgeColor = theme.colors.brand;
       overallData.unshift({
         headingColor: theme.colors.brand,
-        heading: t("TaskErrorTitle"),
-        text: t("TaskErrorMessage"),
+        heading: t("TaskNode.TaskErrorTitle"),
+        text: t("TaskNode.TaskErrorMessage"),
       });
     }
+    //It is generic so it will be display for all node if node came under this scenerio.
+    if (nodeStatus === taskExecutionStatus.Success && isDeleted) {
+      badgeColor = theme.colors.brand;
+      overallData.unshift({
+        headingColor: theme.colors.brand,
+        heading: t("ControlPanel.SourceNotFound"),
+        text: t("ControlPanel.SourceNotFoundText"),
+      });
+    };
 
     return (
       <>
@@ -354,7 +368,7 @@ const TaskNode = (props) => {
   };
 
   return (
-    
+
       <div
         className={className}
         onContextMenu={(e) => e.preventDefault()}
@@ -362,16 +376,21 @@ const TaskNode = (props) => {
       <div className={`${classes.commonTagStyle} ${(props?.data?.station===undefined || props?.data?.station === NO_TAG) ? classes.hiddenTag : "" } ${ invalidMetadata ? classes.invalidNode : "" }`}>
         {props?.data?.station && props?.data?.station}
       </div>
-        {statusData && statusData?.task_instance_execution?.length > 0 && (
-            badgeDisplay(statusData?.task_instance_execution?.[0])
+      {nodeStatus === taskExecutionStatus.Queued &&
+        <div >
+          <img className={classes.TimeIconStyle} alt="time-icon" src={ICONS.TIMEICON} />
+        </div>
+      }
+        {nodeStatus && (
+            badgeDisplay()
           )}
-        {statusData?.task_instance_execution?.[0]?.execution_status ===
+        {nodeStatus ===
           taskExecutionStatus.Calculating && <Spinner theme={theme}/>}
         <TaskNodeSvg
           className={classes.iconWrapper}
-          taskState={statusData?.task_instance_execution?.[0]?.execution_status}
+          taskState={nodeStatus}
           size={
-            statusData?.task_instance_execution?.[0]?.execution_status ===
+            nodeStatus ===
             taskExecutionStatus.Calculating
               ? 20
               : 30
@@ -390,7 +409,7 @@ const TaskNode = (props) => {
           position="right"
           onClick={(e) => e.stopPropagation()}
         />
-        <textarea 
+        <textarea
           className={`${classes.labelWrapper} ${border ? classes.inputBorder : classes.borderNone}`}
           value={text}
           onContextMenu={(event) => {
@@ -400,7 +419,7 @@ const TaskNode = (props) => {
               setCheckRightClick(false);
             }
           }}
-          placeholder={t("EnterLabel")}
+          placeholder={t("Placeholders.EnterLabel")}
           onClick={(e) => onClickEvnt(e)}
           onChange={(e) => {
             setText(e.target.value.replace(/['"]/g, ""));
@@ -433,6 +452,7 @@ const TaskNode = (props) => {
 
 TaskNode.propTypes = {
   data: PropTypes.object,
+  id: PropTypes.number
 };
 
 export default React.memo(TaskNode);

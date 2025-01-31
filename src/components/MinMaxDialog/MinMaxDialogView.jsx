@@ -6,8 +6,7 @@ import {
   HvDialogTitle,
   HvTypography,
   HvDialogContent,
-  HvButton,
-  theme,
+  HvLoading
 } from "@hitachivantara/uikit-react-core";
 import { css } from '@emotion/css';
 import { ICONS } from "@assets/icons/icons";
@@ -17,6 +16,7 @@ import { HvButtonWrapper } from '@core/controls/Wrappers';
 import { AccessData } from '@core/controlAccessIds';
 import SourcesSection from './components/SourcesSection';
 import ParametersSection from './components/ParametersSection';
+import { useSelector } from 'react-redux';
 
 const styling = {
   dialogPopUp: css({
@@ -34,13 +34,7 @@ const styling = {
     marginTop: "0px",
     overflowY: "scroll",
     minHeight: '400px',
-    maxHeight: '56vh',
-    padding: '16px 0 0 0',
-  }),
-  dialogTitle: css({
-    flex: "none !important",
-    padding: "20px",
-    borderBottom: `3px solid ${theme.colors.atmo2}`
+    maxHeight: '56vh'
   }),
   parameterEmpty: css({
     fontSize: "10px",
@@ -58,6 +52,10 @@ const styling = {
     alignItems: "center",
     flexFlow: "column",
   }),
+  loader: css({
+    width: '100%',
+    margin: '20px 0'
+  })
 };
 
 const MinMaxDialogView = (props) => {
@@ -73,10 +71,16 @@ const MinMaxDialogView = (props) => {
     preventDefaultParameterDeselection,
     errors,
     updateSelectedParameterData,
-    defaultParamsList
+    defaultParamsList,
+    initallySelectedData,
+    loading,
+    markFormDirty
   } = useMinMaxDialog(props);
 
   const { t } = useTranslation();
+
+  // possible sources are using to display "no compatible sources on canvas" message
+  const possibleSources = useSelector((state) =>  state.workspaceStore?.canvas?.selectedNode?.possibleSources) ;
 
   return (
     <HvDialog
@@ -88,10 +92,9 @@ const MinMaxDialogView = (props) => {
     >
       <HvDialogTitle
         id="min-max-title"
-        className={styling.dialogTitle}
         customIcon={<img alt='' src={ICONS.PARAMETER_SMALL_ICON} />}
       >
-        {t("SelectParameters")}
+        {t("MinMaxDialog.SelectParameters")}
       </HvDialogTitle>
       <form
         onSubmit={handleSubmit(onSubmit)}
@@ -99,17 +102,22 @@ const MinMaxDialogView = (props) => {
         autoComplete="off"
       >
         <HvDialogContent className={styling.contentBox}>
+          { loading && <HvLoading className={styling.loader}/> }
           {
-            (
+            !loading && ((props.isEditParameterMode && initallySelectedData) || !props.isEditParameterMode) && (
               <>
-                <SourcesSection 
+                <SourcesSection
                   selectedTaskType={selectedTaskType}
+                  selectedTaskInstances={selectedTaskInstances}
                   handleTaskTypeChange={handleTaskTypeChange}
                   onTaskInstanceChange={onTaskInstanceChange}
                   control={control}
                   errors={errors}
+                  initiallySelectedTaskTypeName={initallySelectedData?.initiallySelectedTaskType}
+                  initallySelectedTaskInstanceIds={initallySelectedData?.initallySelectedTaskInstanceIds}
                 />
                 {
+                  // TO-DO: update the key to the task_id
                   selectedTaskInstances.length > 0 && !errors.taskInstances &&
                   <ParametersSection
                     key={`${selectedTaskInstances[0].mainTaskId};;${selectedTaskInstances[0].taskId}`}
@@ -118,6 +126,8 @@ const MinMaxDialogView = (props) => {
                     preventDefaultParameterDeselection={preventDefaultParameterDeselection}
                     updateSelectedParameterData={updateSelectedParameterData}
                     error={errors.parameter?.message || ''}
+                    initallySelectedParameters={initallySelectedData?.initallySelectedParameters}
+                    markFormDirty={markFormDirty}
                   />
                 }
                 {
@@ -129,26 +139,23 @@ const MinMaxDialogView = (props) => {
                       component="p"
                       className={styling.parameterEmpty}
                     >
-                      {t("AddSourcetoselectParameters")}
+                      {possibleSources.length ? t("MinMaxDialog.AddSourcetoselectParameters") : t("Global.SourcesErrorMsg")}
                     </HvTypography>
                   </div>
                 }
               </>
             )
           }
-
         </HvDialogContent>
+
         <HvDialogActions>
-          <HvButton id="cancel" variant="secondaryGhost" onClick={onMinMaxCloseClick}>
-            {t("Cancel")}
-          </HvButton>
           <HvButtonWrapper {...AccessData.selectParameters}
             id="Submit"
             variant="primary"
             type="submit"
             onClick={onSubmit}
           >
-            {t("SubmitBtnLabel")}
+            {t("Buttons.SubmitBtnLabel")}
           </HvButtonWrapper>
         </HvDialogActions>
       </form>
@@ -157,7 +164,8 @@ const MinMaxDialogView = (props) => {
 };
 
 MinMaxDialogView.propTypes = {
-  open: PropTypes.bool
+  open: PropTypes.bool,
+  isEditParameterMode: PropTypes.bool,
 };
 
 export default React.memo(MinMaxDialogView);

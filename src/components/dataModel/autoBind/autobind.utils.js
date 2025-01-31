@@ -4,12 +4,12 @@ const useDisplayMessage = () => {
     const { t } = useTranslation();
     const getDisplayMessage = (applied, skipped) => {
     if (applied === 0) {
-        return `${t("No")} ${t("ParametersBoundedMessage")}`;
+        return `${t("Autobind.No")} ${t("Autobind.ParametersBoundedMessage")}`;
     }
     if (skipped === 0) {
-        return `${applied} ${t("ParametersBoundedMessage")}`;
+        return `${applied} ${t("Autobind.ParametersBoundedMessage")}`;
     }
-    return `${applied} ${t("ParametersBoundedMessage")}, ${skipped} ${t("Skipped")}`;
+    return `${applied} ${t("Autobind.ParametersBoundedMessage")}, ${skipped} ${t("Skipped")}`;
    }
    return {getDisplayMessage}
 }

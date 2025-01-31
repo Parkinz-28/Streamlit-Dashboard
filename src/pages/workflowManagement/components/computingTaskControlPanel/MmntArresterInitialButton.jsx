@@ -1,5 +1,5 @@
 import React from 'react';
-import { HvTypography, theme } from "@hitachivantara/uikit-react-core";
+import { HvTypography } from "@hitachivantara/uikit-react-core";
 import { ICONS } from "@assets/icons/icons";
 import { useTranslation } from 'react-i18next';
 import PropTypes from "prop-types";
@@ -25,43 +25,13 @@ const styles ={
   buttonsHeight: css({
     height: "89%",
   }),
-  buttonsCenter: css({
-    height: "50%",
-  }),
   tableIcon: css({
     marginLeft: 8,
     marginRight: 8,
   }),
-  buttonsGroup: css({
-    backgroundColor: theme.colors.atmo2,
-    marginBottom: "10px",
-  }),
-  generateTable: css({
-    border: `1px solid ${theme.colors.primary}`,
-    borderRadius: 2,
-    color: theme.colors.primary,
-    "&:hover": {
-      border: `1px solid ${theme.colors.primary}`,
-      borderRadius: 2,
-    },
-    "& .HvButton-startIcon":{
-      marginLeft: "0px",
-      marginRight: "-5px",
-      width: 32
-    }
-  }),
-  addButton: css({
-    padding: "7px 16px"
-  }),
   warningMsgStyle: css({
     paddingTop: 20
   }),
-  disableBtn: css({
-    backgroundColor: "unset !important"
-  }),
-  disableBtnBorder: css({
-    border: `1px solid ${theme.colors.atmo3}`
-  })
 };
 
 const MmntArresterInitialButton = ({
@@ -83,8 +53,8 @@ const MmntArresterInitialButton = ({
     const tableIconAlt = isCanvasLocked ? t("ArchivedTableIconAlt") : t("ActiveTableIconAlt");
     const tableIconSrc = isCanvasLocked || !hasAccess ? ICONS.TABLE : ICONS.BLUEARRESTERTABLE;
     const indexMatchType = additionalConfiguration?.ControlPanelType === INDEX_MATCH;
-    const isAddParameterBtnDisabled = useSelector((state) =>  state.workspaceStore?.canvas?.selectedNode?.possibleSources?.length === 0) ;
-    const isDisabled = !hasAccess || isAddParameterBtnDisabled;
+    const noPossibleSources = useSelector((state) =>  state.workspaceStore?.canvas?.selectedNode?.possibleSources?.length === 0) && isAddParameterButtonVisible ;
+    const isDisabled = !hasAccess || noPossibleSources;
 
     let buttonProps;
       switch (true) {
@@ -95,29 +65,25 @@ const MmntArresterInitialButton = ({
           onClick: onAddParameterClick,
           iconSrc: isDisabled ? ICONS.MMnTCONTROL_PANEL_DISABLED_ICON : ICONS.MMnTCONTROL_PANEL_ICON,
           iconAlt: t("AddParameterIconAlt"),
-          className: `${(isDisabled) && (classes.disableBtn, classes.disableBtnBorder)} ${classes.addButton}`,
-          label: t("AddParameters"),
+          label: t("Buttons.AddParameters"),
           disabled: isDisabled
         };
          break;
         case isGenerateTableButtonVisible:
           buttonProps = {
           id: "generate-table-btn",
-          category: "secondaryGhost",
+          category: "primarySubtle",
           disabled: !hasAccess,
           onClick: onGenerateTableClick,
-          iconSrc: ICONS.TABLE,
+          iconSrc: tableIconSrc,
           iconAlt: t("GenerateTableIconAlt"),
-          className: classes.generateTable,
           startIcon: (
-            <span className={classes.tableIcon}>
-              <img
-                alt={tableIconAlt}
-                src={tableIconSrc}
-              />
-            </span>
+            <img className={classes.tableIcon}
+              alt={tableIconAlt}
+              src={tableIconSrc}
+            />
           ),
-          label: t("GenerateTable")
+          label: t("Buttons.GenerateTable")
         };
          break;
         case indexMatchType :
@@ -127,8 +93,7 @@ const MmntArresterInitialButton = ({
           onClick: onAddParameterClick,
           iconSrc: isDisabled ? ICONS.NOPARAMETERS : ICONS.NO_PARAMETER_BLUE,
           iconAlt: t("AddParameterIconAlt"),
-          className: `${(isDisabled) && classes.disableBtn} ${classes.addButton}`,
-          label: t("AddParameters"),
+          label: t("Buttons.AddParameters"),
           disabled: isDisabled,
         };
           break;
@@ -136,11 +101,11 @@ const MmntArresterInitialButton = ({
           buttonProps = null;
       }
     return (
-      <div className={`${classes.buttonsWrapper} ${panelToggle ? classes.buttonsHeight : classes.buttonsCenter}`}>
+      <div className={`${classes.buttonsWrapper} ${panelToggle && classes.buttonsHeight}`}>
         {buttonProps && <MmntArresterButtonComp {...buttonProps} />}
-        { buttonProps?.disabled && (
+        { noPossibleSources && (
           <HvTypography className={classes.warningMsgStyle} variant="placeholderText">
-            {`${indexMatchType ? t("SourcesErrorMsg") : t("NoTaskAvailableOnCanvas")}`}
+            {t("Global.SourcesErrorMsg")}
           </HvTypography>
         )}
       </div>

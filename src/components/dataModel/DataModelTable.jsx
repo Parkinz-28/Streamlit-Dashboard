@@ -24,6 +24,10 @@ function DataModelTable(props) {
   const styles = {
     loading : css({
       height : "100%",
+    }),
+    searchtext: css({
+      alignItems:"flex-start",
+      paddingTop:"10px"
     })
   }
   const classes = styles;
@@ -63,12 +67,14 @@ function DataModelTable(props) {
 
         {filteredGroups.map(([groupKey, group]) => {
           return (
-            <Group
-              key={groupKey}
-              groupKey={groupKey}
-              groupDetails={group}
-              displayFormulaDialogWindow={displayFormulaDialogWindow}
-            />
+            group.groupType !== 'FileList'
+              ? <Group
+                  key={groupKey}
+                  groupKey={groupKey}
+                  groupDetails={group}
+                  displayFormulaDialogWindow={displayFormulaDialogWindow}
+              />
+              : null
           );
         })}
       </>
@@ -77,9 +83,9 @@ function DataModelTable(props) {
 
     return (
     <>
-     {filteredGroups.length > 0 && getAccordion()}
-      {filteredGroups.length === 0 && InputGroups && inputSearchText && (<HvEmptyState title={t("NoParameterFound")} icon={<Info />} />)}
-      {filteredGroups.length === 0 && !InputGroups && (<HvLoading className={classes.loading} />)}
+      {filteredGroups?.length > 0 && getAccordion()}
+      {filteredGroups?.length === 0 && InputGroups && inputSearchText && (<HvEmptyState className={classes.searchtext} message={t("ControlPanel.SearchEmptyMessage",{searchText :inputSearchText })} icon={<Info />} />)}
+      {filteredGroups?.length === 0 && !InputGroups && (<HvLoading className={classes.loading} />)}
     </>
   );
 }

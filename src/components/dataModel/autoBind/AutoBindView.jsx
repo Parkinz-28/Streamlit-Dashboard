@@ -56,7 +56,7 @@ const AutoBindView = (props) => {
         customIcon={<img alt="" src={ICONS.AUTOBIND} />}
         className={classes.titleStyle}
       >
-        {`${t("AutoBind")}`}
+        {`${t("Global.AutoBind")}`}
       </HvDialogTitle>
       <HvDialogContent className={classes.themeContainer} indentContent>
         <div className={classes.flexDisplay}>
@@ -82,14 +82,14 @@ const AutoBindView = (props) => {
           <div className={classes.NoBindingsErrorContainer}>
             <img alt="" src={ICONS.INFORMATION}></img>
             <HvTypography id={"no-value-text"}>
-              {t("NoBindings")}. {t("TryAdjustSourcesAndTargetMessage")}
+              {t("Autobind.NoBindings")}. {t("Autobind.TryAdjustSourcesAndTargetMessage")}
             </HvTypography>
           </div>
         }
       <HvDialogActions className={classes.action_Style}>
         <HvButton
           variant="secondaryGhost" onClick={() => { onCloseClickHandler() }}>
-          {t("Cancel")}
+          {t("Buttons.Cancel")}
         </HvButton>
         <HvButtonWrapper {...AccessData.autoBindAccess} accessType={AccessType.enablement} 
           id="create-bindings-btn"
@@ -110,7 +110,7 @@ const AutoBindView = (props) => {
           }}
           andAccess={isCircularConnection}
         >
-          {t("CreateBindings")}
+          {t("Buttons.CreateBindings")}
         </HvButtonWrapper>
       </HvDialogActions>
     </HvDialog>

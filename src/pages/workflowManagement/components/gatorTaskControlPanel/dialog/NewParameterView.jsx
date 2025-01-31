@@ -7,7 +7,7 @@ import {
   HvDialogActions,
   HvDialogContent,
   HvButton,
-  theme
+  theme,
 } from "@hitachivantara/uikit-react-core";
 import useNewParameter from "./useNewParameter";
 import PropTypes from "prop-types";
@@ -15,6 +15,7 @@ import { Fail } from "@hitachivantara/uikit-react-icons";
 import { HvTextAreaWrapper, HvCheckBoxWrapper, HvButtonWrapper, HvInputWrapper, HvEmptyStateWrapper, HvDropdownWrapper } from '@core/controls/Wrappers';
 import { AccessData, AccessType } from '@core/controlAccessIds';
 import { css } from '@emotion/css';
+import { STRING_CONSTANT } from '@core/constants';
 
 const styles ={
   dialog_style: css({
@@ -25,23 +26,17 @@ const styles ={
       borderRadius: 4,
     },
     "& .HvDialog-closeButton": {
-      minWidth: "auto ",
-      marginTop: -4,
-      marginRight: -4,
+      display : "none" ,
     },
     "& .HvTypography-body": {
       fontSize: 14,
       lineHeight: "21px",
     },
   }),
-  title_Style: css({
-    border: `1px solid ${theme.colors.atmo2}`,
-  }),
   content_Style: css({
     padding: "0px 62px 16px 52px" ,
   }),
   name_Style: css({
-    marginTop: "20px",
     marginBottom:"20px",
     "& .HvBaseInput-root":{
       border: `1px solid ${theme.colors.atmo2}`,
@@ -173,7 +168,7 @@ const NewParameterView = (props) => {
     onCheckClick
   } = useNewParameter(props);
   
-  const flag = dataType === t("String") ? true :false;
+  const flag = dataType === STRING_CONSTANT
   return (
     <HvDialog
       className={classes.dialog_style}
@@ -183,8 +178,8 @@ const NewParameterView = (props) => {
       aria-describedby="alert-dialog-description"
       id="New-data-dialog-cross-btn"
     >
-       <HvDialogTitle className={classes.title_Style}>
-        {t("NewParameter")}
+      <HvDialogTitle>
+        {t("Parameters.NewParameter")}
       </HvDialogTitle>
       
       <form onSubmit={handleSubmit(onSubmit)} mode="onBlur" >
@@ -198,10 +193,10 @@ const NewParameterView = (props) => {
                   className={classes.name_Style}
                   value={props.name }
                   type="text"
-                  label={t("Name")}
+                  label={t("Global.Name")}
                   onChange={(event) => updateName(event)}
                   inputProps={{ autoComplete: "off" }}
-                  placeholder={t("EnterParaName")}
+                  placeholder={t("Placeholders.EnterParaName")}
                   status={parseStatus(name)}
                   statusMessage={parseStatusMessage(name)}
                   onBlur={(evt, value) =>
@@ -226,8 +221,8 @@ const NewParameterView = (props) => {
                   value={props.description}
                   onChange={(event) => updateDescription(event)}
                   type="text"
-                  label={t("Description")}
-                  placeholder={t("EnterDescription")}
+                  label={t("Parameters.Description")}
+                  placeholder={t("Placeholders.EnterDescription")}
                   status={parseStatus(name)}
                   statusMessage={parseStatusMessage(name)}
                   onBlur={(e) => {
@@ -265,7 +260,7 @@ const NewParameterView = (props) => {
                   handleDataTypeChange(e);
                 }}
                 className={classes.drop_Style}
-                label={t("DataType")}
+                label={t("Parameters.DataType")}
                 singleSelectionToggle={false}
               />
             )}
@@ -285,7 +280,7 @@ const NewParameterView = (props) => {
               classes={{
                 rootList: classes.dropRootList,
               }}
-              label={t("Unit")}
+              label={t("Parameters.Unit")}
               disabled={flag}
               disableClear={true}
               onChange={(e, item) => {
@@ -296,7 +291,7 @@ const NewParameterView = (props) => {
           />
         
         <HvCheckBoxWrapper {...AccessData.inputPanelAccess}
-          label = {t("VectorsAllowed")}
+          label = {t("Parameters.VectorsAllowed")}
           height={148}
           className={classes.vector_Style}
           checked = {isVectorCheck}
@@ -314,13 +309,13 @@ const NewParameterView = (props) => {
       </HvDialogContent>
       <HvDialogActions className={classes.action_Style}>
         <HvButton variant="secondaryGhost" onClick={()=>{props.setOpenNewParaView(false)}}>
-          {t("Cancel")}
+          {t("Buttons.Cancel")}
         </HvButton>
         <HvButtonWrapper {...AccessData.inputPanelAccess}
           type="submit"
           variant="primary"
         >
-          {t("Create")}
+          {t("Buttons.Create")}
         </HvButtonWrapper>
       </HvDialogActions>
       </form>

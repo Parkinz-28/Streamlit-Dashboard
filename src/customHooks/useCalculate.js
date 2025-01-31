@@ -30,7 +30,7 @@ function useCalculate() {
   const taskInstanceId = useSelector((state) => state?.workspaceStore?.canvas?.selectedNode?.nodeDetails?.id)
 
   const setCalculateFailedState = () => {
-    displayErrorSnackBar(t("FailedToCalculate"))
+    displayErrorSnackBar(t("SnackBar.FailedToCalculate"))
     dispatch(updateNodeStatusObject({ id: taskInstanceId, status: taskExecutionStatus.FailedToInitiate }))
   }
 

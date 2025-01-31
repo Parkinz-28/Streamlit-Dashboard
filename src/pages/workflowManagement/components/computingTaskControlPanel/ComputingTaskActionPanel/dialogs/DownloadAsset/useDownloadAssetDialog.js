@@ -20,10 +20,9 @@ const useDownloadAssetDialog = (props) => {
     const [assetList, setAssetList] = useState([]);
     const [selectedAssets, setSelectedAssets] = useState([]);
     const [isLoading, setIsLoading] = useState(false);
-    
+    const [isListLoading, setIsListLoading] = useState(false);
     const workspaceId = useSelector((store) => store.workSpaceSaveInfo.workSpaceId);
     const label = useSelector((state) => state.workspaceStore.canvas.selectedNode?.nodeDetails.data?.label);
-
     const taskInstanceId = searchParams?.get(ID);
 
     const payload = {
@@ -35,35 +34,36 @@ const useDownloadAssetDialog = (props) => {
 
     useEffect(() => {
         getToken(instance, utilityServiceApiRequest).then((data) => {
+            setIsListLoading(true);
             const token = data?.accessToken;
             postAssetListRequest(token, payload)
                 .then((res) => {
-                    setAssetList(res?.data?.blobFiles);
+                    const assets = res?.data?.blobFiles;
+                    setAssetList(assets);
+                    setSelectedAssets(assets);
+                    setIsListLoading(false);
                 })
         });
     }, [workspaceId, taskInstanceId, props.fileNames, instance]);
 
     const fileExport = (e, asset) => {
-        if (e.target.checked) {
-            setSelectedAssets([...selectedAssets, asset]);
-        }
-        else {
-            setSelectedAssets(selectedAssets.filter((a) => a !== asset));
-        }
-    }
+        const updatedSelectedAssets = e.target.checked
+            ? [...selectedAssets, asset]
+            : selectedAssets.filter((a) => a !== asset);
+    
+        setSelectedAssets(updatedSelectedAssets);
+    };
+    const handleSelectAll = () => {
+        const updatedSelectedAssets = selectedAssets.length > 0 ? [] : assetList;
+        setSelectedAssets(updatedSelectedAssets);
+    };
 
     const onDownloadClick = () => {
         getToken(instance, utilityServiceApiRequest).then((data) => {
             const token = data?.accessToken;
-            const payloadCopy = {
-                workspaceId: payload?.workspaceId,
-                taskInstanceId: payload?.taskInstanceId,
-                nodeName: payload?.nodeName,
-                fileNames: payload?.fileNames?.map(file => file?.fileName)
-            }
-            postDownloadAssetRequest(token, payloadCopy)
+            postDownloadAssetRequest(token, payload)
                 .then((res) => {
-                    const fileName = payloadCopy?.fileNames;
+                    const fileName = payload?.fileNames;
                     if (res) {
                         if (fileName.length === 1) {
                             FileDownload(res.data, fileName);
@@ -76,7 +76,7 @@ const useDownloadAssetDialog = (props) => {
                     }
                 })
                 .catch((error) => {
-                    displayErrorSnackBar(t("DownloadingFailed"))
+                    displayErrorSnackBar(t("SnackBar.DownloadingFailed"))
                     setIsLoading(false);
                 });
         });
@@ -88,7 +88,7 @@ const useDownloadAssetDialog = (props) => {
 
 
     return {
-        onDownloadCloseClick, onDownloadClick, assetList, selectedAssets, fileExport, isLoading, setIsLoading
+        onDownloadCloseClick, onDownloadClick, assetList, selectedAssets, fileExport, isLoading, setIsLoading,isListLoading, handleSelectAll
     };
 }
 

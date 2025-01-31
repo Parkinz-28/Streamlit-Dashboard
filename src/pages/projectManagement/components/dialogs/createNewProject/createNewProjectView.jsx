@@ -15,7 +15,8 @@ import {
   HvSwitch,
   HvDropdown,
   HvCheckBox,
-  theme
+  theme,
+  HvTooltip
 } from "@hitachivantara/uikit-react-core";
 import { Controller } from "react-hook-form";
 import { Edit, Fail, Add, CloseXS, Tool } from "@hitachivantara/uikit-react-icons";
@@ -51,10 +52,14 @@ const styles = {
       maxHeight: "800px",
       borderRadius: 4,
     },
-    "& .HvDialog-closeButton": {
-      minWidth: "auto ",
-    },
+    
   }),
+  dialogConfiguration: css({
+    "& .HvDialog-closeButton": {
+      display: "none",
+    },
+  }), 
+
   nameInputs: css({
     margin: "0 15px 0px 15px",
     maxHeight: "100px",
@@ -63,7 +68,7 @@ const styles = {
     padding: "8px 16px 0px 16px",
   }),
   tagText: css({
-    margin: "0 0 0 15px",
+    margin: " 0 0 0 15px",
   }),
   addStationBtn: css({
     alignSelf: "flex-start",
@@ -73,8 +78,6 @@ const styles = {
     padding: "5px 0 0 14px",
   }),
   dialogHeaderBorder: css({
-    borderTop: `3px solid ${theme.colors.atmo2}`,
-    paddingBottom: 12,
     "&.HvDialogContent-root": {
       paddingTop: 9,
     },
@@ -239,12 +242,12 @@ const styles = {
     justifyContent: "center",
   }),
   shortNameStation1: css({
-    padding: "9px 3px 0 0",
-    maxWidth: "16px",
+    padding: "6px 3px 0 0",
+    maxWidth: "25px",
   }),
   shortNameStation: css({
     "&:first-child": {
-      padding: "30px 3px 0 0",
+      padding: "33px 3px 0 0",
       maxWidth: "16px",
     },
   }),
@@ -254,7 +257,7 @@ const styles = {
   }),
   shortNameStationDecreasePadding: css({
     "&:first-child": {
-      padding: "28px 3px 0 0",
+      padding: "32px 3px 0 0",
       maxWidth: "16px",
     },
   }),
@@ -412,7 +415,7 @@ function CreateNewProject(props) {
   }
   const hasActionsAccess = isProjectNotArchived && (hasAccessPermissionAddStationData || (isPendingApproval && isAdministrator));
 
-  const projectBannerMsg = `${t("ProjectRequestMsg")} ${!isPublicProject ? PRIVATE.toLowerCase() : PUBLIC.toLowerCase()}.`
+  const projectBannerMsg = `${t("Projects.ProjectRequestMsg")} ${!isPublicProject ? PRIVATE.toLowerCase() : PUBLIC.toLowerCase()}.`
   
   let editStudyData = studyData?.map((study, index) => {
     const itemId = !isNewProject ? study?.study_id : "";
@@ -450,17 +453,18 @@ function CreateNewProject(props) {
 
   const createProjectLabel = () =>{
     return (
-      isNewProject ? t("CreateProject") : t("Done")
+      isNewProject ? t("Buttons.CreateProject") : t("Buttons.Done")
     );
   }
 
   const renderStationName = (element, index, name) => {
     const stationNameLabel =  STATION_NAME_SCHEMA + [index] === "stationName0"
-    ? t("StationName")
+    ? t("Projects.StationName")
     : null;
 
     return hasAccessPermissionStationNameData ?
       (
+        <HvTooltip title={element?.stationName}>
         <HvInput
           id={STATION_NAME_SCHEMA + [index]}
           name={name}
@@ -474,11 +478,12 @@ function CreateNewProject(props) {
           onChange={(evt) => {
             addStationName(evt, index);
           }}
-          placeholder={t("DescriptionAreaPlaceHolder")}
+          placeholder={t("Placeholders.DescriptionAreaPlaceHolder")}
           onBlur={(_, value) => {
             setValue(name, value, { shouldValidate: true });
           }}
         />
+          </HvTooltip>
       ) : renderInputReadOnly(stationNameLabel, element?.stationName)
   };
 
@@ -492,10 +497,10 @@ function CreateNewProject(props) {
 
   const displayStation = () => {
     return stations.map((element, index) => {
-      const dropDownStationEnvironment =  STATION_ENVIRONMENT_SCHEMA + [index] === STATION_ENVIRONMENT_ZERO ? t("StationEnvironment") : null;
-      const stationConfigurationName = STATION_CONFIGURATION_SCHEMA + [index] === STATION_CONFIGURATION_ZERO ? t("StationConfiguration") : null;
+      const dropDownStationEnvironment =  STATION_ENVIRONMENT_SCHEMA + [index] === STATION_ENVIRONMENT_ZERO ? t("Projects.StationEnvironment") : null;
+      const stationConfigurationName = STATION_CONFIGURATION_SCHEMA + [index] === STATION_CONFIGURATION_ZERO ? t("Projects.StationConfiguration") : null;
       const stationCountryLabel = "stationCountry" + [index] === "stationCountry0"
-        ? t("StationCountry")
+        ? t("Projects.StationCountry")
         : null;
       const selectedCountryName = props?.selectedProjectData?.project_stations[index]?.country_name;
 
@@ -548,7 +553,7 @@ function CreateNewProject(props) {
                             // Set title dynamically based on selected value of dropdown
                             title={getValues()?.[`stationCountry${index}`]}
                             statusMessage={parseStatusMessage(name)}
-                            placeholder={t("DropdownDescriptionPlaceholder")}
+                            placeholder={t("Placeholders.DropdownDescriptionPlaceholder")}
                             onToggle={(e, open) => setToggle(open)}
                           />
                         ): renderInputReadOnly(stationCountryLabel, selectedCountryName)
@@ -596,7 +601,7 @@ function CreateNewProject(props) {
                           status={parseStatus(name)}
                           showSearch
                           statusMessage={parseStatusMessage(name)}
-                          placeholder={t("DropdownDescriptionPlaceholder")}
+                          placeholder={t("Placeholders.DropdownDescriptionPlaceholder")}
                           classes={{
                             rootList: styling.dropDownList,
                           }}
@@ -635,7 +640,7 @@ function CreateNewProject(props) {
                         status={parseStatus(name)}
                         showSearch
                         statusMessage={parseStatusMessage(name)}
-                        placeholder={t("DropdownDescriptionPlaceholder")}
+                        placeholder={t("Placeholders.DropdownDescriptionPlaceholder")}
                         classes={{
                           rootList: styling.dropDownList,
                         }}
@@ -671,23 +676,15 @@ function CreateNewProject(props) {
   };
 
   const renderDialogTitle = () => {
-    return !isNewProject ?
-      (
-        <HvDialogTitle id="projectDialogTitle" customIcon={
-          <Edit />
-        }>
-          {t("editProjectLabel")}
-        </HvDialogTitle>
-      ) : (
-        <HvDialogTitle
-          id="projectDialogTitle"
-          customIcon={
-            <Add />
-          }
-        >
-          {t("projectLabel")}
-        </HvDialogTitle>
-      );
+    return !isNewProject ? (
+      <HvDialogTitle id="projectDialogTitle" customIcon={<Edit />}>
+        {t("Projects.editProjectLabel")}
+      </HvDialogTitle>
+    ) : (
+      <HvDialogTitle id="projectDialogTitle" customIcon={<Add />}>
+        {t("Projects.projectLabel")}
+      </HvDialogTitle>
+    );
   };
 
   const renderProjectShortName = () => {
@@ -703,12 +700,12 @@ function CreateNewProject(props) {
               id={projectShortNameData}
               onKeyDown={onKeyDownInput}
               inputProps={{ autoComplete: "off" }}
-              label={t("ShortTitle")}
+              label={t("Projects.ShortTitle")}
               disableClear
               className={
                 `${appStyles.inputDefaultStyle}`
               }
-              placeholder={t("DescriptionAreaPlaceHolder")}
+              placeholder={t("Placeholders.DescriptionAreaPlaceHolder")}
               defaultValue={
                 props?.selectedProjectData?.short_name
               }
@@ -723,14 +720,13 @@ function CreateNewProject(props) {
               }}
             />
           ) :
-          renderInputReadOnly(t("ShortTitle"), props?.selectedProjectData?.short_name)
+          renderInputReadOnly(t("Projects.ShortTitle"), props?.selectedProjectData?.short_name)
       }}
     />)
   };
   
   const hasData = studyData && countryList && environmentList && configurationList;
-  const requestMessage = `${t("RequestProjectMsg")} ${props?.selectedProjectData?.new_visibility_status === PRIVATE ? PRIVATE?.toLowerCase() : PUBLIC?.toLowerCase()}.`
-
+  const requestMessage = `${t("Projects.RequestProjectMsg")} ${props?.selectedProjectData?.new_visibility_status === PRIVATE ? PRIVATE?.toLowerCase() : PUBLIC?.toLowerCase()}.`
   return (
     <HvDialog
       disableBackdropClick
@@ -738,12 +734,14 @@ function CreateNewProject(props) {
       open={props.open || props.openEditProject || props.openProjectInfo}
       onClose={handleCancelDialog}
       autoFocus="projectName"
-      className={styling.dialogPopUp}
+      className={`${styling.dialogPopUp} ${!checkProjectConfigClicked ? styling.dialogConfiguration : ""}`}
     >
      {hasData && (<form onSubmit={handleSubmit(onSubmit)} mode="onBlur" autoComplete="off">
         {
           checkProjectConfigClicked ?
-            <HvDialogTitle id="config-title" customIcon={<Tool />}>{t('ProjectConfiguration')}</HvDialogTitle> :
+            <HvDialogTitle id="config-title" customIcon={<Tool />}>
+              {t('Projects.ProjectConfiguration')}
+            </HvDialogTitle> :
             renderDialogTitle()
         }
         <div className={styling.dialogHeaderBorder}></div>
@@ -765,11 +763,11 @@ function CreateNewProject(props) {
                               minCharQuantity={3}
                               onKeyDown={onKeyDownInput}
                               name={name}
-                              label={t("Title")}
+                              label={t("Projects.Title")}
                               disableClear
                               className={appStyles.inputDefaultStyle}
                               inputProps={{ autoComplete: "off" }}
-                              placeholder={t("DescriptionAreaPlaceHolder")}
+                              placeholder={t("Placeholders.DescriptionAreaPlaceHolder")}
                               defaultValue={
                                 props?.selectedProjectData?.project_name
                               }
@@ -786,7 +784,7 @@ function CreateNewProject(props) {
                               }}
                             />
                           ) :
-                            renderInputReadOnly(t("Title"), props?.selectedProjectData?.project_name)
+                            renderInputReadOnly(t("Projects.Title"), props?.selectedProjectData?.project_name)
                         }}
                       />
                 }
@@ -799,16 +797,16 @@ function CreateNewProject(props) {
                     (
                       <HvPanel className={styling.panelStyle}>
                         <HvTypography className={styling.dialogTextStyle}>
-                          {t("ShortTitleNewProject")}
+                          {t("Projects.ShortTitleNewProject")}
                         </HvTypography>
                         <HvGrid className={styling.infoGridStyle}>
                           <Info className={styling.infoIconStyle} />
                           <div className={styling.textWrapper}>
                             <HvTypography className={styling.dialogInfoStyle}>
-                              {t("AutoGeneratedShortTitleText1")}
+                              {t("Projects.AutoGeneratedShortTitleText1")}
                             </HvTypography>
                             <HvTypography className={styling.dialogInfoStyle}>
-                              {t("AutoGeneratedShortTitleText2")}
+                              {t("Projects.AutoGeneratedShortTitleText2")}
                             </HvTypography>
                           </div>
                         </HvGrid>
@@ -829,7 +827,7 @@ function CreateNewProject(props) {
           <HvSwitch
               disabled={!(isProjectNotArchived && hasAccessPermissionProjectPublicSwitchData) || (isAdminOrSuper && isPendingApproval && approveReject)}
               id={"project-public-private-switch"}
-              label={t("PublicProject")}
+              label={t("Projects.PublicProject")}
               classes={{
                 root: styling.toggleStyle,
                 label: styling.toggleLable,
@@ -842,7 +840,7 @@ function CreateNewProject(props) {
               id={"new-project-public-template-msg"}
               className={styling.textFontStyle}
             >
-              {t("PublicProjectMessage")}
+              {t("Projects.PublicProjectMessage")}
             </HvTypography>
           </div>
               {isApprovalRequest && 
@@ -860,7 +858,7 @@ function CreateNewProject(props) {
               <HvLabel
                 className={styling.tagText}
                 id="projectDialogBase"
-                label={t("Tags")}
+                label={t("Projects.Tags")}
               />
               <div className={styling.addButton}>
                 <TagsView
@@ -872,19 +870,19 @@ function CreateNewProject(props) {
             </>
           ) : (<></>)}
           <HvDialogTitle className={styling.dialogStudiesBorder}>
-            {t("StudiesLabel")}
+            {t("Projects.StudiesLabel")}
           </HvDialogTitle>
           <div className={styling.studiesStyle}>
             {editStudyData}
             {studyCount < 1 ? (
               <HvPanel className={styling.errorStyle}>
                 <Fail></Fail>
-                <HvTypography>{t("NoStudySelectedMsg")}</HvTypography>
+                <HvTypography>{t("Projects.NoStudySelectedMsg")}</HvTypography>
               </HvPanel>
             ) : <></>}
           </div>
           <HvDialogTitle className={styling.dialogBorder}>
-            {t("StationSettings")}
+            {t("Projects.StationSettings")}
           </HvDialogTitle>
           <div className={styling.stationModifyMsg}></div>
           <HvDialogContent className={styling.stationSettings}>
@@ -902,14 +900,14 @@ function CreateNewProject(props) {
                   addStation();
                 }}
               >
-                {t("AddStation")}
+                {t("Buttons.AddStation")}
               </HvButton>
             )
           }
           {stationCount < 1 && (
             <HvPanel className={styling.errorStyle}>
               <Fail></Fail>
-              <HvTypography>{t("MinStationRequiredMsg")}</HvTypography>
+              <HvTypography>{t("Projects.MinStationRequiredMsg")}</HvTypography>
             </HvPanel>
           )}
         </HvDialogContent>
@@ -921,19 +919,20 @@ function CreateNewProject(props) {
         {isConfigChange && (
           <div className={styling.settingWarningStyle}>
             <img alt="warning-icon" src={ICONS.WARNING} />
-            <HvTypography>{t("ProjectSettingWarningMsg")}</HvTypography>
+            <HvTypography>{t("Projects.ProjectSettingWarningMsg")}</HvTypography>
           </div>
         )}
-        {hasActionsAccess &&
+        {hasActionsAccess && 
           <HvDialogActions>
-            <HvButton
+            {!checkProjectConfigClicked && 
+              <HvButton
               id="cancel"
               variant="secondaryGhost"
               onClick={handleCancelDialog} 
               disabled = {loading}
               >
-              {t("Cancel")}
-            </HvButton>
+              {t("Buttons.Cancel")}
+            </HvButton>}
             <HvButton
               id="apply"
               onClick={(e) => {

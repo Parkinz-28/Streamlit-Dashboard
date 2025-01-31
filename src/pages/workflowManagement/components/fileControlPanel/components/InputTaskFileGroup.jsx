@@ -1,16 +1,19 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useCallback } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router-dom";
-import { HvAccordion, HvCheckBox, HvListContainer, HvListItem, HvTypography } from "@hitachivantara/uikit-react-core";
+import { Accordion, AccordionDetails, AccordionSummary } from "@mui/material";
+import { Down } from "@hitachivantara/uikit-react-icons";
+import { HvCheckBox, HvListItem, HvTypography } from "@hitachivantara/uikit-react-core";
 import useCanvasLocked from "@customHooks/useCanvasLocked";
-import { ID } from "@core/constants";
+import { ID, EMPTY_VAL } from "@core/constants";
 import { taskExecutionStatus } from "@core/enums";
 import useSnackBarService from "@core/utilities/useSnackBarService";
-import { setInJsonBValues } from "@pages/workflowManagement/components/store/workspaceSlice";
-import PropTypes from "prop-types";
+import { setInFileValue } from "@pages/workflowManagement/components/store/workspaceSlice";
 import fileInputOutputStyles from "../styles/FileInputOutputStyles";
 import InputTaskFileItem from "./InputTaskFileItem";
+import ValidationErrorIcon from "./ValidationErrorIcon";
+import PropTypes from "prop-types";
 
 /**
  * Layout to render the row for each selected source task node
@@ -24,103 +27,133 @@ const InputTaskFileGroup = ({ source }) => {
   const [searchParams] = useSearchParams();
   const { isCanvasLocked }= useCanvasLocked();
   const { displayErrorSnackBar } = useSnackBarService();
-  const sourceFiles = source.all_files;
+  const sourceFiles = (source.all_files && source.all_files !== EMPTY_VAL) ? source.all_files : [];
 
-  const [selectedSourceFiles, setSelectedSourceFiles] = useState([]);
+  const isDirty = useSelector((state) => state.workspaceStore.canvas?.selectedNode?.Input.IsInputDirty);
+  const deletedSources = useSelector((state) => state.workspaceStore.canvas.selectedNode?.deletedSources);
+  const isSourceDeleted = useMemo(() => deletedSources.map(node => node.source_node_id).includes(source.node_id), [deletedSources, source]);
 
-  const initInputValues = useSelector((store) => store.workspaceStore.canvas.selectedNode?.Input?.initInputValues);
+  // TO-DO this component does not need to listen to the whole infiles value from redux, 
+  // it's better if we use create selector and filter out only the files of the group (or some other approach like parent sending prop?)
+  // and instead of this component direclty updating the value in redux on selection, we should let the parent update the value maybe 
+  // and this comopnent just receives as props "addFilesToSelection" "removeFilesFromSelection" callback functions
+  const inFilesValue = useSelector((store) => store.workspaceStore.canvas.selectedNode?.Input?.initInputValues?.in_files?.value || []);
+  // we transform the value of infiles parameter to a map with keys being the file path, and values being the file object itself
+  // this makes it easier / efficient for us to make changes to the value on selection / de-selection
+  const inFilesMap = useMemo(() => Object.fromEntries(inFilesValue.map(fileObj => [fileObj.path, fileObj])), [inFilesValue]);
+  const selectedSourceFiles = useMemo(() => sourceFiles.filter(file => file.path in inFilesMap), [sourceFiles, inFilesMap]);
 
   // declared all dependent initial here
   const taskInstanceId = searchParams?.get(ID);
   const isSourceFilesNotAvailable = !sourceFiles?.length;
-  const inFiles = initInputValues?.in_files || [];
   const nodeStatus = useSelector((state) => state.workspaceStore.nodeStatusObject?.[taskInstanceId]);
 
   const isexcutionSuccessorFailed = nodeStatus === taskExecutionStatus.Success || nodeStatus === taskExecutionStatus.Failed;
   const currentExecutingStatus = nodeStatus === taskExecutionStatus.Initiated || nodeStatus === taskExecutionStatus.Queued || nodeStatus === taskExecutionStatus.Calculating;
   const isInputDisabled = currentExecutingStatus || isCanvasLocked || isexcutionSuccessorFailed;
 
-  useEffect(() => {   
-    if(inFiles?.length === 0){
-      displayErrorSnackBar(t("AtLeastOneFileSelected"));
+  useEffect(() => {
+    if (!Object.keys(inFilesMap).length && isDirty){
+      displayErrorSnackBar(t("SnackBar.AtLeastOneFileSelected"));
     };
-    const groupedFiles = sourceFiles?.filter(file => inFiles?.includes(file.path))?.map(file => file.path) || [];
-    setSelectedSourceFiles([...groupedFiles]);
-  }, [initInputValues]);
+  }, [inFilesMap]);
 
   /**
    * This method is used to select or unselect the individual file grouped into one accordian.
    * @param {*} event 
    */
-  const onFileSelection = (event) => {
-    const selectedValue = event.target.value;
-    const files = [...inFiles];
-    const index = files?.findIndex(file => file === selectedValue);
-    if(index > -1) {
-      files.splice(index, 1); 
+  const onFileSelection = useCallback((file) => {
+    // based on whether the given file is already in the inFilesMap or not,
+    // we add or remove the file to the map, just to have a convenient object to dispatch to redux store
+    if (file.path in inFilesMap) {
+      delete inFilesMap[file.path];
     } else {
-      files.push(selectedValue);
-    };
-    dispatch(setInJsonBValues({...initInputValues, in_files: [...files]}));
-  };
+      inFilesMap[file.path] = file;
+    }
+
+    // dispatch the modified value, which will cause the actual state to update
+    dispatch(setInFileValue(Object.values(inFilesMap)));
+  }, [inFilesMap]);
 
   /**
    * This method is used to select or deselect all files grouped into one accordian.
    */
   const toggleSelectAll = () => {
-    const files = sourceFiles?.map(file => file.path);
-    let updatedFiles = [...inFiles];
-    if (selectedSourceFiles?.length === 0) {
-      updatedFiles = [...updatedFiles, ...files];
+    // if nothing of group selected, then new value of select should be true
+    // and all group files must be added to the inFiles value
+    if (!selectedSourceFiles?.length) {
+      sourceFiles.forEach(file => {
+        inFilesMap[file.path] = file;
+      });
+    // if any item of group is currently selected, then new value of selct all should be false
+    // and all group files must be removed from inFiles value
     } else {
-      updatedFiles = inFiles?.filter(file => !files.includes(file));
-    };
-    dispatch(setInJsonBValues({...initInputValues, in_files: [...updatedFiles]}));
+      sourceFiles.forEach(file => {
+        delete inFilesMap[file.path];
+      });
+    }
+
+    // dispatch the modified value, which will cause the actual state to update
+    dispatch(setInFileValue(Object.values(inFilesMap)));
   };
 
-  /**
-   * To render the no file row inside the accordian(group)
-   */
-  const renderNoFile = (
+  const renderAccordionLabel = (
+    <>
+      <HvCheckBox
+        label={source.node_name}
+        onClick={(e) => e.stopPropagation()}
+        className={classes.inputRowLabel}
+        indeterminate={sourceFiles?.length > selectedSourceFiles.length && selectedSourceFiles.length > 0}
+        checked={sourceFiles?.length === selectedSourceFiles.length || isSourceFilesNotAvailable}
+        onChange={toggleSelectAll}
+        disabled={isSourceFilesNotAvailable || isInputDisabled}
+      />
+      <ValidationErrorIcon isSourceDeleted={isSourceDeleted} />
+    </>
+  );
+
+  const renderNoFiles = (
     <HvListItem className={classes.listItem}>
-      <HvTypography variant="body">{t("NoFiles")}</HvTypography>
+      <HvTypography variant="body">{t("ControlPanel.NoFiles")}</HvTypography>
     </HvListItem>
   );
 
   return (
-    <HvAccordion
-      className={classes.accordionStyle}
-      label={
-        <HvCheckBox
-          label={source.node_name}
-          onClick={(e) => e.stopPropagation()}
-          classes={{
-            label: classes.inputRowLabel
-          }}
-          indeterminate={sourceFiles?.length > selectedSourceFiles.length && selectedSourceFiles.length > 0}
-          checked={sourceFiles?.length === selectedSourceFiles.length || isSourceFilesNotAvailable}
-          onChange={toggleSelectAll}
-          disabled={isSourceFilesNotAvailable || isInputDisabled}
-        />
-      }
+    <Accordion
+      className={classes.accordionHeader}
+      classes={{ root: classes.accordionRoot }}
+      defaultExpanded
+      data-error={isSourceDeleted} //this is for validation style
+      key={source.node_id}
     >
-      <HvListContainer>
+      <AccordionSummary
+        expandIcon={<Down />}
+        className={classes.accordionContainer}
+        classes={{
+          root: classes.accordionPadding
+        }}
+        data-error={isSourceDeleted} //this is for validation style
+      >
+        {renderAccordionLabel}
+      </AccordionSummary>
+      <AccordionDetails className={classes.dataAccordionTable}>
         {
-          isSourceFilesNotAvailable ? renderNoFile : sourceFiles?.map(file => (
-            <InputTaskFileItem
-              name={file.name}
-              path={file.path}
-              size={file.size}
-              onSelection={onFileSelection}
-              isChecked={selectedSourceFiles?.includes(file.path)}
-              targetLabel={source.node_name}
-              targetNodeId={source.node_id}
-              key={file.path}
-            />
-          ))
+          isSourceFilesNotAvailable
+            ? renderNoFiles
+            : sourceFiles?.map(file => (
+              <InputTaskFileItem
+                file={file}
+                onSelection={onFileSelection}
+                isChecked={file.path in inFilesMap}
+                targetLabel={source.node_name}
+                targetNodeId={source.node_id}
+                isSourceDeleted={isSourceDeleted}
+                key={file.path}
+              />
+            ))
         }
-      </HvListContainer>
-    </HvAccordion>
+      </AccordionDetails>
+    </Accordion>
   );
 };
 

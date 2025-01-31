@@ -9,7 +9,8 @@ import {
 import {
   MIN_CHAR_INPUT_LIMIT_DMT,
   EMPTY_VAL,
-  NULL
+  NULL,
+  CONTROL_PANEL_ID
 } from "@core/constants";
 import { ICONS } from "@assets/icons/icons";
 import { convertBindingValueToString } from "@core/utilities/misc";
@@ -74,6 +75,7 @@ const styles = {
 
 function BindingCellRender({
   nodeType,
+  displayEdit,
   param,
   cellKey,
   readOnly,
@@ -141,7 +143,7 @@ function BindingCellRender({
 
       if (isAggregatorPanelDirtyRef.current) {
           displayDefaultConfirmation({
-              message: "AggregatorDirtyWarningMsg",
+              message: "Global.AggregatorDirtyWarningMsg",
               onSubmitCallBackFn: () => handleBindButtonNavigation(selectedNodeData)
           });
       } else {
@@ -153,6 +155,7 @@ function BindingCellRender({
     <>
       {nodeType !== taskNodeTypes.integrator && (
         <HvTooltip
+          containerId={CONTROL_PANEL_ID}
           className={getBindingButtonStyle()}
           title={
             <HvTypography className={classes.tooltipStyle}>
@@ -173,6 +176,7 @@ function BindingCellRender({
         </HvTooltip>
       )}
       <HvTooltip
+        containerId={CONTROL_PANEL_ID}
         title={
           boundedValue(data)?.toString().length >
             MIN_CHAR_INPUT_LIMIT_DMT ? (
@@ -191,6 +195,7 @@ function BindingCellRender({
           `}
         >
           <HvOverflowTooltip
+            tooltipsProps={{containerId:`${CONTROL_PANEL_ID}`}}
             open={false}
             className={classes.overflowTool}
             data={boundedValue(data)}
@@ -206,6 +211,7 @@ function BindingCellRender({
 
       <EditDataBindingPopup
           anchorEl={anchorEl}
+          displayEdit ={displayEdit}
           setAnchorEl={setAnchorEl}
           onEdit={onEditBindingHandler}
           onDelete={onDeleteBindingHandler}
@@ -229,5 +235,6 @@ BindingCellRender.propTypes = {
   anchorEl: PropTypes.object,
   setAnchorEl: PropTypes.func,
   setOpenDataBindingDialog: PropTypes.func,
-  onDeleteBindingHandler: PropTypes.func
+  onDeleteBindingHandler: PropTypes.func,
+  displayEdit: PropTypes.bool
 }

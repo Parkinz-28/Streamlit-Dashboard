@@ -29,7 +29,8 @@ const initialState = {
     },
     isAddOrDeleteCol: false,
     autoScrollBar: "",
-    additionalConfData: null
+    additionalConfData: null,
+    latestVersionAvailable: ""
 };
 
 // helper fn to avoid code duplication
@@ -181,6 +182,9 @@ export const gatorSlice = createSlice({
       state.releaseNotes = releaseNotes;
       state.releaseStatus = releaseStatus;
     },
+    setIsLatestVersionAvailable: (state,action) => {
+      state.latestVersionAvailable = action.payload
+    },
     openAddEditColumn: (state, action) => {
       const { sourceName, description } = action.payload;
       state.addEditColumn.open = true;
@@ -309,6 +313,8 @@ export const gatorSlice = createSlice({
       });
       state.IsAggreInputDirty = true;
       state.isAddOrDeleteCol = true;
+      const hasAnyError = updateErrorsWhileDeletion(state?.gatorDataValues);
+      state.isInputsHasAnyValidationErrors = hasAnyError;
     },
     setIsAddOrDeleteCol: (state, action) => {
       state.isAddOrDeleteCol = action.payload;
@@ -402,6 +408,8 @@ export const gatorSlice = createSlice({
       });
       state.IsAggreInputDirty = true;
       state.isAddOrDeleteCol = true;
+      const hasAnyError = updateErrorsWhileDeletion(state?.gatorDataValues);
+      state.isInputsHasAnyValidationErrors = hasAnyError;
     }
   },
 });
@@ -427,7 +435,8 @@ export const {
     setIsAddOrDeleteCol,
     setAutoScrollBar,
     createRow,
-    deleteRow
+    deleteRow,
+    setIsLatestVersionAvailable
 } = gatorSlice.actions;
 
 

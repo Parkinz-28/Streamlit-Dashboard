@@ -1,22 +1,16 @@
 ARG ACRREG
-FROM $ACRREG/nginx:1.27.0-alpine-slim
+FROM $ACRREG/nginx/nginx-ubi:120
+USER root
 COPY ./build /usr/share/nginx/html
-COPY ./nginx.conf /etc/nginx/conf.d/default.conf
- 
-RUN adduser --system --uid 1000 myuser \
-    && chown -R myuser /usr/share/nginx/html \
-    && chown -R myuser /var
- 
-RUN chmod -R 755 /usr/share/nginx/html && \
-    chmod -R 700 /var
- 
-RUN touch /var/run/nginx.pid && \
-    chown myuser /var/run/nginx.pid
- 
-USER myuser
- 
+COPY ./nginx.conf /opt/app-root/etc/nginx.d/default.conf
+RUN mkdir -p /var/lib/nginx/tmp/client_body /var/log/nginx \
+    && touch /var/log/nginx/error.log \
+    && chown -R nginx /var/lib/nginx  /usr/share/nginx/html  \
+    && chown -R nginx /var/log/nginx /opt/app-root/etc/nginx.d/default.conf \
+    && chown -R nginx /run/ \
+    && chmod -R 755 /var/lib/nginx /var/log/nginx /usr/share/nginx/html \
+    && chown -R nginx /opt/app-root/src && chmod -R 755 /opt/app-root/src
 EXPOSE 8443
-EXPOSE 3000
- 
+EXPOSE 8080
+USER nginx
 CMD ["nginx", "-g", "daemon off;"]
- 

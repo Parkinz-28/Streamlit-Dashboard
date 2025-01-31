@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { useSelector } from 'react-redux';
 import PropTypes from 'prop-types';
 import { css } from "@emotion/css";
+import UpgradeInfo from '@components/upgradeInfo/UpgradeInfo';
 
 
 const styles = {
@@ -28,8 +29,9 @@ function NodeInfoTooltip({ isModifiedDataModel }) {
   const { t } = useTranslation();
   const classes = styles;
   const selectedTaskNodeDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.nodeDetails);
-
+  const latestVersionAvailable = useSelector((state) => state.gatorStore.latestVersionAvailable)
   return (
+    <>
       <HvTooltip
         title={
           <div>
@@ -37,7 +39,7 @@ function NodeInfoTooltip({ isModifiedDataModel }) {
               className={classes.taskGroupTitle}
               variant="label"
             >
-              {t("DerivedFrom")}: {selectedTaskNodeDetails?.data?.taskName} {isModifiedDataModel && <span>({t("Modified")})</span>}
+              {t("ControlPanel.DerivedFrom")}: {selectedTaskNodeDetails?.data?.taskName} {isModifiedDataModel && <span>({t("ControlPanel.Modified")})</span>}
             </HvTypography>
             <HvTypography variant="body">
               {selectedTaskNodeDetails?.data?.description}
@@ -46,7 +48,7 @@ function NodeInfoTooltip({ isModifiedDataModel }) {
               className={classes.versionGroup}
               variant="body"
             >
-              {t("version")} {selectedTaskNodeDetails?.data?.version}
+              {t("Global.version")} {selectedTaskNodeDetails?.data?.version}
             </HvTypography>
           </div>
         }
@@ -54,6 +56,13 @@ function NodeInfoTooltip({ isModifiedDataModel }) {
       >
         <Info />
       </HvTooltip>
+      {latestVersionAvailable && 
+        <UpgradeInfo 
+          latestVersionAvailable = {latestVersionAvailable} 
+          taskName = {selectedTaskNodeDetails?.data?.taskName} 
+          currentVersionNum = {selectedTaskNodeDetails?.data?.version}/>
+      }
+  </>  
   )
 }
 

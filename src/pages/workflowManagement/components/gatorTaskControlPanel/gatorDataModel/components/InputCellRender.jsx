@@ -7,7 +7,7 @@ import {
   theme
 } from "@hitachivantara/uikit-react-core";
 import { HvButtonWrapper, HvInputWrapper } from '@core/controls/Wrappers';
-import { MIN_CHAR_INPUT_LIMIT_DMT, ARROWDOWN, ARROWUP } from "@core/constants";
+import { MIN_CHAR_INPUT_LIMIT_DMT, ARROWDOWN, ARROWUP, CONTROL_PANEL_ID } from "@core/constants";
 import { useTranslation } from 'react-i18next';
 import { useSelector, useDispatch } from 'react-redux';
 import { ICONS } from "@assets/icons/icons";
@@ -69,6 +69,12 @@ const styles = {
       },
     },
   }),
+  modelInputStylePublishedFreeWidth: css({
+    width: "100%",
+    "& .HvBaseInput-inputRoot": {
+      width: "100% !important",
+    },
+  }),
   modelInputStyleOutdatedDataInt: css({
     width: 150,
     marginLeft: 0,
@@ -100,6 +106,12 @@ const styles = {
         boxShadow: "none",
         outline: "none",
       },
+    },
+  }),
+  modelInputStyleOutdatedDataIntFreeWidth: css({
+    width: "100%",
+    "& .HvBaseInput-inputRoot": {
+      width: "100% !important",
     },
   }),
   warningErrorStyle: css({
@@ -136,6 +148,12 @@ const styles = {
       height: "31px !important",
       marginTop: "0px !important",
       width: 100,
+    },
+  }),
+  warningErrorStylefreeWidth: css({
+    width: "100% !important",
+    "& .HvBaseInput-inputRoot": {
+      width: "100% !important",
     },
   }),
   modelInputStyle: css({
@@ -182,7 +200,13 @@ const styles = {
       border: `1px solid ${theme.colors.atmo4}`,
       width: "133px",
       cursor: "auto"
-    }
+    },
+  }),
+  freeWidth: css({
+    width: "100% !important",
+    "& .HvBaseInput-inputRoot": {
+      width: "100% !important",
+    },
   }),
   tooltipStyle: css({
     maxHeight: 220,
@@ -195,7 +219,7 @@ const styles = {
   labelParameter: css({
     fontSize: "12px",
     fontWeight: 400,
-    width: "max-content",
+    width: "45px",
     /*
     The below number is calculated by assuming 0.6em as average character width * 4 characters.
     4 characters is a good number to make most of the gui units to display in a nice way.
@@ -243,13 +267,15 @@ function InputCellRender({
   columnIndex,
   nodeType,
   pulledStatus,
-  handleBinidngBtnClick
+  handleBinidngBtnClick,
+  freeWidth,
 }) {
 
   const { t } = useTranslation();
   const classes = styles;
   const dispatch = useDispatch();
   const data = useSelector((state) => state.gatorStore.gatorDataValues ? state.gatorStore.gatorDataValues[cellKey] : null);
+  const isParameterGuiUnitVisible = useSelector((state) => state.gatorStore.additionalConfData?.isParameterGuiUnitVisible);
   const isPublished = useSelector((store) => store.workspaceStore.isPublished);
   const inputMetaDataDetails = useSelector((state) => state.gatorStore.InputMetadata);
   const { resolve  } = metaDataService(inputMetaDataDetails);
@@ -262,7 +288,7 @@ function InputCellRender({
       <div>
         <div className={classes.headerStyles}>
           <Caution />
-          <HvTypography variant="title3">{t("DataValidation")}</HvTypography>
+          <HvTypography variant="title3">{t("ControlPanel.DataValidation")}</HvTypography>
         </div>
         {errorMessages.map((e) => (
           <div key={e} className={classes.bodyStyles}>
@@ -291,7 +317,7 @@ function InputCellRender({
     switch (nodeType) {
       case taskNodeTypes.aggregator:
         if (isPublished) {
-          return `${classes.modelInputStylePublished}`;
+          return `${classes.modelInputStylePublished} ${freeWidth && classes.modelInputStylePublishedFreeWidth}`;
         } else {
           return `${gatorDataValueErrorsStyle()}`;
         }
@@ -300,9 +326,9 @@ function InputCellRender({
           pulledStatus === integratorStatus.Available ||
           pulledStatus === integratorStatus.Outdated
         ) {
-          return `${classes.modelInputStyleOutdatedDataInt}`;
+          return `${classes.modelInputStyleOutdatedDataInt} ${freeWidth && classes.modelInputStyleOutdatedDataIntFreeWidth}`;
         } else if (pulledStatus === integratorStatus.Latest) {
-          return `${classes.modelInputStylePublished}`;
+          return `${classes.modelInputStylePublished} ${freeWidth && classes.modelInputStylePublishedFreeWidth}`;
         } else {
           return `${gatorDataValueErrorsStyle()}`;
         }
@@ -310,8 +336,15 @@ function InputCellRender({
   };
 
   const gatorDataValueErrorsStyle = () => {
-    return data?.errors?.length ? classes.warningErrorStyle : `${classes.modelInputStyle} ${!readOnly && 'editable'}`;
-  }
+    if (data?.errors?.length) {
+      return `${classes.warningErrorStyle} ${freeWidth && classes.warningErrorStylefreeWidth}`
+    }
+    let baseStyle = `${classes.modelInputStyle} ${freeWidth && classes.freeWidth}`
+    if (!readOnly) {
+      baseStyle += ' editable';
+    }  
+    return baseStyle;
+  };
 
   const getBindingButtonForInputStyle = () => {
     if (pulledStatus === integratorStatus.Available) { return classes.bindingButton; }
@@ -348,8 +381,8 @@ function InputCellRender({
         disabled={readOnly}
         tabIndex={-1}
       />
-      {data?.errors?.length && (
-        <HvTooltip title={getErrorsTooltip(data.errors)}>
+      {data?.errors?.length && isParameterGuiUnitVisible !== false && (
+        <HvTooltip title={getErrorsTooltip(data.errors)} containerId={CONTROL_PANEL_ID}>
           <img alt="warning" src={ICONS.WARNINGTRIANGLE} />
         </HvTooltip>
       )}
@@ -378,7 +411,9 @@ function InputCellRender({
           }}
           onBlur={(e) => {
             const parsedValue = getParsedValues(e.target.value);
-            dispatch(updatevalues({ value: parsedValue, param, column }));
+            if(!readOnly){
+              dispatch(updatevalues({ value: parsedValue, param, column }));
+            }
           }}
           readOnly={readOnly}
           onKeyDown={handleKeyDown}
@@ -419,5 +454,6 @@ InputCellRender.propTypes = {
   columnIndex: PropTypes.number,
   column: PropTypes.object,
   pulledStatus: PropTypes.string,
-  handleBinidngBtnClick: PropTypes.func
+  handleBinidngBtnClick: PropTypes.func,
+  freeWidth: PropTypes.bool
 };

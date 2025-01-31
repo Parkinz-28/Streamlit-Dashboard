@@ -12,13 +12,18 @@ import GatorDataTableParameterCell from "./components/GatorDataTableParameterCel
 import { css } from "@emotion/css";
 import { Info } from "@hitachivantara/uikit-react-icons";
 import { useTranslation } from "react-i18next";
+import { CONTROL_PANEL_ID } from "@core/constants";
 
 const styles = {
   tableRow: css({
     border: `1px solid ${theme.colors.atmo4}`,
     padding: 0,
     width: '243px',
-    transform: "scale(0.97)"
+    transform: "scale(0.97)",
+    // Conditional border color when child has errors
+    "&:has(.tableColumnCellError)": {
+      border: `1px solid ${theme.colors.negative}`,
+    },
   }),
   inputOutputContainer: css({
     marginTop: "5px",
@@ -33,6 +38,10 @@ const styles = {
   }),
   loading: css({
     height: "100%"
+  }),
+  searchtext: css({
+    alignItems:"flex-start",
+    paddingTop:"10px"
   })
 };
 function GatorDataModel(props) {
@@ -69,17 +78,21 @@ function GatorDataModel(props) {
                 {gatorData.columns.map((column, index) => {
                   let cellKey = `${column.key}.${param.key}`;
                   return (
-                    <GatorTableCell 
-                      key={`${column.key}.${param.key}`} 
-                      cellKey={cellKey}
-                      param={param}
-                      column={column}
-                      paramIndex={paramIndex}
-                      columnIndex={index}
-                      nodeType={nodeType}
-                      pulledStatus={pulledStatus}
-                      readOnly={readOnly}
-                    />
+                    <td key={cellKey}
+                      className={styles.tableRow}
+                      id={`cell_${paramIndex}_${index}`}>
+                      <GatorTableCell 
+                        key={`${column.key}.${param.key}`} 
+                        cellKey={cellKey}
+                        param={param}
+                        column={column}
+                        paramIndex={paramIndex}
+                        columnIndex={index}
+                        nodeType={nodeType}
+                        pulledStatus={pulledStatus}
+                        readOnly={readOnly}
+                      />
+                    </td>
                   );
                 })}
               </tr>
@@ -90,17 +103,17 @@ function GatorDataModel(props) {
   };
 
   return (
-    <div className={classes.inputOutputContainer} id="inputOutput" ref={rowColAutoScroll}>
+    <div className={classes.inputOutputContainer} id={CONTROL_PANEL_ID} ref={rowColAutoScroll}>
       <style>
         {`
-            #inputOutput::-webkit-scrollbar-track{
+            #input_output_floating_canvas::-webkit-scrollbar-track{
             margin-top: 1.9rem;
             margin-left: 14.5rem;
             }`}
       </style>
-      {filteredParams.length > 0 && getGatorTable()}
-      {filteredParams.length === 0 && parameters && props.searchTerm && <HvEmptyState title={t("NoParameterFound")} icon={<Info />}/>}
-      {filteredParams.length === 0 && !parameters && <HvLoading className={classes.loading} /> }
+      {filteredParams?.length > 0 && getGatorTable()}
+      {filteredParams?.length === 0 && parameters && props.searchTerm && <HvEmptyState className={classes.searchtext} message={t("ControlPanel.SearchEmptyMessage",{ searchText:props.searchTerm })} icon={<Info />}/>}
+      {filteredParams?.length === 0 && !parameters && <HvLoading className={classes.loading} /> }
     </div>
   );
 }

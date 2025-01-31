@@ -1,4 +1,4 @@
-import React, {useEffect} from "react";
+import React from "react";
 import {
   HvDialog,
   HvDialogTitle,
@@ -12,7 +12,6 @@ import {
   HvLoading,
   HvTooltip,
   HvOverflowTooltip,
-  theme,
 } from "@hitachivantara/uikit-react-core";
 import { useTranslation } from "react-i18next";
 import { Controller } from "react-hook-form";
@@ -29,12 +28,9 @@ import {
   STRING,
   NO_TAG,
   EMPTY_VAL,
-  MARK_SUCCESS
 } from "@core/constants";
 import { Close } from "@hitachivantara/uikit-react-icons";
 import {
-  integratorStatus,
-  taskNodeTypes,
   taskExecutionStatus,
 } from "@core/enums";
 import { RemoveValueUnitFromParameter } from "@core/utilities/regex";
@@ -42,333 +38,9 @@ import { replaceNulltoItalic } from "@core/utilities/dataModelUtilities";
 import PropTypes from "prop-types";
 import {HvDropdownWrapper, HvButtonWrapper} from "@core/controls/Wrappers";
 import { AccessType, AccessData } from "@core/controlAccessIds";
-import { css } from "@emotion/css";
-
-const styles = {
-  dialogStyle: css({
-    "& .HvDialog-paper:not(.fullscreen)": {
-      minWidth: 760,
-    },
-    "& .HvDialog-closeButton": {
-      minWidth: "auto",
-    },
-  }),
-  titleStyle: css({
-    height: 75,
-    borderBottom: "3px solid #F0F0F0",
-    marginBottom: 20,
-  }),
-  contentStyle: css({
-    padding: "none",
-    height: "320px",
-  }),
-  actionStyle: css({
-    height: 75,
-    "& .HvDialogActions-root": {
-      borderTop: "none",
-    },
-  }),
-  unitConversionStyle: css({
-    display: "flex",
-    marginBottom: 10,
-  }),
-  targetValueStyle: css({
-    color: theme.colors.warning,
-    display: "flex",
-    gap: 5,
-    "& .HvTypography-body": {
-      color: theme.colors.brand,
-    },
-  }),
-  newTargetValueBeforeBind: css({
-    userSelect: "none",
-    paddingRight: 5,
-    paddingTop: 5,
-    width: 277,
-    background: theme.colors.atmo3,
-    color: theme.colors.secondary_60,
-    textAlign: "right",
-    fontWeight: 600,
-  }),
-  newTargetValueAfterBind: css({
-    userSelect: "none",
-    padding: "5px 2px 0px 7px",
-    width: 277,
-    backgroundColor: theme.colors.neutral_20,
-    color: theme.colors.secondary_60,
-    textAlign: "right",
-    fontWeight: "600",
-    textOverflow: "ellipsis",
-    overflow: "hidden",
-    whiteSpace: "nowrap",
-  }),
-  warningMsgPosition: css({
-    display: "flex",
-    flexDirection: "column",
-    marginTop: 30,
-    gap: 5,
-  }),
-  // notExecutedNodeStatus
-  transparentNodeStyle: css({
-    borderLeft: `3px solid ${theme.colors.atmo2}`,
-    paddingLeft: 5,
-    display: "flex",
-    height: "20px",
-  }),
-  rootTaskDropdown: css({
-    padding: 5,
-    "& .HvDropdownList-listContainer": {
-      padding: 5,
-    },
-    "& .HvListItem-root": {
-      padding: 5,
-    },
-    "& .inputBorderContainer": {
-      backgroundColor: "none",
-      width: "0px",
-    },
-  }),
-  rootParameterDropdown: css({
-    padding: 5,
-    "& .HvDropdownList-listContainer": {
-      padding: 5,
-    },
-    "& .inputBorderContainer": {
-      backgroundColor: "none",
-      width: "0px",
-    },
-  }),
-  actionBarStyles: css({
-    display: "flex",
-    justifyContent: "flex-end",
-  }),
-  label: css({
-    padding: "2px 0px 6px 2px",
-  }),
-  labelTask: css({
-    padding: "5px 0px 2px 2px",
-    userSelect: "none",
-  }),
-  drodownBox: css({
-    width: "277px",
-    "& .HvBaseDropdown-headerReadOnly":{
-     border: `1px solid ${theme.colors.atmo4}`,
-    }
-  }),
-  valueBox: css({
-    textAlign: "right",
-    color: theme.colors.secondary_60,
-    padding: "5px 2px 0px 8px",
-    width: "260px",
-    fontWeight: "600",
-    textOverflow: "ellipsis",
-    overflow: "hidden",
-    whiteSpace: "nowrap",
-  }),
-  labelParameter: css({
-    padding: "12px 0px 6px 2px",
-  }),
-  newLabelParameter: css({
-    padding: "12px 0px 6px 2px",
-    userSelect: "none",
-  }),
-  labelValue: css({
-    padding: "10px 0px 6px 3px",
-  }),
-  newLabelValue: css({
-    padding: "18px 0px 6px 10px",
-    userSelect: "none",
-  }),
-  targetContenerGrid: css({
-    borderRadius: "10px",
-    padding: "10px",
-    border: `1px solid ${theme.colors.primary}`,
-    backgroundColor: theme.colors.neutral_20,
-  }),
-  backgroundColorGrid: css({
-    borderRadius: "10px",
-    padding: "10px",
-    border: `1px solid ${theme.colors.atmo3}`,
-    background: theme.colors.atmo3,
-  }),
-  inputBox: css({
-    "& .HvBaseInput-input": {
-      marginLeft: "7px",
-      fontSize: "13px",
-      fontWeight: "400",
-    },
-    "& .HvBaseInput-inputRoot": {
-      width: "277px",
-      userSelect: "none",
-      background: theme.colors.atmo3,
-    },
-    "& .HvBaseInput-inputRootFocused": {
-      boxShadow: "none",
-    },
-  }),
-  inputBoxAfterBind: css({
-    "& .HvBaseInput-input": {
-      marginLeft: "7px",
-      fontSize: "13px",
-      fontWeight: "400",
-    },
-    "& .HvBaseInput-inputRoot": {
-      width: "277px",
-      backgroundColor: theme.colors.neutral_20,
-    },
-    "& .HvBaseInput-inputRootFocused": {
-      boxShadow: "none",
-    },
-  }),
-  root: css({
-    display: "flex",
-    alignItem: "center",
-  }),
-  allInputIcon: css({
-    width: "22px",
-    paddingBottom: "2px",
-  }),
-  paraInputIcon: css({
-    width: "30px",
-    paddingTop: "2px",
-  }),
-  taskInputLabel: css({
-    padding: "1px 0px 5px 4px",
-    overflow: "hidden",
-    textOverflow: "ellipsis",
-    whiteSpace: "nowrap",
-  }),
-  parameaterInputLabel: css({
-    maxWidth: "300px",
-    padding: "5px 0px 5px 4px",
-    overflow: "hidden",
-    textOverflow: "ellipsis",
-  }),
-  disablingText: css({
-    opacity: 0.4,
-  }),
-  targetContener: css({
-    border: ` 2px solid ${theme.colors.atmo2}`,
-    padding: "10px",
-    borderRadius: "10px",
-  }),
-  // latestStatus
-  greenNodeStyle: css({
-    borderLeft: `3px solid ${theme.colors.positive}`,
-    paddingLeft: 5,
-    display: "flex",
-    height: "20px",
-  }),
-  // NotAvailableStatus
-  darkGreyStyle: css({
-    borderLeft: `3px solid ${theme.colors.secondary}`,
-    paddingLeft: 5,
-    display: "flex",
-    height: "20px",
-  }),
-  // excutedNodeStatus
-  blueNodeStyle: css({
-    borderLeft: `3px solid ${theme.colors.primary}`,
-    paddingLeft: 5,
-    display: "flex",
-    height: "20px",
-  }),
-  loader: css({
-    width: 760,
-    height: 395,
-  }),
-  createBinding: css({
-    minWidth: "110px",
-  }),
-  disable: css({
-    opacity: "0.6",
-  }),
-  valueTooltip: css({
-    "& .HvTooltip-tooltip": {
-      color: theme.colors.base_dark,
-      overflow: "hidden",
-      display: "block",
-    },
-  }),
-  tooltipValue: css({
-    maxHeight: "250px",
-    overflow: "auto",
-  }),
-  valueInput: css({
-    display: "flex",
-    width: 277,
-    border: `1px solid ${theme.colors.atmo4}`,
-    marginLeft: 8,
-    height: 30,
-    marginBottom: 5,
-  }),
-  valueUnit: css({
-    width: 65,
-    fontWeight: 600,
-    padding: "5px 3px 0px 3px",
-    color: theme.colors.secondary_60,
-  }),
-  valueInputAfterBind: css({
-    display: "flex",
-    width: 277,
-    marginLeft: 8,
-    height: 30,
-    marginBottom: 5,
-  }),
-  sourceValue: css({
-    display: "flex",
-    width: 277,
-  }),
-  errorDisplay: css({
-    width: 277,
-    marginTop: 8
-  }),
-  stationDisplay: css({
-    backgroundColor: theme.colors.atmo3,
-    height: "14px",
-    width: "14px",
-    lineHeight: "12px",
-    fontSize: "8px",
-    textAlign:"center",
-    border: `1px solid ${theme.colors.atmo3}`,
-    borderRadius: 1,
-    marginTop: "5px",
-    marginLeft: "2px"
-  }),
-  highlightDisplay:css({
-    border: "10px",
-    lineHeight: "12px",
-    width: "3px",
-    height: "16px",
-    marginTop: "-1px",
-    backgroundColor: theme.colors.secondary_60
-  }),
-  bindedStationDisplay: css({
-    height: 14,
-    width: 14,
-    marginLeft: "2px",
-    textAlign: "center",
-    marginTop: "-1px",
-    fontSize: "10px",
-    lineHeight: "14px",
-    backgroundColor: theme.colors.atmo4,
-    borderRadius: 1,
-    "& .HvTypography-body": {
-      fontSize: "10px",
-      fontWeight: 400,
-      lineHeight: "14px"
-    }
-  }),
-  loaderDisplay: css({
-    padding: "0 2px 0 2px"
-  }),
-  paramListContainer: css({
-    display: "flex"
-  }),
-  paramLogo: css({
-    minWidth: "32px"
-  })
-};
+import styles from "./styles";
+import { getNodeIcon } from "@pages/Utilities/getNodeIcon";
+import TaskControlIcon from "./TaskControlIcon";
 
 const DataBindingView = (props) => {
   const { t } = useTranslation();
@@ -402,69 +74,10 @@ const DataBindingView = (props) => {
     toggleCheck,
     isParameterDropdownOpen,
     buttonLoader,
-    selectedTaskId
+    selectedTaskId,
+    selectedNodeData
   } = useDataBinding(props);
-  const TaskControlIcon = ({ Status, label, type, disabledTask,id }) => {
-   const status = Status 
-   const latestStatusStyle = `${status === integratorStatus.Latest ? classes.greenNodeStyle : classes.transparentNodeStyle}`;
-   const nodeExcutionStyle = `${(status === integratorStatus.Outdated || status === integratorStatus.Available || status === integratorStatus.NotAvailable) ?
-       classes.darkGreyStyle :
-       latestStatusStyle}`;
 
-    useEffect(() => {
-      // Setting autocomplete attributes dynamically
-      const taskInput = document.getElementById('nodeTask-values-search-input');
-      const parameterInput = document.getElementById('taskParameter-values-search-input');
-      
-      if (taskInput) taskInput.setAttribute('autocomplete', 'off');
-      if (parameterInput) parameterInput.setAttribute('autocomplete', 'off');
-    }, []);
-     
-    const stationShortName = workSpaceSliceInfo?.reactFlowInstance?.getNode(id)?.data?.station;
-      return(
-      <div>
-        <div
-          className={`${
-            Status === MARK_SUCCESS
-              ? classes.blueNodeStyle
-              : nodeExcutionStyle
-          } ${disabledTask ? classes.disablingText : ""}`}
-        >
-          <span>
-            {
-              <img
-                alt=""
-                src={
-                  type === taskNodeTypes.integrator
-                    ? ICONS.INTEGRATERNODES
-                    : ICONS.COMPUTINGTASK
-                }
-                className={classes.allInputIcon}
-              />
-            }
-          </span>
-          <span >
-            {stationShortName  !== undefined && stationShortName !== NO_TAG  && <HvTypography className={classes.stationDisplay} variant="body">
-              {stationShortName}
-            </HvTypography>}
-          </span>
-          <HvTooltip
-            title={
-              label?.length >= MAX_TASK_NAME_LENGTH && (
-                <div className={classes.tooltipValue}>
-                  <HvTypography>{label}</HvTypography>
-                </div>
-              )
-            }
-          >
-            <HvTypography className={classes.taskInputLabel}>
-              {label}
-            </HvTypography>
-          </HvTooltip>
-        </div>
-      </div>
-    );
-  };
   const ParameaterControlIcon = ({ label, type, disabled }) => {
     return (
       <div
@@ -473,9 +86,9 @@ const DataBindingView = (props) => {
       >
         <span className={classes.paramLogo}>
           {type === INPUT ? (
-            <img alt="" src={ICONS.INPUTICON} className={classes.paraInputIcon} />
+            <img alt="input-icon" src={ICONS.INPUTICON} className={classes.paraInputIcon} />
           ) : (
-            <img alt="" src={ICONS.OUTPUTICON} className={classes.paraInputIcon} />
+            <img alt="output-icon" src={ICONS.OUTPUTICON} className={classes.paraInputIcon} />
           )}
         </span>
         <HvTooltip
@@ -516,7 +129,9 @@ const DataBindingView = (props) => {
               Status={arr?.status}
               label={arr?.label}
               id= {arr.id}
+              nodeIcon={arr?.node_icon}
               disabledTask={isDisabled}
+              workSpaceSliceInfo={workSpaceSliceInfo}
             />
           ),
           taskId: arr?.taskId,
@@ -529,6 +144,7 @@ const DataBindingView = (props) => {
         };
       });
   };
+
   const suggestionParamListData = (suggestionParamList) => {
     return suggestionParamList.map((arr) => {
       return {
@@ -573,13 +189,6 @@ const DataBindingView = (props) => {
   const bindingItemDataguiunit = props.bindingItemData?.guiunit?.value !==undefined
   const validGuiUnit = guiUnit !== EMPTY_VAL ? guiUnit : "";
   const unitToDisplay = arrayTypeCheck && paramListLength ? "" : validGuiUnit;
-  let isAggregator;
-  if(props?.isAggregator){
-    isAggregator=ICONS.INTEGRATOR
-  }                             
-  else{ 
-    isAggregator=ICONS.COMPUTINGTASK
-  }
 
   let taskParamValueIcon;
   let taskParamValueTargetClass;
@@ -624,9 +233,10 @@ const DataBindingView = (props) => {
       <HvDialogTitle
         id="data-binding-title"
         customIcon={<img alt="" src={ICONS.BINDTITLE} />}
-        className={classes.titleStyle}
       >
-        {`${t("BindingTitle")}${props.title}`}
+        <HvTypography variant="label">
+          {`${t("DataBinding.BindingTitle")}${props.title}`}
+        </HvTypography>
       </HvDialogTitle>
       {isLoading ? (
         <HvLoading className={classes.loader} />
@@ -635,10 +245,10 @@ const DataBindingView = (props) => {
           <HvDialogContent className={classes.contentStyle}>
             <div className={classes.unitConversionStyle}>
               <HvTypography  id="sourceBtn"variant="xxsTitle" style={{ flexGrow: 3 }}>
-                {t("Source")}
+                {t("DataBinding.Source")}
               </HvTypography>
               <HvTypography variant="xxsTitle" style={{ flexGrow: 2 }}>
-                {t("Target")}
+                {t("Global.Target")}
               </HvTypography>
             </div>
             <HvGrid container spacing={0}>
@@ -651,16 +261,19 @@ const DataBindingView = (props) => {
                 <HvGrid item xs={6} spacing={0}>
                   <HvLabel
                     id="taskLabel"
-                    label={t("TaskMandatory")}
+                    label={t("DataBinding.TaskMandatory")}
                     className={classes.label}
                   >
                     <Controller
                       name={BIND_TASK}
                       control={control}
                       render={({ field: { name } }) => (
-                        <HvDropdownWrapper accessId ={AccessData.nodeTask.accessId} accessType={AccessType.readOnly} andAccess = {isParameterDropdownOpen}
+                        <HvDropdownWrapper
+                          accessId={AccessData.nodeTask.accessId}
+                          accessType={AccessType.readOnly}
+                          andAccess={isParameterDropdownOpen}
                           name={name}
-                          placeholder={t("Select_Task")}
+                          placeholder={t("Placeholders.Select_Task")}
                           className={classes.drodownBox}
                           id={"nodeTask"}
                           classes={{ rootList: classes.rootTaskDropdown }}
@@ -669,7 +282,9 @@ const DataBindingView = (props) => {
                           status={parseStatus(name)}
                           showSearch
                           statusMessage={parseStatusMessage(name)}
-                          onToggle={(e, isOpen) => handleTaskDropdownToggle(isOpen)} // Toggle task dropdown state
+                          onToggle={(e, isOpen) =>
+                            handleTaskDropdownToggle(isOpen)
+                          } // Toggle task dropdown state
                           singleSelectionToggle={false}
                         />
                       )}
@@ -677,7 +292,7 @@ const DataBindingView = (props) => {
                   </HvLabel>
                   <HvLabel
                     id="parameterLabel"
-                    label={t("ParameterMandatory")}
+                    label={t("DataBinding.ParameterMandatory")}
                     className={classes.labelParameter}
                   >
                     <Controller
@@ -685,9 +300,14 @@ const DataBindingView = (props) => {
                       control={control}
                       render={({ field: { name } }) => (
                         <div>
-                          <HvDropdownWrapper accessId ={AccessData.taskParameter.accessId} accessType={AccessType.enablement} andAccess={taskValue !== "" && !suggestionParamList.length}
+                          <HvDropdownWrapper
+                            accessId={AccessData.taskParameter.accessId}
+                            accessType={AccessType.enablement}
+                            andAccess={
+                              taskValue !== "" && !suggestionParamList.length
+                            }
                             name={name}
-                            placeholder={t("Select_Parameter")}
+                            placeholder={t("Placeholders.Select_Parameter")}
                             id={"taskParameter"}
                             values={suggestionParamListData(
                               suggestionParamList
@@ -699,13 +319,17 @@ const DataBindingView = (props) => {
                             showSearch
                             statusMessage={parseStatusMessage(name)}
                             className={`${classes.drodownBox}`}
-                            classes={{ rootList: classes.rootParameterDropdown }}
+                            classes={{
+                              rootList: classes.rootParameterDropdown,
+                            }}
                           />
                           {taskValue !== "" && !suggestionParamList.length && (
-                            <div className={`${classes.targetValueStyle} ${classes.errorDisplay}`}>
+                            <div
+                              className={`${classes.targetValueStyle} ${classes.errorDisplay}`}
+                            >
                               <img alt="" src={ICONS.INFORMATION}></img>
                               <HvTypography>
-                                {t("NoParameterAvailable")}
+                                {t("DataBinding.NoParameterAvailable")}
                               </HvTypography>
                             </div>
                           )}
@@ -718,7 +342,7 @@ const DataBindingView = (props) => {
                   <HvGrid xs={6}>
                     <HvLabel
                       id="valueLabel"
-                      label={t("Value")}
+                      label={t("DataBinding.Value")}
                       className={classes.labelValue}
                     >
                       <HvTooltip
@@ -740,9 +364,7 @@ const DataBindingView = (props) => {
                           ></div>
                           {targetValueNullCheck && (
                             <HvTypography className={classes.valueUnit}>
-                              <HvOverflowTooltip                                              
-                                data={unitToDisplay}                               
-                              />
+                              <HvOverflowTooltip data={unitToDisplay} />
                             </HvTypography>
                           )}
                         </div>
@@ -768,7 +390,7 @@ const DataBindingView = (props) => {
                 <HvGrid item spacing={1} xs={6}>
                   <HvLabel
                     id="taskLabel"
-                    label={t("TaskMandatory")}
+                    label={t("DataBinding.TaskMandatory")}
                     className={classes.labelTask}
                   >
                     <HvTooltip
@@ -782,15 +404,20 @@ const DataBindingView = (props) => {
                         <HvInput
                           startAdornment={
                             <>
-                            <div className= {classes.highlightDisplay}></div>
-                            <img
-                              alt=""
-                              src={isAggregator}
-                              className={classes.allInputIcon}
-                            />
-                            {targetNodeStation && targetNodeStation !== NO_TAG  && <HvTypography  className={classes.bindedStationDisplay} >
-                                {targetNodeStation}
-                              </HvTypography> }
+                              <div className={classes.highlightDisplay}></div>
+                              <img
+                                alt=""
+                                src={getNodeIcon(selectedNodeData?.taskDetails?.node_icons, selectedNodeData?.nodeDetails?.type)}
+                                className={classes.allInputIcon}
+                              />
+                              {targetNodeStation &&
+                                targetNodeStation !== NO_TAG && (
+                                  <HvTypography
+                                    className={classes.bindedStationDisplay}
+                                  >
+                                    {targetNodeStation}
+                                  </HvTypography>
+                                )}
                             </>
                           }
                           value={taskData}
@@ -802,7 +429,7 @@ const DataBindingView = (props) => {
                     </HvTooltip>
                   </HvLabel>
                   <HvLabel
-                    label={t("ParameterMandatory")}
+                    label={t("DataBinding.ParameterMandatory")}
                     className={classes.newLabelParameter}
                   >
                     <HvTooltip
@@ -812,21 +439,21 @@ const DataBindingView = (props) => {
                         )
                       }
                     >
-                       <div>
-                    <HvInput
-                      startAdornment={
-                        <img
-                          alt=""
-                          src={ICONS.INPUTICON}
-                          className={classes.paraInputIcon}
+                      <div>
+                        <HvInput
+                          startAdornment={
+                            <img
+                              alt=""
+                              src={ICONS.INPUTICON}
+                              className={classes.paraInputIcon}
+                            />
+                          }
+                          value={props.title}
+                          readOnly={true}
+                          className={taskParamValueInputClass}
+                          inputProps={{ autoComplete: "off" }}
                         />
-                      }
-                      value={props.title}
-                      readOnly={true}
-                      className={taskParamValueInputClass}
-                      inputProps={{ autoComplete: "off" }}
-                    />
-                    </div>
+                      </div>
                     </HvTooltip>
                   </HvLabel>
                 </HvGrid>
@@ -834,7 +461,7 @@ const DataBindingView = (props) => {
                   <HvGrid xs={6}>
                     <HvLabel
                       id="valueLabel"
-                      label={t("Value")}
+                      label={t("DataBinding.Value")}
                       className={classes.newLabelValue}
                     >
                       <HvTooltip
@@ -847,9 +474,7 @@ const DataBindingView = (props) => {
                           )
                         }
                       >
-                        <div
-                          className={`${taskParamValueAfterInputClass}`}
-                        >
+                        <div className={`${taskParamValueAfterInputClass}`}>
                           <div
                             dangerouslySetInnerHTML={{
                               __html: `${formattedValue}`,
@@ -857,9 +482,7 @@ const DataBindingView = (props) => {
                             className={` ${taskParamValueNewTargetClass}`}
                           ></div>
                           <HvTypography className={classes.valueUnit}>
-                            <HvOverflowTooltip
-                              data={`${dataValue}`}
-                            />
+                            <HvOverflowTooltip data={`${dataValue}`} />
                           </HvTypography>
                         </div>
                       </HvTooltip>
@@ -872,7 +495,7 @@ const DataBindingView = (props) => {
               {sourceTargetUnit && (
                 <div className={classes.targetValueStyle}>
                   <img alt="" src={ICONS.INFORMATION}></img>
-                  <HvTypography>{t("UnitMismatchMessage")}</HvTypography>
+                  <HvTypography>{t("DataBinding.UnitMismatchMessage")}</HvTypography>
                 </div>
               )}
 
@@ -883,7 +506,7 @@ const DataBindingView = (props) => {
                 >
                   <img alt="" src={ICONS.INFORMATION}></img>
                   <HvTypography id={"no-value-text"}>
-                    {t("NoValue")}
+                    {t("DataBinding.NoValue")}
                   </HvTypography>
                 </div>
               )}
@@ -892,13 +515,15 @@ const DataBindingView = (props) => {
           <HvDialogActions className={classes.actionStyle}>
             <HvGrid container>
               <HvGrid item xs={11}>
-                <HvButtonWrapper accessId ={AccessData.nodeTask.accessId} accessType={AccessType.enablement}
+                <HvButtonWrapper
+                  accessId={AccessData.nodeTask.accessId}
+                  accessType={AccessType.enablement}
                   variant="secondaryGhost"
                   startIcon={<Close />}
                   onClick={clearAllClickHandler}
                   id="clearAllBindingBtn"
                 >
-                  {t("ClearAll")}
+                  {t("Buttons.ClearAll")}
                 </HvButtonWrapper>
               </HvGrid>
               <HvGrid
@@ -912,12 +537,14 @@ const DataBindingView = (props) => {
                   variant="secondaryGhost"
                   onClick={handleClose}
                 >
-                  {t("Cancel")}
+                  {t("Buttons.Cancel")}
                 </HvButton>
-                <HvButtonWrapper accessId ={AccessData.nodeTask.accessId} accessType={AccessType.enablement} andAccess={taskValue !== "" && !suggestionParamList.length}
+                <HvButtonWrapper
+                  accessId={AccessData.nodeTask.accessId}
+                  accessType={AccessType.enablement}
+                  andAccess={taskValue !== "" && !suggestionParamList.length}
                   type="submit"
                   id={"data_Binding_submit"}
-                  className={classes.createBinding}
                   variant="primary"
                   startIcon={
                     buttonLoader && (
@@ -929,7 +556,7 @@ const DataBindingView = (props) => {
                     )
                   }
                 >
-                  {!buttonLoader && t("CreateBinding")}
+                  {!buttonLoader && t("Buttons.CreateBinding")}
                 </HvButtonWrapper>
               </HvGrid>
             </HvGrid>
@@ -943,15 +570,12 @@ const DataBindingView = (props) => {
 DataBindingView.propTypes = {
   taskLabel: PropTypes.string,
   title: PropTypes.string,
-  Status: PropTypes.string,
-  label: PropTypes.string,
   type: PropTypes.string,
-  disabledTask: PropTypes.bool,
   openDataBindingDialog: PropTypes.bool,
   valueType: PropTypes.string,
-  isAggregator: PropTypes.bool,
   bindingItemData: PropTypes.object,
-  unitValue : PropTypes.object
+  unitValue : PropTypes.object,
+  label: PropTypes.string,
 };
 
 export default React.memo(DataBindingView);

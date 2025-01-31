@@ -1,15 +1,11 @@
 import { useEffect, useState,useRef } from "react";
-import { useSubscription } from "@apollo/client";
-import { useDispatch, useSelector } from "react-redux";
+import { useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from 'react-router-dom';
-
-import { GET_NODE_STATUS_ID } from "@core/services/dataService/workSpace/subscription.js";
 import { NODE_TEXT, ID, DOT } from "@core/constants";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import useAutoSave from "@pages/workflowManagement/useAutoSave";
 import useControlPermissionService from "@core/controls/useControlPermissionService";
-import { updateNodeStatusObject } from "../../store/workspaceSlice";
 
 const useTaskNode = (props) => {
   const { displayErrorSnackBar } = useSnackBarService();
@@ -25,8 +21,6 @@ const useTaskNode = (props) => {
   const textareaRef = useRef(null);
   const [searchParams] = useSearchParams();
   const { getControlPermission } = useControlPermissionService();
-  const [statusData, setStatusData] = useState(null);
-  const dispatch = useDispatch();
 
   const workSpaceSliceInfo = useSelector(
     (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo
@@ -36,21 +30,6 @@ const useTaskNode = (props) => {
     (appStore) => appStore.predefinedTemplatesStore.selectedStudyId
   );
 
-  useSubscription(
-    GET_NODE_STATUS_ID,
-    {
-      variables: {
-        workspace_id:
-          workSpaceSliceInfo.workSpaceId || parseInt(props.data.workspaceId),
-          task_instance_id: parseInt(props.id),
-      },
-      onData: (res) => {
-        setStatusData(res?.data?.data);
-        const responseObject = res?.data?.data?.task_instance_execution?.[0]
-        dispatch(updateNodeStatusObject({ id: responseObject?.task_instance_id, status: responseObject?.execution_status }))
-      }
-    }
-  );
   const taskInstanceId = searchParams.get(ID);
 
   useEffect(() => {
@@ -84,18 +63,18 @@ const useTaskNode = (props) => {
     //if duplicate text found revert value to initial value
     if (isDuplicate.length > 0) {
       if (initialText.trim().toLowerCase() !== trimmedText.trim().toLowerCase()) {
-        displayErrorSnackBar(t("NameAlreadyTaken"))
+        displayErrorSnackBar(t("SnackBar.NameAlreadyTaken"))
         setText(initialText);
       }
     } else if (
       text?.trim()?.toLowerCase()?.includes(DOT)
     ) {
-      displayErrorSnackBar(t("DISALLOWEDNAME"))
+      displayErrorSnackBar(t("SnackBar.DISALLOWEDNAME"))
       setText(initialText);
     }
     //if text is empty revert it to previous value
     if (text.trim() === "") {
-      displayErrorSnackBar(t("NodeEmpty"))
+      displayErrorSnackBar(t("SnackBar.NodeEmpty"))
       setText(initialText);
     }
     //if name is unique and not empty then set node name
@@ -168,7 +147,6 @@ const useTaskNode = (props) => {
 
   return {
     findDuplicateORStationTaggingError,
-    statusData,
     open,
     anchorEl,
     handleClickInfoLeave,
@@ -187,7 +165,7 @@ const useTaskNode = (props) => {
     textareaRef,
     selectedStudyId,
     taskInstanceId,
-    getControlPermission
+    getControlPermission,
   };
 };
 

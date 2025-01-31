@@ -33,7 +33,7 @@ function useReCalculate(updatedAt) {
     },
     onCompleted: (data) => {
       if (data?.fn_new_calculation[0]?.is_outdated) {
-        displayErrorSnackBar(t("failedNewCalculateMessage"));
+        displayErrorSnackBar(t("SnackBar.failedNewCalculateMessage"));
       } else {
         triggerCalculation(data)
       }

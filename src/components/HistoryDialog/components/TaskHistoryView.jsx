@@ -1,29 +1,88 @@
-import React from "react";
-import {
-    HvLoading, HvDialogContent, HvTypography, HvTimeAgo,
-    HvTag,
-    theme
-} from "@hitachivantara/uikit-react-core";
+import React,{ useEffect } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { HvLoading, HvDialogContent, HvTypography, HvTimeAgo, HvTag, theme } from "@hitachivantara/uikit-react-core";
 import { styles } from './styles';
 import { ICONS } from "@assets/icons/icons";
 import { Add, Play, Save, Edit, Next } from "@hitachivantara/uikit-react-icons";
 import { useTranslation } from "react-i18next";
-import { TASK_CREATED, GATOR_CREATED, SAVE_DRAFT, DISCARD_DRAFT, CALCULATED, NEW_CALCULATION, MARK_COMPLETED, AGGREGATOR, WORKSPACE, DUPLICATEPROJECT, COPY_PASTE_NODE, MCA, RESET, GATOR_UPGRADE_ACTIONS,GATOR_UPGRADE } from "@core/constants";
+import { useMutation, useQuery } from "@apollo/client";
+import { TASK_CREATED, GATOR_CREATED, SAVE_DRAFT, DISCARD_DRAFT, CALCULATED, NEW_CALCULATION, MARK_COMPLETED, AGGREGATOR, WORKSPACE, DUPLICATEPROJECT, COPY_PASTE_NODE, MCA, RESET, TASK_AND_GATOR_UPGRADE_ACTIONS,TASK_AND_GATOR_UPGRADE,TASK_MODIFIED } from "@core/constants";
+import { GET_LAST_AUDIT_SEEN, GET_LAST_AGG_AUDIT_SEEN } from "@core/services/dataService/workSpace/queries";
+import { TASK_INSTANCE_HISTORY, AGG_INSTANCE_HISTORY } from "@core/services/dataService/workSpace/mutations";
+import { setTaskData, setTaskInitialData, setTaskLastSeen } from "@components/HistoryDialog/store/projectHistorySlice";
 import useHistoryDialog from "../useHistoryDialog";
-
-
 
 const TaskHistoryView = (props) => {
     const styling = styles;
     const { t } = useTranslation();
+    const dispatch = useDispatch();
+
+    const selectedTaskNodeDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.nodeDetails); //Getting the selected node details
+    const taskInstanceId = useSelector((state) => state.workspaceStore.canvas.selectedNode.nodeDetails.id); //Getting the task instance id
+    const currentWorkSpaceId = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.workSpaceId); //Getting the current workspace id
+    const aggInstanceId = selectedTaskNodeDetails?.data?.aggregator_instance_id; //Getting the aggregator instance id
+    const isAggregator = selectedTaskNodeDetails?.type === AGGREGATOR[0]; //Checking if the selected node is an aggregator
+
     const {
         taskData,
-        taskResponse,
         taskInitialData,
         taskLastSeen,
         taskComponentName
     } = useHistoryDialog(props);
-    
+
+    //NOTE : Moving the below code here, since we may discontinue the use of useHistoryDialog
+
+    //UseEffect to cleanup when component unmounts.
+    useEffect(() => {
+        //Cleanup the task History store data to initial state, to clear any previous data.
+        return() => {
+            dispatch(setTaskData({}));
+            dispatch(setTaskInitialData(""));
+            dispatch(setTaskLastSeen(""));
+        }
+    }, [])
+
+    // These are Mutations, since we are updating the task_instance_audit_seen table.
+    const[taskHistory, { loading: taskLoading }] = useMutation(TASK_INSTANCE_HISTORY, {
+        variables: { task_instance_id: taskInstanceId, workspace_id: currentWorkSpaceId },
+        onCompleted: (res) => {
+            dispatch(setTaskData(res?.fn_get_task_instance_audit));
+        },
+        fetchPolicy: 'network-only'
+    });
+
+    const [aggHistory, { loading: aggLoading }] = useMutation(AGG_INSTANCE_HISTORY, {
+        variables: { aggregator_instance_id: aggInstanceId, workspace_id: currentWorkSpaceId },
+        onCompleted: (res) => {
+            dispatch(setTaskData(res?.fn_get_aggregator_instance_audit));
+        },
+        fetchPolicy: 'network-only'
+    });
+
+    const { loading: auditLoadingTask } = useQuery(GET_LAST_AUDIT_SEEN, {
+        skip: isAggregator, //skip the query if the selected node is an aggregator
+        variables: { taskInstanceId: taskInstanceId, workspaceId: currentWorkSpaceId },
+        onCompleted: (res) => {
+            dispatch(setTaskInitialData(res?.task_instance_audit_seen?.length));
+            dispatch(setTaskLastSeen(res?.task_instance_audit_seen[0]?.last_audit_id_seen));
+            taskHistory(); //calling the mutation after the lastSeen is updated
+        },
+        fetchPolicy: 'network-only' 
+    });
+    const { loading: auditLoadingAgg } = useQuery(GET_LAST_AGG_AUDIT_SEEN, { 
+        skip: !isAggregator, //skip the query if the selected node is a task
+        variables: { aggregator_instance_id: aggInstanceId, workspaceId: currentWorkSpaceId },
+        onCompleted: (res) => {
+            dispatch(setTaskInitialData(res?.aggregator_instance_audit_seen?.length));
+            dispatch(setTaskLastSeen(res?.aggregator_instance_audit_seen[0]?.last_audit_id_seen));
+            aggHistory(); //calling the mutation after the lastSeen is updated
+        },
+        fetchPolicy: 'network-only' 
+    });
+
+    //Display loader if any of the above queries are loading
+    const loading = taskLoading || aggLoading || auditLoadingAgg || auditLoadingTask;
+
     const renderUserName = (task) => {
         return (
             <HvTypography className={styling.toolIconStyle} variant="vizTextDisabled">
@@ -52,9 +111,9 @@ const TaskHistoryView = (props) => {
         const taskDate = task?.updated_at + "+00:00";
         const isWorkSpaceOrDuplicate = task?.metadata?.from === WORKSPACE || task?.metadata?.from === DUPLICATEPROJECT;
         const isUserDisplay = isWorkSpaceOrDuplicate || taskComponentName === AGGREGATOR[1];
-        const isTaskCopied = task?.metadata?.from === COPY_PASTE_NODE ? t("TaskCopied") : t("TaskCreated");
-        const isTaskInclude = isWorkSpaceOrDuplicate ? t("TaskInclude") : isTaskCopied;
-        const renderAggregatorMessage = isWorkSpaceOrDuplicate ? t("AggregatorInclude") : t("GatorTaskCreated");
+        const isTaskCopied = task?.metadata?.from === COPY_PASTE_NODE ? t("TaskHistory.TaskCopied") : t("TaskHistory.TaskCreated");
+        const isTaskInclude = isWorkSpaceOrDuplicate ? t("TaskHistory.TaskInclude") : isTaskCopied;
+        const renderAggregatorMessage = isWorkSpaceOrDuplicate ? t("TaskHistory.AggregatorInclude") : t("TaskHistory.GatorTaskCreated");
         return (   
             <div className={styling. TaskHistorySectionStyle}>
                 <HvTypography className={styling.TaskHistoryToolStyle} variant="vizTextDisabled">
@@ -90,13 +149,13 @@ const TaskHistoryView = (props) => {
                 { renderTaskDate(task) }
                 <HvDialogContent className={styling. TaskHistoryTaskName}>
                     <HvTypography className={styling.taskCreated}>
-                        {taskComponentName !== AGGREGATOR[1] ? t("SavedNewDraft") : t("AGGSaveDraft")}
+                        {taskComponentName !== AGGREGATOR[1] ? t("TaskHistory.SavedNewDraft") : t("TaskHistory.AGGSaveDraft")}
                     </HvTypography>
                     {
                         taskComponentName !== MCA &&
                         taskComponentName !== AGGREGATOR[1] &&
                         <HvTypography className={styling.taskAttempt}>
-                            {t("Attempt")} {task?.attempt_number}
+                            {t("TaskHistory.Attempt")} {task?.attempt_number}
                         </HvTypography>
                     }
                 </HvDialogContent>
@@ -114,10 +173,10 @@ const TaskHistoryView = (props) => {
                 { renderTaskDate(task) }
                 <HvDialogContent className={styling. TaskHistoryTaskName}>
                     <HvTypography className={styling.taskCreated}>
-                        {t("DiscardedDraft")}
+                        {t("TaskHistory.DiscardedDraft")}
                     </HvTypography>
                     <HvTypography className={styling.taskAttempt}>
-                        {t("Attempt")} {task?.attempt_number}
+                        {t("TaskHistory.Attempt")} {task?.attempt_number}
                     </HvTypography>
                 </HvDialogContent>
             </div>
@@ -134,7 +193,7 @@ const TaskHistoryView = (props) => {
                 { renderTaskDate(task) }
                 <HvDialogContent className={styling.taskName}>
                     <HvTypography className={styling.taskCreated}>
-                        {t("AggregatorReset")}
+                        {t("TaskHistory.AggregatorReset")}
                     </HvTypography>
                 </HvDialogContent>
             </div>
@@ -151,10 +210,10 @@ const TaskHistoryView = (props) => {
                 { renderTaskDate(task) }
                 <HvDialogContent className={styling. TaskHistoryTaskName}>
                     <HvTypography className={styling.taskCreated}>
-                        {t("Calculated")}
+                        {t("TaskHistory.Calculated")}
                     </HvTypography>
                     <HvTypography className={styling.taskAttempt}>
-                        {t("Attempt")} {task?.attempt_number}
+                        {t("TaskHistory.Attempt")} {task?.attempt_number}
                     </HvTypography>
                 </HvDialogContent>
             </div>
@@ -171,10 +230,10 @@ const TaskHistoryView = (props) => {
                 { renderTaskDate(task) }
                 <HvDialogContent className={styling. TaskHistoryTaskName}>
                     <HvTypography className={styling.taskCreated}>
-                        {t("CreatedNewCalculation")}
+                        {t("TaskHistory.CreatedNewCalculation")}
                     </HvTypography>
                     <HvTypography className={styling.taskAttempt}>
-                        {t("Attempt")} {task?.attempt_number}
+                        {t("TaskHistory.Attempt")} {task?.attempt_number}
                     </HvTypography>
                 </HvDialogContent>
             </div>
@@ -191,7 +250,7 @@ const TaskHistoryView = (props) => {
                 { renderTaskDate(task) }
                 <HvDialogContent className={styling. TaskHistoryTaskName}>
                     <HvTypography className={styling.taskCreated}>
-                        {t("MarkedCompleted")}
+                        {t("TaskHistory.MarkedCompleted")}
                     </HvTypography>
                 </HvDialogContent>
             </div>
@@ -201,9 +260,9 @@ const TaskHistoryView = (props) => {
         const renderNodeUpgrade = (task) => {
             return (
                 <HvDialogContent className={styling.taskName}>
-                    <HvTypography className={styling.taskCreated}>{GATOR_UPGRADE?.[task?.action]}</HvTypography>
+                    <HvTypography className={styling.taskCreated}>{TASK_AND_GATOR_UPGRADE?.[task?.action]}</HvTypography>
                     {
-                        task.action !== GATOR_UPGRADE_ACTIONS[1] ?
+                        task.action !== TASK_AND_GATOR_UPGRADE_ACTIONS[1] && task.action !== TASK_AND_GATOR_UPGRADE_ACTIONS[3] ?
                             (<HvTag className={styling.tagStyle} label={task?.note} color={theme.colors.atmo2} />) :
                             (
                                 <>
@@ -230,6 +289,74 @@ const TaskHistoryView = (props) => {
             );
         }
 
+    const renderMetadataChanges = (task) => {
+        const { additions, deletions } = task.metadata || {};
+        const addedTaskNames = additions?.task_instance_name || [];
+        const deletedTaskNames = deletions?.task_instance_name || [];
+        const addedParams = additions?.params || [];
+        const deletedParams = deletions?.params || [];
+
+        return (
+            <div className={styling.TaskHistorySectionStyle}>
+                <HvTypography className={styling.TaskHistoryToolStyle} variant="vizTextDisabled">
+                    <Play />
+                </HvTypography>
+                {renderUserName(task)}
+                {renderTaskDate(task)}
+                <HvDialogContent className={styling.editParameterStyle}>
+                    {addedTaskNames.length > 0 && (
+                        <div className={styling.taskNameorParamAlignment}>
+                            <HvTypography className={styling.addParamorTaskStyle}>
+                                {t("TaskHistory.AddedTasks")}
+                            </HvTypography>
+                            {addedTaskNames.map((task, index) => (
+                                <HvTypography key={index+"-"+task} className={styling.taskAttempt}>
+                                    {task}
+                                </HvTypography>
+                            ))}
+                        </div>
+                    )}
+                    {addedParams.length > 0 && (
+                        <div className={styling.taskNameorParamAlignment}>
+                            <HvTypography className={styling.addParamorTaskStyle}>
+                                {t("TaskHistory.AddedParameters")}
+                            </HvTypography>
+                            {addedParams.map((param, index) => (
+                                <HvTypography key={index+"-"+param} className={styling.taskAttempt}>
+                                    {param}
+                                </HvTypography>
+                            ))}
+                        </div>
+                    )}
+                    {deletedTaskNames.length > 0 && (
+                        <div className={styling.taskNameorParamAlignment}>
+                            <HvTypography className={styling.addParamorTaskStyle}>
+                                {t("TaskHistory.DeletedTasks")}
+                            </HvTypography>
+                            {deletedTaskNames.map((task, index) => (
+                                <HvTypography key={index+"-"+task} className={styling.taskAttempt}>
+                                    {task}
+                                </HvTypography>
+                            ))}
+                        </div>
+                    )}
+                    {deletedParams.length > 0 && (
+                        <div className={styling.taskNameorParamAlignment}>
+                            <HvTypography className={styling.addParamorTaskStyle}>
+                                {t("TaskHistory.DeletedParameters")}
+                            </HvTypography>
+                            {deletedParams.map((param, index) => (
+                                <HvTypography key={index+"-"+param} className={styling.taskAttempt}>
+                                    {param}
+                                </HvTypography>
+                            ))}
+                        </div>
+                    )}
+                </HvDialogContent>
+            </div>
+        );
+    };
+
     const renderRespectiveTasks = (task) => {
         const action = task?.action;
         return (
@@ -241,18 +368,19 @@ const TaskHistoryView = (props) => {
                 {action === CALCULATED && renderCalculated(task)}
                 {action === NEW_CALCULATION && renderNewCalculation(task)}
                 {action === MARK_COMPLETED && renderMarkCompleted(task)}
-                {GATOR_UPGRADE_ACTIONS.includes(action) && renderGatorUpgrade(task)}
+                {action === TASK_MODIFIED && renderMetadataChanges(task)}
+                {TASK_AND_GATOR_UPGRADE_ACTIONS.includes(action) && renderGatorUpgrade(task)}
             </>
         );
     };
 
     return (
         <>
-            {taskResponse && <HvLoading className={styling.loader} />}
-            {taskData?.length === 0 && !taskResponse &&
-                <HvTypography className={styling.emptyHistory}>{t("EmptyHistoryMsg")}</HvTypography>
+            {loading && <HvLoading className={styling.loader} />}
+            {taskData?.length === 0 && !loading &&
+                <HvTypography className={styling.emptyHistory}>{t("Global.EmptyHistoryMsg")}</HvTypography>
             }
-            {!taskResponse && taskInitialData > 0 &&
+            {!loading && taskInitialData > 0 &&
                 <HvDialogContent indentContent className={styling.contentStyle}>
                     {taskData?.filter(task => taskLastSeen < task?.audit_id)?.map((task) => renderRespectiveTasks(task))}
                     {taskData?.filter(task => taskLastSeen < task?.audit_id).length > 0 && (
@@ -260,7 +388,7 @@ const TaskHistoryView = (props) => {
                     )}
                     {taskData?.filter(task => taskLastSeen >= task?.audit_id)?.map((task) => renderRespectiveTasks(task))}
                 </HvDialogContent>}
-            {!taskResponse && taskInitialData === 0 &&
+            {!loading && taskInitialData === 0 &&
                 <HvDialogContent indentContent className={styling.contentStyle}>
                     {taskData?.map((task) => renderRespectiveTasks(task))}
                 </HvDialogContent>

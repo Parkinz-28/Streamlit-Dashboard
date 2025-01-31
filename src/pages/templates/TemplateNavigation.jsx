@@ -1,6 +1,7 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 import {
+    HvLoading,
     HvVerticalNavigation,
     HvVerticalNavigationTree,
     theme
@@ -32,13 +33,17 @@ const TamplateNavigation = (props) => {
 
     return (
         <HvVerticalNavigation className={classes.navigationWidth}>
-            <HvVerticalNavigationTree
-                id={STUDY}
-                defaultExpanded
-                selected={props?.navValue}
-                onChange={(event, data) => props?.onChangeStudies(data.id)}
-                data={newStudyArray}
-            />
+            {props.loadingdata ? (
+                <HvLoading />
+            ) : (
+                <HvVerticalNavigationTree
+                    id={STUDY}
+                    defaultExpanded
+                    selected={props?.navValue}
+                    onChange={(event, data) => props?.onChangeStudies(data.id)}
+                    data={newStudyArray}
+                />
+            )}
         </HvVerticalNavigation>
     );
 };
@@ -49,7 +54,8 @@ TamplateNavigation.propTypes = {
         short_name: PropTypes.string.isRequired,
     })).isRequired,
     navValue: PropTypes.number.isRequired,
-    onChangeStudies: PropTypes.func.isRequired
+    onChangeStudies: PropTypes.func.isRequired,
+    loadingdata: PropTypes.bool.isRequired
 };
 
 export default TamplateNavigation;

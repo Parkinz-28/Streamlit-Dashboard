@@ -19,7 +19,9 @@ import {
   GUIUNIT,
   VALUE,
   GENERAL_INPUTS,
-  NODESELECTOR
+  NODESELECTOR,
+  ID,
+  CONTROL_PANEL_ID
 } from "@core/constants";
 import { InputAdornment } from "@mui/material";
 import { useTranslation } from "react-i18next";
@@ -34,9 +36,10 @@ import { HvInputWrapper } from "@core/controls/Wrappers";
 import useControlPermissionService from "@core/controls/useControlPermissionService";
 import TaskSelectorDropdown from "./TaskSelectorDropdown";
 import useCanvasLocked from "@customHooks/useCanvasLocked";
+import { useSearchParams } from "react-router-dom";
 
 const ParameterTooltip = ({ title, children }) => (
-  <HvTooltip title={<HvTypography>{title}</HvTypography>} placement="top-start">
+  <HvTooltip containerId={CONTROL_PANEL_ID} title={<HvTypography>{title}</HvTypography>} placement="top-start">
     {children}
   </HvTooltip>
 );
@@ -122,6 +125,7 @@ const ParameterToleranceInput = ({
         ""
       )
     }
+    containerId={CONTROL_PANEL_ID}
   >
     <HvInputWrapper {...AccessData.inputPanelAccess} accessType={AccessType.readOnly} andAccess = {readOnly}
       id={id}
@@ -154,9 +158,9 @@ const Parameter = (props) => {
 
   const { getControlPermission } = useControlPermissionService();
   const hasAccessPermission = getControlPermission(AccessData.inputPanelAccess.accessId);
-  const isFileEstimationRequired =  useSelector((state) => state.workspaceStore.canvas.selectedNode.additional_configuration?.isFileEstimationRequired ?? false);
   const unitColumnNotRequired =  useSelector((state) => state.workspaceStore.canvas.selectedNode.additional_configuration?.unitColumnNotRequiredForInputs ?? false);
-
+  const [searchParams] = useSearchParams();
+  const taskInstanceId = searchParams?.get(ID);
 
   const initInputValues = useSelector(
     (state) => state.workspaceStore.canvas.selectedNode.Input.initInputValues
@@ -191,7 +195,7 @@ const Parameter = (props) => {
       <div>
         <div className={styling.headerStyles}>
           <Caution />
-          <HvTypography variant="title3">{t("DataValidation")}</HvTypography>
+          <HvTypography variant="title3">{t("ControlPanel.DataValidation")}</HvTypography>
         </div>
         {errorMessages.map((e) => (
           <div className={styling.bodyStyles}>
@@ -206,10 +210,7 @@ const Parameter = (props) => {
     );
   };
 
-  const nodeStatus = useSelector(
-    (state) => state.workspaceStore.canvas.selectedNode.nodeStatus
-  );
-
+  const nodeStatus = useSelector((state) => state.workspaceStore.nodeStatusObject?.[taskInstanceId]);
   const currentExecutingStatus = Object.values(readOnlyExecutionStatus).includes(
     nodeStatus
   );
@@ -257,7 +258,7 @@ const Parameter = (props) => {
       >
         <div className={` ${styling.parameterDisplayName} ${!hasAccessPermission ? styling.cursorInput : ''} `}>
           <ParameterTooltip title={parameterDetails?.description}>
-            <HvTypography id={`${parameterKey}${"_"}${t("INPUT")}`}>
+            <HvTypography id={`${parameterKey}${"_"}${t("Parameters.INPUT")}`}>
               {parameterDetails?.displayName}
             </HvTypography>
           </ParameterTooltip>
@@ -285,7 +286,7 @@ const Parameter = (props) => {
               groupKey={groupKey}
               parameterKey={parameterKey}
               checkBoxDisplay={"value"}
-              defaultValue={initInputValues[parameterKey]["value"]}
+              defaultValue={initInputValues[parameterKey]?.["value"]}
               currentExecutingStatus={currentExecutingStatus}
               isEnabled={parameterDetails["value"]?.isEnabled}
               readOnly={readOnly}
@@ -331,6 +332,8 @@ const Parameter = (props) => {
               parameterDetails={parameterDetails}
               nodeSelectorFilter={parameterDetails?.value?.nodeSelectorFilter}
               initInputKeys={initInputValues[parameterKey]}
+              isEnabled={parameterDetails.value?.isEnabled}
+              readOnly={readOnly}
             />
           )
         }
@@ -366,6 +369,7 @@ const Parameter = (props) => {
               <div className={styling.textboxUnit}>
                 {!outputToggle ? (
                   <HvTooltip
+                    containerId={CONTROL_PANEL_ID}
                     title={<HvTypography>{parameterDetails?.guiunit?.value}</HvTypography>}
                   >
                     <HvTypography
@@ -422,8 +426,7 @@ const Parameter = (props) => {
                       valueKey: "tolPctMin",
                       updateKey: "value",
                       value: parsedValue,
-                      eventType: e?.type,
-                      isFileEstimationRequired: isFileEstimationRequired
+                      eventType: e?.type
                     })
                   );
                 }
@@ -447,8 +450,7 @@ const Parameter = (props) => {
                       valueKey: "tolPctMax",
                       updateKey: "value",
                       value: parsedValue,
-                      eventType: e?.type,
-                      isFileEstimationRequired: isFileEstimationRequired
+                      eventType: e?.type
                     })
                   );
                 }
@@ -460,7 +462,7 @@ const Parameter = (props) => {
 
         {hasAccessPermission && (<div className={styling.warningIcon}>
           {parameterDetails?.errors?.length ? (
-            <HvTooltip title={getToolTip(parameterDetails?.errors)}>
+            <HvTooltip title={getToolTip(parameterDetails?.errors)} containerId={CONTROL_PANEL_ID}>
               <img id={`warning_${parameterKey}`} alt="warning-icon" src={ICONS.WARNINGTRIANGLE} />
             </HvTooltip>
           ) : (
