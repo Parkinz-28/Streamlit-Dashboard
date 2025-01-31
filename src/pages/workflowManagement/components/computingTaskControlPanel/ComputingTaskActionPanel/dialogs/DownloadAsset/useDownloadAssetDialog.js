@@ -61,15 +61,9 @@ const useDownloadAssetDialog = (props) => {
     const onDownloadClick = () => {
         getToken(instance, utilityServiceApiRequest).then((data) => {
             const token = data?.accessToken;
-            const payloadCopy = {
-                workspaceId: payload?.workspaceId,
-                taskInstanceId: payload?.taskInstanceId,
-                nodeName: payload?.nodeName,
-                fileNames: payload?.fileNames?.map(file => file?.fileName)   
-            }
-            postDownloadAssetRequest(token, payloadCopy)
+            postDownloadAssetRequest(token, payload)
                 .then((res) => {
-                    const fileName = payloadCopy?.fileNames;
+                    const fileName = payload?.fileNames;
                     if (res) {
                         if (fileName.length === 1) {
                             FileDownload(res.data, fileName);
