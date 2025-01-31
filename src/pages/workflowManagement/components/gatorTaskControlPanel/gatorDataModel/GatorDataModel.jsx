@@ -106,7 +106,7 @@ function GatorDataModel(props) {
     <div className={classes.inputOutputContainer} id={CONTROL_PANEL_ID} ref={rowColAutoScroll}>
       <style>
         {`
-            #inputOutputContainer::-webkit-scrollbar-track{
+            #input_output_floating_canvas::-webkit-scrollbar-track{
             margin-top: 1.9rem;
             margin-left: 14.5rem;
             }`}
