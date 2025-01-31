@@ -6,7 +6,6 @@ import {
   HvDialogTitle,
   HvTypography,
   HvDialogContent,
-  HvButton,
   HvLoading
 } from "@hitachivantara/uikit-react-core";
 import { css } from '@emotion/css';
@@ -150,9 +149,6 @@ const MinMaxDialogView = (props) => {
         </HvDialogContent>
 
         <HvDialogActions>
-          <HvButton id="cancel" variant="secondaryGhost" onClick={onMinMaxCloseClick}>
-            {t("Buttons.Cancel")}
-          </HvButton>
           <HvButtonWrapper {...AccessData.selectParameters}
             id="Submit"
             variant="primary"

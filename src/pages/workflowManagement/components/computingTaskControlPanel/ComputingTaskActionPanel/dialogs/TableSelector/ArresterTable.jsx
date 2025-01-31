@@ -2,7 +2,6 @@ import React from "react";
 import { useDispatch } from "react-redux";
 import { Table, Previous } from "@hitachivantara/uikit-react-icons";
 import {
-  HvButton,
   HvDialog,
   HvDialogActions,
   HvDialogContent,
@@ -38,8 +37,8 @@ const styles = {
       minWidth: "40%",
     },
     "& .HvDialog-closeButton": {
-      minWidth: 30,
-      marginRight: -4
+       minWidth: 30,
+       marginRight: -4
     },
   }),
   secondDialogPopUp: css({
@@ -174,9 +173,6 @@ const ArresterTable = (props) => {
               {t("Buttons.Edit")}
             </HvButtonWrapper>
           )}
-          <HvButton className={styling.buttonStyle} id="cancel-btn-arrester" variant="secondaryGhost" onClick={() => onCloseClick()} disabled={isLoading}>
-            Cancel
-          </HvButton>
           {!toggleTableArresterWindow ? (
             <HvButtonWrapper {...AccessData.arresterTableAccess} accessType={AccessType.enablement} andAccess ={isCanvasLocked}
               onClick={() => {

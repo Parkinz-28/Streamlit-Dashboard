@@ -23,6 +23,9 @@ const styles = {
       width: "600px",
       height: "600px",
     },
+    "& .HvDialog-closeButton": {
+      display : "none" ,
+    },
   }),
   dialogActions: css({
     flex: "none !important",
@@ -42,7 +45,6 @@ const styles = {
     margin: "-10px 30px 0px 17px",
     borderBottom: `3px solid ${theme.colors.atmo2}`,
   }),
-
 };
 
 const DownloadAssetDialog = (props) => {

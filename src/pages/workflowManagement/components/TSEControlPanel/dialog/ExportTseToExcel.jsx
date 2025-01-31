@@ -35,6 +35,9 @@ const ExportTseToExcel = (props) => {
         height: "600px",
         borderRadius: '6px'
       },
+      "& .HvDialog-closeButton": {
+      display : "none" ,
+    },
     }),
     dialogAction: css({
       margin: "0px",

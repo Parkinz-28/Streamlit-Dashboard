@@ -1,7 +1,6 @@
 import React from "react";
 import PropTypes from "prop-types";
 import {
-  HvButton,
   HvDialog,
   HvDialogActions,
   HvDialogContent,
@@ -250,11 +249,6 @@ function FormulasWindow(props) {
       </HvDialogContent>
       {isNew && (
         <HvDialogActions className={classes.actionStyle}>
-          <HvButton
-          id="formula-dialog-cancel"
-            onClick={cancelClickHandler} variant="secondaryGhost">
-            {t("Buttons.CancelBtnLabel")}
-          </HvButton>
           <HvButtonWrapper {...AccessData.inputPanelAccess}
             id="formula-dialog-evaluate"
             onClick={evaluateClickHandler}

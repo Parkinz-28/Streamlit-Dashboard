@@ -20,6 +20,9 @@ const styles = {
       maxHeight: 207,
       borderRadius: 4
     },
+    "& .HvDialog-closeButton": {
+      display: "none"  
+    },
   }),
   clearDataStyles: css({
     backgroundColor: theme.colors.atmo2,
