@@ -63,7 +63,6 @@ const CsvParameter = ({
   const tableData = useSelector((state) => state.gatorStore.gatorDataValues ? state.gatorStore.gatorDataValues[cellKey] : "");  
   const inputMetaDataDetails = useSelector((state) => state.gatorStore.InputMetadata);
   const { resolve  } = metaDataService(inputMetaDataDetails);
-  const resolvedValue = resolve(tableData?.value, {addNullIfNoValue:true});
   const { t } = useTranslation();
   
   return (
@@ -112,7 +111,7 @@ const CsvParameter = ({
         </div>
       )}
       {/* Table to display the input data */}
-      <CsvTable tableData={tableData?.isBinding ? resolve(resolvedValue, { addNullIfNoValue: false }) : tableData?.value} />
+      <CsvTable tableData={tableData?.isBinding ? resolve(tableData?.value, { addNullIfNoValue: false }) : tableData?.value} />
     </HvContainer>
   );
 };
