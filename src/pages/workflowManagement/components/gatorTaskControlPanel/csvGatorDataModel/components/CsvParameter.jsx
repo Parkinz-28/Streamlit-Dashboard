@@ -9,6 +9,7 @@ import { defaultAppTheme } from "@core/themes/defaultTheme";
 import PropTypes from "prop-types";
 import { useTranslation } from "react-i18next";
 import { taskNodeTypes } from "@core/enums";
+import metaDataService from "@core/utilities/metaDataService";
 
 const styles = {
   parameterTable: css({
@@ -58,9 +59,11 @@ const CsvParameter = ({
   paramIndex,
   columnIndex,
 }) => {
-
   // Access the Redux store to get updated values
   const tableData = useSelector((state) => state.gatorStore.gatorDataValues ? state.gatorStore.gatorDataValues[cellKey] : "");  
+  const inputMetaDataDetails = useSelector((state) => state.gatorStore.InputMetadata);
+  const { resolve  } = metaDataService(inputMetaDataDetails);
+  const resolvedValue = resolve(tableData?.value, {addNullIfNoValue: false});
   const { t } = useTranslation();
   
   return (
@@ -109,7 +112,7 @@ const CsvParameter = ({
         </div>
       )}
       {/* Table to display the input data */}
-      <CsvTable tableData={tableData?.value} />
+      <CsvTable tableData={tableData?.isBinding ? resolvedValue : tableData?.value} />
     </HvContainer>
   );
 };
