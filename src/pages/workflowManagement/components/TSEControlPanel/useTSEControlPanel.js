@@ -3,12 +3,11 @@ import { useSelector, useDispatch } from "react-redux";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from 'react-router-dom';
 import { createSelector } from "@reduxjs/toolkit";
-import { useLazyQuery, useMutation, useSubscription } from "@apollo/client";
+import { useLazyQuery, useMutation } from "@apollo/client";
 import { taskExecutionStatus } from "@core/enums";
 import { DEFAULTVECTORTABNAME, MARK_SUCCESS,TSE_CONTROL_PANEL, EXPORT_TABLE_TO_EXCEL, HISTORY, EXPAND, ID, MCA } from "@core/constants";
 import { MARK_AS_COMPLETED } from "@core/services/dataService/workSpace/mutations";
 import { GET_TASK_DETAILS } from "@core/services/dataService/workSpace/queries";
-import { GET_NODE_STATUS_ID } from "@core/services/dataService/workSpace/subscription.js";
 import { cleanInput } from "@core/utilities/clearInput";
 import { setPropValue } from "@core/utilities/dataModelUtilities";
 import { openProjectHistoryDialog, setOpenTaskHistoryView, setHistoryTitle, setTaskComponentName } from "@components/HistoryDialog/store/projectHistorySlice";
@@ -25,7 +24,6 @@ const useTSETaskControlPanel = (props) => {
   const [anchorEl, setAnchorEl] = useState(null);
   const [open, setOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  const [executionStatus, setExecutionStatus] = useState(taskExecutionStatus.NotStarted);
   const [openTseExportDialog, setOpenTseExportDialog] = useState(false);
   const [versionNum, setVersionNum] = useState(); 
   const [isCalculating , setIsCalculating] = useState(false);
@@ -59,6 +57,7 @@ const useTSETaskControlPanel = (props) => {
   const historyParamId = searchParams?.get(HISTORY);
   const expandParamLabel = searchParams?.get(EXPAND);
   const taskInstanceId = searchParams?.get(ID);
+  const nodeStatus = useSelector((state) => state.workspaceStore.nodeStatusObject?.[taskInstanceId]);
 
   useEffect(() => {
     getTaskDetailsInOut();
@@ -87,19 +86,6 @@ const useTSETaskControlPanel = (props) => {
     };
     taskResData();
   }, [historyParamId])
-
-  useSubscription(        //TO-DO : remove subscription
-    GET_NODE_STATUS_ID,
-    {
-      variables: {
-        workspace_id: parseInt(workSpaceId)
-      },
-      onData: (res) => {
-        let id = parseInt(taskInstanceId);
-        setExecutionStatus(res?.data?.data?.task_instance_execution[id]?.execution_status);
-      }
-    }
-  );
 
   useEffect(() => {
     if (shouldTriggerCalculation) {
@@ -187,7 +173,6 @@ const useTSETaskControlPanel = (props) => {
       responseData?.current_status !== taskExecutionStatus.Failed) {
       dispatch(updateSelectedNodeInputDetails({...input}));
     }
-    setExecutionStatus(responseData?.current_status);
   }
 
   /**
@@ -253,7 +238,12 @@ const useTSETaskControlPanel = (props) => {
       setIsCalculating(false);
       setIsEdit(res?.data?.get_task_instance_data[0]?.current_status === MARK_SUCCESS )
       dispatch(setNodeExecutionStatus(res?.data?.get_task_instance_data[0]?.current_status));
-      dispatch(updateNodeStatusObject({ id: taskInstanceId, status: res?.data?.get_task_instance_data[0]?.current_status }));
+      dispatch(
+        updateNodeStatusObject({
+          id: taskInstanceId,
+          status: res?.data?.get_task_instance_data[0]?.current_status,
+        })
+      );
 
     } catch (error) {
       setIsCalculating(false);   
@@ -299,7 +289,6 @@ const useTSETaskControlPanel = (props) => {
     loadingInOut,
     isLoading,
     handleApiResponse,
-    executionStatus,
     handleMarkAsCompleted,
     isEdit,
     handleEditClick,
@@ -320,7 +309,8 @@ const useTSETaskControlPanel = (props) => {
     searchText,
     setSearchText,
     isCalculating,
-    taskDescription
+    taskDescription,
+    nodeStatus
   };
 };
 

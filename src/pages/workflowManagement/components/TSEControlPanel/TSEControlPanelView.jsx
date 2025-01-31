@@ -46,7 +46,7 @@ function TSETaskControlPanelView(props) {
     loadingInOut,
     isLoading,
     handleApiResponse,
-    executionStatus,
+    nodeStatus,
     handleMarkAsCompleted,
     isEdit,
     handleEditClick,
@@ -110,7 +110,7 @@ function TSETaskControlPanelView(props) {
         >
           <div
             className={
-              executionStatus === taskExecutionStatus.Success && !loadingInOut
+              nodeStatus === taskExecutionStatus.Success && !loadingInOut
                 ? classes.executionStatusBorder
                 : ""
             }
@@ -198,7 +198,7 @@ function TSETaskControlPanelView(props) {
               <div className={classes.leftPanelHeader} >
               { !isCanvasLocked &&
                 !loadingInOut &&
-                isEdit !== true && (
+                (isEdit !== true && nodeStatus !== taskExecutionStatus.Success) && (
                   <SaveDraftView
                     handleSaveDraftResponse={handleApiResponse}
                     setIsDiscard={() => {}}
@@ -207,7 +207,7 @@ function TSETaskControlPanelView(props) {
                 )}
               {!loadingInOut && !isCanvasLocked && (
                 <>
-                  {isEdit !== true ? (
+                  {(isEdit !== true && nodeStatus !== taskExecutionStatus.Success) ? (
                     <HvButtonWrapper {...AccessData.inputPanelAccess}
                       id={"Mark-Button"}
                       startIcon={<Check color={"atmo1"} />}
