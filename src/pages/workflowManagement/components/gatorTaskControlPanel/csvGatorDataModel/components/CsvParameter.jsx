@@ -13,17 +13,17 @@ import metaDataService from "@core/utilities/metaDataService";
 
 const styles = {
   parameterTable: css({
-    width: "360px",
+    width: "100%",
     backgroundColor: theme.colors.atmo1,
   }),
   parameterHeader: css({
-    width: "360px",
+    width: "100%",
     fontWeight: "bold",
     marginBottom: "8px",
     color: theme.colors.secondary,
   }),
   tableRow: css({
-    width: "360px",
+    width: "100%",
     border: `1px solid ${theme.colors.atmo4}`,
     borderRadius: "6px",
     marginBottom: "8px",
@@ -40,7 +40,7 @@ const styles = {
     color: defaultAppTheme.hv.palette.semantic.sema4,
   }),
   errorContainer: css({
-    width: "360px",
+    width: "100%",
     display: "flex",
     alignItems: "center",
     color: defaultAppTheme.hv.palette.semantic.sema4,

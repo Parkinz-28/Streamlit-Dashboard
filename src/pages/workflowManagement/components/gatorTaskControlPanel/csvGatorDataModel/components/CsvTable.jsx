@@ -8,7 +8,7 @@ import { useTranslation } from "react-i18next";
 
 const styles = {
   table: css({
-    width: "360px",
+    width: "100%",
     borderCollapse: "separate",
     borderSpacing: "0",
     tableLayout: "fixed",
@@ -34,7 +34,7 @@ const styles = {
     flexDirection: "column",
     alignItems: "center",
     justifyContent: "center",
-    width: "360px",
+    width: "100%",
     padding: "16px",
     border: `1px solid ${theme.colors.atmo4}`,
     borderRadius: "4px",

@@ -11,8 +11,7 @@ const styles = {
     overflowY: "auto",
   }),
   gridItem: css({
-    width: "360px",
-    marginRight: "16px",
+    width: "376px",
   }),
 };
 
