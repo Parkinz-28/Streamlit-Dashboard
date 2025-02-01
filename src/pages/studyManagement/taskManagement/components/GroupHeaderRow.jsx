@@ -7,13 +7,15 @@ import {
   HvDropDownMenu,
   HvTypography,
   HvStack,
+  theme,
 } from "@hitachivantara/uikit-react-core";
 import { Edit, Delete, Up, Down } from "@hitachivantara/uikit-react-icons";
 import { ICONS } from "@assets/icons/icons";
-import { columns } from "../constants";
+import { columns } from "../../components/constants";
 import { css } from "@emotion/react";
 import PropTypes from "prop-types";
 import { useTranslation } from "react-i18next";
+import useSnackBarService from "@core/utilities/useSnackBarService";
 import CreateEditGroupView from "@pages/studyManagement/groupManagement/components/dialogs/createEditGroupView";
 import DeleteGroupView from "@pages/studyManagement/groupManagement/components/dialogs/deleteGroupView";
 
@@ -38,6 +40,7 @@ function GroupHeaderRow({ group, expanded, setExpanded, onMoveGroup }) {
 
   const [showDeleteGroupConfirmation, setShowDeleteGroupConfirmation] = useState(false);
   const [showGroupActionDialog, setShowGroupActionDialog] = useState(null);
+  const { displayErrorSnackBar } = useSnackBarService();
   const tableHeaderRef = useRef(null);
   const tableHeaderNameRef = useRef(null);
 
@@ -59,10 +62,17 @@ function GroupHeaderRow({ group, expanded, setExpanded, onMoveGroup }) {
   }, []);
 
   const handleGroupActions = (action) => {
-    if (action === "edit") {
-      setShowGroupActionDialog({ isEdit: true });
-    } else if (action === "delete") {
-      setShowDeleteGroupConfirmation(true);
+    switch (action) {
+      case "edit":
+        setShowGroupActionDialog({ isEdit: true });
+        break;
+      case "delete":
+        if (group?.children.length > 0) {
+          displayErrorSnackBar(t("SnackBar.GroupDeletionError"));
+        } else {
+          setShowDeleteGroupConfirmation(true);
+        }
+        break;
     }
   };
 
@@ -82,7 +92,7 @@ function GroupHeaderRow({ group, expanded, setExpanded, onMoveGroup }) {
 
   const groupDropdownOptions = [
     { id: "edit", label: t("StudyManagement.EditGroupLabel"), icon: <Edit /> },
-    { id: "delete", label: t("StudyManagement.DeleteGroupLabel"), icon: <Delete color={"red"} /> },
+    { id: "delete", label: t("StudyManagement.DeleteGroupLabel"), icon: <Delete color={[theme.colors.brand, theme.colors.secondary]} /> },
   ];
   const isGroupInAllStudies = group.studyId === null;
 
@@ -147,7 +157,10 @@ function GroupHeaderRow({ group, expanded, setExpanded, onMoveGroup }) {
         <CreateEditGroupView
           onClose={() => setShowGroupActionDialog(null)}
           isEdit={showGroupActionDialog.isEdit}
-          groupId={group.id}
+          groupDetails={{
+            groupId: group.id,
+            groupName: group.name
+          }}
         />
       )}
     </>

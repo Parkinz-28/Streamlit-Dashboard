@@ -6,6 +6,7 @@ import {
   HvDialogContent,
   HvDialogActions,
   HvTypography,
+  theme
 } from "@hitachivantara/uikit-react-core";
 import { t } from "i18next";
 import { useMutation } from "@apollo/client";
@@ -13,18 +14,39 @@ import { Delete } from "@hitachivantara/uikit-react-icons";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { DELETE_STUDY_GROUP } from "@core/services/dataService/studyManagement/mutations";
 import PropTypes from "prop-types";
-import styles from "../../../styles";
 import { GET_GROUPS_AND_TASKS } from "@core/services/dataService/studyManagement/queries";
+import { css } from "@emotion/css";
+
+const styles = {
+  groupDialogPopUp: css({
+    "& .HvDialog-paper": {
+      width: "500px",
+      borderRadius: 4,
+    },
+    "& .HvDialog-closeButton": {
+      display: "none",
+    },
+  }),
+  groupActionContentStyle: css({
+    padding: "0px 16px 16px 26px",
+  }),
+  actionButtons: css({
+    color: theme.colors.atmo1,
+  }),
+};
 
 const DeleteGroupView = ({ onClose, groupId }) => {
 
   const { displaySuccessSnackBar, displayErrorSnackBar } = useSnackBarService();
-  const classes = styles();
 
   const [deleteStudyGroup] = useMutation(DELETE_STUDY_GROUP,{
     fetchPolicy: 'no-cache',
     onError: () => {
-      displayErrorSnackBar(t("StudyManagement.ErrorMsgGroupDelete"))
+      displayErrorSnackBar(t("SnackBar.DeleteGroupErrorMessage"))
+    },
+    onCompleted: () => {
+      displaySuccessSnackBar(t("SnackBar.GroupDeletedSuccessMessage"))
+      handleCancelDialog();
     },
     refetchQueries: [GET_GROUPS_AND_TASKS]
   });
@@ -34,11 +56,8 @@ const DeleteGroupView = ({ onClose, groupId }) => {
       variables: {
         "study_resource_group_id": groupId
       }
-    }).then(() => {
-      displaySuccessSnackBar(t("StudyManagement.GroupDeleted"))
-      handleCancelDialog();
-    })
-  }
+    });
+  };
 
   const handleCancelDialog = () => {
     onClose();
@@ -50,7 +69,7 @@ const DeleteGroupView = ({ onClose, groupId }) => {
       id="deleteGroupDialog"
       open={true}
       onClose={handleCancelDialog}
-      className={`${classes.groupDialogPopUp} ${classes.dialogStyle}`}
+      className={styles.groupDialogPopUp}
     >
         <HvDialogTitle
           id="config-title"
@@ -58,26 +77,26 @@ const DeleteGroupView = ({ onClose, groupId }) => {
         >
           {t("StudyManagement.DeleteGroup")}
         </HvDialogTitle>
-        <HvDialogContent id="editGroupActionsDialog" className={classes.groupActionContentStyle}>
+        <HvDialogContent id="editGroupActionsDialog" className={styles.groupActionContentStyle}>
             <HvTypography>
               {t("StudyManagement.DeleteGroupMsg")}
             </HvTypography>
         </HvDialogContent>
 
-          <HvDialogActions className={classes.actionButtons}>
+          <HvDialogActions className={styles.actionButtons}>
             <HvButton
               id="cancel"
               variant="secondaryGhost"
               onClick={handleCancelDialog}
             >
-              {t("Cancel")}
+              {t("Buttons.CancelBtnLabel")}
             </HvButton>
             <HvButton
               id="delete"
               variant="negative"
               onClick={handleDeleteGroup}
             >
-              {t("Delete")}
+              {t("Buttons.DeleteBtnLabel")}
             </HvButton>
           </HvDialogActions>
     </HvDialog>

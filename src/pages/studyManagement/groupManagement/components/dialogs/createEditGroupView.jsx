@@ -7,11 +7,12 @@ import {
   HvDialogContent,
   HvDialogActions,
   HvGrid,
+  theme
 } from "@hitachivantara/uikit-react-core";
 import { t } from "i18next";
 import { useMutation, useQuery } from "@apollo/client";
 import { defaultAppStyles } from "@core/themes/defaultAppStyles";
-import { Add, Group } from "@hitachivantara/uikit-react-icons";
+import { Add } from "@hitachivantara/uikit-react-icons";
 import { useForm, Controller } from "react-hook-form";
 import {
   INVALID,
@@ -22,16 +23,46 @@ import { yupResolver } from "@hookform/resolvers/yup";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { CREATE_STUDY_GROUP, UPDATE_STUDY_GROUP } from "@core/services/dataService/studyManagement/mutations";
 import PropTypes from "prop-types";
-import styles from "@pages/studyManagement/styles";
+import { ICONS } from "@assets/icons/icons";
 import { GET_GROUPS_AND_TASKS } from "@core/services/dataService/studyManagement/queries";
+import { NoSpecialCharacterAndNumberStartRegex } from "@core/utilities/regex";
+import { css } from "@emotion/css";
 
-const CreateEditGroupView = ({ onClose, isEdit, studyId, groupId }) => {
+const styles = {
+  createGroupDialogPopUp: css({
+    "& .HvDialog-paper": {
+      width: "500px",
+      maxHeight: "95%",
+      borderRadius: 4,
+    },
+    "& .HvDialog-closeButton": {
+      display: "none",
+    },
+  }),
+  editGroupDialogPopUp: css({
+    "& .HvDialog-paper": {
+      width: "500px",
+      maxHeight: "95%",
+      borderRadius: 4,
+    },
+  }),
+  groupActionContentStyle: css({
+    padding: "0px 16px 16px 16px",
+  }),
+  actionStyle: css({
+    borderTop: `1px solid ${theme.colors.atmo2}`,
+  }),
+  dialogTitle: css({
+    padding: 16,
+  }),
+};
+
+const CreateEditGroupView = ({ onClose, isEdit, studyId, groupDetails }) => {
 
   const { displaySuccessSnackBar, displayErrorSnackBar } = useSnackBarService();
-  const classes = styles(isEdit);
   const appStyles = defaultAppStyles;
 
-  // only calling this query to get the max gorup orer index
+  // only calling this query to get the max group order index
   const { data: taskGroupsData } = useQuery(
     GET_GROUPS_AND_TASKS,
     { variables: { studyId } }
@@ -39,32 +70,43 @@ const CreateEditGroupView = ({ onClose, isEdit, studyId, groupId }) => {
   // figuring out what order index to attribute to the new group
   const maxGroupOrderIndex = useMemo(() => taskGroupsData?.view_study_groups[taskGroupsData?.view_study_groups.length - 1]?.orderby || 1, [taskGroupsData]);
 
-  const [createNewGroup] = useMutation(CREATE_STUDY_GROUP,{
-    fetchPolicy: 'network-only',
+  const [createNewGroup] = useMutation(CREATE_STUDY_GROUP, {
+    fetchPolicy: "network-only",
     onError: (error) => {
-      if(error.message === t("StudyManagement.GroupNameConstraintViolation")){
-        displayErrorSnackBar(t("StudyManagement.Group_UniquenessViolationMsg"));
-      }
-      displayErrorSnackBar(t("StudyManagement.NewGroupFailureToast"));
+      handleGroupCreateUpdateFailureMsg(error);
     },
-    refetchQueries: [GET_GROUPS_AND_TASKS]
-  },
-);
+    onCompleted: () => {
+      displaySuccessSnackBar(t("SnackBar.NewGroupSuccess"));
+      handleCancelDialog();
+    },
+    refetchQueries: [GET_GROUPS_AND_TASKS],
+  });
   const [updateGroupName] = useMutation(UPDATE_STUDY_GROUP,{
     fetchPolicy: 'network-only',
-    onError: () => {
-      displayErrorSnackBar(t("StudyManagement.EditGroupFailureToast"));
+    onError: (error) => {
+      handleGroupCreateUpdateFailureMsg(error);
+    },
+    onCompleted: () => {
+      displaySuccessSnackBar(t("SnackBar.EditGroupSuccess"));
+      handleCancelDialog();
     },
     refetchQueries: [GET_GROUPS_AND_TASKS]
   });
 
+  const handleGroupCreateUpdateFailureMsg = (error) => {
+    if (error.message === t("StudyManagement.GroupNameConstraintViolation")) {
+      displayErrorSnackBar(t("SnackBar.GroupUniquenessViolation"));
+    } else {
+      displayErrorSnackBar(t("SnackBar.NewGroupFailure"));
+    }
+  };
 
   let schemaDetails = {
     groupName: yup
       .string()
       .required(t("StudyManagement.GroupTitleReqMessage"))
       .max(50, t("StudyManagement.GroupLimitErrMessage"))
-      .matches(/^[A-Za-z][A-Za-z0-9 ]*$/, t("StudyManagement.NoSpecialCharacterErrMessage"))
+      .matches(NoSpecialCharacterAndNumberStartRegex, t("StudyManagement.NoSpecialCharacterErrMessage"))
       .trim(),
   };
 
@@ -100,19 +142,12 @@ const CreateEditGroupView = ({ onClose, isEdit, studyId, groupId }) => {
     if(isEdit){
       await updateGroupName({
         variables: {
-          "study_resource_group_id": groupId,
+          "study_resource_group_id": groupDetails.groupId,
           "study_resource_group": {
             "name": group.groupName
           }
         }
-      }).then(() => {
-        displaySuccessSnackBar(t("StudyManagement.EditGroupSuccessToast"))
-        handleCancelDialog();
-      })
-      .catch(() => {
-        onClose();
-      })
-
+      });
     }else{
       createNewGroup({
         variables: {
@@ -122,14 +157,7 @@ const CreateEditGroupView = ({ onClose, isEdit, studyId, groupId }) => {
             "name": group.groupName
           }]
         }
-      })
-      .then(() =>{
-        displaySuccessSnackBar(t("StudyManagement.NewGroupSuccessToast"))
-        handleCancelDialog();
-      })
-      .catch(() => {
-        onClose();
-      })
+      });
     }
   }
 
@@ -139,16 +167,16 @@ const CreateEditGroupView = ({ onClose, isEdit, studyId, groupId }) => {
       id="groupActionDialog"
       open={true}
       onClose={handleCancelDialog}
-      className={classes.groupActionDialogPopUp}
+      className={isEdit ? styles.editGroupDialogPopUp : styles.createGroupDialogPopUp}
     >
       <form
         onSubmit={handleSubmit(onSubmit)}
         autoComplete="off"
       >
-        <HvDialogTitle id="config-title" customIcon={ isEdit? <Group/> : <Add />}>
-          { isEdit ? t("StudyManagement.EditGroup") : t("StudyManagement.GroupName")}
+        <HvDialogTitle id="config-title" className={styles.dialogTitle} customIcon={ isEdit? <img alt="folder-icon" src={ICONS.FOLDER} /> : <Add />}>
+          { isEdit ? t("StudyManagement.GroupTitle") : t("StudyManagement.NewGroupTitle")}
         </HvDialogTitle>
-        <HvDialogContent id="newGroupDialog" className={classes.groupActionContentStyle}>
+        <HvDialogContent id="newGroupDialog" className={styles.groupActionContentStyle}>
           <HvGrid item>
             <Controller
               control={control}
@@ -165,6 +193,7 @@ const CreateEditGroupView = ({ onClose, isEdit, studyId, groupId }) => {
                   placeholder={t("Placeholders.DescriptionAreaPlaceHolder")}
                   type="text"
                   disableClear
+                  defaultValue={isEdit ? groupDetails.groupName : ""}
                   status={parseStatus(name)}
                   statusMessage={parseStatusMessage(name)}
                   onChange={(e) => {
@@ -179,16 +208,16 @@ const CreateEditGroupView = ({ onClose, isEdit, studyId, groupId }) => {
             />
           </HvGrid>
         </HvDialogContent>
-        <HvDialogActions className={classes.actionStyle}>
+        <HvDialogActions className={styles.actionStyle}>
           { !isEdit ? <HvButton
             id="cancel"
             variant="secondaryGhost"
             onClick={handleCancelDialog}
           >
-            {t("Cancel")}
+            {t("Buttons.CancelBtnLabel")}
           </HvButton> : null }
           <HvButton id="apply" variant="primary" type="submit" onClick={handleSubmit}>
-            {t("Submit")}
+            {t("Buttons.SubmitBtnLabel")}
           </HvButton>
         </HvDialogActions>
       </form>
@@ -198,13 +227,9 @@ const CreateEditGroupView = ({ onClose, isEdit, studyId, groupId }) => {
 
 CreateEditGroupView.propTypes = {
   onClose: PropTypes.func, 
-  groupId: PropTypes.number,
+  groupDetails: PropTypes.object,
   isEdit: PropTypes.bool, 
   studyId: PropTypes.number,
-};
-
-CreateEditGroupView.defaultProps = {
-  isEdit: false,
 };
 
 export default CreateEditGroupView;

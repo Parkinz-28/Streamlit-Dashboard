@@ -182,6 +182,8 @@ import MMnTControlPanelDisabledIcon from "./MMnTExecutionPanelDisabledIcon.svg";
 import TimeIcon from "./TimeIcon.svg";
 import NoBorderAggregatorNode from "./NoBorderAggregatorNode.svg";
 import NoBorderComputingTask from "./NoBorderComputingTask.svg";
+import Wrench from "./Wrench.svg";
+import Folder from "./Folder.svg"
 
 export const ICONS = {
   NOPARAMETERS: NoParameters,
@@ -367,5 +369,7 @@ export const ICONS = {
   MMnTCONTROL_PANEL_DISABLED_ICON : MMnTControlPanelDisabledIcon,
   TIMEICON: TimeIcon,
   NOBORDERAGGREGATORNODE: NoBorderAggregatorNode,
-  NOBORDERCOMPUTINGTASK: NoBorderComputingTask
+  NOBORDERCOMPUTINGTASK: NoBorderComputingTask,
+  WRENCH: Wrench,
+  FOLDER: Folder
 };

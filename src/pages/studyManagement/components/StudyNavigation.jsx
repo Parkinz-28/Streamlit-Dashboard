@@ -13,7 +13,7 @@ const styles = {
   navigationWidth: css({
     width: "250px",
   }),
-}
+};
 
 const NAV_CONFIG = [
   { type: 'templates', label: 'Templates', icon: <img alt={'templates'} src={ICONS.TEMPLATE} /> },

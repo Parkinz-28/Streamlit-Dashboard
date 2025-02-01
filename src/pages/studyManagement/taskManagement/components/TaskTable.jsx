@@ -1,19 +1,28 @@
 import React, { useMemo } from "react";
-import {  HvLoading, HvTableContainer, HvTable } from "@hitachivantara/uikit-react-core";
+import {  HvLoading, HvTableContainer, HvTable, HvGrid } from "@hitachivantara/uikit-react-core";
 import TaskTableView from "./TaskTableView";
 import { GET_GROUPS_AND_TASKS } from "@core/services/dataService/studyManagement/queries";
 import { useMutation, useQuery } from "@apollo/client";
 import { useTranslation } from "react-i18next";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { UPDATE_STUDY_GROUP_ORDER } from "@core/services/dataService/studyManagement/mutations";
-import { STUDY_MANAGEMENT } from "@core/constants";
 import PropTypes from "prop-types";
-import styles from "../../styles";
 import { applySearchOnTaskNames, processGroupData } from "../utils";
+import { css } from "@emotion/css";
+
+const styles = {
+  centerLoading: css({
+    height: "calc(100% - 50px)",
+    width: "calc(100% - 50px)",
+  }),
+  tableContainer: css({
+    padding: "0px 16px",
+    borderTop: "none",
+  }),
+};
 
 const TaskTable = ({ studyId, searchTerm }) => {
 
-  const classes = styles();
   const { t } = useTranslation();
   const { displaySuccessSnackBar, displayErrorSnackBar } = useSnackBarService();
 
@@ -30,22 +39,24 @@ const TaskTable = ({ studyId, searchTerm }) => {
     {
       fetchPolicy: "no-cache",
       onError: () => {
-        displayErrorSnackBar(t("StudyManagement.UpdateGroupOrderFailureToast"));
+        displayErrorSnackBar(t("SnackBar.UpdateGroupOrderFailure"));
       },
       onCompleted: () => {
-        displaySuccessSnackBar(t("StudyManagement.UpdateGroupOrderSuccessToast"));
+        displaySuccessSnackBar(t("SnackBar.UpdateGroupOrderSuccess"));
       }
     }, 
   );
 
   const groups = useMemo(() => taskGroupsData?.view_study_groups.map(data => processGroupData(data)), [taskGroupsData]);
   const filteredGroups = useMemo(() => applySearchOnTaskNames(groups, searchTerm), [groups, searchTerm]);
+
+  // function to move the group up or down
   const onMoveGroup = async (rowId, direction) => {
     const rowIndex = groups.findIndex((row) => row.id === rowId);
     if (rowIndex === -1) return;
 
     const swapIndex = direction === "up" ? rowIndex - 1 : rowIndex + 1;
-    if ((swapIndex <= -1 || swapIndex >= groups.length) || groups[swapIndex]?.name === STUDY_MANAGEMENT.GENERAL) return;
+    if ((swapIndex <= -1 || swapIndex >= groups.length) || groups[swapIndex]?.studyId === null) return;
 
     const newData = [...groups];
     const tempRow = newData[rowIndex];
@@ -65,11 +76,11 @@ const TaskTable = ({ studyId, searchTerm }) => {
   };
 
   return (
-    <div className={classes.tableView}>
+    <HvGrid container spacing={0} sm={12}>
       {loading ? (
-        <HvLoading className={classes.centerLoading} />
+        <HvLoading className={styles.centerLoading} />
       ) : (
-        <HvTableContainer className={classes.tableContainer}>
+        <HvTableContainer className={styles.tableContainer}>
           <HvTable variant="listrow">
             {filteredGroups.map((group) => (
               <TaskTableView
@@ -81,7 +92,7 @@ const TaskTable = ({ studyId, searchTerm }) => {
           </HvTable>
         </HvTableContainer>
       )}
-    </div>
+    </HvGrid>
   );
 };
 
