@@ -8,6 +8,7 @@ import {
     HvTypography,
     HvEmptyState,
     theme,
+    HvLoading
 } from "@hitachivantara/uikit-react-core";
 import { t } from "i18next";
 import {EDIT_TEMPLATE_POPUP, DELETE_TEMPLATE_POPUP, PENDING_VISIBILITY, PENDING_PUBLIC, PRIVATE, PENDING_APPROVAL } from '@core/constants';
@@ -127,9 +128,21 @@ const styles = {
         bottom: "0px",
         width: "calc(100% - 5px)",
     }),
+    centerLoading: css({
+       margin: "auto"
+    }),
 };
 
-const TemplateCard = ({ templateData, search, handleClick, handleToggle, editTemplatePopup, previousValueID, containerRef }) => {
+const TemplateCard = ({
+  templateData,
+  search,
+  handleClick,
+  handleToggle,
+  editTemplatePopup,
+  previousValueID,
+  containerRef,
+  loadingdata,
+}) => {
     const classes = styles;
 
     // Extracting the ternary operation into a variable for better readability and to avoid sonar error
@@ -139,6 +152,7 @@ const TemplateCard = ({ templateData, search, handleClick, handleToggle, editTem
             icon={<Info />}
         />
     ) : null;
+
     const { userRolePermissions } =  useControlPermissionService();
     const { isStandard, isAdministrator } = userRolePermissions;
     const nodeDataList = (value)=>{
@@ -153,66 +167,80 @@ const TemplateCard = ({ templateData, search, handleClick, handleToggle, editTem
     const isCreator = (status) =>{
       return status === PENDING_PUBLIC || status === PRIVATE
     }
+
+    const renderContent = () => {
+      if (loadingdata) {
+        return <HvLoading className={classes.centerLoading} />;
+      }
+    
+      if (templateData?.length > 0) {
+        return (
+          <HvContainer ref={containerRef} className={classes.container}>
+            {templateData?.map((data, index) => (
+              <HvContainer key={data?.template_id} className={classes.templateMain} id={"templateCard-" + index}>
+                <HvTypography
+                  id={"template-flag-" + index}
+                  className={
+                    PENDING_VISIBILITY.includes(data.status)
+                      ? classes.privateFlag
+                      : classes.publicFlag
+                  }
+                >
+                  {data.status}
+                </HvTypography>
+                <img className={classes.templateIcon} alt="" src={ICONS.TEMPLATEICON} />
+                <div className={classes.bottomSection}>
+                  <div className={classes.templateNameContainer}>
+                    <HvTypography
+                      id={"template-title-" + index}
+                      variant="label"
+                      className={classes.templateName}
+                    >
+                      {data?.template_name}
+                    </HvTypography>
+                  </div>
+                  <div>
+                    <HvTooltip
+                      id={"template-desctiption-" + index}
+                      placement="right"
+                      className={classes.tooltipValue}
+                      title={<HvTypography>{data?.template_desc}</HvTypography>}
+                    >
+                      <img id={"template-infoicon-" + index} alt="" src={ICONS.INFO} />
+                    </HvTooltip>
+                  </div>
+                  <HvDropDownMenuWrapper
+                    {...AccessData.templateMoreOption}
+                    accessType={AccessType.visibility}
+                    orAccess={(isStandard && isCreator(data?.status))}
+                    placement="left"
+                    classes={{ root: classes.root }}
+                    disablePortal
+                    dataList={nodeDataList(data)}
+                    id={"template-dropdownmenu-" + index}
+                    expanded={
+                      editTemplatePopup === false &&
+                      previousValueID === index
+                    }
+                    onClick={(e, item) => {
+                      handleClick(e, item, data);
+                    }}
+                    onToggle={(e) => handleToggle(e, index)}
+                  />
+                </div>
+              </HvContainer>
+            ))}
+          </HvContainer>
+        );
+      }
+    
+      return emptyStateComponent;
+    };
+    
     return (
-        <>
-            {
-                templateData?.length > 0
-                    ? <HvContainer ref={containerRef} className={classes.container}>
-                        {templateData?.map((data, index) => (
-                            <HvContainer key={data?.template_id} className={classes.templateMain} id={"templateCard-"+ index}>
-                                <HvTypography 
-                                id = {"template-flag-"+ index}
-                                className={
-                                    PENDING_VISIBILITY.includes(data.status)
-                                        ? classes.privateFlag
-                                        : classes.publicFlag
-                                }>
-                                    {data.status}
-                                </HvTypography>
-                                <img className={classes.templateIcon} alt="" src={ICONS.TEMPLATEICON} />
-                                <div className={classes.bottomSection}>
-                                    <div className={classes.templateNameContainer}>
-                                        <HvTypography
-                                            id={"template-title-"+ index}
-                                            variant="label"
-                                            className={classes.templateName}
-                                        >
-                                            {data?.template_name}
-                                        </HvTypography>
-                                    </div>
-                                    <div>
-                                    <HvTooltip
-                                        id={"template-desctiption-"+ index}
-                                        placement="right"
-                                        className={classes.tooltipValue}
-                                        title={<HvTypography>{data?.template_desc}</HvTypography>}
-                                    >
-                                        <img id={"template-infoicon-"+ index} alt="" src={ICONS.INFO} />
-                                    </HvTooltip>
-                                    </div>
-                                    <HvDropDownMenuWrapper {...AccessData.templateMoreOption} accessType={AccessType.visibility}
-                                        orAccess={(isStandard && isCreator(data?.status))}
-                                        placement="left"
-                                        classes={{ root: classes.root }}
-                                        disablePortal
-                                        dataList={nodeDataList(data)}
-                                        id = {"template-dropdownmenu-"+ index}
-                                        expanded={
-                                            editTemplatePopup === false &&
-                                            previousValueID === index
-                                        }
-                                        onClick={(e, item) => {
-                                            handleClick(e, item, data);
-                                        }}
-                                        onToggle={(e) => handleToggle(e, index)}
-                                    />
-                                </div>
-                            </HvContainer>
-                        ))}
-                    </HvContainer>
-                    : emptyStateComponent
-            }
-        </>
+      <>
+        {renderContent()}
+      </>
     );
 };
 
@@ -228,6 +256,7 @@ TemplateCard.propTypes = {
     handleClick: PropTypes.func.isRequired,
     handleToggle: PropTypes.func.isRequired,
     editTemplatePopup: PropTypes.bool.isRequired,
+    loadingdata: PropTypes.bool.isRequired,
     previousValueID: PropTypes.number,
     containerRef: PropTypes.oneOfType([
         PropTypes.func,

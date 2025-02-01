@@ -42,6 +42,7 @@ function TemplateMainPage() {
   const styles = {
     flexContainer: {
       display: 'flex',
+      height: "calc(100% - 64px)"
     },
     contentContainer: {
       display: 'flex',
@@ -78,6 +79,7 @@ function TemplateMainPage() {
             handleToggle={handleToggle}
             search={search}
             containerRef={containerRef}
+            loadingdata={loadingdata}
           />
         </div>
 
