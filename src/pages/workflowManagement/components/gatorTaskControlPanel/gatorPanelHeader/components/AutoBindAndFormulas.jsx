@@ -1,5 +1,4 @@
-import React from "react";
-import { useState } from "react";
+import { React,useState, useEffect } from "react";
 import { ICONS } from "@assets/icons/icons";
 import { useTranslation } from 'react-i18next';
 import { AccessData } from "@core/controlAccessIds";
@@ -9,25 +8,33 @@ import FormulasWindow from "@components/formulaDialog/FormulasWindow";
 import PropTypes from "prop-types";
 import { css } from '@emotion/css';
 import { theme } from "@hitachivantara/uikit-react-core";
-
-const styles = {
-  formulaButtonStyleGenerated: css({
-    backgroundColor: theme.colors.neutral_20 ,
-  }),
-  formulaIconStyle: css({
-    margin: "0px 10px",
-  }),
-  buttonIcon: css({
-    "& .HvButton-startIcon":{
-      minWidth:"32px",
-    },
-  })
-}
-
+import { Function } from "@hitachivantara/uikit-react-icons";
 function AutoBindAndFormulas({
   readOnly,
   autoBindClickHandler,
+  isInputsHasAnyValidationErrors
 }) {
+
+  const styles = {
+    formulaButtonStyleGenerated: css({
+      backgroundColor: theme.colors.neutral_20,
+    }),
+    buttonIcon: css({
+      "& .HvButton-startIcon": {
+        minWidth: "32px",
+      },
+    }),
+    responsiveButton: css({
+      "@media (max-width: 1300px)": {
+        ".buttonText": {
+          display: "none"
+        }
+      }
+    }),
+    buttonText: css({
+      display: "inline"
+    })
+  }
 
   const InputMetadata = useSelector((state) => state.gatorStore.InputMetadata);
   const isFormulaGenerated = InputMetadata?.formulas?.parameters?.length;
@@ -37,7 +44,21 @@ function AutoBindAndFormulas({
   const classes = styles;
 
   const [openFormulaDialog, setOpenFormulaDialog] = useState(false);
+  const [isIconOnly, setIsIconOnly] = useState(isInputsHasAnyValidationErrors && window.innerWidth < 1300);
 
+  // Function to update the state based on screen width
+  const handleResize = () => {
+    isInputsHasAnyValidationErrors && setIsIconOnly(window.innerWidth < 1300);
+  };
+
+  // Set up event listener for screen resize 
+  useEffect(() => {
+    window.addEventListener("resize", handleResize);
+    isInputsHasAnyValidationErrors && handleResize();
+    return () => {
+      window.removeEventListener("resize", handleResize);
+    };
+  }, [isInputsHasAnyValidationErrors]);
 
   const handleFormulasButtonClick = () => {
     setOpenFormulaDialog(true)
@@ -50,30 +71,28 @@ function AutoBindAndFormulas({
         onClick={() => autoBindClickHandler()}
         variant="secondaryGhost"
         startIcon={<img alt="" src={ICONS.AUTOBIND} />}
-        className={classes.buttonIcon}
+        className={`${classes.buttonIcon} ${isInputsHasAnyValidationErrors && classes.responsiveButton}`}
+        onlyIcon={isIconOnly}
+        title={t("ControlPanel.AutoBind")}
       >
-        {t("ControlPanel.AutoBind")}
+        <span className={`${classes.buttonText} buttonText`}>{t("ControlPanel.AutoBind")}</span>
       </HvButtonWrapper>
       {isFormulasRequired !== false && (
         <>
           <HvButtonWrapper {...AccessData.inputPanelAccess}
             id="formula-btn"
             onClick={handleFormulasButtonClick}
-            variant={isFormulaGenerated? "primaryGhost":"secondaryGhost"}
-            className={isFormulaGenerated? `${classes.formulaButtonStyleGenerated} ${classes.buttonIcon}` : classes.buttonIcon}
+            variant={isFormulaGenerated ? "primaryGhost" : "secondaryGhost"}
+            className={isFormulaGenerated ? `${classes.formulaButtonStyleGenerated} ${classes.buttonIcon} ${isInputsHasAnyValidationErrors && classes.responsiveButton}` : `${classes.buttonIcon} ${isInputsHasAnyValidationErrors && classes.responsiveButton}`}
+            onlyIcon={isIconOnly}
+            title={t("Global.Formulas")}
             startIcon={
-              <img
-                alt=""
-                src={
-                  isFormulaGenerated
-                    ? ICONS.FORMULAICONEXECUTED
-                    : ICONS.FORMULAICON
-                }
-                className={classes.formulaIconStyle}
+              <Function
+                color={isFormulaGenerated && theme.colors.primary}
               />
             }
           >
-            {t("Global.Formulas")}
+            <span className={`${classes.buttonText} buttonText`}>{t("Global.Formulas")}</span>
           </HvButtonWrapper>
           {openFormulaDialog && (
             <FormulasWindow
@@ -93,5 +112,6 @@ export default React.memo(AutoBindAndFormulas);
 
 AutoBindAndFormulas.propTypes = {
   readOnly: PropTypes.bool,
-  autoBindClickHandler: PropTypes.func
+  autoBindClickHandler: PropTypes.func,
+  isInputsHasAnyValidationErrors: PropTypes.bool
 }
