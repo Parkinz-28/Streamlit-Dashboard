@@ -1,4 +1,4 @@
-import { React,useState, useEffect } from "react";
+import React,{ useState, useEffect } from 'react';
 import { ICONS } from "@assets/icons/icons";
 import { useTranslation } from 'react-i18next';
 import { AccessData } from "@core/controlAccessIds";
@@ -109,7 +109,6 @@ function AutoBindAndFormulas({
 }
 
 export default React.memo(AutoBindAndFormulas);
-
 AutoBindAndFormulas.propTypes = {
   readOnly: PropTypes.bool,
   autoBindClickHandler: PropTypes.func,
