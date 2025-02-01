@@ -8,10 +8,9 @@ import { useTranslation } from "react-i18next";
 
 const styles = {
   table: css({
-    width: "100%",
+    width: "360px",
     borderCollapse: "separate",
     borderSpacing: "0",
-    margin: "10px 0",
     tableLayout: "fixed",
     border: `1px solid ${defaultAppTheme.hv.palette.accent.acce7}`,
     borderRadius: "8px",
@@ -23,17 +22,19 @@ const styles = {
     padding: "8px 16px",
     textAlign: "left",
     borderBottom: `1px solid ${defaultAppTheme.hv.palette.accent.acce7}`,
+    wordBreak: "break-word",
   }),
   tableCell: css({
     padding: "10px 16px",
     borderBottom: `1px solid ${defaultAppTheme.hv.palette.accent.acce7}`,
+    wordBreak: "break-word",
   }),
   noDataContainer: css({
     display: "flex",
     flexDirection: "column",
     alignItems: "center",
     justifyContent: "center",
-    width: "100%",
+    width: "360px",
     padding: "16px",
     border: `1px solid ${theme.colors.atmo4}`,
     borderRadius: "4px",

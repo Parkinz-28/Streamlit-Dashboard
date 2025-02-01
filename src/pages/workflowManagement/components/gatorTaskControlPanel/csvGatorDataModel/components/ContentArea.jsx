@@ -7,8 +7,12 @@ import { HvContainer, HvGrid } from "@hitachivantara/uikit-react-core";
 const styles = {
   contentArea: css({
     flex: 1,
-    padding: "2px 16px",
+    padding: "16px",
     overflowY: "auto",
+  }),
+  gridItem: css({
+    width: "360px",
+    marginRight: "16px",
   }),
 };
 
@@ -22,10 +26,10 @@ const ContentArea = ({
   onInputChange,
 }) => {
   return (
-    <HvContainer className={styles.contentArea}>
+    <HvContainer className={styles.contentArea} disableGutters>
       <HvGrid container spacing={2}>
         {parameters.map((param, paramIndex) => (
-          <HvGrid key={param.key} item xs={12} sm={6} md={4}>
+          <HvGrid key={param.key} item className={styles.gridItem}>
             <CsvParameter
               param={param}
               columnKey={selectedColumn.key}
