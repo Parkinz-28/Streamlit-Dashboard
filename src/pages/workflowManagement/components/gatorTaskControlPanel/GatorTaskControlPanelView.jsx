@@ -80,6 +80,7 @@ function GatorTaskControlPanelView(props) {
     updateModifiedTag,
     searchTerm,
     setSearchTerm,
+    blocker
   } = useGatorTaskControlPanel(props);
 
   const classes = styles;
@@ -130,6 +131,7 @@ function GatorTaskControlPanelView(props) {
           updateModifiedTag={updateModifiedTag}
           searchTerm={searchTerm}
           setSearchTerm={setSearchTerm}
+          blocker={blocker}
         />
         <>
           {isLoading && <HvLoading className={classes.loader} />}

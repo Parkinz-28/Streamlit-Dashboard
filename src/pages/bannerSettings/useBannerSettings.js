@@ -14,6 +14,7 @@ import { useNavigate } from "react-router-dom";
 import ROUTECONSTANT from "@core/routeConstants";
 import { convertYYYMMDDFormat, convertTime, formatEndTime } from "@pages/Utilities/banner.utils";
 import { setBannerPageDirty } from "@pages/workflowManagement/components/store/workspaceSlice";
+import { useBlocker } from "react-router-dom";
 
 const useBannerSettings = () => {
   const { t } = useTranslation();
@@ -36,6 +37,11 @@ const useBannerSettings = () => {
   const [bannerSetting] = useMutation(UPDATE_BANNER_SETTINGS);
   const isBannerDirty = useSelector((state) => state.workspaceStore.IsBannerSettingDirty);
   const loading = loadingDetails && loadingType;
+
+  const blocker = useBlocker(
+    ({currentLocation, nextLocation}) =>
+      isBannerDirty && currentLocation.pathname !== nextLocation.pathname
+  );
 
   useEffect(() => {
     getBannerDetailsOutput();
@@ -278,10 +284,20 @@ const useBannerSettings = () => {
       shouldValidate: true,
     });
   };
+
+  const handleSaveConfirmation = async () => {
+    await handleSubmit(onSubmit)();
+    blocker.proceed();
+  };
+
+  const handleDiscardConfirmation = () => {
+    blocker.proceed();
+  }
+
   return {
     updatedBanner, loading, updatedTypes, controlerName, handleTypeChange,
     handleSwitch, handleTimeChange, inputBlur, onSubmit, handleSubmit, errors, bannerTextOnChange,
-    datePickerChange, control, redirectToHome
+    datePickerChange, control, redirectToHome, blocker, handleSaveConfirmation, handleDiscardConfirmation
   }
 }
 export default useBannerSettings;

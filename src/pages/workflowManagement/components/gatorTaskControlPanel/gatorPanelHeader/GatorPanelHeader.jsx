@@ -171,7 +171,8 @@ handleConfirmationModal,
 updateModifiedTag,
 resetAggregatorTable,
 searchTerm,
-setSearchTerm
+setSearchTerm,
+blocker
 }) {
   const { t } = useTranslation();
   const classes = styles;
@@ -227,7 +228,7 @@ setSearchTerm
   let renderIcon = pulledStatusEqualityCheck(pulledStatus, integratorStatus.Latest) ? ICONS.PUBLISHED : icon;
   let isAggregator = pulledStatusEqualityCheck(selectedTaskNodeDetails?.type, taskNodeTypes.aggregator);
 
-  const { displayResetConfirmation } = useConfirmationService();
+  const { displaySaveConfirmation, displayResetConfirmation } = useConfirmationService();
 
   const openResetConfirmation = () => {
     displayResetConfirmation({ titleId: "ControlPanel.ResetAggregatorTitle", message: "ControlPanel.ResetAggregatorConfirmation", submitButtonText: "ControlPanel.Reset", onSubmitCallBackFn: () => { handleResetButton(); }});
@@ -398,6 +399,21 @@ setSearchTerm
     const renderIfViewer = isAggregator ? renderDropdown() : <></>;
     return isViewerRole ? renderIfViewer : !isProjectArchived && renderDropdown();
   };
+
+  const handleSaveConfirmation = async () => {
+    try {
+      await toggleEdit(false);
+      if (blocker.state === "blocked") {
+        blocker.proceed()
+      }
+    } catch (error) {
+      blocker.reset();
+    }
+  };
+
+  const handleDiscardConfirmation = () => {
+    blocker.proceed();
+  }
 
   return(
     <HvContainer className={classes.panelHeader}>
@@ -627,6 +643,10 @@ setSearchTerm
           </HvButton>
         </HvTooltip>
         </div>
+        {blocker.state === "blocked" ? (
+            displaySaveConfirmation({ message: t("SnackBar.StandardizeConfirmationPopup"), onSubmitCallBackFn: () => { handleDiscardConfirmation() }, onSaveCallBackFn: handleSaveConfirmation,
+            onCloseCallBackFn: () => { blocker.reset()}})
+      ) : null}
       </div>
       {openNewDataView && pulledStatus === integratorStatus.Outdated &&
         <NewDataDialogView

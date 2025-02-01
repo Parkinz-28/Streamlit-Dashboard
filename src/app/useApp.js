@@ -1,7 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { useDispatch } from "react-redux";
 import { useMsal } from "@azure/msal-react";
-import { useNavigate } from "react-router-dom";
 import { useLazyQuery, useQuery } from "@apollo/client";
 import { handleLogout, getToken } from "@core/services/authService/authService";
 import { GET_USER_ROLE_PRIVILEGES } from "@core/services/dataService/role/queries";
@@ -40,7 +39,6 @@ const useApp = () => {
     given_name: nameSplit?.length > 0 ? nameSplit[0] : "",
     family_name: nameSplit?.length > 0 ? nameSplit.slice(1).join(' ') : "",
   };
-  const Navigate = useNavigate();
 
   const updateApplicationRoleOnInterval = () => {
       getToken(instance, utilityServiceApiRequest).then((res) => {
@@ -65,7 +63,6 @@ const useApp = () => {
     }
   }, [
     instance,
-    Navigate,
     getLazyPrivilege,
     userInfo,
     roleData,

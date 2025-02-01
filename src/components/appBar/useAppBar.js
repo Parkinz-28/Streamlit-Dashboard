@@ -103,25 +103,25 @@ const useAppBar = () => {
    * Redirect to home page
    */
   const onHome = () => {
-    dispatch(setInvalidTaskDuplicateNodes([]));
+    // dispatch(setInvalidTaskDuplicateNodes([]));
     setProjectNavColor(true);
-    dispatch(setProjectIconClick(true));
-    dispatch(setHomeButtonClicked(true));
-    if (workSpaceSliceInfo?.majorVersion !== null || workSpaceSliceInfo?.majorVersion?.length !== undefined) {
-      dispatch(displayTemplates(false));
-    }
-    if ((isDirty || isAggregatorPanelDirty || isBannerDirty) && !outdatedPopup) {
-      return displayDefaultConfirmation({ message: dirtyMessageToDisplay, onSubmitCallBackFn: () => { handleConfirmationWindow()}});
-    } else {
-      Navigate(`/${ROUTECONSTANT.PROJECT}`)
-      dispatch(setAllVersions([]));
-      dispatch(updateIsPublished(false));
-      dispatch(setIsTaskUpgradeInProgress(false));
-      dispatch(setSelectedNodeDetails({}));
-      sessionStorage.setItem(SELECTED_VERSION, NO_STORAGE_VERSION);
-      dispatch(setWorkspaceId(null));
-    }
-    setIsInProject(false);
+    // dispatch(setProjectIconClick(true));
+    // dispatch(setHomeButtonClicked(true));
+    // if (workSpaceSliceInfo?.majorVersion !== null || workSpaceSliceInfo?.majorVersion?.length !== undefined) {
+    //   dispatch(displayTemplates(false));
+    // }
+    // if ((isDirty || isAggregatorPanelDirty || isBannerDirty) && !outdatedPopup) {
+      // return displayDefaultConfirmation({ message: dirtyMessageToDisplay, onSubmitCallBackFn: () => { handleConfirmationWindow()}});
+    // } else {
+      Navigate(`/${ROUTECONSTANT.PROJECT}`);
+      // dispatch(setAllVersions([]));
+      // dispatch(updateIsPublished(false));
+      // dispatch(setIsTaskUpgradeInProgress(false));
+      // dispatch(setSelectedNodeDetails({}));
+      // sessionStorage.setItem(SELECTED_VERSION, NO_STORAGE_VERSION);
+      // dispatch(setWorkspaceId(null));
+    // }
+    document.title = `${import.meta.env.REACT_APP_NAME} ${import.meta.env.REACT_APP_ENV_NAME}`;
   };
 
   const handleConfirmationWindow = () => {
@@ -223,18 +223,18 @@ const useAppBar = () => {
   };
 
   const navigateToTemplate = () => {
-    if(isDirty || isAggregatorPanelDirty || isBannerDirty){
-      return displayDefaultConfirmation({ message: dirtyMessageToDisplay, onSubmitCallBackFn: () => {
-        Navigate(`/${ROUTECONSTANT.TEMPLATEPAGE}`);
-        dispatch(controlPanelClose());
-        dispatch(setControlPanelDirty(false));
-        dispatch(setAggregatorPanelDirty(false));
-        dispatch(setBannerPageDirty(false));
-      }});
-    }
-    else {
+    // if(isDirty || isAggregatorPanelDirty || isBannerDirty){
+    //   return displayDefaultConfirmation({ message: dirtyMessageToDisplay, onSubmitCallBackFn: () => {
+    //     Navigate(`/${ROUTECONSTANT.TEMPLATEPAGE}`);
+    //     dispatch(controlPanelClose());
+    //     dispatch(setControlPanelDirty(false));
+    //     dispatch(setAggregatorPanelDirty(false));
+    //     dispatch(setBannerPageDirty(false));
+    //   }});
+    // }
+    // else {
       Navigate(`/${ROUTECONSTANT.TEMPLATEPAGE}`)
-    }
+    // }
   }
 
   const navigateToSettings = () => {

@@ -18,6 +18,8 @@ import { GET_GENERAL_SETTINGS_DETAILS } from "@core/services/dataService/shared/
 import { UPDATE_GENERAL_SETTINGS } from "@core/services/dataService/workSpace/mutations";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import LinksContainer from "./LinksContainer";
+import { useBlocker } from "react-router-dom";
+import useConfirmationService from "@core/utilities/useConfirmationService";
 
 const styles = {
   bannerContainer: css({
@@ -51,6 +53,13 @@ const GeneralSettingsPage = () => {
   const classes = styles;
 
   const dispatch = useDispatch();
+
+  const blocker = useBlocker(
+    ({currentLocation, nextLocation}) =>
+      isDirty && currentLocation.pathname !== nextLocation.pathname
+  );
+
+  const { displaySaveConfirmation } = useConfirmationService();
 
   const controllerName = {
     siteTitle: "siteTitle",
@@ -112,9 +121,10 @@ const GeneralSettingsPage = () => {
 
   const {
     handleSubmit,
-    formState: { errors },
+    formState: { errors, isDirty },
     setValue,
     control,
+    reset,
     trigger,
   } = useForm({
     resolver: yupResolver(schema),
@@ -135,17 +145,15 @@ const GeneralSettingsPage = () => {
     control,
     name: controllerName.links,
   });
-
-  const onSubmit = (data) => {
+  
+  const onSubmit = async (data) => {
     const settingsToUpdate = [];
   
-    // Add the siteTitle separately
     settingsToUpdate.push({
       setting_name: "Site title", 
       setting_value: data.siteTitle.value,
     });
   
-    // Add only the links to the settingsToUpdate array
     data.links.forEach((link) => {
       if (link.label && link.value) { 
         settingsToUpdate.push({
@@ -155,26 +163,36 @@ const GeneralSettingsPage = () => {
       }
     });
   
-    // Update settings through mutation
-    updateMultipleSettings({
-      variables: {
-        settings: settingsToUpdate,
-      },
-      onCompleted: () => {
-        dispatch(setSiteTitle(data.siteTitle.value));
-        document.title = data.siteTitle.value;
-        displaySuccessSnackBar("Settings updated successfully");
-      },
-      onError: (error) => {
-        displayErrorSnackBar("Error updating settings", error.message);
-      },
-    });
+    try {
+      await updateMultipleSettings({
+        variables: {
+          settings: settingsToUpdate,
+        },
+      });
+      dispatch(setSiteTitle(data.siteTitle.value));
+      document.title = data.siteTitle.value;
+      displaySuccessSnackBar("Settings updated successfully");
+      reset(data);
+      return true; // Indicate success
+    } catch (error) {
+      displayErrorSnackBar("Error updating settings", error.message);
+      return false; // Indicate failure
+    }
   };
 
   const handleBlur = (label, value) => {
     requestAnimationFrame(() => {
       trigger(`links.${linkFields.findIndex((field) => field.label === label)}.value`);
     });
+  };
+
+  const handleSaveConfirmation = async () => {
+    await handleSubmit(onSubmit)();
+    blocker.proceed();
+  };
+
+  const handleDiscardConfirmation = () => {
+    blocker.proceed();
   };
 
   return (
@@ -221,6 +239,10 @@ const GeneralSettingsPage = () => {
               control={control}
             />
           </form>
+          {blocker.state === "blocked" ? (
+            displaySaveConfirmation({ message: "StandardizeConfirmationPopup", onSubmitCallBackFn: handleDiscardConfirmation , onSaveCallBackFn: handleSaveConfirmation,
+            onCloseCallBackFn: () => { blocker.reset()}})
+      ) : null}
         </HvContainer>
       )}
     </>

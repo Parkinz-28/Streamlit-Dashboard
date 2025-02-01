@@ -18,6 +18,7 @@ import { Info } from "@hitachivantara/uikit-react-icons";
 import { parseStatus, parseStatusMessage } from "@pages/Utilities/banner.utils";
 import { DEFAULT } from "@core/constants";
 import { css } from "@emotion/css";
+import useConfirmationService from "@core/utilities/useConfirmationService";
 
 const BannerSettingsPage = (props) => {
   const {
@@ -35,6 +36,9 @@ const BannerSettingsPage = (props) => {
     handleTimeChange,
     inputBlur,
     errors,
+    blocker,
+    handleSaveConfirmation, 
+    handleDiscardConfirmation
   } = useBannerSettings(props);
 
   const { t } = useTranslation();
@@ -240,6 +244,9 @@ const BannerSettingsPage = (props) => {
     })
   };
   const classes = styles;
+
+  const { displaySaveConfirmation } = useConfirmationService();
+
   return (
     <>
       {loading ? (
@@ -394,6 +401,10 @@ const BannerSettingsPage = (props) => {
               </div>
             </div>
           </form>
+          {blocker.state === "blocked" ? (
+            displaySaveConfirmation({ message: "StandardizeConfirmationPopup", onSubmitCallBackFn: handleDiscardConfirmation , onSaveCallBackFn: handleSaveConfirmation,
+            onCloseCallBackFn: () => { blocker.reset()}})
+      ) : null}
         </div>
       )}
     </>

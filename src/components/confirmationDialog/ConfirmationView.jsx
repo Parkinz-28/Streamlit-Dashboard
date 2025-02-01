@@ -22,7 +22,7 @@ const ConfirmationView = () => {
     titleId,
     message,
     variant,
-    handleClose, handleClickOK, submitButtonText } =
+    handleClose, handleClickOK, submitButtonText, handleClickSave } =
     useConfirmation();
   const actionButtonsVariant = (variant) => {
     if (variant === confirmationVariant.OKDefault) {
@@ -74,6 +74,32 @@ const ConfirmationView = () => {
         <HvButton id="confirmation-dialog-reset-btn" onClick={handleClickOK} autoFocus variant={"primary"}>
           {t(submitButtonText)}
         </HvButton>
+      </>)
+    }
+
+    if(variant === confirmationVariant.CannotSave) {
+      return (<>
+      <HvButton id="cancel-confirmation" onClick={handleClose} autoFocus variant={"subtle"}>
+          {t("Buttons.ContinueEditingButton")}
+        </HvButton>
+      <HvButton id="ok-confirmation" onClick={handleClickOK} variant={"primary"}>
+          {t("Buttons.DiscardPopup")}
+      </HvButton>
+        
+      </>)
+    }
+
+    if(variant === confirmationVariant.CanSave) {
+      return (<>
+      <HvButton id="cancel-confirmation" onClick={handleClose} autoFocus variant={"secondaryGhost"}>
+        {t("Buttons.cancelPopup")}
+      </HvButton> 
+      <HvButton id="discard-confirmation" onClick={handleClickOK} variant={"subtle"}>
+        {t("Buttons.DiscardPopup")}
+      </HvButton>
+      <HvButton id="save-confirmation" onClick={handleClickSave} autoFocus variant={"primary"}>
+      {t("Buttons.Save")}
+        </HvButton>     
       </>)
     }
     

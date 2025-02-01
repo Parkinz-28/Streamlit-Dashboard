@@ -28,6 +28,7 @@ import { setAdditionalConfData, setGatorRenderData, setGatorValuesData, setAggre
 import { returnAliasesData, returnExpressionData, returnExpressionValue, returnVariablesData, clearInputForGatorTable, returnExpressionError } from "./store/gator.utils";
 import { wrapAlias } from "@core/utilities/metaDataUtilities";
 import useCanvasLocked from "@customHooks/useCanvasLocked";
+import { useBlocker } from 'react-router-dom';
 
 const useGatorTaskControlPanel = (props) => {
   const { instance } = useMsal();
@@ -76,6 +77,11 @@ const useGatorTaskControlPanel = (props) => {
   }
 
   const [markAsDoneAfterSave, setMarkAsDoneAfterSave] = useState(false);
+
+  const blocker = useBlocker(
+    ({ currentLocation, nextLocation }) =>
+      isAggregatorPanelDirty || currentLocation.pathname !== nextLocation.pathname
+  );
 
   const [saveAggregatorData, { loading: saveInProgress }] = useMutation(SAVE_AGGREGATOR_DATA, {
     onCompleted: () => {
@@ -270,7 +276,7 @@ const useGatorTaskControlPanel = (props) => {
     // if save already in progress, don't do anything
     if (!saveInProgress) {
       setMarkAsDoneAfterSave(true);
-      dispatch(saveGatorData(saveRequestWrapper));
+      return dispatch(saveGatorData(saveRequestWrapper));
     }
   }, [isAggregatorPanelDirty, saveInProgress, saveRequestWrapper])
 
@@ -369,7 +375,8 @@ const useGatorTaskControlPanel = (props) => {
     resetAggregatorTable,
     updateModifiedTag,
     searchTerm,
-    setSearchTerm
+    setSearchTerm,
+    blocker
   };
 };
 
