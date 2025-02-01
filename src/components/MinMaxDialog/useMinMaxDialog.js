@@ -185,7 +185,7 @@ const useMinMaxDialog = (props) => {
       workspaceId: currentWorkSpaceId,
       taskInstanceId: selectedCanvasNodeInstanceId,
       taskInfo: {
-        taskInstances: selectedTaskInstances.map((d) => ({ name: d.label, sourceNodeId: d.taskid })),
+        taskInstances: selectedTaskInstances.map((d) => ({ name: d.taskInstanceName, sourceNodeId: d.taskid })),
         parameters: getValues('parameter').map(param => ({
           name: param.key,
           displayName: param.displayName,
