@@ -699,6 +699,7 @@ const styles = {
   parameterDisplayName: css({
     flex: "auto",
     paddingLeft: 23,
+    width: "max-content"
   }),
   parameterDisplayNameAggre: css({
     flex: "auto",
