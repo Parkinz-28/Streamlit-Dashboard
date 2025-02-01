@@ -286,7 +286,10 @@ const ProjectDashboard = (props) => {
       color: `${theme.colors.negative} !important`
     }),
     obsoleteIcon: css({
-      padding: '10px 0 0 5px'
+      padding: '15px 0 0 5px'
+    }),
+    publishedIcon: css({
+      padding: '5px 0 0 5px'
     }),
     versionDetails: css({
       height:'20px'
@@ -470,7 +473,7 @@ const ProjectDashboard = (props) => {
                         const isContextOutdated = pitem?.workspace?.is_context_outdated;
                         const versionNum = isContextOutdated ? classes.obsoleteVersion : classes.publishedVersion;
                         const outputStatus = isContextOutdated ? classes.obsoleteOutput : classes.publishedOutput;
-                        const iconImage = isContextOutdated ? classes.obsoleteIcon : '';
+                        const iconImage = isContextOutdated ? classes.obsoleteIcon : classes.publishedIcon;
                         if (pitem?.is_current_published === false) { return "" }
                         else {
                           return pitem?.study_name === item?.short_name ?

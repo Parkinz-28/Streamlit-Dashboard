@@ -148,6 +148,7 @@ const TemplateCard = ({
     // Extracting the ternary operation into a variable for better readability and to avoid sonar error
     const emptyStateComponent = search !== "" ? (
         <HvEmptyState
+            id={"no-results-template"}
             title={t("Global.NoResultMessage")}
             icon={<Info />}
         />

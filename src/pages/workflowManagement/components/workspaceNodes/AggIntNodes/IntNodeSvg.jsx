@@ -1,16 +1,37 @@
-import  React  from "react";
+import React from "react";
+import PropTypes from "prop-types";
 
 const IntNodeSvg = (props) => {
   return (
-    <svg width="60" height="61" viewBox="-10 -16 60 66" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <path fillRule="evenodd" clipRule="evenodd" d="M8.74554 15.165L6.36848 17.5421L7.69431 18.8679L12.3347 14.2275L7.69437 9.58718L6.36855 10.913L8.74554 13.29L1.17898 13.29L1.17899 15.165L8.74554 15.165Z" fill="#FBFCFC" />
-      <path d="M18.0625 7.4375H29.3125V9.3125H18.0625V7.4375Z" fill="#FBFCFC" />
-      <path d="M18.0625 13.0625H29.3125V14.9375H18.0625V13.0625Z" fill="#FBFCFC" />
-      <path d="M18.0625 18.6875H23.6875V20.5625H18.0625V18.6875Z" fill="#FBFCFC" />
-      <path fillRule="evenodd" clipRule="evenodd" d="M32.125 2.75H15.25V25.25H32.125V2.75ZM13.375 0.875V27.125H34V0.875H13.375Z" fill="#FBFCFC" />
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width="48"
+      height="48"
+      viewBox="0 0 32 32"
+      fill="none"
+      className={props.className}
+    >
+      <path
+        fillRule="evenodd"
+        clipRule="evenodd"
+        d="M10.1141 16L8.84634 17.2678L9.55344 17.9749L12.0283 15.5L9.55348 13.0252L8.84637 13.7323L10.1141 15L7.07861 15L7.07861 16L10.1141 16Z"
+        fill="#FBFCFC"
+      />
+      <path d="M16 12H20V13H16V12Z" fill="#FBFCFC" />
+      <path
+        fillRule="evenodd"
+        clipRule="evenodd"
+        d="M22 10H14V21H22V10ZM13 9V22H23V9H13Z"
+        fill="#FBFCFC"
+      />
+      <path d="M16 15H20V16H16V15Z" fill="#FBFCFC" />
+      <path d="M16 18H18V19H16V18Z" fill="#FBFCFC" />
     </svg>
-
   );
+};
+
+IntNodeSvg.propTypes = {
+  className: PropTypes.string,
 };
 
 export default React.memo(IntNodeSvg);

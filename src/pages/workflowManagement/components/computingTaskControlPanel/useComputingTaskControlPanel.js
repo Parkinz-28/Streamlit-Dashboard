@@ -100,7 +100,6 @@ const useComputingTaskControlPanel = (props) => {
   const [creepageVoltageSLD, setCreepageVoltageSLD] = useState(false);
   const [formulaButtonClicked,setFormulaButtonClicked] = useState(false);
   const [newCalculateButtonVisible, setNewCalculateButtonVisible] = useState(false);
-  const [executionStatus, setExecutionStatus] = useState(taskExecutionStatus.NotStarted);
   const [inputSearchText, setInputSearchText] = useState("");
   const [taskDescription, setTaskDescription] = useState("");
   const [nodeIcons, setNodeIcons] = useState("");
@@ -178,12 +177,10 @@ const useComputingTaskControlPanel = (props) => {
   },[formulaButtonClicked]);
 
   useEffect(() => {
-    setExecutionStatus(currentStatus);
     setModelData(JSON.parse(JSON.stringify(controlPanelData)));
   }, [currentStatus, controlPanelData]);
 
   useEffect(() => {
-    setExecutionStatus(taskExecutionStatus.New);
     if(taskInstanceId == parseInt(taskInstanceId)){
       getTaskDetailsInOut();
       dispatch(setTaskComponentName(""));
@@ -504,7 +501,7 @@ const useComputingTaskControlPanel = (props) => {
     setModelData,
     handleCloseCreepageVoltageSLD, handleCreepageVoltageSLD, creepageVoltageSLD, onDiscardDraftClick, handleVectorResults, modelData, anchorEl, open, panelToggle, displayPanel,
     handlePanelClose, handleExpandPanel, handleClickInfoEnter, handleClickInfoLeave,
-    loadingInOut, loadingOut, executionStatus, checkIsValid,
+    loadingInOut, loadingOut, checkIsValid,
     isVectorValidationRequired, showHideVectorGenerator, handleShowHideVectorGenerator, inputMetaData, setInputMetaData, newCalculateButtonVisible,
     setNewCalculateButtonVisible, isLoading, setIsLoading, onAddParameterClick, openMinMaxDialog, closeMinMaxDialog,
     handleApiResponse, outputToggle, setOutputToggle, showFormulaDialog, setShowFormulaDialog, showArresterTable, handleArresterTableDialogPopup, handleFormulaDialogResults, displayFormulaDialogWindow, nodeStatus, onGenerateTableClick,handleArresterTableDialog,
