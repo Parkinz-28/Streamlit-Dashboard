@@ -449,6 +449,7 @@ setSearchTerm
               <AutoBindAndFormulas
                 autoBindClickHandler={autoBindClickHandler}
                 readOnly={readOnly}
+                isInputsHasAnyValidationErrors={isInputsHasAnyValidationErrors}
               />
             </div>
           </>
