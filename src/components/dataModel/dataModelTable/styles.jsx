@@ -266,7 +266,7 @@ const styles = {
    width: 'fit-content'
   }),
   outputAreaLabelWrapper: css({
-    flex: "auto",
+    flex: "auto",    
     paddingLeft: 23,
     "& .HvTypography-body": { width: 170}
   }),
