@@ -27,6 +27,9 @@ const styles = {
       minHeight: "200px",
       height: "auto",
     },
+    "& .HvDialog-closeButton": {
+      display: "none"  
+    },
   }),
   dialogTitle: css({
     paddingTop: "20px",

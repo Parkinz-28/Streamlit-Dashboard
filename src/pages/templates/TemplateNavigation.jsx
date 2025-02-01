@@ -1,7 +1,6 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 import {
-    HvLoading,
     HvVerticalNavigation,
     HvVerticalNavigationTree,
     theme
@@ -22,7 +21,6 @@ const TamplateNavigation = (props) => {
             maxWidth: "200px",
             padding: "24px, 0px, 24px, 16px",
             gap: "24px",
-            minHeight: "100vh",
             "& .HvVerticalNavigationTreeViewItem-selected>.HvVerticalNavigationTreeViewItem-content":{
                 borderLeft:`2px solid ${theme.colors.secondary}`
             }
@@ -33,9 +31,6 @@ const TamplateNavigation = (props) => {
 
     return (
         <HvVerticalNavigation className={classes.navigationWidth}>
-            {props.loadingdata ? (
-                <HvLoading />
-            ) : (
                 <HvVerticalNavigationTree
                     id={STUDY}
                     defaultExpanded
@@ -43,7 +38,6 @@ const TamplateNavigation = (props) => {
                     onChange={(event, data) => props?.onChangeStudies(data.id)}
                     data={newStudyArray}
                 />
-            )}
         </HvVerticalNavigation>
     );
 };
@@ -55,7 +49,6 @@ TamplateNavigation.propTypes = {
     })).isRequired,
     navValue: PropTypes.number.isRequired,
     onChangeStudies: PropTypes.func.isRequired,
-    loadingdata: PropTypes.bool.isRequired
 };
 
 export default TamplateNavigation;

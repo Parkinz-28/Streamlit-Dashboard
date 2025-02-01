@@ -8,15 +8,15 @@ import {
 import Breadcrumbs from '@mui/material/Breadcrumbs';
 import {
   Forwards,
-  Home,
-  Tool
+  Home
 } from "@hitachivantara/uikit-react-icons";
 import { useDispatch } from "react-redux";
 import { onHomeClicked } from "@pages/workflowManagement/workspaceManagementSlice";
 import { useTranslation } from "react-i18next";
+import { ICONS } from "@assets/icons/icons";
 import { css } from "@emotion/css";
 
-const styling = {
+const styles = {
   appBorder: css({
     boxShadow: `0px 2px 12px rgba(65, 65, 65, 0.12)`,
     alignItems: "center",
@@ -31,13 +31,6 @@ const styling = {
     justifyContent: "space-between",
     alignItems: "center",
     "& .MuiBreadcrumbs-separator": {
-      marginLeft: "0px",
-    },
-  }),
-  homeButton: css({
-    padding: "0px",
-    minWidth: "0px",
-    "& .HvButton-startIcon": {
       marginLeft: "0px",
     },
   }),
@@ -60,7 +53,7 @@ const styling = {
   breadcrumbsIcon: css({
     marginRight: "10px",
   }),
-}
+};
 
 const StudyHeader = () => {
 
@@ -72,18 +65,20 @@ const StudyHeader = () => {
   };
 
   return (
-    <HvContainer className={styling.appBorder} disableGutters={true}>
-      <div id="header-bar" className={styling.headerBarContent}>
+    <HvContainer className={styles.appBorder} disableGutters={true}>
+      <div id="header-bar" className={styles.headerBarContent}>
         <Breadcrumbs separator={<Forwards />} fontSize="small" aria-label="breadcrumb">
-          <HvButton className={styling.homeButton} onClick={() => redirectToAllProject()} variant="secondaryGhost" startIcon={<Home />} />
+          <HvButton onClick={() => redirectToAllProject()} variant="secondaryGhost">
+            <Home />
+          </HvButton>
           <div>
             <HvTypography
-              className={styling.displayStudyConfiguration}
+              className={styles.displayStudyConfiguration}
               variant="highlight"
               id="study-management"
             >
-              <Tool className={styling.breadcrumbsIcon} />
-              <HvTypography variant="highlight" id="short-name" className={styling.shortName}>
+              <img alt="study-icon" src={ICONS.WRENCH} className={styles.breadcrumbsIcon}/>
+              <HvTypography variant="highlight" id="short-name" className={styles.shortName}>
                 {t("StudyManagement.StudyManagementHeader")}
               </HvTypography>
             </HvTypography>

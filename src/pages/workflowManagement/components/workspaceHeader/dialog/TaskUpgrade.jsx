@@ -168,13 +168,6 @@ const TaskUpgrade = (props) => {
       </HvDialogContent>
       <HvDialogActions>
         <HvButton
-          id="cancel"
-          variant="secondaryGhost"
-          onClick={handleCloseTaskUpgrade}
-        >
-          {t("Buttons.Cancel")}
-        </HvButton>
-        <HvButton
           id="upgrade"
           variant="primary"
           onClick={handleUpgradeBtnClick}

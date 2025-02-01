@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { columns } from '../constants';
+import { columns } from '../../components/constants';
 import {
   HvTableCell,
   HvTableRow,

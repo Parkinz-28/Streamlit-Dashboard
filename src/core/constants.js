@@ -158,7 +158,7 @@ export const GETEXPORTTOCSV_URL_ENDPOINT =
   "/ExportParamInfoToCSV/ExportParamInfoToCSV";
 export const FORMULA_VALUE_TOOLTIP = 8;
 export const MIN_CHAR_INPUT_LIMIT_DMT = 10;
-
+export const MIN_CHAR_OUTPUT_LIMIT_DMT = 20;
 export const CURRENTSHARE_URL = "/v1.4/r1.0.0/CurrentShare";
 export const ENERGYFACTOR = "energyFactor";
 export const DUPLICATES_NOT_ALLOWED =
@@ -528,18 +528,13 @@ export const CSS_MMNT_CONFIG = {
 export const NODESELECTOR = "NodeSelector";
 export const OneDimension = '1D';
 export const TwoDimension = '2D';
-export const STUDY_MANAGEMENT = {
-  Active : "Active",
-  Decommissioned : "Decommissioned",
-  ExecutableType: "CLI",
-  GENERAL: "General",
-  GET_EXECUTABLES_LIST_ENDPOINT: "/api/Executable/GetExecutableList"
-};
 export const SETTINGS_LINKS = {
   REPORT_ISSUE: "Report issue or suggestion",
   CHANGE_ACCESS: "Change access level",
   DOCUMENTATION: "Documentation",
   WHATS_NEW: "What's new"
 };
+
+export const CONTROL_PANEL_ID = "input_output_floating_canvas";
 
 

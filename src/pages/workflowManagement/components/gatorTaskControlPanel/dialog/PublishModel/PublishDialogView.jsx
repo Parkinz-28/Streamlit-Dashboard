@@ -23,6 +23,9 @@ const styles = {
     "& .HvDialog-paper": {
       width: "700px",
     },
+    "& .HvDialog-closeButton": {
+      display: "none",
+    },
   }),
   dialogActions: css({
     flex: "none !important",

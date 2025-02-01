@@ -12,6 +12,7 @@ import GatorDataTableParameterCell from "./components/GatorDataTableParameterCel
 import { css } from "@emotion/css";
 import { Info } from "@hitachivantara/uikit-react-icons";
 import { useTranslation } from "react-i18next";
+import { CONTROL_PANEL_ID } from "@core/constants";
 
 const styles = {
   tableRow: css({
@@ -102,10 +103,10 @@ function GatorDataModel(props) {
   };
 
   return (
-    <div className={classes.inputOutputContainer} id="inputOutput" ref={rowColAutoScroll}>
+    <div className={classes.inputOutputContainer} id={CONTROL_PANEL_ID} ref={rowColAutoScroll}>
       <style>
         {`
-            #inputOutput::-webkit-scrollbar-track{
+            #input_output_floating_canvas::-webkit-scrollbar-track{
             margin-top: 1.9rem;
             margin-left: 14.5rem;
             }`}

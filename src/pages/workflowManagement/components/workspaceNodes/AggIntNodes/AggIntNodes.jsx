@@ -23,6 +23,7 @@ const AggIntNodes = (props) => {
     notExecutedStyle: css({
       position:"relative",
       width: "60px",
+      height: "60px",
       lineHeight: 0,
       fontSize: "6px",
       textAlign: "center",
@@ -36,8 +37,10 @@ const AggIntNodes = (props) => {
       },
     }),
     iconWrapper: css({
-      width: "35px",
-      verticalAlign: "middle",
+      width: "62px",
+      height: "60px",
+      position:"relative",
+      padding: "6px"
     }),
     rightHandleWrapper: css({
       width: "10px !important",
@@ -110,12 +113,12 @@ const AggIntNodes = (props) => {
     tagStyle:css({
       top: "42px",  
       position: "absolute",
-      borderRadius: "2px",
+      borderRadius: "4px",
       minWidth: "16px",
       height: "16px",
       textAlign: "center",
       fontSize: "10px",
-      left: "2px"
+      left: "3px"
     }),
 
     commonTagStyleAggrigator:css({
@@ -157,7 +160,7 @@ const AggIntNodes = (props) => {
     }
   };
 
-  const getNodeColor = (pulledStatus, isPublished) => {
+  const getNodeColor = (pulledStatus) => {
     let nodeColor = classes.notExecutedStyle;
     if( pulledStatus === undefined || pulledStatus === integratorStatus.NotAvailable ){
       return nodeColor;
@@ -209,7 +212,7 @@ const AggIntNodes = (props) => {
         
           <>
             <div
-              className={`${classes.notExecutedStyle} ${classes.nodeWrapper} ${ getNodeColor(pulledStatus, props?.data?.isPublished)
+              className={`${classes.notExecutedStyle} ${classes.nodeWrapper} ${ getNodeColor(pulledStatus)
               }
               ${
                 checkPulledStatusApplyClass()

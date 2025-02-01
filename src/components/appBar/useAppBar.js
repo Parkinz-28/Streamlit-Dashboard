@@ -58,7 +58,7 @@ const useAppBar = () => {
 }));
   const dirtyMessageToDisplay = isBannerDirty ? "Global.OnCancelConfimationMessage" : "Global.WorkspaceDirtyWarningMsg"
   const { isAppRoleChanged, isProjectRoleChanged, projectRole } = useSelector(permissionsStoreDetails);
-  const { displaySuccessSnackBar } = useSnackBarService();
+  const { displaySuccessSnackBar, displayInfoSnackBar } = useSnackBarService();
   const { getControlPermissionWithoutContextOutdated }=useControlPermissionService();
   const hasAccessPermissionTemplateBtn = getControlPermissionWithoutContextOutdated(AccessData.templateManagementBtn.accessId);
   const hasAccessPermissionBannerSettingsBtn = getControlPermissionWithoutContextOutdated(AccessData.bannerSettingsBtn.accessId); 
@@ -170,7 +170,7 @@ const useAppBar = () => {
         displaySuccessSnackBar(ROLE_REMOVE_MESSAGE)
         Navigate(`/`)
       }else{
-        displaySuccessSnackBar(ROLE_CHANGE_MESSAGE)
+        displayInfoSnackBar(ROLE_CHANGE_MESSAGE)
       }
     }
  }, [isAppRoleChanged,isProjectRoleChanged]);

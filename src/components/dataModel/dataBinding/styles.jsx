@@ -7,8 +7,7 @@
         minWidth: 760,
       },
       "& .HvDialog-closeButton": {
-        minWidth: "auto",
-        marginTop: "-4px"
+        display: "none",
       },
     }),
     contentStyle: css({

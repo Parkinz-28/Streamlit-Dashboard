@@ -8,8 +8,7 @@ const styles = {
         borderRadius: 4,
       },
       "& .HvDialog-closeButton": {
-        minWidth: "auto ",
-        marginRight: -4,
+         display: "none"
       },
       "& .HvTypography-body": {
         fontSize: 14,

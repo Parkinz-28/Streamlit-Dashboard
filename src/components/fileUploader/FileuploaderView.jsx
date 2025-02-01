@@ -10,7 +10,7 @@ import PropTypes from "prop-types";
 import { useTranslation } from "react-i18next";
 import useFileUploader from "./useFileUploader";
 import { css } from "@emotion/css";
-import { ZIP_FORMAT, INVALID, VALID } from "@core/constants";
+import { INVALID, VALID } from "@core/constants";
 
 const styles = {
   fileUploaderStyle: css({
@@ -122,12 +122,6 @@ FileUploaderView.propTypes = {
   statusMessage: PropTypes.string,
   maxFileSizeInMB: PropTypes.number,
   isFileError: PropTypes.bool,
-};
-
-FileUploaderView.defaultProps = {
-  fileNumberLimit: 1,
-  fileExtensions: [ZIP_FORMAT],
-  maxFileSizeInMB: 4, // size in MB
 };
 
 export default React.memo(FileUploaderView);

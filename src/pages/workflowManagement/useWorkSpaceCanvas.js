@@ -227,7 +227,6 @@ const useWorkSpaceCanvas = () => {
           },
           ignoreResults:true,
           onData: (res) => {
-            console.log(res);
             const responseObject = res?.data?.data?.task_instance_execution;
             responseObject?.forEach((node) => {
               dispatch(
@@ -240,7 +239,7 @@ const useWorkSpaceCanvas = () => {
                 updateNodeMetaStatus({
                   id: node.task_instance_id,
                   invalid: node.task_instance.invalid,
-                  deletedSources: node.task_instance.deleted_sources,
+                  //deletedSources: node.task_instance.deleted_sources,
                   isRecalculationNeeded: node.task_instance.is_recalculation_needed
                 })
               );
@@ -525,7 +524,7 @@ const useWorkSpaceCanvas = () => {
                 }
                 dispatch(resetNodeStatusObject())
                 res?.data?.get_specific_or_latest_workspace_version[0]?.workspace_jsonb?.nodes.forEach(node => {
-                    dispatch(updateNodeStatusObject({ id: node.id, status: node.data.execution_status }));
+                    dispatch(updateNodeStatusObject({ id: node.id, status: node?.data?.execution_status }));
                 });
             });
     }
@@ -909,7 +908,6 @@ const useWorkSpaceCanvas = () => {
     }
 
     const openControlPanelClick = useCallback((event, node) => {
-        event?.stopPropagation();
         sessionStorage.removeItem(CONTEXT_CLICKED_FLAG)
         if (!isDirty && !isAggregatorPanelDirty) {
             dispatch(setSelectedNodeDetails(node));
