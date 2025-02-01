@@ -1,5 +1,4 @@
-import React from "react";
-import { useState, useEffect } from "react";
+import { React,useState, useEffect } from "react";
 import { ICONS } from "@assets/icons/icons";
 import { useTranslation } from 'react-i18next';
 import { AccessData } from "@core/controlAccessIds";
