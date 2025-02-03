@@ -45,6 +45,10 @@ const styling = {
   }),
   resetIcon: css({
     maxHeight:"29px"
+  }),
+  disableStyle: css({
+    filter: "opacity(0.5)",
+    maxHeight:"29px"
   })
 }
 
@@ -124,7 +128,7 @@ function ParametersActionRow({
           className={styling.resetButton}
           disabled={!parameterGroups.length || areSelectedAndDefaultParamsSame}
         >
-          <img alt="" className={styling.resetIcon} src={ICONS.RESET_TO_DEFUALT} />
+          <img alt="" className={(!parameterGroups.length || areSelectedAndDefaultParamsSame) ? styling.disableStyle : styling.resetIcon} src={ICONS.RESET_TO_DEFUALT} />
           {t("ControlPanel.Reset")}
         </HvButtonWrapper>
         <HvCheckBoxWrapper {...AccessData.selectParameters}
