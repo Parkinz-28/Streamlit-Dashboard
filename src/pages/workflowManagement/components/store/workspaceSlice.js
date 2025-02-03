@@ -202,6 +202,8 @@ export const workspaceSlice = createSlice({
                 SIPL: {},
                 LIPL: {},
               },
+              sources: [],
+              nodeAliases: {}
             };
       //Currently handling this in UI but incase if it doesn't work need to use the below code.
       // const shouldDisable = state.selectedProject?.projectStatus === "ARCHIVED"; // TODO: check isProjectArchieved || Executing || Queued ....
