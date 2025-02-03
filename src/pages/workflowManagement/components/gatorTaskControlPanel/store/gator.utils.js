@@ -22,7 +22,7 @@ export const handleErrors = (isVectorValidationRequired, value, param, hasBindin
       ui_type: "Textbox",
     };
   }
-  if (param.InputParameterDimensionType) validatableObj.InputParameterDimensionType = param.InputParameterDimensionType;
+  if (param.InputParameterDimensionType){ validatableObj.InputParameterDimensionType = param.InputParameterDimensionType;}
   let selectedNode = {additional_configuration: additionalConfData}
   let errors = getValidationRuleErrors(selectedNode, validatableObj, isVectorValidationRequired, true);
   if (errors?.length) {

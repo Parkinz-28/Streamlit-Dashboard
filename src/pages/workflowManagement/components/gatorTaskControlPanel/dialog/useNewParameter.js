@@ -15,7 +15,7 @@ const useNewParameter = (props) => {
   const [dataType, setDataType] = useState('');
   const [unit, setUnit] = useState('');
   const [errors, setErrors] = useState({});
-  const [isVector, setVectorCheck] = useState(true);
+  const [isVector, setIsVector] = useState(true);
 
   const { gatorRows } = useSelector(
     (state) => {
@@ -96,7 +96,7 @@ const useNewParameter = (props) => {
   };
 
   const onCheckClick = ()=>{
-    setVectorCheck(!isVector);
+    setIsVector(!isVector);
   }
 
   return {

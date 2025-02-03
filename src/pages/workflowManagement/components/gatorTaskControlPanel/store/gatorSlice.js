@@ -5,7 +5,7 @@ import {
   getUpdatedAliases
 } from "./gator.utils";
 import { extractAliasName, hasBinding } from "@core/utilities/metaDataUtilities";
-import { TwoDimension,Scalar } from "@core/constants";
+import { TwoDimension, Scalar } from "@core/constants";
 
 const initialState = {
   gatorRenderData: null,
