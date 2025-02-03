@@ -125,7 +125,7 @@ const useWorkspaceHeader = (props) => {
     // if (isTaskUpgradeInProgress) {
     //   dispatch(setIsTaskUpgradeInProgress(false));
     // }
-    // props.setShowPaneContext(false);
+    //props.setShowPaneContext(false);
     // if (data?.study_id !== props.studyId && majorVersion.length === undefined) {
     //   dispatch(displayTemplates(false));
     // }
@@ -152,6 +152,10 @@ const useWorkspaceHeader = (props) => {
   };
 
   const handleChangeInStudy = (data) => {
+
+    // Commented out all these, as we navigate to the url and change in the key prop(study short name) in WorkSpaceCanvasWrapper 
+    //  (which checks the url for study_short_name) and then unmounts and remounts the WorkSpaceCanvas with the new study
+
     // let index = data?.key
     // props.setOpenDrawer(false);
     // dispatch(controlPanelClose());
@@ -160,7 +164,7 @@ const useWorkspaceHeader = (props) => {
     // props.setSelection(index)
     // props.setStudyId(data.study_id);
     // dispatch(setSelectedNodeDetails({}));
-    navigate(`/${ROUTECONSTANT.WORKSPACE}/${urlProjectId}/${data.short_name}/V`);
+    navigate(`/${ROUTECONSTANT.WORKSPACE}/${urlProjectId}/${data.short_name}`);
   }
   //Below function is calling delete version api and displaying snackbar message
   const handleDeleteVersion = (item) => {
@@ -391,13 +395,13 @@ const useWorkspaceHeader = (props) => {
      handleCommonConfirmation();
     navigate(`/${ROUTECONSTANT.ProjectLanding}/${urlProjectId}`);
     sessionStorage.setItem(SELECTED_VERSION, NO_STORAGE_VERSION);
-    dispatch(setWorkspaceId(null));
+    //dispatch(setWorkspaceId(null));
   }
 
   const handleCommonConfirmation =()=>{
     setSearchParams({});
     dispatch(controlPanelClose()); 
-    dispatch(setSelectedNodeDetails({}));
+    //dispatch(setSelectedNodeDetails({}));
     dispatch(setAggregatorPanelDirty(false));    
     dispatch(setControlPanelDirty(false));
   }

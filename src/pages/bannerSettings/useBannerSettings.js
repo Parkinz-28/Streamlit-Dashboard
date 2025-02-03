@@ -68,6 +68,13 @@ const useBannerSettings = () => {
     dispatch(onHomeClicked(true));
   };
 
+  useEffect(() => {
+    return () => {
+      // do clean up dispatches here
+      dispatch(setBannerPageDirty(false));
+    } 
+  })
+
   // function to check for dirty and display popup when user tries to refresh page
   const handleLeavePage = (e) => {
     let confirmationMessage = t("VectorGeneratoreDirtyWarningMsg");
@@ -293,6 +300,8 @@ const useBannerSettings = () => {
   const handleDiscardConfirmation = () => {
     blocker.proceed();
   }
+
+
 
   return {
     updatedBanner, loading, updatedTypes, controlerName, handleTypeChange,

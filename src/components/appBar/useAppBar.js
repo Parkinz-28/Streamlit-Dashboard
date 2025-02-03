@@ -34,7 +34,6 @@ const useAppBar = () => {
   const value = { user_id: userDetails?.idTokenClaims?.oid, given_name: given_name, family_name: family_name };
   const userInfo = { 'value': value, 'name': userDetails?.name, 'userName': userDetails?.username }
   const [anchorEl, setAnchorEl] = useState(null);
-  const [projectNavColor, setProjectNavColor] = useState(false);
   const [updatedBannerDetails, setUpdatedBannerDetails] = useState()
   const [isInProject, setIsInProject] = useState(false);
 
@@ -104,34 +103,32 @@ const useAppBar = () => {
    */
   const onHome = () => {
     // dispatch(setInvalidTaskDuplicateNodes([]));
-    setProjectNavColor(true);
+    // setProjectNavColor(true);
     // dispatch(setProjectIconClick(true));
-    // dispatch(setHomeButtonClicked(true));
+    //dispatch(setHomeButtonClicked(true));
     // if (workSpaceSliceInfo?.majorVersion !== null || workSpaceSliceInfo?.majorVersion?.length !== undefined) {
     //   dispatch(displayTemplates(false));
     // }
-    // if ((isDirty || isAggregatorPanelDirty || isBannerDirty) && !outdatedPopup) {
-      // return displayDefaultConfirmation({ message: dirtyMessageToDisplay, onSubmitCallBackFn: () => { handleConfirmationWindow()}});
-    // } else {
-      Navigate(`/${ROUTECONSTANT.PROJECT}`);
-      // dispatch(setAllVersions([]));
+      Navigate(`/${ROUTECONSTANT.PROJECT}`)
+      // dispatch(setAllVersions([]));   //Added it to cleanup function in useWorkSpaceCanvas
       // dispatch(updateIsPublished(false));
-      // dispatch(setIsTaskUpgradeInProgress(false));
-      // dispatch(setSelectedNodeDetails({}));
-      // sessionStorage.setItem(SELECTED_VERSION, NO_STORAGE_VERSION);
-      // dispatch(setWorkspaceId(null));
-    // }
-    document.title = `${import.meta.env.REACT_APP_NAME} ${import.meta.env.REACT_APP_ENV_NAME}`;
+
+      // dispatch(setIsTaskUpgradeInProgress(false)); //Added it to cleanup function in useWorkSpaceCanvas
+      //dispatch(setSelectedNodeDetails({})); // Added it to cleanup function in useWorkSpaceCanvas
+      // sessionStorage.setItem(SELECTED_VERSION, NO_STORAGE_VERSION); // Added it to cleanup function in useWorkSpaceCanvas
+      // dispatch(setWorkspaceId(null)); // Added it to cleanup function in useWorkSpaceCanvas
+    
+      //setIsInProject(false);
   };
 
-  const handleConfirmationWindow = () => {
-    dispatch(controlPanelClose()); 
-    dispatch(setControlPanelDirty(false));
-    dispatch(setAggregatorPanelDirty(false));
-    dispatch(setBannerPageDirty(false));
-    Navigate(`/${ROUTECONSTANT.PROJECT}`)  
-    dispatch(setWorkspaceId(null));
-  }
+  // const handleConfirmationWindow = () => {
+  //   dispatch(controlPanelClose()); 
+  //   dispatch(setControlPanelDirty(false));
+  //   dispatch(setAggregatorPanelDirty(false));
+  //   dispatch(setBannerPageDirty(false));
+  //   Navigate(`/${ROUTECONSTANT.PROJECT}`)  
+  //   dispatch(setWorkspaceId(null));
+  // }
   
   useEffect(() => {
     if(workSpaceSliceInfo.isHomeButtonClicked){
@@ -140,12 +137,6 @@ const useAppBar = () => {
     }
   }, [workSpaceSliceInfo.isHomeButtonClicked]);
 
-  useEffect(() => {
-    let param = location.pathname.split('/');
-    if (param[1] === ROUTECONSTANT.PROJECT || param[1] === '') {
-      setProjectNavColor(true);
-    }
-  }, [projectNavColor]);
   useReduxSideEffects();
 
   const projectId = param[2]
@@ -226,9 +217,12 @@ const useAppBar = () => {
     // if(isDirty || isAggregatorPanelDirty || isBannerDirty){
     //   return displayDefaultConfirmation({ message: dirtyMessageToDisplay, onSubmitCallBackFn: () => {
     //     Navigate(`/${ROUTECONSTANT.TEMPLATEPAGE}`);
-    //     dispatch(controlPanelClose());
+
+      // moved to cleanup function in useWorkSpaceCanvas
     //     dispatch(setControlPanelDirty(false));
     //     dispatch(setAggregatorPanelDirty(false));
+
+    //  moved to cleanup function in usebannerSettings
     //     dispatch(setBannerPageDirty(false));
     //   }});
     // }
@@ -241,9 +235,19 @@ const useAppBar = () => {
     Navigate(`/${ROUTECONSTANT.GridStarSettings}`)
   }
 
-  return { redirectToLogout, anchorEl, onHome, onProfile, setAnchorEl, userInfo, updatedBannerDetails, navigateToTemplate,
-    hasAccessPermissionTemplateBtn, navigateToSettings, hasAccessPermissionBannerSettingsBtn
-   }
+  return {
+    redirectToLogout,
+    anchorEl,
+    onHome,
+    onProfile,
+    setAnchorEl,
+    userInfo,
+    updatedBannerDetails,
+    navigateToTemplate,
+    hasAccessPermissionTemplateBtn,
+    navigateToSettings,
+    hasAccessPermissionBannerSettingsBtn
+  };
 };
 
 export default useAppBar;

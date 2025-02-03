@@ -1,8 +1,10 @@
+import { useState } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { closeConfirmation } from './store/confirmationSlice';
 
 const useConfirmation = () => {
   const dispatch = useDispatch();
+  const [buttonLoader, setButtonLoader] = useState(false);
   const { openConfirmation, titleId, message, onSubmitCallBackFn, variant, submitButtonText, onCloseCallBackFn, onSaveCallBackFn } = useSelector(
     (state) => {
       return {
@@ -33,6 +35,7 @@ const useConfirmation = () => {
   };
 
   const handleClickSave = () => {
+    setButtonLoader(true);
     if (typeof onSaveCallBackFn === 'function') {
       onSaveCallBackFn()
         .then(()=>{
@@ -51,7 +54,8 @@ const useConfirmation = () => {
     handleClose,
     handleClickOK,
     submitButtonText,
-    handleClickSave
+    handleClickSave,
+    buttonLoader
   };
 }
 

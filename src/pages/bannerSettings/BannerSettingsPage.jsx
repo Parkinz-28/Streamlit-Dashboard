@@ -245,7 +245,7 @@ const BannerSettingsPage = (props) => {
   };
   const classes = styles;
 
-  const { displaySaveConfirmation } = useConfirmationService();
+  const { displayCannotSaveConfirmation } = useConfirmationService();
 
   return (
     <>
@@ -402,7 +402,7 @@ const BannerSettingsPage = (props) => {
             </div>
           </form>
           {blocker.state === "blocked" ? (
-            displaySaveConfirmation({ message: "StandardizeConfirmationPopup", onSubmitCallBackFn: handleDiscardConfirmation , onSaveCallBackFn: handleSaveConfirmation,
+            displayCannotSaveConfirmation({ message: "Global.DirtyWarningMsg", onSubmitCallBackFn: handleDiscardConfirmation ,
             onCloseCallBackFn: () => { blocker.reset()}})
       ) : null}
         </div>

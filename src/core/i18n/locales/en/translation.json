@@ -590,7 +590,8 @@
     "NotSupportedDataBinding": "This data type is not supported in data binding",
     "SaveDraftMessage": "Input data saved as draft",
     "UNAUTHORISED_ACCESS": "You are not authorised to make this request",
-    "StandardizeConfirmationPopup": "Your unsaved changes will be discarded. Do you want to save draft before closing?"
+    "StandardizeConfirmationPopup": "Your unsaved changes will be discarded. Do you want to save draft before closing?",
+    "StandardizeGatorConfirmationPopup": "Your unsaved changes will be discarded. Do you want to save before closing?"
   },
   "Global": {
     "All": "All",

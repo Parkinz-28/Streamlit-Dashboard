@@ -644,7 +644,7 @@ blocker
         </HvTooltip>
         </div>
         {blocker.state === "blocked" ? (
-            displaySaveConfirmation({ message: t("SnackBar.StandardizeConfirmationPopup"), onSubmitCallBackFn: () => { handleDiscardConfirmation() }, onSaveCallBackFn: handleSaveConfirmation,
+            displaySaveConfirmation({ message: t("SnackBar.StandardizeGatorConfirmationPopup"), onSubmitCallBackFn: () => { handleDiscardConfirmation() }, onSaveCallBackFn: handleSaveConfirmation,
             onCloseCallBackFn: () => { blocker.reset()}})
       ) : null}
       </div>

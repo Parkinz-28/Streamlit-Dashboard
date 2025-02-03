@@ -59,7 +59,7 @@ const GeneralSettingsPage = () => {
       isDirty && currentLocation.pathname !== nextLocation.pathname
   );
 
-  const { displaySaveConfirmation } = useConfirmationService();
+  const { displayCannotSaveConfirmation } = useConfirmationService();
 
   const controllerName = {
     siteTitle: "siteTitle",
@@ -240,7 +240,7 @@ const GeneralSettingsPage = () => {
             />
           </form>
           {blocker.state === "blocked" ? (
-            displaySaveConfirmation({ message: "StandardizeConfirmationPopup", onSubmitCallBackFn: handleDiscardConfirmation , onSaveCallBackFn: handleSaveConfirmation,
+            displayCannotSaveConfirmation({ message: "Global.DirtyWarningMsg", onSubmitCallBackFn: handleDiscardConfirmation ,
             onCloseCallBackFn: () => { blocker.reset()}})
       ) : null}
         </HvContainer>

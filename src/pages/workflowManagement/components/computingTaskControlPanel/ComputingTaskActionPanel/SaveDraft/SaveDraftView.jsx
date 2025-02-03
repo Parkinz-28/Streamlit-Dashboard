@@ -36,13 +36,6 @@ const SaveDraftView = (props) => {
 
   const handleConfirmationWindow = () => {
     blocker.proceed();
-    // Added the below set dispatch because when switching the study the screen got broke out so added it temporarily
-    dispatch(controlPanelClose()); 
-    dispatch(setSelectedNodeDetails({}));
-    dispatch(setAggregatorPanelDirty(false));    
-    dispatch(setControlPanelDirty(false));
-    sessionStorage.setItem(SELECTED_VERSION, NO_STORAGE_VERSION);
-    dispatch(setWorkspaceId(null));
   }
 
   const onSaveButtonClicked = async () => {
@@ -61,10 +54,6 @@ const SaveDraftView = (props) => {
 
   return (
     <>
-    <span>{blocker.state}</span>
-    <span> {buttonLoader ? (
-      <span>True</span>
-    ) : (<span>False</span>)} </span>
       <HvButtonWrapper {...AccessData.inputPanelAccess}
         andAccess={!isDirty}
         accessType={initInputValues !== null ? AccessType.enablement : AccessType.visibility}

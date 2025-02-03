@@ -1929,12 +1929,25 @@ const useWorkSpaceCanvas = () => {
         dispatch(onHomeClicked(true));
       };
 
-      useEffect(() => {
-        return () => {
-           // do clean up dispatches here
-           dispatch(setPublishDialog(false))
-        }
-     }, []);
+    useEffect(() => {
+      return () => {
+        // do clean up dispatches here
+        dispatch(setPublishDialog(false));
+        dispatch(setSelectedNodeDetails());
+        dispatch(setWorkspaceId(null));
+        sessionStorage.setItem(SELECTED_VERSION, NO_STORAGE_VERSION);
+        dispatch(setAllVersions([]));
+        dispatch(setIsTaskUpgradeInProgress(false));
+        dispatch(controlPanelClose());
+        dispatch(setControlPanelDirty(false));
+        dispatch(setAggregatorPanelDirty(false));
+        dispatch(displayTemplates(false));
+        dispatch(setInvalidTaskDuplicateNodes([]));
+        dispatch(updateIsPublished(false));
+        dispatch(setIsTaskUpgradeInProgress(false))
+
+      }
+    }, []);
     return {
         reactFlowWrapper,
         addTextNode,
