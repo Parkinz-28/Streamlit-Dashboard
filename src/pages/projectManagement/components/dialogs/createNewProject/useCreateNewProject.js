@@ -23,7 +23,8 @@ import {
   PRIVATE,
   ARCHIVED,
   APPROVED, 
-  PENDING
+  PENDING,
+  REJECTED
 } from "@core/constants";
 import { GET_COUNTRIES, GET_ENVIRONMENTS, GET_CONFIGURATIONS } from "@core/services/dataService/shared/queries";
 import { GET_ALL_PROJECTS, GET_PINNED_PROJECTS } from "@core/services/dataService/projects/queries";
@@ -677,14 +678,19 @@ const useCreateNewProject = (props) => {
       setIsStandardApproved(!isStandardApproved);
     }
   }
-
-  const approveRequest = ()=>{
+ 
+  const approveHandler = () => {
     setIsPublicProject(!isPublicProject);
     setIsDirty(true);
     setIsRequestApprove(APPROVED);
+    setApproveReject(false);
   }
- 
 
+  const rejectHandler = () => {
+      setIsDirty(true);
+      setApproveReject(false);
+      setIsRequestApprove(REJECTED);
+  }
   return {
     setValue,
     control,
@@ -719,18 +725,17 @@ const useCreateNewProject = (props) => {
     isConfigChange,
     isProjectNotArchived,
     isNewProject,
-    approveRequest,
     approveReject,
-    setApproveReject,
     isStandardApproved,
     isAdminOrSuper,
     loading,
     isAdministrator,
     setToggle,
     getControlPermissionWithoutContextOutdated,
-    setIsRequestApprove,
     isApprovalRequest,
-    getValues
+    getValues,
+    approveHandler,
+    rejectHandler
   };
 };
 

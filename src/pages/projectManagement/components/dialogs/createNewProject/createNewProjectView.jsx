@@ -362,8 +362,6 @@ function CreateNewProject(props) {
     isConfigChange,
     isProjectNotArchived,
     isNewProject,
-    approveRequest,
-    setApproveReject,
     approveReject,
     isStandardApproved,
     isAdminOrSuper,
@@ -371,8 +369,9 @@ function CreateNewProject(props) {
     loading,
     setToggle,
     getControlPermissionWithoutContextOutdated,
-    setIsRequestApprove,
-    isApprovalRequest
+    isApprovalRequest,
+    approveHandler,
+    rejectHandler
   } = useCreateNewProject(props);
 
   const { t } = useTranslation();
@@ -848,10 +847,8 @@ function CreateNewProject(props) {
                 newStatus={requestMessage} 
                 reuesterName={props?.selectedProjectData?.requester_name} 
                 reuesterEmail={props?.selectedProjectData?.requester_email}
-                approveRequest={approveRequest}
-                setIsDirty={setIsDirty}
-                setApproveReject={setApproveReject}
-                setIsRequestApprove={setIsRequestApprove}
+                rejectHandler = {rejectHandler}
+                approveHandler = {approveHandler}
                 />}
           {SHOW_TAGS ? (
             <>
