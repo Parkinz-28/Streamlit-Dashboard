@@ -535,7 +535,6 @@ export const SETTINGS_LINKS = {
   DOCUMENTATION: "Documentation",
   WHATS_NEW: "What's new"
 };
-
 export const CONTROL_PANEL_ID = "input_output_floating_canvas";
 
 
