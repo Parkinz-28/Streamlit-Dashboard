@@ -13,15 +13,17 @@ import metaDataService from "@core/utilities/metaDataService";
 
 const styles = {
   parameterTable: css({
-    padding: "8px",
+    width: "100%",
     backgroundColor: theme.colors.atmo1,
   }),
   parameterHeader: css({
+    width: "100%",
     fontWeight: "bold",
     marginBottom: "8px",
     color: theme.colors.secondary,
   }),
   tableRow: css({
+    width: "100%",
     border: `1px solid ${theme.colors.atmo4}`,
     borderRadius: "6px",
     marginBottom: "8px",
@@ -38,6 +40,7 @@ const styles = {
     color: defaultAppTheme.hv.palette.semantic.sema4,
   }),
   errorContainer: css({
+    width: "100%",
     display: "flex",
     alignItems: "center",
     color: defaultAppTheme.hv.palette.semantic.sema4,
@@ -67,7 +70,7 @@ const CsvParameter = ({
   const { t } = useTranslation();
   
   return (
-    <HvContainer className={styles.parameterTable}>
+    <HvContainer className={styles.parameterTable} disableGutters>
       {/* Header for the parameter */}
       <HvTooltip
         title={
@@ -112,7 +115,7 @@ const CsvParameter = ({
         </div>
       )}
       {/* Table to display the input data */}
-      <CsvTable tableData={tableData?.isBinding ? resolvedValue : tableData?.value} />
+      <CsvTable tableData={resolvedValue} />
     </HvContainer>
   );
 };

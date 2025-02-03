@@ -11,7 +11,6 @@ const styles = {
     width: "100%",
     borderCollapse: "separate",
     borderSpacing: "0",
-    margin: "10px 0",
     tableLayout: "fixed",
     border: `1px solid ${defaultAppTheme.hv.palette.accent.acce7}`,
     borderRadius: "8px",
@@ -23,10 +22,12 @@ const styles = {
     padding: "8px 16px",
     textAlign: "left",
     borderBottom: `1px solid ${defaultAppTheme.hv.palette.accent.acce7}`,
+    wordBreak: "break-word",
   }),
   tableCell: css({
     padding: "10px 16px",
     borderBottom: `1px solid ${defaultAppTheme.hv.palette.accent.acce7}`,
+    wordBreak: "break-word",
   }),
   noDataContainer: css({
     display: "flex",
