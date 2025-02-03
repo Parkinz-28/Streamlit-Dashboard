@@ -60,6 +60,7 @@ function ParametersActionRow({
   searchText,
   setSearchText,
   preventDefaultParameterDeselection,
+  preventParameterSelection
 }) {
 
   const { t } = useTranslation();
@@ -136,7 +137,7 @@ function ParametersActionRow({
           label={t("Global.SelectAllLabel")}
           checked={!!allParameterCheckboxState}
           className={`${defaultAppStyles.parameterAllCheckbox}`}
-          disabled={!parameterGroups.length}
+          disabled={!parameterGroups.length || preventParameterSelection}
           indeterminate={allParameterCheckboxState === null}
           onChange={(e) => {
             selectAllParamsCheckboxChange(e);
@@ -167,4 +168,5 @@ ParametersActionRow.propTypes = {
   searchText: PropTypes.string,
   setSearchText: PropTypes.func,
   preventDefaultParameterDeselection: PropTypes.bool,
+  preventParameterSelection: PropTypes.bool
 };

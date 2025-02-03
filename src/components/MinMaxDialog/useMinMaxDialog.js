@@ -36,7 +36,6 @@ const useMinMaxDialog = (props) => {
   const additionalConfigurationDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.additional_configuration);
 
   const defaultParamsList = additionalConfigurationDetails?.default_params?.[selectedTaskType?.label] || [];
-  const preventDefaultParameterDeselection = additionalConfigurationDetails?.preventDefaultParameterDeselection;
 
   // set the initally selected data
   const [initallySelectedData, setInitallySelectedData] = useState(null);
@@ -57,7 +56,20 @@ const useMinMaxDialog = (props) => {
     parameter: yup
       .array()
       .min(1, t("MinMaxDialog.ParameterWarningMsg"))
-      .required(t("MinMaxDialog.ParameterWarningMsg")),
+      .required(t("MinMaxDialog.ParameterWarningMsg"))
+      .test('non-unique-param-names-or-keys', t('MinMaxDialog.ParameterNonUniqueError'), function (currentParameters) {
+        if (!currentParameters?.length) { return true; }
+
+        // Extract transformed keys and displayNames
+        const keys = currentParameters.map((p) => p.key.replace(/^input\.|^output\./, ''));
+        const displayNames = currentParameters.map((p) => p.displayName);
+
+        // Check if either array contains duplicates
+        const hasUniqueKeys = new Set(keys).size === keys.length;
+        const hasUniqueDisplayNames = new Set(displayNames).size === displayNames.length;
+
+        return hasUniqueKeys && hasUniqueDisplayNames;
+      }),
   };
 
   const schema = yup.object().shape(schemaDetails);
@@ -140,7 +152,6 @@ const useMinMaxDialog = (props) => {
 
     //resetting error message for parameter list
     clearErrors('parameter');
-
     // resetting parameter control
     resetField("parameter");
   };
@@ -190,15 +201,11 @@ const useMinMaxDialog = (props) => {
           name: param.key,
           displayName: param.displayName,
           bindingPath: param.finalPath,
-          description: param.description
+          description: param.description,
+          origin: param.origin
         })),
       },
     };
-
-    // set update request flag in request payload
-    if (props.isEditParameterMode) {
-      payload.isUpdateRequested = true;
-    }
 
     getToken(instance, utilityServiceApiRequest).then((data) => {
       const token = data?.accessToken;
@@ -212,9 +219,9 @@ const useMinMaxDialog = (props) => {
   };
 
   /* updated selected paramter data and run the validation*/
-  const updateSelectedParameterData = (data, shouldValidate=true) => {
-    setValue("parameter", data, { shouldValidate: shouldValidate });
-  }
+  const updateSelectedParameterData = useCallback((data, shouldValidate = true) => {
+    setValue("parameter", data, { shouldValidate });
+  }, []);
 
   const markFormDirty = useCallback(() => {
     setIsDirty(true);
@@ -231,7 +238,6 @@ const useMinMaxDialog = (props) => {
     control,
     errors,
     setIsDirty,
-    preventDefaultParameterDeselection,
     updateSelectedParameterData,
     defaultParamsList,
     initallySelectedData,

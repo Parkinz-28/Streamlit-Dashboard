@@ -130,7 +130,8 @@
     "taskInstanceVersionMismatchErrorMsg": "Not compatible with different task versions",
     "MMnTSearchEmptyMessage": "Your search \"{{searchText}}\" did not match any results",
     "ParameterWarningMsg": "A minimum of one parameter needs to be selected",
-    "AddSourcetoselectParameters": "Add Source to select Parameters"
+    "AddSourcetoselectParameters": "Add Source to select Parameters",
+    "ParameterNonUniqueError": "Two parameters with the same name cannot be selected together"
   },
   "TaskUpgrade": {
     "ReleaseNote": "Release notes",

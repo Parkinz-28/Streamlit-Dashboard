@@ -56,6 +56,9 @@ const GroupAccordionInner = React.memo(({
   defaultParamsMap,
   preventDefaultParameterDeselection,
   parameterCheckboxChange,
+  selectedTaskTypeLabel,
+  preventParameterSelection,
+  paramErrorsMap
 }) => {
 
   // get the list of parameters of the group (to be rendered as checkboxes)
@@ -80,7 +83,7 @@ const GroupAccordionInner = React.memo(({
           <HvGrid item md={12} lg={12} xl={12}>
             <HvTypography variant="label">
               {" "}
-              {group.displayName}
+              { `${group.displayName} (from ${selectedTaskTypeLabel} ${group.origin})`}
             </HvTypography>
           </HvGrid>
         </HvGrid>
@@ -91,8 +94,9 @@ const GroupAccordionInner = React.memo(({
             key={parameter.key}
             parameter={parameter}
             selected={selectedParamsMap[parameter.key]}
-            disabled={preventDefaultParameterDeselection && defaultParamsMap[parameter.key]}
+            disabled={preventParameterSelection || (preventDefaultParameterDeselection && defaultParamsMap[parameter.key])}
             parameterCheckboxChange={parameterCheckboxChange}
+            error={paramErrorsMap[parameter.key]}
           />
         ))}
       </AccordionDetails>
@@ -106,6 +110,9 @@ GroupAccordionInner.propTypes = {
   defaultParamsMap: PropTypes.object,
   preventDefaultParameterDeselection: PropTypes.bool,
   parameterCheckboxChange: PropTypes.func,
+  selectedTaskTypeLabel: PropTypes.string,
+  preventParameterSelection: PropTypes.bool,
+  paramErrorsMap: PropTypes.object
 };
 
 // this component really just acts as a wrappper to the inner component
@@ -118,9 +125,13 @@ function GroupAccordion({
   defaultParamsMap,
   preventDefaultParameterDeselection,
   parameterCheckboxChange,
+  selectedTaskTypeLabel,
+  preventParameterSelection,
+  overallParamErrorsMap
 }) {
   // keep own state of selected params map --> this represents ONLY the parameters that are specific to this group
   const [selectedParamsMap, setSelectedParamsMap] = useState({});
+  const [paramErrorsMap, setParamErrorsMap] = useState({});
 
   // every time this component is rendered, we check what is the latest params map for this group
   const latestSelectedParamsMap = Object.fromEntries(
@@ -137,6 +148,19 @@ function GroupAccordion({
     setSelectedParamsMap(latestSelectedParamsMap);
   }
 
+  // find the latest set of parameter errors
+  const latestErrorsMap = Object.fromEntries(
+    Object.keys(group)
+      .filter(key => group[key].type === PARAMETER)
+      .filter(key => overallParamErrorsMap[key])
+      .map(key => [key, true])
+  );
+  // only if we actually need to update the parameter errors state do we actually do so.
+  if (Object.keys(latestErrorsMap).length !== Object.keys(paramErrorsMap).length
+      || !Object.keys(latestErrorsMap).every(key => paramErrorsMap[key])) {
+    setParamErrorsMap(latestErrorsMap);
+  }
+
   return (
     <GroupAccordionInner
       group={group}
@@ -144,6 +168,9 @@ function GroupAccordion({
       defaultParamsMap={defaultParamsMap}
       preventDefaultParameterDeselection={preventDefaultParameterDeselection}
       parameterCheckboxChange={parameterCheckboxChange}
+      selectedTaskTypeLabel={selectedTaskTypeLabel}
+      preventParameterSelection={preventParameterSelection}
+      paramErrorsMap={paramErrorsMap}
     />
   )
 }
@@ -156,4 +183,7 @@ GroupAccordion.propTypes = {
   defaultParamsMap: PropTypes.object,
   preventDefaultParameterDeselection: PropTypes.bool,
   parameterCheckboxChange: PropTypes.func,
+  selectedTaskTypeLabel: PropTypes.string,
+  preventParameterSelection: PropTypes.bool,
+  overallParamErrorsMap: PropTypes.object
 };
