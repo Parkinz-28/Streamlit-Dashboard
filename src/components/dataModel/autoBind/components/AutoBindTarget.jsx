@@ -1,5 +1,4 @@
 import React from 'react';
-import { ICONS } from "@assets/icons/icons";
 import { useTranslation } from "react-i18next";
 import { useSelector, useDispatch } from 'react-redux';
 import { HvTypography, HvWarningText } from "@hitachivantara/uikit-react-core";
@@ -9,6 +8,7 @@ import { NO_TAG, AGGREGATOR,MARK_SUCCESS } from "@core/constants";
 import { updateTargetColumn } from '../store/autoBindSlice';
 import { HvDropdownWrapper } from '@core/controls/Wrappers';
 import { AccessData, AccessType } from '@core/controlAccessIds';
+import { getNodeIcon } from '@pages/Utilities/getNodeIcon';
 
 const AutoBindTarget = (props) => {
     const classes = styles;
@@ -50,7 +50,7 @@ const AutoBindTarget = (props) => {
                        : nodeExcutionStyle
                   }`}>
                 <div className={classes.lshapeContainer}></div>
-                <img  className={classes.paraInputIcon} src={ICONS.COMPUTINGTASK} />
+                <img alt={targetNode?.nodeDetails.data.label} className={classes.paraInputIcon} src={getNodeIcon(targetNode?.taskDetails?.node_icons, targetNode?.nodeDetails?.type)} />
                 <span>{targetStation !== NO_TAG && targetStation !== undefined && <HvTypography className={classes.bindedStationDispaly}>{targetStation}</HvTypography>}</span>
                 <span className={classes.paramName}>{targetNode?.nodeDetails?.data?.label}</span>
                 </div>

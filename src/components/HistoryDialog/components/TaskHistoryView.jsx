@@ -54,7 +54,7 @@ const TaskHistoryView = (props) => {
     const [aggHistory, { loading: aggLoading }] = useMutation(AGG_INSTANCE_HISTORY, {
         variables: { aggregator_instance_id: aggInstanceId, workspace_id: currentWorkSpaceId },
         onCompleted: (res) => {
-            dispatch(setTaskData(res?.data?.fn_get_aggregator_instance_audit));
+            dispatch(setTaskData(res?.fn_get_aggregator_instance_audit));
         },
         fetchPolicy: 'network-only'
     });

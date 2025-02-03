@@ -11,7 +11,8 @@ const useControlPermissionService = () => {
         isAdministrator: appHighestRole === appRoles.Administrator || false,
         isStandard: appHighestRole === appRoles.Standard || false,
         isSuperAdmin: appHighestRole === appRoles.SuperAdministrator || false,
-        isViewer:  appHighestRole === appRoles.Restricted || projectRole === VIEWER || projectRole === null 
+        isViewer:  appHighestRole === appRoles.Restricted || projectRole === VIEWER || projectRole === null,
+        isPermissionsLoaded: Object.keys(controlPermissions).length || false
     };
     const isContextOutdated = useSelector((store) => store.workSpaceSaveInfo.isContextOutdated);
 

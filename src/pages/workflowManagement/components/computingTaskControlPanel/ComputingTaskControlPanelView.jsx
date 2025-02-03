@@ -18,7 +18,7 @@ import {
   Fail,
   Delete,
   List,
-  CompletedStep
+  Check
 } from "@hitachivantara/uikit-react-icons";
 
 import { ICONS } from "@assets/icons/icons";
@@ -26,6 +26,7 @@ import {
   DEFAULTVECTORTABNAME,
   ROLE_PRIVILEGES,
   DRAFT_NODE,
+  CONTROL_PANEL_ID
 } from "@core/constants";
 import { taskExecutionStatus } from "@core/enums";
 import { checkPrivileges } from "@core/utilities/privileges";
@@ -48,6 +49,7 @@ import { css } from "@emotion/css";
 import AddSourceButtonView from "../fileControlPanel/components/AddSourceButtonView";
 import FileInputOutputContainer from "../fileControlPanel/components/FileInputOutputContainer";
 import OutputSection from "./OutputSection";
+import { getNodeIcon } from "@pages/Utilities/getNodeIcon";
 import UpgradeInfo from "@components/upgradeInfo/UpgradeInfo";
 import useControlPermissionService from "@core/controls/useControlPermissionService";
 
@@ -64,7 +66,6 @@ function ComputingTaskControlPanelView(props) {
     handlePanelClose,
     handleExpandPanel,
     loadingInOut,
-    executionStatus,
     checkIsValid,
     isVectorValidationRequired,
     setNewCalculateButtonVisible,
@@ -100,7 +101,7 @@ function ComputingTaskControlPanelView(props) {
     hasFormulaErrors,
     setIsDiscard,
     autoBindClickHandler,
-    versionNum,
+    taskDetails,
     taskName,
     label,
     taskInstanceId,
@@ -127,11 +128,11 @@ function ComputingTaskControlPanelView(props) {
   const currentExecutingStatus = (selectedNodeStatus) => {
     return  (selectedNodeStatus === taskExecutionStatus.Initiated) ||
          (selectedNodeStatus === taskExecutionStatus.Queued) ||
-        (executionStatus === taskExecutionStatus.Calculating);
+        (nodeStatus === taskExecutionStatus.Calculating);
   }
-  const currentNodeStatus = (currentExecutingStatus(nodeStatus) || statusEqualityCheck(executionStatus, taskExecutionStatus.Failed));
-  const isCurrentNodeFailed = statusEqualityCheck(executionStatus, taskExecutionStatus.Failed);
-  const isCurrentNodeSuccess = statusEqualityCheck(executionStatus, taskExecutionStatus.Success);
+  const currentNodeStatus = (currentExecutingStatus(nodeStatus) || statusEqualityCheck(nodeStatus, taskExecutionStatus.Failed));
+  const isCurrentNodeFailed = statusEqualityCheck(nodeStatus, taskExecutionStatus.Failed);
+  const isCurrentNodeSuccess = statusEqualityCheck(nodeStatus, taskExecutionStatus.Success);
   const ifRenderVectorGeneratorButton =additionalConfigurationDetails?.isVectorGeneratorRequired;
   const isSearchParamRequired = !additionalConfigurationDetails?.isSearchParmetersNotRequired
   const isAutoBindButtonVisible =
@@ -385,14 +386,14 @@ function ComputingTaskControlPanelView(props) {
 
   const checkInputOutputContainerRender =
     isLoading &&
-    executionStatus !== taskExecutionStatus.New &&
-    executionStatus === taskExecutionStatus.Uninitialized;
+    nodeStatus !== taskExecutionStatus.New &&
+    nodeStatus === taskExecutionStatus.Uninitialized;
 
   //condition to display the edit parameter button
   const isEditParameterBtnVisible = !additionalConfigurationDetails?.isParametersNotEditable && additionalConfigurationDetails?.isAddParameterButton && (nodeStatus === taskExecutionStatus.New || nodeStatus === taskExecutionStatus.Draft);
 
   const showFormulaIcon = () => {
-    if(statusEqualityCheck(executionStatus, taskExecutionStatus.Calculating) || currentExecutingStatus(nodeStatus)){
+    if(statusEqualityCheck(nodeStatus, taskExecutionStatus.Calculating) || currentExecutingStatus(nodeStatus)){
         return  ICONS.FormulaIconDisabled;
     }else if(isFormulaGenerated){
         return ICONS.FORMULAICONEXECUTED
@@ -465,7 +466,7 @@ function ComputingTaskControlPanelView(props) {
       // showFormulaIcon &&
       additionalConfigurationDetails?.isFormulasRequired &&
       (
-        <HvButtonWrapper {...AccessData.inputPanelAccess} accessType={AccessType.visibility} andAccess={executionStatus === taskExecutionStatus.Calculating || currentExecutingStatus(nodeStatus)}
+        <HvButtonWrapper {...AccessData.inputPanelAccess} accessType={AccessType.visibility} andAccess={nodeStatus === taskExecutionStatus.Calculating || currentExecutingStatus(nodeStatus)}
           id="formula-btn"
           onClick={() => displayFormulaDialogWindow()}
           variant="secondaryGhost"
@@ -492,13 +493,13 @@ function ComputingTaskControlPanelView(props) {
   const renderArresterTableButton = () => {
     return !isCanvasLocked && !!additionalConfigurationDetails?.arresterConfiguration &&
       (
-        <HvButtonWrapper {...AccessData.inputPanelAccess} accessType={AccessType.visibility} andAccess={executionStatus === taskExecutionStatus.Success || currentExecutingStatus(nodeStatus)}
+        <HvButtonWrapper {...AccessData.inputPanelAccess} accessType={AccessType.visibility} andAccess={nodeStatus === taskExecutionStatus.Success || currentExecutingStatus(nodeStatus)}
           variant="secondarySubtle"
           startIcon={
             <img
               alt=""
               src={
-                executionStatus ===
+                nodeStatus ===
                   taskExecutionStatus.Success ||
                   currentExecutingStatus(nodeStatus)
                   ? ICONS.TABLE
@@ -518,7 +519,7 @@ function ComputingTaskControlPanelView(props) {
   const renderInputOutputContainer = () => {
     return checkInputOutputContainerRender ? (<HvLoading className={classes.loader} />) :
     (
-      <div className={`${classes.inputOutputContainer} ${isOutputPanelHidden ? classes.nonCalculatableTaskInputContainer : ""}`}>
+      <div id={CONTROL_PANEL_ID} className={`${classes.inputOutputContainer} ${isOutputPanelHidden ? classes.nonCalculatableTaskInputContainer : ""}`}>
         <div className={`${classes.inputOutputItem} ${isOutputPanelHidden ? classes.nonCalculatableTaskInputItem : ""}`}>
           <div className={classes.inputOutputHeader}>
           <div className={classes.inputOutputText}>
@@ -559,7 +560,7 @@ function ComputingTaskControlPanelView(props) {
         </div>
         {!isOutputPanelHidden &&
           (<OutputSection
-            executionStatus={executionStatus}
+            executionStatus={nodeStatus}
             loadingInOut={loadingInOut}
             loadingOut={loadingOut} />
           )
@@ -578,7 +579,7 @@ function ComputingTaskControlPanelView(props) {
           onGenerateTableClick={onGenerateTableClick}
         />
       )
-    } else if (additionalConfigurationDetails?.IsFileProcessor) {
+    } else if (additionalConfigurationDetails?.isAddSourceButton) {
       if (nodeStatus === taskExecutionStatus.PreparationNeeded) { 
         return <AddSourceButtonView />; 
       }
@@ -592,21 +593,6 @@ function ComputingTaskControlPanelView(props) {
     } else {
       return renderInputOutputContainer();
     }
-  };
-
-  /**
-   * This is the method to get the node icon name for the control panel
-   * @returns string
-   */
-  const getNodeIcon = () => {
-    switch(nodeIcons){
-      case "MERGERCUSTOM":
-        return ICONS.MERGERCUSTOM;
-      case "COLLECTORCUSTOM":
-        return ICONS.COLLECTORCUSTOM;
-      default:
-        return ICONS.TASKNODE
-    };
   };
 
   return (
@@ -630,7 +616,7 @@ function ComputingTaskControlPanelView(props) {
             <div className={classes.title}>
               <img
                 className={classes.nodeImage}
-                src={getNodeIcon()}
+                src={getNodeIcon(nodeIcons)}
                 alt="tasknode"
               />
               <HvTypography
@@ -648,7 +634,7 @@ function ComputingTaskControlPanelView(props) {
                     variant="label"
                     className={classes.taskGroupTitle}
                   >
-                    {t("ControlPanel.DerivedFrom")}: {taskName} {t("Global.v")}{versionNum?.ts_version}
+                    {t("ControlPanel.DerivedFrom")}: {taskName} {t("Global.v")}{taskDetails?.ts_version}
                   </HvTypography>
                   <HvTypography variant="body">
                     {taskDescription}
@@ -656,9 +642,9 @@ function ComputingTaskControlPanelView(props) {
                   <HvTypography
                     className={classes.versionGroup}
                   >
-                    {(versionNum?.gs_version != "1.0.0") ?
+                    {(taskDetails?.gs_version != "1.0.0") ?
                       <HvTypography variant="placeholderText">
-                        {t("ControlPanel.GridStarRevision")} {versionNum?.gs_version}
+                        {t("ControlPanel.GridStarRevision")} {taskDetails?.gs_version}
                       </HvTypography> : ""
                     }
                   </HvTypography>
@@ -668,7 +654,7 @@ function ComputingTaskControlPanelView(props) {
                 <Info />
               </HvTooltip>
               {latestVersionAvailable && hasPanelAccess &&
-                <UpgradeInfo latestVersionAvailable={latestVersionAvailable} taskName={taskName} currentVersionNum={versionNum?.ts_version}/>
+                <UpgradeInfo latestVersionAvailable={latestVersionAvailable} taskName={taskName} currentVersionNum={taskDetails?.ts_version}/>
               }
             </div>
             <div className={classes.calculateAlign}>
@@ -769,7 +755,6 @@ function ComputingTaskControlPanelView(props) {
                   <CalculateButton
                     checkIsValid={checkIsValid}
                     modelData={modelData}
-                    executionStatus={executionStatus}
                     newCalculateButtonVisible={newCalculateButtonVisible}
                     setNewCalculateButtonVisible={setNewCalculateButtonVisible}
                     setIsLoading={setIsLoading}
@@ -780,7 +765,7 @@ function ComputingTaskControlPanelView(props) {
                     <HvButtonWrapper
                       {...AccessData.inputPanelAccess}
                       id={"markAsCompleteButton"}
-                      startIcon={<CompletedStep color={"atmo1"} />}
+                      startIcon={<Check color={"atmo1"} />}
                     >
                       {t("Buttons.MarkAsCompleted")}
                     </HvButtonWrapper>
@@ -838,14 +823,14 @@ function ComputingTaskControlPanelView(props) {
           setVectorResults={handleVectorResults}
           setInputMetaData={setInputMetaData}
           inputMetaData={inputMetaData}
-          executionStatus={executionStatus}
+          executionStatus={nodeStatus}
         ></VectorGeneratorView>
       )}
       {showFormulaDialog && (
         <FormulasDialog
           setShowFormulaDialog={setShowFormulaDialog}
           showFormulaDialog={showFormulaDialog}
-          currentNodeStatus={executionStatus}
+          currentNodeStatus={nodeStatus}
           setFormulaDialogResults={handleFormulaDialogResults}
 
         />

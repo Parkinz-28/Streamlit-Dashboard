@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import React from "react";
 import { Handle } from "reactflow";
 import PropTypes from "prop-types";
 import { useTranslation } from "react-i18next";
@@ -30,11 +30,11 @@ const SpinnerAnimation = keyframes`
 
   const Spinner = styled.div`
     position: absolute;
-    width: 45px;
-    height: 45px;
+    width: 42px;
+    height: 42px;
     border-radius: 50%;
-    left: 8px;
-    top: 5px;
+    left: 9px;
+    top: 4px;
     border: 2px solid ${props => props.theme.colors.atmo3};
     animation: ${SpinnerAnimation} 0.8s linear infinite;
     &::after {
@@ -79,9 +79,7 @@ const TaskNode = (props) => {
 
   const { isCanvasLocked } = useCanvasLocked();
   const nodeData = useSelector(state => state.workspaceStore.nodeMetaStatus[props.id]);
-  const isDeleted = useMemo(() => {
-    return nodeData?.deletedSources?.some((node) => node.source_node_id !== null);
-  }, [nodeData]);
+
   const styles = {
     executedStyle: css({
       position:"relative",
@@ -103,7 +101,7 @@ const TaskNode = (props) => {
       height:"60px",
       textAlign: "center",
       backgroundColor: theme.colors.atmo1,
-      borderRadius: "10%",
+      borderRadius: "6px",
       "&:hover": {
         backgroundColor: theme.colors.atmo4,
       },
@@ -127,10 +125,9 @@ const TaskNode = (props) => {
       },
     }),
     iconWrapper: css({
-      width: "29px",
+      width: "62px",
       position:"relative",
-      top:"16px",
-      left: "16px" // added during upgrade
+      padding: "6px"
     }),
     rightHandleWrapper: css({
       width: "10px",
@@ -236,9 +233,9 @@ const TaskNode = (props) => {
     }),
 
     commonTagStyle:css({
-      top:"42px",
+      top:"41px",
       position:"absolute",
-      borderRadius:"2px",
+      borderRadius:"4px",
       minWidth:"16px",
       height:"16px",
       textAlign:"center",
@@ -256,8 +253,14 @@ const TaskNode = (props) => {
       }`,
       alignContent:'center'
     }),
+    commonTagText:css({
+      top:"-2.5px",
+      position:"absolute",
+      minWidth:"16px",
+      left:"0px",
+    }),
     TimeIconStyle:css({
-      top:"42px",
+      top:"40px",
       position:"absolute",
       right:"0px"
     }),
@@ -269,7 +272,7 @@ const TaskNode = (props) => {
     }),
     invalidNode:css({
       border: `2px solid ${theme.colors.negative}`,
-      lineHeight: "12px"
+      lineHeight: "17px"
     })
   };
 
@@ -291,7 +294,7 @@ const TaskNode = (props) => {
         }`;
       break;
     case nodeStatus === taskExecutionStatus.Calculating:
-      className = `${classes.executedStyle} ${classes.calculatingNode}`;
+      className = `${classes.notExecutedStyle} ${classes.calculatingNode}`;
       break;
     case nodeStatus === taskExecutionStatus.Success ||
       nodeStatus === taskExecutionStatus.Failed:
@@ -338,15 +341,6 @@ const TaskNode = (props) => {
         text: t("TaskNode.TaskErrorMessage"),
       });
     }
-    //It is generic so it will be display for all node if node came under this scenerio.
-    if (nodeStatus === taskExecutionStatus.Success && isDeleted) {
-      badgeColor = theme.colors.brand;
-      overallData.unshift({
-        headingColor: theme.colors.brand,
-        heading: t("ControlPanel.SourceNotFound"),
-        text: t("ControlPanel.SourceNotFoundText"),
-      });
-    };
 
     return (
       <>
@@ -374,7 +368,9 @@ const TaskNode = (props) => {
         onContextMenu={(e) => e.preventDefault()}
       >
       <div className={`${classes.commonTagStyle} ${(props?.data?.station===undefined || props?.data?.station === NO_TAG) ? classes.hiddenTag : "" } ${ invalidMetadata ? classes.invalidNode : "" }`}>
-        {props?.data?.station && props?.data?.station}
+       <span className={classes.commonTagText}>
+        {props?.data?.station}
+      </span> 
       </div>
       {nodeStatus === taskExecutionStatus.Queued &&
         <div >
@@ -392,8 +388,8 @@ const TaskNode = (props) => {
           size={
             nodeStatus ===
             taskExecutionStatus.Calculating
-              ? 20
-              : 30
+              ? 50
+              : 60
           }
           nodeIcon={props?.data?.node_icons}
           taskId ={props?.data?.taskId}

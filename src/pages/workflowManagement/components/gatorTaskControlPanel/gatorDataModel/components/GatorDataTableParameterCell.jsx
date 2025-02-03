@@ -13,6 +13,7 @@ import { AccessData, AccessType } from "@core/controlAccessIds";
 import { deleteRow } from "@pages/workflowManagement/components/gatorTaskControlPanel/store/gatorSlice.js";
 import PropTypes from "prop-types";
 import { css } from '@emotion/css';
+import { CONTROL_PANEL_ID } from "@core/constants";
 
 const styles = {
   parameterDisplayName: css({
@@ -76,6 +77,7 @@ function GatorDataTableParameterCell({
     <td className={classes.headerStyle}>
       <div className={classes.parameterDisplayName}>
         <HvTooltip
+          containerId={CONTROL_PANEL_ID}
           title={
             <HvTypography>
               {nodeType === taskNodeTypes.integrator &&

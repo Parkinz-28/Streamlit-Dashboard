@@ -24,10 +24,14 @@ const styles = {
   bindingIconStyles:css({
     minWidth: 30,
     height: "32px",
+    marginRight: "6px",
+    marginLeft: "-4px"
   }),
   publishedStyle:css({
     minWidth: 30,
     height: 32,
+    marginLeft: "-6px",
+    marginRight: "3px",
     "& .HvButton-startIcon": {
       marginLeft: 0,
       minWidth: 30,

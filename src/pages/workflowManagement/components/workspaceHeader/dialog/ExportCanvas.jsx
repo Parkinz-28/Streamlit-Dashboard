@@ -43,6 +43,9 @@ const styles ={
       width: "600px",
       overflowY: "hidden",
     },
+    "& .HvDialog-closeButton": {
+      display : "none" ,
+    },
   }),
   dialogAction: ({
     padding: 16,
@@ -88,7 +91,7 @@ const styles ={
     "& .HvBaseCheckbox-root:hover":{
       backgroundColor : "unset"
     }
-  })
+  }),
 };
 const ExportCanvas = (props) => {
   const {

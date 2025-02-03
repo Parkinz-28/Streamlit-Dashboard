@@ -11,7 +11,6 @@ import useSnackBarService from "@core/utilities/useSnackBarService";
 import useConfirmationService from "@core/utilities/useConfirmationService";
 import fileInputOutputStyles from "../styles/FileInputOutputStyles";
 import { setControlPanelDirty } from "../../store/workspaceSlice";
-import ValidationErrorIcon from "./ValidationErrorIcon";
 import PropTypes from "prop-types";
 
 const InputTaskFileItem = ({file, onSelection, isChecked, targetLabel, targetNodeId, isSourceDeleted}) => {
@@ -90,7 +89,6 @@ const InputTaskFileItem = ({file, onSelection, isChecked, targetLabel, targetNod
           label: classes.labelPadding
         }}
       />
-      <ValidationErrorIcon isSourceDeleted={isSourceDeleted} />
     </HvListItem>
   );
 };

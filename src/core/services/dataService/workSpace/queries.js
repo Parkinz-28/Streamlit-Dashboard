@@ -162,9 +162,6 @@ export const GET_TASK_DETAILS = gql`query GetTaskInstanceData($workspace_id: Int
       station
     }
   }
-  view_deleted_source_node(where: {workspace_id: {_eq: $workspace_id}, target_node_id: {_eq: $task_instance_id}}) {
-    source_node_id
-  }
 }`
 
 export const GET_EDIT_TASK_DETAILS = gql`query GetParameterList($source_taskid: Int!, $source_taskinstanceid: Int!, $workSpaceId: Int!, $value_type: String!, $option_code: String!, $target_node_id: Int!, $source_node_ids: _int4 ) {
@@ -374,6 +371,9 @@ export const WORKSPACE_BINDING_SOURCES = gql`query get_workspace_binding_sources
     task_id
     table_id
     aggregator_instance_id
+    task {
+      node_icons
+    }
   }
 }`
 
@@ -432,7 +432,7 @@ query get_aggregator_table_instance_data($workspaceid: Int!, $aggregatorinstance
       version_num
     }
   }
-  upgrade_table_agg : view_aggregator_node_upgrade(where: {workspace_id: {_eq: $workspaceid}, aggregator_instance_id:{_eq: $aggregatorinstanceid}}) {
+  upgrade_table_agg : view_aggregator_node_upgrade(where: {workspace_id: {_eq: $workspaceid}, aggregator_table_id: {_eq: $aggregatortableid}}) {
     latest_version
   }
 }
@@ -513,15 +513,15 @@ query GetLastAuditSeenCanvas($workspaceId: Int!) {
   }
 }`;
 
-export const GET_TASK_LIST = gql`query GetWorkspaceTasks($p_workspace_id: Int!, $p_task_id: Int!) {
-  get_workspace_tasks(args: { p_workspace_id: $p_workspace_id, p_task_id: $p_task_id }) {
+export const GET_TASK_LIST = gql`query GetWorkspaceTasks($p_workspace_id: Int!, $p_task_id: Int!, $p_task_instance_id: Int!) {
+  get_workspace_tasks(args: { p_workspace_id: $p_workspace_id, p_task_id: $p_task_id, p_task_instance_id: $p_task_instance_id }) {
     workspace_id
     task_name
     tasks
   }
 }`;
 
-export const GET_SOURCE_NODE_IDS = gql`query GetSelectedSourceIds($workspace_id: Int!, $task_instance_id: Int!) { 
+export const GET_SOURCE_NODE_IDS = gql`query GetSelectedSourceIds($workspace_id: Int!, $task_instance_id: Int!) {
   view_node_data(where: {workspace_id: {_eq: $workspace_id}, task_instance_id: {_eq: $task_instance_id}}) {
     sourcenodeids
   }
@@ -573,7 +573,7 @@ export const GET_MMNT_TASK_INSTANCE_METADATA = gql`query GetMmntTaskInstanceMeta
 
 export const NODE_UPGRADE_DATA = gql`query GetNodeUpgradeData($workspaceId: Int!) {
   fn_get_node_upgrades(args: {p_workspace_id: $workspaceId}) {
-    New:new_tables  
+    New:new_tables
     Discontinued:discontinue_tables
     Upgrades:upgrades
   }

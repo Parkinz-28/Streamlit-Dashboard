@@ -6,7 +6,6 @@ import {
   HvDialogTitle,
   HvTypography,
   HvDialogContent,
-  HvButton,
   HvLoading
 } from "@hitachivantara/uikit-react-core";
 import { css } from '@emotion/css';
@@ -36,9 +35,6 @@ const styling = {
     overflowY: "scroll",
     minHeight: '400px',
     maxHeight: '56vh'
-  }),
-  dialogTitle: css({
-    flex: "none !important",
   }),
   parameterEmpty: css({
     fontSize: "10px",
@@ -96,7 +92,6 @@ const MinMaxDialogView = (props) => {
     >
       <HvDialogTitle
         id="min-max-title"
-        className={styling.dialogTitle}
         customIcon={<img alt='' src={ICONS.PARAMETER_SMALL_ICON} />}
       >
         {t("MinMaxDialog.SelectParameters")}
@@ -154,9 +149,6 @@ const MinMaxDialogView = (props) => {
         </HvDialogContent>
 
         <HvDialogActions>
-          <HvButton id="cancel" variant="secondaryGhost" onClick={onMinMaxCloseClick}>
-            {t("Buttons.Cancel")}
-          </HvButton>
           <HvButtonWrapper {...AccessData.selectParameters}
             id="Submit"
             variant="primary"

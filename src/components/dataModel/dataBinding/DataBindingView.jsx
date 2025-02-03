@@ -1,4 +1,4 @@
-import React, {useEffect} from "react";
+import React from "react";
 import {
   HvDialog,
   HvDialogTitle,
@@ -12,7 +12,6 @@ import {
   HvLoading,
   HvTooltip,
   HvOverflowTooltip,
-  theme,
 } from "@hitachivantara/uikit-react-core";
 import { useTranslation } from "react-i18next";
 import { Controller } from "react-hook-form";
@@ -29,12 +28,9 @@ import {
   STRING,
   NO_TAG,
   EMPTY_VAL,
-  MARK_SUCCESS
 } from "@core/constants";
 import { Close } from "@hitachivantara/uikit-react-icons";
 import {
-  integratorStatus,
-  taskNodeTypes,
   taskExecutionStatus,
 } from "@core/enums";
 import { RemoveValueUnitFromParameter } from "@core/utilities/regex";
@@ -42,326 +38,9 @@ import { replaceNulltoItalic } from "@core/utilities/dataModelUtilities";
 import PropTypes from "prop-types";
 import {HvDropdownWrapper, HvButtonWrapper} from "@core/controls/Wrappers";
 import { AccessType, AccessData } from "@core/controlAccessIds";
-import { css } from "@emotion/css";
-
-const styles = {
-  dialogStyle: css({
-    "& .HvDialog-paper:not(.fullscreen)": {
-      minWidth: 760,
-    },
-    "& .HvDialog-closeButton": {
-      minWidth: "auto",
-      marginTop: "-4px"
-    },
-  }),
-  contentStyle: css({
-    padding: "none",
-    height: "320px",
-  }),
-  actionStyle: css({
-    height: 75,
-    "& .HvDialogActions-root": {
-      borderTop: "none",
-    },
-  }),
-  unitConversionStyle: css({
-    display: "flex",
-    marginBottom: 10,
-  }),
-  targetValueStyle: css({
-    color: theme.colors.warning,
-    display: "flex",
-    gap: 5,
-    "& .HvTypography-body": {
-      color: theme.colors.brand,
-    },
-  }),
-  newTargetValueBeforeBind: css({
-    userSelect: "none",
-    paddingRight: 5,
-    paddingTop: 5,
-    width: 277,
-    background: theme.colors.atmo3,
-    color: theme.colors.secondary_60,
-    textAlign: "right",
-    fontWeight: 600,
-  }),
-  newTargetValueAfterBind: css({
-    userSelect: "none",
-    padding: "5px 2px 0px 7px",
-    width: 277,
-    backgroundColor: theme.colors.neutral_20,
-    color: theme.colors.secondary_60,
-    textAlign: "right",
-    fontWeight: "600",
-    textOverflow: "ellipsis",
-    overflow: "hidden",
-    whiteSpace: "nowrap",
-  }),
-  warningMsgPosition: css({
-    display: "flex",
-    flexDirection: "column",
-    marginTop: 30,
-    gap: 5,
-  }),
-  // notExecutedNodeStatus
-  transparentNodeStyle: css({
-    borderLeft: `3px solid ${theme.colors.atmo2}`,
-    paddingLeft: 5,
-    display: "flex",
-    height: "20px",
-  }),
-  rootTaskDropdown: css({
-    padding: 5,
-    "& .HvDropdownList-listContainer": {
-      padding: 5,
-    },
-    "& .HvListItem-root": {
-      padding: 5,
-    },
-    "& .inputBorderContainer": {
-      backgroundColor: "none",
-      width: "0px",
-    },
-  }),
-  rootParameterDropdown: css({
-    padding: 5,
-    "& .HvDropdownList-listContainer": {
-      padding: 5,
-    },
-    "& .inputBorderContainer": {
-      backgroundColor: "none",
-      width: "0px",
-    },
-  }),
-  actionBarStyles: css({
-    display: "flex",
-    justifyContent: "flex-end",
-  }),
-  label: css({
-    padding: "2px 0px 6px 2px",
-  }),
-  labelTask: css({
-    padding: "5px 0px 2px 2px",
-    userSelect: "none",
-  }),
-  drodownBox: css({
-    width: "277px",
-    "& .HvBaseDropdown-headerReadOnly":{
-     border: `1px solid ${theme.colors.atmo4}`,
-    }
-  }),
-  valueBox: css({
-    textAlign: "right",
-    color: theme.colors.secondary_60,
-    padding: "5px 2px 0px 8px",
-    width: "260px",
-    fontWeight: "600",
-    textOverflow: "ellipsis",
-    overflow: "hidden",
-    whiteSpace: "nowrap",
-  }),
-  labelParameter: css({
-    padding: "12px 0px 6px 2px",
-  }),
-  newLabelParameter: css({
-    padding: "12px 0px 6px 2px",
-    userSelect: "none",
-  }),
-  labelValue: css({
-    padding: "10px 0px 6px 3px",
-  }),
-  newLabelValue: css({
-    padding: "18px 0px 6px 10px",
-    userSelect: "none",
-  }),
-  targetContenerGrid: css({
-    borderRadius: "10px",
-    padding: "10px",
-    border: `1px solid ${theme.colors.primary}`,
-    backgroundColor: theme.colors.neutral_20,
-  }),
-  backgroundColorGrid: css({
-    borderRadius: "10px",
-    padding: "10px",
-    border: `1px solid ${theme.colors.atmo3}`,
-    background: theme.colors.atmo3,
-  }),
-  inputBox: css({
-    "& .HvBaseInput-input": {
-      marginLeft: "7px",
-      fontSize: "13px",
-      fontWeight: "400",
-    },
-    "& .HvBaseInput-inputRoot": {
-      width: "277px",
-      userSelect: "none",
-      background: theme.colors.atmo3,
-    },
-    "& .HvBaseInput-inputRootFocused": {
-      boxShadow: "none",
-    },
-  }),
-  inputBoxAfterBind: css({
-    "& .HvBaseInput-input": {
-      marginLeft: "7px",
-      fontSize: "13px",
-      fontWeight: "400",
-    },
-    "& .HvBaseInput-inputRoot": {
-      width: "277px",
-      backgroundColor: theme.colors.neutral_20,
-    },
-    "& .HvBaseInput-inputRootFocused": {
-      boxShadow: "none",
-    },
-  }),
-  root: css({
-    display: "flex",
-    alignItem: "center",
-  }),
-  allInputIcon: css({
-    width: "22px",
-    paddingBottom: "2px",
-  }),
-  paraInputIcon: css({
-    width: "30px",
-    paddingTop: "2px",
-  }),
-  taskInputLabel: css({
-    padding: "1px 0px 5px 4px",
-    overflow: "hidden",
-    textOverflow: "ellipsis",
-    whiteSpace: "nowrap",
-  }),
-  parameaterInputLabel: css({
-    maxWidth: "300px",
-    padding: "5px 0px 5px 4px",
-    overflow: "hidden",
-    textOverflow: "ellipsis",
-  }),
-  disablingText: css({
-    opacity: 0.4,
-  }),
-  targetContener: css({
-    border: ` 2px solid ${theme.colors.atmo2}`,
-    padding: "10px",
-    borderRadius: "10px",
-  }),
-  // latestStatus
-  greenNodeStyle: css({
-    borderLeft: `3px solid ${theme.colors.positive}`,
-    paddingLeft: 5,
-    display: "flex",
-    height: "20px",
-  }),
-  // NotAvailableStatus
-  darkGreyStyle: css({
-    borderLeft: `3px solid ${theme.colors.secondary}`,
-    paddingLeft: 5,
-    display: "flex",
-    height: "20px",
-  }),
-  // excutedNodeStatus
-  blueNodeStyle: css({
-    borderLeft: `3px solid ${theme.colors.primary}`,
-    paddingLeft: 5,
-    display: "flex",
-    height: "20px",
-  }),
-  loader: css({
-    width: 760,
-    height: 395,
-  }),
-  disable: css({
-    opacity: "0.6",
-  }),
-  valueTooltip: css({
-    "& .HvTooltip-tooltip": {
-      color: theme.colors.base_dark,
-      overflow: "hidden",
-      display: "block",
-    },
-  }),
-  tooltipValue: css({
-    maxHeight: "250px",
-    overflow: "auto",
-  }),
-  valueInput: css({
-    display: "flex",
-    width: 277,
-    border: `1px solid ${theme.colors.atmo4}`,
-    marginLeft: 8,
-    height: 30,
-    marginBottom: 5,
-  }),
-  valueUnit: css({
-    width: 65,
-    fontWeight: 600,
-    padding: "5px 3px 0px 3px",
-    color: theme.colors.secondary_60,
-  }),
-  valueInputAfterBind: css({
-    display: "flex",
-    width: 277,
-    marginLeft: 8,
-    height: 30,
-    marginBottom: 5,
-  }),
-  sourceValue: css({
-    display: "flex",
-    width: 277,
-  }),
-  errorDisplay: css({
-    width: 277,
-    marginTop: 8
-  }),
-  stationDisplay: css({
-    backgroundColor: theme.colors.atmo3,
-    height: "14px",
-    width: "14px",
-    lineHeight: "12px",
-    fontSize: "8px",
-    textAlign:"center",
-    border: `1px solid ${theme.colors.atmo3}`,
-    borderRadius: 1,
-    marginTop: "5px",
-    marginLeft: "2px"
-  }),
-  highlightDisplay:css({
-    border: "10px",
-    lineHeight: "12px",
-    width: "3px",
-    height: "16px",
-    marginTop: "-1px",
-    backgroundColor: theme.colors.secondary_60
-  }),
-  bindedStationDisplay: css({
-    height: 14,
-    width: 14,
-    marginLeft: "2px",
-    textAlign: "center",
-    marginTop: "-1px",
-    fontSize: "10px",
-    lineHeight: "14px",
-    backgroundColor: theme.colors.atmo4,
-    borderRadius: 1,
-    "& .HvTypography-body": {
-      fontSize: "10px",
-      fontWeight: 400,
-      lineHeight: "14px"
-    }
-  }),
-  loaderDisplay: css({
-    padding: "0 2px 0 2px"
-  }),
-  paramListContainer: css({
-    display: "flex"
-  }),
-  paramLogo: css({
-    minWidth: "32px"
-  }),
-};
+import styles from "./styles";
+import { getNodeIcon } from "@pages/Utilities/getNodeIcon";
+import TaskControlIcon from "./TaskControlIcon";
 
 const DataBindingView = (props) => {
   const { t } = useTranslation();
@@ -395,69 +74,10 @@ const DataBindingView = (props) => {
     toggleCheck,
     isParameterDropdownOpen,
     buttonLoader,
-    selectedTaskId
+    selectedTaskId,
+    selectedNodeData
   } = useDataBinding(props);
-  const TaskControlIcon = ({ Status, label, type, disabledTask,id }) => {
-   const status = Status 
-   const latestStatusStyle = `${status === integratorStatus.Latest ? classes.greenNodeStyle : classes.transparentNodeStyle}`;
-   const nodeExcutionStyle = `${(status === integratorStatus.Outdated || status === integratorStatus.Available || status === integratorStatus.NotAvailable) ?
-       classes.darkGreyStyle :
-       latestStatusStyle}`;
 
-    useEffect(() => {
-      // Setting autocomplete attributes dynamically
-      const taskInput = document.getElementById('nodeTask-values-search-input');
-      const parameterInput = document.getElementById('taskParameter-values-search-input');
-      
-      if (taskInput) taskInput.setAttribute('autocomplete', 'off');
-      if (parameterInput) parameterInput.setAttribute('autocomplete', 'off');
-    }, []);
-     
-    const stationShortName = workSpaceSliceInfo?.reactFlowInstance?.getNode(id)?.data?.station;
-      return(
-      <div>
-        <div
-          className={`${
-            Status === MARK_SUCCESS
-              ? classes.blueNodeStyle
-              : nodeExcutionStyle
-          } ${disabledTask ? classes.disablingText : ""}`}
-        >
-          <span>
-            {
-              <img
-                alt=""
-                src={
-                  type === taskNodeTypes.integrator
-                    ? ICONS.INTEGRATERNODES
-                    : ICONS.COMPUTINGTASK
-                }
-                className={classes.allInputIcon}
-              />
-            }
-          </span>
-          <span >
-            {stationShortName  !== undefined && stationShortName !== NO_TAG  && <HvTypography className={classes.stationDisplay} variant="body">
-              {stationShortName}
-            </HvTypography>}
-          </span>
-          <HvTooltip
-            title={
-              label?.length >= MAX_TASK_NAME_LENGTH && (
-                <div className={classes.tooltipValue}>
-                  <HvTypography>{label}</HvTypography>
-                </div>
-              )
-            }
-          >
-            <HvTypography className={classes.taskInputLabel}>
-              {label}
-            </HvTypography>
-          </HvTooltip>
-        </div>
-      </div>
-    );
-  };
   const ParameaterControlIcon = ({ label, type, disabled }) => {
     return (
       <div
@@ -509,7 +129,9 @@ const DataBindingView = (props) => {
               Status={arr?.status}
               label={arr?.label}
               id= {arr.id}
+              nodeIcon={arr?.node_icon}
               disabledTask={isDisabled}
+              workSpaceSliceInfo={workSpaceSliceInfo}
             />
           ),
           taskId: arr?.taskId,
@@ -522,6 +144,7 @@ const DataBindingView = (props) => {
         };
       });
   };
+
   const suggestionParamListData = (suggestionParamList) => {
     return suggestionParamList.map((arr) => {
       return {
@@ -566,13 +189,6 @@ const DataBindingView = (props) => {
   const bindingItemDataguiunit = props.bindingItemData?.guiunit?.value !==undefined
   const validGuiUnit = guiUnit !== EMPTY_VAL ? guiUnit : "";
   const unitToDisplay = arrayTypeCheck && paramListLength ? "" : validGuiUnit;
-  let isAggregator;
-  if(props?.isAggregator){
-    isAggregator=ICONS.INTEGRATOR
-  }                             
-  else{ 
-    isAggregator=ICONS.COMPUTINGTASK
-  }
 
   let taskParamValueIcon;
   let taskParamValueTargetClass;
@@ -791,7 +407,7 @@ const DataBindingView = (props) => {
                               <div className={classes.highlightDisplay}></div>
                               <img
                                 alt=""
-                                src={isAggregator}
+                                src={getNodeIcon(selectedNodeData?.taskDetails?.node_icons, selectedNodeData?.nodeDetails?.type)}
                                 className={classes.allInputIcon}
                               />
                               {targetNodeStation &&
@@ -954,15 +570,12 @@ const DataBindingView = (props) => {
 DataBindingView.propTypes = {
   taskLabel: PropTypes.string,
   title: PropTypes.string,
-  Status: PropTypes.string,
-  label: PropTypes.string,
   type: PropTypes.string,
-  disabledTask: PropTypes.bool,
   openDataBindingDialog: PropTypes.bool,
   valueType: PropTypes.string,
-  isAggregator: PropTypes.bool,
   bindingItemData: PropTypes.object,
-  unitValue : PropTypes.object
+  unitValue : PropTypes.object,
+  label: PropTypes.string,
 };
 
 export default React.memo(DataBindingView);

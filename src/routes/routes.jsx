@@ -9,6 +9,7 @@ import {
   NoAccess,
   ProjectDashboard,
   Templates,
+  StudyManagement,
   SettingsDashboard
 } from "../pages";
 import PropTypes from "prop-types";
@@ -50,12 +51,14 @@ const AppRoutes = (props) => (
     <Route exact path={`/${ROUTECONSTANT.NOTFOUND}`} element={<NotFound />} />
     <Route exact path={`/${ROUTECONSTANT.NOACCESS}`} element={<NoAccess />} />
     <Route path={`/${ROUTECONSTANT.TEMPLATEPAGE}`} element={props.isNotAuthorised ? <NoAccess /> : <Templates/>} />
+    <Route path={`/${ROUTECONSTANT.STUDYMANAGEMENTPAGE}`} element={props.isAdminOrSuperAdmin ? <StudyManagement/> : <NoAccess />} />
   </Routes>
 );
 
 AppRoutes.propTypes = {
   isNotAuthorised: PropTypes.bool,
-  isSuperAdmin: PropTypes.bool
+  isSuperAdmin: PropTypes.bool,
+  isAdminOrSuperAdmin: PropTypes.bool
 };
 
 export default React.memo(AppRoutes);

@@ -553,18 +553,9 @@ const ProjectMemberDialog = (props) => {
               hasAccessPermissionAddMember && 
               (
                 <HvDialogActions className={classes.actionStyle}>
-                  <>
-                      <HvButton
-                        id="cancel"
-                        variant="secondaryGhost"
-                        onClick={closeProjectMemberDialog}
-                      >
-                        {t("Buttons.Cancel")}
-                      </HvButton>
-                      <HvButton id="submit-btn" type="submit" variant="primary" disabled={loading}>
+                    <HvButton id="submit-btn" type="submit" variant="primary" disabled={loading}>
                         {t("Buttons.Done")}
-                      </HvButton>
-                  </>
+                     </HvButton>
                 </HvDialogActions>
               )
             }

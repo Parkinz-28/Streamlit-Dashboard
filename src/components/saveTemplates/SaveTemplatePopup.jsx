@@ -33,8 +33,7 @@ const styles = {
       minHeight: 400,
     },
     "& .HvDialog-closeButton": {
-      minWidth: "auto ",
-      marginRight: -4,
+      display: "none", 
     },
   }),
   dialogTitle:css({

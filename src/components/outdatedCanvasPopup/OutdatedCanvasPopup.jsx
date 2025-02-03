@@ -25,7 +25,7 @@ const styles ={
     }
   }),
   closeButton: css({
-    top: 16
+    display: "none",
   }),
   actionStyling: css({
     padding: 16,

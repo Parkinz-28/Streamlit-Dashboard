@@ -266,7 +266,7 @@ const styles = {
    width: 'fit-content'
   }),
   outputAreaLabelWrapper: css({
-    flex: "auto",
+    flex: "auto",    
     paddingLeft: 23,
     "& .HvTypography-body": { width: 170}
   }),
@@ -699,6 +699,7 @@ const styles = {
   parameterDisplayName: css({
     flex: "auto",
     paddingLeft: 23,
+    width: "max-content"
   }),
   parameterDisplayNameAggre: css({
     flex: "auto",

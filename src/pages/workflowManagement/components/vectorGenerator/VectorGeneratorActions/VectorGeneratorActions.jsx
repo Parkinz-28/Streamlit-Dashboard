@@ -12,13 +12,6 @@ const VectorGeneratorActions = (props) => {
 
   return (
     <> 
-      <HvButton
-        id="cancel-btn"
-        variant="secondaryGhost"
-        onClick={() => props.onCloseVectorGenerator(false)}
-      >
-        {t("Buttons.Cancel")}
-      </HvButton>
       {isPreviewMode && (
         <HvButton
           id="edit-btn"

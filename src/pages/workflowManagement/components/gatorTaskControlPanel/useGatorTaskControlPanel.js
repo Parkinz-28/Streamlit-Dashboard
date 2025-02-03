@@ -11,7 +11,7 @@ import { aggregatorPanelStatus, taskNodeTypes } from "@core/enums";
 import { convertBindingValueToString } from "@core/utilities/misc";
 import { isDimensionsAllowed } from "@core/utilities/dataModelUtilities";
 import useSnackBarService from "@core/utilities/useSnackBarService";
-
+import { openProjectHistoryDialog,setOpenTaskHistoryView, setTaskComponentName,setHistoryTitle } from "@components/HistoryDialog/store/projectHistorySlice";
 import {
   GET_AGGREGATOR_DATA 
 } from "@core/services/dataService/workSpace/queries";

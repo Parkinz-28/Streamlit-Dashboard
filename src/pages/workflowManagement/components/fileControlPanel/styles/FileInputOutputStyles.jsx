@@ -192,7 +192,7 @@ const styles = {
   }),
   outputContainer: css({
     overflowY: "auto",
-    height: "calc(100% - 42px)"
+    height: "100%"
   }),
   outputFileRow: css({
     display: "flex",

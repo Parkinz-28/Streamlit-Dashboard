@@ -13,7 +13,6 @@ import {
   theme
 } from "@hitachivantara/uikit-react-core";
 import { Accordion, AccordionDetails, AccordionSummary } from "@mui/material";
-import Divider from "@mui/material/Divider";
 import { DocExcel, Down } from "@hitachivantara/uikit-react-icons";
 import { useTranslation } from "react-i18next";
 import FormControlLabel from "@mui/material/FormControlLabel";
@@ -36,6 +35,9 @@ const ExportTseToExcel = (props) => {
         height: "600px",
         borderRadius: '6px'
       },
+      "& .HvDialog-closeButton": {
+      display : "none" ,
+    },
     }),
     dialogAction: css({
       margin: "0px",
@@ -43,7 +45,7 @@ const ExportTseToExcel = (props) => {
       borderTop: "1px solid rgba(0, 0, 0, 0.12)"
     }),
     dialogBorder: css({
-      padding: "10px 15px 0px 24px !important",
+      padding: "0px 15px 0px 24px !important",
       borderTop: `10px solid ${theme.colors.atmo1}`,
       borderBottom: `10px solid ${theme.colors.atmo1}`,
       margin:0
@@ -182,7 +184,8 @@ const ExportTseToExcel = (props) => {
     isCheckAll,
     isError,
     modelData,
-    getAllCheckboxValues
+    getAllCheckboxValues,
+    groupLevelInputCheckbox
   } = useExportTseToExcel(props);
   const styling = styles;
   const { t } = useTranslation();
@@ -301,7 +304,6 @@ const ExportTseToExcel = (props) => {
   };
 
   return (
-    <>
       <HvDialog
         disableBackdropClick
         id="downloadDialog"
@@ -310,9 +312,8 @@ const ExportTseToExcel = (props) => {
         onClose={onDownloadCloseClick}
       >
         <HvDialogTitle customIcon={<DocExcel />} className={styling.dialogTitle}>
-          <HvTypography variant="xxsTitle">{t("Export.ExportTaskToExcel")}</HvTypography>
+          {t("Export.ExportTaskToExcel")}
         </HvDialogTitle>
-        <Divider />
 
         <HvDialogContent className={styling.dialogBorder} indentContent>
           <HvTypography
@@ -361,7 +362,6 @@ const ExportTseToExcel = (props) => {
           </HvButton>
         </HvDialogActions>
       </HvDialog>
-    </>
   );
 };
 

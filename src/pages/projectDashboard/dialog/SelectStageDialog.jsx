@@ -350,13 +350,6 @@ const SelectStageDialog = (props) => {
           </HvDialogContent>
           <HvDialogActions className={classes.dialogActionsBorder}>
             <HvButton
-              variant="secondaryGhost"
-              id={"cancel-stage-btn"}
-              onClick={handleCancelButton}
-            >
-              {t("Buttons.Cancel")}
-            </HvButton>
-            <HvButton
               type="submit"
               id={"submit-btn-stage"}
               onClick={handleSubmit(onSubmit)}

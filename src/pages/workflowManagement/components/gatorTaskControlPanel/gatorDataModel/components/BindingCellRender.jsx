@@ -9,7 +9,8 @@ import {
 import {
   MIN_CHAR_INPUT_LIMIT_DMT,
   EMPTY_VAL,
-  NULL
+  NULL,
+  CONTROL_PANEL_ID
 } from "@core/constants";
 import { ICONS } from "@assets/icons/icons";
 import { convertBindingValueToString } from "@core/utilities/misc";
@@ -154,6 +155,7 @@ function BindingCellRender({
     <>
       {nodeType !== taskNodeTypes.integrator && (
         <HvTooltip
+          containerId={CONTROL_PANEL_ID}
           className={getBindingButtonStyle()}
           title={
             <HvTypography className={classes.tooltipStyle}>
@@ -174,6 +176,7 @@ function BindingCellRender({
         </HvTooltip>
       )}
       <HvTooltip
+        containerId={CONTROL_PANEL_ID}
         title={
           boundedValue(data)?.toString().length >
             MIN_CHAR_INPUT_LIMIT_DMT ? (
@@ -192,6 +195,7 @@ function BindingCellRender({
           `}
         >
           <HvOverflowTooltip
+            tooltipsProps={{containerId:`${CONTROL_PANEL_ID}`}}
             open={false}
             className={classes.overflowTool}
             data={boundedValue(data)}

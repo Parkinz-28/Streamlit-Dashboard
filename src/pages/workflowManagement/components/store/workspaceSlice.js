@@ -90,7 +90,7 @@ const initialState = {
       panelNavigationData:[],
       possibleSources: {},
       deletedSources: [],
-      versionDetails: {},
+      taskDetails: {},
       isVectorValidationRequired: false,
       showOutputToggle: false
     },
@@ -215,7 +215,7 @@ export const workspaceSlice = createSlice({
       state.canvas.selectedNode.recalculationNeeded = action.payload.task_instance?.is_recalculation_needed
       state.canvas.selectedNode.Input.initInputValues = action.payload.in_jsonb;
       state.canvas.selectedNode.Input.initOutputValue = action.payload.out_jsonb;
-      state.canvas.selectedNode.versionDetails = action.payload.task;
+      state.canvas.selectedNode.taskDetails = action.payload.task;
       state.canvas.selectedNode.isVectorValidationRequired = action.payload?.is_vector_validation ?? false;
       state.canvas.selectedNode.showOutputToggle = (action.payload?.prev_execution_status === taskExecutionStatus.Success && (action.payload?.current_status === taskExecutionStatus.New || action.payload?.current_status === taskExecutionStatus.Draft || action.payload?.current_status === taskExecutionStatus.Cancelled));
       state.canvas.selectedNode.Input.isInputsHasAnyValidationErrors = false;
@@ -565,7 +565,7 @@ export const workspaceSlice = createSlice({
         PreviousOutput: {},
         OutputCopy: {},
         additional_configuration: {},
-        versionDetails: {},
+        taskDetails: {},
         isVectorValidationRequired: false
       };
     },

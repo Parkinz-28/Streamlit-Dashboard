@@ -316,7 +316,7 @@ const WorkspaceHeaderView = (props) => {
     setLoader,
     navigateToLandingPage,
     isCanvasLocked,
-    isCanvasLockedExcludePublishArchived,
+    isViewerOrOutdated,
     isContextOutdated,
     isPublished,
     workspaceOutdated,
@@ -411,8 +411,8 @@ const WorkspaceHeaderView = (props) => {
   const isOwnerOrEditor = [OWNER, EDITOR]
   const canDeleteVersion = getControlPermissionWithoutContextOutdated(AccessData.deleteVersionLabel.accessId);
   const newVersionAccess = getControlPermissionWithoutContextOutdated(AccessData.newVersionBtn.accessId);
-
-  const upgradeCanvasNode = isNodeUpgradeAvailable && !isCanvasLocked && getControlPermissionWithoutContextOutdated(AccessData.upgradeCanvasNodesBtn.accessId);
+  const istaskUpgradeVisible = getControlPermissionWithoutContextOutdated(AccessData.upgradeCanvasNodesBtn.accessId);
+  const upgradeCanvasNode = isNodeUpgradeAvailable && !isCanvasLocked && istaskUpgradeVisible ;
 
   const canSaveTemplate =
     isSuperAdmin ||
@@ -440,8 +440,7 @@ const WorkspaceHeaderView = (props) => {
       label: <HvTypography id="new-version-btn" >{t("WorkSpace.newVersion")}</HvTypography>,
       id: "new-version-btn",
       icon: <Add />,
-      name: NEW_VERSION,
-      disabled: isTaskUpgradeInProgress
+      name: NEW_VERSION
     }]:[],
     {
       label: <HvTypography id="version-history-label" >{t("WorkSpace.VersionHistoryLabel") }</HvTypography>,
@@ -482,7 +481,7 @@ const WorkspaceHeaderView = (props) => {
         style={{ width: 32, height: 32 }}
         ></img>
       ),
-      disabled: isCanvasLockedExcludePublishArchived,
+      disabled: isViewerOrOutdated ,
       name: SAVE_TEMPLATE,
     }]: [],
     ...!disableExportCanvas ? [{
@@ -662,7 +661,7 @@ const WorkspaceHeaderView = (props) => {
           </HvGrid>
         </HvGrid>
       </HvContainer>
-      {(workspaceOutdated || isContextOutdated || isTaskUpgradeInProgress) && (
+      {(workspaceOutdated || isContextOutdated || (isTaskUpgradeInProgress && istaskUpgradeVisible)) && (
         <WorkspaceBanner 
           label = {workspaceOutdated ? t("WorkSpace.Outdated_Canvas") : bannerLabel}
           variant = {workspaceOutdated || (!isEyeCanvasPublished && isContextOutdated) ? "error" : "default"} 

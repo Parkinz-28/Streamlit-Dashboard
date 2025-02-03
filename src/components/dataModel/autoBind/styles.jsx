@@ -31,8 +31,7 @@ const styles = {
       borderRadius: "4px",
     },
     "& .HvDialog-closeButton": {
-      minWidth: "auto",
-      marginRight: -4,
+     display: "none",
     }
   }),
   titleStyle: css({

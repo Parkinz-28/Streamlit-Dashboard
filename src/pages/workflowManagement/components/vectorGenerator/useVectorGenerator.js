@@ -90,8 +90,16 @@ const useVectorGenerator = (props) => {
     const onOKClick = () => {
         const { resolve } = metaDataService(props?.inputMetaData);
         let vectorGeneratorSourceCopy = resolve(vectorGeneratorSource)
-        
-        if (isValidForm(formErrors)) {
+
+        const hasBlankFields = Object.values(vectorGeneratorSourceCopy).some(param => 
+            param.values.some(value => value === '')
+        );
+
+        if(hasBlankFields){
+        setFormErrors((prevState) => { return {...prevState,[EMPTY_VAL]: INVALID_PARAMETER }});
+        }
+
+        if (isValidForm(formErrors) && !hasBlankFields) {
             const updatedAliases = removeTempDeletedBindings(tempDeletebindings);
             const generatedVectorValues = getParameterVectors(vectorGeneratorSourceCopy)
             const updatedInputMetaData = {
@@ -159,8 +167,6 @@ const useVectorGenerator = (props) => {
                 };
             });
         }
-        setFormErrors((prevState) => { return {...prevState,[EMPTY_VAL]: INVALID_PARAMETER }});
-        setIsFormDirty(true);
     }
 
     const onRemoveParameter = (parameterName) => {

@@ -8,10 +8,11 @@ import {
   HvLoading,
   HvDropdown,
   HvTypography,
+  theme,
 } from "@hitachivantara/uikit-react-core";
 import { css } from '@emotion/css';
 import { GET_TASK_LIST } from "@core/services/dataService/workSpace/queries";
-import { INVALID, VALID } from "@core/constants";
+import { INVALID, VALID, NO_TAG } from "@core/constants";
 import PropTypes from 'prop-types';
 
 const styling = {
@@ -22,6 +23,25 @@ const styling = {
   loader: css({
     width: '100%',
     margin: '20px 0'
+  }),
+  taskInputLabel: css({
+    paddingLeft: "4px",
+    overflow: "hidden",
+    whiteSpace: "nowrap",
+    textOverflow: "ellipsis",
+    width: 'calc(100% - 14px)'
+  }),
+  stationDisplay: css({
+    backgroundColor: theme.colors.atmo3,
+    height: "16px",
+    width: "14px",
+    textAlign:"center",
+    border: `1px solid ${theme.colors.atmo3}`,
+    borderRadius: 1,
+  }),
+  taskIconLabelDiv: css({
+    height: '32px',
+    margin: '0px'
   })
 };
 
@@ -44,6 +64,7 @@ function SourcesSection({
 
   const currentWorkSpaceId = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.workSpaceId);
   const selectedCanvasNodeTaskId = useSelector((state) => state.workspaceStore.canvas.selectedNode?.nodeDetails.data?.taskId);
+  const selectedCanvasNodeTaskInstanceId = useSelector((state) => state.workspaceStore.canvas.selectedNode?.nodeDetails?.data?.id);
 
    /*
   * query to get executable task & task instances list
@@ -53,7 +74,8 @@ function SourcesSection({
     {
       variables: {
         p_workspace_id: currentWorkSpaceId,
-        p_task_id: selectedCanvasNodeTaskId
+        p_task_id: selectedCanvasNodeTaskId,
+        p_task_instance_id: selectedCanvasNodeTaskInstanceId
       },
       fetchPolicy: "no-cache",
       onCompleted: (res) => {
@@ -71,13 +93,14 @@ function SourcesSection({
       label: task.task_name,
       workspaceid: task.workspace_id,
       taskInstances: task.tasks.map((instance) => ({
-        label: instance.taskInstanceName,
+        taskInstanceName: instance.taskInstanceName,
         workspaceid: task.workspaceid,
         taskid: instance.taskInstanceId,
         mainTaskId: instance.taskId,
         selected: false,
         taskName: task.task_name,
-      })).sort((a, b) => a.label.localeCompare(b.label))
+        station: instance.station
+      }))
     })).sort((a, b) => a.label.localeCompare(b.label));
 
     // set the options for the first dropdown
@@ -98,6 +121,27 @@ function SourcesSection({
       handleTaskTypeChange(intiallySelectedTaskData, false);
       onTaskInstanceChange(initallySelectedInstances, false);
     }
+  }
+
+  /*  return task instance list with station name */
+  // in this modified the dropdown label and added the station name with task instance name
+  // if task instances are empty from selected task type the it will return the empty array
+  const getTaskInstanceListWithStationName = () => {
+    return selectedTaskType?.taskInstances.map((taskInstance => {
+      return {
+        ...taskInstance,
+        selected: selectedTaskInstances.some((selectedTaskInstance => selectedTaskInstance.taskid === taskInstance.taskid)),
+        label: (
+          <HvGrid container alignItems="center" className={styling.taskIconLabelDiv}>
+            { taskInstance?.station !== undefined && taskInstance?.station !== NO_TAG && (
+                <HvTypography className={styling.stationDisplay} variant="caption2">{taskInstance?.station}</HvTypography>
+              )
+            }
+            <HvTypography className={styling.taskInputLabel}> {taskInstance.taskInstanceName} </HvTypography>
+          </HvGrid>
+        )
+      }
+    })) || [];
   }
 
   return (
@@ -149,7 +193,7 @@ function SourcesSection({
                     aria-label="Single selection"
                     hasTooltips={true}
                     label={t("MinMaxDialog.Tasks")}
-                    values={selectedTaskType?.taskInstances.map((taskInstance => ({ ...taskInstance, selected: selectedTaskInstances.some((selectedTaskInstance => selectedTaskInstance.taskid === taskInstance.taskid))}))) || []}
+                    values={ getTaskInstanceListWithStationName() }
                     placeholder={t("Placeholders.SelectTaskLabel")}
                     status={errors[name] ? INVALID : VALID}
                     statusMessage={errors[name]?.message || ''}

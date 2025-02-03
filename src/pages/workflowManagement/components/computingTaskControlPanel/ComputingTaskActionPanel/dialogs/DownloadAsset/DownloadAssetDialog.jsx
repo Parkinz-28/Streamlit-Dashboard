@@ -23,6 +23,9 @@ const styles = {
       width: "600px",
       height: "600px",
     },
+    "& .HvDialog-closeButton": {
+      display : "none" ,
+    },
   }),
   dialogActions: css({
     flex: "none !important",
@@ -42,7 +45,6 @@ const styles = {
     margin: "-10px 30px 0px 17px",
     borderBottom: `3px solid ${theme.colors.atmo2}`,
   }),
-
 };
 
 const DownloadAssetDialog = (props) => {
@@ -102,9 +104,9 @@ const DownloadAssetDialog = (props) => {
                 </HvGrid>
               </HvGrid>
               {assetList.map((asset) => (
-                <HvGrid key={asset.fileName}>
+                <HvGrid key={asset.name}>
                   <HvCheckBox
-                    label={asset?.fileName}
+                    label={asset?.name}
                     checked={selectedAssets.includes(asset)}
                     onChange={(e) => fileExport(e, asset)}
                     disabled={isLoading}

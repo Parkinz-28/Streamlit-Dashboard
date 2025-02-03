@@ -16,16 +16,16 @@ import {
 import {
   Close,
   Info,
-  CompletedStep,
   Edit,
   DocExcel,
   Fail,
+  Check,
 } from "@hitachivantara/uikit-react-icons";
 import Popper from "@mui/material/Popper";
 import styles from "./styles";
 import SaveDraftView from "../computingTaskControlPanel/ComputingTaskActionPanel/SaveDraft/SaveDraftView";
 
-import { ID, EXPORT_TABLE_TO_EXCEL, TASK_HISTORY } from "@core/constants";
+import { ID, EXPORT_TABLE_TO_EXCEL, TASK_HISTORY, CONTROL_PANEL_ID } from "@core/constants";
 import { taskExecutionStatus } from "@core/enums";
 import { defaultAppStyles } from "@core/themes/defaultAppStyles";
 import TSEDataModel from "./datamodel/TSEDataModel";
@@ -46,7 +46,7 @@ function TSETaskControlPanelView(props) {
     loadingInOut,
     isLoading,
     handleApiResponse,
-    executionStatus,
+    nodeStatus,
     handleMarkAsCompleted,
     isEdit,
     handleEditClick,
@@ -110,7 +110,7 @@ function TSETaskControlPanelView(props) {
         >
           <div
             className={
-              executionStatus === taskExecutionStatus.Success && !loadingInOut
+              nodeStatus === taskExecutionStatus.Success && !loadingInOut
                 ? classes.executionStatusBorder
                 : ""
             }
@@ -198,7 +198,7 @@ function TSETaskControlPanelView(props) {
               <div className={classes.leftPanelHeader} >
               { !isCanvasLocked &&
                 !loadingInOut &&
-                isEdit !== true && (
+                (isEdit !== true && nodeStatus !== taskExecutionStatus.Success) && (
                   <SaveDraftView
                     handleSaveDraftResponse={handleApiResponse}
                     setIsDiscard={() => {}}
@@ -207,10 +207,10 @@ function TSETaskControlPanelView(props) {
                 )}
               {!loadingInOut && !isCanvasLocked && (
                 <>
-                  {isEdit !== true ? (
+                  {(isEdit !== true && nodeStatus !== taskExecutionStatus.Success) ? (
                     <HvButtonWrapper {...AccessData.inputPanelAccess}
                       id={"Mark-Button"}
-                      startIcon={<CompletedStep color={"atmo1"} />}
+                      startIcon={<Check color={"atmo1"} />}
                       onClick={handleMarkAsCompleted}
                       disabled={isCalculating}
                     >
@@ -276,7 +276,7 @@ function TSETaskControlPanelView(props) {
               </div>
             </div>
           </HvContainer>
-          <div className={classes.inputOutputContainer}>
+          <div id={CONTROL_PANEL_ID}className={classes.inputOutputContainer}>
             <div className={classes.inputOutputItem}>
               <div className={classes.inputOutputHeader}>
               <div className={classes.inputOutputText}>

@@ -30,10 +30,6 @@ mutation CreateStudyResourceGroup($objects:[study_resource_group_insert_input!]!
     insert_study_resource_group(objects: $objects)
     {
       affected_rows
-      returning{
-        study_resource_group_id
-        name
-      }
     }
   }`;
 
@@ -44,3 +40,19 @@ export const UPDATE_STUDY_GROUP = gql`
       affected_rows       
     }
   }`;
+
+export const DELETE_STUDY_GROUP = gql`
+  mutation DeleteStudyResourceGroup($study_resource_group_id: Int!) {
+  delete_study_resource_group(where: {study_resource_group_id: {_eq: $study_resource_group_id}}) {
+    affected_rows
+  }
+}`;
+
+export const UPDATE_STUDY_GROUP_ORDER = gql`
+  mutation UpdateStudyResourceGroupOrder($study_id: Int!, $group_details: jsonb!) {
+  update_study_group_order(args: {studyid: $study_id, group_details: $group_details}) {
+    order_by
+    study_id
+    study_resource_group_id
+  }
+}`;

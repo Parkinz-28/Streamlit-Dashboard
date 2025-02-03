@@ -30,6 +30,9 @@ const ExportToCSV = (props) => {
         width: "600px",
         height: "600px",
       },
+      "& .HvDialog-closeButton": {
+          display : "none" ,
+        },
     }),
     dialogAction: css({
       margin: "0 20px",
@@ -147,7 +150,7 @@ const ExportToCSV = (props) => {
       marginRight: 0,
     }),
   };
-
+  
   const {
     isSwitchClicked,
     handleSwitchClick,

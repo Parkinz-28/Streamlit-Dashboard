@@ -52,10 +52,14 @@ const styles = {
       maxHeight: "800px",
       borderRadius: 4,
     },
-    "& .HvDialog-closeButton": {
-      minWidth: "auto ",
-    },
+    
   }),
+  dialogConfiguration: css({
+    "& .HvDialog-closeButton": {
+      display: "none",
+    },
+  }), 
+
   nameInputs: css({
     margin: "0 15px 0px 15px",
     maxHeight: "100px",
@@ -64,7 +68,7 @@ const styles = {
     padding: "8px 16px 0px 16px",
   }),
   tagText: css({
-    margin: "0 0 0 15px",
+    margin: " 0 0 0 15px",
   }),
   addStationBtn: css({
     alignSelf: "flex-start",
@@ -723,7 +727,6 @@ function CreateNewProject(props) {
   
   const hasData = studyData && countryList && environmentList && configurationList;
   const requestMessage = `${t("Projects.RequestProjectMsg")} ${props?.selectedProjectData?.new_visibility_status === PRIVATE ? PRIVATE?.toLowerCase() : PUBLIC?.toLowerCase()}.`
-
   return (
     <HvDialog
       disableBackdropClick
@@ -731,7 +734,7 @@ function CreateNewProject(props) {
       open={props.open || props.openEditProject || props.openProjectInfo}
       onClose={handleCancelDialog}
       autoFocus="projectName"
-      className={styling.dialogPopUp}
+      className={`${styling.dialogPopUp} ${!checkProjectConfigClicked ? styling.dialogConfiguration : ""}`}
     >
      {hasData && (<form onSubmit={handleSubmit(onSubmit)} mode="onBlur" autoComplete="off">
         {
@@ -919,16 +922,17 @@ function CreateNewProject(props) {
             <HvTypography>{t("Projects.ProjectSettingWarningMsg")}</HvTypography>
           </div>
         )}
-        {hasActionsAccess &&
+        {hasActionsAccess && 
           <HvDialogActions>
-            <HvButton
+            {!checkProjectConfigClicked && 
+              <HvButton
               id="cancel"
               variant="secondaryGhost"
               onClick={handleCancelDialog} 
               disabled = {loading}
               >
               {t("Buttons.Cancel")}
-            </HvButton>
+            </HvButton>}
             <HvButton
               id="apply"
               onClick={(e) => {
