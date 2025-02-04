@@ -293,13 +293,23 @@
     "NewDataAvailableForNode": "Input values have changed. Recalculate data.",
     "TaskErrorMessage": "An error happened during the calculation of the task. Could not produce desired result."
   },
-  "CanvaHistory": {
+  "CanvasHistory": {
     "CreatedVersionFromBlankCanvas": "Created version from blank canvas",
     "EditedTheCanvas": "Edited the canvas",
     "CanvasByProjectDuplication": "Canvas created by project duplication",
     "CreatedVersionBasedOn": "Created version based on",
     "PublishedVersionAsApproved": "Published version as Approved",
-    "PublishedVersionAsPreliminary": "Published version as Preliminary"
+    "PublishedVersionAsPreliminary": "Published version as Preliminary",
+    "UpgradedTask": "Upgraded task",
+    "UpgradedAggregator": "Upgraded aggregator",
+    "AddedAggregator": "Added aggregator",
+    "DeletedAggregator": "Deleted aggregator",
+    "UpgradedVersion": "{{name}} ",
+    "Instances": "( x{{instance}} instances ) ",
+    "AddedAggregatorToCanvas": "Added (new)",
+    "DeletedAggregatorFromCanvas": "Deleted (discontinued)",
+    "Upgrade": "Upgraded tasks",
+    "ClickToExpand": "Click here to see the list of task instances"
   },
   "ProfilePopup": {
     "DocumentationText": "Documentation",

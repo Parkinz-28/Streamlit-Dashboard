@@ -393,26 +393,98 @@ export const styles = {
   timeNoUser: css({
     marginTop: "-10px",
   }),
-  nodesUpgradeContainer: css({
-    display: "flex",
-    alignItems: "baseline",
-    flexDirection: "column",
-    gap: "2px",
-  }),
+  
   tagStyle: css({
     "& .HvTag-label": {
       fontSize: theme.fontSizes.sm,
     },
     height: "21px !important",
+    margin: "0px 5px 0px 5px",
   }),
   upgradeTagStyle: css({
     "& .HvTag-label": {
       fontSize: theme.fontSizes.sm,
       textDecoration: "line-through"
     },
+    margin: "0px 5px 0px 5px",
     height: "21px !important",
   }),
   nextIcon: css({
     height: "20px"
+  }),
+  accordionRoot: css({
+    boxShadow:"none !important",
+    margin: "0px 0px 0px 0px",
+    justifyContent: "flex-end"
+  }),
+  accordionStyles: css({
+    "& .HvAccordion-label:hover": {
+        borderRadius: 2,
+        background: 'none',
+        height: 21,
+      },
+      "& .HvAccordion-label": {
+        borderRadius: 2,
+        background: 'none',
+        height: 21,
+
+      },
+    "& .HvAccordion-container":{
+        backgroundColor: theme.colors.atmo1,
+    },
+    display: "flex",
+    flexDirection:"column",
+    alignItems: "center",
+    margin: "0px 0px 0px 0px",
+  }),
+  accordionLabel: css({
+    display: "flex",
+    flexDirection: "row-reverse",
+    justifyContent: "left",
+    alignItems: "center"
+  }),
+  popperStyle: css({
+    "& .HvTooltip-tooltip": {
+        color: theme.colors.base_dark,
+        overflow: "hidden",
+        height: 15,
+        display: "flex",
+        alignItems: "center",
+        margin: "0px 0px 0px -25px !important"
+      },
+  }),
+  tagStyleAggregator: css({
+    display: "flex",
+    alignItems: "center",
+    fontSize: "14px",
+    width: "fit-content",
+    height: "21px !important",
+    padding: "0px 5px 0px 5px",
+    backgroundColor: theme.colors.atmo3,
+  }),
+  typoStyleTask: css({
+    fontSize: "12px",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "flex-start",
+    paddingLeft: 2,
+    width: "100%",
+    backgroundColor: theme.colors.atmo3,
+  }),
+  nodesUpgradeContainer: css({
+    display: "flex",
+    marginLeft: "28px",
+    alignItems: "left",
+    flexDirection: "column",
+    overflow: "hidden",
+  }),
+  nodeGrid: css({
+    display: "grid",
+    margin:0,
+    padding:0,
+    gridTemplateColumns: "repeat(3)",
+  }),
+  worspace_upgraded: css({
+    display: "flex"
   })
 };
