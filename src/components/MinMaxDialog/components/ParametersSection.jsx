@@ -15,6 +15,7 @@ import GroupAccordion from './GroupAccordion';
 import ParametersActionRow from './ParametersActionRow';
 import { Info } from "@hitachivantara/uikit-react-icons";
 import PropTypes from 'prop-types';
+import { Origin_ReplaceRegex } from '@core/utilities/regex';
 
 const styling = {
   emptySearchResult: css({
@@ -60,7 +61,7 @@ function ParametersSection({ taskInstances, defaultParamsList, updateSelectedPar
     const paramsByDisplayNameMap = {};
     // create two maps grouping the parameters, one by original key, and one by display name
     allParameters.forEach(paramObj => {
-      const paramKeyWithoutOrigin = paramObj.key.replace(/^input\.|^output\./, '');
+      const paramKeyWithoutOrigin = paramObj.key.replace(Origin_ReplaceRegex, '');
       paramsByOriginalKeyMap[paramKeyWithoutOrigin] = [...(paramsByOriginalKeyMap[paramKeyWithoutOrigin] || []), paramObj.key];
       paramsByDisplayNameMap[paramObj.displayName] = [...(paramsByDisplayNameMap[paramObj.displayName] || []), paramObj.key];
     });
@@ -69,7 +70,7 @@ function ParametersSection({ taskInstances, defaultParamsList, updateSelectedPar
     // any parameters that lie same group as the given paramter
     const doppelgangersMap = {};
     allParameters.forEach(paramObj => {
-      const paramKeyWithoutOrigin = paramObj.key.replace(/^input\.|^output\./, '');
+      const paramKeyWithoutOrigin = paramObj.key.replace(Origin_ReplaceRegex, '');
       doppelgangersMap[paramObj.key] = [
         ...paramsByOriginalKeyMap[paramKeyWithoutOrigin],
         ...paramsByDisplayNameMap[paramObj.displayName]
@@ -192,8 +193,8 @@ function ParametersSection({ taskInstances, defaultParamsList, updateSelectedPar
 
           // if key is a parameter key, we want to pass through a modified version of parameter object
           } else if (!onlyNumberParametersAllowed || (group[key]?.value?.value_type !== COMPLEX && group[key]?.value?.value_type !== STRING)) {
-            processingGroup[`${origin}.${key}`] = {
-              key: `${origin}.${key}`,
+            processingGroup[`${origin}_${key}`] = {
+              key: `${origin}_${key}`,
               finalPath: `${origin}.${groupKey}.${key}`,
               origin,
               ...group[key],

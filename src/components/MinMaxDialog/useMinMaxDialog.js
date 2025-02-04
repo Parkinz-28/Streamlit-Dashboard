@@ -15,6 +15,8 @@ import useConfirmationService from "@core/utilities/useConfirmationService";
 import useCanvasLocked from "@customHooks/useCanvasLocked";
 import { useQuery } from "@apollo/client";
 import { GET_MMNT_TASK_INSTANCE_METADATA } from "@core/services/dataService/workSpace/queries";
+import { Origin_ReplaceRegex } from '@core/utilities/regex';
+
 
 const useMinMaxDialog = (props) => {
   const { t } = useTranslation();
@@ -61,7 +63,7 @@ const useMinMaxDialog = (props) => {
         if (!currentParameters?.length) { return true; }
 
         // Extract transformed keys and displayNames
-        const keys = currentParameters.map((p) => p.key.replace(/^input\.|^output\./, ''));
+        const keys = currentParameters.map((p) => p.key.replace(Origin_ReplaceRegex, ''));
         const displayNames = currentParameters.map((p) => p.displayName);
 
         // Check if either array contains duplicates
