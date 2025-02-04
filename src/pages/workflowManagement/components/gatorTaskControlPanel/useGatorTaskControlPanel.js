@@ -80,7 +80,7 @@ const useGatorTaskControlPanel = (props) => {
 
   const blocker = useBlocker(
     ({ currentLocation, nextLocation }) =>
-      isAggregatorPanelDirty || currentLocation.pathname !== nextLocation.pathname
+      isAggregatorPanelDirty && currentLocation.pathname !== nextLocation.pathname
   );
 
   const [saveAggregatorData, { loading: saveInProgress }] = useMutation(SAVE_AGGREGATOR_DATA, {

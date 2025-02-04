@@ -9,7 +9,7 @@ import useSnackBarService from "@core/utilities/useSnackBarService";
 import { ENTER, BANNER_VARIENT_MAP } from "@core/constants";
 import { UPDATE_BANNER_SETTINGS } from "@core/services/dataService/projects/mutations";
 import { GET_BANNER_TYPE, GET_BANNER } from "@core/services/dataService/shared/queries";
-import { onHomeClicked } from "@pages/workflowManagement/workspaceManagementSlice";
+//import { onHomeClicked } from "@pages/workflowManagement/workspaceManagementSlice";
 import { useNavigate } from "react-router-dom";
 import ROUTECONSTANT from "@core/routeConstants";
 import { convertYYYMMDDFormat, convertTime, formatEndTime } from "@pages/Utilities/banner.utils";
@@ -63,10 +63,6 @@ const useBannerSettings = () => {
       window.removeEventListener("beforeunload", handleLeavePage);
     };
   }, [isBannerDirty]);
-
-  const redirectToHome = () => {
-    dispatch(onHomeClicked(true));
-  };
 
   useEffect(() => {
     return () => {
@@ -306,7 +302,7 @@ const useBannerSettings = () => {
   return {
     updatedBanner, loading, updatedTypes, controlerName, handleTypeChange,
     handleSwitch, handleTimeChange, inputBlur, onSubmit, handleSubmit, errors, bannerTextOnChange,
-    datePickerChange, control, redirectToHome, blocker, handleSaveConfirmation, handleDiscardConfirmation
+    datePickerChange, control, blocker, handleSaveConfirmation, handleDiscardConfirmation
   }
 }
 export default useBannerSettings;

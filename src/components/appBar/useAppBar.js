@@ -6,7 +6,7 @@ import { useLazyQuery, useSubscription } from "@apollo/client";
 import useConfirmationService from "@core/utilities/useConfirmationService";
 import ROUTECONSTANT from "@core/routeConstants";
 import { handleLogout } from "@core/services/authService/authService";
-import { setWorkspaceId, setInvalidTaskDuplicateNodes, setProjectIconClick, setAllVersions, setHomeButtonClicked, setWorkspaceUsedBy, onHomeClicked } from "@pages/workflowManagement/workspaceManagementSlice";
+import { setWorkspaceId, setInvalidTaskDuplicateNodes, setAllVersions, setHomeButtonClicked, setWorkspaceUsedBy } from "@pages/workflowManagement/workspaceManagementSlice";
 import { GET_PROJECT_NAME } from "@core/services/dataService/workSpace/queries";
 import { ROLE_CHANGE_MESSAGE, ROLE_REMOVE_MESSAGE, EVENTS, SESSION_EXPIRY_DURATION, SELECTED_VERSION, NO_STORAGE_VERSION, IS_LOGGED_IN } from "@core/constants";
 import { minutesDiff } from "@core/utilities/dateFormatUtilities";
@@ -130,12 +130,13 @@ const useAppBar = () => {
   //   dispatch(setWorkspaceId(null));
   // }
   
-  useEffect(() => {
-    if(workSpaceSliceInfo.isHomeButtonClicked){
-       onHome();
-       dispatch(onHomeClicked(false));
-    }
-  }, [workSpaceSliceInfo.isHomeButtonClicked]);
+  // isHomeButtonClicked and onHomeClicked is removed as HomeButton's use is to just navigate to home but nothing else
+  // useEffect(() => {
+  //   if(workSpaceSliceInfo.isHomeButtonClicked){
+  //      onHome();
+  //      dispatch(onHomeClicked(false));
+  //   }
+  // }, [workSpaceSliceInfo.isHomeButtonClicked]);
 
   useReduxSideEffects();
 

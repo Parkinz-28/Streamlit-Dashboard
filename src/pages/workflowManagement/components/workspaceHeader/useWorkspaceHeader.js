@@ -391,12 +391,16 @@ const useWorkspaceHeader = (props) => {
     // }
   }
 
-  const handleConfirmationWindowLandingPage = () => {
-     handleCommonConfirmation();
-    navigate(`/${ROUTECONSTANT.ProjectLanding}/${urlProjectId}`);
-    sessionStorage.setItem(SELECTED_VERSION, NO_STORAGE_VERSION);
-    //dispatch(setWorkspaceId(null));
+  const onHomeClick = () => {
+    navigate(`/${ROUTECONSTANT.PROJECT}`);
   }
+
+  // const handleConfirmationWindowLandingPage = () => {
+  //    handleCommonConfirmation();
+  //   navigate(`/${ROUTECONSTANT.ProjectLanding}/${urlProjectId}`);
+  //   sessionStorage.setItem(SELECTED_VERSION, NO_STORAGE_VERSION);
+  //   //dispatch(setWorkspaceId(null));
+  // }
 
   const handleCommonConfirmation =()=>{
     setSearchParams({});
@@ -488,6 +492,7 @@ const useWorkspaceHeader = (props) => {
     loader,
     setLoader,
     navigateToLandingPage,
+    onHomeClick,
     isCanvasLocked,
     isViewerOrOutdated,
     isContextOutdated,

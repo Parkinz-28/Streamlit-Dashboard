@@ -11,10 +11,12 @@ import {
     Home
 } from "@hitachivantara/uikit-react-icons";
 import { useDispatch } from "react-redux";
-import { onHomeClicked } from "@pages/workflowManagement/workspaceManagementSlice";
+import ROUTECONSTANT from "@core/routeConstants";
+//import { onHomeClicked } from "@pages/workflowManagement/workspaceManagementSlice";
 import { ICONS } from "@assets/icons/icons";
 import { useTranslation } from "react-i18next";
 import { css } from '@emotion/css';
+import { useNavigate } from 'react-router-dom';
 
 function TemplateHeader() {
     const dispatch = useDispatch();
@@ -63,9 +65,11 @@ function TemplateHeader() {
 
     const classes = styles;
     const { t } = useTranslation();
+    const Navigate = useNavigate();
 
     const redirectToAllProject = () => {
-        dispatch(onHomeClicked(true));
+      Navigate(`/${ROUTECONSTANT.PROJECT}`);
+      //dispatch(onHomeClicked(true));
     };
 
 

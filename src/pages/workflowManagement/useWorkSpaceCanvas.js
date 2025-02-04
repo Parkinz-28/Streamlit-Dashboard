@@ -44,7 +44,7 @@ import {
     RECALCULATE,
 } from "@core/constants";
 import {
-    setProjectIconClick,
+    //setProjectIconClick,
     setCanvasInstance,
     setShowVersionPopup,
     setSelectedDropdownVersion,
@@ -55,7 +55,7 @@ import {
     setWorkSpaceChangesDoneBy,
     setReleaseNotesAndOutputStatus,
     setUpdatePullClicked,
-    onHomeClicked,
+    //onHomeClicked,
     setIsStudyClicked,
     setIsPublishButtonClicked,
     setIsDashboardButtonClicked,
@@ -633,19 +633,21 @@ const useWorkSpaceCanvas = () => {
         return confirmationMessage;
     };
 
-    useEffect(() => {
-        if (
-            workSpaceSliceInfo.projectIconClick &&
-            workSpaceSliceInfo.isControlPanelChangesSaved &&
-            !workspaceOutdated
-        ) {
+    // Test this thoroughly again
 
-            displayDefaultConfirmation({ message: "WorkSpace.UnSavedCanvas", onSubmitCallBackFn: () => { handleSaveConfirmation(); }, onCloseCallBackFn: () => { confirmationDialogClose(); } });
+    // useEffect(() => {
+    //     if (
+    //         workSpaceSliceInfo.projectIconClick &&
+    //         workSpaceSliceInfo.isControlPanelChangesSaved &&
+    //         !workspaceOutdated
+    //     ) {
 
-        }
-    }, [
-        workSpaceSliceInfo.projectIconClick
-    ]);
+    //         displayDefaultConfirmation({ message: "WorkSpace.UnSavedCanvas", onSubmitCallBackFn: () => { handleSaveConfirmation(); }, onCloseCallBackFn: () => { confirmationDialogClose(); } });
+
+    //     }
+    // }, [
+    //     workSpaceSliceInfo.projectIconClick
+    // ]);
 
 
     const validProjectIDs = projectId?.project?.map(e => (e?.project_id?.toString()));
@@ -1735,9 +1737,10 @@ const useWorkSpaceCanvas = () => {
             } else if(workSpaceSliceInfo.isDashboardButtonClicked) {
                 Navigate(`/${ROUTECONSTANT.ProjectLanding}/${urlProjectId}`);
                 resetDefaults();
-            } else if(workSpaceSliceInfo.projectIconClick){
-                Navigate(`/${ROUTECONSTANT.PROJECT}`)
-            }
+            } 
+            // else if(workSpaceSliceInfo.projectIconClick){
+            //     Navigate(`/${ROUTECONSTANT.PROJECT}`)
+            // }
         } else {
             hideAndResetCPData();
             if (studyOrStageLabel === STUDY) {
@@ -1757,17 +1760,17 @@ const useWorkSpaceCanvas = () => {
                 dispatch(controlPanelClose());
             }
         }
-        if (workSpaceSliceInfo.projectIconClick) {
-            Navigate(`/${ROUTECONSTANT.PROJECT}`);
-        }
-        dispatch(setProjectIconClick(false));
+        // if (workSpaceSliceInfo.projectIconClick) {
+        //     Navigate(`/${ROUTECONSTANT.PROJECT}`);
+        // }
+        // dispatch(setProjectIconClick(false));
         hideAndResetCPData();
     };
     // handle cancel confirmation Dialog Close and refetch the workspace details
     const confirmationDialogClose = () => {
-        if (workSpaceSliceInfo.projectIconClick) {
-            dispatch(setProjectIconClick(false));
-        }
+        // if (workSpaceSliceInfo.projectIconClick) {
+        //     dispatch(setProjectIconClick(false));
+        // }
         dispatch(setIsDashboardButtonClicked(false));
         dispatch(setIsPublishButtonClicked(false));
         dispatch(setIsStudyClicked(false));
@@ -1925,9 +1928,10 @@ const useWorkSpaceCanvas = () => {
         }
     }
 
-    const redirectToHome = () => {
-        dispatch(onHomeClicked(true));
-      };
+    // directly added Home navigation in WorkSpaceHeader
+    // const redirectToHome = () => {
+    //   dispatch(onHomeClicked(true));
+    // };
 
     useEffect(() => {
       return () => {
@@ -2019,7 +2023,7 @@ const useWorkSpaceCanvas = () => {
         allSelectedNodes,
         singleNodeSelectionRubberband,
         selectedNodeDetails,
-        redirectToHome,
+        // redirectToHome,
         onNodeDragStop,
         onNodeDragStart,
         onSelectionDragStart,
