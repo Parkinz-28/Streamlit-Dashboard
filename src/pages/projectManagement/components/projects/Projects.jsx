@@ -271,10 +271,10 @@ function Projects({
           <HvLoading className={pageStyles.centerLoader}></HvLoading>
         ) : allProjectsData?.search_projects.length === 0 ? (
             <>
-              <HvTypography className={pageStyles.searchTextStyles}>
+              <HvTypography  id={"projects-result-count"} className={pageStyles.searchTextStyles}>
                 {t("Projects.Results")}{`${" "}(${allProjectsData?.search_projects.length})`}
               </HvTypography>
-              <HvEmptyState
+              <HvEmptyState id={"no-results-message"}
                 title={t("Global.NoResultMessage")}
                 icon={<Info />}
               />

@@ -25,7 +25,6 @@ const styles = {
     overflowY: "auto"
   }),
   inputOutputContainer: css({
-    marginTop: "5px",
     flex: 1,
     overflowY: "auto",
     maxHeight: "100vh"
@@ -34,7 +33,7 @@ const styles = {
     height: "100%",
   }),
   navigationWidth: css({
-    maxWidth: "25%",
+    minWidth: "240px",
     width: "15%",
     "& .HvVerticalNavigationTreeViewItem-label > .HvOverflowTooltip-tooltipAnchor": {
       width: "100%",
@@ -45,6 +44,11 @@ const styles = {
     justifyContent: "space-between",
     alignItems: "center",
     padding: "0 0 0 8px",
+  }),
+  columnLabel: css({
+    textOverflow: "ellipsis",
+    overflow: "hidden",
+    width: "200px"
   }),
   autoBindIcon: css({
     width: "32px",
@@ -99,7 +103,7 @@ function CsvGatorDataModel({ readOnly, pulledStatus, nodeType, searchTerm, handl
             ...column,
             label: (
               <div className={styles.columnButtonWrapper}>
-                <HvTypography>{column.label}</HvTypography>
+                <HvTypography className={styles.columnLabel}>{column.label}</HvTypography>
                 {!readOnly && (
                   <HvButtonWrapper
                     variant="secondaryGhost"

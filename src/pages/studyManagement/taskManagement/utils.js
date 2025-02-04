@@ -1,5 +1,4 @@
-import { STUDY_MANAGEMENT } from "@core/constants";
-
+import { TASK_STATUS } from "../components/constants";
 
 export const processGroupData = (data) => {
   return {
@@ -27,20 +26,25 @@ const processTasksData = (tasks) => {
       version: `v${task.version}`,
       revision: `r${task.revision}`,
       state: task.is_decommisioned
-        ? STUDY_MANAGEMENT.Decommissioned
-        : STUDY_MANAGEMENT.Active
+        ? TASK_STATUS.Decommissioned
+        : TASK_STATUS.Active
     };
   });
 };
 
 export const applySearchOnTaskNames = (data, searchTerm) => {
-  if (!data) { return null };
-  return data.map(parent => ({
-    ...parent,
-    children: (parent.children || []).filter((child) =>
+  if (!data) { return null; }
+
+  return data.map(parent => {
+    const filteredChildren = (parent.children || []).filter(child =>
       child.name.toLowerCase().includes(searchTerm.toLowerCase())
-    )
-  }));
+    );
+
+    return {
+      ...parent,
+      children: searchTerm ? filteredChildren : parent.children
+    };
+  }).filter(parent => parent.children.length > 0 || !searchTerm);
 };
 
 export const getTaskFormData = (data, type) => {

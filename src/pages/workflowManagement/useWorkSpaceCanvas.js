@@ -227,7 +227,6 @@ const useWorkSpaceCanvas = () => {
           },
           ignoreResults:true,
           onData: (res) => {
-            console.log(res);
             const responseObject = res?.data?.data?.task_instance_execution;
             responseObject?.forEach((node) => {
               dispatch(
@@ -525,7 +524,7 @@ const useWorkSpaceCanvas = () => {
                 }
                 dispatch(resetNodeStatusObject())
                 res?.data?.get_specific_or_latest_workspace_version[0]?.workspace_jsonb?.nodes.forEach(node => {
-                    dispatch(updateNodeStatusObject({ id: node.id, status: node.data.execution_status }));
+                    dispatch(updateNodeStatusObject({ id: node.id, status: node?.data?.execution_status }));
                 });
             });
     }

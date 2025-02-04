@@ -23,8 +23,6 @@
       if (parameterInput) parameterInput.setAttribute("autocomplete", "off");
     }, []);
 
-    console.log(workSpaceSliceInfo, "dqwafweds");
-
     const stationShortName = workSpaceSliceInfo?.reactFlowInstance?.getNode(id)?.data?.station;
     return (
       <div>

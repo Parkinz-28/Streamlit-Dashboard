@@ -32,12 +32,25 @@ function DropDownControl(props) {
       value={selectedDropDownValue}
       disablePortal={true}
       values={dropDownOptions?.map((option) => {
-        return {
-          label: option,
-          selected: option === selectedDropDownValue,
-        };
+        // most dropdowns will have only string options. 
+        // however sometimes we need to have objects (eg. in index match when the user has to select a parameter)
+        // so the actual value that's store in data model vs what's displayed to the user could be different
+        // the options in deopdown options list can either be string or an object.
+        return typeof option === 'string' 
+          ? {
+            label: option, 
+            selected: option === selectedDropDownValue
+          }
+          : {
+            label: option.label, 
+            // here to check for "selected", we compare the parameter value (selectedDropdownValue) with option.id or option.value
+            // TO-DO we should finalize on only one (id or value) in the backend data models, and make the change here
+            // Currently "value" seems like a better fit. Only reason to use "id" would be if HvComponents work well with id or something (unsure)
+            selected: (option.id && option.id === selectedDropDownValue)
+              || (option.value && option.value === selectedDropDownValue)
+          }
       })}
-      onChange={(e) => {
+      onChange={(option) => {
         dispatch(
           updateControlPanelValues({
             groupKey: groupKey,
@@ -45,7 +58,9 @@ function DropDownControl(props) {
             keyPath:keyPath+'.'+valueKey+'.value',
             valueKey: valueKey,
             updateKey: "value",
-            value: e?.label,
+            // give preference to id / value attributes over the label attribute of option
+            // TO-DO we should finalize on only one (id or value) in the backend data models, and make the change here
+            value: option && (option.id || option.value || option.label),
             eventType: EventType.onChange
         })
         );

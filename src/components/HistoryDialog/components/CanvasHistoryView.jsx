@@ -2,25 +2,27 @@ import React from "react";
 import {
     HvLoading, HvDialogContent, HvTypography, HvTimeAgo,
     HvTag,
-    theme
+    theme,
+    HvAccordion,
+    HvListContainer,
+    HvListItem,
+    HvTooltip
 } from "@hitachivantara/uikit-react-core";
 import { styles } from './styles';
+import { Grid } from '@mui/material';
 import { ICONS } from "@assets/icons/icons";
 import { useTranslation } from "react-i18next";
 import { 
     WORKSPACE_CREATED, 
     WORKSPACE_EDITED, 
-    WORKSPACE_PUBLISHED, 
+    WORKSPACE_PUBLISHED,
+    WORKSPACE_UPGRADED, 
     COPYVERSION, 
     DUPLICATEPROJECT, 
     TEMPLATE, 
     APPROVED, 
-    TASK_AND_GATOR_UPGRADE_ACTIONS,
-    TASK_AND_GATOR_UPGRADE 
 } from "@core/constants";
 import useHistoryDialog from "../useHistoryDialog";
-
-
 
 const CanvasHistoryView = (props) => {
     const styling = styles;
@@ -31,62 +33,62 @@ const CanvasHistoryView = (props) => {
         canvasInitialData, 
         canvasLastSeen
     } = useHistoryDialog(props);
- 
-    const renderCanvasDate = (canvas,id) => {
+    
+    const renderCanvasDate = (canvas, id) => {
         const canvasDate = canvas?.updated_at + "+00:00";
         const isDuplicateProject = canvas?.metadata?.from === DUPLICATEPROJECT;
         return (
-            <HvTypography className={isDuplicateProject ? styling.timeStyleNoUser: styling.timeStyle} variant="vizTextDisabled">
+            <HvTypography className={isDuplicateProject ? styling.timeStyleNoUser : styling.timeStyle} variant="vizTextDisabled">
                 <HvTimeAgo className={styling.timeStamp} timestamp={new Date(canvasDate).getTime()} id={id} />
             </HvTypography>
         );
     };
-    const renderUserName = (canvas,id) => {
+    const renderUserName = (canvas, id) => {
         return (
             <HvTypography className={styling.toolIconStyle} variant="vizTextDisabled" id={id}>
                 {canvas?.changed_by?.given_name}  {canvas?.changed_by?.family_name}
             </HvTypography>
-        )
-    }
+        );
+    };
 
     const isTemplate = (canvas) => {
         return canvas?.metadata?.from === TEMPLATE ?
-        (<HvDialogContent className={styling.taskName}>
-            <HvTypography className={styling.taskCreated}>
-                {t("CanvaHistory.CreatedVersionBasedOn")}
-            </HvTypography>
-            <HvTag className={styling.tagStyle} label={`${t("Global.version")} ${canvas?.metadata?.source}`} color={theme.colors.atmo2} />
-        </HvDialogContent>) :
-        (<HvDialogContent className={styling.taskName}>
-            <HvTypography className={styling.taskCreated}>
-                {t("CanvaHistory.CreatedVersionFromBlankCanvas")}
-            </HvTypography>
-        </HvDialogContent>);
+            (<HvDialogContent className={styling.taskName}>
+                <HvTypography className={styling.taskCreated}>
+                    {t("CanvasHistory.CreatedVersionBasedOn")}
+                </HvTypography>
+                <HvTag className={styling.tagStyle} label={`${t("Global.version")} ${canvas?.metadata?.source}`} color={theme.colors.atmo2} />
+            </HvDialogContent>) :
+            (<HvDialogContent className={styling.taskName}>
+                <HvTypography className={styling.taskCreated}>
+                    {t("CanvasHistory.CreatedVersionFromBlankCanvas")}
+                </HvTypography>
+            </HvDialogContent>);
     };
 
     const duplicateProject = (canvas, isDuplicateProject) => {
         return isDuplicateProject ? 
-        (<HvDialogContent className={styling.taskNameNoUser}>
-            <HvTypography className={styling.taskCreatedNoUser}>
-                {t("CanvaHistory.CanvasByProjectDuplication")}
-            </HvTypography>
-        </HvDialogContent>) :
-        isTemplate(canvas);
+            (<HvDialogContent className={styling.taskNameNoUser}>
+                <HvTypography className={styling.taskCreatedNoUser}>
+                    {t("CanvasHistory.CanvasByProjectDuplication")}
+                </HvTypography>
+            </HvDialogContent>) :
+            isTemplate(canvas);
     };
 
     const renderCanvasPublished = (canvas) => {
         return canvas?.metadata?.output_status === APPROVED ?
             <HvDialogContent className={styling.taskName}>
                 <HvTypography className={styling.taskCreated}>
-                    {t("CanvaHistory.PublishedVersionAsApproved")}
+                    {t("CanvasHistory.PublishedVersionAsApproved")}
                 </HvTypography>
             </HvDialogContent> :
             <HvDialogContent className={styling.taskName}>
                 <HvTypography className={styling.taskCreated}>
-                    {t("CanvaHistory.PublishedVersionAsPreliminary")}
+                    {t("CanvasHistory.PublishedVersionAsPreliminary")}
                 </HvTypography>
-            </HvDialogContent> 
-    }
+            </HvDialogContent>
+    };
 
     const renderWorkSpaceCreated = (canvas) => {
         const isDuplicateProject = canvas?.metadata?.from === DUPLICATEPROJECT;
@@ -95,14 +97,14 @@ const CanvasHistoryView = (props) => {
                 <HvTypography className={isDuplicateProject ? styling.toolStyleNoUser : styling.toolStyle} variant="vizTextDisabled">
                     <img alt="" src={ICONS.VERSIONFILE} />
                 </HvTypography>
-                { !isDuplicateProject &&                
-                    renderUserName(canvas,"creator-name")
+                {!isDuplicateProject &&
+                    renderUserName(canvas, "creator-name")
                 }
-                {renderCanvasDate(canvas ,"created-time")}
+                {renderCanvasDate(canvas, "created-time")}
                 { canvas?.metadata?.from === COPYVERSION ?
                     <HvDialogContent className={styling.taskName}>
                         <HvTypography className={styling.taskCreated}>
-                            {t("CanvaHistory.CreatedVersionBasedOn")}
+                            {t("CanvasHistory.CreatedVersionBasedOn")}
                         </HvTypography>
                         <HvTag className={styling.tagStyle} label={`${t("Global.version")} ${canvas?.metadata?.source}`} color={theme.colors.atmo2} />
                     </HvDialogContent> :
@@ -128,11 +130,11 @@ const CanvasHistoryView = (props) => {
                 <HvTypography className={styling.toolComputingStyle} variant="vizTextDisabled">
                     <img alt="" src={ICONS.EDITCANVAS} />
                 </HvTypography>
-                {renderUserName(canvas,"editor-name")}
-                {renderCanvasDate(canvas,"edited-time")}
+                {renderUserName(canvas, "editor-name")}
+                {renderCanvasDate(canvas, "edited-time")}
                 <HvDialogContent className={styling.taskName}>
                     <HvTypography className={styling.taskCreated}>
-                        {t("CanvaHistory.EditedTheCanvas")}
+                        {t("CanvasHistory.EditedTheCanvas")}
                     </HvTypography>
                 </HvDialogContent>
             </div>
@@ -153,48 +155,120 @@ const CanvasHistoryView = (props) => {
     };
 
     const renderNodeUpgrade = (canvas) => {
+        const { additions, deletions, task_upgrades, aggregator_upgrades } = canvas.metadata;
+        if (!additions && !deletions && !task_upgrades && !aggregator_upgrades) {
+            return null;
+        }
+        const taskUpgrades = task_upgrades || [];
+        const aggregatorUpgrades = aggregator_upgrades || [];
+        const addedAggregators = additions || [];
+        const deletedAggregators = deletions || [];
+
         return (
-
-            <HvDialogContent className={`${styling.nodesUpgradeContainer}`}>
-                <HvTypography className={styling.taskCreated}>{TASK_AND_GATOR_UPGRADE?.[canvas?.action]}</HvTypography>
-                <HvTag className={styling.tagStyle} label={canvas?.note} color={theme.colors.atmo2} />
+            <HvDialogContent className={styling.nodesUpgradeContainer}>
+                {Object.keys(addedAggregators).length > 0 &&
+                    <div>
+                        <HvTypography className={styling.worspace_upgraded}> {t("CanvasHistory.AddedAggregatorToCanvas")} </HvTypography>
+                        {[...addedAggregators].map((aggregator) => (
+                            <HvTypography key={aggregator.aggregatorTableVersion} className={styling.tagStyleAggregator}>
+                                {`${aggregator.aggregatorTableName} v${aggregator.aggregatorTableVersion}`}
+                            </HvTypography>
+                        ))}
+                    </div>
+                }
+                {Object.keys(deletedAggregators).length > 0 &&
+                    <div>
+                        <HvTypography className={styling.worspace_upgraded}> {t("CanvasHistory.DeletedAggregatorFromCanvas")} </HvTypography>
+                        {[...deletedAggregators].map((aggregator) => (
+                            <HvTypography key={aggregator.aggregatorTableVersion} className={styling.tagStyleAggregator}>
+                                {`${aggregator.aggregatorTableName} v${aggregator.aggregatorTableVersion}`}
+                            </HvTypography>
+                        ))}
+                    </div>
+                }
+                {Object.keys(taskUpgrades).length > 0 &&
+                    <>
+                        <HvTypography className={styling.worspace_upgraded}>{t("CanvasHistory.Upgrade")}</HvTypography>
+                        {Object.keys(taskUpgrades).map((taskName) => (
+                            <HvTooltip key={taskName} classes={{ popper: styling.popperStyle }} title={t("CanvasHistory.ClickToExpand")} placement="right-end">
+                                <HvAccordion style={{ width: "85%" }} className={styling.accordionStyles} classes={{ root: styling.accordionRoot, label: styling.accordionLabel }} label={
+                                    <>
+                                        <HvTypography style={{ fontStyle: "italic", fontSize: ".8rem" }}>
+                                            {t("CanvasHistory.Instances", { instance: taskUpgrades[taskName].instances })}
+                                        </HvTypography>
+                                        <HvTag className={styling.tagStyle} label={`${taskUpgrades[taskName].toTaskVersion}`} color={theme.colors.atmo3} />
+                                        <img alt='' className={styling.nextStyle} src={ICONS.NEXT} />
+                                        <HvTag className={styling.upgradeTagStyle} label={`${taskUpgrades[taskName].fromTaskVersion}`} color={theme.colors.atmo3} />
+                                        <HvTypography className={styling.tagStyleAggregator}>
+                                            {t("CanvasHistory.UpgradedVersion", { name: taskName })}
+                                        </HvTypography>
+                                    </>
+                                }>
+                                    <HvListContainer>
+                                        <Grid container>
+                                            {taskUpgrades[taskName].nodes.map((node) => (
+                                                <Grid item xs={4} sm={4} md={4} key={node.taskInstanceId}>
+                                                    <HvListItem>
+                                                        <HvTypography className={styling.typoStyleTask}>{node.name}</HvTypography>
+                                                    </HvListItem>
+                                                </Grid>
+                                            ))}
+                                        </Grid>
+                                    </HvListContainer>
+                                </HvAccordion>
+                            </HvTooltip>
+                        ))}
+                    </>
+                }
+                {Object.keys(aggregatorUpgrades).length > 0 &&
+                    <div>
+                        <HvTypography className={styling.worspace_upgraded}> {t("CanvasHistory.UpgradedAggregator")} </HvTypography>
+                        {[...aggregatorUpgrades].map((aggregatorUpgrade) => (
+                            <div key={aggregatorUpgrade.aggregatorTableName} className={styling.taskName}>
+                                <HvTypography className={styling.tagStyleAggregator}>
+                                    {aggregatorUpgrade.aggregatorTableName}
+                                </HvTypography>
+                                <HvTag className={styling.upgradeTagStyle} label={`v${aggregatorUpgrade.fromAggregatorTableVersion}`} color={theme.colors.atmo3} />
+                                <img alt='' className={styling.nextStyle} src={ICONS.NEXT} />
+                                <HvTag className={styling.tagStyle} label={`v${aggregatorUpgrade.toAggregatorTableVersion}`} color={theme.colors.atmo3} />
+                            </div>
+                        ))}
+                    </div>
+                }
             </HvDialogContent>
-
         );
     }
-
     const renderGatorUpgrade = (canvas) => {
         return (
-            (canvas?.note !== "" && canvas?.note !== null && 
             <div className={styling.sectionStyle}>
                 <HvTypography className={styling.toolComputingStyle} variant="vizTextDisabled">
                     <img alt="" src={ICONS.UPGRADE} />
                 </HvTypography>
-                {renderUserName(canvas ,"creator-name")}
-                {renderCanvasDate(canvas)}
-                {renderNodeUpgrade(canvas)}
-            </div>)
+                { renderUserName(canvas, "creator-name") }
+                { renderCanvasDate(canvas) }
+                { renderNodeUpgrade(canvas) }
+            </div>
         );
-    }
+    };
 
     const renderRespectiveTask = (canvas) => {
         return (
             <>
-                {canvas?.action === WORKSPACE_CREATED && renderWorkSpaceCreated(canvas)}
-                {WORKSPACE_EDITED.includes(canvas?.action) && renderWorkSpaceEdited(canvas)}
-                {canvas?.action === WORKSPACE_PUBLISHED && renderWorkSpacePublished(canvas)}
-                {TASK_AND_GATOR_UPGRADE_ACTIONS.includes(canvas?.action) && renderGatorUpgrade(canvas)}
+                { canvas?.action === WORKSPACE_CREATED && renderWorkSpaceCreated(canvas) }
+                { canvas?.action === WORKSPACE_PUBLISHED && renderWorkSpacePublished(canvas) }
+                { canvas?.action === WORKSPACE_UPGRADED && renderGatorUpgrade(canvas) }
+                { WORKSPACE_EDITED.includes(canvas?.action) && renderWorkSpaceEdited(canvas) }
             </>
         );
     };
 
     return (
-        <> 
-            {(canvasResponse ||  !canvasData?.length)  &&
+        <>
+            {(canvasResponse || !canvasData?.length) &&
                 <HvLoading className={styling.loader} />
             }
-            {canvasData?.length === 0 && !canvasResponse  && 
-             <HvTypography className={styling.emptyHistory}>{t("Global.EmptyHistoryMsg")}</HvTypography>
+            {canvasData?.length === 0 && !canvasResponse &&
+                <HvTypography className={styling.emptyHistory}>{t("Global.EmptyHistoryMsg")}</HvTypography>
             }
             {!canvasResponse && canvasInitialData > 0 && canvasData?.length > 0 &&
                 <HvDialogContent indentContent className={styling.contentStyle}>
@@ -213,5 +287,4 @@ const CanvasHistoryView = (props) => {
     );
 };
 
-
-  export default React.memo(CanvasHistoryView);
+export default React.memo(CanvasHistoryView);

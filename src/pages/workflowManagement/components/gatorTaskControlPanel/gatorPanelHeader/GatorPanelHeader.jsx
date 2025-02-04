@@ -117,13 +117,6 @@ const styles = {
       marginRight: "5px"
     },
   }),
-  responsiveButton: css({
-    "@media (max-width: 1350px)": {
-      ".buttonText": {
-        display: "none"
-      }
-    }
-  }),
   disableButton: css({
     filter: "opacity(0.5)"
   }),
@@ -201,21 +194,6 @@ blocker
   const [openNewDataView, setOpenNewDataView] = useState(false);
   const [openNewParaView, setOpenNewParaView] = useState(false);
   const [dataType, setDataType] = useState([]);
-  const [isIconOnly, setIsIconOnly] = useState(window.innerWidth < 1350);
-
-  // Function to update the state based on screen width
-  const handleResize = () => {
-    setIsIconOnly(window.innerWidth < 1350);
-  };
-
-  // Set up event listener for screen resize
-  useEffect(() => {
-    window.addEventListener("resize", handleResize);
-    return () => {
-      window.removeEventListener("resize", handleResize);
-    };
-  }, []);
-
   const expandParamLabel = searchParams?.get(EXPAND);
   const taskInstanseID = searchParams?.get(ID);
   
@@ -448,54 +426,46 @@ blocker
         className={`${appStyles.inputDefaultStyle} ${classes.searchbuttonMargin}`}
         />
 
-        {!isLoading && !readOnly && (
-          <>
-            {!dataModelNotEditable && (
-              <div className={classes.panelHeaderStyles}>
-                <HvTooltip classes={{tooltip:classes.tooltipStyle}} title={<HvTypography>{t("ControlPanel.ResetToDefualt")}</HvTypography>}>
-                  <HvButtonWrapper {...AccessData.inputPanelAccess}
-                    id="resetToDefualt-btn"
-                    onClick={() => { openResetConfirmation() }}
-                    variant="secondaryGhost"
-                    className={`${classes.resetButton} ${classes.responsiveButton}`}
-                    disabled={!isModifiedDataModel()}
-                    startIcon={<img alt="" src={ICONS.RESET_TO_DEFUALT} className={!isModifiedDataModel() && classes.disableButton} />}
-                    icon={isIconOnly}
-                  >
-                    <span className={`${classes.buttonText} buttonText`}>{t("ControlPanel.ResetToDefualt")}</span>
-                  </HvButtonWrapper>
-                </HvTooltip>
-                <HvTooltip classes={{tooltip:classes.tooltipStyle}} title={<HvTypography>{t("Buttons.AddParameter")}</HvTypography>}>
-                  <HvButtonWrapper {...AccessData.inputPanelAccess}
-                    id="add-param-btn"
-                    onClick={() => { addRowClickHandler() }}
-                    variant="secondaryGhost"
-                    className={`${classes.controlPanelButtonStyle} ${classes.responsiveButton}`}
-                    startIcon={<img alt="" src={ICONS.ROWADDGATOR} />}
-                    icon={isIconOnly}
-                  >
-                    <span className={`${classes.buttonText} buttonText`}>{t("Buttons.AddParameter")}</span>
-                  </HvButtonWrapper>
-                </HvTooltip>
-                <HvTooltip classes={{tooltip:classes.tooltipStyle}} title={<HvTypography>{t("ControlPanel.AddColumn")}</HvTypography>}>
-                  <HvButtonWrapper {...AccessData.inputPanelAccess}
-                    id="addColumn-btn"
-                    onClick={() => { addColumnClickHandler() }}
-                    variant="secondaryGhost"
-                    placement = "left"
-                    className={`${classes.controlPanelButtonStyle} ${classes.responsiveButton}`}
-                    startIcon={<img alt="" src={ICONS.ADDCOLUMN} />}
-                    icon={isIconOnly}
-                  >
-                    <span className={`${classes.buttonText} buttonText`}>{t("ControlPanel.AddColumn")}</span>
-                  </HvButtonWrapper>
-                </HvTooltip>
-              </div>
-            )}
+      {!isLoading && !readOnly && (
+       <>
+          {!dataModelNotEditable && (
+        <div className={classes.panelHeaderStyles}>
+             
+                <HvButtonWrapper {...AccessData.inputPanelAccess}
+                  id="resetToDefualt-btn"
+                  onClick={() => { openResetConfirmation() }}
+                  variant="secondaryGhost"
+                  className={`${classes.controlPanelButtonStyle}`}
+                  disabled={!isModifiedDataModel() || dataModelNotEditable}
+                  startIcon={<img alt="" src={ICONS.RESET_TO_DEFUALT} className={!isModifiedDataModel() && classes.disableButton} />}
+                  onlyIcon={true} 
+                  title={t("ControlPanel.ResetToDefualt")}
+                />   
+                <HvButtonWrapper {...AccessData.inputPanelAccess}
+                  id="add-param-btn"
+                  onClick={() => { addRowClickHandler() }}
+                  variant="secondaryGhost"
+                  className={`${classes.controlPanelButtonStyle}`}
+                  startIcon={<img alt="" src={ICONS.ROWADDGATOR} />}
+                  onlyIcon={true} 
+                  title={t("Buttons.AddParameter")}
+                /> 
+                <HvButtonWrapper {...AccessData.inputPanelAccess}
+                  id="addColumn-btn"
+                  onClick={() => { addColumnClickHandler() }}
+                  variant="secondaryGhost"
+                  className={`${classes.controlPanelButtonStyle}`}
+                  startIcon={<img alt="" src={ICONS.ADDCOLUMN} />}
+                  onlyIcon={true} 
+                  title={t("ControlPanel.AddColumn")}
+                />
+        </div>
+        )}
             <div className={classes.panelHeaderStyles} >
               <AutoBindAndFormulas
                 autoBindClickHandler={autoBindClickHandler}
                 readOnly={readOnly}
+                isInputsHasAnyValidationErrors={isInputsHasAnyValidationErrors}
               />
             </div>
           </>

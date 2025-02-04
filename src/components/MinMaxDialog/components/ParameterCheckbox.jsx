@@ -2,10 +2,12 @@ import React from 'react';
 import {
   HvGrid,
   theme,
-  HvCheckBox
+  HvCheckBox,
+  HvWarningText
 } from "@hitachivantara/uikit-react-core";
 import { css } from '@emotion/css';
 import PropTypes from 'prop-types';
+import { useTranslation } from 'react-i18next';
 
 const styling = {
   checkBoxContainer: css({
@@ -14,16 +16,13 @@ const styling = {
   })
 };
 
-function ParameterCheckbox({ parameter, selected, disabled, parameterCheckboxChange }) {
+function ParameterCheckbox({ parameter, selected, disabled, parameterCheckboxChange, error }) {
+
+  const { t } = useTranslation();
+
   return (
-    <HvGrid
-      item
-      md={12}
-      lg={12}
-      xl={12}
-      className={styling.checkBoxContainer}
-    >
-      <HvCheckBox 
+    <HvGrid item md={12} lg={12} xl={12} className={styling.checkBoxContainer}>
+      <HvCheckBox
         label={parameter.displayName}
         checked={!!selected}
         disabled={!!disabled}
@@ -31,6 +30,13 @@ function ParameterCheckbox({ parameter, selected, disabled, parameterCheckboxCha
           parameterCheckboxChange(parameter);
         }}
       />
+      {
+        error &&
+        <HvWarningText disableAdornment disableBorder isVisible>
+          {t('MinMaxDialog.ParameterNonUniqueError')}
+        </HvWarningText>
+      }
+
     </HvGrid>
   );
 }
@@ -41,5 +47,6 @@ ParameterCheckbox.propTypes = {
   parameter: PropTypes.object,
   selected: PropTypes.bool,
   disabled: PropTypes.bool,
-  parameterCheckboxChange: PropTypes.func
+  parameterCheckboxChange: PropTypes.func,
+  error: PropTypes.bool
 };

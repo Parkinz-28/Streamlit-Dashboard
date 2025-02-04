@@ -158,7 +158,7 @@ export const GETEXPORTTOCSV_URL_ENDPOINT =
   "/ExportParamInfoToCSV/ExportParamInfoToCSV";
 export const FORMULA_VALUE_TOOLTIP = 8;
 export const MIN_CHAR_INPUT_LIMIT_DMT = 10;
-
+export const MIN_CHAR_OUTPUT_LIMIT_DMT = 20;
 export const CURRENTSHARE_URL = "/v1.4/r1.0.0/CurrentShare";
 export const ENERGYFACTOR = "energyFactor";
 export const DUPLICATES_NOT_ALLOWED =
@@ -305,7 +305,7 @@ export const CCOV = "CCOV";
 export const MANDATORY_PARAMETER_ARRESTER = [UC, CCOV];
 export const SOURCE_NODE_UNDEFINED_MSG =
   "Data binding source is missing/deleted";
-export const ON_CANCEL_CONFIMATION_MESSAGE = "Your changes will be unsaved, are you sure you would like to discard it?";
+export const ON_CANCEL_CONFIMATION_MESSAGE = "Global.OnCancelConfimationMessage";
 export const CONFIRMATION = "Confirmation";
 
 
@@ -398,6 +398,7 @@ export const WORKSPACE = "WORKSPACE";
 export const DELETE_MULTIPLE_TASK = "deleteMultipleTask";
 export const WORKSPACE_PUBLISHED = "WORKSPACE_PUBLISHED";
 export const WORKSPACE_CREATED = "WORKSPACE_CREATED";
+export const WORKSPACE_UPGRADED = "WORKSPACE_UPGRADED";
 export const WORKSPACE_EDITED = ["WORKSPACE_EDITED", "RENAME_NODE", "CHANGED_NODE_POSITION", "ADD_TASK_NODE", "CHANGED_NODE_STATION_TAG", "TASK_NODE_ADDED", "TEXT_NODE_ADDED", "TEXT_NODE_CHANGED", "COPY_NODE", "DELETE_NODE", "WORKSPACE_DELETED"];
 export const MARK_COMPLETED = "MARK_AS_COMPLETED";
 export const TASK_MODIFIED = "TASK_MODIFIED";
@@ -528,13 +529,6 @@ export const CSS_MMNT_CONFIG = {
 export const NODESELECTOR = "NodeSelector";
 export const OneDimension = '1D';
 export const TwoDimension = '2D';
-export const STUDY_MANAGEMENT = {
-  Active : "Active",
-  Decommissioned : "Decommissioned",
-  ExecutableType: "CLI",
-  GENERAL: "General",
-  GET_EXECUTABLES_LIST_ENDPOINT: "/api/Executable/GetExecutableList"
-};
 export const SETTINGS_LINKS = {
   REPORT_ISSUE: "Report issue or suggestion",
   CHANGE_ACCESS: "Change access level",

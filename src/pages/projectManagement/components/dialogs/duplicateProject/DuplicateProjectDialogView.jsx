@@ -51,7 +51,7 @@ const DuplicateProjectDialogView = (props) => {
       <HvDialogTitle id="alert-dialog-title" customIcon={<Save />}>
         {t("Projects.DuplicateConfirmationHeader")}
       </HvDialogTitle>
-      <HvDialogContent className={classes.dialogContentStyles}>
+      <HvDialogContent id="alert-dialog-message" className={classes.dialogContentStyles}>
         {t("Projects.DuplicateConfirmationMsg")}
       </HvDialogContent>
       <HvDialogActions>

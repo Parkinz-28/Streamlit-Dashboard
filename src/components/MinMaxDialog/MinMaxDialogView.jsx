@@ -68,7 +68,6 @@ const MinMaxDialogView = (props) => {
     onSubmit,
     handleSubmit,
     control,
-    preventDefaultParameterDeselection,
     errors,
     updateSelectedParameterData,
     defaultParamsList,
@@ -123,11 +122,11 @@ const MinMaxDialogView = (props) => {
                     key={`${selectedTaskInstances[0].mainTaskId};;${selectedTaskInstances[0].taskId}`}
                     taskInstances={selectedTaskInstances}
                     defaultParamsList={defaultParamsList}
-                    preventDefaultParameterDeselection={preventDefaultParameterDeselection}
                     updateSelectedParameterData={updateSelectedParameterData}
                     error={errors.parameter?.message || ''}
                     initallySelectedParameters={initallySelectedData?.initallySelectedParameters}
                     markFormDirty={markFormDirty}
+                    selectedTaskTypeLabel={selectedTaskType?.label}
                   />
                 }
                 {

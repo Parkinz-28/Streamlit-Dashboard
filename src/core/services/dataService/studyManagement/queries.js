@@ -117,7 +117,7 @@ export const GET_GROUPS = gql`
   query GetGroups($studyId: Int!) {
     view_study_groups(
       order_by: { study_resource_group_id: asc }
-      where: { study_id: { _eq: $studyId } }
+      where: {_or: [{ study_id: { _eq: $studyId } }, { study_id: { _is_null: true } }]}
     ) {
       name
       study_resource_group_id

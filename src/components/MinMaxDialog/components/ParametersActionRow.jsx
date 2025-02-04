@@ -45,6 +45,10 @@ const styling = {
   }),
   resetIcon: css({
     maxHeight:"29px"
+  }),
+  disableStyle: css({
+    filter: "opacity(0.5)",
+    maxHeight:"29px"
   })
 }
 
@@ -56,6 +60,7 @@ function ParametersActionRow({
   searchText,
   setSearchText,
   preventDefaultParameterDeselection,
+  preventParameterSelection
 }) {
 
   const { t } = useTranslation();
@@ -124,7 +129,7 @@ function ParametersActionRow({
           className={styling.resetButton}
           disabled={!parameterGroups.length || areSelectedAndDefaultParamsSame}
         >
-          <img alt="" className={styling.resetIcon} src={ICONS.RESET_TO_DEFUALT} />
+          <img alt="" className={(!parameterGroups.length || areSelectedAndDefaultParamsSame) ? styling.disableStyle : styling.resetIcon} src={ICONS.RESET_TO_DEFUALT} />
           {t("ControlPanel.Reset")}
         </HvButtonWrapper>
         <HvCheckBoxWrapper {...AccessData.selectParameters}
@@ -132,7 +137,7 @@ function ParametersActionRow({
           label={t("Global.SelectAllLabel")}
           checked={!!allParameterCheckboxState}
           className={`${defaultAppStyles.parameterAllCheckbox}`}
-          disabled={!parameterGroups.length}
+          disabled={!parameterGroups.length || preventParameterSelection}
           indeterminate={allParameterCheckboxState === null}
           onChange={(e) => {
             selectAllParamsCheckboxChange(e);
@@ -163,4 +168,5 @@ ParametersActionRow.propTypes = {
   searchText: PropTypes.string,
   setSearchText: PropTypes.func,
   preventDefaultParameterDeselection: PropTypes.bool,
+  preventParameterSelection: PropTypes.bool
 };

@@ -8,6 +8,7 @@ import {
   HvDialogActions,
   HvGrid,
   HvDropdown,
+  theme
 } from "@hitachivantara/uikit-react-core";
 import { Add } from "@hitachivantara/uikit-react-icons";
 import { useForm, Controller } from "react-hook-form";
@@ -20,13 +21,15 @@ import {
 } from "@core/services/dataService/studyManagement/queries";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
-import { INVALID, VALID, STUDY_MANAGEMENT } from "@core/constants";
+import { INVALID, VALID,  } from "@core/constants";
+import { DEFAULT_EXECUTABLE_TYPE } from "@pages/studyManagement/components/constants";
 import { useTranslation } from "react-i18next";
 import FileUploaderView from "@components/fileUploader/FileuploaderView";
 import { getExecutablesList } from "@core/services/executionService/executablesList";
 import { getToken } from "@core/services/authService/authService";
 import { utilityServiceApiRequest } from "@core/services/authService/authConfig";
 import useSnackBarService from "@core/utilities/useSnackBarService";
+import { defaultAppStyles } from "@core/themes/defaultAppStyles";
 import { useMsal } from "@azure/msal-react";
 import { CREATE_NEW_TASK } from "@core/services/dataService/studyManagement/tasks/mutations";
 import {
@@ -35,7 +38,65 @@ import {
 } from "@core/utilities/regex";
 import { getTaskFormData } from "../../utils";
 import PropTypes from "prop-types";
-import styles from "@pages/studyManagement/styles";
+import { css } from "@emotion/css";
+
+const styles = {
+  taskDialogPopUp: css({
+    "& .HvDialog-paper": {
+      width: "800px",
+      maxHeight: "800px",
+      borderRadius: 4,
+    },
+    "& .HvDialog-closeButton": {
+      display: "none",
+    },
+  }),
+    dialogTitle: css({
+      "& .HvDialogTitle-textWithIcon": {
+        marginLeft: 4,
+      },
+    }),
+    dropDownList: css({
+      "& .HvDropdownList-listContainer": {
+        padding: 10,
+      },
+      "& .HvListItem-gutters": {
+        padding: 0,
+      },
+    }),
+    taskContentScrollStyle: css({
+      "@media (min-height: 600px)": {
+        maxHeight: "calc(370px - ((533px - 100vh) / 2))",
+      },
+      "@media (min-height: 1000px)": {
+        maxHeight: "calc(370px - ((533px - 90vh) / 2))",
+      },
+      "@media (min-height: 1200px)": {
+        maxHeight: "calc(370px - ((600px - 80vh) / 2))",
+      },
+      "@media (min-height: 1400px)": {
+        maxHeight: "calc(370px - ((600px - 90vh) / 2))",
+      },
+      "@media (max-height: 599px)": {
+        maxHeight: "calc(380px - ((650px - 100vh) / 2))",
+      },
+      "@media (max-height: 502px)": {
+        maxHeight: "calc(380px - ((750px - 100vh) / 2))",
+      },
+      "@media (max-height: 399px)": {
+        maxHeight: "calc(330px - ((850px - 100vh) / 2))",
+      },
+      overflowY: "auto",
+      overflowX: "hidden",
+      padding: 16,
+    }),
+    dialogInputs: css({ 
+      marginTop: "0px" 
+    }),
+    actionButtons: css({
+      color: theme.colors.atmo1,
+    }),
+};
 
 const CreateNewTaskView = ({ onClose, study }) => {
   const { instance } = useMsal();
@@ -43,6 +104,7 @@ const CreateNewTaskView = ({ onClose, study }) => {
   const { displaySuccessSnackBar, displayErrorSnackBar } = useSnackBarService();
   const [isDirty, setIsDirty] = useState({ input: false, output: false });
   const [executableList, setExecutableList] = useState([]);
+  const appStyles = defaultAppStyles;
   const [uploadErrors, setUploadErrors] = useState({
     input: false,
     output: false,
@@ -59,7 +121,11 @@ const CreateNewTaskView = ({ onClose, study }) => {
   const [createNewTask] = useMutation(CREATE_NEW_TASK, {
     fetchPolicy: "no-cache",
     onError: () => {
-      displayErrorSnackBar(t("StudyManagement.NewTaskFailureToast"));
+      displayErrorSnackBar(t("SnackBar.NewTaskFailure"));
+    },
+    onCompleted: () => {
+      displaySuccessSnackBar(t("SnackBar.NewTaskSuccess"));
+      handleCancelDialog();
     },
     refetchQueries: [GET_GROUPS_AND_TASKS],
   });
@@ -71,6 +137,7 @@ const CreateNewTaskView = ({ onClose, study }) => {
       ),
     [groupsData]
   );
+
   const configurationsList = useMemo(() => {
     const newConfigurationList =
       configurationsData?.configuration_station?.map((data, index) =>
@@ -81,6 +148,7 @@ const CreateNewTaskView = ({ onClose, study }) => {
       ...newConfigurationList,
     ];
   }, [configurationsData]);
+
   const environmentsList = useMemo(() => {
     const newEnvironmentsList =
       environmentsData?.environment?.map((data) =>
@@ -91,8 +159,6 @@ const CreateNewTaskView = ({ onClose, study }) => {
       ...newEnvironmentsList,
     ];
   }, [environmentsData]);
-
-  const classes = styles();
 
   useEffect(() => {
     const getExecutablesData = async () => {
@@ -172,7 +238,7 @@ const CreateNewTaskView = ({ onClose, study }) => {
 
   const onSubmit = (data) => {
     const newTaskData = {
-      in_executable_type: STUDY_MANAGEMENT.ExecutableType,
+      in_executable_type: DEFAULT_EXECUTABLE_TYPE,
       in_computing_executable_filepath: data.executable,
       in_input_data_model_name: dataModelFileName.input,
       in_output_data_model_name: dataModelFileName.output,
@@ -190,9 +256,6 @@ const CreateNewTaskView = ({ onClose, study }) => {
     };
     createNewTask({
       variables: newTaskData,
-    }).then(() => {
-      displaySuccessSnackBar(t("StudyManagement.NewTaskSuccessToast"));
-      handleCancelDialog();
     });
   };
 
@@ -224,21 +287,22 @@ const CreateNewTaskView = ({ onClose, study }) => {
       disableBackdropClick
       id="taskDialog"
       open={true}
-      className={classes.taskDialogPopUp}
+      className={styles.taskDialogPopUp}
     >
       <form onSubmit={handleSubmit(onSubmit)} autoComplete="off">
         <HvDialogTitle
           id="config-title"
-          className={classes.dialogTitle}
+          className={styles.dialogTitle}
           customIcon={<Add />}
         >
           {t("StudyManagement.NewComputingTask")}
         </HvDialogTitle>
         <HvDialogContent
           id="newTaskDetailsDialog"
-          className={classes.taskContentScrollStyle}
+          className={styles.taskContentScrollStyle}
         >
-          <HvGrid spacing={0} item>
+          <HvGrid spacing={0} container>
+            <HvGrid item md={12}>
             <Controller
               control={control}
               name="groupName"
@@ -246,7 +310,7 @@ const CreateNewTaskView = ({ onClose, study }) => {
                 <HvDropdown
                   id={name}
                   label={t("StudyManagement.GroupRequiredLabel")}
-                  classes={{ rootList: classes.dropDownList }}
+                  classes={{ rootList: styles.dropDownList }}
                   values={groupsList}
                   showSearch
                   status={parseStatus(name)}
@@ -258,8 +322,9 @@ const CreateNewTaskView = ({ onClose, study }) => {
                 />
               )}
             />
+            </HvGrid>
           </HvGrid>
-          <HvGrid container spacing={1} className={classes.dialogInputs}>
+          <HvGrid container spacing={1} className={styles.dialogInputs}>
             <HvGrid item md={10}>
               <Controller
                 control={control}
@@ -269,7 +334,8 @@ const CreateNewTaskView = ({ onClose, study }) => {
                     id={name}
                     label={t("StudyManagement.TaskNameRequiredLabel")}
                     name={name}
-                    placeholder={t("StudyManagement.TaskName")}
+                    type="text"
+                    placeholder={t("Placeholders.TaskName")}
                     status={parseStatus(name)}
                     statusMessage={parseStatusMessage(name)}
                     disableClear
@@ -279,7 +345,7 @@ const CreateNewTaskView = ({ onClose, study }) => {
                     onBlur={(_, value) => {
                       setValue(name, value);
                     }}
-                    className={classes.inputDefaultStyle}
+                    className={appStyles.inputDefaultStyle}
                   />
                 )}
               />
@@ -292,10 +358,9 @@ const CreateNewTaskView = ({ onClose, study }) => {
                   <HvInput
                     id={name}
                     label={t("StudyManagement.Revision")}
-                    placeholder="1"
                     status={parseStatus(name)}
                     statusMessage={parseStatusMessage(name)}
-                    className={classes.inputDefaultStyle}
+                    className={appStyles.inputDefaultStyle}
                     value={"1.0.0"}
                     disabled
                   />
@@ -303,7 +368,7 @@ const CreateNewTaskView = ({ onClose, study }) => {
               />
             </HvGrid>
           </HvGrid>
-          <HvGrid container spacing={1} className={classes.dialogInputs}>
+          <HvGrid container spacing={1} className={styles.dialogInputs}>
             <HvGrid item md={12}>
               <Controller
                 control={control}
@@ -313,12 +378,12 @@ const CreateNewTaskView = ({ onClose, study }) => {
                     id={name}
                     label={t("Global.DescriptionAreaLabel")}
                     placeholder={t(
-                      "StudyManagement.TaskDescriptionPlaceHolder"
+                      "Placeholders.TaskDescription"
                     )}
                     status={parseStatus(name)}
                     statusMessage={parseStatusMessage(name)}
                     disableClear
-                    className={classes.inputDefaultStyle}
+                    className={appStyles.inputDefaultStyle}
                     onChange={(e) => {
                       setValue(name, e.target.value, { shouldValidate: true });
                     }}
@@ -330,7 +395,7 @@ const CreateNewTaskView = ({ onClose, study }) => {
               />
             </HvGrid>
           </HvGrid>
-          <HvGrid container spacing={1} className={classes.dialogInputs}>
+          <HvGrid container spacing={1} className={styles.dialogInputs}>
             <HvGrid item md={6}>
               <Controller
                 control={control}
@@ -341,7 +406,7 @@ const CreateNewTaskView = ({ onClose, study }) => {
                     label={t("Global.Configuration")}
                     name={name}
                     showSearch
-                    classes={{ rootList: classes.dropDownList }}
+                    classes={{ rootList: styles.dropDownList }}
                     values={configurationsList}
                     status={parseStatus(name)}
                     statusMessage={parseStatusMessage(name)}
@@ -363,7 +428,7 @@ const CreateNewTaskView = ({ onClose, study }) => {
                     label={t("Projects.Environment")}
                     name={name}
                     showSearch
-                    classes={{ rootList: classes.dropDownList }}
+                    classes={{ rootList: styles.dropDownList }}
                     values={environmentsList}
                     status={parseStatus(name)}
                     statusMessage={parseStatusMessage(name)}
@@ -376,7 +441,7 @@ const CreateNewTaskView = ({ onClose, study }) => {
               />
             </HvGrid>
           </HvGrid>
-          <HvGrid container spacing={1} className={classes.dialogInputs}>
+          <HvGrid container spacing={1} className={styles.dialogInputs}>
             <HvGrid item md={8}>
               <Controller
                 control={control}
@@ -386,7 +451,7 @@ const CreateNewTaskView = ({ onClose, study }) => {
                     id={name}
                     label={t("StudyManagement.ExecutableRequiredLabel")}
                     name={name}
-                    classes={{ rootList: classes.dropDownList }}
+                    classes={{ rootList: styles.dropDownList }}
                     values={executableList}
                     status={parseStatus(name)}
                     statusMessage={parseStatusMessage(name)}
@@ -407,20 +472,20 @@ const CreateNewTaskView = ({ onClose, study }) => {
                   <HvInput
                     id={name}
                     label={t("StudyManagement.VersionRequiredLabel")}
-                    placeholder={t("StudyManagement.TaskVersionPlaceHolder")}
+                    placeholder={t("Placeholders.TaskVersion")}
                     status={parseStatus(name)}
                     statusMessage={parseStatusMessage(name)}
                     onChange={(e) => {
                       setValue(name, e.target.value, { shouldValidate: true });
                     }}
                     disableClear
-                    className={classes.inputDefaultStyle}
+                    className={appStyles.inputDefaultStyle}
                   />
                 )}
               />
             </HvGrid>
           </HvGrid>
-          <HvGrid className={classes.dialogInputs}>
+          <HvGrid className={styles.dialogInputs}>
             <Controller
               control={control}
               name="inputDataModel"
@@ -445,7 +510,7 @@ const CreateNewTaskView = ({ onClose, study }) => {
               )}
             />
           </HvGrid>
-          <HvGrid className={classes.dialogInputs}>
+          <HvGrid className={styles.dialogInputs}>
             <Controller
               control={control}
               name="outputDataModel"
@@ -471,13 +536,13 @@ const CreateNewTaskView = ({ onClose, study }) => {
             />
           </HvGrid>
         </HvDialogContent>
-        <HvDialogActions className={classes.actionButtons}>
+        <HvDialogActions className={styles.actionButtons}>
           <HvButton
             id="cancel"
             variant="secondaryGhost"
             onClick={handleCancelDialog}
           >
-            {t("Cancel")}
+            {t("Buttons.CancelBtnLabel")}
           </HvButton>
           <HvButton
             id="apply"
@@ -485,7 +550,7 @@ const CreateNewTaskView = ({ onClose, study }) => {
             type="submit"
             onClick={handleSubmit}
           >
-            {t("Submit")}
+            {t("Buttons.SubmitBtnLabel")}
           </HvButton>
         </HvDialogActions>
       </form>

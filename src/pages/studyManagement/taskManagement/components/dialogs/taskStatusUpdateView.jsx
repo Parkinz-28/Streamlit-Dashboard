@@ -7,6 +7,7 @@ import {
   HvDialogActions,
   HvGrid,
   HvTypography,
+  theme
 } from "@hitachivantara/uikit-react-core";
 import { useMutation } from "@apollo/client";
 import { t } from "i18next";
@@ -14,15 +15,39 @@ import { Info } from "@hitachivantara/uikit-react-icons";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { UPDATE_COMPUTING_TASK_DECOMMISSIONED_STATUS } from "@core/services/dataService/studyManagement/tasks/mutations";
 import PropTypes from "prop-types";
-import styles from "@pages/studyManagement/styles";
 import { GET_GROUPS_AND_TASKS } from "@core/services/dataService/studyManagement/queries";
+import { css } from "@emotion/css";
+
+const styles = {
+  statusChangeDialogPopUp: css({
+    "& .HvDialog-paper": {
+      width: "500px",
+      borderRadius: 4,
+    },
+    "& .HvDialog-closeButton": {
+      display: "none",
+    },
+  }),
+  taskActionContentStyle: css({
+    padding: "0px 16px 16px 56px !important",
+  }),
+  actionButtons: css({
+    color: theme.colors.atmo1,
+  }),
+};
 
 const TaskStatusUpdateView = ({ onClose, newState, taskId }) => {
 
-  const classes = styles();
   const { displaySuccessSnackBar, displayErrorSnackBar } = useSnackBarService();
   const [updateTaskDecommissionStatus] = useMutation(UPDATE_COMPUTING_TASK_DECOMMISSIONED_STATUS,{
-    fetchPolicy: 'no-cache'
+    fetchPolicy: 'no-cache',
+    onError: () => {
+      displayErrorSnackBar(t("SnackBar.TaskStatusError"));
+    },
+    onCompleted: () => {
+      newState === 'active' ? displaySuccessSnackBar(t("SnackBar.TaskActivationSuccess")) : displaySuccessSnackBar(t("SnackBar.TaskDecommissionSuccess"));
+      handleCancelDialog();
+    },
   });
 
   const handleCancelDialog = () => {
@@ -38,23 +63,16 @@ const TaskStatusUpdateView = ({ onClose, newState, taskId }) => {
         }
       },
       refetchQueries: [GET_GROUPS_AND_TASKS]
-    }).then(() => {
-      newState === 'active' ? displaySuccessSnackBar(t("StudyManagement.TaskActivationMsg")) : displaySuccessSnackBar(t("StudyManagement.TaskDecommissionMsg"));
-      onClose();
-    })
-    .catch(() => {
-      displayErrorSnackBar(t("StudyManagement.ErrorMsgTaskStatus"))
-      onClose();
-    })
-  }
+    });
+  };
 
   return (
       <HvDialog
         disableBackdropClick
-        id="taskActionDialog"
+        id="taskStatusChangeDialog"
         open={true}
         onClose={handleCancelDialog}
-        className={`${classes.groupDialogPopUp} ${classes.dialogStyle}`}
+        className={styles.statusChangeDialogPopUp}
       >
           <HvDialogTitle
             id="config-title"
@@ -62,7 +80,7 @@ const TaskStatusUpdateView = ({ onClose, newState, taskId }) => {
           >
             {newState === 'active' ? t("StudyManagement.ActivateTaskDialogTitle") : t("StudyManagement.DecommissionTaskDialogTitle")}
           </HvDialogTitle>
-          <HvDialogContent id="newProjectDetailsDialog" className={classes.taskActionContentStyle}>
+          <HvDialogContent id="newProjectDetailsDialog" className={styles.taskActionContentStyle}>
               <HvGrid item>
                 <HvGrid item>
                     <HvTypography>
@@ -71,16 +89,16 @@ const TaskStatusUpdateView = ({ onClose, newState, taskId }) => {
                 </HvGrid>
               </HvGrid>
           </HvDialogContent>
-            <HvDialogActions className={classes.actionButtons}>
+            <HvDialogActions className={styles.actionButtons}>
               <HvButton
                 id="cancel"
                 variant="secondaryGhost"
                 onClick={handleCancelDialog}
               >
-                {t("Cancel")}
+                {t("Buttons.CancelBtnLabel")}
               </HvButton>
                 <HvButton id="apply" variant={newState === 'active' ? "primary": "negative" } onClick={handleSubmit}>
-                {newState === 'active' ? t("StudyManagement.ActivateButtonLabel") : t("StudyManagement.DecommissionedButtonLabel")}
+                {newState === 'active' ? t("Buttons.ActivateBtnLabel") : t("Buttons.DecommissionedBtnLabel")}
               </HvButton>          
             </HvDialogActions>
       </HvDialog>

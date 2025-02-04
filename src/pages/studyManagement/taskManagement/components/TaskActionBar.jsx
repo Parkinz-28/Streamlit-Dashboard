@@ -39,15 +39,15 @@ const TaskActionBar = ({ study, onSearchTermChange }) => {
       <HvContainer className={styles.mainCointainer}>
         <HvInput
           className={styles.main}
-          placeholder={t("StudyManagement.SearchTasks")}
+          placeholder={t("Placeholders.SearchTasks")}
           type="search"
           onChange={(e) => onSearchTermChange(e.target.value)}
           id="taskSearchBar"
           inputProps={{autoComplete:"off"}}
         />
         <div className={styles.buttons}>
-          <HvButton variant="primary" id="new-task" startIcon={<Add />} onClick={() => setShowTaskCreationDialog(true)}>{"New Task"}</HvButton>
-          <HvButton variant="secondary" id="new-group" startIcon={<Add />} onClick={() => setShowGroupCreationDialog(true)} >{"New Group"}</HvButton>
+          <HvButton variant="primary" id="new-task" startIcon={<Add />} onClick={() => setShowTaskCreationDialog(true)}>{t("Buttons.NewTaskBtnLabel")}</HvButton>
+          <HvButton variant="secondary" id="new-group" startIcon={<Add />} onClick={() => setShowGroupCreationDialog(true)} >{t("Buttons.NewGroupBtnLabel")}</HvButton>
         </div>
       </HvContainer>
       {showTaskCreationDialog && <CreateNewTaskView onClose={() => setShowTaskCreationDialog(false)} study={study} />}
