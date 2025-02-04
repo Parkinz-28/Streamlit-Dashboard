@@ -356,7 +356,7 @@ export const gatorSlice = createSlice({
             },
           ],
           value_type: dataTypeFormat,
-          InputParameterDimenstionType: isVector ? TwoDimension : Scalar,
+          InputParameterDimensionType: isVector ? TwoDimension : Scalar,
         });
         state.gatorRenderData.columns.forEach((column) => {
           const { key } = column;
