@@ -52,6 +52,7 @@ export const getTaskFormData = (data, type) => {
     case 'group':
       return {
         id: data.study_resource_group_id,
+        studyId: data.study_id,
         label: data.name,
       };
     case 'configuration':

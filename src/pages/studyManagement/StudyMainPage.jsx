@@ -4,22 +4,27 @@ import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import StudyNavigation from "./components/StudyNavigation";
 import ROUTECONSTANT from "@core/routeConstants";
+import { ICONS } from "@assets/icons/icons";
 import TaskManagement from "./taskManagement/TaskManagement";
-import { HvTypography, HvGrid } from "@hitachivantara/uikit-react-core";
+import { HvTypography, HvGrid, HvContainer } from "@hitachivantara/uikit-react-core";
 import { css } from "@emotion/css";
 
 const styles = {
   flexContainer: css({
     display: "flex",
-    height: "84vh"
+    height: "calc(100vh - 114px)",
   }),
   neutralPage: css({
-    width: "440px",
+    width: "400px",
     margin: "auto"
   }),
-  centerAlign: css({
-    textAlign: "center"
+  pageContant: css({
+    paddingTop: "60px",
   }),
+  pageFooter: css({
+    width: "400px",
+    paddingTop: "20px", 
+  })
 };
 
 const StudyManagementMainPage = () => {
@@ -41,25 +46,27 @@ const StudyManagementMainPage = () => {
   return (
     <>
       <StudyHeader />
-      <div className={styles.flexContainer}>
+      <HvContainer className={styles.flexContainer} disableGutters>
         <StudyNavigation onChangeMenuOption={setSelectedMenuOption} />
         {
           !selectedMenuOption && 
           <HvGrid container justifyContent={"center"} alignItems={"center"} direction={"column"} className={styles.neutralPage}>
+            <HvTypography>
+              <img alt="study-icon" src={ICONS.STUDYMANAGEMENT_FRONTPAGEICON} />
+            </HvTypography>
             <HvTypography variant="display">
               {t("StudyManagement.NeutalPageHeader")}
             </HvTypography>
-            <HvTypography className={styles.centerAlign}>
+            <HvTypography variant="placeholderText" className={styles.pageContant}>
               {t("StudyManagement.NeutalPageContent")}
             </HvTypography>
-            <br />
-            <HvTypography className={styles.centerAlign}>
+            <HvTypography variant="placeholderText" className={styles.pageFooter}>
               {t("StudyManagement.NeutalPageFooter")}
             </HvTypography>
           </HvGrid>
         }
         {selectedMenuOption && renderContent()}
-      </div>
+      </HvContainer>
     </>
   );
 };

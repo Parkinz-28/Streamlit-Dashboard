@@ -116,10 +116,10 @@ export const ALL_TEMPLATE_DATA = gql`
 export const GET_GROUPS = gql`
   query GetGroups($studyId: Int!) {
     view_study_groups(
-      order_by: { study_resource_group_id: asc }
       where: {_or: [{ study_id: { _eq: $studyId } }, { study_id: { _is_null: true } }]}
     ) {
       name
+      study_id
       study_resource_group_id
     }
   }
@@ -146,10 +146,7 @@ export const GET_GROUPS_AND_TASKS = gql`
       tasks: task_list(
         order_by: { task_name: asc }
         where: {
-          _or: [
-            { study_id: { _is_null: false } }
-            { study_id: { _eq: $studyId } }
-          ]
+          _or: [{ study_id: { _eq: $studyId } }, { study_id: { _is_null: true } }]
         }
       ) {
         task_type

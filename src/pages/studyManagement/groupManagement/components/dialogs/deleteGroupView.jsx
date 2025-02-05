@@ -28,7 +28,7 @@ const styles = {
     },
   }),
   groupActionContentStyle: css({
-    padding: "0px 16px 16px 26px",
+    padding: "0px 16px 16px 56px",
   }),
   actionButtons: css({
     color: theme.colors.atmo1,
@@ -42,10 +42,10 @@ const DeleteGroupView = ({ onClose, groupId }) => {
   const [deleteStudyGroup] = useMutation(DELETE_STUDY_GROUP,{
     fetchPolicy: 'no-cache',
     onError: () => {
-      displayErrorSnackBar(t("SnackBar.DeleteGroupErrorMessage"))
+      displayErrorSnackBar(t("SnackBar.DeleteGroupError"))
     },
     onCompleted: () => {
-      displaySuccessSnackBar(t("SnackBar.GroupDeletedSuccessMessage"))
+      displaySuccessSnackBar(t("SnackBar.GroupDeletedSuccess"))
       handleCancelDialog();
     },
     refetchQueries: [GET_GROUPS_AND_TASKS]
@@ -79,7 +79,7 @@ const DeleteGroupView = ({ onClose, groupId }) => {
         </HvDialogTitle>
         <HvDialogContent id="editGroupActionsDialog" className={styles.groupActionContentStyle}>
             <HvTypography>
-              {t("StudyManagement.DeleteGroupMsg")}
+              {t("StudyManagement.DeleteGroupDialogMsg")}
             </HvTypography>
         </HvDialogContent>
 
