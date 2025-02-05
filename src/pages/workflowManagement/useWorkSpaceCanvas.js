@@ -44,7 +44,6 @@ import {
     RECALCULATE,
 } from "@core/constants";
 import {
-    //setProjectIconClick,
     setCanvasInstance,
     setShowVersionPopup,
     setSelectedDropdownVersion,
@@ -59,8 +58,7 @@ import {
     setIsPublishButtonClicked,
     setIsDashboardButtonClicked,
     setInvalidTaskDuplicateNodes,
-    cleanupWorkspaceManagementState,
-    setPublishDialog
+    cleanupWorkspaceManagementState,  
 } from "@pages/workflowManagement/workspaceManagementSlice";
 import ROUTECONSTANT from "@core/routeConstants";
 import useSnackBarService from "@core/utilities/useSnackBarService";

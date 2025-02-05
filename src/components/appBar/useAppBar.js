@@ -8,7 +8,7 @@ import ROUTECONSTANT from "@core/routeConstants";
 import { handleLogout } from "@core/services/authService/authService";
 import { setWorkspaceUsedBy } from "@pages/workflowManagement/workspaceManagementSlice";
 import { GET_PROJECT_NAME } from "@core/services/dataService/workSpace/queries";
-import { ROLE_CHANGE_MESSAGE, ROLE_REMOVE_MESSAGE, EVENTS, SESSION_EXPIRY_DURATION, SELECTED_VERSION, NO_STORAGE_VERSION, IS_LOGGED_IN } from "@core/constants";
+import { ROLE_CHANGE_MESSAGE, ROLE_REMOVE_MESSAGE, EVENTS, SESSION_EXPIRY_DURATION, IS_LOGGED_IN } from "@core/constants";
 import { minutesDiff } from "@core/utilities/dateFormatUtilities";
 import useReduxSideEffects from "@core/utilities/reduxSideEffects";
 import { GET_UPDATED_BANNER_SETTINGS, GET_CONTROL_PERMISSIONS } from "@core/services/dataService/workSpace/subscription";
@@ -34,7 +34,6 @@ const useAppBar = () => {
   const [updatedBannerDetails, setUpdatedBannerDetails] = useState()
   const [isInProject, setIsInProject] = useState(false);
 
-  const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
   let param = location.pathname.split('/');
   const [getProjectNameInWorkspace] = useLazyQuery(GET_PROJECT_NAME, { fetchPolicy: 'no-cache' });
 
@@ -45,14 +44,12 @@ const useAppBar = () => {
   const [projectDetail, setProjectDetail] = useState();
   const isDirty = useSelector((state) => state.workspaceStore.canvas?.selectedNode?.Input.IsInputDirty);
   const isBannerDirty = useSelector((state) => state.workspaceStore.IsBannerSettingDirty);
-  const outdatedPopup = useSelector((store) => store.workspaceStore.outdatedPopup);
   const isAggregatorPanelDirty = useSelector((state) => state.gatorStore.IsAggreInputDirty);
   const permissionsStoreDetails = createSelector((state)=>state.permissionsStore ,(store)=>({
     isAppRoleChanged: store.isAppRoleChanged,
     isProjectRoleChanged: store.isProjectRoleChanged, 
     projectRole: store.projectRole 
 }));
-  const dirtyMessageToDisplay = isBannerDirty ? "Global.OnCancelConfimationMessage" : "Global.WorkspaceDirtyWarningMsg"
   const { isAppRoleChanged, isProjectRoleChanged, projectRole } = useSelector(permissionsStoreDetails);
   const { displaySuccessSnackBar, displayInfoSnackBar } = useSnackBarService();
   const { getControlPermissionWithoutContextOutdated }=useControlPermissionService();

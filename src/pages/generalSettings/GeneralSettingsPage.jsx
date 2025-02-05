@@ -124,7 +124,6 @@ const GeneralSettingsPage = () => {
     formState: { errors, isDirty },
     setValue,
     control,
-    reset,
     trigger,
   } = useForm({
     resolver: yupResolver(schema),

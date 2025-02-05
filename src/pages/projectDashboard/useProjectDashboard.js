@@ -168,7 +168,6 @@ const useProjectDashboard = () => {
   }
   const redirectToAllProject = () => {
     Navigate(`/${ROUTECONSTANT.PROJECT}`);
-    //dispatch(onHomeClicked(true));
   };
 
   const openPanel = (item) => {
