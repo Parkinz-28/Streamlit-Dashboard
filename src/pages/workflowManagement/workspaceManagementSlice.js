@@ -162,6 +162,12 @@ export const workspaceManagementSlice = createSlice({
     integratorStatus:(state,action) =>{
       state.integratorStatusNode = action.payload;
     },
+    cleanupWorkspaceManagementState: (state) => {
+      state.openPublishDialog = false;
+      state.workSpaceId = null;
+      state.allVersions = [];
+      state.invalidTaskDuplicateNodes = [];
+    },
     // onHomeClicked:(state,action)=>{
     //   state.isHomeButtonClicked = action.payload
     // }
@@ -210,6 +216,7 @@ export const {
   setPublishDialog,
   integratorStatus,
   setSelectedDropdownVersionWorkspace,
+  cleanupWorkspaceManagementState,
   //onHomeClicked
 } = workspaceManagementSlice.actions;
 

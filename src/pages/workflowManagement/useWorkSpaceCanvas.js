@@ -60,6 +60,7 @@ import {
     setIsPublishButtonClicked,
     setIsDashboardButtonClicked,
     setInvalidTaskDuplicateNodes,
+    cleanupWorkspaceManagementState,
     setPublishDialog
 } from "@pages/workflowManagement/workspaceManagementSlice";
 import ROUTECONSTANT from "@core/routeConstants";
@@ -69,7 +70,7 @@ import { GET_PROJECT_SELECTED_STUDIES, GET_PROJECT_NAME, GET_WORKSPACE_DETAIL, G
     from "@core/services/dataService/workSpace/queries.js";
 import { UPDATE_TIME_SUBSCRIPTION, CONTEXT_UPDATE_STATUS, GET_EDGES, TASK_UPGRADE_PROGRESS, GET_NODE_STATUS_ID } from "@core/services/dataService/workSpace/subscription";
 import { displayTemplates, loadSelectedStudies, resetTemplates, updateSelectedStudyId, cancelTemplate } from "@components/predefinedTemplates/store/predefinedTemplatesSlice.js";
-import { setSelectedNodeDetails, setWorkSpaceData, setControlPanelDirty, addingNodeToWorkspace, setInitialNodesData, confirmtionModalPopup, updateIsPublished, updateNavigationNodeDetails, setselectedNodeId, setArresterError, loadProjectDetails, setStationData, setOpenOutdatedContextPopup, controlPanelOpen, controlPanelClose, resetSelectedNode, setPossibleSources, initiateCalculation, resetCalculationTrigger, resetNodeStatusObject, setOutdatePopup, setIsTaskUpgradeInProgress, setBatchUpgradeProgress, setIsContextOutdated, updateNodeStatusObject, updateNodeMetaStatus } from "./components/store/workspaceSlice";
+import { setSelectedNodeDetails, setWorkSpaceData, setControlPanelDirty, addingNodeToWorkspace, setInitialNodesData, confirmtionModalPopup, updateIsPublished, updateNavigationNodeDetails, setselectedNodeId, setArresterError, loadProjectDetails, setStationData, setOpenOutdatedContextPopup, controlPanelOpen, controlPanelClose, resetSelectedNode, setPossibleSources, initiateCalculation, resetCalculationTrigger, resetNodeStatusObject, setOutdatePopup, setIsTaskUpgradeInProgress, setBatchUpgradeProgress, setIsContextOutdated, updateNodeStatusObject, updateNodeMetaStatus, cleanupWorkspaceState } from "./components/store/workspaceSlice";
 import { setAggregatorPanelDirty } from '@pages/workflowManagement/components/gatorTaskControlPanel/store/gatorSlice';
 
 import { GET_USER_ROLE_PRIVILEGES } from "@core/services/dataService/role/queries";
@@ -1935,20 +1936,11 @@ const useWorkSpaceCanvas = () => {
     useEffect(() => {
       return () => {
         // do clean up dispatches here
-        dispatch(setPublishDialog(false));
-        dispatch(setSelectedNodeDetails());
-        dispatch(setWorkspaceId(null));
-        sessionStorage.setItem(SELECTED_VERSION, NO_STORAGE_VERSION);
-        dispatch(setAllVersions([]));
-        dispatch(setIsTaskUpgradeInProgress(false));
-        dispatch(controlPanelClose());
-        dispatch(setControlPanelDirty(false));
+        dispatch(cleanupWorkspaceManagementState());
+        dispatch(cleanupWorkspaceState());
         dispatch(setAggregatorPanelDirty(false));
         dispatch(displayTemplates(false));
-        dispatch(setInvalidTaskDuplicateNodes([]));
-        dispatch(updateIsPublished(false));
-        dispatch(setIsTaskUpgradeInProgress(false))
-
+        sessionStorage.removeItem(SELECTED_VERSION);
       }
     }, []);
     return {

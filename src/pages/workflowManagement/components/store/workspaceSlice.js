@@ -23,6 +23,7 @@ import { convertBindingValueToString } from "@core/utilities/misc";
 import { isDimensionsAllowed } from "@core/utilities/dataModelUtilities";
 import { wrapAlias } from "@core/utilities/metaDataUtilities";
 import { taskExecutionStatus } from "@core/enums";
+import { produce } from "immer";
 
 const ctlOperatingPoint = [PARAMETER_KEY_MAX,PARAMETER_KEY_MIN,PARAMETER_KEY_STEP,PARAMETER_KEY_Q,PARAMETER_KEY_P];
 const getOperatingPoint = (parameterKey)=>{
@@ -30,90 +31,67 @@ const getOperatingPoint = (parameterKey)=>{
   return null;
 }
 
+// Common function to reset selectedNode state
+const getDefaultSelectedNode = () => ({
+  latestVersionAvailable: "",
+  Input: {
+    IsInputDirty: false,
+    Input_jsonb: {},
+    default_Value: {},
+    initInputValues: {},
+    initOutputValue: {},
+    isInputsHasAnyValidationErrors: false,
+  },
+  Output: {},
+  InputMetadata: {
+    aliases: {},
+    vectorGeneratorSource: {
+      [DEFAULTVECTORTABNAME]: {},
+    },
+    formulas: {
+      variables: [],
+      SIPL: {},
+      LIPL: {},
+    },
+  },
+  nodeStatus: "",
+  OutputToggle: false,
+  PreviousOutput: {},
+  OutputCopy: {},
+  additional_configuration: {},
+  taskDetails: {},
+  isVectorValidationRequired: false,
+});
+
+const getDefaultWorkspace = () => ({
+  Nodes: [],
+  Edges: [],
+  stageName: null,
+  study_id: null,
+  workspaceId: null,
+  viewport: {},
+  nextNodeId: 1,
+});
+
 const initialState = {
   IsBannerSettingDirty: false,
   OperatingPoint: null,
   shouldTriggerCalculation: false,
   selectedProject: null,
-  selectedStudy: null,
-  selectedDropDownVersion: "",
-  showVersionPopup: false,
   majorVersion: null,
-  stages: [],
-  selectedVersion: null,
-  versionClose: false,
   workspaceId: null,
   isPublished: false,
-  getNextNodeId: "",
-  isCanvasDirty: true,
   confirmtionModalPopup: null,
   stationData:[],
   canvas: {
-    workSpace: {
-      Nodes: [],
-      Edges: [],
-      stageName: null,
-      study_id: null,
-      workspaceId: null,
-      viewport: {},
-      nextNodeId: 1,
-    },
+    workSpace: getDefaultWorkspace(),
     selectedTextNode: null,
-    selectedNode: {
-      latestVersionAvailable: "",
-      recalculationNeeded: false,
-      triggerSaveControlPanel: false,
-      nodeDetails: {},
-      Input: {
-        IsInputDirty: false,
-        isAggregatorPanelDirty: false,
-        isInputsHasAnyValidationErrors: false,
-        Input_jsonb: {},
-        default_Value: {},
-        numberOfFiles: 0
-      },
-      Output: {},
-      InputMetadata: {
-        vectorGeneratorSource: {
-          [DEFAULTVECTORTABNAME]: {},
-        },
-        formulas: {
-          variables: [],
-          SIPL: {},
-          LIPL: {},
-        },
-      },
-      nodeStatus: "",
-      OutputToggle: false,
-      PreviousOutput: {},
-      OutputCopy: {},
-      panelNavigationData:[],
-      possibleSources: {},
-      deletedSources: [],
-      taskDetails: {},
-      isVectorValidationRequired: false,
-      showOutputToggle: false
-    },
+    selectedNode: getDefaultSelectedNode(),
     textNode: {
       fontSize: "",
       textValue: "",
     },
   },
-  copiedNodeId: null,
-  copiedTextId: null,
-  initialClickedData: {
-    isDrawerClicked: false,
-    isTextLabelClicked: false,
-    isStageClicked: false,
-    isNodeClicked: false,
-    isStudyClicked: false,
-    isNodeRightClicked: false,
-    isIntregtorClick: false,
-    isAggregatorPanel: false,
-  },
-  contextPosition: {},
-  nodeContextStatus: false,
-  paneContextStatus: false,
   setNavigationNode: {},
   setAggrigatorPannelState:null,
   selectedNodeId:"",
@@ -538,39 +516,11 @@ export const workspaceSlice = createSlice({
       state.canvas.selectedNode.Input.isInputsHasAnyValidationErrors =
         hasAnyError;
     },
-    resetSelectedNode: (state, action) => {
-      state.canvas.selectedNode = {
-        ...state.canvas.selectedNode,
-        latestVersionAvailable:"",
-        Input: {
-          IsInputDirty: false,
-          Input_jsonb: {},
-          default_Value: {},
-          initInputValues: {},
-          initOutputValue:{},
-          isInputsHasAnyValidationErrors: false,
-        },
-        Output: {},
-        InputMetadata: {
-          aliases: {},
-          vectorGeneratorSource: {
-            [DEFAULTVECTORTABNAME]: {},
-          },
-          formulas: {
-            variables: [],
-            SIPL: {},
-            LIPL: {},
-          },
-        },
-        nodeStatus: "",
-        OutputToggle: false,
-        PreviousOutput: {},
-        OutputCopy: {},
-        additional_configuration: {},
-        taskDetails: {},
-        isVectorValidationRequired: false
-      };
-    },
+    // Using immer's produce() to safely update selectedNode
+    // produce() creates a draft copy, allowing direct modifications while maintaining immutability
+    resetSelectedNode: produce((draftState) => {
+      Object.assign(draftState.canvas.selectedNode, getDefaultSelectedNode());
+    }),
     setWorkSpaceData: (state, action) => {
       const {
         Nodes,
@@ -751,6 +701,18 @@ export const workspaceSlice = createSlice({
     setInFileValue: (state, action) => {
       state.canvas.selectedNode.Input.IsInputDirty = true;
       state.canvas.selectedNode.Input.initInputValues.in_files.value = action.payload;
+    },
+    cleanupWorkspaceState: (state) => {
+      state.canvas.selectedNode.nodeDetails = {};
+      state.isTaskUpgradeInProgress = false;
+      state.canvas.selectedNode.Input.IsInputDirty = false;
+      state.isPanelOpen = false;
+      state.isPublished = false;
+      state.nodeStatusObject = {};
+      state.nodeMetaStatus = {};
+      
+      state.canvas.selectedNode = getDefaultSelectedNode();
+      state.canvas.workSpace = getDefaultWorkspace();
     }
   },
 });
@@ -815,7 +777,8 @@ export const {
   isWorkSpaceOutdated,
   setBatchUpgradeProgress,
   setInFileValue,
-  updateNodeMetaStatus
+  updateNodeMetaStatus,
+  cleanupWorkspaceState
 } = workspaceSlice.actions;
 
 export default workspaceSlice.reducer;
