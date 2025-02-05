@@ -3,7 +3,7 @@ import { useSelector } from "react-redux";
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from "react-i18next";
 import { ICONS } from "@assets/icons/icons";
-import { HvButton, HvListContainer, HvListItem, HvLoading, HvTypography } from "@hitachivantara/uikit-react-core";
+import { HvButton, HvListContainer, HvListItem, HvLoading, HvOverflowTooltip, HvTypography } from "@hitachivantara/uikit-react-core";
 import { ID } from "@core/constants";
 import { taskExecutionStatus } from "@core/enums";
 import fileInputOutputStyles from "../styles/FileInputOutputStyles";
@@ -37,7 +37,10 @@ const OutputFiles = ({executionStatus, handleOpenDownloadAsset}) => {
       <div className={classes.outputFileSection}>
         <img src={isSuccessStatus ? ICONS.DOCBLUE : ICONS.DOC} alt="doc-icon" />
         <HvTypography className={isSuccessStatus ? classes.downloadTextColor : classes.outputFolderText} variant="caption1">
-          {isSuccessStatus ? `${matFiles[0]?.name} | ${matFiles[0]?.size}` : calculateGenerateAssetText}
+          <HvOverflowTooltip
+            data={isSuccessStatus ? `${matFiles[0]?.name} | ${matFiles[0]?.size}` : calculateGenerateAssetText}
+            placement="top"
+          />
         </HvTypography>
         {
           isSuccessStatus && (
