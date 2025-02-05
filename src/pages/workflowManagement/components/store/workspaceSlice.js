@@ -703,15 +703,12 @@ export const workspaceSlice = createSlice({
       state.canvas.selectedNode.Input.initInputValues.in_files.value = action.payload;
     },
     cleanupWorkspaceState: (state) => {
-      state.canvas.selectedNode.nodeDetails = {};
       state.isTaskUpgradeInProgress = false;
-      state.canvas.selectedNode.Input.IsInputDirty = false;
       state.isPanelOpen = false;
       state.isPublished = false;
       state.nodeStatusObject = {};
       state.nodeMetaStatus = {};
-      
-      state.canvas.selectedNode = getDefaultSelectedNode();
+      state.canvas.selectedNode = getDefaultSelectedNode(); // This resets the selectedNode state and task related data
       state.canvas.workSpace = getDefaultWorkspace();
     }
   },
