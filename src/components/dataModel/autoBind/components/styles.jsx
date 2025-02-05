@@ -551,7 +551,6 @@ const styles = {
     border: `1px solid ${theme.colors.secondary}`,
     background: theme.colors.atmo2,
     borderRadius: '4px',
-    marginTop: '14px',
     "& .HvBaseDropdown-header": {
       border: `1px solid ${theme.colors.atmo3}`
     }

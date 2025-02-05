@@ -158,7 +158,8 @@
     "InOrderOfPrecedency": " in order of precedency",
     "AddSource": "Add Source",
     "MultipleSources": "Multiple sources",
-    "SubMapErrorMessage": "Submap selection not supported with multiple sources"
+    "SubMapErrorMessage": "Submap selection not supported with multiple sources",
+    "NoSubmap": "No Submap"
   },
   "Export": {
     "SELECTATLEASTONEPARAMETER": "Select at least one parameter",
