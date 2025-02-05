@@ -331,7 +331,8 @@ export const workspaceSlice = createSlice({
           paramObject,
           valueKey,
           state.canvas.selectedNode,
-          parameterKey, initParamObject
+          parameterKey, 
+          initParamObject
         );
       }
       if (paramObject[valueKey]?.rules?.length) {
@@ -413,7 +414,8 @@ export const workspaceSlice = createSlice({
         valueKey,
         state.canvas.selectedNode,
         parameterKey,
-        initParamObject
+        initParamObject,
+        state.canvas.workSpace.Nodes,
       );
       const hasAnyError = updateErrorsWhileDeletion(
         state.canvas.selectedNode.Input.Input_jsonb,
@@ -447,6 +449,19 @@ export const workspaceSlice = createSlice({
       );
       state.canvas.selectedNode.Input.isInputsHasAnyValidationErrors =
         hasAnyError;
+    },
+    validateBindingValueInControlPanel: (state, action) => {
+      const { groupKey, parameterKey, valueKey } = action.payload;
+      const paramObject = state.canvas.selectedNode.Input.Input_jsonb[groupKey][parameterKey];
+      const initParamObject = state.canvas.selectedNode?.Input?.initInputValues[parameterKey];
+      handleErrors(
+        paramObject,
+        valueKey,
+        state.canvas.selectedNode,
+        parameterKey,
+        initParamObject,
+        state.canvas.workSpace.Nodes,
+      );
     },
     processAutoBindings: (state, action) => {
       const { bindingsToBeProcessed, bindingsToBeRemoved } = action.payload;
@@ -773,6 +788,7 @@ export const {
   setBannerPageDirty,
   updateControlPanelValues,
   updatedBindingValueInControlPanel,
+  validateBindingValueInControlPanel,
   updateFormulaVariablesInControlPanel,
   resetSelectedNode,
   setWorkSpaceData,

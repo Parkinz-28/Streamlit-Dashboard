@@ -3,14 +3,14 @@ import styles from "./styles";
 import TaskControlIcon from "../TaskControlIcon/TaskControlIcon";
 import { useSelector, useDispatch } from "react-redux"
 import { ICONS } from "@assets/icons/icons";
-import { updatedBindingValueInControlPanel } from "@pages/workflowManagement/components/store/workspaceSlice";
+import { updatedBindingValueInControlPanel, validateBindingValueInControlPanel } from "@pages/workflowManagement/components/store/workspaceSlice";
 import { SOURCENODEID, BINDING } from "@core/constants";
 import metaDataService from "@core/utilities/metaDataService";
 import { HvButton } from "@hitachivantara/uikit-react-core";
 import useHandleTaskNodeBindNavigation from "./useHandleTaskNodeBindNavigation";
 import { useQuery } from "@apollo/client";
 import { GET_NODE_SELECTOR_BINDING_OPTIONS } from "@core/services/dataService/workSpace/queries";
-import React from "react";
+import React, { useMemo } from "react";
 import PropTypes from "prop-types";
 import { AccessData, AccessType } from "@core/controlAccessIds";
 import { useTranslation } from "react-i18next";
@@ -24,6 +24,8 @@ function TaskSelectorDropdown({nodeSelectorFilter, parameterKey, groupKey, param
   const styling = styles;
   const inputMetaDataDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.InputMetadata);
   const targetNodeId = useSelector((state) => state.workspaceStore.canvas.selectedNode.nodeDetails?.data?.id);
+  const { resolve, setupNodeBindingData } = metaDataService(inputMetaDataDetails);
+  const selectedNodeId = resolve(initInputKeys?.value, {resolveKey: SOURCENODEID})
 
   const { data: nodeSelectorBindingOptions } = useQuery(
     GET_NODE_SELECTOR_BINDING_OPTIONS,
@@ -34,14 +36,40 @@ function TaskSelectorDropdown({nodeSelectorFilter, parameterKey, groupKey, param
         p_node_selector_filter: nodeSelectorFilter,
         p_option_code: BINDING,
       },
-      fetchPolicy: "no-cache"
-    }
+      fetchPolicy: "no-cache",
+      onCompleted: (data) => {
+        // it's possible that the selected node no longer is part of the query list of possible nodes to bind to
+        // this usually happens on blue nodes where the selected source has been deleted.
+        // in such cases we want to trigger validtion for this param immediately, so that the undefined source error is seen in UI
+        if (selectedNodeId && !data.nodeOptions.find(option => option.node_id === selectedNodeId)) {
+          dispatch(validateBindingValueInControlPanel({ groupKey, parameterKey, valueKey: 'value' }));
+        }
+      }
+    },
   );
 
-  
-  const { resolve, setupNodeBindingData } = metaDataService(inputMetaDataDetails);
+  // the list of options from query might or might not contain the selected node id
+  // this happens when the selected source node is deleted. 
+  // Ideally we should only see this in blue nodes, because backend should set this value to null for white nodes
+  // Either way, if the option isn't present in the dropdown list, we need to add a fake item with label: 'Deleted source'
+  const dropdownNodeOptions = useMemo(() => {
+    if (!nodeSelectorBindingOptions) { return null; }
 
-  const selectedNodeId = resolve(initInputKeys?.value,{resolveKey: SOURCENODEID})
+    // if the original options contains the selected node id, or there is no selected node id, return the options as normal
+    // else we add a fake option in the dropdown
+    const originalOptions = nodeSelectorBindingOptions.nodeOptions;
+    if (!selectedNodeId) { return originalOptions; }
+    if (originalOptions.find(option => option.node_id.toString() === selectedNodeId.toString())) {
+      return originalOptions;
+    }
+
+    // adding the fake option that will show the "Deleted source" text
+    // user shouldn't actually be able to see this option in the option list dropdown, 
+    // because we only expect this scenario to happen in blue nodes, where the parameter will be uneditable. 
+    return [...originalOptions, { node_label: 'Deleted source', node_id: selectedNodeId, isFakeOption: true }];
+
+  }, [nodeSelectorBindingOptions, selectedNodeId]);
+
   const { validateAndNavigateToNode } = useHandleTaskNodeBindNavigation()
   const hasBinding = (item) => { //need to check
     return (
@@ -52,6 +80,8 @@ function TaskSelectorDropdown({nodeSelectorFilter, parameterKey, groupKey, param
   };
 
   const onTaskNodeSelection = (selectedNode) => {
+    if (selectedNode.isFakeOption) { return; } // to understand what a fake option is, please refer to comments above about "Deleted Source"
+
     const sourceNodeId = selectedNode.id;
     const nodeData = {
       sourceParamValue :  selectedNode.param_for_data_binding?.value,
@@ -63,19 +93,19 @@ function TaskSelectorDropdown({nodeSelectorFilter, parameterKey, groupKey, param
       inputMetaDataDetails,
       bindingItemValue: initInputKeys?.value,
       targetParameterDetails: parameterDetails
-    }
+    };
 
-    const { metaDataKey, aliasesData } = setupNodeBindingData(nodeData)
-      dispatch(
-        updatedBindingValueInControlPanel({
-          groupKey: groupKey,
-          parameterKey: parameterKey,
-          valueKey: "value",
-          updateKey: "value",
-          metaDataKey: metaDataKey,
-          aliasesData: aliasesData,
-        })
-      );
+    const { metaDataKey, aliasesData } = setupNodeBindingData(nodeData);
+    dispatch(
+      updatedBindingValueInControlPanel({
+        groupKey: groupKey,
+        parameterKey: parameterKey,
+        valueKey: "value",
+        updateKey: "value",
+        metaDataKey: metaDataKey,
+        aliasesData: aliasesData,
+      })
+    );
   };
 
   return (
@@ -116,7 +146,7 @@ function TaskSelectorDropdown({nodeSelectorFilter, parameterKey, groupKey, param
         variableWidth={ true }
         placeholder={t("Placeholders.Select_Task")}
         disabled= {!isEnabled || readOnly}
-        values={ nodeSelectorBindingOptions?.nodeOptions.map((option) => {
+        values={ dropdownNodeOptions?.map((option) => {
           return {
             id: option.node_id,
             ...option,
@@ -140,13 +170,13 @@ function TaskSelectorDropdown({nodeSelectorFilter, parameterKey, groupKey, param
 }
 
 TaskSelectorDropdown.propTypes = {
-    nodeSelectorFilter: PropTypes.string,
-    parameterKey: PropTypes.string,
-    groupKey: PropTypes.string,
-    parameterDetails: PropTypes.object,
-    initInputKeys: PropTypes.array,
-    isEnabled: PropTypes.bool,
-    readOnly: PropTypes.bool
+  nodeSelectorFilter: PropTypes.string,
+  parameterKey: PropTypes.string,
+  groupKey: PropTypes.string,
+  parameterDetails: PropTypes.object,
+  initInputKeys: PropTypes.array,
+  isEnabled: PropTypes.bool,
+  readOnly: PropTypes.bool
 };
 
 export default React.memo(TaskSelectorDropdown);
