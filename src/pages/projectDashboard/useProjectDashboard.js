@@ -10,7 +10,6 @@ import { GET_PROJECT_DETAILS, GET_LAST_AUDIT_SEEN, GET_CANVAS_PUBLISH_DATA, GET_
 import { UPDATE_PROJECT_STATUS, AUDIT_TRACING , LEAVE_PROJECT } from "@core/services/dataService/projects/mutations";
 import { ARCHIVED, ACTIVE, UNARCHIVE, PROJECT_HISTORY, EXPAND , EXIT_PROJECT} from "@core/constants";
 import { projectConfigClickHandle, loadProjectDetails } from "@pages/workflowManagement/components/store/workspaceSlice";
-//import { onHomeClicked } from "@pages/workflowManagement/workspaceManagementSlice";
 import useConfirmationService from "@core/utilities/useConfirmationService";
 import { setIsMemberDialogDirty } from "@pages/projectManagement/projectManagementSlice";
 import { openProjectHistoryDialog, setAuditData, setAuditResponse, setOpenProjectHistory, setAuditInitialData, setAuditLastSeen, setHistoryTitle } from "@components/HistoryDialog/store/projectHistorySlice";

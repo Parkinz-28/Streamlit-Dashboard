@@ -6,13 +6,10 @@ import { useLazyQuery, useSubscription } from "@apollo/client";
 import useConfirmationService from "@core/utilities/useConfirmationService";
 import ROUTECONSTANT from "@core/routeConstants";
 import { handleLogout } from "@core/services/authService/authService";
-import { setWorkspaceId, setInvalidTaskDuplicateNodes, setAllVersions, setHomeButtonClicked, setWorkspaceUsedBy } from "@pages/workflowManagement/workspaceManagementSlice";
+import { setWorkspaceUsedBy } from "@pages/workflowManagement/workspaceManagementSlice";
 import { GET_PROJECT_NAME } from "@core/services/dataService/workSpace/queries";
 import { ROLE_CHANGE_MESSAGE, ROLE_REMOVE_MESSAGE, EVENTS, SESSION_EXPIRY_DURATION, SELECTED_VERSION, NO_STORAGE_VERSION, IS_LOGGED_IN } from "@core/constants";
 import { minutesDiff } from "@core/utilities/dateFormatUtilities";
-import { displayTemplates } from '@components/predefinedTemplates/store/predefinedTemplatesSlice';
-import { updateIsPublished, setSelectedNodeDetails, controlPanelClose, setControlPanelDirty, setBannerPageDirty , setIsTaskUpgradeInProgress } from "@pages/workflowManagement/components/store/workspaceSlice";
-import { setAggregatorPanelDirty } from '@pages/workflowManagement/components/gatorTaskControlPanel/store/gatorSlice';
 import useReduxSideEffects from "@core/utilities/reduxSideEffects";
 import { GET_UPDATED_BANNER_SETTINGS, GET_CONTROL_PERMISSIONS } from "@core/services/dataService/workSpace/subscription";
 import { setBannerDetails } from "@app/appSlice";
@@ -102,41 +99,8 @@ const useAppBar = () => {
    * Redirect to home page
    */
   const onHome = () => {
-    // dispatch(setInvalidTaskDuplicateNodes([]));
-    // setProjectNavColor(true);
-    // dispatch(setProjectIconClick(true));
-    //dispatch(setHomeButtonClicked(true));
-    // if (workSpaceSliceInfo?.majorVersion !== null || workSpaceSliceInfo?.majorVersion?.length !== undefined) {
-    //   dispatch(displayTemplates(false));
-    // }
-      Navigate(`/${ROUTECONSTANT.PROJECT}`)
-      // dispatch(setAllVersions([]));   //Added it to cleanup function in useWorkSpaceCanvas
-      // dispatch(updateIsPublished(false));
-
-      // dispatch(setIsTaskUpgradeInProgress(false)); //Added it to cleanup function in useWorkSpaceCanvas
-      //dispatch(setSelectedNodeDetails({})); // Added it to cleanup function in useWorkSpaceCanvas
-      // sessionStorage.setItem(SELECTED_VERSION, NO_STORAGE_VERSION); // Added it to cleanup function in useWorkSpaceCanvas
-      // dispatch(setWorkspaceId(null)); // Added it to cleanup function in useWorkSpaceCanvas
-    
-      //setIsInProject(false);
+    Navigate(`/${ROUTECONSTANT.PROJECT}`)
   };
-
-  // const handleConfirmationWindow = () => {
-  //   dispatch(controlPanelClose()); 
-  //   dispatch(setControlPanelDirty(false));
-  //   dispatch(setAggregatorPanelDirty(false));
-  //   dispatch(setBannerPageDirty(false));
-  //   Navigate(`/${ROUTECONSTANT.PROJECT}`)  
-  //   dispatch(setWorkspaceId(null));
-  // }
-  
-  // isHomeButtonClicked and onHomeClicked is removed as HomeButton's use is to just navigate to home but nothing else
-  // useEffect(() => {
-  //   if(workSpaceSliceInfo.isHomeButtonClicked){
-  //      onHome();
-  //      dispatch(onHomeClicked(false));
-  //   }
-  // }, [workSpaceSliceInfo.isHomeButtonClicked]);
 
   useReduxSideEffects();
 
@@ -215,21 +179,7 @@ const useAppBar = () => {
   };
 
   const navigateToTemplate = () => {
-    // if(isDirty || isAggregatorPanelDirty || isBannerDirty){
-    //   return displayDefaultConfirmation({ message: dirtyMessageToDisplay, onSubmitCallBackFn: () => {
-    //     Navigate(`/${ROUTECONSTANT.TEMPLATEPAGE}`);
-
-      // moved to cleanup function in useWorkSpaceCanvas
-    //     dispatch(setControlPanelDirty(false));
-    //     dispatch(setAggregatorPanelDirty(false));
-
-    //  moved to cleanup function in usebannerSettings
-    //     dispatch(setBannerPageDirty(false));
-    //   }});
-    // }
-    // else {
-      Navigate(`/${ROUTECONSTANT.TEMPLATEPAGE}`)
-    // }
+    Navigate(`/${ROUTECONSTANT.TEMPLATEPAGE}`)
   }
 
   const navigateToSettings = () => {

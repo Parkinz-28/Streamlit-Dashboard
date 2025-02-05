@@ -7,11 +7,8 @@ import { HvButtonWrapper } from '@core/controls/Wrappers';
 import { AccessData, AccessType } from '@core/controlAccessIds';
 import { css } from '@emotion/css';
 import useConfirmationService from "@core/utilities/useConfirmationService";
-import { setSelectedNodeDetails, controlPanelClose, setControlPanelDirty, resetAutoSaveDraft } from "./../../../store/workspaceSlice";
-import {setWorkspaceId } from "@pages/workflowManagement/workspaceManagementSlice";
-import { setAggregatorPanelDirty } from '@pages/workflowManagement/components/gatorTaskControlPanel/store/gatorSlice';
+import { resetAutoSaveDraft } from "./../../../store/workspaceSlice";
 import { useDispatch } from 'react-redux';
-import { SELECTED_VERSION, NO_STORAGE_VERSION} from "@core/constants";
 import { closeAutoBind  } from '@components/dataModel/autoBind/store/autoBindSlice';
 
 const styles = {

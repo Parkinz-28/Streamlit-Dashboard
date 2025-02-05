@@ -1,4 +1,4 @@
-import { createBrowserRouter } from "react-router-dom";
+
 import React from "react";
 import { Navigate } from "react-router-dom";
 import ROUTECONSTANT from "@core/routeConstants";
@@ -12,7 +12,6 @@ import {
   StudyManagement,
   SettingsDashboard
 } from "../pages";
-import PropTypes from "prop-types";
 import WorkSpaceCanvasWrapper from "../pages/workflowManagement/WorkSpaceCanvasWrapper";
 
 export const appRoutes = ({ isNotAuthorised, isSuperAdminRole, isAdminOrSuperAdmin, isPermissionsLoaded }) => {
@@ -59,7 +58,7 @@ export const appRoutes = ({ isNotAuthorised, isSuperAdminRole, isAdminOrSuperAdm
     },
     {
       path: `/${ROUTECONSTANT.STUDYMANAGEMENTPAGE}`, 
-      element: isAdminOrSuperAdmin ? <StudyManagement/> : <NoAccess />
+      element: isPermissionsLoaded && isAdminOrSuperAdmin ? <StudyManagement/> : <NoAccess />
     }
   ];
 }

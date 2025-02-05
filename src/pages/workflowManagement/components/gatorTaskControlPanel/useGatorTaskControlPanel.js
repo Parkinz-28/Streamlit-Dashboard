@@ -1,6 +1,6 @@
 import { useEffect, useState, useCallback } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams, useBlocker } from 'react-router-dom';
 import { useTranslation } from "react-i18next";
 import { createSelector } from "@reduxjs/toolkit";
 import { useMsal } from "@azure/msal-react";
@@ -28,7 +28,6 @@ import { setAdditionalConfData, setGatorRenderData, setGatorValuesData, setAggre
 import { returnAliasesData, returnExpressionData, returnExpressionValue, returnVariablesData, clearInputForGatorTable, returnExpressionError } from "./store/gator.utils";
 import { wrapAlias } from "@core/utilities/metaDataUtilities";
 import useCanvasLocked from "@customHooks/useCanvasLocked";
-import { useBlocker } from 'react-router-dom';
 
 const useGatorTaskControlPanel = (props) => {
   const { instance } = useMsal();

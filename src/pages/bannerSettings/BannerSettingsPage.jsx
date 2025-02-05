@@ -36,8 +36,7 @@ const BannerSettingsPage = (props) => {
     handleTimeChange,
     inputBlur,
     errors,
-    blocker,
-    handleSaveConfirmation, 
+    blocker, 
     handleDiscardConfirmation
   } = useBannerSettings(props);
 

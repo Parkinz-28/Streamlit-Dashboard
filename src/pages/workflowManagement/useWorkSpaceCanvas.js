@@ -55,7 +55,6 @@ import {
     setWorkSpaceChangesDoneBy,
     setReleaseNotesAndOutputStatus,
     setUpdatePullClicked,
-    //onHomeClicked,
     setIsStudyClicked,
     setIsPublishButtonClicked,
     setIsDashboardButtonClicked,
@@ -632,23 +631,6 @@ const useWorkSpaceCanvas = () => {
         e.returnValue = confirmationMessage;
         return confirmationMessage;
     };
-
-    // Test this thoroughly again
-
-    // useEffect(() => {
-    //     if (
-    //         workSpaceSliceInfo.projectIconClick &&
-    //         workSpaceSliceInfo.isControlPanelChangesSaved &&
-    //         !workspaceOutdated
-    //     ) {
-
-    //         displayDefaultConfirmation({ message: "WorkSpace.UnSavedCanvas", onSubmitCallBackFn: () => { handleSaveConfirmation(); }, onCloseCallBackFn: () => { confirmationDialogClose(); } });
-
-    //     }
-    // }, [
-    //     workSpaceSliceInfo.projectIconClick
-    // ]);
-
 
     const validProjectIDs = projectId?.project?.map(e => (e?.project_id?.toString()));
     useEffect(() => {
@@ -1760,17 +1742,10 @@ const useWorkSpaceCanvas = () => {
                 dispatch(controlPanelClose());
             }
         }
-        // if (workSpaceSliceInfo.projectIconClick) {
-        //     Navigate(`/${ROUTECONSTANT.PROJECT}`);
-        // }
-        // dispatch(setProjectIconClick(false));
         hideAndResetCPData();
     };
     // handle cancel confirmation Dialog Close and refetch the workspace details
     const confirmationDialogClose = () => {
-        // if (workSpaceSliceInfo.projectIconClick) {
-        //     dispatch(setProjectIconClick(false));
-        // }
         dispatch(setIsDashboardButtonClicked(false));
         dispatch(setIsPublishButtonClicked(false));
         dispatch(setIsStudyClicked(false));
@@ -2014,7 +1989,6 @@ const useWorkSpaceCanvas = () => {
         allSelectedNodes,
         singleNodeSelectionRubberband,
         selectedNodeDetails,
-        // redirectToHome,
         onNodeDragStop,
         onNodeDragStart,
         onSelectionDragStart,

@@ -10,7 +10,6 @@ import { useMsal } from "@azure/msal-react";
 import { useDispatch, useSelector } from "react-redux";
 import { visibilityLableArray, dateFormating } from "@core/utilities/dateFormatUtilities";
 import { RemoveDOMElement } from "@core/utilities/regex";
-//import { setProjectIconClick } from "@pages/workflowManagement/workspaceManagementSlice";
 import { setFilterStatus } from "@pages/projectManagement/projectManagementSlice";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { setPinnedProjects } from "./projectManagementSlice";
@@ -25,7 +24,6 @@ const useProjectManagement = () => {
   }
   const { displaySuccessSnackBar } = useSnackBarService();
   const filterStatus = useSelector((state) => state?.projectDetailsSaveInfo?.filterStatus)
-  //const isHomeButtonClicked = useSelector((state) => state?.workSpaceSaveInfo?.projectIconClick)
   const [projectDisplayType] = useState(projectListDisplayType?.Grid);
   const [searchValue, setSearchValue] = useState("")
   const [openCreateProjectDialog, setOpenCreateProjectDialog] = useState(false);
@@ -86,11 +84,8 @@ const useProjectManagement = () => {
   
   // use this as a cleanup function
   useEffect(() => {
-    // if (isHomeButtonClicked) {
-      resetFilters();
-      //dispatch(setProjectIconClick(false));
-      setProjectTypeSelectOption(selectedParam);
-    //}
+    resetFilters();
+    setProjectTypeSelectOption(selectedParam);
   }, [])
 
   useEffect(() => {

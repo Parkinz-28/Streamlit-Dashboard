@@ -9,12 +9,10 @@ import useSnackBarService from "@core/utilities/useSnackBarService";
 import { ENTER, BANNER_VARIENT_MAP } from "@core/constants";
 import { UPDATE_BANNER_SETTINGS } from "@core/services/dataService/projects/mutations";
 import { GET_BANNER_TYPE, GET_BANNER } from "@core/services/dataService/shared/queries";
-//import { onHomeClicked } from "@pages/workflowManagement/workspaceManagementSlice";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useBlocker } from "react-router-dom";
 import ROUTECONSTANT from "@core/routeConstants";
 import { convertYYYMMDDFormat, convertTime, formatEndTime } from "@pages/Utilities/banner.utils";
 import { setBannerPageDirty } from "@pages/workflowManagement/components/store/workspaceSlice";
-import { useBlocker } from "react-router-dom";
 
 const useBannerSettings = () => {
   const { t } = useTranslation();

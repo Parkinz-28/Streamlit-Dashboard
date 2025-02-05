@@ -146,7 +146,7 @@ const GeneralSettingsPage = () => {
     name: controllerName.links,
   });
   
-  const onSubmit = async (data) => {
+  const onSubmit = (data) => {
     const settingsToUpdate = [];
   
     settingsToUpdate.push({
@@ -163,32 +163,25 @@ const GeneralSettingsPage = () => {
       }
     });
   
-    try {
-      await updateMultipleSettings({
-        variables: {
-          settings: settingsToUpdate,
-        },
-      });
-      dispatch(setSiteTitle(data.siteTitle.value));
-      document.title = data.siteTitle.value;
-      displaySuccessSnackBar("Settings updated successfully");
-      reset(data);
-      return true; // Indicate success
-    } catch (error) {
-      displayErrorSnackBar("Error updating settings", error.message);
-      return false; // Indicate failure
-    }
+    updateMultipleSettings({
+      variables: {
+        settings: settingsToUpdate,
+      },
+      onCompleted: () => {
+        dispatch(setSiteTitle(data.siteTitle.value));
+        document.title = data.siteTitle.value;
+        displaySuccessSnackBar("Settings updated successfully");
+      },
+      onError: (error) => {
+        displayErrorSnackBar("Error updating settings", error.message);
+      },
+    });
   };
 
   const handleBlur = (label, value) => {
     requestAnimationFrame(() => {
       trigger(`links.${linkFields.findIndex((field) => field.label === label)}.value`);
     });
-  };
-
-  const handleSaveConfirmation = async () => {
-    await handleSubmit(onSubmit)();
-    blocker.proceed();
   };
 
   const handleDiscardConfirmation = () => {
