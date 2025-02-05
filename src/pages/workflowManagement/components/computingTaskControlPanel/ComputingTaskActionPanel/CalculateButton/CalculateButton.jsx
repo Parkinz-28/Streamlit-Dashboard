@@ -208,7 +208,7 @@ function CalculateButton(props) {
               onClick={() => {
                 handleCancelRunningExecution();
               }}
-              variant="semantic"
+              variant="secondayrGhost"
             >
               {t("Buttons.Cancel")}
             </HvButtonWrapper>
