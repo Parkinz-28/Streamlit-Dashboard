@@ -89,7 +89,7 @@ function TaskSelectorDropdown({nodeSelectorFilter, parameterKey, groupKey, param
       { hasBinding(initInputKeys) ? (
          <HvButton
           classes={{ root: styling.taskSelectorBindedBtnStyle }}
-          className={`${styling.bindingBtnStyle} ${ !isEnabled && styling.disabledBindingBackground}`}
+          className={`${styling.bindingBtnStyle} ${ (!isEnabled || readOnly) && styling.disabledBindingBackground}`}
           variant="secondaryGhost"
           onClick={() => {
               validateAndNavigateToNode(initInputKeys);
@@ -109,8 +109,8 @@ function TaskSelectorDropdown({nodeSelectorFilter, parameterKey, groupKey, param
 
       <HvDropdownWrapper {...AccessData.inputPanelAccess} accessType={AccessType.readOnly}
         singleSelectionToggle={false}
-        andAccess = {readOnly}
-        className={`${styling.dropDownWithIcon} ${ !isEnabled && styling.disabledBindingBackground}`}
+        andAccess = {readOnly || !isEnabled}
+        className={`${styling.dropDownWithIcon} ${ (!isEnabled || readOnly) && styling.disabledBindingBackground}`}
         id = {parameterKey + "InputValue"}
         status="valid"
         variableWidth={ true }

@@ -1,7 +1,7 @@
 import { useDispatch } from "react-redux";
 
 import { displaySnackBar } from "@components/snackBar/store/snackBarSlice";
-import { ERROR, SUCCESS } from "@core/constants";
+import { ERROR, SUCCESS, DEFAULT } from "@core/constants";
 
 const useSnackBarService = () => {
     const dispatch = useDispatch();
@@ -19,7 +19,14 @@ const useSnackBarService = () => {
             variant: ERROR
         }));
     }
-    return { displaySuccessSnackBar, displayErrorSnackBar }
+
+    const displayInfoSnackBar = (message) => {
+        dispatch(displaySnackBar({
+            message: message,
+            variant: DEFAULT
+        }));
+    }
+    return { displaySuccessSnackBar, displayErrorSnackBar, displayInfoSnackBar }
 }
 
 export default useSnackBarService;
