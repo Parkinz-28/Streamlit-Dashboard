@@ -12,6 +12,7 @@ import useSnackBarService from "@core/utilities/useSnackBarService";
 import { setInFileValue } from "@pages/workflowManagement/components/store/workspaceSlice";
 import fileInputOutputStyles from "../styles/FileInputOutputStyles";
 import InputTaskFileItem from "./InputTaskFileItem";
+import ValidationErrorIcon from "./ValidationErrorIcon";
 import PropTypes from "prop-types";
 
 /**
@@ -44,6 +45,8 @@ const InputTaskFileGroup = ({ source }) => {
   const taskInstanceId = searchParams?.get(ID);
   const isSourceFilesNotAvailable = !sourceFiles?.length;
   const nodeStatus = useSelector((state) => state.workspaceStore.nodeStatusObject?.[taskInstanceId]);
+  const deletedSourceIds = useSelector(state => state.workspaceStore.nodeDeletedSourcesMap[taskInstanceId]);
+  const isSourceDeleted = useMemo(() => deletedSourceIds?.includes(source.node_id), [deletedSourceIds, source]);
 
   const isexcutionSuccessorFailed = nodeStatus === taskExecutionStatus.Success || nodeStatus === taskExecutionStatus.Failed;
   const currentExecutingStatus = nodeStatus === taskExecutionStatus.Initiated || nodeStatus === taskExecutionStatus.Queued || nodeStatus === taskExecutionStatus.Calculating;
@@ -105,6 +108,7 @@ const InputTaskFileGroup = ({ source }) => {
         onChange={toggleSelectAll}
         disabled={isSourceFilesNotAvailable || isInputDisabled}
       />
+      <ValidationErrorIcon isSourceDeleted={isSourceDeleted} />
     </>
   );
 
@@ -119,7 +123,7 @@ const InputTaskFileGroup = ({ source }) => {
       className={classes.accordionHeader}
       classes={{ root: classes.accordionRoot }}
       defaultExpanded
-      //data-error={isSourceDeleted} //this is for validation style
+      data-error={isSourceDeleted} //this is for validation style
       key={source.node_id}
     >
       <AccordionSummary
@@ -128,7 +132,7 @@ const InputTaskFileGroup = ({ source }) => {
         classes={{
           root: classes.accordionPadding
         }}
-        //data-error={isSourceDeleted} //this is for validation style
+        data-error={isSourceDeleted} //this is for validation style
       >
         {renderAccordionLabel}
       </AccordionSummary>
@@ -143,7 +147,7 @@ const InputTaskFileGroup = ({ source }) => {
                 isChecked={file.path in inFilesMap}
                 targetLabel={source.node_name}
                 targetNodeId={source.node_id}
-                //isSourceDeleted={isSourceDeleted}
+                isSourceDeleted={isSourceDeleted}
                 key={file.path}
               />
             ))

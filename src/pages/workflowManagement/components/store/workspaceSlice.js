@@ -89,7 +89,6 @@ const initialState = {
       OutputCopy: {},
       panelNavigationData:[],
       possibleSources: {},
-      deletedSources: [],
       taskDetails: {},
       isVectorValidationRequired: false,
       showOutputToggle: false
@@ -133,7 +132,8 @@ const initialState = {
   workspaceOutdated: false,
   isTaskUpgradeInProgress: false,
   batchUpgradeProgress: '',
-  nodeMetaStatus: {}           //Storing isRecalculationNeeded, invalid, deletedSources for each task instance id
+  nodeMetaStatus: {},        //Storing isRecalculationNeeded, invalid for each task instance id,
+  nodeDeletedSourcesMap: {}    //Storing deletedSources id for each task instance id,
 };
 
 PropTypes.checkPropTypes(
@@ -717,9 +717,6 @@ export const workspaceSlice = createSlice({
     setPossibleSources: (state, action) => {
       state.canvas.selectedNode.possibleSources = action.payload;
     },
-    setDeletedSources: (state, action) => {
-      state.canvas.selectedNode.deletedSources = [...action.payload];
-    },
     setOutdatePopup: (state,action) => {                      //managing canvas outdatd pop-up
       state.outdatedPopup = action.payload;
     },
@@ -734,12 +731,18 @@ export const workspaceSlice = createSlice({
       state.nodeStatusObject[id] = status;
     },
     updateNodeMetaStatus: (state, action) => {
-      const { id, invalid, deletedSources, isRecalculationNeeded } = action.payload;
+      const { id, invalid, isRecalculationNeeded } = action.payload;
       state.nodeMetaStatus[id] = {
         invalid,
-        deletedSources,
         isRecalculationNeeded,
       };
+    },
+    resetNodeDeletedSourcesMap: (state) => {
+      state.nodeDeletedSourcesMap = {};
+    },
+    updateNodeDeletedSourcesMap: (state, action) => {
+      const { target_node_id: id, source_node_ids } = action.payload;
+      state.nodeDeletedSourcesMap[id] = source_node_ids;
     },
     resetNodeStatusObject: (state) => {
       state.nodeStatusObject = {};
@@ -807,7 +810,6 @@ export const {
   controlPanelOpen,
   controlPanelClose,
   setPossibleSources,
-  setDeletedSources,
   updateNodeStatusObject,
   resetNodeStatusObject,
   setIsTaskUpgradeInProgress,
@@ -815,7 +817,9 @@ export const {
   isWorkSpaceOutdated,
   setBatchUpgradeProgress,
   setInFileValue,
-  updateNodeMetaStatus
+  updateNodeMetaStatus,
+  updateNodeDeletedSourcesMap,
+  resetNodeDeletedSourcesMap
 } = workspaceSlice.actions;
 
 export default workspaceSlice.reducer;

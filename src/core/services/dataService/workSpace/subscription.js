@@ -93,3 +93,10 @@ export const TASK_UPGRADE_PROGRESS = gql `subscription TaskUpgradeProgress($work
     workspace_upgrade_id
   }
 }`;
+
+export const GET_DELETED_SOURCES_TASK = gql `subscription GetDeletedSources($workspace_id: Int!) {
+  deleted_sources: fn_get_deleted_source_node(args: {p_workspace_id: $workspace_id}) {
+    source_node_ids,
+    target_node_id
+  }
+}`;
