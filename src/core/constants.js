@@ -103,6 +103,10 @@ export const ERRORS_MESSAGES = {
   DimensionMismatch: "Dimensions mismatch",
   InvalidVector: "Invalid vector",
   UniqueAliasName: "Alias name should be unique",
+  LengthMismatch: [
+    "The text length should not be less than [MIN] characters",
+    "The text length should not be greater than [MAX] characters",
+  ]
 };
 
 export const DEFAULTVECTORTABNAME = "tabName1";
