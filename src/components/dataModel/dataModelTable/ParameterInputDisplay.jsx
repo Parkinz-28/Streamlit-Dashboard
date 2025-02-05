@@ -164,12 +164,12 @@ function ParameterInputDisplay(props) {
                 ""
               ) : parameterDetails?.value?.value_type === OBJECT ? (
                 <HvTypography>
-                  {addSpaceAfterCommas(parameterInputVal)}
+                  {parameterInputVal}
                 </HvTypography>
               ) : (
                 <div className={styling.tooltipStyling}>
                   <HvTypography>
-                  {addSpaceAfterCommas(parameterInputVal)}
+                  {parameterInputVal}
                   </HvTypography>
                 </div>
               )
@@ -296,7 +296,7 @@ function ParameterInputDisplay(props) {
             parameterInputVal?.length >
               MIN_CHAR_INPUT_LIMIT_DMT ? (
               <HvTypography className={styling.tooltipStyle}>
-                {parameterInputVal}
+                {addSpaceAfterCommas(parameterInputVal)}
               </HvTypography>
             ) : (
               ""
