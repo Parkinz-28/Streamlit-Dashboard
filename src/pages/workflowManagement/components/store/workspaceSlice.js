@@ -111,7 +111,8 @@ const initialState = {
   workspaceOutdated: false,
   isTaskUpgradeInProgress: false,
   batchUpgradeProgress: '',
-  nodeMetaStatus: {}           //Storing isRecalculationNeeded, invalid, deletedSources for each task instance id
+  nodeMetaStatus: {},        //Storing isRecalculationNeeded, invalid for each task instance id,
+  nodeDeletedSourcesMap: {}    //Storing deletedSources id for each task instance id,
 };
 
 PropTypes.checkPropTypes(
@@ -309,7 +310,8 @@ export const workspaceSlice = createSlice({
           paramObject,
           valueKey,
           state.canvas.selectedNode,
-          parameterKey, initParamObject
+          parameterKey, 
+          initParamObject
         );
       }
       if (paramObject[valueKey]?.rules?.length) {
@@ -391,7 +393,8 @@ export const workspaceSlice = createSlice({
         valueKey,
         state.canvas.selectedNode,
         parameterKey,
-        initParamObject
+        initParamObject,
+        state.canvas.workSpace.Nodes,
       );
       const hasAnyError = updateErrorsWhileDeletion(
         state.canvas.selectedNode.Input.Input_jsonb,
@@ -425,6 +428,19 @@ export const workspaceSlice = createSlice({
       );
       state.canvas.selectedNode.Input.isInputsHasAnyValidationErrors =
         hasAnyError;
+    },
+    validateBindingValueInControlPanel: (state, action) => {
+      const { groupKey, parameterKey, valueKey } = action.payload;
+      const paramObject = state.canvas.selectedNode.Input.Input_jsonb[groupKey][parameterKey];
+      const initParamObject = state.canvas.selectedNode?.Input?.initInputValues[parameterKey];
+      handleErrors(
+        paramObject,
+        valueKey,
+        state.canvas.selectedNode,
+        parameterKey,
+        initParamObject,
+        state.canvas.workSpace.Nodes,
+      );
     },
     processAutoBindings: (state, action) => {
       const { bindingsToBeProcessed, bindingsToBeRemoved } = action.payload;
@@ -667,9 +683,6 @@ export const workspaceSlice = createSlice({
     setPossibleSources: (state, action) => {
       state.canvas.selectedNode.possibleSources = action.payload;
     },
-    setDeletedSources: (state, action) => {
-      state.canvas.selectedNode.deletedSources = [...action.payload];
-    },
     setOutdatePopup: (state,action) => {                      //managing canvas outdatd pop-up
       state.outdatedPopup = action.payload;
     },
@@ -684,12 +697,18 @@ export const workspaceSlice = createSlice({
       state.nodeStatusObject[id] = status;
     },
     updateNodeMetaStatus: (state, action) => {
-      const { id, invalid, deletedSources, isRecalculationNeeded } = action.payload;
+      const { id, invalid, isRecalculationNeeded } = action.payload;
       state.nodeMetaStatus[id] = {
         invalid,
-        deletedSources,
         isRecalculationNeeded,
       };
+    },
+    resetNodeDeletedSourcesMap: (state) => {
+      state.nodeDeletedSourcesMap = {};
+    },
+    updateNodeDeletedSourcesMap: (state, action) => {
+      const { target_node_id: id, source_node_ids } = action.payload;
+      state.nodeDeletedSourcesMap[id] = source_node_ids;
     },
     resetNodeStatusObject: (state) => {
       state.nodeStatusObject = {};
@@ -729,6 +748,7 @@ export const {
   setBannerPageDirty,
   updateControlPanelValues,
   updatedBindingValueInControlPanel,
+  validateBindingValueInControlPanel,
   updateFormulaVariablesInControlPanel,
   resetSelectedNode,
   setWorkSpaceData,
@@ -766,7 +786,6 @@ export const {
   controlPanelOpen,
   controlPanelClose,
   setPossibleSources,
-  setDeletedSources,
   updateNodeStatusObject,
   resetNodeStatusObject,
   setIsTaskUpgradeInProgress,
@@ -775,7 +794,9 @@ export const {
   setBatchUpgradeProgress,
   setInFileValue,
   updateNodeMetaStatus,
-  cleanupWorkspaceState
+  cleanupWorkspaceState,
+  updateNodeDeletedSourcesMap,
+  resetNodeDeletedSourcesMap
 } = workspaceSlice.actions;
 
 export default workspaceSlice.reducer;

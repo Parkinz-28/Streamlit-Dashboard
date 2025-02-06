@@ -11,7 +11,15 @@ import { css } from "@emotion/css";
 
 const styles = {
   navigationWidth: css({
-    width: "250px",
+    width: "200px",
+  }),
+  navigationIcons: css ({
+    "& .HvAvatar-status": {
+      display: "none",
+    },
+    "& .HvVerticalNavigationTreeViewItem-labelIcon": {
+      maxWidth: "100%"
+    },
   }),
 };
 
@@ -56,6 +64,7 @@ const StudyNavigation = ({ onChangeMenuOption }) => {
       <HvVerticalNavigationTree
         collapsible
         data={studyDataToDisplay}
+        className={styles.navigationIcons}
         onChange={(_, data) => onChangeMenuOption({ 
           studyId: data.studyId, 
           type: data.type, 

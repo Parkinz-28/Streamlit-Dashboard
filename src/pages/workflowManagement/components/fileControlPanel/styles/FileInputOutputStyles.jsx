@@ -65,6 +65,9 @@ const styles = {
   }),
   downloadTextColor: css({
     marginTop: "15px",
+    width: "350px",
+    display: "flex",
+    justifyContent: "center",
     color: theme.colors.primary,
   }),
   downloadButton: css({

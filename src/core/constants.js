@@ -103,6 +103,10 @@ export const ERRORS_MESSAGES = {
   DimensionMismatch: "Dimensions mismatch",
   InvalidVector: "Invalid vector",
   UniqueAliasName: "Alias name should be unique",
+  LengthMismatch: [
+    "The text length should not be less than [MIN] characters",
+    "The text length should not be greater than [MAX] characters",
+  ]
 };
 
 export const DEFAULTVECTORTABNAME = "tabName1";
@@ -304,7 +308,7 @@ export const UC = "Uc";
 export const CCOV = "CCOV";
 export const MANDATORY_PARAMETER_ARRESTER = [UC, CCOV];
 export const SOURCE_NODE_UNDEFINED_MSG =
-  "Data binding source is missing/deleted";
+  "Source not found";
 export const ON_CANCEL_CONFIMATION_MESSAGE = "Global.OnCancelConfimationMessage";
 export const CONFIRMATION = "Confirmation";
 

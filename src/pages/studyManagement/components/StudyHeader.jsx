@@ -3,7 +3,8 @@ import {
   HvContainer,
   HvTypography,
   HvButton,
-  theme
+  theme,
+  HvGrid
 } from "@hitachivantara/uikit-react-core";
 import Breadcrumbs from '@mui/material/Breadcrumbs';
 import {
@@ -22,36 +23,20 @@ const styles = {
     alignItems: "center",
     backgroundColor: theme.colors.atmo1,
     maxWidth: "100%",
-    padding: "16px",
+    padding: "8px 16px",
     position: "relative",
     zIndex: "1",
   }),
-  headerBarContent: css({
-    display: "flex",
-    justifyContent: "space-between",
-    alignItems: "center",
-    "& .MuiBreadcrumbs-separator": {
-      marginLeft: "0px",
-    },
-  }),
   displayStudyConfiguration: css({
-    fontSize: "20px",
-    fontWeight: 400,
-    lineHeight: "30px",
-    color: theme.colors.secondary,
     display: "flex",
     alignItems: "center",
   }),
   shortName: css({
-    color: theme.colors.secondary,
     width: "auto",
-    fontWeight: 400,
-    lineHeight: "30px",
-    fontSize: "20px",
-    letterSpacing: 0.36,
   }),
-  breadcrumbsIcon: css({
-    marginRight: "10px",
+  homeButton:css({
+    padding:"0px",
+    minWidth:"0px",
   }),
 };
 
@@ -66,15 +51,15 @@ const StudyHeader = () => {
 
   return (
     <HvContainer className={styles.appBorder} disableGutters={true}>
-      <div id="header-bar" className={styles.headerBarContent}>
+      <HvGrid id="study-header-bar">
         <Breadcrumbs separator={<Forwards />} fontSize="small" aria-label="breadcrumb">
-          <HvButton onClick={() => redirectToAllProject()} variant="secondaryGhost">
+          <HvButton onClick={() => redirectToAllProject()} variant="secondaryGhost" className={styles.homeButton}>
             <Home />
           </HvButton>
           <div>
             <HvTypography
               className={styles.displayStudyConfiguration}
-              variant="highlight"
+              variant="highlightText"
               id="study-management"
             >
               <img alt="study-icon" src={ICONS.WRENCH} className={styles.breadcrumbsIcon}/>
@@ -84,7 +69,7 @@ const StudyHeader = () => {
             </HvTypography>
           </div>
         </Breadcrumbs>
-      </div>
+      </HvGrid>
     </HvContainer>
   )
 }

@@ -410,10 +410,10 @@ function InputCellRender({
             dispatch(updatevalues({ value: e.target.value, param, column, skipValidation: true }));
           }}
           onBlur={(e) => {
-            const parsedValue = getParsedValues(e.target.value);
-            if(!readOnly){
+            const parsedValue = getParsedValues(e.target.value.trim());
+            if (!readOnly) {
               dispatch(updatevalues({ value: parsedValue, param, column }));
-            }
+            } 
           }}
           readOnly={readOnly}
           onKeyDown={handleKeyDown}

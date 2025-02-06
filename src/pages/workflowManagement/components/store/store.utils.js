@@ -398,7 +398,7 @@ export const updateVectorSizeValidationError = (InputGroups, selectedNode, flatJ
 export const getValidatableObj = (paramObject, valueKey,initParamObject) => {
   return { ...paramObject, value: initParamObject[valueKey], isBinding: initParamObject.isBinding, isFormulaGenerated: initParamObject.isFormulaGenerated};
 }
-export const handleErrors = (paramObject, valueKey, selectedNode, parameterKey, initParamObject) => {
+export const handleErrors = (paramObject, valueKey, selectedNode, parameterKey, initParamObject, allCanvasNodes) => {
   const { resolve } = metaDataService(selectedNode.InputMetadata);
     let errors;
     const isVectorValidationRequired = isDimensionsAllowed(selectedNode?.additional_configuration);
@@ -419,14 +419,15 @@ export const handleErrors = (paramObject, valueKey, selectedNode, parameterKey, 
         validatableObj.value = parseFloat(selectedNode?.InputMetadata?.formulas[parameterKey]?.value)
     }
 
-        errors = getValidationRuleErrors(
-            selectedNode,
-            validatableObj,
-            isVectorValidationRequired,
-            isAggregator,
-            false,
-            isTSENode
-        );
+    errors = getValidationRuleErrors(
+      selectedNode,
+      validatableObj,
+      isVectorValidationRequired,
+      isAggregator,
+      allCanvasNodes && validatableObj?.isBinding && isSourceNodeAvailable(resolve(initParamObject.value, {resolveKey: SOURCENODEID}), allCanvasNodes),
+      isTSENode
+    );
+    
     if (hasAnyDimensionErrors) {
         errors = [...errors, ERRORS_MESSAGES[messageKeys.DimensionMismatch]];
     }

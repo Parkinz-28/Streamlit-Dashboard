@@ -81,7 +81,7 @@ function GroupHeaderRow({ group, expanded, setExpanded, onMoveGroup }) {
       return (
         <>
           {value}{" "}
-          <HvTypography style={{ display: "inline" }}>
+          <HvTypography variant="placeholderText" style={{ display: "inline" }}>
             {t("StudyManagement.AvailableForStudies")}
           </HvTypography>
         </>

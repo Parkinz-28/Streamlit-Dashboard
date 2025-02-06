@@ -533,6 +533,7 @@ const WorkspaceHeaderView = (props) => {
 
   const bannerLabel = isContextOutdated ? CANVAS_OBSOLETE_WARNING : isTaskUpgradeInProgress && t('WorkSpace.NodeUpgradeInpProgress',{progress: batchUpgradeProgress});
   const bannerActionButtonLabel = isTaskUpgradeInProgress ? t("Buttons.Cancel") : t("Buttons.updateBtnTitle");
+  const isPublishButtonVisible = isEditWorkSpacePriv && (!isCanvasLocked || isPublished) && isWorkSpaceInitialized;
   return (
     <>
       <HvContainer className={classes.appBorder} disableGutters={true}>
@@ -629,10 +630,10 @@ const WorkspaceHeaderView = (props) => {
               />
               { upgradeCanvasNode && <HvBadge id="badge1" label={1} className={classes.notificationIcon}/>}
 
-              {(isEditWorkSpacePriv && (!isCanvasLocked || isPublished)) ? (
+              {isPublishButtonVisible ? (
                 <>
                   {!isPublished || isEyeCanvasPublished ? (
-                    <HvButtonWrapper 
+                    <HvButtonWrapper
                       accessId={AccessData.publishStudyBtn.accessId}
                       andAccess={showTemplatePopup || isCanvasLocked}
                       startIcon={<Deploy color="atmo1" />}

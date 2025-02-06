@@ -3,16 +3,14 @@ import { useTranslation } from 'react-i18next';
 import { useLazyQuery } from "@apollo/client";
 import { useSelector, useDispatch } from 'react-redux';
 import { updateSource, deleteSource, increasePrecedence, decreasePrecedence, loadParameterMappings, resetRefreshParameterMappings, updateLoadingDataStatus, updateSourceColumnName, setCircularConnection, updateSubMapSuggestions } from '../store/autoBindSlice';
-import { ERROR_CIRCULAR_CONNECTION, SKIPPED_PARAMS_REASON, AGGREGATOR, INTEGRATOR, INCOMPATIBLE_DATA_TYPE, NODE_TASK } from '@core/constants';
+import { ERROR_CIRCULAR_CONNECTION, AGGREGATOR, INTEGRATOR, NODE_TASK } from '@core/constants';
 import { GET_MAPPING_PARAMETERS_LIST, GET_SUBMAPS_LIST } from '@core/services/dataService/workSpace/queries';
 import useSnackBarService from '@core/utilities/useSnackBarService';
  
 const useAutoBindSources = (props) => {
     const dispatch = useDispatch();
     const { t } = useTranslation();
-    const [open, setOpen] = useState(false);
-    const [anchorEl, setAnchorEl] = useState(null)
-    const [hoveredRow, setHoveredRow] = useState([]);
+
     const [toggle, setToggle] = useState(false);
     const { workSpaceId, TargetInstance } = props;
     const { displayErrorSnackBar } = useSnackBarService();
@@ -190,35 +188,7 @@ const useAutoBindSources = (props) => {
                 onMoveDownPrecedency(item.source); break;
         }
     }
-    /**
-   *
-   * @param {*} event
-   * Event to display the error message on mouse hover
-   */
-    const onMouseHover = (event, items) => {
-        let arr = items?.invaliddatabindingreason?.length ? items?.invaliddatabindingreason : [INCOMPATIBLE_DATA_TYPE]
-        let reasonArray = [];
-        arr.forEach(item => {
-            let reasonValue = SKIPPED_PARAMS_REASON[item];
-            if(reasonValue && !reasonArray?.includes(item)) {
-                reasonArray?.push(reasonValue)
-            }
-        })
-        setHoveredRow(reasonArray)
-        setAnchorEl(event.currentTarget);
-        setOpen(true);
-    };
- 
-  /**
-   *
-   * @param {*} event
-   * Event to hide the error message on mouse hover exit
-   */
-    const onMouseHoverExit = (event) => {
-        setAnchorEl(event.currentTarget);
-        setOpen(false);
-    };
-
+   
     const columnSuggestionData = (sourceNode) => {
         const sourceSelectedColumn = sourceNode.sourceInstance?.selectedColumn;
         const existingSources = selectedSourceNodes.filter((node)=>{ return node.sourceInstance?.nodeId === sourceNode.sourceInstance.nodeId}) || [];
@@ -261,11 +231,6 @@ const useAutoBindSources = (props) => {
         selectedSourceNodes,
         getCanvasDetails,
         targetStation,
-        onMouseHover,
-        onMouseHoverExit,
-        anchorEl,
-        open,
-        hoveredRow,
         isDataLoading,
         parametersLoading,
         subMapsLoading,

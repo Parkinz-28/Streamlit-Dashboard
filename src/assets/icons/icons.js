@@ -184,6 +184,7 @@ import NoBorderAggregatorNode from "./NoBorderAggregatorNode.svg";
 import NoBorderComputingTask from "./NoBorderComputingTask.svg";
 import Wrench from "./Wrench.svg";
 import Folder from "./Folder.svg"
+import StudyManagementFrontPageIcon from "./StudyManagementFrontPageIcon.svg"
 
 export const ICONS = {
   NOPARAMETERS: NoParameters,
@@ -371,5 +372,6 @@ export const ICONS = {
   NOBORDERAGGREGATORNODE: NoBorderAggregatorNode,
   NOBORDERCOMPUTINGTASK: NoBorderComputingTask,
   WRENCH: Wrench,
-  FOLDER: Folder
+  FOLDER: Folder,
+  STUDYMANAGEMENT_FRONTPAGEICON :StudyManagementFrontPageIcon
 };
