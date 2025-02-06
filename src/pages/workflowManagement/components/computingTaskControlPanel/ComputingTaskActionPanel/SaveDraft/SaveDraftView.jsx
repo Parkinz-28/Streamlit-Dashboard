@@ -37,10 +37,7 @@ const SaveDraftView = (props) => {
         message: t("SnackBar.StandardizeConfirmationPopup"), onSubmitCallBackFn: () => { handleConfirmationWindow() }, onSaveCallBackFn: onSaveButtonClicked,
         onCloseCallBackFn: () => { blocker.reset() }
       })
-    } else {
-        return null;
-    }
-    
+    } 
   }, [blocker.state]);
 
   const { displaySaveConfirmation } = useConfirmationService();
@@ -66,26 +63,24 @@ const SaveDraftView = (props) => {
   };
 
   return (
-    <>
-      <HvButtonWrapper {...AccessData.inputPanelAccess}
-        andAccess={!isDirty}
-        accessType={initInputValues !== null ? AccessType.enablement : AccessType.visibility}
-        id="my-draft-button"
-        variant="secondarySubtle"
-        startIcon={
-          buttonLoader ? (
-            <HvLoading
-              small
-              className={classes.loaderDisplay}
-            ></HvLoading>) :
-            <Save />
-        }
-        aria-label="Save"
-        onClick={handleSaveDraftClick}
-      >
-        {!buttonLoader && t("Buttons.SaveDraft")}
-      </HvButtonWrapper>
-    </>
+    <HvButtonWrapper {...AccessData.inputPanelAccess}
+      andAccess={!isDirty}
+      accessType={initInputValues !== null ? AccessType.enablement : AccessType.visibility}
+      id="my-draft-button"
+      variant="secondarySubtle"
+      startIcon={
+        buttonLoader ? (
+          <HvLoading
+            small
+            className={classes.loaderDisplay}
+          ></HvLoading>) :
+          <Save />
+      }
+      aria-label="Save"
+      onClick={handleSaveDraftClick}
+    >
+      {!buttonLoader && t("Buttons.SaveDraft")}
+    </HvButtonWrapper>
   );
 };
 

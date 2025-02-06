@@ -67,8 +67,6 @@ const GeneralSettingsPage = () => {
         message: "Global.DirtyWarningMsg", onSubmitCallBackFn: handleDiscardConfirmation,
         onCloseCallBackFn: () => { blocker.reset() }
       })
-    } else {
-        return null;
     }
   }, [blocker.state]);
 
