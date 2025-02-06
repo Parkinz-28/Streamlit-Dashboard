@@ -1947,6 +1947,8 @@ const useWorkSpaceCanvas = () => {
            // do clean up dispatches here
            dispatch(setPublishDialog(false))
            dispatch(resetNodeDeletedSourcesMap());
+           dispatch(setIsTaskUpgradeInProgress(false));
+           dispatch(setBatchUpgradeProgress(""));
         }
      }, []);
 
