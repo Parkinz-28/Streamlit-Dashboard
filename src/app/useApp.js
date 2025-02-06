@@ -39,6 +39,7 @@ const useApp = () => {
     given_name: nameSplit?.length > 0 ? nameSplit[0] : "",
     family_name: nameSplit?.length > 0 ? nameSplit.slice(1).join(' ') : "",
   };
+  const appSyncRoleRef = useRef(false); //Need to refactor during SIT
 
   const updateApplicationRoleOnInterval = () => {
       getToken(instance, utilityServiceApiRequest).then((res) => {
@@ -55,10 +56,12 @@ const useApp = () => {
       });
   };
 
+  // need to check below useEffect during SIT for better solution
   useEffect(() => {
-     if ( checkRequiredValues(userInfo)) {
-      if (!called && window.location.pathname !== ERROR_CODE_NO_ACCESS) {
+    if (checkRequiredValues(userInfo)) {
+      if (!appSyncRoleRef.current && window.location.pathname !== ERROR_CODE_NO_ACCESS) {
         updateApplicationRoleOnInterval();
+        appSyncRoleRef.current = true;
       }
     }
   }, [
