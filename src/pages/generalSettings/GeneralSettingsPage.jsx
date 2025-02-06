@@ -61,13 +61,15 @@ const GeneralSettingsPage = () => {
 
   const { displayCannotSaveConfirmation } = useConfirmationService();
 
-  useEffect(() => { 
-    blocker.state === "blocked" ? (
+  useEffect(() => {
+    if (blocker.state === "blocked") {
       displayCannotSaveConfirmation({
         message: "Global.DirtyWarningMsg", onSubmitCallBackFn: handleDiscardConfirmation,
         onCloseCallBackFn: () => { blocker.reset() }
       })
-    ) : null
+    } else {
+        return null;
+    }
   }, [blocker.state]);
 
   const controllerName = {

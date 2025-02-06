@@ -34,9 +34,7 @@ const BannerSettingsPage = (props) => {
     updatedTypes,
     handleTimeChange,
     inputBlur,
-    errors,
-    blocker, 
-    handleDiscardConfirmation
+    errors
   } = useBannerSettings(props);
 
   const { t } = useTranslation();

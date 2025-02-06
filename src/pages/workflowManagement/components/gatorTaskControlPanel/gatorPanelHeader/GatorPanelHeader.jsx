@@ -238,12 +238,15 @@ blocker
   useEffect(() => {getModifiedStatus()}, [readOnly || updateModifiedTag]);
 
   useEffect(() => {
-    blocker.state === "blocked" ? (
+    if (blocker.state === "blocked") {
       displaySaveConfirmation({
         message: t("SnackBar.StandardizeGatorConfirmationPopup"), onSubmitCallBackFn: () => { handleDiscardConfirmation() }, onSaveCallBackFn: handleSaveConfirmation,
         onCloseCallBackFn: () => { blocker.reset() }
       })
-    ) : null
+    } else {
+        return null;
+    }
+
   }, [blocker.state]);
 
   // helper fn that checks data returned by query to see if data model is modified or not

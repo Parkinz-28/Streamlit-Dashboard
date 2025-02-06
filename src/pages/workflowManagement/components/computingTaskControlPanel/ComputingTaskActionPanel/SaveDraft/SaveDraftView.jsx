@@ -32,12 +32,15 @@ const SaveDraftView = (props) => {
   const { displayErrorSnackBar } = useSnackBarService();
 
   useEffect(() => {
-    blocker.state === "blocked" ? (
+    if (blocker.state === "blocked") {
       displaySaveConfirmation({
         message: t("SnackBar.StandardizeConfirmationPopup"), onSubmitCallBackFn: () => { handleConfirmationWindow() }, onSaveCallBackFn: onSaveButtonClicked,
         onCloseCallBackFn: () => { blocker.reset() }
       })
-    ) : null
+    } else {
+        return null;
+    }
+    
   }, [blocker.state]);
 
   const { displaySaveConfirmation } = useConfirmationService();

@@ -65,12 +65,14 @@ const useBannerSettings = () => {
   }, [isBannerDirty]);
 
   useEffect(() => {
-    blocker.state === "blocked" ? (
+    if (blocker.state === "blocked") {
       displayCannotSaveConfirmation({
         message: "Global.DirtyWarningMsg", onSubmitCallBackFn: handleDiscardConfirmation,
         onCloseCallBackFn: () => { blocker.reset() }
       })
-    ) : null
+    } else {
+        return null;
+    }
   }, [blocker.state]);
 
   useEffect(() => {
@@ -304,7 +306,7 @@ const useBannerSettings = () => {
   return {
     updatedBanner, loading, updatedTypes, controlerName, handleTypeChange,
     handleSwitch, handleTimeChange, inputBlur, onSubmit, handleSubmit, errors, bannerTextOnChange,
-    datePickerChange, control, blocker, handleDiscardConfirmation
+    datePickerChange, control
   }
 }
 export default useBannerSettings;
