@@ -4,6 +4,7 @@ import React from "react";
 import { css } from "@emotion/css";
 import { useTranslation } from "react-i18next";
 import PropTypes from "prop-types";
+import { useSelector } from "react-redux";
 
  const styles = {
     taskGroupTitle: css({
@@ -12,9 +13,15 @@ import PropTypes from "prop-types";
     })
   };
 
-const UpgradeInfo = ({latestVersionAvailable, taskName, currentVersionNum}) => {
+const UpgradeInfo = ({taskName, currentVersionNum, hasPanelAccess}) => {
   const classes = styles;
   const { t } = useTranslation();
+  const latestVersionAvailable = useSelector((state) => state.workspaceStore.canvas.selectedNode.latestVersionAvailable);
+  const isTaskUpgradeNotAllowed = useSelector((state) => state.workspaceStore.canvas.selectedNode.additional_configuration?.isTaskUpgradeNotAllowed)
+  const isUpgradeInfoVisibilityAllowed = latestVersionAvailable && hasPanelAccess && !isTaskUpgradeNotAllowed;
+  if (!isUpgradeInfoVisibilityAllowed) {
+    return null;
+  }
   return (
     <HvTooltip
       title={
@@ -40,7 +47,7 @@ const UpgradeInfo = ({latestVersionAvailable, taskName, currentVersionNum}) => {
   );
 };
 UpgradeInfo.propTypes = {
-  latestVersionAvailable : PropTypes.string,
+  hasPanelAccess : PropTypes.boolean,
   taskName : PropTypes.string,
   currentVersionNum : PropTypes.string
 }

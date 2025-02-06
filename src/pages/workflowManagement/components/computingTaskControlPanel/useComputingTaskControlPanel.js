@@ -108,7 +108,6 @@ const useComputingTaskControlPanel = (props) => {
   const isDecommissioned = useSelector((state) => state.workspaceStore.canvas.selectedNode.taskDetails?.is_decommisioned ?? false);
   const isVectorValidationRequired = useSelector((state) => state.workspaceStore.canvas.selectedNode?.isVectorValidationRequired ?? false);
   const isArresterTask = useSelector((state) => !!state.workspaceStore.canvas.selectedNode.additional_configuration?.arresterConfiguration);
-  const latestVersionAvailable = useSelector((state) => state.workspaceStore.canvas.selectedNode.latestVersionAvailable);
 
   const getArresterAliasNames = gql`
         query getArresterAliasNames {
@@ -522,8 +521,7 @@ const useComputingTaskControlPanel = (props) => {
     setInputSearchText,
     isRecalculationNeeded,
     initiateRecalculation,
-    taskDescription,
-    latestVersionAvailable
+    taskDescription
   };
 };
 
