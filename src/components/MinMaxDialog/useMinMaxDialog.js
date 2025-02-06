@@ -200,7 +200,7 @@ const useMinMaxDialog = (props) => {
       taskInfo: {
         taskInstances: selectedTaskInstances.map((d) => ({ name: d.taskInstanceName, sourceNodeId: d.taskid })),
         parameters: getValues('parameter').map(param => ({
-          name: param.key,
+          key: param.key,
           displayName: param.displayName,
           bindingPath: param.finalPath,
           description: param.description,

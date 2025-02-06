@@ -193,8 +193,8 @@ function ParametersSection({ taskInstances, defaultParamsList, updateSelectedPar
 
           // if key is a parameter key, we want to pass through a modified version of parameter object
           } else if (!onlyNumberParametersAllowed || (group[key]?.value?.value_type !== COMPLEX && group[key]?.value?.value_type !== STRING)) {
-            processingGroup[`${origin}_${key}`] = {
-              key: `${origin}_${key}`,
+            processingGroup[`${origin}-${key}`] = {
+              key: `${origin}-${key}`,
               finalPath: `${origin}.${groupKey}.${key}`,
               origin,
               ...group[key],
