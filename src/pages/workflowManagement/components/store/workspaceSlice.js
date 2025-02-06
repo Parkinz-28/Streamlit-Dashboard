@@ -16,7 +16,7 @@ import {
   isCTLModulationParameter
 } from "./store.utils";
 import { deleteKeyFromPath, handleTSERules } from "./tse.utils";
-import { DEFAULTVECTORTABNAME, EMPTY_VAL, NULL_BINDING, EventType, MODEL_KEYS,FORMULA, EMPTY_VALUE, VALUE, VARIABLES, ARCHIVED,
+import { DEFAULTVECTORTABNAME, EMPTY_VAL, NULL_BINDING, MODEL_KEYS,FORMULA, EMPTY_VALUE, VALUE, VARIABLES, ARCHIVED,
  PARAMETER_KEY_MAX,PARAMETER_KEY_MIN,PARAMETER_KEY_STEP,PARAMETER_KEY_Q,PARAMETER_KEY_P, CONTEXT_CLICKED_FLAG ,TSE_CONTROL_PANEL
  } from "@core/constants";
 import { convertBindingValueToString } from "@core/utilities/misc";
@@ -302,7 +302,7 @@ export const workspaceSlice = createSlice({
         })
     },
     updateControlPanelValues: (state, action) => {
-      const { parameterKey, valueKey, value, eventType} =
+      const { parameterKey, valueKey, value } =
         action.payload;
       const selectedNode = state.canvas.selectedNode;
       const inputValues = selectedNode.Input.initInputValues;
@@ -326,15 +326,13 @@ export const workspaceSlice = createSlice({
         selectedNode.Input.Input_jsonb=model;
         selectedNode.Input.initInputValues=initValues;
       }
-      if ((paramObject[valueKey]?.validation_rules && (eventType === EventType.Blur || eventType === EventType.onChange)) || (eventType === EventType.Submit)) {
-        handleErrors(
-          paramObject,
-          valueKey,
-          state.canvas.selectedNode,
-          parameterKey, 
-          initParamObject
-        );
-      }
+      handleErrors(
+        paramObject,
+        valueKey,
+        state.canvas.selectedNode,
+        parameterKey, 
+        initParamObject
+      );
       if (paramObject[valueKey]?.rules?.length) {
         loopingOverRules(paramObject[valueKey]?.rules, selectedNode.Input.Input_jsonb, selectedNode?.InputMetadata, inputValues)
       }

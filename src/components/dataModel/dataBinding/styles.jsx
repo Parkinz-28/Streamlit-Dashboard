@@ -317,6 +317,17 @@
     paramLogo: css({
       minWidth: "32px"
     }),
+    bindingBtnStyle: css({
+      width: "32px",
+      height: "32px",
+      backgroundColor: theme.colors.neutral_20,
+    }),
+    dropDownBindingButton: css({
+      borderLeft: `1px solid ${theme.colors.atmo4}`,
+      height: "32px",
+      minWidth: "32px",
+      margin: "0px"
+    })
 };
 
 export default styles;

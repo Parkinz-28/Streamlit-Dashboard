@@ -1,7 +1,8 @@
-import { EMPTY_VALUE, EMPTY_VAL, OBJECT, FORMULA_SPLITTING_SYMBOL, TSEMODEL_KEYS } from "../constants";
+import { EMPTY_VALUE, EMPTY_VAL, OBJECT, FORMULA_SPLITTING_SYMBOL, TSEMODEL_KEYS, INTEGRATOR } from "../constants";
 import { orderSelectedObject } from "./arresterTableUtilities";
 import { appRoles } from "@core/enums";
 import { hasBinding } from "./metaDataUtilities";
+import { getAliasesData } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
 
 export function createEnum(values) {
   const enumObject = {};
@@ -262,3 +263,35 @@ export const downloadSasUrl = (res, e) => {
     document.body.removeChild(link);
   }
 };
+
+export const sourceNodeDetails = (item, nodes, inputMetaDataDetails) => {
+  const aliaseData = getAliasesData(item?.value, inputMetaDataDetails);
+  const result = nodes?.find((data) => {
+    return data?.id == aliaseData?.sourceNodeId;
+  });
+  return result;
+};
+
+export const boundedPathValue = (item, nodes, inputMetaDataDetails) => {
+  const result = sourceNodeDetails(item, nodes, inputMetaDataDetails);
+  const aliaseData = getAliasesData(item?.value, inputMetaDataDetails);
+  const value = convertBindingValueToString(aliaseData?.sourceValue);
+  if(aliaseData?.origin === INTEGRATOR[0]) {
+    if(aliaseData?.sourcePath) {
+      return `${result?.data?.label}.${aliaseData?.sourcePath}(${value} ${aliaseData?.sourceValue === null ? "" : aliaseData?.sourceUnit})`
+    } else {
+      return `${result?.data?.label}.${aliaseData?.name}(${value} ${aliaseData?.sourceValue === null ? "" : aliaseData?.sourceUnit})`
+    }
+  } else {
+    return `${result?.data?.label}.${(aliaseData?.name)?aliaseData?.name:aliaseData?.path}(${value} ${aliaseData?.sourceValue === null ? "" : aliaseData?.sourceUnit})`
+  } 
+};
+
+export const convertToBoolean = (value) => {
+  if (value === "true") {
+    return true;
+  } else if (value === "false") {
+    return false;
+  }
+  return value;
+}

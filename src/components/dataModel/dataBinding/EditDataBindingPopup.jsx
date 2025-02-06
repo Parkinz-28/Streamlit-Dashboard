@@ -27,6 +27,7 @@ const EditDataBindingPopup = (props) => {
       padding: 10,
       borderRadius: 4,
       boxShadow: "0 2px 12px rgb(65 65 65 / 30%)",
+      minWidth: "max-content"
     }),
     popperProfile: css({
       zIndex: 1300,
