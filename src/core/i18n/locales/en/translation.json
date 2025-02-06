@@ -484,6 +484,7 @@
     "Search": "Search...",
     "EnterColumnName": "Enter column name",
     "NoCompatibleTasksErrorMessage": "No compatible tasks available",
+    "NoCompatibleSourcesMessage": "No compatible sources available",
     "Select_Column": "Select column...",
     "DatePlaceHolderText": "Select a range",
     "EnterMemberDescripton": "Enter description",
