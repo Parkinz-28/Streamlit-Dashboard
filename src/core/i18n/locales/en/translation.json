@@ -218,7 +218,8 @@
     "NoTaskFound": "There are no tasks found in group",
     "DeleteVersion": "Delete Version",
     "deleteDependentNodeTitle": "Delete task and its data bindings?",
-    "UnSavedCanvas": "Workspace has unsaved changes, would you like to save and continue?"
+    "UnSavedCanvas": "Workspace has unsaved changes, would you like to save and continue?",
+    "IntegratorUpdate" : "New data available from {{studyName}}"
   },
   "ContextMenu": {
     "Copy": "Copy",

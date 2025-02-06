@@ -455,3 +455,26 @@ export const CANCEL_BATCH_REQUEST = gql`mutation CancelBatchRequest($workspaceid
     workspace_upgrade_id
   }
 }`;
+
+export const GET_UPGRADED_INTEGRATORS = gql `mutation GetUpgradedIntegrators($targetworkspaceid: Int!) {
+  fn_get_upgraded_integrators(args: {targetworkspaceid: $targetworkspaceid}) {
+    change_type
+    latest_aggrinstid
+    latest_station
+    latest_tableid
+    latest_tablename
+    study_name
+    target_aggrinstid
+    target_station
+    target_tableid
+    target_tablename
+    target_nodeid
+  }
+}`;
+
+export const WORKSPACE_INTEGRATORS_UPGRADE = gql `mutation IntegratorUpdate($targetworkspaceid: Int!, $upgradedintegrators: jsonb!) {
+  fn_upgrade_integrators(args: {targetworkspaceid: $targetworkspaceid, upgradedintegrators: $upgradedintegrators}) {
+    workspace_jsonb
+    workspace_id
+  }
+}`

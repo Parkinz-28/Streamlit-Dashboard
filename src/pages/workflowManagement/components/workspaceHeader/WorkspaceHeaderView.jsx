@@ -19,7 +19,7 @@ import {Breadcrumbs} from '@mui/material';
 import useWorkspaceHeader from "./useWorkspaceHeader";
 import NewVersionPopup from "../newVersionPopup/NewVersionPopup";
 import { ICONS } from "@assets/icons/icons.js";
-import { CURRENT, OUTDATED, SAVE_TEMPLATE, EXPORT_CANVAS, DELETE_VERSIONS, AGGREGATOR, ROLE_PRIVILEGES, NODE_TASK, VERSION_HISTORY, CANVAS_OBSOLETE_WARNING, NEW_VERSION, OWNER, EDITOR, NODE_UPGRADE } from "@core/constants.js";
+import { CURRENT, OUTDATED, SAVE_TEMPLATE, EXPORT_CANVAS, DELETE_VERSIONS, AGGREGATOR, ROLE_PRIVILEGES, NODE_TASK, VERSION_HISTORY, CANVAS_OBSOLETE_WARNING, NEW_VERSION, OWNER, EDITOR, NODE_UPGRADE, BANNER_VARIENT_MAP} from "@core/constants.js";
 import PredefinedTemplatesPopup from "@components/predefinedTemplates/PredefinedTemplates";
 import ExportCanvas from './dialog/ExportCanvas';
 import SaveTemplatePopup from '@components/saveTemplates/SaveTemplatePopup';
@@ -335,7 +335,8 @@ const WorkspaceHeaderView = (props) => {
     workSpaceNodes,
     isTaskUpgradeInProgress,
     bannerAction,
-    batchUpgradeProgress
+    batchUpgradeProgress,
+    studyShortNameIntegratorUpgrade
   } = useWorkspaceHeader(props);
   const { t } = useTranslation();
   const isWorkSpaceContainsTaskOnly = workSpaceNodes?.filter(
@@ -514,6 +515,21 @@ const WorkspaceHeaderView = (props) => {
     }
   ];
 
+  const bannerActionButtonLabel = isTaskUpgradeInProgress ? t("Buttons.Cancel") : t("Buttons.updateBtnTitle");
+
+  const bannerLabel = () => {
+    const integratorUpgradesLabel = t('WorkSpace.IntegratorUpdate',{studyName : Array.from(studyShortNameIntegratorUpgrade).join(',')});
+    const taskUpgradeLabel = isTaskUpgradeInProgress ? t('WorkSpace.NodeUpgradeInpProgress',{progress: batchUpgradeProgress}) : '';
+    const contextOutdatedLabel = isContextOutdated ? CANVAS_OBSOLETE_WARNING : taskUpgradeLabel
+    return studyShortNameIntegratorUpgrade.size > 0 ? integratorUpgradesLabel : contextOutdatedLabel;
+    
+  }
+  
+  const bannerVarient = () => {
+    const bannerVarientDefault =  studyShortNameIntegratorUpgrade.size > 0 ? BANNER_VARIENT_MAP.Warning : BANNER_VARIENT_MAP.Info;
+    return workspaceOutdated || (!isEyeCanvasPublished && isContextOutdated) ? BANNER_VARIENT_MAP.Danger : bannerVarientDefault;
+  }
+
   const getVersionDropdownStyle = () => {
     let style;
     if (isPublished && isContextOutdated && !currWorkspaceIsEyeCanvas) {
@@ -530,8 +546,6 @@ const WorkspaceHeaderView = (props) => {
     return item.name
   }
 
-  const bannerLabel = isContextOutdated ? CANVAS_OBSOLETE_WARNING : isTaskUpgradeInProgress && t('WorkSpace.NodeUpgradeInpProgress',{progress: batchUpgradeProgress});
-  const bannerActionButtonLabel = isTaskUpgradeInProgress ? t("Buttons.Cancel") : t("Buttons.updateBtnTitle");
   const isPublishButtonVisible = isEditWorkSpacePriv && (!isCanvasLocked || isPublished) && isWorkSpaceInitialized;
   return (
     <>
@@ -662,10 +676,10 @@ const WorkspaceHeaderView = (props) => {
           </HvGrid>
         </HvGrid>
       </HvContainer>
-      {(workspaceOutdated || isContextOutdated || (isTaskUpgradeInProgress && istaskUpgradeVisible)) && (
+      {(workspaceOutdated || isContextOutdated || (isTaskUpgradeInProgress && istaskUpgradeVisible) || studyShortNameIntegratorUpgrade.size > 0) && (
         <WorkspaceBanner 
-          label = {workspaceOutdated ? t("WorkSpace.Outdated_Canvas") : bannerLabel}
-          variant = {workspaceOutdated || (!isEyeCanvasPublished && isContextOutdated) ? "error" : "default"} 
+          label = {workspaceOutdated ? t("WorkSpace.Outdated_Canvas") : bannerLabel()}
+          variant = {bannerVarient()} 
           customIcon = {workspaceOutdated || (!isEyeCanvasPublished && isContextOutdated) ? <Fail id="fail" color={"brand"} size="s" aria-label="Error" /> : <Info id='default-info' color={"secondary"} size="s" aria-label="Info" />} 
           actions = {[
             { id: "banner-action", label: isEyeCanvasPublished && isContextOutdated ? t("WorkSpace.Info") : bannerActionButtonLabel }

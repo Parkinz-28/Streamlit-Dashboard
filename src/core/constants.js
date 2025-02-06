@@ -421,7 +421,8 @@ export const SELECTED_VERSION = "selectedVersion";
 export const NO_STORAGE_VERSION = "0";
 export const BANNER_VARIENT_MAP = {
   Info: 'default',
-  Danger: 'error'
+  Danger: 'error',
+  Warning: 'warning'
 }
 export const URL_PROJECT = '/project';
 export const DEFAULT = "default";
