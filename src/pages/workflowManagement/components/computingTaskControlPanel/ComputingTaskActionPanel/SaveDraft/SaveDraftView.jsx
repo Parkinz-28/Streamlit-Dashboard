@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import { useTranslation } from "react-i18next";
 import { HvLoading } from "@hitachivantara/uikit-react-core";
 import { Save } from "@hitachivantara/uikit-react-icons";
@@ -6,11 +6,6 @@ import useSaveDraft from "./useSaveDraft";
 import { HvButtonWrapper } from '@core/controls/Wrappers';
 import { AccessData, AccessType } from '@core/controlAccessIds';
 import { css } from '@emotion/css';
-import useConfirmationService from "@core/utilities/useConfirmationService";
-import { resetAutoSaveDraft } from "./../../../store/workspaceSlice";
-import { useDispatch } from 'react-redux';
-import { closeAutoBind  } from '@components/dataModel/autoBind/store/autoBindSlice';
-import useSnackBarService from "@core/utilities/useSnackBarService";
 
 const styles = {
   loaderDisplay: css({
@@ -25,62 +20,28 @@ const SaveDraftView = (props) => {
     handleSaveDraftClick,
     isDirty,
     buttonLoader,
-    initInputValues,
-    blocker
+    initInputValues
   } = useSaveDraft(props);
 
-  const { displayErrorSnackBar } = useSnackBarService();
-
-  useEffect(() => {
-    if (blocker.state === "blocked") {
-      displaySaveConfirmation({
-        message: t("SnackBar.StandardizeConfirmationPopup"), onSubmitCallBackFn: () => { handleConfirmationWindow() }, onSaveCallBackFn: onSaveButtonClicked,
-        onCloseCallBackFn: () => { blocker.reset() }
-      })
-    } 
-  }, [blocker.state]);
-
-  const { displaySaveConfirmation } = useConfirmationService();
-  const dispatch = useDispatch();
-
-  const handleConfirmationWindow = () => {
-    blocker.proceed();
-  }
-
-  const onSaveButtonClicked = async () => {
-    try {
-      dispatch(resetAutoSaveDraft());
-      dispatch(closeAutoBind());
-      await handleSaveDraftClick(true);
-      if (blocker.state === "blocked") {
-        blocker.proceed();
-      }
-    } 
-    catch (error) {
-      // Added this if the Save fails
-      displayErrorSnackBar(t("SnackBar.failedSaveDraftMessage"))
-    }
-  };
-
   return (
-    <HvButtonWrapper {...AccessData.inputPanelAccess}
-      andAccess={!isDirty}
-      accessType={initInputValues !== null ? AccessType.enablement : AccessType.visibility}
-      id="my-draft-button"
-      variant="secondarySubtle"
-      startIcon={
-        buttonLoader ? (
-          <HvLoading
-            small
-            className={classes.loaderDisplay}
-          ></HvLoading>) :
-          <Save />
-      }
-      aria-label="Save"
-      onClick={handleSaveDraftClick}
-    >
-      {!buttonLoader && t("Buttons.SaveDraft")}
-    </HvButtonWrapper>
+      <HvButtonWrapper {...AccessData.inputPanelAccess}
+        andAccess={!isDirty}
+        accessType={initInputValues !== null ? AccessType.enablement : AccessType.visibility}
+        id="my-draft-button"
+        variant="secondarySubtle"
+        startIcon={
+          buttonLoader ? (
+            <HvLoading
+              small
+              className={classes.loaderDisplay}
+            ></HvLoading>) :
+            <Save />
+        }
+        aria-label="Save"
+        onClick={handleSaveDraftClick}
+      >
+       {!buttonLoader && t("Buttons.SaveDraft")}
+      </HvButtonWrapper>
   );
 };
 

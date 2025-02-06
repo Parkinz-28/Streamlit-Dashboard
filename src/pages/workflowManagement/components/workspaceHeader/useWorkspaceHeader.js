@@ -1,15 +1,16 @@
 import { useEffect, useState } from "react";
 import { useSelector, useDispatch } from 'react-redux';
-import {setInvalidTaskDuplicateNodes, setIsPublishButtonClicked, removeDeletedVersion, setMajorVersion, setSelectedDropdownVersion, setShowVersionPopup, setPublishDialog } from "@pages/workflowManagement/workspaceManagementSlice";
+import {setWorkspaceId, setInvalidTaskDuplicateNodes, setIsStudyClicked, setIsPublishButtonClicked, removeDeletedVersion, setMajorVersion, setSelectedDropdownVersion, setShowVersionPopup, setPublishDialog } from "@pages/workflowManagement/workspaceManagementSlice";
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from "react-router-dom";
 import { useMutation, useSubscription, useLazyQuery } from "@apollo/client";
 import ROUTECONSTANT from "@core/routeConstants";
 import { DROPDOWN_VERSION, SAVE_TEMPLATE, EXPORT_CANVAS, DELETE_VERSIONS, VERSION_HISTORY, OUTDATED, ID, HISTORY, SELECTED_VERSION, NO_STORAGE_VERSION, NEW_VERSION, CURRENTSTATUS, NODE_UPGRADE } from "@core/constants";
 import useSnackBarService from "@core/utilities/useSnackBarService";
+import { displayTemplates } from '@components/predefinedTemplates/store/predefinedTemplatesSlice';
 import { DELETE_VERSION, CANVAS_HISTORY, CANCEL_BATCH_REQUEST, GET_UPGRADED_INTEGRATORS, WORKSPACE_INTEGRATORS_UPGRADE } from "@core/services/dataService/workSpace/mutations";
 import { UPDATE_TIME_SUBSCRIPTION } from "@core/services/dataService/workSpace/subscription";
-import { getPublishedButtonStatus, setSelectedNodeDetails, controlPanelClose, setControlPanelDirty, setOpenOutdatedContextPopup, setOutdatePopup, setIsTaskUpgradeInProgress } from "../store/workspaceSlice";
+import { getPublishedButtonStatus, updateIsPublished, setSelectedNodeDetails, controlPanelClose, setControlPanelDirty, setOpenOutdatedContextPopup, setOutdatePopup, setIsTaskUpgradeInProgress } from "../store/workspaceSlice";
 import { setAggregatorPanelDirty } from '@pages/workflowManagement/components/gatorTaskControlPanel/store/gatorSlice';
 import { GET_LAST_CANVAS_SEEN, GETNODENAME } from "@core/services/dataService/workSpace/queries";
 import { useSearchParams } from 'react-router-dom';
@@ -138,10 +139,48 @@ const useWorkspaceHeader = (props) => {
   }, [currWorkspaceIsEyeCanvas])
 
   const handleStudyTabsChange = (data) => {
-    if (props.studyId !== data.study_id) {
-      navigate(`/${ROUTECONSTANT.WORKSPACE}/${urlProjectId}/${data.short_name}`);
+    dispatch(setInvalidTaskDuplicateNodes([]));
+    dispatch(updateIsPublished(false));
+    if (isTaskUpgradeInProgress) {
+      dispatch(setIsTaskUpgradeInProgress(false));
     }
+    props.setShowPaneContext(false);
+    if (data?.study_id !== props.studyId && majorVersion.length === undefined) {
+      dispatch(displayTemplates(false));
+    }
+    if (data?.study_id !== props.studyId && majorVersion.length !== undefined) {
+      dispatch(displayTemplates(false));
+    }
+    if (props.isDirty === true) {
+      displayDefaultConfirmation({
+        message: "Global.WorkspaceDirtyWarningMsg", onSubmitCallBackFn: () => {
+          dispatch(setIsStudyClicked(true));
+          if (data?.study_id !== props.studyId) {
+            handleChangeInStudy(data);
+            handleCommonConfirmation();
+          }
+       }
+     });
+    }
+    else {
+      if (props.studyId !== data.study_id) {
+        handleChangeInStudy(data);
+        }
+      }
+    
   };
+
+  const handleChangeInStudy = (data) => {
+    let index = data?.key
+    props.setOpenDrawer(false);
+    dispatch(controlPanelClose());
+    props.setStudy(data);
+    sessionStorage.setItem(SELECTED_VERSION, NO_STORAGE_VERSION);
+    props.setSelection(index)
+    props.setStudyId(data.study_id);
+    dispatch(setSelectedNodeDetails({}));
+    navigate(`/${ROUTECONSTANT.WORKSPACE}/${urlProjectId}/${data.short_name}/V${majorVersion}`);
+  }
 
   //Below function is calling delete version api and displaying snackbar message
   const handleDeleteVersion = (item) => {
@@ -353,16 +392,31 @@ const useWorkspaceHeader = (props) => {
   }
 
   const navigateToLandingPage = () => {
-    navigate(`/${ROUTECONSTANT.ProjectLanding}/${urlProjectId}`);
+    dispatch(setInvalidTaskDuplicateNodes([]));
+    if (majorVersion?.length !== 0 || majorVersion?.length !== undefined) {
+      dispatch(displayTemplates(false));
+    }
+    if (props?.isDirty) {
+      displayDefaultConfirmation({ message: "Global.WorkspaceDirtyWarningMsg", onSubmitCallBackFn: () => { handleConfirmationWindowLandingPage()}});
+    } else {
+        navigate(`/${ROUTECONSTANT.ProjectLanding}/${urlProjectId}`);
+        sessionStorage.setItem(SELECTED_VERSION, NO_STORAGE_VERSION);
+        dispatch(setSelectedNodeDetails({}));
+        dispatch(setWorkspaceId(null));
+    }
   }
 
-  const onHomeClick = () => {
-    navigate(`/${ROUTECONSTANT.PROJECT}`);
+  const handleConfirmationWindowLandingPage = () => {
+     handleCommonConfirmation();
+    navigate(`/${ROUTECONSTANT.ProjectLanding}/${urlProjectId}`);
+    sessionStorage.setItem(SELECTED_VERSION, NO_STORAGE_VERSION);
+    dispatch(setWorkspaceId(null));
   }
 
   const handleCommonConfirmation =()=>{
     setSearchParams({});
     dispatch(controlPanelClose()); 
+    dispatch(setSelectedNodeDetails({}));
     dispatch(setAggregatorPanelDirty(false));    
     dispatch(setControlPanelDirty(false));
   }
@@ -459,7 +513,6 @@ const useWorkspaceHeader = (props) => {
     loader,
     setLoader,
     navigateToLandingPage,
-    onHomeClick,
     isCanvasLocked,
     isViewerOrOutdated,
     isContextOutdated,

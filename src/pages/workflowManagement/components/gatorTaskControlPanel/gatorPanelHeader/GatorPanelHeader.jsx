@@ -42,7 +42,6 @@ import { setUpdatePullClicked } from "@pages/workflowManagement/workspaceManagem
 import { css } from '@emotion/css';
 import useConfirmationService from "@core/utilities/useConfirmationService";
 import { defaultAppStyles } from "@core/themes/defaultAppStyles";
-import useSnackBarService from "@core/utilities/useSnackBarService";
 
 const styles = {
   panelHeader: css({
@@ -165,13 +164,11 @@ handleConfirmationModal,
 updateModifiedTag,
 resetAggregatorTable,
 searchTerm,
-setSearchTerm,
-blocker
+setSearchTerm
 }) {
   const { t } = useTranslation();
   const classes = styles;
   const dispatch = useDispatch();
-  const { displayErrorSnackBar } = useSnackBarService();
   const appStyles = defaultAppStyles;
   const isInputsHasAnyValidationErrors = useSelector(state => state.gatorStore.isInputsHasAnyValidationErrors);
   const selectedTaskNodeDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.nodeDetails);
@@ -208,7 +205,7 @@ blocker
   let renderIcon = pulledStatusEqualityCheck(pulledStatus, integratorStatus.Latest) ? ICONS.PUBLISHED : icon;
   let isAggregator = pulledStatusEqualityCheck(selectedTaskNodeDetails?.type, taskNodeTypes.aggregator);
 
-  const { displaySaveConfirmation, displayResetConfirmation } = useConfirmationService();
+  const { displayResetConfirmation } = useConfirmationService();
 
   const openResetConfirmation = () => {
     displayResetConfirmation({ titleId: "ControlPanel.ResetAggregatorTitle", message: "ControlPanel.ResetAggregatorConfirmation", submitButtonText: "ControlPanel.Reset", onSubmitCallBackFn: () => { handleResetButton(); }});
@@ -236,16 +233,6 @@ blocker
 
   // invoke the query to get the modified status
   useEffect(() => {getModifiedStatus()}, [readOnly || updateModifiedTag]);
-
-  useEffect(() => {
-    if (blocker.state === "blocked") {
-      displaySaveConfirmation({
-        message: t("SnackBar.StandardizeGatorConfirmationPopup"), onSubmitCallBackFn: () => { handleDiscardConfirmation() }, onSaveCallBackFn: handleSaveConfirmation,
-        onCloseCallBackFn: () => { blocker.reset() }
-      })
-    }
-  }, [blocker.state]);
-
   // helper fn that checks data returned by query to see if data model is modified or not
   const isModifiedDataModel = () => {
     if (!data) { return false }
@@ -389,22 +376,6 @@ blocker
     const renderIfViewer = isAggregator ? renderDropdown() : <></>;
     return isViewerRole ? renderIfViewer : !isProjectArchived && renderDropdown();
   };
-
-  const handleSaveConfirmation = async () => {
-    try {
-      await toggleEdit(false);
-      if (blocker.state === "blocked") {
-        blocker.proceed()
-      }
-    } catch (error) {
-      // Added this if the Save fails
-      displayErrorSnackBar(t("SnackBar.failedSaveDraftMessage"));
-    }
-  };
-
-  const handleDiscardConfirmation = () => {
-    blocker.proceed();
-  }
 
   return(
     <HvContainer className={classes.panelHeader}>
@@ -689,9 +660,4 @@ GatorPanelHeader.propTypes = {
   updateModifiedTag: PropTypes.bool,
   searchTerm: PropTypes.string,
   setSearchTerm: PropTypes.func,
-  blocker: PropTypes.shape({
-    state: PropTypes.string,
-    proceed: PropTypes.func,
-    reset: PropTypes.func
-  })
 };

@@ -110,6 +110,7 @@ const WorkSpaceCanvas = (props) => {
         allSelectedNodes,
         singleNodeSelectionRubberband,
         onNodeDragStop,
+        redirectToHome,
         onNodeDragStart,
         onSelectionDragStart,
         onSelectionDragStop,
@@ -177,6 +178,7 @@ const WorkSpaceCanvas = (props) => {
                                 isAggregatorPanelOpen={isAggregatorPanelOpen}
                                 dropDownOpen={dropDownOpenHeader}
                                 setDropDownOpen={setDropDownOpenHeader}
+                                onHomeClick={redirectToHome}
                                 getWorkspaceDetailsApi={getWorkspaceDetailsApi}
                             />
                             

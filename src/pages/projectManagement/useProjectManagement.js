@@ -10,6 +10,7 @@ import { useMsal } from "@azure/msal-react";
 import { useDispatch, useSelector } from "react-redux";
 import { visibilityLableArray, dateFormating } from "@core/utilities/dateFormatUtilities";
 import { RemoveDOMElement } from "@core/utilities/regex";
+import { setProjectIconClick } from "@pages/workflowManagement/workspaceManagementSlice";
 import { setFilterStatus } from "@pages/projectManagement/projectManagementSlice";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { setPinnedProjects } from "./projectManagementSlice";
@@ -24,6 +25,7 @@ const useProjectManagement = () => {
   }
   const { displaySuccessSnackBar } = useSnackBarService();
   const filterStatus = useSelector((state) => state?.projectDetailsSaveInfo?.filterStatus)
+  const isHomeButtonClicked = useSelector((state) => state?.workSpaceSaveInfo?.projectIconClick)
   const [projectDisplayType] = useState(projectListDisplayType?.Grid);
   const [searchValue, setSearchValue] = useState("")
   const [openCreateProjectDialog, setOpenCreateProjectDialog] = useState(false);
@@ -81,12 +83,13 @@ const useProjectManagement = () => {
   let param = location.pathname.split('/');
   const selectedParam = param[1] === ROUTECONSTANT.PROJECT ? t("Projects.Projects") : ARCHIVED_PROJECTS;
   const [selectProjectTypeOption, setProjectTypeSelectOption] = useState(selectedParam);
-  
-  // use this as onMount
   useEffect(() => {
-    resetFilters();
-    setProjectTypeSelectOption(selectedParam);
-  }, [])
+    if (isHomeButtonClicked) {
+      resetFilters();
+      dispatch(setProjectIconClick(false));
+      setProjectTypeSelectOption(selectedParam);
+    }
+  }, [isHomeButtonClicked])
 
   useEffect(() => {
     const hasValue = Object.keys(applyFilterData.date).length > 0 || applyFilterData?.visibility?.length > 0 || searchValue?.length > 0;

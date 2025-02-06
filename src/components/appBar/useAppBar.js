@@ -6,10 +6,13 @@ import { useLazyQuery, useSubscription } from "@apollo/client";
 import useConfirmationService from "@core/utilities/useConfirmationService";
 import ROUTECONSTANT from "@core/routeConstants";
 import { handleLogout } from "@core/services/authService/authService";
-import { setWorkspaceUsedBy } from "@pages/workflowManagement/workspaceManagementSlice";
+import { setWorkspaceId, setInvalidTaskDuplicateNodes, setProjectIconClick, setAllVersions, setHomeButtonClicked, setWorkspaceUsedBy, onHomeClicked } from "@pages/workflowManagement/workspaceManagementSlice";
 import { GET_PROJECT_NAME } from "@core/services/dataService/workSpace/queries";
-import { ROLE_CHANGE_MESSAGE, ROLE_REMOVE_MESSAGE, EVENTS, SESSION_EXPIRY_DURATION, IS_LOGGED_IN } from "@core/constants";
+import { ROLE_CHANGE_MESSAGE, ROLE_REMOVE_MESSAGE, EVENTS, SESSION_EXPIRY_DURATION, SELECTED_VERSION, NO_STORAGE_VERSION, IS_LOGGED_IN } from "@core/constants";
 import { minutesDiff } from "@core/utilities/dateFormatUtilities";
+import { displayTemplates } from '@components/predefinedTemplates/store/predefinedTemplatesSlice';
+import { updateIsPublished, setSelectedNodeDetails, controlPanelClose, setControlPanelDirty, setBannerPageDirty , setIsTaskUpgradeInProgress } from "@pages/workflowManagement/components/store/workspaceSlice";
+import { setAggregatorPanelDirty } from '@pages/workflowManagement/components/gatorTaskControlPanel/store/gatorSlice';
 import useReduxSideEffects from "@core/utilities/reduxSideEffects";
 import { GET_UPDATED_BANNER_SETTINGS, GET_CONTROL_PERMISSIONS } from "@core/services/dataService/workSpace/subscription";
 import { setBannerDetails } from "@app/appSlice";
@@ -31,9 +34,11 @@ const useAppBar = () => {
   const value = { user_id: userDetails?.idTokenClaims?.oid, given_name: given_name, family_name: family_name };
   const userInfo = { 'value': value, 'name': userDetails?.name, 'userName': userDetails?.username }
   const [anchorEl, setAnchorEl] = useState(null);
+  const [projectNavColor, setProjectNavColor] = useState(false);
   const [updatedBannerDetails, setUpdatedBannerDetails] = useState()
   const [isInProject, setIsInProject] = useState(false);
 
+  const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
   let param = location.pathname.split('/');
   const [getProjectNameInWorkspace] = useLazyQuery(GET_PROJECT_NAME, { fetchPolicy: 'no-cache' });
 
@@ -44,12 +49,14 @@ const useAppBar = () => {
   const [projectDetail, setProjectDetail] = useState();
   const isDirty = useSelector((state) => state.workspaceStore.canvas?.selectedNode?.Input.IsInputDirty);
   const isBannerDirty = useSelector((state) => state.workspaceStore.IsBannerSettingDirty);
+  const outdatedPopup = useSelector((store) => store.workspaceStore.outdatedPopup);
   const isAggregatorPanelDirty = useSelector((state) => state.gatorStore.IsAggreInputDirty);
   const permissionsStoreDetails = createSelector((state)=>state.permissionsStore ,(store)=>({
     isAppRoleChanged: store.isAppRoleChanged,
     isProjectRoleChanged: store.isProjectRoleChanged, 
     projectRole: store.projectRole 
 }));
+  const dirtyMessageToDisplay = isBannerDirty ? "Global.OnCancelConfimationMessage" : "Global.WorkspaceDirtyWarningMsg"
   const { isAppRoleChanged, isProjectRoleChanged, projectRole } = useSelector(permissionsStoreDetails);
   const { displaySuccessSnackBar, displayInfoSnackBar } = useSnackBarService();
   const { getControlPermissionWithoutContextOutdated }=useControlPermissionService();
@@ -96,9 +103,49 @@ const useAppBar = () => {
    * Redirect to home page
    */
   const onHome = () => {
-    Navigate(`/${ROUTECONSTANT.PROJECT}`)
+    dispatch(setInvalidTaskDuplicateNodes([]));
+    setProjectNavColor(true);
+    dispatch(setProjectIconClick(true));
+    dispatch(setHomeButtonClicked(true));
+    if (workSpaceSliceInfo?.majorVersion !== null || workSpaceSliceInfo?.majorVersion?.length !== undefined) {
+      dispatch(displayTemplates(false));
+    }
+    if ((isDirty || isAggregatorPanelDirty || isBannerDirty) && !outdatedPopup) {
+      return displayDefaultConfirmation({ message: dirtyMessageToDisplay, onSubmitCallBackFn: () => { handleConfirmationWindow()}});
+    } else {
+      Navigate(`/${ROUTECONSTANT.PROJECT}`)
+      dispatch(setAllVersions([]));
+      dispatch(updateIsPublished(false));
+      dispatch(setIsTaskUpgradeInProgress(false));
+      dispatch(setSelectedNodeDetails({}));
+      sessionStorage.setItem(SELECTED_VERSION, NO_STORAGE_VERSION);
+      dispatch(setWorkspaceId(null));
+    }
+    setIsInProject(false);
   };
 
+  const handleConfirmationWindow = () => {
+    dispatch(controlPanelClose()); 
+    dispatch(setControlPanelDirty(false));
+    dispatch(setAggregatorPanelDirty(false));
+    dispatch(setBannerPageDirty(false));
+    Navigate(`/${ROUTECONSTANT.PROJECT}`)  
+    dispatch(setWorkspaceId(null));
+  }
+  
+  useEffect(() => {
+    if(workSpaceSliceInfo.isHomeButtonClicked){
+       onHome();
+       dispatch(onHomeClicked(false));
+    }
+  }, [workSpaceSliceInfo.isHomeButtonClicked]);
+
+  useEffect(() => {
+    let param = location.pathname.split('/');
+    if (param[1] === ROUTECONSTANT.PROJECT || param[1] === '') {
+      setProjectNavColor(true);
+    }
+  }, [projectNavColor]);
   useReduxSideEffects();
 
   const projectId = param[2]
@@ -176,26 +223,27 @@ const useAppBar = () => {
   };
 
   const navigateToTemplate = () => {
-    Navigate(`/${ROUTECONSTANT.TEMPLATEPAGE}`)
+    if(isDirty || isAggregatorPanelDirty || isBannerDirty){
+      return displayDefaultConfirmation({ message: dirtyMessageToDisplay, onSubmitCallBackFn: () => {
+        Navigate(`/${ROUTECONSTANT.TEMPLATEPAGE}`);
+        dispatch(controlPanelClose());
+        dispatch(setControlPanelDirty(false));
+        dispatch(setAggregatorPanelDirty(false));
+        dispatch(setBannerPageDirty(false));
+      }});
+    }
+    else {
+      Navigate(`/${ROUTECONSTANT.TEMPLATEPAGE}`)
+    }
   }
 
   const navigateToSettings = () => {
     Navigate(`/${ROUTECONSTANT.GridStarSettings}`)
   }
 
-  return {
-    redirectToLogout,
-    anchorEl,
-    onHome,
-    onProfile,
-    setAnchorEl,
-    userInfo,
-    updatedBannerDetails,
-    navigateToTemplate,
-    hasAccessPermissionTemplateBtn,
-    navigateToSettings,
-    hasAccessPermissionBannerSettingsBtn
-  };
+  return { redirectToLogout, anchorEl, onHome, onProfile, setAnchorEl, userInfo, updatedBannerDetails, navigateToTemplate,
+    hasAccessPermissionTemplateBtn, navigateToSettings, hasAccessPermissionBannerSettingsBtn
+   }
 };
 
 export default useAppBar;

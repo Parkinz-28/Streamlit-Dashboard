@@ -14,7 +14,6 @@ const initialState = {
     onSubmitCallBackFn: null,
     onCloseCallBackFn: null,
     submitButtonText: submitButtonDefaultText,
-    onSaveCallBackFn: null
 };
 
 export const confirmationSlice = createSlice({
@@ -22,7 +21,7 @@ export const confirmationSlice = createSlice({
     initialState,
     reducers: {
         displayConfirmation: (state, action) => {
-            const { message, titleId, onSubmitCallBackFn, variant, submitButtonText, onCloseCallBackFn, onSaveCallBackFn } = action.payload;
+            const { message, titleId, onSubmitCallBackFn, variant, submitButtonText, onCloseCallBackFn } = action.payload;
             state.openConfirmation = true;
             state.titleId = titleId || defaultTitleId;
             state.message = message || defaultMessage;
@@ -30,13 +29,11 @@ export const confirmationSlice = createSlice({
             state.onSubmitCallBackFn = onSubmitCallBackFn;
             state.onCloseCallBackFn = onCloseCallBackFn;
             state.submitButtonText = submitButtonText || submitButtonDefaultText;
-            state.onSaveCallBackFn = onSaveCallBackFn;
         },
         closeConfirmation: (state) => {
             state.openConfirmation = false;
             state.onSubmitCallBackFn = null;
             state.onCloseCallBackFn = null;
-            state.onSaveCallBackFn = null;
         },
     },
 });

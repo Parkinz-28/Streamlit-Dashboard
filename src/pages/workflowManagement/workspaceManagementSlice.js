@@ -2,6 +2,7 @@ import { createSlice } from "@reduxjs/toolkit";
 import { OUTDATED, CURRENT } from "@core/constants";
 
 const initialState = {
+  projectIconClick: false,
   isControlPanelChangesSaved: false,
   workSpaceId: "",
   reactFlowInstance: {},
@@ -36,7 +37,7 @@ const initialState = {
   updatePullClicked: false,
   openPublishDialog: false,
   integratorStatusNode: [],
-  //isHomeButtonClicked:false,
+  isHomeButtonClicked:false,
   isDashboardButtonClicked: false,
   isPublishButtonClicked: false,
   isStudyClicked: false,
@@ -65,6 +66,9 @@ export const workspaceManagementSlice = createSlice({
     setWorkSpaceChangesDoneBy: (state,action) => {
        state.workspaceChangesDoneBy = action.payload
     }, 
+    setProjectIconClick: (state, action) => {
+      state.projectIconClick = action.payload;
+    },
     setControlPanelStatus: (state, action) => {
       state.isControlPanelChangesSaved = action.payload;
     },
@@ -158,15 +162,9 @@ export const workspaceManagementSlice = createSlice({
     integratorStatus:(state,action) =>{
       state.integratorStatusNode = action.payload;
     },
-    cleanupWorkspaceManagementState: (state) => {
-      state.openPublishDialog = false;
-      state.workSpaceId = null;
-      state.allVersions = [];
-      state.invalidTaskDuplicateNodes = [];
-    },
-    // onHomeClicked:(state,action)=>{
-    //   state.isHomeButtonClicked = action.payload
-    // }
+    onHomeClicked:(state,action)=>{
+      state.isHomeButtonClicked = action.payload
+    }
   },
 });
 
@@ -179,7 +177,7 @@ export const {
   isPublishButtonClicked,
   isDashboardButtonClicked,
   setIsDashboardButtonClicked,
-  //setProjectIconClick,
+  setProjectIconClick,
   setControlPanelStatus,
   setWorkspaceId,
   setCanvasInstance,
@@ -212,8 +210,7 @@ export const {
   setPublishDialog,
   integratorStatus,
   setSelectedDropdownVersionWorkspace,
-  cleanupWorkspaceManagementState,
-  //onHomeClicked
+  onHomeClicked
 } = workspaceManagementSlice.actions;
 
 export default workspaceManagementSlice.reducer;

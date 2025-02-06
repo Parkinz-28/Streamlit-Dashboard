@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React from "react";
 import { useForm, useFieldArray, useController } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
@@ -18,8 +18,6 @@ import { GET_GENERAL_SETTINGS_DETAILS } from "@core/services/dataService/shared/
 import { UPDATE_GENERAL_SETTINGS } from "@core/services/dataService/workSpace/mutations";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import LinksContainer from "./LinksContainer";
-import { useBlocker } from "react-router-dom";
-import useConfirmationService from "@core/utilities/useConfirmationService";
 
 const styles = {
   bannerContainer: css({
@@ -53,22 +51,6 @@ const GeneralSettingsPage = () => {
   const classes = styles;
 
   const dispatch = useDispatch();
-
-  const blocker = useBlocker(
-    ({currentLocation, nextLocation}) =>
-      isDirty && currentLocation.pathname !== nextLocation.pathname
-  );
-
-  const { displayCannotSaveConfirmation } = useConfirmationService();
-
-  useEffect(() => {
-    if (blocker.state === "blocked") {
-      displayCannotSaveConfirmation({
-        message: "Global.DirtyWarningMsg", onSubmitCallBackFn: handleDiscardConfirmation,
-        onCloseCallBackFn: () => { blocker.reset() }
-      })
-    }
-  }, [blocker.state]);
 
   const controllerName = {
     siteTitle: "siteTitle",
@@ -130,7 +112,7 @@ const GeneralSettingsPage = () => {
 
   const {
     handleSubmit,
-    formState: { errors, isDirty },
+    formState: { errors },
     setValue,
     control,
     trigger,
@@ -153,15 +135,17 @@ const GeneralSettingsPage = () => {
     control,
     name: controllerName.links,
   });
-  
+
   const onSubmit = (data) => {
     const settingsToUpdate = [];
   
+    // Add the siteTitle separately
     settingsToUpdate.push({
       setting_name: "Site title", 
       setting_value: data.siteTitle.value,
     });
   
+    // Add only the links to the settingsToUpdate array
     data.links.forEach((link) => {
       if (link.label && link.value) { 
         settingsToUpdate.push({
@@ -171,6 +155,7 @@ const GeneralSettingsPage = () => {
       }
     });
   
+    // Update settings through mutation
     updateMultipleSettings({
       variables: {
         settings: settingsToUpdate,
@@ -190,10 +175,6 @@ const GeneralSettingsPage = () => {
     requestAnimationFrame(() => {
       trigger(`links.${linkFields.findIndex((field) => field.label === label)}.value`);
     });
-  };
-
-  const handleDiscardConfirmation = () => {
-    blocker.proceed();
   };
 
   return (

@@ -11,11 +11,11 @@ import {
   Forwards,
   Home
 } from "@hitachivantara/uikit-react-icons";
-import ROUTECONSTANT from "@core/routeConstants";
+import { useDispatch } from "react-redux";
+import { onHomeClicked } from "@pages/workflowManagement/workspaceManagementSlice";
 import { useTranslation } from "react-i18next";
 import { ICONS } from "@assets/icons/icons";
 import { css } from "@emotion/css";
-import { useNavigate } from 'react-router-dom';
 
 const styles = {
   appBorder: css({
@@ -42,11 +42,11 @@ const styles = {
 
 const StudyHeader = () => {
 
+  const dispatch = useDispatch();
   const { t } = useTranslation();
-  const Navigate = useNavigate();
 
   const redirectToAllProject = () => {
-    Navigate(`/${ROUTECONSTANT.PROJECT}`);
+    dispatch(onHomeClicked(true));
   };
 
   return (

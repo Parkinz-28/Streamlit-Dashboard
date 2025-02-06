@@ -33,8 +33,5 @@ const styles = {
       borderTop: `1px solid ${theme.colors.atmo2}`,
       padding: 16,
     }),
-    loaderDisplay: css({
-      padding: "0 2px 0 2px"
-    }),
   };
   export default styles;

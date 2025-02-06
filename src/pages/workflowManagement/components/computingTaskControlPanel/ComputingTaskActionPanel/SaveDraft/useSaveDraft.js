@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useSelector, useDispatch } from 'react-redux';
 import { useTranslation } from "react-i18next";
-import { useSearchParams, useBlocker } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import { useMutation } from "@apollo/client";
 import {  ID } from "@core/constants";
 import { cleanInput } from "@core/utilities/clearInput";
@@ -30,10 +30,6 @@ const useSaveDraft = (props) => {
   const { t } = useTranslation();
   const dispatch = useDispatch();
   const taskInstanceId = searchParams?.get(ID);
-  const blocker = useBlocker(
-    ({ currentLocation, nextLocation }) =>
-      isDirty && currentLocation.pathname !== nextLocation.pathname
-  );
 
   // useEffect to call saveDraft function on auto triggerSaveControl Panel 
   useEffect(() => {
@@ -46,13 +42,13 @@ const useSaveDraft = (props) => {
 
 
   // saveApi call
-  const saveApiHandler = async (shouldDisplayToastMessage = true) => {
+  const saveApiHandler = (shouldDisplayToastMessage = true) => {
     setButtonLoader(true);
     props.setIsDiscard(false);
     const isTSE_Node = controlPanelType === "tseControlPanel"
     let cleanedInputData = cleanInput(JSON.parse(JSON.stringify(inputJsonb)), false, inputMetadata);
     const inputTSEDataModel = isTSE_Node ? cleanedInputData : null; 
-    return await updateDraftData({
+    updateDraftData({
       variables: {
         task_instance_id: taskInstanceId,
         workspace_id: workSpaceId,
@@ -91,19 +87,17 @@ const useSaveDraft = (props) => {
 
 
   // Save draft data
-  const handleSaveDraftClick = async (shouldDisplayToastMessage = true) => {
-    props.checkIsValid(false);
-    dispatch(setControlPanelStatus(false));
-  
+  const handleSaveDraftClick = (shouldDisplayToastMessage = true) => {
+      props.checkIsValid(false);
+      saveApiHandler(shouldDisplayToastMessage);
+      dispatch(setControlPanelStatus(false));
     if (outputToggle) {
-      setOutputToggle(false); // Setting outputToggle to false if it's true
+      setOutputToggle(false);  //seting outputToggle to false if it's true
     }
-  
-    return await saveApiHandler(shouldDisplayToastMessage);
   };
 
   return {
-    handleSaveDraftClick, isDirty, buttonLoader, initInputValues, blocker
+    handleSaveDraftClick, isDirty, buttonLoader, initInputValues
   }
 
 };

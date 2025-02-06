@@ -30,67 +30,89 @@ const getOperatingPoint = (parameterKey)=>{
   return null;
 }
 
-// Common function to reset selectedNode state
-const getDefaultSelectedNode = () => ({
-  latestVersionAvailable: "",
-  Input: {
-    IsInputDirty: false,
-    Input_jsonb: {},
-    default_Value: {},
-    initInputValues: {},
-    initOutputValue: {},
-    isInputsHasAnyValidationErrors: false,
-  },
-  Output: {},
-  InputMetadata: {
-    aliases: {},
-    vectorGeneratorSource: {
-      [DEFAULTVECTORTABNAME]: {},
-    },
-    formulas: {
-      variables: [],
-      SIPL: {},
-      LIPL: {},
-    },
-  },
-  nodeStatus: "",
-  OutputToggle: false,
-  PreviousOutput: {},
-  OutputCopy: {},
-  additional_configuration: {},
-  taskDetails: {},
-  isVectorValidationRequired: false,
-});
-
-const getDefaultWorkspace = () => ({
-  Nodes: [],
-  Edges: [],
-  stageName: null,
-  study_id: null,
-  workspaceId: null,
-  viewport: {},
-  nextNodeId: 1,
-});
-
 const initialState = {
   IsBannerSettingDirty: false,
   OperatingPoint: null,
   shouldTriggerCalculation: false,
   selectedProject: null,
+  selectedStudy: null,
+  selectedDropDownVersion: "",
+  showVersionPopup: false,
   majorVersion: null,
+  stages: [],
+  selectedVersion: null,
+  versionClose: false,
   workspaceId: null,
   isPublished: false,
+  getNextNodeId: "",
+  isCanvasDirty: true,
   confirmtionModalPopup: null,
   stationData:[],
   canvas: {
-    workSpace: getDefaultWorkspace(),
+    workSpace: {
+      Nodes: [],
+      Edges: [],
+      stageName: null,
+      study_id: null,
+      workspaceId: null,
+      viewport: {},
+      nextNodeId: 1,
+    },
     selectedTextNode: null,
-    selectedNode: getDefaultSelectedNode(),
+    selectedNode: {
+      latestVersionAvailable: "",
+      recalculationNeeded: false,
+      triggerSaveControlPanel: false,
+      nodeDetails: {},
+      Input: {
+        IsInputDirty: false,
+        isAggregatorPanelDirty: false,
+        isInputsHasAnyValidationErrors: false,
+        Input_jsonb: {},
+        default_Value: {},
+        numberOfFiles: 0
+      },
+      Output: {},
+      InputMetadata: {
+        vectorGeneratorSource: {
+          [DEFAULTVECTORTABNAME]: {},
+        },
+        formulas: {
+          variables: [],
+          SIPL: {},
+          LIPL: {},
+        },
+      },
+      nodeStatus: "",
+      OutputToggle: false,
+      PreviousOutput: {},
+      OutputCopy: {},
+      panelNavigationData:[],
+      possibleSources: {},
+      taskDetails: {},
+      isVectorValidationRequired: false,
+      showOutputToggle: false
+    },
     textNode: {
       fontSize: "",
       textValue: "",
     },
   },
+  copiedNodeId: null,
+  copiedTextId: null,
+  initialClickedData: {
+    isDrawerClicked: false,
+    isTextLabelClicked: false,
+    isStageClicked: false,
+    isNodeClicked: false,
+    isStudyClicked: false,
+    isNodeRightClicked: false,
+    isIntregtorClick: false,
+    isAggregatorPanel: false,
+  },
+  contextPosition: {},
+  nodeContextStatus: false,
+  paneContextStatus: false,
   setNavigationNode: {},
   setAggrigatorPannelState:null,
   selectedNodeId:"",
@@ -529,8 +551,38 @@ export const workspaceSlice = createSlice({
       state.canvas.selectedNode.Input.isInputsHasAnyValidationErrors =
         hasAnyError;
     },
-    resetSelectedNode: (state) => {
-      Object.assign(state.canvas.selectedNode, getDefaultSelectedNode());
+    resetSelectedNode: (state, action) => {
+      state.canvas.selectedNode = {
+        ...state.canvas.selectedNode,
+        latestVersionAvailable:"",
+        Input: {
+          IsInputDirty: false,
+          Input_jsonb: {},
+          default_Value: {},
+          initInputValues: {},
+          initOutputValue:{},
+          isInputsHasAnyValidationErrors: false,
+        },
+        Output: {},
+        InputMetadata: {
+          aliases: {},
+          vectorGeneratorSource: {
+            [DEFAULTVECTORTABNAME]: {},
+          },
+          formulas: {
+            variables: [],
+            SIPL: {},
+            LIPL: {},
+          },
+        },
+        nodeStatus: "",
+        OutputToggle: false,
+        PreviousOutput: {},
+        OutputCopy: {},
+        additional_configuration: {},
+        taskDetails: {},
+        isVectorValidationRequired: false
+      };
     },
     setWorkSpaceData: (state, action) => {
       const {
@@ -715,16 +767,6 @@ export const workspaceSlice = createSlice({
     setInFileValue: (state, action) => {
       state.canvas.selectedNode.Input.IsInputDirty = true;
       state.canvas.selectedNode.Input.initInputValues.in_files.value = action.payload;
-    },
-    cleanupWorkspaceState: (state) => {
-      state.isTaskUpgradeInProgress = false;
-      state.isPanelOpen = false;
-      state.isPublished = false;
-      state.nodeStatusObject = {};
-      state.nodeMetaStatus = {};
-      state.canvas.selectedNode = getDefaultSelectedNode(); // This resets the selectedNode state and task related data
-      state.canvas.workSpace = getDefaultWorkspace();
-      state.nodeDeletedSourcesMap = {};
     }
   },
 });
@@ -790,7 +832,6 @@ export const {
   setBatchUpgradeProgress,
   setInFileValue,
   updateNodeMetaStatus,
-  cleanupWorkspaceState,
   updateNodeDeletedSourcesMap,
   resetNodeDeletedSourcesMap
 } = workspaceSlice.actions;
