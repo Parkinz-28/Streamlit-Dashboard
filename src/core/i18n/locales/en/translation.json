@@ -542,6 +542,7 @@
     "SaveDraft": "Save Draft",
     "Cancel": "Cancel",
     "SubmitBtnLabel": "Submit",
+    "ContinueEditingButton": "ContinueEditingButton",
     "CreateBinding": "Create Binding",
     "CreateBindings": "Create Bindings",
     "CancelBtnLabel": "Cancel",

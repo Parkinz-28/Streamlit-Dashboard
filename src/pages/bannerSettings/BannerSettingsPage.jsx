@@ -18,7 +18,6 @@ import { Info } from "@hitachivantara/uikit-react-icons";
 import { parseStatus, parseStatusMessage } from "@pages/Utilities/banner.utils";
 import { DEFAULT } from "@core/constants";
 import { css } from "@emotion/css";
-import useConfirmationService from "@core/utilities/useConfirmationService";
 
 const BannerSettingsPage = (props) => {
   const {
@@ -244,8 +243,6 @@ const BannerSettingsPage = (props) => {
   };
   const classes = styles;
 
-  const { displayCannotSaveConfirmation } = useConfirmationService();
-
   return (
     <>
       {loading ? (
@@ -400,12 +397,6 @@ const BannerSettingsPage = (props) => {
               </div>
             </div>
           </form>
-          {blocker.state === "blocked" ? (
-            displayCannotSaveConfirmation({
-              message: "Global.DirtyWarningMsg", onSubmitCallBackFn: handleDiscardConfirmation,
-              onCloseCallBackFn: () => { blocker.reset() }
-            })
-          ) : null}
         </div>
       )}
     </>

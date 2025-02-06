@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { useForm, useFieldArray, useController } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
@@ -60,6 +60,15 @@ const GeneralSettingsPage = () => {
   );
 
   const { displayCannotSaveConfirmation } = useConfirmationService();
+
+  useEffect(() => { 
+    blocker.state === "blocked" ? (
+      displayCannotSaveConfirmation({
+        message: "Global.DirtyWarningMsg", onSubmitCallBackFn: handleDiscardConfirmation,
+        onCloseCallBackFn: () => { blocker.reset() }
+      })
+    ) : null
+  }, [blocker.state]);
 
   const controllerName = {
     siteTitle: "siteTitle",
@@ -231,12 +240,6 @@ const GeneralSettingsPage = () => {
               control={control}
             />
           </form>
-          {blocker.state === "blocked" ? (
-            displayCannotSaveConfirmation({
-              message: "Global.DirtyWarningMsg", onSubmitCallBackFn: handleDiscardConfirmation,
-              onCloseCallBackFn: () => { blocker.reset() }
-            })
-          ) : null}
         </HvContainer>
       )}
     </>

@@ -13,6 +13,7 @@ import { useNavigate, useBlocker } from "react-router-dom";
 import ROUTECONSTANT from "@core/routeConstants";
 import { convertYYYMMDDFormat, convertTime, formatEndTime } from "@pages/Utilities/banner.utils";
 import { setBannerPageDirty } from "@pages/workflowManagement/components/store/workspaceSlice";
+import useConfirmationService from "@core/utilities/useConfirmationService";
 
 const useBannerSettings = () => {
   const { t } = useTranslation();
@@ -26,6 +27,7 @@ const useBannerSettings = () => {
   const dispatch = useDispatch();
   const Navigate = useNavigate();
   const { displaySuccessSnackBar, displayErrorSnackBar } = useSnackBarService();
+  const { displayCannotSaveConfirmation } = useConfirmationService();
 
   const [getBannerDetails, { loading: loadingDetails }] = useLazyQuery(GET_BANNER, { fetchPolicy: 'no-cache' });
   const [getBannerType, { loading: loadingType }] = useLazyQuery(GET_BANNER_TYPE, { fetchPolicy: 'no-cache' });
@@ -63,11 +65,20 @@ const useBannerSettings = () => {
   }, [isBannerDirty]);
 
   useEffect(() => {
+    blocker.state === "blocked" ? (
+      displayCannotSaveConfirmation({
+        message: "Global.DirtyWarningMsg", onSubmitCallBackFn: handleDiscardConfirmation,
+        onCloseCallBackFn: () => { blocker.reset() }
+      })
+    ) : null
+  }, [blocker.state]);
+
+  useEffect(() => {
     return () => {
       // do clean up dispatches here
       dispatch(setBannerPageDirty(false));
     } 
-  })
+  }, [])
 
   // function to check for dirty and display popup when user tries to refresh page
   const handleLeavePage = (e) => {

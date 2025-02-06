@@ -42,6 +42,7 @@ import { setUpdatePullClicked } from "@pages/workflowManagement/workspaceManagem
 import { css } from '@emotion/css';
 import useConfirmationService from "@core/utilities/useConfirmationService";
 import { defaultAppStyles } from "@core/themes/defaultAppStyles";
+import useSnackBarService from "@core/utilities/useSnackBarService";
 
 const styles = {
   panelHeader: css({
@@ -170,6 +171,7 @@ blocker
   const { t } = useTranslation();
   const classes = styles;
   const dispatch = useDispatch();
+  const { displayErrorSnackBar } = useSnackBarService();
   const appStyles = defaultAppStyles;
   const isInputsHasAnyValidationErrors = useSelector(state => state.gatorStore.isInputsHasAnyValidationErrors);
   const selectedTaskNodeDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.nodeDetails);
@@ -234,6 +236,16 @@ blocker
 
   // invoke the query to get the modified status
   useEffect(() => {getModifiedStatus()}, [readOnly || updateModifiedTag]);
+
+  useEffect(() => {
+    blocker.state === "blocked" ? (
+      displaySaveConfirmation({
+        message: t("SnackBar.StandardizeGatorConfirmationPopup"), onSubmitCallBackFn: () => { handleDiscardConfirmation() }, onSaveCallBackFn: handleSaveConfirmation,
+        onCloseCallBackFn: () => { blocker.reset() }
+      })
+    ) : null
+  }, [blocker.state]);
+
   // helper fn that checks data returned by query to see if data model is modified or not
   const isModifiedDataModel = () => {
     if (!data) { return false }
@@ -385,7 +397,8 @@ blocker
         blocker.proceed()
       }
     } catch (error) {
-      blocker.reset();
+      // Added this if the Save fails
+      displayErrorSnackBar(t("SnackBar.failedSaveDraftMessage"));
     }
   };
 
@@ -613,12 +626,6 @@ blocker
           </HvButton>
         </HvTooltip>
         </div>
-        {blocker.state === "blocked" ? (
-          displaySaveConfirmation({
-            message: t("SnackBar.StandardizeGatorConfirmationPopup"), onSubmitCallBackFn: () => { handleDiscardConfirmation() }, onSaveCallBackFn: handleSaveConfirmation,
-            onCloseCallBackFn: () => { blocker.reset() }
-          })
-        ) : null}
       </div>
       {openNewDataView && pulledStatus === integratorStatus.Outdated &&
         <NewDataDialogView

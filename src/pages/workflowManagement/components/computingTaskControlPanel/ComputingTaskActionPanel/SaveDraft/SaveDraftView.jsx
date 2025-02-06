@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useTranslation } from "react-i18next";
 import { HvLoading } from "@hitachivantara/uikit-react-core";
 import { Save } from "@hitachivantara/uikit-react-icons";
@@ -10,6 +10,7 @@ import useConfirmationService from "@core/utilities/useConfirmationService";
 import { resetAutoSaveDraft } from "./../../../store/workspaceSlice";
 import { useDispatch } from 'react-redux';
 import { closeAutoBind  } from '@components/dataModel/autoBind/store/autoBindSlice';
+import useSnackBarService from "@core/utilities/useSnackBarService";
 
 const styles = {
   loaderDisplay: css({
@@ -28,6 +29,17 @@ const SaveDraftView = (props) => {
     blocker
   } = useSaveDraft(props);
 
+  const { displayErrorSnackBar } = useSnackBarService();
+
+  useEffect(() => {
+    blocker.state === "blocked" ? (
+      displaySaveConfirmation({
+        message: t("SnackBar.StandardizeConfirmationPopup"), onSubmitCallBackFn: () => { handleConfirmationWindow() }, onSaveCallBackFn: onSaveButtonClicked,
+        onCloseCallBackFn: () => { blocker.reset() }
+      })
+    ) : null
+  }, [blocker.state]);
+
   const { displaySaveConfirmation } = useConfirmationService();
   const dispatch = useDispatch();
 
@@ -45,7 +57,8 @@ const SaveDraftView = (props) => {
       }
     } 
     catch (error) {
-      blocker.reset();
+      // Added this if the Save fails
+      displayErrorSnackBar(t("SnackBar.failedSaveDraftMessage"))
     }
   };
 
@@ -69,12 +82,6 @@ const SaveDraftView = (props) => {
       >
         {!buttonLoader && t("Buttons.SaveDraft")}
       </HvButtonWrapper>
-      {blocker.state === "blocked" ? (
-        displaySaveConfirmation({
-          message: t("SnackBar.StandardizeConfirmationPopup"), onSubmitCallBackFn: () => { handleConfirmationWindow() }, onSaveCallBackFn: onSaveButtonClicked,
-          onCloseCallBackFn: () => { blocker.reset() }
-        })
-      ) : null}
     </>
   );
 };

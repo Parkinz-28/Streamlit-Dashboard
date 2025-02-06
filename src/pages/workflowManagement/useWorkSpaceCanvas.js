@@ -1732,9 +1732,6 @@ const useWorkSpaceCanvas = () => {
                 Navigate(`/${ROUTECONSTANT.ProjectLanding}/${urlProjectId}`);
                 resetDefaults();
             } 
-            // else if(workSpaceSliceInfo.projectIconClick){
-            //     Navigate(`/${ROUTECONSTANT.PROJECT}`)
-            // }
         } else {
             hideAndResetCPData();
             if (studyOrStageLabel === STUDY) {
