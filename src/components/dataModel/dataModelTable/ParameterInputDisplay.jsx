@@ -464,6 +464,7 @@ function ParameterInputDisplay(props) {
         onEdit={onEditBindingHandler}
         onDelete={onDeleteBindingHandler}
         displayEdit={displayEdit}
+        disablePortal={true}
       />}
       {openArrester && (
         <ArresterTable
