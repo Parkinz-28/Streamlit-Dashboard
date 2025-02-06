@@ -13,7 +13,7 @@ import {
   CONTROL_PANEL_ID
 } from "@core/constants";
 import { ICONS } from "@assets/icons/icons";
-import { convertBindingValueToString } from "@core/utilities/misc";
+import { convertBindingValueToString, sourceNodeDetails } from "@core/utilities/misc";
 import { getAliasesData } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
 import { useSearchParams } from 'react-router-dom';
 import { setSelectedNodeDetails,setControlPanelDirty } from "@pages/workflowManagement/components/store/workspaceSlice";
@@ -83,7 +83,6 @@ function BindingCellRender({
   getBindingStyle,
   getEmptyBoundedValueStyle,
   handleBindingRightClick,
-  sourceNodeDetails,
   anchorEl,
   setAnchorEl,
   setOpenDataBindingDialog,
@@ -99,6 +98,7 @@ function BindingCellRender({
   const data = useSelector((state) => state.gatorStore.gatorDataValues ? state.gatorStore.gatorDataValues[cellKey] : null);
   const inputMetaDataDetails = useSelector((state) => state.gatorStore.InputMetadata);
   const isAggregatorPanelDirtyRef = useSelectorRef((state) => state.gatorStore.IsAggreInputDirty);
+  const workSpaceNodes = useSelector((state) => state.workspaceStore.canvas.workSpace.Nodes);
 
   const onEditBindingHandler = () => {
     setOpenDataBindingDialog(true);
@@ -106,7 +106,7 @@ function BindingCellRender({
 
   //get the completed bounded path
   const boundedPath = (item) => {
-    const result = sourceNodeDetails(item);
+    const result = sourceNodeDetails(item, workSpaceNodes, inputMetaDataDetails);
     const aliaseData = getAliasesData(item?.value, inputMetaDataDetails);
 
     const value = convertBindingValueToString(aliaseData?.sourceValue);
@@ -139,7 +139,7 @@ function BindingCellRender({
   };
 
   const handleBindValueNavigation = (e, item) => {
-      const selectedNodeData = sourceNodeDetails(item);
+      const selectedNodeData = sourceNodeDetails(item, workSpaceNodes, inputMetaDataDetails);
 
       if (isAggregatorPanelDirtyRef.current) {
           displayDefaultConfirmation({
@@ -231,7 +231,6 @@ BindingCellRender.propTypes = {
   getBindingStyle: PropTypes.func,
   getEmptyBoundedValueStyle: PropTypes.func,
   handleBindingRightClick: PropTypes.func,
-  sourceNodeDetails: PropTypes.func,
   anchorEl: PropTypes.object,
   setAnchorEl: PropTypes.func,
   setOpenDataBindingDialog: PropTypes.func,

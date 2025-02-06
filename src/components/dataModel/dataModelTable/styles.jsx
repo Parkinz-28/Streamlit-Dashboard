@@ -7,12 +7,6 @@ const styles = {
     height: "32px",
     alignItems: "center",
     borderBottom: `1px solid ${theme.colors.atmo4}`,
-    "&[data-error='true']": {
-      background: theme.colors.negative_20,
-      "& .HvBaseDropdown-header": {
-        backgroundColor: theme.colors.negative_20,
-      },
-    },
     "&[data-error='false']": {
       "&:hover": {
         cursor: "pointer",
@@ -803,6 +797,35 @@ const styles = {
   }),
   dropdownBindIcon: css({
     width: "55px"
+  }),
+  bindedCheckbox: css({
+    backgroundColor: theme.colors.neutral_20,
+    "& .HvBaseCheckBox-root svg": {
+      backgroundColor: theme.colors.neutral_20,
+      border: `2px solid ${theme.colors.primary}`,
+    }
+  }),
+  truthyCheckbox: css({
+    "& .HvBaseCheckBox-root svg": {
+      color: theme.colors.primary
+    }
+  }),
+  falsyCheckbox: css({
+    "& .HvBaseCheckBox-root svg": {
+      color: theme.colors.neutral_20
+    }
+  }),
+  checkBoxBindingStyle: css({
+    width: "32px",
+    display: "flex",
+    height: "32px",
+    background: theme.colors.neutral_20, 
+    justifyContent: "center"
+  }),
+  bindedDropdown: css({
+    "& .HvBaseDropdown-headerDisabled": {
+      background: theme.colors.neutral_20, 
+    },
   })
 };
 

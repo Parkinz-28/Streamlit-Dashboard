@@ -67,6 +67,7 @@ const metaDataService = (inputMetaData) => {
     }
 
     const validatedParamValue =
+      typeof sourceParamValue === "boolean" ||
       isNaN(sourceParamValue) ||
       sourceParamValue?.includes(",") ||
       sourceParamValue?.includes(";")

@@ -225,7 +225,7 @@ const ExportCanvas = (props) => {
               </HvTypography>
               <>{showAlertMsg ? <HvWarningText isVisible={true}>{t("Export.SelectAtLeastOneNode")}</HvWarningText> : null}</>
               {nodeDetails?.fn_get_saved_nodes_details?.slice().sort((e1, e2) => e1?.node_name?.trim().localeCompare(e2?.node_name, "en", { numeric: true })).map((item) => {
-                const isCheckedAndDisabled = item?.execution_status === UNINITIALISED || item?.task?.additional_configuration?.IsFileProcessor;
+                const isCheckedAndDisabled = item?.execution_status === UNINITIALISED || item?.task?.additional_configuration?.exportsDisabled;
                 return (
                   <div>
                     <HvCheckBox

@@ -268,7 +268,6 @@ function ParameterInputDisplay(props) {
               )
             }
           >
-            <></>
             <HvTypographyWrapper {...AccessData.inputPanelAccess} accessType={AccessType.enablement}
               variant="link"
               onContextMenu={(event) => {

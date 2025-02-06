@@ -497,6 +497,16 @@ export const getValidationRuleErrors = (selectedNode, item, isVectorValidationRe
     }
   }
 
+  // We are adding below check for Dropdown implicitly because we will not be having validation_rules for Dropdown
+  if (item?.ui_type === "Dropdown" && !(item.options.includes(item?.value))) {
+    errors = [...errors, ERRORS_MESSAGES?.Required];
+  }
+
+  // We are adding below check for Checkbox implicitly because we will not be having validation_rules for Checkbox
+  if (item?.ui_type === "Checkbox" && ((item.value ?? "").toString().length === 0 || item.value === "null")) {
+    errors = [...errors, ERRORS_MESSAGES?.Required];
+  }
+
   if (item.validation_rules && item.validation_rules.length) {
     for (let errorRule of item.validation_rules) {
       switch (errorRule.type) {
