@@ -44,7 +44,6 @@ import {
     RECALCULATE,
 } from "@core/constants";
 import {
-    setProjectIconClick,
     setCanvasInstance,
     setShowVersionPopup,
     setSelectedDropdownVersion,
@@ -55,12 +54,11 @@ import {
     setWorkSpaceChangesDoneBy,
     setReleaseNotesAndOutputStatus,
     setUpdatePullClicked,
-    onHomeClicked,
     setIsStudyClicked,
     setIsPublishButtonClicked,
     setIsDashboardButtonClicked,
     setInvalidTaskDuplicateNodes,
-    setPublishDialog
+    cleanupWorkspaceManagementState,  
 } from "@pages/workflowManagement/workspaceManagementSlice";
 import ROUTECONSTANT from "@core/routeConstants";
 import useSnackBarService from "@core/utilities/useSnackBarService";
@@ -69,7 +67,7 @@ import { GET_PROJECT_SELECTED_STUDIES, GET_PROJECT_NAME, GET_WORKSPACE_DETAIL, G
     from "@core/services/dataService/workSpace/queries.js";
 import { UPDATE_TIME_SUBSCRIPTION, CONTEXT_UPDATE_STATUS, GET_EDGES, TASK_UPGRADE_PROGRESS, GET_NODE_STATUS_ID, GET_DELETED_SOURCES_TASK } from "@core/services/dataService/workSpace/subscription";
 import { displayTemplates, loadSelectedStudies, resetTemplates, updateSelectedStudyId, cancelTemplate } from "@components/predefinedTemplates/store/predefinedTemplatesSlice.js";
-import { setSelectedNodeDetails, setWorkSpaceData, setControlPanelDirty, addingNodeToWorkspace, setInitialNodesData, confirmtionModalPopup, updateIsPublished, updateNavigationNodeDetails, setselectedNodeId, setArresterError, loadProjectDetails, setStationData, setOpenOutdatedContextPopup, controlPanelOpen, controlPanelClose, resetSelectedNode, setPossibleSources, initiateCalculation, resetCalculationTrigger, resetNodeStatusObject, setOutdatePopup, setIsTaskUpgradeInProgress, setBatchUpgradeProgress, setIsContextOutdated, updateNodeStatusObject, updateNodeMetaStatus, updateNodeDeletedSourcesMap, resetNodeDeletedSourcesMap } from "./components/store/workspaceSlice";
+import { setSelectedNodeDetails, setWorkSpaceData, setControlPanelDirty, addingNodeToWorkspace, setInitialNodesData, confirmtionModalPopup, updateIsPublished, updateNavigationNodeDetails, setselectedNodeId, setArresterError, loadProjectDetails, setStationData, setOpenOutdatedContextPopup, controlPanelOpen, controlPanelClose, resetSelectedNode, setPossibleSources, initiateCalculation, resetCalculationTrigger, resetNodeStatusObject, setOutdatePopup, setIsTaskUpgradeInProgress, setBatchUpgradeProgress, setIsContextOutdated, updateNodeStatusObject, updateNodeMetaStatus, updateNodeDeletedSourcesMap, resetNodeDeletedSourcesMap, cleanupWorkspaceState } from "./components/store/workspaceSlice";
 import { setAggregatorPanelDirty } from '@pages/workflowManagement/components/gatorTaskControlPanel/store/gatorSlice';
 
 import { GET_USER_ROLE_PRIVILEGES } from "@core/services/dataService/role/queries";
@@ -645,21 +643,6 @@ const useWorkSpaceCanvas = () => {
         e.returnValue = confirmationMessage;
         return confirmationMessage;
     };
-
-    useEffect(() => {
-        if (
-            workSpaceSliceInfo.projectIconClick &&
-            workSpaceSliceInfo.isControlPanelChangesSaved &&
-            !workspaceOutdated
-        ) {
-
-            displayDefaultConfirmation({ message: "WorkSpace.UnSavedCanvas", onSubmitCallBackFn: () => { handleSaveConfirmation(); }, onCloseCallBackFn: () => { confirmationDialogClose(); } });
-
-        }
-    }, [
-        workSpaceSliceInfo.projectIconClick
-    ]);
-
 
     const validProjectIDs = projectId?.project?.map(e => (e?.project_id?.toString()));
     useEffect(() => {
@@ -1748,9 +1731,7 @@ const useWorkSpaceCanvas = () => {
             } else if(workSpaceSliceInfo.isDashboardButtonClicked) {
                 Navigate(`/${ROUTECONSTANT.ProjectLanding}/${urlProjectId}`);
                 resetDefaults();
-            } else if(workSpaceSliceInfo.projectIconClick){
-                Navigate(`/${ROUTECONSTANT.PROJECT}`)
-            }
+            } 
         } else {
             hideAndResetCPData();
             if (studyOrStageLabel === STUDY) {
@@ -1770,17 +1751,10 @@ const useWorkSpaceCanvas = () => {
                 dispatch(controlPanelClose());
             }
         }
-        if (workSpaceSliceInfo.projectIconClick) {
-            Navigate(`/${ROUTECONSTANT.PROJECT}`);
-        }
-        dispatch(setProjectIconClick(false));
         hideAndResetCPData();
     };
     // handle cancel confirmation Dialog Close and refetch the workspace details
     const confirmationDialogClose = () => {
-        if (workSpaceSliceInfo.projectIconClick) {
-            dispatch(setProjectIconClick(false));
-        }
         dispatch(setIsDashboardButtonClicked(false));
         dispatch(setIsPublishButtonClicked(false));
         dispatch(setIsStudyClicked(false));
@@ -1938,19 +1912,16 @@ const useWorkSpaceCanvas = () => {
         }
     }
 
-    const redirectToHome = () => {
-        dispatch(onHomeClicked(true));
-      };
-
-      useEffect(() => {
-        return () => {
-           // do clean up dispatches here
-           dispatch(setPublishDialog(false))
-           dispatch(resetNodeDeletedSourcesMap());
-           dispatch(setIsTaskUpgradeInProgress(false));
-           dispatch(setBatchUpgradeProgress(""));
-        }
-     }, []);
+    useEffect(() => {
+      return () => {
+          // do clean up dispatches here
+          dispatch(cleanupWorkspaceManagementState());
+          dispatch(cleanupWorkspaceState());
+          dispatch(setAggregatorPanelDirty(false));
+          dispatch(displayTemplates(false));
+          sessionStorage.removeItem(SELECTED_VERSION);
+      }
+    }, []);
 
     return {
         reactFlowWrapper,
@@ -2023,7 +1994,6 @@ const useWorkSpaceCanvas = () => {
         allSelectedNodes,
         singleNodeSelectionRubberband,
         selectedNodeDetails,
-        redirectToHome,
         onNodeDragStop,
         onNodeDragStart,
         onSelectionDragStart,
