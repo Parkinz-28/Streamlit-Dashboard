@@ -137,7 +137,7 @@ const useWorkspaceHeader = (props) => {
         message: "Global.WorkspaceDirtyWarningMsg", onSubmitCallBackFn: () => {
           dispatch(setIsStudyClicked(true));
           if (data?.study_id !== props.studyId) {
-           handleChangeInStudy(data);
+            handleChangeInStudy(data);
             handleCommonConfirmation();
           }
        }
