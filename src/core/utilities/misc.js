@@ -244,3 +244,21 @@ export const getSourceParameterDetails = (data, selectedTaskDetails, valueType) 
     };
   });
 };
+
+export const downloadSasUrl = (res, e) => {
+  const sasUrl = res;
+  const link = document.createElement("a");
+  link.href = sasUrl;
+  link.download = "";
+
+  //appending link to currentTarget and downloading
+  if (e) {
+    e.target.appendChild(link);
+    link.click();
+    e.target.removeChild(link);
+  } else {
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  }
+};

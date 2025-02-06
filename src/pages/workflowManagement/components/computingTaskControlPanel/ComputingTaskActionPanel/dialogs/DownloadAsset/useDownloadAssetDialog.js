@@ -11,11 +11,12 @@ import postDownloadAssetRequest from "@core/services/executionService/downloadAs
 import { utilityServiceApiRequest } from "@core/services/authService/authConfig";
 import { getToken } from "@core/services/authService/authService";
 import useSnackBarService from "@core/utilities/useSnackBarService";
+import { downloadSasUrl } from "@core/utilities/misc";
 
 const useDownloadAssetDialog = (props) => {
     const { instance } = useMsal();
     const { t } = useTranslation();
-    const { displayErrorSnackBar } = useSnackBarService();
+    const { displayErrorSnackBar, displaySuccessSnackBar } = useSnackBarService();
     const [searchParams] = useSearchParams();
     const [assetList, setAssetList] = useState([]);
     const [selectedAssets, setSelectedAssets] = useState([]);
@@ -63,10 +64,18 @@ const useDownloadAssetDialog = (props) => {
             const token = data?.accessToken;
             postDownloadAssetRequest(token, payload)
                 .then((res) => {
+                    const { isBackgroundRequest, fileDownloadUrl } = res || {};
+                    if (!isBackgroundRequest && fileDownloadUrl) {
+                        downloadSasUrl(fileDownloadUrl);
+                    } else if (isBackgroundRequest) {
+                        displaySuccessSnackBar(t("SnackBar.DownloadRequestProcessing"));
+                        onDownloadCloseClick();
+                        return;
+                    }
                     const fileName = payload?.fileNames;
                     if (res) {
                         if (fileName.length === 1) {
-                            FileDownload(res.data, fileName);
+                            FileDownload(res.data, fileName[0]?.name);
                             setIsLoading(false);
                         }
                         else {
