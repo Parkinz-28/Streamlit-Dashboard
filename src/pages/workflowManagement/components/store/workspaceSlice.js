@@ -23,7 +23,6 @@ import { convertBindingValueToString } from "@core/utilities/misc";
 import { isDimensionsAllowed } from "@core/utilities/dataModelUtilities";
 import { wrapAlias } from "@core/utilities/metaDataUtilities";
 import { taskExecutionStatus } from "@core/enums";
-import { produce } from "immer";
 
 const ctlOperatingPoint = [PARAMETER_KEY_MAX,PARAMETER_KEY_MIN,PARAMETER_KEY_STEP,PARAMETER_KEY_Q,PARAMETER_KEY_P];
 const getOperatingPoint = (parameterKey)=>{
@@ -532,11 +531,9 @@ export const workspaceSlice = createSlice({
       state.canvas.selectedNode.Input.isInputsHasAnyValidationErrors =
         hasAnyError;
     },
-    // Using immer's produce() to safely update selectedNode
-    // produce() creates a draft copy, allowing direct modifications while maintaining immutability
-    resetSelectedNode: produce((draftState) => {
-      Object.assign(draftState.canvas.selectedNode, getDefaultSelectedNode());
-    }),
+    resetSelectedNode: (state) => {
+      Object.assign(state.canvas.selectedNode, getDefaultSelectedNode());
+    },
     setWorkSpaceData: (state, action) => {
       const {
         Nodes,
@@ -729,6 +726,7 @@ export const workspaceSlice = createSlice({
       state.nodeMetaStatus = {};
       state.canvas.selectedNode = getDefaultSelectedNode(); // This resets the selectedNode state and task related data
       state.canvas.workSpace = getDefaultWorkspace();
+      state.nodeDeletedSourcesMap = {};
     }
   },
 });
