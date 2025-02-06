@@ -120,7 +120,7 @@ function CalculateButton(props) {
     return message;
   };
 
-  const exportToCSVRender = additionalConfigurationDetails?.IsFileProcessor ? [] : [{
+  const exportToCSVRender = additionalConfigurationDetails?.exportsDisabled ? [] : [{
     label: t("ControlPanel.ExportToCSV"),
     name: EXPORT_TO_CSV,
     disabled: executionStatus === taskExecutionStatus.Failed,
