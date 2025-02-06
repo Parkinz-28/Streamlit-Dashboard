@@ -2,7 +2,6 @@ import { createSlice } from "@reduxjs/toolkit";
 import { OUTDATED, CURRENT } from "@core/constants";
 
 const initialState = {
-  //projectIconClick: false,
   isControlPanelChangesSaved: false,
   workSpaceId: "",
   reactFlowInstance: {},
@@ -66,9 +65,6 @@ export const workspaceManagementSlice = createSlice({
     setWorkSpaceChangesDoneBy: (state,action) => {
        state.workspaceChangesDoneBy = action.payload
     }, 
-    // setProjectIconClick: (state, action) => {
-    //   state.projectIconClick = action.payload;
-    // },
     setControlPanelStatus: (state, action) => {
       state.isControlPanelChangesSaved = action.payload;
     },

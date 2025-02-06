@@ -82,7 +82,7 @@ const useProjectManagement = () => {
   const selectedParam = param[1] === ROUTECONSTANT.PROJECT ? t("Projects.Projects") : ARCHIVED_PROJECTS;
   const [selectProjectTypeOption, setProjectTypeSelectOption] = useState(selectedParam);
   
-  // use this as a cleanup function
+  // use this as onMount
   useEffect(() => {
     resetFilters();
     setProjectTypeSelectOption(selectedParam);

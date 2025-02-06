@@ -1918,13 +1918,12 @@ const useWorkSpaceCanvas = () => {
     useEffect(() => {
       return () => {
           // do clean up dispatches here
-          dispatch(setPublishDialog(false))
-          dispatch(resetNodeDeletedSourcesMap());
           dispatch(cleanupWorkspaceManagementState());
           dispatch(cleanupWorkspaceState());
           dispatch(setAggregatorPanelDirty(false));
           dispatch(displayTemplates(false));
           sessionStorage.removeItem(SELECTED_VERSION);
+          dispatch(resetNodeDeletedSourcesMap());
       }
     }, []);
 

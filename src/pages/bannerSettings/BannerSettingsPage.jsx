@@ -401,9 +401,11 @@ const BannerSettingsPage = (props) => {
             </div>
           </form>
           {blocker.state === "blocked" ? (
-            displayCannotSaveConfirmation({ message: "Global.DirtyWarningMsg", onSubmitCallBackFn: handleDiscardConfirmation ,
-            onCloseCallBackFn: () => { blocker.reset()}})
-      ) : null}
+            displayCannotSaveConfirmation({
+              message: "Global.DirtyWarningMsg", onSubmitCallBackFn: handleDiscardConfirmation,
+              onCloseCallBackFn: () => { blocker.reset() }
+            })
+          ) : null}
         </div>
       )}
     </>

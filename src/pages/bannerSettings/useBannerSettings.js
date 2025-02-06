@@ -286,21 +286,14 @@ const useBannerSettings = () => {
     });
   };
 
-  const handleSaveConfirmation = async () => {
-    await handleSubmit(onSubmit)();
-    blocker.proceed();
-  };
-
   const handleDiscardConfirmation = () => {
     blocker.proceed();
   }
 
-
-
   return {
     updatedBanner, loading, updatedTypes, controlerName, handleTypeChange,
     handleSwitch, handleTimeChange, inputBlur, onSubmit, handleSubmit, errors, bannerTextOnChange,
-    datePickerChange, control, blocker, handleSaveConfirmation, handleDiscardConfirmation
+    datePickerChange, control, blocker, handleDiscardConfirmation
   }
 }
 export default useBannerSettings;

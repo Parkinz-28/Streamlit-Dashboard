@@ -110,7 +110,6 @@ const WorkSpaceCanvas = (props) => {
         allSelectedNodes,
         singleNodeSelectionRubberband,
         onNodeDragStop,
-        // redirectToHome,
         onNodeDragStart,
         onSelectionDragStart,
         onSelectionDragStop,

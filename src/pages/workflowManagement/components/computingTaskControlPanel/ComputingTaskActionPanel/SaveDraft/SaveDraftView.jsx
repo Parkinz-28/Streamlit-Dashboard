@@ -67,12 +67,15 @@ const SaveDraftView = (props) => {
         aria-label="Save"
         onClick={handleSaveDraftClick}
       >
-       {!buttonLoader && t("Buttons.SaveDraft")}
+        {!buttonLoader && t("Buttons.SaveDraft")}
       </HvButtonWrapper>
-          {blocker.state === "blocked" ? (
-            displaySaveConfirmation({ message: t("SnackBar.StandardizeConfirmationPopup"), onSubmitCallBackFn: () => { handleConfirmationWindow()}, onSaveCallBackFn: onSaveButtonClicked,
-            onCloseCallBackFn: () => { blocker.reset()}})
-      ) : null}</>
+      {blocker.state === "blocked" ? (
+        displaySaveConfirmation({
+          message: t("SnackBar.StandardizeConfirmationPopup"), onSubmitCallBackFn: () => { handleConfirmationWindow() }, onSaveCallBackFn: onSaveButtonClicked,
+          onCloseCallBackFn: () => { blocker.reset() }
+        })
+      ) : null}
+    </>
   );
 };
 

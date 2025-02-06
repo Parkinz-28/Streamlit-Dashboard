@@ -232,9 +232,11 @@ const GeneralSettingsPage = () => {
             />
           </form>
           {blocker.state === "blocked" ? (
-            displayCannotSaveConfirmation({ message: "Global.DirtyWarningMsg", onSubmitCallBackFn: handleDiscardConfirmation ,
-            onCloseCallBackFn: () => { blocker.reset()}})
-      ) : null}
+            displayCannotSaveConfirmation({
+              message: "Global.DirtyWarningMsg", onSubmitCallBackFn: handleDiscardConfirmation,
+              onCloseCallBackFn: () => { blocker.reset() }
+            })
+          ) : null}
         </HvContainer>
       )}
     </>

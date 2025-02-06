@@ -614,9 +614,11 @@ blocker
         </HvTooltip>
         </div>
         {blocker.state === "blocked" ? (
-            displaySaveConfirmation({ message: t("SnackBar.StandardizeGatorConfirmationPopup"), onSubmitCallBackFn: () => { handleDiscardConfirmation() }, onSaveCallBackFn: handleSaveConfirmation,
-            onCloseCallBackFn: () => { blocker.reset()}})
-      ) : null}
+          displaySaveConfirmation({
+            message: t("SnackBar.StandardizeGatorConfirmationPopup"), onSubmitCallBackFn: () => { handleDiscardConfirmation() }, onSaveCallBackFn: handleSaveConfirmation,
+            onCloseCallBackFn: () => { blocker.reset() }
+          })
+        ) : null}
       </div>
       {openNewDataView && pulledStatus === integratorStatus.Outdated &&
         <NewDataDialogView

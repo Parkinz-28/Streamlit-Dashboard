@@ -40,7 +40,10 @@ const useConfirmation = () => {
       onSaveCallBackFn()
         .then(()=>{
           dispatch(closeConfirmation());
-        });
+        })
+        .catch(()=>{
+          setButtonLoader(false);
+        })
     }    
   }
     

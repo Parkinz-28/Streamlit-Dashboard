@@ -62,10 +62,10 @@ function TemplateHeader() {
 
   const classes = styles;
   const { t } = useTranslation();
-  const Navigate = useNavigate();
+  const navigate = useNavigate();
 
   const redirectToAllProject = () => {
-    Navigate(`/${ROUTECONSTANT.PROJECT}`);
+    navigate(`/${ROUTECONSTANT.PROJECT}`);
   };
 
 
