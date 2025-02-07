@@ -45,6 +45,7 @@ const DownloadFileNotification = ({ notification, markAsRead }) => {
         const token = data?.accessToken;
         const payload = {
           fullFilePath: notification?.zip_file_request?.zip_file_blob_filepath,
+          isZipFile: true,
         };
         getSASUrl(token, payload)
           .then((res) => {

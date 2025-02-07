@@ -59,14 +59,18 @@ const useDownloadAssetDialog = (props) => {
         setSelectedAssets(updatedSelectedAssets);
     };
 
-    const onDownloadClick = () => {
+    const onDownloadClick = (e) => {
         getToken(instance, utilityServiceApiRequest).then((data) => {
             const token = data?.accessToken;
             postDownloadAssetRequest(token, payload)
                 .then((res) => {
                     const { isBackgroundRequest, fileDownloadUrl } = res || {};
                     if (!isBackgroundRequest && fileDownloadUrl) {
+                        e.preventDefault(); // Prevent default anchor behavior
+                        e.stopPropagation(); // Prevent event bubbling
                         downloadSasUrl(fileDownloadUrl);
+                        setIsLoading(false);
+                        return
                     } else if (isBackgroundRequest) {
                         displaySuccessSnackBar(t("SnackBar.DownloadRequestProcessing"));
                         onDownloadCloseClick();

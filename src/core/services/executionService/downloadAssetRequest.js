@@ -5,23 +5,24 @@ const postDownloadAssetRequest = async (token, data) => {
   const headers = {
     'Content-Type': 'application/json',
     'Authorization': `Bearer ${token}`
-  }
+  };
   const instance = axios.post(url, data, {
     headers: headers,
     responseType: 'blob',
   });
 
   return instance.then(async res => {
-    const contentType = res.headers['content-type'];
+    // Check the content type of the response
+    const contentType = res?.headers['content-type'];
     if (contentType?.includes('application/json')) {
       // If the response is JSON, parse it
-      const text = await res.data;
+      const text = await res?.data?.text();
       return JSON.parse(text);
     }
     // Otherwise, return the blob response
     return res;
   });
-}
+};
 
 export default postDownloadAssetRequest;
 

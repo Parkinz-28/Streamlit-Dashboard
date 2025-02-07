@@ -130,10 +130,10 @@ const DownloadAssetDialog = (props) => {
             id="download"
             variant="primary"
             disabled={isLoading || selectedAssets.length == 0}
-            onClick={() => {
+            onClick={(e) => {
               if (!isLoading && selectedAssets.length > 0) {
                 setIsLoading(true);
-                onDownloadClick(selectedAssets[0]);
+                onDownloadClick(e);
               }
             }}
           >
