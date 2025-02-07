@@ -6,7 +6,7 @@ import { HvButton, HvTypography } from "@hitachivantara/uikit-react-core";
 import { AccessData } from "@core/controlAccessIds";
 import useControlPermissionService from "@core/controls/useControlPermissionService";
 import addSourceStyles from "../styles/AddSourceStyles";
-import SourceListDropdownView from "./SourceListDropdownView";
+import SourceListBaseDropdown from "./SourceListBaseDropdown";
  
 /**
  * This is the layout for the add sources button section in the file control panel
@@ -39,7 +39,7 @@ const AddSourceButtonView = () => {
           src={!hasAccess || isAddParameterBtnDisabled ? ICONS.NOPARAMETERS : ICONS.NO_PARAMETER_BLUE}
           alt="noParmeterIcon"
         />
-        <SourceListDropdownView buttonHeader={addSourceButton} />
+        <SourceListBaseDropdown buttonHeader={addSourceButton} />
         {hasAccess && isAddParameterBtnDisabled && (
           <HvTypography className={classes.warningMsgStyle} variant="placeholderText">
             {isAddParameterBtnDisabled && t("Global.SourcesErrorMsg")}

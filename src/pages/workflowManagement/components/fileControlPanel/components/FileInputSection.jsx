@@ -12,7 +12,7 @@ import metaDataService from "@core/utilities/metaDataService";
 import { DataModelTable } from "@components";
 import { HvLoading, HvTypography } from "@hitachivantara/uikit-react-core";
 import fileInputOutputStyles from "../styles/FileInputOutputStyles";
-import SourceListDropdownView from "./SourceListDropdownView";
+import SourceListBaseDropdown from "./SourceListBaseDropdown";
 import InputTaskFileGroup from "./InputTaskFileGroup";
 import NoSourcesSection from "./NoSourcesSection";
 
@@ -68,7 +68,7 @@ const FileInputSection = () => {
           <HvTypography>{t("Global.Inputs")}</HvTypography>
         </div>
         <div className={classes.bannerRightAlign}>
-          {<SourceListDropdownView buttonHeader={editSourceButton} />}
+          {<SourceListBaseDropdown buttonHeader={editSourceButton} />}
         </div>
       </div>
     );

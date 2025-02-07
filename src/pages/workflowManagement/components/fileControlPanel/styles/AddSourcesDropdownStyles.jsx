@@ -64,9 +64,6 @@ const styles = {
       padding: 0
     }
   }),
-  inputExtensionOpenShadow: css({
-    boxShadow: "none"
-  }),
   loaderDisplay: css({
     padding: "0 2px 0 2px"
   })
