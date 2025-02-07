@@ -198,18 +198,24 @@ const InputParameterValue = (props) => {
               className={`${appStyles.inputDefaultStyle} ${classes.modelInputStyle} ${displayValue === EMPTY_VAL && isBinding ? classes.modelInputFontStyle : ""}`}
               disableClear={true}
               readOnly={isBinding || props.executionStatusFlag || props.isCanvasLocked}
-              onChange={(evt) =>
-                props.onParameterInputValueChange(evt, parameterName, index)
+              onChange={(evt) =>{
+                  if(displayValue.toString() !== evt.target.value.toString()){
+                    props.onParameterInputValueChange(evt, parameterName, index)
+                  }
+                }
               }
               onBlur={(evt) =>{
-                props.onParameterInputValueChange(
-                  evt,
-                  parameterName,
-                  index,
-                  BLUR,
-                );
-                props.setIsFocus(false);
-              }
+                  evt.preventDefault();
+                  if(displayValue.toString() !== evt.target.value.toString()){
+                    props.onParameterInputValueChange(
+                      evt,
+                      parameterName,
+                      index,
+                      BLUR,
+                    );
+                    props.setIsFocus(false);
+                  } 
+                }
               }
               endAdornment={(hasOnlyOneInput && !props.isCanvasLocked)? <div></div>
                 : !props.isCanvasLocked && !props.executionStatusFlag && (
