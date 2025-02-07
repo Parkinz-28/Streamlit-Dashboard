@@ -174,6 +174,11 @@ const styles = {
     position: "relative",
     float: "left"
   }),
+  inputRowLabelDeleted: css({
+    position: "relative",
+    float: "left",
+    fontStyle: "italic"
+  }),
   outputBtnSection: css({
     marginRight: "5px",
     display: "flex",

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useCallback } from "react";
+import React, { useEffect, useMemo, useCallback, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router-dom";
@@ -28,6 +28,8 @@ const InputTaskFileGroup = ({ source }) => {
   const { isCanvasLocked }= useCanvasLocked();
   const { displayErrorSnackBar } = useSnackBarService();
   const sourceFiles = (source.all_files && source.all_files !== EMPTY_VAL) && Array.isArray(source.all_files) ? source.all_files : [];
+
+  const [accordianExpended, setAccordianExpended] = useState(true);
 
   const isDirty = useSelector((state) => state.workspaceStore.canvas?.selectedNode?.Input.IsInputDirty);
 
@@ -97,12 +99,16 @@ const InputTaskFileGroup = ({ source }) => {
     dispatch(setInFileValue(Object.values(inFilesMap)));
   };
 
+  const accordianCheckboxHandler = (e) => {
+    e.target.type !== "checkbox" && setAccordianExpended((prevState) => !prevState);
+  };
+
   const renderAccordionLabel = (
     <>
       <HvCheckBox
         label={source.node_name}
-        onClick={(e) => e.stopPropagation()}
-        className={classes.inputRowLabel}
+        onClick={(e) => accordianCheckboxHandler(e)}
+        className={isSourceDeleted ? classes.inputRowLabelDeleted : classes.inputRowLabel}
         indeterminate={sourceFiles?.length > selectedSourceFiles.length && selectedSourceFiles.length > 0}
         checked={sourceFiles?.length === selectedSourceFiles.length || isSourceFilesNotAvailable}
         onChange={toggleSelectAll}
@@ -123,8 +129,10 @@ const InputTaskFileGroup = ({ source }) => {
       className={classes.accordionHeader}
       classes={{ root: classes.accordionRoot }}
       defaultExpanded
+      expanded={accordianExpended}
       data-error={isSourceDeleted} //this is for validation style
       key={source.node_id}
+      onChange={(e) => accordianCheckboxHandler(e)}
     >
       <AccordionSummary
         expandIcon={<Down />}
