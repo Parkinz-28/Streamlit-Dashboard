@@ -141,6 +141,9 @@ function TaskSelectorDropdown({nodeSelectorFilter, parameterKey, groupKey, param
         singleSelectionToggle={false}
         andAccess = {readOnly || !isEnabled}
         className={`${styling.dropDownWithIcon} ${ (!isEnabled || readOnly) && styling.disabledBindingBackground}`}
+        classes={{
+          rootList: styling.dropDownList,
+        }}
         id = {parameterKey + "InputValue"}
         status="valid"
         variableWidth={ true }

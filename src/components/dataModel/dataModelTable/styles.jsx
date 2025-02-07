@@ -230,6 +230,13 @@ const styles = {
       marginTop:"1px",
     }
   }),
+  dropDownList: css({
+    "& .HvDropdownList-listContainer": {
+      "& .HvListContainer-root":{
+        maxHeight: "200px"
+      }
+    },
+  }),
   bodyTextStyles: css({
     color: `${theme.colors.brand} !important`,
     padding: "5px",

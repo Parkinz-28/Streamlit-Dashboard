@@ -18,6 +18,9 @@ import { GET_ZIP_DOWNLOAD_NOTIFICATION } from "@core/services/dataService/shared
 import { useMutation, useSubscription } from "@apollo/client";
 
 const styles = {
+  container: css({
+    zIndex: theme.zIndices.overlay,
+  }),
   popperStyle: css({
     width: 400,
     maxHeight: 700,
@@ -90,7 +93,10 @@ const NotificationPanel = () => {
 
   return (
     <HvBaseDropdown
-      classes={{ root: styles.dropDownContainer }}
+      classes={{ 
+        root: styles.dropDownContainer,
+        container: styles.container
+      }}
       component={
         <HvIconButton id="notification-btn" title={t("Global.Notifications")}>
           <HvBadge
