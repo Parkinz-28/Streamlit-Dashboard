@@ -15,9 +15,9 @@ import useAutoBind from './useAutoBind';
 import styles from "./styles";
 import AutoBindParameterMappings from './components/AutoBindParameterMappings';
 import AutoBindTarget from './components/AutoBindTarget';
-import { INTEGRATOR } from '@core/constants';
 import { HvButtonWrapper } from '@core/controls/Wrappers';
 import { AccessData, AccessType } from '@core/controlAccessIds';
+import { sourceTypes } from '@core/enums';
 
 const AutoBindView = (props) => {
   const classes = styles;
@@ -40,7 +40,7 @@ const AutoBindView = (props) => {
     inputMetaDataDetails,
     isCircularConnection
   } = useAutoBind(props);
-  const selectedSources = selectedSourceNodes.filter((node)=> node.sourceInstance !== null && node?.sourceInstance.type !== INTEGRATOR[0])
+  const selectedSources = selectedSourceNodes.filter((node)=> node.sourceInstance !== null && (node?.sourceInstance.type === sourceTypes.task))
   return (
     <HvDialog
       className={classes.dialog_style}

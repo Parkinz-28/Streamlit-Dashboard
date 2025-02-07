@@ -6,7 +6,7 @@ import { CloseXS } from "@hitachivantara/uikit-react-icons";
 import { useTranslation } from "react-i18next";
 import { v4 as uuidv4 } from 'uuid';
 import { ICONS } from "@assets/icons/icons";
-import { INPUT, VALIDATION_ERROR, INTEGRATOR ,INCOMPATIBLE_DATA_TYPE, SKIPPED_PARAMS_REASON} from '@core/constants';
+import { INPUT, VALIDATION_ERROR, INCOMPATIBLE_DATA_TYPE, SKIPPED_PARAMS_REASON} from '@core/constants';
 import { HvButtonWrapper } from '@core/controls/Wrappers';
 import { AccessData, AccessType } from '@core/controlAccessIds';
 import PropTypes from 'prop-types';
@@ -97,7 +97,7 @@ const MappingsList = ({ parametersLoading  }) => {
               <div key={`mapping${mapping?.target_param_key_displayname}`} className={classes.flexDisplay}>
                 <div className={sourceborderStyle}>
                   <img className={classes.paraInputIcon} alt="" src={mapping?.source_type === INPUT ? ICONS.INPUTICON : ICONS.OUTPUTICON} />
-                  {mapping?.source_type === INTEGRATOR[0] ?
+                  {mapping?.column_source_display_name?.length > 0 ?
                     <span className={classes.mappingText}>{mapping?.source_node_name + "." + mapping?.column_source_display_name + "." + mapping?.source_param_key_displayname}</span>
                     :
                     <span className={classes.mappingText}>{mapping?.source_node_name + "." + mapping?.source_param_key_displayname}</span>

@@ -493,6 +493,8 @@
     "SelectTaskLabel": "Select Task",
     "SearchTemplates": "Search templates",
     "SelectMap": "Select map...",
+    "SelectGroup": "select group",
+    "SelectColumn": "select column",
     "TaskName":"Enter task name",
     "TaskDescription": "Explain what the task is about",
     "TaskVersion": "e.g. 4.2.1",

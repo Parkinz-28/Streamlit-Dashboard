@@ -1,6 +1,7 @@
 
 import { createSlice } from "@reduxjs/toolkit";
-import { NODE_TASK, INTEGRATOR } from "@core/constants";
+import { sourceTypes } from "@core/enums";
+
 const initialState = {
     isDataLoading: false,
     openAutobind: false,
@@ -24,44 +25,64 @@ const initialState = {
     selectedSubMapId: null,
     isSubMapChange: false
 };
-const hasAnySources = (state) => {
-    // checking the if the node type is task and has suggestions
-    const hasTaskSuggestions = [...state.sourceSuggestions]?.filter((suggestion) => suggestion?.type === NODE_TASK)
-        .filter((task) => !state.selectedSourceNodes?.some((item) => item?.sourceInstance?.label === task?.label)) || []
-
-    let allIntegratorsColumnCount = 0;
-    let allSelectedIntegratorsColumnCount = 0;
-
-    // checking node type is integrator
-    const allIntegrators = [...state.sourceSuggestions]?.filter((suggestion) => suggestion?.type === INTEGRATOR[0])
-    if (allIntegrators?.length > 0) {
-        allIntegratorsColumnCount = allIntegrators?.reduce((acc, item) => acc + item?.columns?.length, 0) // getting the total number of columns count
+ 
+const hasAnyUnSelectedSources = (state) => {
+    if(hasAnyEmptySource(state)){
+        return false;
     }
-
-    //checking the selected column count of type integrator
-    const allSelectedIntegrators = [...state.selectedSourceNodes]?.filter((suggestion) => suggestion?.sourceInstance?.type === INTEGRATOR[0])
-    if (allSelectedIntegrators?.length) {
-        allSelectedIntegratorsColumnCount = allSelectedIntegrators?.filter((item) => item?.selectedColumn !== '')?.length // getting the count of the selected column from dropdown
+    const removeElements = (arr,elementsToRemove,removeBy) =>{
+        return arr.filter((item)=> !elementsToRemove.includes(item?.[removeBy])) || []
     }
-    const isSourceColumNotSelected = allSelectedIntegrators?.some(item => item.sourceInstance.selectedColumn === '')
+    const removeNonTasks = (allSources) =>{
+        const selectedNonTasks = state.selectedSourceNodes.filter((selection)=> (selection?.sourceInstance?.type === sourceTypes.integrator || selection?.sourceInstance?.type === sourceTypes.mmnt)) || [];
+        const nonTaskIds = [];
+        selectedNonTasks.forEach((item) =>  {
+            const isExists = nonTaskIds.find((node) => node.nodeId === item.sourceInstance?.nodeId) || false
+            if(!isExists)
+                nonTaskIds.push({
+                nodeId: item?.sourceInstance?.nodeId,
+                sourceType: item?.sourceInstance?.type
+            })
+        })
+
+        nonTaskIds.forEach((node)=>{
+            const selectedSource = state.selectedSourceNodes.filter((selection)=> selection?.sourceInstance?.nodeId ===  node.nodeId )
+            const selectedSourceSubkeys = selectedSource.map((item)=> item?.sourceInstance?.selectedSubKey)
+            let source = allSources.find((item)=> item.id === node.nodeId)
+            let elements = source.columns;
+            if(node.sourceType === sourceTypes.mmnt){ elements = source.groups} 
+            const filteredElements = removeElements(elements,selectedSourceSubkeys,'key')
+            if(node.sourceType === sourceTypes.mmnt){  source.groups = filteredElements} 
+            if(node.sourceType === sourceTypes.integrator){  source.columns = filteredElements}
+            if(filteredElements.length === 0){
+                allSources = removeElements(allSources,[node.nodeId],'id')
+            } 
+        })
+        return allSources;
+    }
+ 
+    let allSources = JSON.parse(JSON.stringify(state.sourceSuggestions));
+    const selectedTasks = state.selectedSourceNodes.filter((selection)=> selection?.sourceInstance?.type === sourceTypes.task ) || [];
+    const tasksToRemove = selectedTasks.map((item)=> item?.sourceInstance?.nodeId)
+   
+    allSources = removeElements(allSources,tasksToRemove,'id')
      
-    // if allIntegratorsColumnCount > allSelectedIntegratorsColumnCount means Add Source button is enabled
-    // meaning there are still some columns to be selected if user wants to
-    const hasAnyPendingColumns = allIntegratorsColumnCount > allSelectedIntegratorsColumnCount;
+    allSources = removeNonTasks(allSources)
 
-    if (isSourceColumNotSelected) {
-      return false;
-    } else {
-      return hasTaskSuggestions?.length > 0 || hasAnyPendingColumns;
-    }
+    return allSources.length > 0;
 };
 const hasAnyEmptySource = (state) => {
-    const emptySource = state.selectedSourceNodes.find((node)=> node.sourceInstance === null);
-    return emptySource === undefined || emptySource === null;
+    const hasEmpty = state.selectedSourceNodes.find((node)=> node.sourceInstance === null);
+    if(hasEmpty){
+        return true;
+    }
+
+    const hasEmptySubKeys = state.selectedSourceNodes.find((item)=> (item.sourceInstance?.type === sourceTypes.integrator || item.sourceInstance?.type === sourceTypes.mmnt ) && item.sourceInstance.selectedSubValue === '');
+    return hasEmptySubKeys;
 };
 
-const updateTargetColumnSelection = (state, selectedColumn) => {
-    const selectedTargetColumn = state.targetColumnSuggestions.find(item => item.label === selectedColumn)
+const updateTargetColumnSelection = (state, selectedSubValue) => {
+    const selectedTargetColumn = state.targetColumnSuggestions.find(item => item.label === selectedSubValue)
     if(selectedTargetColumn) {
         selectedTargetColumn.selected = true
     }
@@ -93,29 +114,41 @@ const setSelectedSubmap = (submaps, selectedId) => {
 }
 
 const canTriggerParameters = (state) => {
-    let isSourceValid = false;
-    let isTargetValid = !state.targetColumnSuggestions?.length;
-    // check if any sources selected
-    if (state.selectedSourceNodes.length) {
-        //source node validation
-        const tempSourceNodes = state.selectedSourceNodes.map((node) => {
-            let isValid = false;
-            switch (node?.sourceInstance?.type) {
-                case NODE_TASK: isValid = true; break;
-                case INTEGRATOR[0]: isValid = node.sourceInstance.selectedColumn.length > 0; break;
-            }
-            //add isValid flag to existing object temporarily 
-            return { ...node, isValid }
-        })
-        isSourceValid = tempSourceNodes.every(item => item.isValid === true)
-    }
+	let isSourceValid = false;
+	let isTargetValid = !state.targetColumnSuggestions?.length;
+	// check if any sources selected
+	if (state.selectedSourceNodes.length) {
+		//source node validation
+		const tempSourceNodes = state.selectedSourceNodes.map((node) => {
+      const sourceType = node?.sourceInstance?.type;
+			let isValid = false;
+ 
+      switch (sourceType) {
+        case sourceTypes.task: 
+          isValid = true; 
+          break;
+        case sourceTypes.mmnt:
+        case sourceTypes.integrator:
+          isValid = node.sourceInstance.selectedSubValue.length > 0;
+          break;
+      }
+			//add isValid flag to existing object temporarily 
+			return { ...node, isValid }
+		})
+		isSourceValid = tempSourceNodes.every(item => item.isValid === true)
+	}
 
-    //target node validation
-    if(state.targetColumnSuggestions.length){
-        isTargetValid = state.targetColumnSuggestions.find(item => item.selected === true)?.selected || false;
-    }
+	//target node validation
+	if (state.targetColumnSuggestions.length) {
+		isTargetValid = state.targetColumnSuggestions.find(item => item.selected === true)?.selected || false;
+	}
 
-    updateParametersMappingState(state,(isSourceValid && isTargetValid));
+	updateParametersMappingState(state, (isSourceValid && isTargetValid));
+}
+const getSourceType = (node)=>{
+    if(node?.columns?.length > 0){ return sourceTypes.integrator }
+    if(node?.groups?.length > 0){ return sourceTypes.mmnt }
+    return sourceTypes.task; 
 }
 export const autoBindSlice = createSlice({
     name: "autoBindStore",
@@ -159,11 +192,12 @@ export const autoBindSlice = createSlice({
             suggestions?.forEach((node) => {
                 if(node?.source_node_id !== parseInt(selectedNode?.nodeDetails?.data?.id)) {
                     state.sourceSuggestions.push({
-                        type: node?.source_type,
+                        type: getSourceType(node),
                         id: node?.source_node_id,
                         label: node?.source_node_name,
                         status: node?.source_current_status,
-                        columns: node?.columns
+                        columns: node?.columns,
+                        groups: node?.groups,
                     });
                 }
             });
@@ -200,13 +234,13 @@ export const autoBindSlice = createSlice({
                         status: selectedNode.status,
                         label: selectedNode?.searchValue || "",
                         selected: false,
-                        selectedColumn: ''
+                        selectedSubValue: '' 
                     }
                 }
             })
            
             canTriggerParameters(state)
-            state.canAddSource = hasAnySources(state);
+            state.canAddSource =  hasAnyUnSelectedSources(state);
             state.hasError = false;
             
         },
@@ -217,7 +251,7 @@ export const autoBindSlice = createSlice({
                     node.precedence = node.precedence - 1;
                 }
             })
-            state.canAddSource = hasAnyEmptySource(state);
+            state.canAddSource = !hasAnyEmptySource(state);
             canTriggerParameters(state);
             if (state.selectedSourceNodes.length === 0) {
                 state.selectedSourceNodes = [{
@@ -302,15 +336,15 @@ export const autoBindSlice = createSlice({
             }) || [];
         },
         updateSourceColumnName: (state, action) => {
-            const { sourceNodeName, selectedSourceColumn,selectedSourceColumnKey, precedence } = action.payload; 
+            const { sourceNodeName, selectedSubValue,selectedSubKey, precedence } = action.payload; 
             const selectedSource = state.selectedSourceNodes.find((column) => column?.sourceInstance?.nodeId === sourceNodeName?.nodeId && column?.precedence === precedence);
             if(selectedSource?.sourceInstance) {
-            selectedSource.sourceInstance.selectedColumn = selectedSourceColumn
-            selectedSource.sourceInstance.selectedColumnKey = selectedSourceColumnKey
+            selectedSource.sourceInstance.selectedSubValue = selectedSubValue
+            selectedSource.sourceInstance.selectedSubKey = selectedSubKey
             canTriggerParameters(state)
             }
             state.hasError = {};
-            state.canAddSource = hasAnySources(state)
+            state.canAddSource = hasAnyUnSelectedSources(state)
         },
         updateTargetColumn: (state, action) => {
             const targetColumn = action.payload;

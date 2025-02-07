@@ -400,6 +400,7 @@ export const GET_AUTOBIND_SOURCES = gql`query GetAutoBindSources($p_workspace_id
     source_node_id
     source_current_status
     columns
+    groups
   }
 }`
 

@@ -26,3 +26,4 @@ export const appRoles = createEnum(["Restricted", "Standard", "Administrator", "
 export const approvalVisibilityActions = createEnum(APPROVAL_VISIBILITY_ACTIONS);
 export const aliasPrefix = createEnum(["V", "N"]);
 export const metaDataTypes = createEnum(["SelectedNode", "Gator","Arrester","Formulas"]);
+export const sourceTypes = createEnum(["task", "mmnt","integrator"]);
