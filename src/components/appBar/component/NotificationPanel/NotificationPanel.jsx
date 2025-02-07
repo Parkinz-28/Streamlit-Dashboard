@@ -19,13 +19,18 @@ import { useMutation, useSubscription } from "@apollo/client";
 
 const styles = {
   container: css({
+    transform: "translate3d(0px, 66px, 0px) !important",   
     zIndex: theme.zIndices.overlay,
+    "& .HvBaseDropdown-panel": {
+      borderRadius: theme.radii.round,
+      border: "none",
+      boxShadow: `0px 2px 12px 0px rgba(65, 65, 65, 0.12)`,
+    },
   }),
   popperStyle: css({
     width: 400,
     maxHeight: 700,
     boxShadow: theme.colors.shadow,
-    paddingRight: 0,
   }),
   headerStyle: css({
     alignContent: "center",
@@ -50,6 +55,10 @@ const styles = {
   }),
 };
 
+
+const tenDaysAgoISOString = new Date(Date.now() - 10 * 24 * 60 * 60 * 1000).toUTCString(); // 10 days ago
+
+
 /**
  * @description
  * The NotificationPanel component fetches notifications from a backend (simulated here with static data)
@@ -67,10 +76,16 @@ const NotificationPanel = () => {
   const [updateIsRead] = useMutation(MARK_AS_READ, { fetchPolicy: "no-cache" });
 
   useSubscription(GET_ZIP_DOWNLOAD_NOTIFICATION, {
+    variables: {
+      isOlder: tenDaysAgoISOString, // Fetch notifications from the last 10 days
+    },
     onData: (res) => {
       const newNotifications = res?.data?.data?.zip_file_request_users;
       setNotifications(newNotifications);
     },
+    onError: (error) => {
+      console.error("Error fetching notifications", error);
+    }
   });
 
   const markAsRead = (notification) => {

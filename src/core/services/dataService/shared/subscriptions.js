@@ -7,8 +7,8 @@ export const GET_GENERAL_SETTINGS_DETAILS = gql `subscription GetGeneralSettings
   }
 }`;
 
-export const GET_ZIP_DOWNLOAD_NOTIFICATION = gql `subscription GetZipDownloadNotification {
-  zip_file_request_users(where: {zip_file_request: {zip_file_status: {_eq: Success}}}, order_by: {zip_file_request: {updated_at: desc}}) {
+export const GET_ZIP_DOWNLOAD_NOTIFICATION = gql `subscription GetZipDownloadNotification ($isOlder: timestamptz!) {
+  zip_file_request_users(where: {_and: {zip_file_request: {zip_file_status: {_eq: Success}}, requested_at: {_gte: $isOlder}}}, order_by: {zip_file_request: {updated_at: desc}}) {
     request_id
     requested_by
     is_read
