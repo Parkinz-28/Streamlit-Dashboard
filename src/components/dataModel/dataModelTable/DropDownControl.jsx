@@ -56,16 +56,12 @@ function DropDownControl(props) {
         value={selectedValue}
         disablePortal={true}
         values={dropDownOptions?.map((option) => {
-          // most dropdowns will have only string options. 
+          // most dropdowns will have only string options.
           // however sometimes we need to have objects (eg. in index match when the user has to select a parameter)
           // so the actual value that's store in data model vs what's displayed to the user could be different
           // the options in deopdown options list can either be string or an object.
-          return typeof option === "string"
+          return typeof option === "object"
             ? {
-                label: option,
-                selected: option === selectedValue,
-              }
-            : {
                 label: option.label,
                 // here to check for "selected", we compare the parameter value (selectedDropdownValue) with option.id or option.value
                 // TO-DO we should finalize on only one (id or value) in the backend data models, and make the change here
@@ -73,6 +69,10 @@ function DropDownControl(props) {
                 selected:
                   (option.id && option.id === selectedValue) ||
                   (option.value && option.value === selectedValue),
+              }
+            : {
+                label: option,
+                selected: option === selectedValue,
               };
         })}
         onChange={(option) => {
