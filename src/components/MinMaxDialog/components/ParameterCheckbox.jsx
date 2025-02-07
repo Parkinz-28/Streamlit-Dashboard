@@ -3,7 +3,8 @@ import {
   HvGrid,
   theme,
   HvCheckBox,
-  HvWarningText
+  HvWarningText,
+  HvTypography
 } from "@hitachivantara/uikit-react-core";
 import { css } from '@emotion/css';
 import PropTypes from 'prop-types';
@@ -16,20 +17,24 @@ const styling = {
   })
 };
 
-function ParameterCheckbox({ parameter, selected, disabled, parameterCheckboxChange, error }) {
+function ParameterCheckbox({ parameter, selected, disabled, parameterCheckboxChange, error, preventParameterSelection }) {
 
   const { t } = useTranslation();
 
   return (
     <HvGrid item md={12} lg={12} xl={12} className={styling.checkBoxContainer}>
-      <HvCheckBox
-        label={parameter.displayName}
-        checked={!!selected}
-        disabled={!!disabled}
-        onChange={(e) => {
-          parameterCheckboxChange(parameter);
-        }}
-      />
+      {( !preventParameterSelection && <HvCheckBox
+          label={parameter.displayName}
+          checked={!!selected}
+          disabled={!!disabled}
+          onChange={(e) => {
+            parameterCheckboxChange(parameter);
+          }}
+        />
+      )}
+
+      {( preventParameterSelection && <HvTypography variant={"secondarySubtle"} > {parameter.displayName} </HvTypography> )}
+
       {
         error &&
         <HvWarningText disableAdornment disableBorder isVisible>
@@ -48,5 +53,6 @@ ParameterCheckbox.propTypes = {
   selected: PropTypes.bool,
   disabled: PropTypes.bool,
   parameterCheckboxChange: PropTypes.func,
-  error: PropTypes.bool
+  error: PropTypes.bool,
+  preventParameterSelection: PropTypes.bool
 };

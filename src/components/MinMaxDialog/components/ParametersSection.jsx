@@ -205,10 +205,36 @@ function ParametersSection({ taskInstances, defaultParamsList, updateSelectedPar
       };
     }
 
+    if( preventParameterSelection ) {
+      dataModel = getDefaultParameterGroupList(dataModel, origin);
+    }
+
     // return the sorted processed groups
     return Object.keys(dataModel)
       .map(groupKey => processGroup(dataModel[groupKey], groupKey))
       .sort((a, b) => a.order - b.order);
+  }
+
+
+  /* return only default parameter groups */
+  const getDefaultParameterGroupList = (dataModel, origin) => {
+    const proccesedGroup = {};
+    for ( const key in dataModel) {
+        const parentObject = dataModel[key];
+        const filteredObject = {}
+        const filteredKeys = Object.keys(parentObject).filter(key => defaultParamsList.indexOf(origin+'-'+key) > -1);
+        filteredKeys.forEach(filteredKey => filteredObject[filteredKey] = parentObject[filteredKey]);
+
+        for (const dataKey in parentObject) {
+          if(typeof parentObject[dataKey] !== "object") {
+            filteredObject[dataKey] = parentObject[dataKey]
+          }
+        }
+       if (filteredKeys.length) {
+        proccesedGroup[key] = filteredObject;
+       }
+    }
+    return proccesedGroup;
   }
 
   /**

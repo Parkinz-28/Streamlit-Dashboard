@@ -97,6 +97,7 @@ const GroupAccordionInner = React.memo(({
             disabled={preventParameterSelection || (preventDefaultParameterDeselection && defaultParamsMap[parameter.key])}
             parameterCheckboxChange={parameterCheckboxChange}
             error={paramErrorsMap[parameter.key]}
+            preventParameterSelection={preventParameterSelection}
           />
         ))}
       </AccordionDetails>

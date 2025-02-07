@@ -122,7 +122,7 @@ function ParametersActionRow({
       </HvGrid>
 
       <HvGrid item className={`${styling.paddingTopZero} ${styling.paramTitleRightSection}`} xs={7} sm={7} md={7} lg={7}>
-        <HvButtonWrapper {...AccessData.inputPanelAccess}
+       {(!preventParameterSelection && <HvButtonWrapper {...AccessData.inputPanelAccess}
           id="resetParameter-btn"
           onClick={() => setSelectedParamsMap({...defaultParamsMap})}
           variant="secondaryGhost"
@@ -131,8 +131,8 @@ function ParametersActionRow({
         >
           <img alt="" className={(!parameterGroups.length || areSelectedAndDefaultParamsSame) ? styling.disableStyle : styling.resetIcon} src={ICONS.RESET_TO_DEFUALT} />
           {t("ControlPanel.Reset")}
-        </HvButtonWrapper>
-        <HvCheckBoxWrapper {...AccessData.selectParameters}
+        </HvButtonWrapper>)}
+       { (!preventParameterSelection && <HvCheckBoxWrapper {...AccessData.selectParameters}
           accessType={AccessType.readOnly}
           label={t("Global.SelectAllLabel")}
           checked={!!allParameterCheckboxState}
@@ -142,7 +142,7 @@ function ParametersActionRow({
           onChange={(e) => {
             selectAllParamsCheckboxChange(e);
           }}
-        />
+        />)}
         <HvInput
           id="searchMMntModalParameter"
           type="search"

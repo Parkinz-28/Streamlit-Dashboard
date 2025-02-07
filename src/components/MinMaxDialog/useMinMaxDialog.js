@@ -7,7 +7,7 @@ import { useMsal } from "@azure/msal-react";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
 
-import { ID } from "@core/constants";
+import { ID, DROPDOWN } from "@core/constants";
 import { getToken } from "@core/services/authService/authService";
 import postUpdateMinMaxToleranceRequest from "@core/services/executionService/updateMinMaxToleranceRequest";
 import { utilityServiceApiRequest } from "@core/services/authService/authConfig";
@@ -204,11 +204,13 @@ const useMinMaxDialog = (props) => {
           displayName: param.displayName,
           bindingPath: param.finalPath,
           description: param.description,
-          origin: param.origin
+          origin: param.origin,
+          valuetype: param.value.value_type,
+          uitype: param.value.ui_type,
+          options: param.value.ui_type === DROPDOWN ? param?.value?.options : null,
         })),
       },
     };
-
     getToken(instance, utilityServiceApiRequest).then((data) => {
       const token = data?.accessToken;
       props.setIsLoading(true);
