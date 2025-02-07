@@ -38,7 +38,6 @@ const styles = {
   headerContent: css({
     display: "flex",
     alignItems: "center",
-    height: 32
   }),
   listPostion: css({
     padding: "3px 3px",
@@ -59,7 +58,9 @@ const styles = {
     "& .HvAccordion-label": {
       flexDirection: "row-reverse",
       justifyContent: "space-between",
-      paddingLeft: 8,
+      textAlign:"left",
+      height:"max-content",
+      padding:"3px 0px 3px 8px"
     },
     "& .HvAccordion-label:hover": {
       borderRadius: 2
