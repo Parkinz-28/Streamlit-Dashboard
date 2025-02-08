@@ -99,6 +99,7 @@ const DownloadAssetDialog = (props) => {
                       selectedAssets.length === assetList.length &&
                       assetList.length > 0
                     }
+                    disabled={isLoading}
                     onChange={handleSelectAll}
                   />
                 </HvGrid>
