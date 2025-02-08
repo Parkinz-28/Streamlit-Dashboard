@@ -27,6 +27,8 @@ const styles = {
       minHeight: "200px",
       height: "auto",
     },
+  }),
+  closeButton: css({
     "& .HvDialog-closeButton": {
       display: "none"  
     },
@@ -97,7 +99,6 @@ const OutdatedContextUpdate = (props) => {
   const { t } = useTranslation();
   const {getControlPermissionWithoutContextOutdated}= useControlPermissionService()
   const hasAccessPermission = getControlPermissionWithoutContextOutdated(AccessData.submitBtnUpdate.accessId);
-
   const getColor = (item) => {
     return item?.startsWith("mod_") ? "warning_20" : "";
   };
@@ -105,7 +106,7 @@ const OutdatedContextUpdate = (props) => {
     <>
       <HvDialog
         open={openOutdatedContextPopup}
-        className={classes.dialogPopUp}
+        className={`${classes.dialogPopUp} ${!isEyeCanvasPublished && classes.closeButton}`}
         onClose={closeContextPopup}
         id = "canvas-obsolete-popup"
       >
@@ -265,12 +266,15 @@ const OutdatedContextUpdate = (props) => {
               >
                 {t("Buttons.Cancel")}
               </HvButton>
-              <HvButton type="submit" 
-              id={"new-version"} 
-              onClick={handleCreateVersion}
-              >
-                {t("Buttons.CreateNewVersion")}
-              </HvButton>
+              {hasAccessPermission && (
+                <HvButton
+                  type="submit"
+                  id="new-version"
+                  onClick={handleCreateVersion}
+                >
+                  {t("Buttons.CreateNewVersion")}
+                </HvButton>
+              )}
             </>
           </HvDialogActions>
         }
