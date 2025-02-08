@@ -109,7 +109,7 @@ const useExportCanvas = (props) => {
     }
 
     const handleNodeSelectAll = () => {
-        const updateSelectedItems = nodeDetails?.fn_get_saved_nodes_details?.filter((item) => (item.execution_status !== UNINITIALISED && !item?.task?.additional_configuration?.IsFileProcessor)).map((item) => {
+        const updateSelectedItems = nodeDetails?.fn_get_saved_nodes_details?.filter((item) => (item.execution_status !== UNINITIALISED && !item?.task?.additional_configuration?.exportsDisabled)).map((item) => {
             return {
               taskInstanceId: item.task_instance_id,
               taskInstanceName: item.node_name.replace(REPLACEBACKSLASH, "\\"),
