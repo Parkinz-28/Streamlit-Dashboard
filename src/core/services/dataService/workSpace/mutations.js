@@ -49,6 +49,9 @@ mutation fn_save_draft($workspace_id: Int!, $task_instance_id: Int!, $updated_in
       in_metadata
       default_value
       is_vector_validation
+      upgrade_available{
+        latest_version
+       }
       additional_configuration
       task{
         task_id
@@ -77,6 +80,9 @@ export const SAVE_DRAFT_NEW_CALCULATION = gql`
     in_metadata
     default_value
     is_vector_validation
+    upgrade_available{
+    latest_version
+    }
     additional_configuration
     is_outdated
     updated_at
@@ -107,6 +113,9 @@ get_task_instance_data: fn_discard_draft(args:{p_workspace_id:$workspace_id,p_ta
       in_metadata
       default_value
       is_vector_validation
+      upgrade_available{
+       latest_version
+      }
       additional_configuration
       task{
         task_id

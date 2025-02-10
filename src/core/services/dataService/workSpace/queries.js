@@ -212,6 +212,9 @@ export const GET_TASK_DETAILS_OUTPUT = gql`query GetTaskInstanceData(
     out_data_model
      in_metadata
      is_vector_validation
+     upgrade_available{
+      latest_version
+      }
      task{
       task_id
       ts_version:version
