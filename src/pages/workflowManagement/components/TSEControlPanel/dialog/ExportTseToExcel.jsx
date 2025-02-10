@@ -97,7 +97,6 @@ const ExportTseToExcel = (props) => {
         transform: "rotate(180deg)",
       },
       "& .MuiAccordionSummary-content": {
-        marginLeft: theme.spacing(1),
         display: "flow-root",
       },
     }),
@@ -132,7 +131,10 @@ const ExportTseToExcel = (props) => {
       marginRight: '20px'
     }),
     paramCheckboxContainer: css({
+      borderLeft: `1px solid ${theme.colors.atmo4}`,
+      borderRight: `1px solid ${theme.colors.atmo4}`,
       borderBottom: `1px solid ${theme.colors.atmo4}`,
+      padding: "5px 19px 2px 0px",
     }),
     accordionHeaderStyle: css({
       whiteSpace: "nowrap",
@@ -162,7 +164,7 @@ const ExportTseToExcel = (props) => {
       .filter((e) => e.type === PARAMETER)
       .sort((a, b) => a.order - b.order)
       .map((parameter) => {
-        const parameterPaddingLeft = groupPaddingLeft + 70;
+        const parameterPaddingLeft = groupPaddingLeft + 60;
         return getCheckBoxAndParameter(parameter, group, parameterPaddingLeft);
       });
     return values;
