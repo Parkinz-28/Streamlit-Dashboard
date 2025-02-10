@@ -13,32 +13,58 @@ import {
   SettingsDashboard
 } from "../pages";
 import WorkSpaceCanvasWrapper from "../pages/workflowManagement/WorkSpaceCanvasWrapper";
+import ProtectedRoute from "@components/protectedRoute/ProtectedRoute";
+import { ROUTE_GUARD_TYPES } from "@components/protectedRoute/routeGuardTypes";
 
-export const appRoutes = ({ isNotAuthorised, isSuperAdminRole, isAdminOrSuperAdmin, isPermissionsLoaded }) => {
+export const appRoutes = () => {
   return [
     {
       path: "/",
-      element: isNotAuthorised ? <NoAccess /> : <Navigate to={`/${ROUTECONSTANT.PROJECT}`} />,
+      element: (
+        <ProtectedRoute routeGuardType={ROUTE_GUARD_TYPES.BASIC_AUTHORIZATION} isBasePath={true}>
+          <Navigate to={`/${ROUTECONSTANT.PROJECT}`} />
+        </ProtectedRoute>
+      )
     },
     {
       path: `/${ROUTECONSTANT.PROJECT}`,
-      element: isNotAuthorised ? <NoAccess /> : <ProjectManagement />,
+      element: (
+        <ProtectedRoute routeGuardType={ROUTE_GUARD_TYPES.BASIC_AUTHORIZATION}>
+          <ProjectManagement />
+        </ProtectedRoute>
+      )
     },
     {
       path: `/${ROUTECONSTANT.ARCHIVEDPROJECTS}`,
-      element: isNotAuthorised ? <NoAccess /> : <ProjectManagement />,
+      element: (
+        <ProtectedRoute routeGuardType={ROUTE_GUARD_TYPES.BASIC_AUTHORIZATION}>
+          <ProjectManagement />
+        </ProtectedRoute>
+      )
     },
     {
       path: `/${ROUTECONSTANT.WORKSPACE}/:urlProjectId/:studyShortName/:versionNumber?`,
-      element: isNotAuthorised ? <NoAccess /> : <WorkSpaceCanvasWrapper />,
+      element: (
+        <ProtectedRoute routeGuardType={ROUTE_GUARD_TYPES.BASIC_AUTHORIZATION}>
+          <WorkSpaceCanvasWrapper />
+        </ProtectedRoute>
+      )
     },
     {
       path: `/${ROUTECONSTANT.ProjectLanding}/:urlProjectId`,
-      element: isNotAuthorised ? <NoAccess /> : <ProjectDashboard />,
+      element: (
+        <ProtectedRoute routeGuardType={ROUTE_GUARD_TYPES.BASIC_AUTHORIZATION}>
+          <ProjectDashboard />
+        </ProtectedRoute>
+      )
     },
     {
       path: `/${ROUTECONSTANT.GridStarSettings}/:tab?`,
-      element: isSuperAdminRole ? <SettingsDashboard /> : <NoAccess />,
+      element: (
+        <ProtectedRoute routeGuardType={ROUTE_GUARD_TYPES.SUPER_ADMIN}>
+          <SettingsDashboard />
+        </ProtectedRoute>
+      )
     },
     {
       path: "*",
@@ -54,11 +80,19 @@ export const appRoutes = ({ isNotAuthorised, isSuperAdminRole, isAdminOrSuperAdm
     },
     {
       path: `/${ROUTECONSTANT.TEMPLATEPAGE}`,
-      element: isNotAuthorised ? <NoAccess /> : <Templates />,
+      element: (
+        <ProtectedRoute routeGuardType={ROUTE_GUARD_TYPES.BASIC_AUTHORIZATION}>
+          <Templates />
+        </ProtectedRoute>
+      )
     },
     {
       path: `/${ROUTECONSTANT.STUDYMANAGEMENTPAGE}`, 
-      element: isPermissionsLoaded && isAdminOrSuperAdmin ? <StudyManagement/> : <NoAccess />
+      element: (
+        <ProtectedRoute routeGuardType={ROUTE_GUARD_TYPES.ADMIN}>
+          <StudyManagement />
+        </ProtectedRoute>
+      )
     }
   ];
 }
