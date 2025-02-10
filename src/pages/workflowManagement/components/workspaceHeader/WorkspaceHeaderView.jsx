@@ -336,7 +336,8 @@ const WorkspaceHeaderView = (props) => {
     workSpaceNodes,
     isTaskUpgradeInProgress,
     bannerAction,
-    batchUpgradeProgress
+    batchUpgradeProgress,
+    studyShortNameIntegratorUpgrade
   } = useWorkspaceHeader(props);
   const { t } = useTranslation();
   const isWorkSpaceContainsTaskOnly = workSpaceNodes?.filter(
@@ -516,19 +517,18 @@ const WorkspaceHeaderView = (props) => {
   ];
 
   const bannerActionButtonLabel = isTaskUpgradeInProgress ? t("Buttons.Cancel") : t("Buttons.updateBtnTitle");
-
+  const isWorkspaceBannerVisible = workspaceOutdated || isContextOutdated || (isTaskUpgradeInProgress && istaskUpgradeVisible) || studyShortNameIntegratorUpgrade.length > 0 ;
   const bannerLabel = () => {
-    //const integratorUpgradesLabel = t('WorkSpace.IntegratorUpdate',{studyName : Array.from(studyShortNameIntegratorUpgrade).join(',')});
+    const integratorUpgradesLabel = t('WorkSpace.IntegratorUpdate',{studyName : Array.from(studyShortNameIntegratorUpgrade.map(e => e?.source_study_name)).join(',')});
     const taskUpgradeLabel = isTaskUpgradeInProgress ? t('WorkSpace.NodeUpgradeInpProgress',{progress: batchUpgradeProgress}) : '';
     const contextOutdatedLabel = isContextOutdated ? CANVAS_OBSOLETE_WARNING : taskUpgradeLabel
-    //return studyShortNameIntegratorUpgrade.size > 0 ? integratorUpgradesLabel : contextOutdatedLabel;
-    return contextOutdatedLabel;
+    return studyShortNameIntegratorUpgrade.length > 0 ? integratorUpgradesLabel : contextOutdatedLabel;
     
   }
   
   const bannerVarient = () => {
-    //const bannerVarientDefault =  studyShortNameIntegratorUpgrade.size > 0 ? BANNER_VARIENT_MAP.Warning : BANNER_VARIENT_MAP.Info;
-    return workspaceOutdated || (!isEyeCanvasPublished && isContextOutdated) ? BANNER_VARIENT_MAP.Danger : BANNER_VARIENT_MAP.Info;
+    const bannerVarientDefault =  studyShortNameIntegratorUpgrade.length > 0 ? BANNER_VARIENT_MAP.Warning : BANNER_VARIENT_MAP.Info;
+    return workspaceOutdated || (!isEyeCanvasPublished && isContextOutdated) ? BANNER_VARIENT_MAP.Danger : bannerVarientDefault;
   }
 
   const getVersionDropdownStyle = () => {
@@ -677,7 +677,7 @@ const WorkspaceHeaderView = (props) => {
           </HvGrid>
         </HvGrid>
       </HvContainer>
-      {(workspaceOutdated || isContextOutdated || (isTaskUpgradeInProgress && istaskUpgradeVisible)) && (
+      { isWorkspaceBannerVisible && (
         <WorkspaceBanner 
           label = {workspaceOutdated ? t("WorkSpace.Outdated_Canvas") : bannerLabel()}
           variant = {bannerVarient()} 

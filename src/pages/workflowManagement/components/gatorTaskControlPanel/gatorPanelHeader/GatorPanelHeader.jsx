@@ -22,7 +22,7 @@ import {
 import { useSelector, useDispatch } from 'react-redux';
 import { AccessData, AccessType } from "@core/controlAccessIds";
 import {  EXPORT_TABLE_TO_EXCEL, TASK_HISTORY, EXPAND, ID, ARCHIVED } from "@core/constants";
-import { COPY_DATA_MASTER_TO_LOCAL } from "@core/services/dataService/workSpace/mutations";
+import { COPY_DATA_MASTER_TO_LOCAL, WORKSPACE_INTEGRATORS_UPGRADE } from "@core/services/dataService/workSpace/mutations";
 import { GET_PARAMETER_DATA_TYPE, GET_MODIFIED_STATUS } from "@core/services/dataService/workSpace/queries";
 import { useMutation, useLazyQuery } from "@apollo/client";
 import { HvButtonWrapper } from "@core/controls/Wrappers";
@@ -180,6 +180,7 @@ blocker
   const tableId = selectedTaskNodeDetails?.data?.tableId;
   const pulledVersion = useSelector((state) => state.gatorStore.gatorPulledWorkspaceVersion);
   const [getPulledData] = useMutation(COPY_DATA_MASTER_TO_LOCAL);
+  const [integratorUpgrade] = useMutation(WORKSPACE_INTEGRATORS_UPGRADE)
   const isAggregatorPanelDirty = useSelector((state) => state.gatorStore.IsAggreInputDirty);
   const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
   const isProjectArchived = useSelector(store => store.workspaceStore.selectedProject?.projectStatus) === ARCHIVED;
@@ -285,15 +286,25 @@ blocker
     }
   };
 
-  const getUpdatedDataForIntegrator = () => {
-    getPulledData({
-      variables: {
-        workspace_id: workSpaceId,
-        study_id: studyId
+  const getUpdatedDataForIntegrator = async() => {
+    await integratorUpgrade({
+      variables:{
+        p_target_workspace_id:workSpaceId,
+        p_source_study_id:studyId
       }
-    }).then((res) => {
-      dispatch(setUpdatePullClicked(true));
+    }).catch((err) => {
+      displayErrorSnackBar(t("SnackBar.FailedIntegratorUpgrade"));
     })
+    await getPulledData({
+        variables: {
+          p_target_workspace_id: workSpaceId,
+          p_source_study_id: '{'+studyId+'}'
+        }
+      }).then((res) => {
+        dispatch(setUpdatePullClicked(true));
+      }).catch((err) => {
+        displayErrorSnackBar(t("SnackBar.FailedIntegratorPull"));
+      })
   }
 
   const [getParameterDataType] = useLazyQuery(
