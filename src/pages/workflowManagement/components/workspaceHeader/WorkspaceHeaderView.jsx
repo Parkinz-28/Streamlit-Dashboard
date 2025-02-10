@@ -315,6 +315,7 @@ const WorkspaceHeaderView = (props) => {
     loader,
     setLoader,
     navigateToLandingPage,
+    onHomeClick,
     isCanvasLocked,
     isViewerOrOutdated,
     isContextOutdated,
@@ -554,7 +555,7 @@ const WorkspaceHeaderView = (props) => {
           <HvGrid item xs={12} md={5} lg={4} zeroMinWidth>
             <div className={classes.workspaceDetailsLeft}>
               <Breadcrumbs separator={<Forwards />} aria-label="breadcrumb" className={classes.breadcrumbs} >
-                <HvButton className={classes.homeButton} onClick={() => props?.onHomeClick()} variant="secondaryGhost" startIcon={<Home />} id="home-icon"/>
+                <HvButton className={classes.homeButton} onClick={() => onHomeClick()} variant="secondaryGhost" startIcon={<Home />} id="home-icon"/>
                 <HvButton className={classes.titleMaxWidth} onClick={() => navigateToLandingPage()} variant="secondaryGhost" id="projectCanvas-name" >
                   <HvOverflowTooltip variant='sTitle' className={classes.buttonStyle} data = {projectName} placement= "top" id="projectCanvas-name"></HvOverflowTooltip>
                 </HvButton>
