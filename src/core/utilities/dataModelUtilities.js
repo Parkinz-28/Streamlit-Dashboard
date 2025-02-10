@@ -1,4 +1,4 @@
-import { SOURCE_NODE_UNDEFINED_MSG, PARAMETER, GUIUNIT, VALUE, GROUP, OBJECT, DROPDOWN, CHECKBOX, FLOAT, CSV, COMPLEX, STRING, ERRORS_MESSAGES, EMPTY_VAL, INF, NEGATIVE_INF, EMPTY_VALUE, MODEL_KEYS, TSEMODEL_KEYS, REQUIRED, OneDimension, TwoDimension} from '../constants';
+import { SOURCE_NODE_UNDEFINED_MSG, PARAMETER, GUIUNIT, VALUE, GROUP, OBJECT, DROPDOWN, CHECKBOX, FLOAT, CSV, COMPLEX, STRING, ERRORS_MESSAGES, EMPTY_VAL, INF, NEGATIVE_INF, EMPTY_VALUE, MODEL_KEYS, TSEMODEL_KEYS, REQUIRED, PARAMETER_DIMENSION} from '../constants';
 import { convertVectorArrayToString, splitByChar, hasAnEntry } from './misc';
 import { trimSpecialchars, getVectorType } from './vectorValidation';
 import { floatRegex, NumberwithSeparator, COMPLEXNUMBERREGEX, ExponentialRegex } from '@core/utilities/regex';
@@ -6,7 +6,7 @@ import { vectorType, messageKeys } from "../enums";
 
 
 export const isDimensionsAllowed = (additional_configuration) => {
-  return additional_configuration?.InputParameterDimensionType === '1D' || additional_configuration?.InputParameterDimensionType === '2D';
+  return additional_configuration?.InputParameterDimensionType === PARAMETER_DIMENSION.OneDimension || additional_configuration?.InputParameterDimensionType === PARAMETER_DIMENSION.TwoDimension;
 }
 
 // This Function is for adding spaces after comma in the tooltip.
@@ -402,7 +402,7 @@ export const getValidationRuleErrors = (selectedNode, item, isVectorValidationRe
   }
   //implicit validation of user entry based on additional_configuration
   if(!isVectorValidationRequired){
-    isVectorValidationRequired =  selectedNode?.additional_configuration?.InputParameterDimensionType === OneDimension ||  selectedNode?.additional_configuration?.InputParameterDimensionType === TwoDimension
+    isVectorValidationRequired =  selectedNode?.additional_configuration?.InputParameterDimensionType === PARAMETER_DIMENSION.OneDimension ||  selectedNode?.additional_configuration?.InputParameterDimensionType === PARAMETER_DIMENSION.TwoDimension
   }
   if (hasAnEntry(item.value)) {
     let valueType = getVectorType(item.value);
@@ -434,7 +434,7 @@ export const getValidationRuleErrors = (selectedNode, item, isVectorValidationRe
     let dimensionType = selectedNode?.additional_configuration?.InputParameterDimensionType;
     if (item?.InputParameterDimensionType !== undefined) {
       dimensionType = item?.InputParameterDimensionType;
-      if (dimensionType === OneDimension || dimensionType === TwoDimension) {
+      if (dimensionType === PARAMETER_DIMENSION.OneDimension || dimensionType === PARAMETER_DIMENSION.TwoDimension) {
         isVectorValidationRequired = true;
       }
     }

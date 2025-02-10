@@ -5,7 +5,7 @@ import {
   getUpdatedAliases
 } from "./gator.utils";
 import { extractAliasName, hasBinding } from "@core/utilities/metaDataUtilities";
-import { TwoDimension, Scalar } from "@core/constants";
+import {PARAMETER_DIMENSION } from "@core/constants";
 
 const initialState = {
   gatorRenderData: null,
@@ -356,7 +356,7 @@ export const gatorSlice = createSlice({
             },
           ],
           value_type: dataTypeFormat,
-          InputParameterDimensionType: isVector ? TwoDimension : Scalar,
+          InputParameterDimensionType: isVector ? PARAMETER_DIMENSION.TwoDimension : PARAMETER_DIMENSION.Scalar,
         });
         state.gatorRenderData.columns.forEach((column) => {
           const { key } = column;
