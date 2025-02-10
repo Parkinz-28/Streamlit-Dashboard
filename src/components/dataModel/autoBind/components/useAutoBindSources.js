@@ -3,16 +3,15 @@ import { useTranslation } from 'react-i18next';
 import { useLazyQuery } from "@apollo/client";
 import { useSelector, useDispatch } from 'react-redux';
 import { updateSource, deleteSource, increasePrecedence, decreasePrecedence, loadParameterMappings, resetRefreshParameterMappings, updateLoadingDataStatus, updateSourceColumnName, setCircularConnection, updateSubMapSuggestions } from '../store/autoBindSlice';
-import { ERROR_CIRCULAR_CONNECTION, SKIPPED_PARAMS_REASON, AGGREGATOR, INTEGRATOR, INCOMPATIBLE_DATA_TYPE, NODE_TASK } from '@core/constants';
+import { ERROR_CIRCULAR_CONNECTION, AGGREGATOR } from '@core/constants';
 import { GET_MAPPING_PARAMETERS_LIST, GET_SUBMAPS_LIST } from '@core/services/dataService/workSpace/queries';
 import useSnackBarService from '@core/utilities/useSnackBarService';
+import { sourceTypes } from '@core/enums';
  
 const useAutoBindSources = (props) => {
     const dispatch = useDispatch();
     const { t } = useTranslation();
-    const [open, setOpen] = useState(false);
-    const [anchorEl, setAnchorEl] = useState(null)
-    const [hoveredRow, setHoveredRow] = useState([]);
+
     const [toggle, setToggle] = useState(false);
     const { workSpaceId, TargetInstance } = props;
     const { displayErrorSnackBar } = useSnackBarService();
@@ -55,7 +54,8 @@ const useAutoBindSources = (props) => {
       const sourceInstances = [...selectedSourceNodes]?.sort((a, b) => a?.precedence - b?.precedence)?.map((node) => {
         return {
           "node_id": node?.sourceInstance?.nodeId,
-          "column_key": node?.sourceInstance?.type === INTEGRATOR[0] ? node?.sourceInstance?.selectedColumnKey : ''
+          "column_key": node?.sourceInstance?.type === sourceTypes.integrator ? node?.sourceInstance?.selectedSubKey : '',
+          "group_key": node?.sourceInstance?.type === sourceTypes.mmnt ? node?.sourceInstance?.selectedSubKey : ''
         }
       }) || [];
       const targetValue = targetColumnSuggestions?.find(item => item.selected === true)?.key;
@@ -164,23 +164,22 @@ const useAutoBindSources = (props) => {
     const onMoveDownPrecedency = (sourceInstance) => {
         dispatch(decreasePrecedence(sourceInstance));
     }
-   const getBindingsCount = (sourceNode) => { 
-    const isIntegratorSelection = sourceNode?.sourceInstance?.selectedColumn !== ""; 
+
+  const getBindingsCount = (sourceNode) => {
+    const sourceNodeId = sourceNode?.sourceInstance?.nodeId;
+    const columnOrGroupKey = sourceNode?.sourceInstance?.selectedSubKey;
     let count = 0;
-    if(sourceNode?.sourceInstance?.type === NODE_TASK || (sourceNode?.sourceInstance?.type === INTEGRATOR[0] && isIntegratorSelection)){
-        const sourceNodeId = sourceNode?.sourceInstance?.nodeId; 
-        const column = sourceNode?.sourceInstance?.selectedColumnKey; 
-        count = appliedMappings?.reduce((acc, map) => { 
-            if (map?.sourcenodeid === sourceNodeId) { 
-                if (!isIntegratorSelection || (isIntegratorSelection && (map?.source_param_path?.split('.')[0] === column || map?.source_param_path === null))) { 
-                    return acc + 1; 
-                } 
-            } 
-                return acc; 
-            }, 0);              
-        }
-        return count || 0;
-    }; 
+
+    if (sourceNode?.sourceInstance?.type === sourceTypes.task) {
+      count = appliedMappings?.filter((p) => p?.sourcenodeid === sourceNodeId)?.length || 0
+    }
+
+    if (sourceNode?.sourceInstance?.type === sourceTypes.mmnt || sourceNode?.sourceInstance?.type === sourceTypes.integrator) {
+      count = appliedMappings?.filter((p) => p?.sourcenodeid === sourceNodeId && p?.source_sub_key?.toString() === columnOrGroupKey?.toString())?.length || 0
+    }
+    return count;
+  }; 
+
     const openPrecedenceMenu = (item) => {
         switch (item.name) {
             case "MOVE_UP":
@@ -190,56 +189,12 @@ const useAutoBindSources = (props) => {
                 onMoveDownPrecedency(item.source); break;
         }
     }
-    /**
-   *
-   * @param {*} event
-   * Event to display the error message on mouse hover
-   */
-    const onMouseHover = (event, items) => {
-        let arr = items?.invaliddatabindingreason?.length ? items?.invaliddatabindingreason : [INCOMPATIBLE_DATA_TYPE]
-        let reasonArray = [];
-        arr.forEach(item => {
-            let reasonValue = SKIPPED_PARAMS_REASON[item];
-            if(reasonValue && !reasonArray?.includes(item)) {
-                reasonArray?.push(reasonValue)
-            }
-        })
-        setHoveredRow(reasonArray)
-        setAnchorEl(event.currentTarget);
-        setOpen(true);
-    };
- 
-  /**
-   *
-   * @param {*} event
-   * Event to hide the error message on mouse hover exit
-   */
-    const onMouseHoverExit = (event) => {
-        setAnchorEl(event.currentTarget);
-        setOpen(false);
-    };
-
-    const columnSuggestionData = (sourceNode) => {
-        const sourceSelectedColumn = sourceNode.sourceInstance?.selectedColumn;
-        const existingSources = selectedSourceNodes.filter((node)=>{ return node.sourceInstance?.nodeId === sourceNode.sourceInstance.nodeId}) || [];
-        const existingColumns = existingSources?.map((node)=>{ return node?.sourceInstance?.selectedColumn}) || [];
-
-        const sourceAllColumns = sourceSuggestions.find((s)=>{ return s.id === sourceNode.sourceInstance.nodeId})?.columns || [];
-        const filteredColumns = sourceAllColumns.filter((al)=> !existingColumns.includes(al.sourceDisplayName)) || [];
-
-        return filteredColumns.map(item => {
-            return {
-                key: item?.key,
-                label: item?.sourceDisplayName,
-                selected: item?.sourceDisplayName === sourceSelectedColumn
-            }
-        })
-    }
+   
     const handleSourceColumnChange = (selection, sourceNode) => {
         const sourceNodeName = selectedSourceNodes?.find(item => item?.sourceInstance?.label === sourceNode?.sourceInstance?.label)
-        const selectedSourceColumn = selection?.label
-        const selectedSourceColumnKey = selection?.key
-        dispatch(updateSourceColumnName({sourceNodeName: sourceNodeName?.sourceInstance, selectedSourceColumnKey: selectedSourceColumnKey,selectedSourceColumn: selectedSourceColumn, precedence: sourceNode?.precedence}));
+        const selectedSubValue = selection?.label
+        const selectedSubKey = selection?.key
+        dispatch(updateSourceColumnName({sourceNodeName: sourceNodeName?.sourceInstance, selectedSubKey, selectedSubValue, precedence: sourceNode?.precedence}));
     }
     const sourceSuggestionsData = (sourceNode) => {
         const sourceAllColumns = sourceSuggestions.find((s)=>{ return s.id === sourceNode.sourceInstance.nodeId})?.columns || [];
@@ -247,7 +202,7 @@ const useAutoBindSources = (props) => {
             return {
             key: item?.key,
             label: item?.sourceDisplayName,
-            selected: sourceNode.sourceInstance?.selectedColumn === item?.sourceDisplayName
+            selected: sourceNode.sourceInstance?.selectedSubValue === item?.sourceDisplayName
             }
         })
     }
@@ -261,15 +216,9 @@ const useAutoBindSources = (props) => {
         selectedSourceNodes,
         getCanvasDetails,
         targetStation,
-        onMouseHover,
-        onMouseHoverExit,
-        anchorEl,
-        open,
-        hoveredRow,
         isDataLoading,
         parametersLoading,
         subMapsLoading,
-        columnSuggestionData,
         handleSourceColumnChange,
         setToggle,
         sourceSuggestionsData,

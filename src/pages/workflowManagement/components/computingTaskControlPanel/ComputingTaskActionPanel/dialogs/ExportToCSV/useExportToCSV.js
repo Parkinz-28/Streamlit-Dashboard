@@ -236,7 +236,7 @@ const useExportToCSV = (props) => {
                 "taskInstanceId": parseInt(taskInstanceId),
                 "fileName": label,
                 "inputParamInfo": isSwitchClicked ? inputParams : [],
-                "paramInfo": paramValues
+                "paramInfo": !(additionalConfigurationDetails?.isOutputPanelHidden) ? paramValues : []
             }
             setIsLoading(true);
             getToken(instance, utilityServiceApiRequest).then((data) => {

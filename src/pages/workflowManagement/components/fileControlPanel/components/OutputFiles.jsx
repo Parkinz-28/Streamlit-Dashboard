@@ -1,9 +1,9 @@
-import React from "react";
+import React, { useMemo } from "react";
 import { useSelector } from "react-redux";
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from "react-i18next";
 import { ICONS } from "@assets/icons/icons";
-import { HvButton, HvListContainer, HvListItem, HvLoading, HvTypography } from "@hitachivantara/uikit-react-core";
+import { HvButton, HvListContainer, HvListItem, HvLoading, HvOverflowTooltip, HvTypography } from "@hitachivantara/uikit-react-core";
 import { ID } from "@core/constants";
 import { taskExecutionStatus } from "@core/enums";
 import fileInputOutputStyles from "../styles/FileInputOutputStyles";
@@ -19,7 +19,8 @@ const OutputFiles = ({executionStatus, handleOpenDownloadAsset}) => {
   //declared all selector here
   const outDataModal = useSelector((state) => state.workspaceStore.canvas.selectedNode.Input.initOutputValue);
   const numberOfFiles = useSelector((state) => state.workspaceStore.canvas.selectedNode.Input.numberOfFiles);
-  const inFileNames = useSelector((store) => store.workspaceStore.canvas.selectedNode?.Input?.initInputValues?.in_files?.value);
+  const inFiles = useSelector((store) => store.workspaceStore.canvas.selectedNode?.Input?.initInputValues?.in_files?.value);
+  const uniqueFileCount = useMemo(() => new Set(inFiles?.map(file => file.path))?.size, [inFiles]);
   const additionalConfigurationDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.additional_configuration);
 
   //declared all dependent initial here
@@ -27,17 +28,20 @@ const OutputFiles = ({executionStatus, handleOpenDownloadAsset}) => {
   const nodeStatus = useSelector((state) => state.workspaceStore.nodeStatusObject?.[taskInstanceId]);
   const isSuccessStatus = isValidExecution && nodeStatus === taskExecutionStatus.Success;
   const matFiles = outDataModal?.out_files?.value;
-  const MultipleFiles = numberOfFiles === 0 || inFileNames?.length === 1 ? t('ControlPanel.SingleFile') :t('ControlPanel.MoreFileFiles');
-  const fileCount = numberOfFiles !== undefined ? numberOfFiles : inFileNames?.length;
-  const displayFileCount = numberOfFiles !== undefined || (inFileNames?.length !== undefined && inFileNames?.length > 0) ? `(${fileCount} ${MultipleFiles})` : '';
-  const calculateGenerateAssetText = additionalConfigurationDetails?.isFileEstimationRequired && !(isNaN(numberOfFiles) && isNaN(inFileNames?.length)) ? `${t("ControlPanel.CalculateToGenerateAssets")} ${displayFileCount}` : t("ControlPanel.CalculateToGenerateAssets");
+  const MultipleFiles = numberOfFiles === 0 || uniqueFileCount === 1 ? t('ControlPanel.SingleFile') :t('ControlPanel.MoreFileFiles');
+  const fileCount = numberOfFiles !== undefined ? numberOfFiles : uniqueFileCount;
+  const displayFileCount = numberOfFiles !== undefined || uniqueFileCount > 0 ? `(${fileCount} ${MultipleFiles})` : '';
+  const calculateGenerateAssetText = additionalConfigurationDetails?.isFileEstimationRequired && !(isNaN(numberOfFiles) && isNaN(uniqueFileCount)) ? `${t("ControlPanel.CalculateToGenerateAssets")} ${displayFileCount}` : t("ControlPanel.CalculateToGenerateAssets");
   
   const renderSingleFolderOutput = (
     <div className={classes.folderOutputContent}>
       <div className={classes.outputFileSection}>
         <img src={isSuccessStatus ? ICONS.DOCBLUE : ICONS.DOC} alt="doc-icon" />
         <HvTypography className={isSuccessStatus ? classes.downloadTextColor : classes.outputFolderText} variant="caption1">
-          {isSuccessStatus ? `${matFiles[0]?.name} | ${matFiles[0]?.size}` : calculateGenerateAssetText}
+          <HvOverflowTooltip
+            data={isSuccessStatus ? `${matFiles[0]?.name} | ${matFiles[0]?.size}` : calculateGenerateAssetText}
+            placement="top"
+          />
         </HvTypography>
         {
           isSuccessStatus && (

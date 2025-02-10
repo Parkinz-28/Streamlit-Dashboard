@@ -3,7 +3,7 @@ import { HvButton, HvDialog, HvDialogActions, HvDialogContent, HvDialogTitle, Hv
 import { css } from '@emotion/css';
 import { ICONS } from '@assets/icons/icons';
 import PropTypes from "prop-types";
-import { DESCRIPTION, INVALID, NAME_SCHEMA, VALID, PENDING_PUBLIC, PUBLIC, PENDING_APPROVAL, PRIVATE, DEFAULT, APPROVED, PENDING, ARCHIVED } from '@core/constants';
+import { DESCRIPTION, INVALID, NAME_SCHEMA, VALID, PENDING_PUBLIC, PUBLIC, PENDING_APPROVAL, PRIVATE, DEFAULT, APPROVED, PENDING, ARCHIVED, REJECTED } from '@core/constants';
 import { SAVE_CANVAS_AS_TEMPLATE } from '@core/services/dataService/workSpace/mutations';
 import useSnackBarService from '@core/utilities/useSnackBarService';
 import { t } from 'i18next';
@@ -191,6 +191,17 @@ const SaveTemplatePopup = ({...props}) => {
     }
   }
   
+  const approveHandler = () => {
+    handlePublicSwitch();
+    setApproveReject(false);
+  }
+
+  const rejectHandler = () => {
+    setIsFormDirty(true);
+    setApproveReject(false);
+    props?.setIsRequestApprove(REJECTED);
+  }
+
   const visibilityTemp = !isPublicTemplate ? PRIVATE : PUBLIC
   const templateBannerMsg = `${t("SaveTemplatePopup.ApproveRequestMsg")} ${visibilityTemp.toLowerCase()}.`
   const requestMessage = `${t("SaveTemplatePopup.RequestTemplateMsg")}.`
@@ -272,10 +283,8 @@ const SaveTemplatePopup = ({...props}) => {
           newStatus={requestMessage} 
           reuesterName={props?.name?.full_name} 
           reuesterEmail={props?.name?.email_id}
-          approveRequest={handlePublicSwitch}
-          setIsDirty={setIsFormDirty}
-          setApproveReject={setApproveReject}
-          setIsRequestApprove={props?.setIsRequestApprove}
+          approveHandler = {approveHandler}
+          rejectHandler = {rejectHandler}
        />}
         {isStandardApproved &&
          <RequestBanner

@@ -1,5 +1,5 @@
 import React, { useMemo } from "react";
-import {  HvLoading, HvTableContainer, HvTable, HvGrid } from "@hitachivantara/uikit-react-core";
+import {  HvLoading, HvTableContainer, HvTable, HvContainer } from "@hitachivantara/uikit-react-core";
 import TaskTableView from "./TaskTableView";
 import { GET_GROUPS_AND_TASKS } from "@core/services/dataService/studyManagement/queries";
 import { useMutation, useQuery } from "@apollo/client";
@@ -76,9 +76,11 @@ const TaskTable = ({ studyId, searchTerm }) => {
   };
 
   return (
-    <HvGrid container spacing={0} sm={12}>
+    <>
       {loading ? (
+      <HvContainer>
         <HvLoading className={styles.centerLoading} />
+      </HvContainer>
       ) : (
         <HvTableContainer className={styles.tableContainer}>
           <HvTable variant="listrow">
@@ -92,7 +94,7 @@ const TaskTable = ({ studyId, searchTerm }) => {
           </HvTable>
         </HvTableContainer>
       )}
-    </HvGrid>
+    </>
   );
 };
 

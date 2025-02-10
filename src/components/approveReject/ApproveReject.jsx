@@ -3,7 +3,6 @@ import { useTranslation } from "react-i18next";
 import { HvButton, HvTypography, theme } from "@hitachivantara/uikit-react-core";
 import { ICONS } from "@assets/icons/icons";
 import PropTypes from "prop-types";
-import { REJECTED } from "@core/constants";
 import { css } from "@emotion/css";
 
 const styles = {
@@ -66,19 +65,14 @@ const ApproveReject = (props) => {
         </HvTypography>
         <div className={styling.approvalButtonSection}>
           <HvButton variant="secondaryGhost" id="visibility-approve-btn" className={styling.approveButton}
-            onClick={() => {
-              props?.approveRequest();
-              props?.setApproveReject(false);
-            }}>
+            onClick={() => props?.approveHandler()}
+            >
             <img alt="user-info" src={ICONS.TICK_ICON_NOCIRCLE} />
             {t("Buttons.Approve")}
           </HvButton>
           <HvButton variant="secondaryGhost" id="visibility-reject-btn" className={styling.rejectButton}
-            onClick={() => {
-              props?.setIsDirty(true);
-              props?.setApproveReject(false);
-              props?.setIsRequestApprove(REJECTED);
-            }}>
+            onClick={() => props?.rejectHandler()}
+              >
             <img alt="user-info" src={ICONS.CROSS_ICON_NOCIRCLE} />
             {t("Buttons.Reject")}
           </HvButton>
@@ -88,13 +82,11 @@ const ApproveReject = (props) => {
 };
 
 ApproveReject.propTypes = {
-  setIsDirty: PropTypes.bool,
-  setApproveReject: PropTypes.bool,
   reuesterEmail: PropTypes.string,
   reuesterName: PropTypes.string,
   newStatus: PropTypes.string,
-  approveRequest: PropTypes.function,
-  setIsRequestApprove: PropTypes.string
+  approveHandler: PropTypes.function,
+  rejectHandler: PropTypes.function
 };
 
 export default React.memo(ApproveReject);

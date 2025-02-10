@@ -24,11 +24,11 @@ export const updateAllParameterErrors = (NodeObj, isVectorValidationRequired, se
           validateNodeObj(paramObj)
         }
           if (paramObj?.type === MODEL_KEYS.Parameter) {
+          const allParamErrors = [];
           for (const paramkey in paramObj) {
             if (typeof paramObj[paramkey] === OBJECT && !Array.isArray(paramObj[paramkey])) {
               if (
-                (paramObj[paramkey]?.isEnabled || paramObj[paramkey].isReadOnly) &&
-                paramObj[paramkey].hasOwnProperty(MODEL_KEYS.ValidationRules)
+                (paramObj[paramkey]?.isEnabled || paramObj[paramkey].isReadOnly)
               ) {
                 const validatableObj = { ...paramObj[paramkey], 
                   value: flatJsonInput[pkey][paramkey], 
@@ -63,6 +63,7 @@ export const updateAllParameterErrors = (NodeObj, isVectorValidationRequired, se
                   isVectorSizeErrorFound = selectedNode?.isVectorValidationRequired && validateVectorSizeValidaion(validatableObj, selectedNode)
                 }
                 if (errors?.length) {
+                  allParamErrors.push(...errors)
                   paramObj[MODEL_KEYS.Errors] = [...errors];
                   //This is will work only Uc/CCOV is null
                   if(MANDATORY_PARAMETER_ARRESTER.includes(pkey)){
@@ -71,11 +72,14 @@ export const updateAllParameterErrors = (NodeObj, isVectorValidationRequired, se
                   if (!hasAnyError) {
                     hasAnyError = true;
                   }
-                } else {
-                  delete paramObj[MODEL_KEYS.Errors];
                 }
               }
             }
+          }
+          if(allParamErrors.length) {
+            paramObj[MODEL_KEYS.Errors] = allParamErrors;
+          } else {
+            delete paramObj[MODEL_KEYS.Errors];
           }
         }
       }
@@ -229,8 +233,7 @@ export const updateErrorsWhileDeletion = (
               !Array.isArray(paramObj[paramkey])
             ) {
               if (
-                (paramObj[paramkey]?.isEnabled || paramObj[paramkey]?.isReadOnly) &&
-                paramObj[paramkey].hasOwnProperty(MODEL_KEYS.ValidationRules)
+                (paramObj[paramkey]?.isEnabled || paramObj[paramkey]?.isReadOnly)
               ) {
                 if (paramObj[MODEL_KEYS.Errors]) {
                   if (!hasAnyError) {
@@ -398,7 +401,7 @@ export const updateVectorSizeValidationError = (InputGroups, selectedNode, flatJ
 export const getValidatableObj = (paramObject, valueKey,initParamObject) => {
   return { ...paramObject, value: initParamObject[valueKey], isBinding: initParamObject.isBinding, isFormulaGenerated: initParamObject.isFormulaGenerated};
 }
-export const handleErrors = (paramObject, valueKey, selectedNode, parameterKey, initParamObject) => {
+export const handleErrors = (paramObject, valueKey, selectedNode, parameterKey, initParamObject, allCanvasNodes) => {
   const { resolve } = metaDataService(selectedNode.InputMetadata);
     let errors;
     const isVectorValidationRequired = isDimensionsAllowed(selectedNode?.additional_configuration);
@@ -419,14 +422,15 @@ export const handleErrors = (paramObject, valueKey, selectedNode, parameterKey, 
         validatableObj.value = parseFloat(selectedNode?.InputMetadata?.formulas[parameterKey]?.value)
     }
 
-        errors = getValidationRuleErrors(
-            selectedNode,
-            validatableObj,
-            isVectorValidationRequired,
-            isAggregator,
-            false,
-            isTSENode
-        );
+    errors = getValidationRuleErrors(
+      selectedNode,
+      validatableObj,
+      isVectorValidationRequired,
+      isAggregator,
+      allCanvasNodes && validatableObj?.isBinding && isSourceNodeAvailable(resolve(initParamObject.value, {resolveKey: SOURCENODEID}), allCanvasNodes),
+      isTSENode
+    );
+    
     if (hasAnyDimensionErrors) {
         errors = [...errors, ERRORS_MESSAGES[messageKeys.DimensionMismatch]];
     }

@@ -7,7 +7,7 @@ import { useMsal } from "@azure/msal-react";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
 
-import { ID } from "@core/constants";
+import { ID, DROPDOWN } from "@core/constants";
 import { getToken } from "@core/services/authService/authService";
 import postUpdateMinMaxToleranceRequest from "@core/services/executionService/updateMinMaxToleranceRequest";
 import { utilityServiceApiRequest } from "@core/services/authService/authConfig";
@@ -15,6 +15,8 @@ import useConfirmationService from "@core/utilities/useConfirmationService";
 import useCanvasLocked from "@customHooks/useCanvasLocked";
 import { useQuery } from "@apollo/client";
 import { GET_MMNT_TASK_INSTANCE_METADATA } from "@core/services/dataService/workSpace/queries";
+import { Origin_ReplaceRegex } from '@core/utilities/regex';
+
 
 const useMinMaxDialog = (props) => {
   const { t } = useTranslation();
@@ -36,7 +38,6 @@ const useMinMaxDialog = (props) => {
   const additionalConfigurationDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.additional_configuration);
 
   const defaultParamsList = additionalConfigurationDetails?.default_params?.[selectedTaskType?.label] || [];
-  const preventDefaultParameterDeselection = additionalConfigurationDetails?.preventDefaultParameterDeselection;
 
   // set the initally selected data
   const [initallySelectedData, setInitallySelectedData] = useState(null);
@@ -57,7 +58,20 @@ const useMinMaxDialog = (props) => {
     parameter: yup
       .array()
       .min(1, t("MinMaxDialog.ParameterWarningMsg"))
-      .required(t("MinMaxDialog.ParameterWarningMsg")),
+      .required(t("MinMaxDialog.ParameterWarningMsg"))
+      .test('non-unique-param-names-or-keys', t('MinMaxDialog.ParameterNonUniqueError'), function (currentParameters) {
+        if (!currentParameters?.length) { return true; }
+
+        // Extract transformed keys and displayNames
+        const keys = currentParameters.map((p) => p.key.replace(Origin_ReplaceRegex, ''));
+        const displayNames = currentParameters.map((p) => p.displayName);
+
+        // Check if either array contains duplicates
+        const hasUniqueKeys = new Set(keys).size === keys.length;
+        const hasUniqueDisplayNames = new Set(displayNames).size === displayNames.length;
+
+        return hasUniqueKeys && hasUniqueDisplayNames;
+      }),
   };
 
   const schema = yup.object().shape(schemaDetails);
@@ -140,7 +154,6 @@ const useMinMaxDialog = (props) => {
 
     //resetting error message for parameter list
     clearErrors('parameter');
-
     // resetting parameter control
     resetField("parameter");
   };
@@ -187,19 +200,17 @@ const useMinMaxDialog = (props) => {
       taskInfo: {
         taskInstances: selectedTaskInstances.map((d) => ({ name: d.taskInstanceName, sourceNodeId: d.taskid })),
         parameters: getValues('parameter').map(param => ({
-          name: param.key,
+          key: param.key,
           displayName: param.displayName,
           bindingPath: param.finalPath,
-          description: param.description
+          description: param.description,
+          origin: param.origin,
+          valuetype: param.value.value_type,
+          uitype: param.value.ui_type,
+          options: param.value.ui_type === DROPDOWN ? param?.value?.options : null,
         })),
       },
     };
-
-    // set update request flag in request payload
-    if (props.isEditParameterMode) {
-      payload.isUpdateRequested = true;
-    }
-
     getToken(instance, utilityServiceApiRequest).then((data) => {
       const token = data?.accessToken;
       props.setIsLoading(true);
@@ -212,9 +223,9 @@ const useMinMaxDialog = (props) => {
   };
 
   /* updated selected paramter data and run the validation*/
-  const updateSelectedParameterData = (data, shouldValidate=true) => {
-    setValue("parameter", data, { shouldValidate: shouldValidate });
-  }
+  const updateSelectedParameterData = useCallback((data, shouldValidate = true) => {
+    setValue("parameter", data, { shouldValidate });
+  }, []);
 
   const markFormDirty = useCallback(() => {
     setIsDirty(true);
@@ -231,7 +242,6 @@ const useMinMaxDialog = (props) => {
     control,
     errors,
     setIsDirty,
-    preventDefaultParameterDeselection,
     updateSelectedParameterData,
     defaultParamsList,
     initallySelectedData,

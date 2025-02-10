@@ -536,16 +536,6 @@ const PredefinedTemplatesPopup = (props) => {
             )}
           </div>
           <div className={classes.actionsContainer}>
-            {canCancel && (
-              <HvButton
-                className={classes.marginRight}
-                id="cancel-version-btn"
-                variant="secondaryGhost"
-                onClick={onCancelClick}
-              >
-                {t("Buttons.Cancel")}
-              </HvButton>
-            )}
             <HvButton
               id="create-btn-template"
               onClick={onCreateClick}

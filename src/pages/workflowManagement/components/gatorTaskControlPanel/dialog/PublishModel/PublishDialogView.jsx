@@ -23,7 +23,9 @@ const styles = {
     "& .HvDialog-paper": {
       width: "700px",
     },
-    "& .HvDialog-closeButton": {
+  }),
+  closeButton: css({
+      "& .HvDialog-closeButton": {
       display: "none",
     },
   }),
@@ -101,7 +103,7 @@ const PublishDialogView = (props) => {
       disableBackdropClick
       id="publishDialog"
       open={props.openPublishDialog}
-      className={styling.dialogPopUp}
+      className={`${styling.dialogPopUp} ${!isPublished? styling.closeButton:""}`}
       onClose={onPublishCloseClick}
     >
       <form
@@ -135,7 +137,7 @@ const PublishDialogView = (props) => {
               <HvTextAreaWrapper 
                 accessId= {AccessData.publishNotes.accessId} 
                 accessType= {AccessType.readOnly}
-                orAccess= {isPublished && isEyeCanvasPublished}
+                andAccess= {isPublished && !isEyeCanvasPublished}
                 hideCounter
                 blockMax
                 className={styling.textArea}

@@ -139,7 +139,8 @@ function SourcesSection({
             }
             <HvTypography className={styling.taskInputLabel}> {taskInstance.taskInstanceName} </HvTypography>
           </HvGrid>
-        )
+        ),
+        id:taskInstance.taskid,
       }
     })) || [];
   }

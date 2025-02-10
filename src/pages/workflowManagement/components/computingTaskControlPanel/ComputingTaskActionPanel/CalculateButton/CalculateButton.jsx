@@ -120,7 +120,7 @@ function CalculateButton(props) {
     return message;
   };
 
-  const exportToCSVRender = additionalConfigurationDetails?.IsFileProcessor ? [] : [{
+  const exportToCSVRender = additionalConfigurationDetails?.exportsDisabled ? [] : [{
     label: t("ControlPanel.ExportToCSV"),
     name: EXPORT_TO_CSV,
     disabled: executionStatus === taskExecutionStatus.Failed,
@@ -208,7 +208,7 @@ function CalculateButton(props) {
               onClick={() => {
                 handleCancelRunningExecution();
               }}
-              variant="semantic"
+              variant="secondayrGhost"
             >
               {t("Buttons.Cancel")}
             </HvButtonWrapper>

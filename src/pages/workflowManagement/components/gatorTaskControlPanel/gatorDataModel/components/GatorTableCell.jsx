@@ -25,6 +25,7 @@ import BindingCellRender from './BindingCellRender';
 import { extractAliasName, wrapAlias } from '@core/utilities/metaDataUtilities';
 import metaDataService from "@core/utilities/metaDataService";
 import clsx from "clsx";
+import { sourceNodeDetails } from '@core/utilities/misc';
 
 const styles = {
   tableCell: css({
@@ -150,16 +151,6 @@ function GatorTableCell({
   const { resolve  } = metaDataService(inputMetaDataDetails);
   const srcNodeId = resolve(data?.value, { resolveKey: SOURCENODEID });
   const isSourceNodeUndefined = isSourceNodeAvailable(srcNodeId, availableNodesForBinding);
-
-  //get source node path 
-  const sourceNodeDetails = (item) => {
-    const sourceId = resolve(item?.value,{ resolveKey: SOURCENODEID });
-    const result = workSpaceNodes?.find((data) => {
-        return data?.id == sourceId;
-    });
-    return result;
-  };
-
     
     // Funtion to handle binding click
   const handleBinidngBtnClick = (column, param) => {
@@ -186,7 +177,7 @@ function GatorTableCell({
           { id: 0, label: selectedUnitVal, selected: true },
       ]);
       setAnchorEl(event.target.parentElement);
-      let result = sourceNodeDetails(item);
+      let result = sourceNodeDetails(item, workSpaceNodes, inputMetaDataDetails);
       setSourceNodeName(result?.data?.label);
       setSourceNodeId(result?.data?.id);
       setBindingItemData({ "value": { ...item } });
@@ -377,7 +368,6 @@ function GatorTableCell({
           getBindingStyle={getBindingStyle}
           getEmptyBoundedValueStyle={getEmptyBoundedValueStyle}
           handleBindingRightClick={handleBindingRightClick}
-          sourceNodeDetails={sourceNodeDetails}
           anchorEl={anchorEl}
           setAnchorEl={setAnchorEl}
           setOpenDataBindingDialog={setOpenDataBindingDialog}

@@ -8,7 +8,7 @@ import ROUTECONSTANT from "@core/routeConstants";
 import { DROPDOWN_VERSION, SAVE_TEMPLATE, EXPORT_CANVAS, DELETE_VERSIONS, VERSION_HISTORY, OUTDATED, ID, HISTORY, SELECTED_VERSION, NO_STORAGE_VERSION, NEW_VERSION, CURRENTSTATUS, NODE_UPGRADE } from "@core/constants";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { displayTemplates } from '@components/predefinedTemplates/store/predefinedTemplatesSlice';
-import { DELETE_VERSION, CANVAS_HISTORY, CANCEL_BATCH_REQUEST } from "@core/services/dataService/workSpace/mutations";
+import { DELETE_VERSION, CANVAS_HISTORY, CANCEL_BATCH_REQUEST, GET_UPGRADED_INTEGRATORS, WORKSPACE_INTEGRATORS_UPGRADE } from "@core/services/dataService/workSpace/mutations";
 import { UPDATE_TIME_SUBSCRIPTION } from "@core/services/dataService/workSpace/subscription";
 import { getPublishedButtonStatus, updateIsPublished, setSelectedNodeDetails, controlPanelClose, setControlPanelDirty, setOpenOutdatedContextPopup, setOutdatePopup, setIsTaskUpgradeInProgress } from "../store/workspaceSlice";
 import { setAggregatorPanelDirty } from '@pages/workflowManagement/components/gatorTaskControlPanel/store/gatorSlice';
@@ -69,6 +69,8 @@ const useWorkspaceHeader = (props) => {
   const workSpaceNodes = getCanvasDetails?.reactFlowInstance?.getNodes?.() ?? [];
   const workspaceOutdated = useSelector((store) => store.workspaceStore.workspaceOutdated);
   const isPublished = useSelector((state) => state.workspaceStore.isPublished);
+  const [studyShortNameIntegratorUpgrade,setStudyShortNameIntegratorUpgrade] = useState([]);   //defining study names from which the Integrator Upgrade is available
+  const [integratorUpgradesData, setIntegratorUpgradesData] = useState([]);   //setting the integrator data available for upgrade
   const [cancelRequest] = useMutation(CANCEL_BATCH_REQUEST,{
     onCompleted:(res) => {
       props.getWorkspaceDetailsApi();
@@ -83,6 +85,17 @@ const useWorkspaceHeader = (props) => {
     }
   );
 
+  const [getIntegratorUpgrades] = useMutation(GET_UPGRADED_INTEGRATORS, {
+    variables:{
+      targetworkspaceid : workSpaceId
+    },
+    onCompleted: (result) => {
+      let data = result?.fn_get_upgraded_integrators;
+      setIntegratorUpgradesData(data);
+      setStudyShortNameIntegratorUpgrade(new Set(data.map(e => e.study_name)));
+    }
+  });
+  const [upgradeIntegrators] = useMutation(WORKSPACE_INTEGRATORS_UPGRADE);
   const currWorkspaceIsEyeCanvas = allVersions?.find(item => item.workspace_id === workSpaceId)?.current_status === OUTDATED;
 
   const showTemplatePopup = useSelector(
@@ -94,6 +107,12 @@ const useWorkspaceHeader = (props) => {
   const taskInstanceId = searchParams?.get(ID);
   const historyParamId = searchParams?.get(HISTORY);
   const batchUpgradeProgress = useSelector(store => store.workspaceStore.batchUpgradeProgress);
+
+  // Below useEffect is for calling the getIntegratorUpgrades api 
+  useEffect(() => {
+    getIntegratorUpgrades();
+  },[workSpaceId]);
+
   useEffect(() => {
     if (!props.selectedStudies) return;
 
@@ -137,7 +156,7 @@ const useWorkspaceHeader = (props) => {
         message: "Global.WorkspaceDirtyWarningMsg", onSubmitCallBackFn: () => {
           dispatch(setIsStudyClicked(true));
           if (data?.study_id !== props.studyId) {
-           handleChangeInStudy(data);
+            handleChangeInStudy(data);
             handleCommonConfirmation();
           }
        }
@@ -462,6 +481,16 @@ const useWorkspaceHeader = (props) => {
           displayErrorSnackBar(t("SnackBar.NodeUpgradesFailed"));
        });  
      }
+     if(studyShortNameIntegratorUpgrade?.size > 0){
+      upgradeIntegrators({
+        variables: {
+          targetworkspaceid: workSpaceId,
+          upgradedintegrators: integratorUpgradesData,
+        },
+      }).then((res) => {
+        props.getWorkspaceDetailsApi();
+      });
+     }
   }
 
   return {
@@ -505,7 +534,8 @@ const useWorkspaceHeader = (props) => {
     workSpaceNodes, 
     isTaskUpgradeInProgress,
     bannerAction,
-    batchUpgradeProgress
+    batchUpgradeProgress,
+    studyShortNameIntegratorUpgrade
   };
 }
 export default useWorkspaceHeader;

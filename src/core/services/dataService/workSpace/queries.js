@@ -162,6 +162,10 @@ export const GET_TASK_DETAILS = gql`query GetTaskInstanceData($workspace_id: Int
       station
     }
   }
+  deleted_sources: fn_get_deleted_source_node(args: {p_workspace_id: $workspace_id, p_task_instance_id: $task_instance_id}) {
+    source_node_ids
+    target_node_id
+  }
 }`
 
 export const GET_EDIT_TASK_DETAILS = gql`query GetParameterList($source_taskid: Int!, $source_taskinstanceid: Int!, $workSpaceId: Int!, $value_type: String!, $option_code: String!, $target_node_id: Int!, $source_node_ids: _int4 ) {
@@ -396,6 +400,7 @@ export const GET_AUTOBIND_SOURCES = gql`query GetAutoBindSources($p_workspace_id
     source_node_id
     source_current_status
     columns
+    groups
   }
 }`
 

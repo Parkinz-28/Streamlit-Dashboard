@@ -153,7 +153,7 @@ const styles = {
     height: 32,
   }),
   warningStyle: css({
-    marginLeft: 245,
+    marginLeft: "45%",
     "& .HvWarningText-topBorder": {
       borderTop: 0,
       margin: 0,

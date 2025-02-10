@@ -8,6 +8,7 @@ import { t } from 'i18next';
 import { Info } from '@hitachivantara/uikit-react-icons';
 import TemplateHeader from './TemplateHeader';
 import SortSearchTemplate from './SortSearchTeamplate';
+import { HvGrid } from '@hitachivantara/uikit-react-core';
 
 function TemplateMainPage() {
   const {
@@ -54,7 +55,7 @@ function TemplateMainPage() {
   return (
     <>
       <TemplateHeader />
-      <div style={styles.flexContainer}>
+      <HvGrid style={styles.flexContainer}>
 
         <TemplateNavigation
           navValue={navValue}
@@ -63,7 +64,7 @@ function TemplateMainPage() {
           loadingdata={loadingdata}
         />
 
-        <div style={styles.contentContainer}>
+        <HvGrid style={styles.contentContainer}>
           <SortSearchTemplate
             handleSearchChange={handleSearchChange}
             handleDropDownChange={handleDropDownChange}
@@ -81,7 +82,7 @@ function TemplateMainPage() {
             containerRef={containerRef}
             loadingdata={loadingdata}
           />
-        </div>
+        </HvGrid>
 
         {editTemplatePopup && (
           <SaveTemplatePopup
@@ -110,7 +111,7 @@ function TemplateMainPage() {
           onCancelButtonClick={() => handleClose()}
         />
 
-      </div>
+      </HvGrid>
     </>
   );
 }

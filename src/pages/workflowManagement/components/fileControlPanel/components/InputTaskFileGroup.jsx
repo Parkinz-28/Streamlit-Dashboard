@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useCallback } from "react";
+import React, { useEffect, useMemo, useCallback, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router-dom";
@@ -12,6 +12,7 @@ import useSnackBarService from "@core/utilities/useSnackBarService";
 import { setInFileValue } from "@pages/workflowManagement/components/store/workspaceSlice";
 import fileInputOutputStyles from "../styles/FileInputOutputStyles";
 import InputTaskFileItem from "./InputTaskFileItem";
+import ValidationErrorIcon from "./ValidationErrorIcon";
 import PropTypes from "prop-types";
 
 /**
@@ -27,6 +28,8 @@ const InputTaskFileGroup = ({ source }) => {
   const { isCanvasLocked }= useCanvasLocked();
   const { displayErrorSnackBar } = useSnackBarService();
   const sourceFiles = (source.all_files && source.all_files !== EMPTY_VAL) && Array.isArray(source.all_files) ? source.all_files : [];
+
+  const [accordianExpended, setAccordianExpended] = useState(true);
 
   const isDirty = useSelector((state) => state.workspaceStore.canvas?.selectedNode?.Input.IsInputDirty);
 
@@ -44,6 +47,8 @@ const InputTaskFileGroup = ({ source }) => {
   const taskInstanceId = searchParams?.get(ID);
   const isSourceFilesNotAvailable = !sourceFiles?.length;
   const nodeStatus = useSelector((state) => state.workspaceStore.nodeStatusObject?.[taskInstanceId]);
+  const deletedSourceIds = useSelector(state => state.workspaceStore.nodeDeletedSourcesMap[taskInstanceId]);
+  const isSourceDeleted = useMemo(() => deletedSourceIds?.includes(source.node_id), [deletedSourceIds, source]);
 
   const isexcutionSuccessorFailed = nodeStatus === taskExecutionStatus.Success || nodeStatus === taskExecutionStatus.Failed;
   const currentExecutingStatus = nodeStatus === taskExecutionStatus.Initiated || nodeStatus === taskExecutionStatus.Queued || nodeStatus === taskExecutionStatus.Calculating;
@@ -94,17 +99,22 @@ const InputTaskFileGroup = ({ source }) => {
     dispatch(setInFileValue(Object.values(inFilesMap)));
   };
 
+  const accordianCheckboxHandler = (e) => {
+    e.target.type !== "checkbox" && setAccordianExpended((prevState) => !prevState);
+  };
+
   const renderAccordionLabel = (
     <>
       <HvCheckBox
         label={source.node_name}
-        onClick={(e) => e.stopPropagation()}
-        className={classes.inputRowLabel}
+        onClick={(e) => accordianCheckboxHandler(e)}
+        className={isSourceDeleted ? classes.inputRowLabelDeleted : classes.inputRowLabel}
         indeterminate={sourceFiles?.length > selectedSourceFiles.length && selectedSourceFiles.length > 0}
         checked={sourceFiles?.length === selectedSourceFiles.length || isSourceFilesNotAvailable}
         onChange={toggleSelectAll}
         disabled={isSourceFilesNotAvailable || isInputDisabled}
       />
+      <ValidationErrorIcon isSourceDeleted={isSourceDeleted} />
     </>
   );
 
@@ -119,8 +129,10 @@ const InputTaskFileGroup = ({ source }) => {
       className={classes.accordionHeader}
       classes={{ root: classes.accordionRoot }}
       defaultExpanded
-      //data-error={isSourceDeleted} //this is for validation style
+      expanded={accordianExpended}
+      data-error={isSourceDeleted} //this is for validation style
       key={source.node_id}
+      onChange={(e) => accordianCheckboxHandler(e)}
     >
       <AccordionSummary
         expandIcon={<Down />}
@@ -128,7 +140,7 @@ const InputTaskFileGroup = ({ source }) => {
         classes={{
           root: classes.accordionPadding
         }}
-        //data-error={isSourceDeleted} //this is for validation style
+        data-error={isSourceDeleted} //this is for validation style
       >
         {renderAccordionLabel}
       </AccordionSummary>
@@ -143,7 +155,7 @@ const InputTaskFileGroup = ({ source }) => {
                 isChecked={file.path in inFilesMap}
                 targetLabel={source.node_name}
                 targetNodeId={source.node_id}
-                //isSourceDeleted={isSourceDeleted}
+                isSourceDeleted={isSourceDeleted}
                 key={file.path}
               />
             ))

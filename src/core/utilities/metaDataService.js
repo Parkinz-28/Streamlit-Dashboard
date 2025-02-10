@@ -30,7 +30,7 @@ const metaDataService = (inputMetaData) => {
   const getResolvedValue = (placeholder, addNullIfNoValue = false, resolveKey = SOURCEVALUE) => {
     const key = placeholder.slice(ALIAS_START.length, -ALIAS_END.length); // Removing the [[ ]]
     const aliasObj = inputMetaData?.aliases?.[key] || inputMetaData?.nodeAliases?.[key];
-    const placeholderValue = aliasObj ? aliasObj?.[resolveKey] : placeholder;
+    const placeholderValue = aliasObj ? aliasObj?.[resolveKey] : 'Deleted source'; // temporary solution for deleted sources until we find a better flow to show same message
     if ((placeholderValue === '' || placeholderValue === null || placeholderValue === EMPTY_VAL) && addNullIfNoValue) return EMPTY_VAL;
     return placeholderValue === '' ? EMPTY_VAL : placeholderValue
   }
@@ -39,8 +39,7 @@ const metaDataService = (inputMetaData) => {
     const { addNullIfNoValue, resolveKey } = { addNullIfNoValue : false, resolveKey : SOURCEVALUE, ...args }
     if (typeof value === STRING) {
       const count = value.match(AliasPatternRegex)?.length || 0;
-      if(count === 1)
-      return getResolvedValue(value, addNullIfNoValue, resolveKey);
+      if (count === 1) { return getResolvedValue(value, addNullIfNoValue, resolveKey); }
       return value.replace(AliasPatternRegex, match => getResolvedValue(match, addNullIfNoValue, resolveKey));
     } else if (Array.isArray(value)) {
       return value.map(item => resolve(item, {addNullIfNoValue, resolveKey}));
@@ -68,6 +67,7 @@ const metaDataService = (inputMetaData) => {
     }
 
     const validatedParamValue =
+      typeof sourceParamValue === "boolean" ||
       isNaN(sourceParamValue) ||
       sourceParamValue?.includes(",") ||
       sourceParamValue?.includes(";")

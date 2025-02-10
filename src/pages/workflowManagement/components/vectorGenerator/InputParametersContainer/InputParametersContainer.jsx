@@ -47,14 +47,11 @@ const styles = {
   hasErrorContainer: css({
     display: "flex",
     width: "fit-content",
-    height: "13px",
   }),
   hasErrorStyle: css({
-    marginTop: "3px",
     "& .HvEmptyState-messageContainer": {
       color: theme.colors.brand,
       marginLeft: "5px",
-      whiteSpace: "nowrap",
     },
   }),
   parameterTitle: css({
@@ -160,6 +157,7 @@ const InputParametersContainer = (props) => {
                 isCanvasLocked= {props.isCanvasLocked}
                 isFocus = {isFocus}
                 setIsFocus = {setIsFocus}
+                validateForm={props.validateForm}
               />
             </>
           );
@@ -183,15 +181,15 @@ const InputParametersContainer = (props) => {
               executionStatusFlag={props.executionStatusFlag}
               isCanvasLocked= {props.isCanvasLocked}
             />
-          {hasError && !isFocus && formErrors && formErrors[parameterName]?.length > 0 && (
             <div className={classes.hasErrorContainer}>
-              <HvEmptyState
-                className={classes.hasErrorStyle}
-                message={formErrors[parameterName]}
-                icon={<Fail color={theme.colors.brand} />}
-              />
+              {hasError && !isFocus && formErrors && formErrors[parameterName]?.length > 0 && (
+                <HvEmptyState
+                  className={classes.hasErrorStyle}
+                  message={formErrors[parameterName]}
+                  icon={<Fail color={theme.colors.brand} />}
+                />
+              )}
             </div>
-          )}
           </div>
           <div className={classes.parameterValuesContainer}>
             {getParameterValues(parameterName)}
@@ -259,7 +257,8 @@ InputParametersContainer.propTypes = {
   isCanvasLocked: PropTypes.bool,
   showNoParameters: PropTypes.bool,
   setParamError: PropTypes.func,
-  formErrors: PropTypes.object
+  formErrors: PropTypes.object,
+  validateForm: PropTypes.func
 };
 
 export default React.memo(InputParametersContainer);

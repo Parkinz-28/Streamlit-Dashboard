@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { useMsal } from "@azure/msal-react";
 import { useMutation, useQuery, useLazyQuery } from "@apollo/client";
 import { yupResolver } from "@hookform/resolvers/yup";
@@ -23,7 +23,8 @@ import {
   PRIVATE,
   ARCHIVED,
   APPROVED, 
-  PENDING
+  PENDING,
+  REJECTED
 } from "@core/constants";
 import { GET_COUNTRIES, GET_ENVIRONMENTS, GET_CONFIGURATIONS } from "@core/services/dataService/shared/queries";
 import { GET_ALL_PROJECTS, GET_PINNED_PROJECTS } from "@core/services/dataService/projects/queries";
@@ -310,37 +311,40 @@ const useCreateNewProject = (props) => {
     );
   };
 
-  //Schema to display validation message
-  let schemaDetails = {
-    name: yup
-      .string()
-      .required(t("Projects.ProjectTitleReqMessage"))
-      .max(50, t("Projects.TitleLimitErrMessage"))
-      .trim(),
-    shortName: Object.keys(props?.selectedProjectData || {}).length
-      ? yup
-          .string()
-          .required(t("Projects.ProjectShortTitleReqMessage"))
-          .max(10, t("Projects.ShortTitleLimitErrMessage"))
-          .trim()
-      : null,
-  };
+  // dynamically generate validation schema and update
+  const generateSchema = useCallback(() => {
+    let schemaDetails = {
+      name: yup
+        .string()
+        .required(t("Projects.ProjectTitleReqMessage"))
+        .max(50, t("Projects.TitleLimitErrMessage"))
+        .trim(),
+      shortName: Object.keys(props?.selectedProjectData || {}).length
+        ? yup
+            .string()
+            .required(t("Projects.ProjectShortTitleReqMessage"))
+            .max(10, t("Projects.ShortTitleLimitErrMessage"))
+            .trim()
+        : null,
+    };
+  
+    stations.forEach((element, index) => {
+      schemaDetails["stationName" + index] = yup
+        .string()
+        .required(t("Projects.StationNameReqMessage"))
+        .max(100, t("Projects.StationLimitErrMessage"))
+        .trim();
+      schemaDetails["stationCountry" + index] = yup
+        .string()
+        .required(t("Projects.CountryNameReqMessage"));
+      schemaDetails["stationConfiguration" + index] = yup
+        .string()
+        .required(t("Projects.ConfigurationReqMessage"));
+    });
+  
 
-  stations.forEach((element, index) => {
-    schemaDetails["stationName" + index] = yup
-      .string()
-      .required(t("Projects.StationNameReqMessage"))
-      .max(100, t("Projects.StationLimitErrMessage"))
-      .trim();
-    schemaDetails["stationCountry" + index] = yup
-      .string()
-      .required(t("Projects.CountryNameReqMessage"));
-    schemaDetails["stationConfiguration" + index] = yup
-      .string()
-      .required(t("Projects.ConfigurationReqMessage"));
-  });
-
-  const schema = yup.object().shape(schemaDetails);
+    return yup.object().shape(schemaDetails);
+  },[stations, props?.selectedProjectData]);
 
 
   //Function to add stations dynamically
@@ -437,16 +441,36 @@ const useCreateNewProject = (props) => {
   };
 
   const removeStation = (index) => {
-    if(props?.openEditProject){
-      removeStationData(changedContextData,  index);
-    }
-    setListOfStation(
-      stations.filter((item, itemIndex) => {
-        return index !== itemIndex;
-      })
-    );
-  };
+    if (props?.openEditProject) {
+      removeStationData(changedContextData, index);
+    };
 
+    const currentValues = getValues();
+    // removing stations form the list
+    const updatedStations = stations.filter((_, i) => i !== index);
+    setListOfStation(updatedStations);
+
+    const updatedValues = {};
+    // re-indexing the form values and errors and preserving validation errors for fields that are still invalid
+    Object.entries(currentValues).forEach(([key, value]) => {
+      if (key.startsWith("station")) {
+        const stationIndex = parseInt(key.replace(/\D/g, ""), 10);
+        if (stationIndex < index) {
+          updatedValues[key] = value;
+        } else if (stationIndex > index) {
+          updatedValues[key.replace(stationIndex.toString(), (stationIndex - 1).toString())] = value;
+        }
+      } else {
+        updatedValues[key] = value;
+      }
+    });
+
+    // reset the form based on updated values 
+    Object.entries(updatedValues).forEach(([key, value]) => {
+      setValue(key, value, { shouldDirty: true, shouldValidate: true });
+    });
+  };
+  
   const studySelectionCheck = (event, name, studyId) => {
     const newStudyData = studyData?.map((item) => {
       if (name === item.name) {
@@ -566,7 +590,7 @@ const useCreateNewProject = (props) => {
     reset,
     getValues,
   } = useForm({
-    resolver: yupResolver(schema),
+    resolver: yupResolver(generateSchema()),
   });
 
   //Function to display error message
@@ -677,14 +701,19 @@ const useCreateNewProject = (props) => {
       setIsStandardApproved(!isStandardApproved);
     }
   }
-
-  const approveRequest = ()=>{
+ 
+  const approveHandler = () => {
     setIsPublicProject(!isPublicProject);
     setIsDirty(true);
     setIsRequestApprove(APPROVED);
+    setApproveReject(false);
   }
- 
 
+  const rejectHandler = () => {
+      setIsDirty(true);
+      setApproveReject(false);
+      setIsRequestApprove(REJECTED);
+  }
   return {
     setValue,
     control,
@@ -719,18 +748,17 @@ const useCreateNewProject = (props) => {
     isConfigChange,
     isProjectNotArchived,
     isNewProject,
-    approveRequest,
     approveReject,
-    setApproveReject,
     isStandardApproved,
     isAdminOrSuper,
     loading,
     isAdministrator,
     setToggle,
     getControlPermissionWithoutContextOutdated,
-    setIsRequestApprove,
     isApprovalRequest,
-    getValues
+    getValues,
+    approveHandler,
+    rejectHandler
   };
 };
 

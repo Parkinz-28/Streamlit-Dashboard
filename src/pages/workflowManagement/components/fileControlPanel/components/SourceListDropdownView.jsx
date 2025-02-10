@@ -6,21 +6,18 @@ import { useMutation } from "@apollo/client";
 import { ICONS } from "@assets/icons/icons";
 import { ID, NO_TAG } from "@core/constants";
 import { UPDATE_FILE_SOURCES } from "@core/services/dataService/studyManagement/tasks/mutations";
-import { HvBaseDropdown, HvButton, HvCheckBox, HvContainer, HvDialogActions, HvListContainer, HvLoading, HvPanel, HvTypography } from "@hitachivantara/uikit-react-core";
+import { HvButton, HvCheckBox, HvContainer, HvDialogActions, HvListContainer, HvLoading, HvPanel, HvTypography } from "@hitachivantara/uikit-react-core";
 import { updateTaskDetails } from "@pages/workflowManagement/components/store/workspaceSlice";
 import NoSourcesSection from "./NoSourcesSection";
 import addSourcesDropdownStyles from "../styles/AddSourcesDropdownStyles";
 import PropTypes from "prop-types";
 
-const SourceListDropdownView = ({ buttonHeader }) => {
+const SourceListDropdownView = ({ closeDropdown }) => {
   // declared all predefined initial here
   const classes = addSourcesDropdownStyles;
   const { t } = useTranslation();
   const [searchParams] = useSearchParams();
   const dispatch = useDispatch();
-
-  // declared all state here
-  const [dropdownExpanded, setDropdownExpanded] = useState(false);
 
   // declared all selector here
   const workSpaceId = useSelector((state) => state.workSpaceSaveInfo?.workSpaceId);
@@ -35,14 +32,13 @@ const SourceListDropdownView = ({ buttonHeader }) => {
     onCompleted: (data) => {
       const updateDataModelRes = data?.fn_update_file_sources[0];
       dispatch(updateTaskDetails(JSON.parse(JSON.stringify(updateDataModelRes))));
-      toggleDropdown();
+      closeDropdown();
     }
   });
 
   //declared all dependent initial here
   const taskInstanceId = searchParams?.get(ID);
 
-  const toggleDropdown = () => setDropdownExpanded((prevState) => !prevState);
   const isApplyButtonDisable = Object.keys(selectedSourcesMap).length === 0 || possibleSources?.length === 0;
 
   /**
@@ -75,10 +71,6 @@ const SourceListDropdownView = ({ buttonHeader }) => {
       }
       return newSelectionMap;
     });
-
-    // TO-DO why do we need this?? It's just a simple popup, don't need to keep track of dirty etc
-    // Because of this "SaveDraft" is getting enabled on any checkbox click which is wrong
-    // dispatch(setControlPanelDirty(true));
   };
 
   /**
@@ -123,7 +115,7 @@ const SourceListDropdownView = ({ buttonHeader }) => {
    */
   const renderDialogFooter = (
     <HvDialogActions className={classes.actionStyle} id="add-sources-dialog-action">
-      <HvButton id="add-source-cancel-btn" variant="secondaryGhost" onClick={toggleDropdown}>
+      <HvButton id="add-source-cancel-btn" variant="secondaryGhost" onClick={closeDropdown}>
         {t("Buttons.Cancel")}
       </HvButton>
       <HvButton 
@@ -147,40 +139,29 @@ const SourceListDropdownView = ({ buttonHeader }) => {
   );
 
   return (
-    <HvBaseDropdown
-      component={buttonHeader}
-      expanded={dropdownExpanded}
-      onToggle={toggleDropdown}
-      placement={"right"}
-      classes={{
-        inputExtensionOpenShadow: classes.inputExtensionOpenShadow
-      }}
-      variableWidth
-    >
-      <HvPanel className={classes.dropdownContainer} id="add-edit-source-drp-panel">
-        <HvTypography id="add-fileSources-title" className={classes.dialogTitle}>
-          <img
-            className={classes.dialogTitleImage}
-            src={ICONS.NOPARAMETERS}
-            alt="tasknode"
-          />
-          {t("ControlPanel.SelectSources")}
-        </HvTypography>
-        <form onSubmit={onSubmit} autoComplete="off" >
-          <HvListContainer className={classes.contentScrollStyle}>
-            {renderCheckboxes}
-          </HvListContainer>
-          <div className={classes.actionStyleContainer}>
-            {renderDialogFooter}
-          </div>
-        </form>
-      </HvPanel>
-    </HvBaseDropdown>
+    <HvPanel className={classes.dropdownContainer} id="add-edit-source-drp-panel">
+      <HvTypography id="add-fileSources-title" className={classes.dialogTitle}>
+        <img
+          className={classes.dialogTitleImage}
+          src={ICONS.NOPARAMETERS}
+          alt="tasknode"
+        />
+        {t("ControlPanel.SelectSources")}
+      </HvTypography>
+      <form onSubmit={onSubmit} autoComplete="off" >
+        <HvListContainer className={classes.contentScrollStyle}>
+          {renderCheckboxes}
+        </HvListContainer>
+        <div className={classes.actionStyleContainer}>
+          {renderDialogFooter}
+        </div>
+      </form>
+    </HvPanel>
   );
 };
 
 SourceListDropdownView.propTypes = {
-  buttonHeader : PropTypes.element,
+  closeDropdown : PropTypes.func,
 };
 
 export default SourceListDropdownView;

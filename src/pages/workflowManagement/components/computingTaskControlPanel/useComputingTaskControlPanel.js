@@ -15,7 +15,7 @@ import useSnackBarService from "@core/utilities/useSnackBarService";
 import useConfirmationService from "@core/utilities/useConfirmationService";
 import useGenerateArresterData from "@core/utilities/arresterTableUtilities";
 import { displayFormulaIcon, setonClickDiscardButton, setWorkspaceUpdatedAt } from "@pages/workflowManagement/workspaceManagementSlice";
-import { hideVectorGenerator, showVectorGenerator, updateFormulaVariablesInControlPanel, resetSelectedNode, updateVectorDetailsInInput, initiateCalculation, controlPanelClose, setSelectedNodeDetails, setPossibleSources, updateNodeStatusObject } from "@pages/workflowManagement/components/store/workspaceSlice";
+import { hideVectorGenerator, showVectorGenerator, updateFormulaVariablesInControlPanel, resetSelectedNode, updateVectorDetailsInInput, initiateCalculation, controlPanelClose, setSelectedNodeDetails, setPossibleSources, updateNodeStatusObject, updateNodeDeletedSourcesMap } from "@pages/workflowManagement/components/store/workspaceSlice";
 import { getToken } from "@core/services/authService/authService";
 import { utilityServiceApiRequest } from "@core/services/authService/authConfig";
 import { formulaEvaluationWrapperRequest } from "@core/services/executionService/formulaEvaluationRequest";
@@ -108,7 +108,6 @@ const useComputingTaskControlPanel = (props) => {
   const isDecommissioned = useSelector((state) => state.workspaceStore.canvas.selectedNode.taskDetails?.is_decommisioned ?? false);
   const isVectorValidationRequired = useSelector((state) => state.workspaceStore.canvas.selectedNode?.isVectorValidationRequired ?? false);
   const isArresterTask = useSelector((state) => !!state.workspaceStore.canvas.selectedNode.additional_configuration?.arresterConfiguration);
-  const latestVersionAvailable = useSelector((state) => state.workspaceStore.canvas.selectedNode.latestVersionAvailable);
 
   const getArresterAliasNames = gql`
         query getArresterAliasNames {
@@ -213,6 +212,9 @@ const useComputingTaskControlPanel = (props) => {
        const updatedData = handlePanelResponseData(res?.data, null);
        setInputMetaData(Object.keys(updatedData?.in_metadata ?? {}).length ? updatedData?.in_metadata : initialInputMetaData);
        dispatch(setPossibleSources(res?.data?.possible_sources));
+       res?.data?.deleted_sources?.forEach((node) => {
+        dispatch(updateNodeDeletedSourcesMap(node));
+       });
        if(sessionStorage.getItem(CONTEXT_CLICKED_FLAG)) {
         dispatch(initiateCalculation({aliasError: false, triggerCalculate: false, setSearchParams: false}))
        }
@@ -519,8 +521,7 @@ const useComputingTaskControlPanel = (props) => {
     setInputSearchText,
     isRecalculationNeeded,
     initiateRecalculation,
-    taskDescription,
-    latestVersionAvailable
+    taskDescription
   };
 };
 

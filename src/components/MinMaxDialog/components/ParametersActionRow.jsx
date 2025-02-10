@@ -45,6 +45,10 @@ const styling = {
   }),
   resetIcon: css({
     maxHeight:"29px"
+  }),
+  disableStyle: css({
+    filter: "opacity(0.5)",
+    maxHeight:"29px"
   })
 }
 
@@ -56,6 +60,7 @@ function ParametersActionRow({
   searchText,
   setSearchText,
   preventDefaultParameterDeselection,
+  preventParameterSelection
 }) {
 
   const { t } = useTranslation();
@@ -117,27 +122,27 @@ function ParametersActionRow({
       </HvGrid>
 
       <HvGrid item className={`${styling.paddingTopZero} ${styling.paramTitleRightSection}`} xs={7} sm={7} md={7} lg={7}>
-        <HvButtonWrapper {...AccessData.inputPanelAccess}
+       {(!preventParameterSelection && <HvButtonWrapper {...AccessData.inputPanelAccess}
           id="resetParameter-btn"
           onClick={() => setSelectedParamsMap({...defaultParamsMap})}
           variant="secondaryGhost"
           className={styling.resetButton}
           disabled={!parameterGroups.length || areSelectedAndDefaultParamsSame}
         >
-          <img alt="" className={styling.resetIcon} src={ICONS.RESET_TO_DEFUALT} />
+          <img alt="" className={(!parameterGroups.length || areSelectedAndDefaultParamsSame) ? styling.disableStyle : styling.resetIcon} src={ICONS.RESET_TO_DEFUALT} />
           {t("ControlPanel.Reset")}
-        </HvButtonWrapper>
-        <HvCheckBoxWrapper {...AccessData.selectParameters}
+        </HvButtonWrapper>)}
+       { (!preventParameterSelection && <HvCheckBoxWrapper {...AccessData.selectParameters}
           accessType={AccessType.readOnly}
           label={t("Global.SelectAllLabel")}
           checked={!!allParameterCheckboxState}
           className={`${defaultAppStyles.parameterAllCheckbox}`}
-          disabled={!parameterGroups.length}
+          disabled={!parameterGroups.length || preventParameterSelection}
           indeterminate={allParameterCheckboxState === null}
           onChange={(e) => {
             selectAllParamsCheckboxChange(e);
           }}
-        />
+        />)}
         <HvInput
           id="searchMMntModalParameter"
           type="search"
@@ -163,4 +168,5 @@ ParametersActionRow.propTypes = {
   searchText: PropTypes.string,
   setSearchText: PropTypes.func,
   preventDefaultParameterDeselection: PropTypes.bool,
+  preventParameterSelection: PropTypes.bool
 };

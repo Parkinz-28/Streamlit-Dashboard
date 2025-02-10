@@ -12,7 +12,7 @@ const ComputingInputOutputHeader = (props) => {
   const styles = {
     inputHeader:css({
       paddingRight: '1px',
-      height: '34px',
+      minHeight: '34px',
       display: 'flex',
       alignItems: 'center',
       marginLeft: '8px',

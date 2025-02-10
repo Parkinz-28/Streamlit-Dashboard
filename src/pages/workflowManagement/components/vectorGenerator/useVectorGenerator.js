@@ -476,6 +476,7 @@ const useVectorGenerator = (props) => {
         formErrors,
         setVectorGeneratorSource,
         validateInput,
+        validateForm,
         hasAnyNulls,
         deleteDataBinding,
         isFormDirty,

@@ -5,17 +5,17 @@ import { closeAutoBind, addNewSource, loadSourceDetails, setErrorState, updateLo
 import { GET_AUTOBIND_SOURCES } from "@core/services/dataService/workSpace/queries";
 import { useLazyQuery } from "@apollo/client";
 import { processAutoBindings, autoSaveDraft } from "@pages/workflowManagement/components/store/workspaceSlice";
-import { VALUE, TEXTBOX, DEFAULT_ALIAS, ALIAS_PREFIX, AGGREGATOR, INTEGRATOR } from "@core/constants";
+import { VALUE, TEXTBOX, DEFAULT_ALIAS, ALIAS_PREFIX, AGGREGATOR } from "@core/constants";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { convertBindingValueToString } from "@core/utilities/misc";
 import { createSelector } from "@reduxjs/toolkit";
-import useDisplayMessage from "./autobind.utils";
+import useAutoBindUtils, { isNotATask } from "./autobind.utils";
 import { wrapAlias, extractAliasName, hasBinding } from "@core/utilities/metaDataUtilities";
 
 const useAutoBind = () => {
     const dispatch = useDispatch();
     const { t } = useTranslation();
-    const {getDisplayMessage} = useDisplayMessage();
+    const {getDisplayMessage} = useAutoBindUtils();
     const { displaySuccessSnackBar, displayErrorSnackBar } = useSnackBarService();
     const [isSourcesLoading, setIsSourcesloading] = useState(true);
     const [buttonLoader, setButtonLoader] = useState(false);
@@ -92,9 +92,9 @@ const useAutoBind = () => {
             return;
         }
         const hasAnyUnSelectedSource = selectedSourceNodes?.find((node) => node?.sourceInstance === null) || false;
-        const hasAnyUnSelectedSourceColumn = selectedSourceNodes?.filter((node) => node?.sourceInstance?.type === INTEGRATOR[0]);
+        const hasAnyUnSelectedSourceColumn = selectedSourceNodes?.filter((node) => (isNotATask(node?.sourceInstance?.type)) );
         const singleSourceValidation = hasAnyUnSelectedSource && selectedSourceNodes?.length === 1
-        const sourceColumnSuggestionValidation = hasAnyUnSelectedSourceColumn?.some(item => item?.sourceInstance?.selectedColumn === '')
+        const sourceColumnSuggestionValidation = hasAnyUnSelectedSourceColumn?.some(item => item?.sourceInstance?.selectedSubValue === '')
         if (hasAnyUnSelectedSource || singleSourceValidation || sourceColumnSuggestionValidation || targetColumnValidation) {
             setButtonLoader(false);
             dispatch(setErrorState({sourceSuggestionError: singleSourceValidation || hasAnyUnSelectedSource, columnSuggestionError: sourceColumnSuggestionValidation, targetSuggestionError: targetColumnValidation}));
@@ -151,10 +151,10 @@ const useAutoBind = () => {
                         tempBindingKeys = tempBindingKeys + 1;
                         sourceNodes = [...sourceNodes, map?.sourcenodeid];
                         let aliasPath = map?.source_param_path;
-                        if(map?.source_type === INTEGRATOR[0]){
+                        if(isNotATask(map?.source_type)){
                             const [columnKey] = map?.source_param_path?.split('.'); 
-                            const selectedSource = selectedSourceNodes?.find((node)=>{ return node?.sourceInstance?.selectedColumnKey  === columnKey}) || [];
-                            aliasPath = `${selectedSource?.sourceInstance?.selectedColumn}.${map?.source_param_key_displayname}`
+                            const selectedSource = selectedSourceNodes?.find((node)=>{ return node?.sourceInstance?.selectedSubKey  === columnKey}) || [];
+                            aliasPath = `${selectedSource?.sourceInstance?.selectedSubValue}.${map?.source_param_key_displayname}`
                         }
                         bindingsToBeProcessed.push({
                             groupKey: targetGroupKey,

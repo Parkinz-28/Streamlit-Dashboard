@@ -50,7 +50,7 @@ const styles = {
     padding: "0px 16px 16px 16px",
   }),
   actionStyle: css({
-    borderTop: `1px solid ${theme.colors.atmo2}`,
+    color: theme.colors.atmo1,
   }),
   dialogTitle: css({
     padding: 16,
@@ -68,7 +68,7 @@ const CreateEditGroupView = ({ onClose, isEdit, studyId, groupDetails }) => {
     { variables: { studyId } }
   );
   // figuring out what order index to attribute to the new group
-  const maxGroupOrderIndex = useMemo(() => taskGroupsData?.view_study_groups[taskGroupsData?.view_study_groups.length - 1]?.orderby || 1, [taskGroupsData]);
+  const maxGroupOrderIndex = useMemo(() => Math.max(...(taskGroupsData?.view_study_groups?.map(group => group?.order_by) || [1])), [taskGroupsData]);
 
   const [createNewGroup] = useMutation(CREATE_STUDY_GROUP, {
     fetchPolicy: "network-only",
@@ -190,7 +190,7 @@ const CreateEditGroupView = ({ onClose, isEdit, studyId, groupDetails }) => {
                   name={name}
                   id={name}
                   label={t("StudyManagement.GroupName")}
-                  placeholder={t("Placeholders.DescriptionAreaPlaceHolder")}
+                  placeholder={t("Placeholders.EnterText")}
                   type="text"
                   disableClear
                   defaultValue={isEdit ? groupDetails.groupName : ""}

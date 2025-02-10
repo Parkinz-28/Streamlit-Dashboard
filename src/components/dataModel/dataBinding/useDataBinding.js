@@ -504,10 +504,10 @@ const useDataBinding = (props) => {
     if (props?.formulaBinding) {
       props.setIsFormulaBinding(false);
     }
-    props.setOpenDataBindingDialog(false);
-    props.setUnitValue([]);
-    props.setBindingItemData({});
-    props.setSourceNodeName("");
+    props?.setOpenDataBindingDialog(false);
+    props?.setUnitValue([]);
+    props?.setBindingItemData({});
+    props?.setSourceNodeName("");
     props?.setSourceNodeId("");
   };
 

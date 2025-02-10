@@ -27,6 +27,7 @@ const EditDataBindingPopup = (props) => {
       padding: 10,
       borderRadius: 4,
       boxShadow: "0 2px 12px rgb(65 65 65 / 30%)",
+      minWidth: "max-content"
     }),
     popperProfile: css({
       zIndex: 1300,
@@ -68,7 +69,7 @@ const EditDataBindingPopup = (props) => {
       onKeyDown={(e) => {
         keydownHandler(e);
       }}
-      disablePortal
+      disablePortal={props.disablePortal}
     >
       <HvPanel className={classes.editPaper} placement="bottomStart" id={"edit-paper"}>
         <ClickAwayListener onClickAway={handleClose} mouseEvent="onMouseDown">
@@ -107,6 +108,7 @@ EditDataBindingPopup.propTypes = {
   onEdit: PropTypes.func,
   onDelete: PropTypes.func,
   displayEdit: PropTypes.bool,
+  disablePortal: PropTypes.bool,
 };
 
 export default React.memo(EditDataBindingPopup);

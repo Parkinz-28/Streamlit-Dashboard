@@ -104,6 +104,7 @@ const CreateNewTaskView = ({ onClose, study }) => {
   const { displaySuccessSnackBar, displayErrorSnackBar } = useSnackBarService();
   const [isDirty, setIsDirty] = useState({ input: false, output: false });
   const [executableList, setExecutableList] = useState([]);
+  const [selectedGroupStudyID, setSelectedGroupStudyID] = useState(null);
   const appStyles = defaultAppStyles;
   const [uploadErrors, setUploadErrors] = useState({
     input: false,
@@ -120,8 +121,12 @@ const CreateNewTaskView = ({ onClose, study }) => {
   const { data: configurationsData } = useQuery(GET_CONFIGURATION_TYPES);
   const [createNewTask] = useMutation(CREATE_NEW_TASK, {
     fetchPolicy: "no-cache",
-    onError: () => {
-      displayErrorSnackBar(t("SnackBar.NewTaskFailure"));
+    onError: (error) => {
+      if (error.message === t("StudyManagement.TaskNameConstraintViolation")) {
+        displayErrorSnackBar(t("SnackBar.TaskUniquenessViolation"));
+      } else {
+        displayErrorSnackBar(t("SnackBar.NewTaskFailure"));
+      }
     },
     onCompleted: () => {
       displaySuccessSnackBar(t("SnackBar.NewTaskSuccess"));
@@ -204,6 +209,14 @@ const CreateNewTaskView = ({ onClose, study }) => {
       .mixed()
       .nonNullable()
       .required(t("StudyManagement.UploadOutputDataModel")),
+    configuration: yup
+      .string()
+      .nonNullable()
+      .required(t("StudyManagement.ConfigurationReqMessage")),
+    environment: yup
+      .string()
+      .nonNullable()
+      .required(t("StudyManagement.EnvironmentReqMessage")),
   });
 
   const {
@@ -243,7 +256,7 @@ const CreateNewTaskView = ({ onClose, study }) => {
       in_input_data_model_name: dataModelFileName.input,
       in_output_data_model_name: dataModelFileName.output,
       in_revision: data.revision,
-      in_study_short_name: study.shortName,
+      in_study_short_name: selectedGroupStudyID !== null ? study.shortName : "",
       in_study_resource_group_name: data.groupName,
       in_task_description: data.description,
       in_task_name: data.taskName,
@@ -254,6 +267,7 @@ const CreateNewTaskView = ({ onClose, study }) => {
       input_data_model_jsonb: data.inputDataModel,
       output_data_model_jsonb: data.outputDataModel,
     };
+
     createNewTask({
       variables: newTaskData,
     });
@@ -317,6 +331,7 @@ const CreateNewTaskView = ({ onClose, study }) => {
                   statusMessage={parseStatusMessage(name)}
                   onChange={(selection) => {
                     const value = selection?.label;
+                    setSelectedGroupStudyID(selection?.studyId)
                     setValue(name, value, { shouldValidate: true });
                   }}
                 />

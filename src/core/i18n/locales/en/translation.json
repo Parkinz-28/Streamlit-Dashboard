@@ -130,7 +130,8 @@
     "taskInstanceVersionMismatchErrorMsg": "Not compatible with different task versions",
     "MMnTSearchEmptyMessage": "Your search \"{{searchText}}\" did not match any results",
     "ParameterWarningMsg": "A minimum of one parameter needs to be selected",
-    "AddSourcetoselectParameters": "Add Source to select Parameters"
+    "AddSourcetoselectParameters": "Add Source to select Parameters",
+    "ParameterNonUniqueError": "Two parameters with the same name cannot be selected together"
   },
   "TaskUpgrade": {
     "ReleaseNote": "Release notes",
@@ -157,7 +158,8 @@
     "InOrderOfPrecedency": " in order of precedency",
     "AddSource": "Add Source",
     "MultipleSources": "Multiple sources",
-    "SubMapErrorMessage": "Submap selection not supported with multiple sources"
+    "SubMapErrorMessage": "Submap selection not supported with multiple sources",
+    "NoSubmap": "No Submap"
   },
   "Export": {
     "SELECTATLEASTONEPARAMETER": "Select at least one parameter",
@@ -216,7 +218,8 @@
     "NoTaskFound": "There are no tasks found in group",
     "DeleteVersion": "Delete Version",
     "deleteDependentNodeTitle": "Delete task and its data bindings?",
-    "UnSavedCanvas": "Workspace has unsaved changes, would you like to save and continue?"
+    "UnSavedCanvas": "Workspace has unsaved changes, would you like to save and continue?",
+    "IntegratorUpdate" : "New data available from {{studyName}}"
   },
   "ContextMenu": {
     "Copy": "Copy",
@@ -292,13 +295,23 @@
     "NewDataAvailableForNode": "Input values have changed. Recalculate data.",
     "TaskErrorMessage": "An error happened during the calculation of the task. Could not produce desired result."
   },
-  "CanvaHistory": {
+  "CanvasHistory": {
     "CreatedVersionFromBlankCanvas": "Created version from blank canvas",
     "EditedTheCanvas": "Edited the canvas",
     "CanvasByProjectDuplication": "Canvas created by project duplication",
     "CreatedVersionBasedOn": "Created version based on",
     "PublishedVersionAsApproved": "Published version as Approved",
-    "PublishedVersionAsPreliminary": "Published version as Preliminary"
+    "PublishedVersionAsPreliminary": "Published version as Preliminary",
+    "UpgradedTask": "Upgraded task",
+    "UpgradedAggregator": "Upgraded aggregator",
+    "AddedAggregator": "Added aggregator",
+    "DeletedAggregator": "Deleted aggregator",
+    "UpgradedVersion": "{{name}} ",
+    "Instances": "( x{{instance}} instances ) ",
+    "AddedAggregatorToCanvas": "Added (new)",
+    "DeletedAggregatorFromCanvas": "Deleted (discontinued)",
+    "Upgrade": "Upgraded tasks",
+    "ClickToExpand": "Click here to see the list of task instances"
   },
   "ProfilePopup": {
     "DocumentationText": "Documentation",
@@ -472,6 +485,7 @@
     "Search": "Search...",
     "EnterColumnName": "Enter column name",
     "NoCompatibleTasksErrorMessage": "No compatible tasks available",
+    "NoCompatibleSourcesMessage": "No compatible sources available",
     "Select_Column": "Select column...",
     "DatePlaceHolderText": "Select a range",
     "EnterMemberDescripton": "Enter description",
@@ -479,10 +493,13 @@
     "SelectTaskLabel": "Select Task",
     "SearchTemplates": "Search templates",
     "SelectMap": "Select map...",
+    "SelectGroup": "select group",
+    "SelectColumn": "select column",
     "TaskName":"Enter task name",
     "TaskDescription": "Explain what the task is about",
     "TaskVersion": "e.g. 4.2.1",
-    "SearchTasks":"Search tasks"
+    "SearchTasks":"Search tasks",
+    "EnterText": "Enter text"
   },
   "Buttons": {
     "AddTagButton": "Add",
@@ -609,7 +626,9 @@
     "DeleteGroupError":"Failed to delete the group, please try again.",
     "GroupDeletedSuccess": "Group deleted successfully",
     "GroupUniquenessViolation":"Group name already exists",
-    "GroupDeletionError": "Cannot delete group with tasks"
+    "TaskUniquenessViolation":"Task name already exists",
+    "GroupDeletionError": "Cannot delete group with tasks",
+    "DownloadRequestProcessing": "Your files are being processed and will be available for download shortly. You will be notified once they are ready."
   },
   "Global": {
     "All": "All",
@@ -649,7 +668,10 @@
     "Outputs": "Outputs",
     "Calculate": "Calculate",
     "Target": "Target",
-    "Version": "Version"
+    "Notifications": "Notifications",
+    "Version": "Version",
+    "NoNotifications": "No messages, all seems to be working fine.",
+    "DownloadFileNotification": "The file {{fileName}} is ready for download. Click here to download to your device."
   },
   "FileUploadView": {
     "fileUploaderInfoHeading": "Executable File* should contain the executable file with its dependencies [.zip]"
@@ -678,15 +700,16 @@
     "JSONFiles": "(json files)",
     "OutputDataModelDropzone": "Output data model * (json files)",
     "GroupNameConstraintViolation": "Uniqueness violation. duplicate key value violates unique constraint \"study_resource_group_name_unique_idx\"",
+    "TaskNameConstraintViolation": "Uniqueness violation. duplicate key value violates unique constraint \"task_name_unique_idx\"",
     "NoSpecialCharacterErrMessage":"Cannot start with a number and no special characters allowed",
     "VersionErrMessage": "Version must follow the syntax X.X.X",
-    "DeleteGroupMsg": "Are you sure want to delete this group?",
+    "DeleteGroupDialogMsg": "Are you sure want to delete this group?",
     "DeleteGroup": "Delete group?",
     "NewComputingTask": "New Computing Task",
     "GroupLimitErrMessage": "Group must be between 1 and 50 characters long.",
-    "GroupTitleReqMessage": "Enter Group",
+    "GroupTitleReqMessage": "Enter Group name",
     "GroupTitle": "Group",
-    "NewGroupTitle": "New Group",
+    "NewGroupTitle": "New group",
     "Revision": "Revision",
     "GroupRequiredLabel": "Group *",
     "TaskNameRequiredLabel": "Task name *",
@@ -695,8 +718,10 @@
     "GroupName": "Group name",
     "GroupReqMessage":"Select Group",
     "ExecutableReqMessage":"Select Executable",
+    "ConfigurationReqMessage":"Select Configuration",
+    "EnvironmentReqMessage":"Select Environment",
     "VersionReqMessage":"Enter Version",
-    "TaskNameReqMessage": "Enter Task",
+    "TaskNameReqMessage": "Enter Task name",
     "TaskDescriptionLimitErrMessage": "Description must be between 0 and 250 characters long.",
     "TaskNameLimitErrMessage": "Task Name must be between 1 and 50 characters long.",
     "ImproperJsonSyntaxMsg": "Improper JSON syntax, try again.",

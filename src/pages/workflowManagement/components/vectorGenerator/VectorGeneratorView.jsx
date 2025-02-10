@@ -148,7 +148,8 @@ const VectorGeneratorView = (props) => {
     modelInput,
     executionStatusFlag,
     isPublished,
-    isCanvasLocked
+    isCanvasLocked,
+    validateForm,
   } = useVectorGenerator(props);
 
   const hasAnyParameters = Object.entries(vectorGeneratorSource).length > 0;
@@ -245,6 +246,7 @@ const VectorGeneratorView = (props) => {
                 isCanvasLocked={isCanvasLocked}
                 setParamError={setParamError}
                 showNoParameters={!hasAnyParameters}
+                validateForm={validateForm}
               />
               { hasAnyParameters && isAccessable && <HvButtonWrapper
                 accessId ={AccessData.addParamSec.accessId} 

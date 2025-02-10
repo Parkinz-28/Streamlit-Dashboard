@@ -3,8 +3,7 @@ import { useDispatch, useSelector } from "react-redux"
 import { useSearchParams } from "react-router-dom";
 import useConfirmationService from "@core/utilities/useConfirmationService";
 import { useTranslation } from "react-i18next";
-import metaDataService from "@core/utilities/metaDataService";
-import { SOURCENODEID } from "@core/constants";
+import { sourceNodeDetails } from "@core/utilities/misc";
 
 
 const useHandleTaskNodeBindNavigation = () => {
@@ -29,23 +28,11 @@ const useHandleTaskNodeBindNavigation = () => {
 
   };
 
-  // sourceNodeDetails
-  const getSourceNodeDetails = (item) => {
-    const { resolve } = metaDataService(inputMetaDataDetails);
-    const selectedNodeId = resolve(item?.value,{resolveKey: SOURCENODEID})
-    const result = workSpaceNodes?.find((data) => {
-      return data?.id == selectedNodeId;
-    });
-    return result;
-
-  };
-
-
   // renamed handleBindNavigation to validateAndNavigateToNode 
   // method to validate the node data and check whether the selected node input is ready or not
   const validateAndNavigateToNode = (item) => {
 
-    const selectedNodeData = getSourceNodeDetails(item);
+    const selectedNodeData = sourceNodeDetails(item, workSpaceNodes, inputMetaDataDetails);
 
     if (!selectedNodeData) {
       displayErrorSnackBar(t("SnackBar.SourceIsMissingErrorMsg"));

@@ -14,7 +14,7 @@ import {
   Arrester_Table_Second_Step,
   INTEGRATOR
 } from "@core/constants";
-import { convertBindingValueToString, returnStringValue } from "@core/utilities/misc";
+import { convertBindingValueToString, returnStringValue, sourceNodeDetails } from "@core/utilities/misc";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import useGenerateArresterData from "@core/utilities/arresterTableUtilities";
 import { isDimensionsAllowed } from "@core/utilities/dataModelUtilities";
@@ -177,18 +177,10 @@ const useParameterInputDisplay = (props) => {
     }
   };
 
-  const sourceNodeDetails = (item) => {
-    const aliaseData = getAliasesData(item?.value, inputMetaDataDetails);
-    const result = workSpaceNodes?.find((data) => {
-      return data?.id == aliaseData?.sourceNodeId;
-    });
-    return result;
-  };
-
   const handleBindingRightClick = (event, item,paramDetails) => {
     event.preventDefault();
     const selectedUnitVal = item?.guiunit;
-    let result = sourceNodeDetails(item);
+    let result = sourceNodeDetails(item, workSpaceNodes, inputMetaDataDetails);
     setSourceNodeName(result?.data?.label);
     setSourceNodeId(result?.data?.id);
 
@@ -261,7 +253,7 @@ const useParameterInputDisplay = (props) => {
 
   //get the completed bounded path
   const boundedPathValue = (item) => {
-    const result = sourceNodeDetails(item);
+    const result = sourceNodeDetails(item, workSpaceNodes, inputMetaDataDetails);
     const aliaseData = getAliasesData(item?.value, inputMetaDataDetails);
     const value = convertBindingValueToString(aliaseData?.sourceValue);
     if(aliaseData?.origin === INTEGRATOR[0]) {

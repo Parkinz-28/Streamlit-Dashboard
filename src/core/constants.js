@@ -103,6 +103,10 @@ export const ERRORS_MESSAGES = {
   DimensionMismatch: "Dimensions mismatch",
   InvalidVector: "Invalid vector",
   UniqueAliasName: "Alias name should be unique",
+  LengthMismatch: [
+    "The text length should not be less than [MIN] characters",
+    "The text length should not be greater than [MAX] characters",
+  ]
 };
 
 export const DEFAULTVECTORTABNAME = "tabName1";
@@ -304,8 +308,8 @@ export const UC = "Uc";
 export const CCOV = "CCOV";
 export const MANDATORY_PARAMETER_ARRESTER = [UC, CCOV];
 export const SOURCE_NODE_UNDEFINED_MSG =
-  "Data binding source is missing/deleted";
-export const ON_CANCEL_CONFIMATION_MESSAGE = "OnCancelConfimationMessage";
+  "Source not found";
+export const ON_CANCEL_CONFIMATION_MESSAGE = "Global.OnCancelConfimationMessage";
 export const CONFIRMATION = "Confirmation";
 
 
@@ -398,6 +402,7 @@ export const WORKSPACE = "WORKSPACE";
 export const DELETE_MULTIPLE_TASK = "deleteMultipleTask";
 export const WORKSPACE_PUBLISHED = "WORKSPACE_PUBLISHED";
 export const WORKSPACE_CREATED = "WORKSPACE_CREATED";
+export const WORKSPACE_UPGRADED = "WORKSPACE_UPGRADED";
 export const WORKSPACE_EDITED = ["WORKSPACE_EDITED", "RENAME_NODE", "CHANGED_NODE_POSITION", "ADD_TASK_NODE", "CHANGED_NODE_STATION_TAG", "TASK_NODE_ADDED", "TEXT_NODE_ADDED", "TEXT_NODE_CHANGED", "COPY_NODE", "DELETE_NODE", "WORKSPACE_DELETED"];
 export const MARK_COMPLETED = "MARK_AS_COMPLETED";
 export const TASK_MODIFIED = "TASK_MODIFIED";
@@ -416,7 +421,8 @@ export const SELECTED_VERSION = "selectedVersion";
 export const NO_STORAGE_VERSION = "0";
 export const BANNER_VARIENT_MAP = {
   Info: 'default',
-  Danger: 'error'
+  Danger: 'error',
+  Warning: 'warning'
 }
 export const URL_PROJECT = '/project';
 export const DEFAULT = "default";
@@ -538,5 +544,5 @@ export const SETTINGS_LINKS = {
   WHATS_NEW: "What's new"
 };
 export const CONTROL_PANEL_ID = "input_output_floating_canvas";
-
+export const DOWNLOAD_LINK = "download-link";
 

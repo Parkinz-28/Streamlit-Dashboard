@@ -74,6 +74,7 @@ const ParameterCheckBoxControl = ({
       currentExecutingStatus={currentExecutingStatus}
       checkBoxEnable={!isEnabled}
       readOnly={readOnly}
+      parameterDetails={parameterDetails}
     />
   </div>
 )};
@@ -89,6 +90,7 @@ const ParameterDropDownControl = ({
   isEnabled,
   initInputValues,
   styling,
+  parameterDetails,
 }) => (
   <div className={styling.dropDownControlClass}>
     <DropDownControl
@@ -102,10 +104,24 @@ const ParameterDropDownControl = ({
       isEnabled={isEnabled}
       initInputValues={initInputValues}
       variableWidth={true}
+      parameterDetails={parameterDetails}
     />
   </div>
 );
 
+ParameterDropDownControl.propTypes = {
+  groupKey: PropTypes.string,
+  parameterKey: PropTypes.string,
+  valueKey: PropTypes.string,
+  keyPath: PropTypes.string,
+  selectedDropDownValue: PropTypes.object,
+  dropDownOptions: PropTypes.array,
+  readOnly: PropTypes.bool,
+  isEnabled: PropTypes.bool,
+  initInputValues: PropTypes.object,
+  styling: PropTypes.object,
+  parameterDetails: PropTypes.object
+}
 
 
 const ParameterToleranceInput = ({
@@ -271,7 +287,7 @@ const Parameter = (props) => {
               groupKey={groupKey}
               parameterKey={parameterKey}
               checkBoxDisplay={checkBoxDisplay}
-              defaultValue={initInputValues[parameterKey][checkBoxDisplay]}
+              defaultValue={initInputValues[parameterKey]}
               currentExecutingStatus={currentExecutingStatus}
               isEnabled={parameterDetails[checkBoxDisplay]?.isEnabled}
               readOnly={readOnly}
@@ -286,7 +302,7 @@ const Parameter = (props) => {
               groupKey={groupKey}
               parameterKey={parameterKey}
               checkBoxDisplay={"value"}
-              defaultValue={initInputValues[parameterKey]?.["value"]}
+              defaultValue={initInputValues[parameterKey]}
               currentExecutingStatus={currentExecutingStatus}
               isEnabled={parameterDetails["value"]?.isEnabled}
               readOnly={readOnly}
@@ -300,12 +316,13 @@ const Parameter = (props) => {
             parameterKey={parameterKey}
             valueKey={datDisplay}
             keyPath={keyPath}
-            selectedDropDownValue={initInputValues[parameterKey][datDisplay]}
+            selectedDropDownValue={initInputValues[parameterKey]}
             dropDownOptions={parameterDetails[datDisplay]?.options}
             readOnly={parameterDetails[datDisplay]?.isReadOnly || readOnly}
             isEnabled={!parameterDetails[datDisplay]?.isEnabled}
             initInputValues={initInputValues}
             styling={{ dropDownControlClass }}
+            parameterDetails={parameterDetails}
           />
         )}
 
@@ -349,10 +366,11 @@ const Parameter = (props) => {
                 parameterKey={parameterKey}
                 valueKey={MODEL_KEYS.value}
                 keyPath={keyPath}
-                selectedDropDownValue={initInputValues[parameterKey]?.value}
+                selectedDropDownValue={initInputValues[parameterKey]}
                 dropDownOptions={parameterDetails?.value?.options}
                 readOnly={parameterDetails?.value?.isReadOnly || readOnly}
                 isEnabled={!parameterDetails?.value?.isEnabled}
+                parameterDetails={parameterDetails}
               />
             </div>
           ) : (
@@ -397,9 +415,10 @@ const Parameter = (props) => {
                   parameterKey={parameterKey}
                   valueKey={"guiunit"}
                   keyPath={keyPath}
-                  selectedDropDownValue={initInputValues[parameterKey]?.guiunit}
+                  selectedDropDownValue={initInputValues[parameterKey]}
                   dropDownOptions={parameterDetails["guiunit"]?.options}
                   readOnly={readOnly || guiunitOptions || (isGenralInputs && isArresterTask)}
+                  parameterDetails={parameterDetails}
                 />
               </div>
             )}
