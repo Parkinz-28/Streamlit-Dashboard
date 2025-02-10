@@ -294,15 +294,6 @@ const useArresterTable = (props) => {
     setUnitValue([]);
   };
 
-  const resolveBoundedPath = (item) => {
-    const aliaseData = getAliasesData(item,tempInputMetaData);
-    const result = getNodes()?.find(
-      (e) => e.data.id == aliaseData.sourceNodeId
-    );
-    return `${result?.data?.label}.${(aliaseData?.name)?aliaseData?.name:aliaseData?.path}(${aliaseData?.sourceValue ? aliaseData?.sourceValue : EMPTY_VAL
-      } ${aliaseData?.sourceUnit})`;
-  };
-
   const handleBindingRightClick = (evt, obj, item) => {
     evt.preventDefault();
     let nodes = getNodes();
@@ -484,7 +475,6 @@ const useArresterTable = (props) => {
     setAnchorEl,
     anchorEl,
     handleBindingRightClick,
-    resolveBoundedPath,
     bindingItemData,
     setBindingItemData,
     sourceNodeName,

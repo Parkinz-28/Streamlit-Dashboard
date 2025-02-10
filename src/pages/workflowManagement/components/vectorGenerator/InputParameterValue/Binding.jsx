@@ -3,8 +3,6 @@ import PropTypes from "prop-types";
 import { useTranslation } from "react-i18next";
 import {
   HvButton,
-  HvTooltip,
-  HvTypography,
   theme,
 } from "@hitachivantara/uikit-react-core";
 
@@ -13,11 +11,11 @@ import { ICONS } from "@assets/icons/icons";
 import DataBindingView from "@components/dataModel/dataBinding/DataBindingView";
 import useBinding from "./useBinding";
 import EditDataBindingPopup from "@components/dataModel/dataBinding/EditDataBindingPopup";
-import {replaceNulltoItalic} from "@core/utilities/dataModelUtilities";
 import { css } from "@emotion/css";
+import BoundIcon from "@components/boundIcon/BoundIcon";
 
 const styles = {
-  bindingStyle: css({
+  bindedBackgroundStyle: css({
     textDecoration: "none",
     backgroundColor: theme.colors.neutral_20,
   }),
@@ -25,7 +23,7 @@ const styles = {
     minWidth: 30,
     height: "32px",
     marginRight: "6px",
-    marginLeft: "-4px"
+    marginLeft: "-4px",
   }),
   publishedStyle:css({
     minWidth: 30,
@@ -66,7 +64,6 @@ const Binding = (props) => {
     handleBindingRightClick,
     onEditBindingHandler,
     onDeleteBindingHandler,
-    boundedVectorValue,
     displayErrorToast,
     displayEdit,
     label,
@@ -77,34 +74,27 @@ const Binding = (props) => {
   return (
     <>
       {hasBinding ? (
-        <HvTooltip
-          className={`${classes.bindingStyle} `}
-          title={
-            <HvTypography dangerouslySetInnerHTML={{__html: (replaceNulltoItalic(boundedVectorValue(parameterValue)))}}/>
-          }
-        >
-          <HvButton
+        <HvButton
           icon
-            id="binded-ampersand"
-            variant="primaryGhost"
-            className={classes.bindingIconStyles}
-            onClick={(e) => {
-              handleBindNavigation(e, parameterValue, index);
-            }}
-            onContextMenu={(event) => {
-              if (!props.executionStatusFlag && !props.isCanvasLocked) {
-                handleBindingRightClick(
-                  event,
-                  parameterName,
-                  index,
-                  parameterValue
-                );
-              }
-            }}
-          >
-            <img alt="binded-value" src={ICONS.AMPERSAND} />
-          </HvButton>
-        </HvTooltip>
+          id="binded-ampersand"
+          variant="primaryGhost"
+          className={`${classes.bindingIconStyles} ${classes.bindedBackgroundStyle}`}
+          onClick={(e) => {
+            handleBindNavigation(e, parameterValue, index);
+          }}
+          onContextMenu={(event) => {
+            if (!props.executionStatusFlag && !props.isCanvasLocked) {
+              handleBindingRightClick(
+                event,
+                parameterName,
+                index,
+                parameterValue
+              );
+            }
+          }}
+        >
+          <BoundIcon value={parameterValue} inputMetadata={inputMetaData} />
+        </HvButton>
       ) : (
        <HvButton
           id="ampersand-btn"

@@ -833,6 +833,9 @@ const styles = {
     "& .HvBaseDropdown-headerDisabled": {
       background: theme.colors.neutral_20, 
     },
+  }),
+  accordionError: css({
+    backgroundColor: theme.colors.negative_20,
   })
 };
 

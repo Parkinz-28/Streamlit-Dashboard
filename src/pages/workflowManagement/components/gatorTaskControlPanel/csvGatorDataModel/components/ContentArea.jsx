@@ -25,7 +25,7 @@ const ContentArea = ({
   onInputChange,
 }) => {
   return (
-    <HvContainer className={styles.contentArea} disableGutters>
+    <HvContainer className={styles.contentArea} disableGutters id={CONTROL_PANEL_ID}>
       <HvGrid container spacing={2}>
         {parameters.map((param, paramIndex) => (
           <HvGrid key={param.key} item className={styles.gridItem}>

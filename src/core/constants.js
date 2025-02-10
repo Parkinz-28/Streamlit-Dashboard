@@ -546,3 +546,5 @@ export const SETTINGS_LINKS = {
 export const CONTROL_PANEL_ID = "input_output_floating_canvas";
 export const DOWNLOAD_LINK = "download-link";
 export const INVALID_COMPLEX_NUMBER = "The complex values should be unique.";
+export const DELETED_SOURCE = "{{Deleted Source}}"
+

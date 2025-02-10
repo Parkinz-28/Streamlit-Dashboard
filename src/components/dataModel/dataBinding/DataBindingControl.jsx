@@ -3,26 +3,23 @@ import { useDispatch, useSelector } from "react-redux";
 import {
   HvButton,
   HvGrid,
-  HvTooltip,
-  HvTypography,
 } from "@hitachivantara/uikit-react-core";
-import HvTypographyWrapper from "@core/controls/HvTypographyWrapper";
 import DataBindingView from "../dataBinding/DataBindingView";
 import EditDataBindingPopup from "../dataBinding/EditDataBindingPopup";
 import { ICONS } from "@assets/icons/icons";
 import metaDataService from "@core/utilities/metaDataService";
 import { extractAliasName } from "@core/utilities/metaDataUtilities";
-import { sourceNodeDetails, boundedPathValue } from "@core/utilities/misc";
+import { sourceNodeDetails } from "@core/utilities/misc";
 import PropTypes from "prop-types";
 import styles from "./styles";
-import { AGGREGATOR } from "@core/constants";
+import { AGGREGATOR, CONTROL_PANEL_ID } from "@core/constants";
 import {
   setAggregatorPanelDirty,
   updatedBindingValueInControlPanel,
   removeBindingValueInControlPanel,
 } from "@pages/workflowManagement/components/store/workspaceSlice";
-import { replaceNulltoItalic } from "@core/utilities/dataModelUtilities";
 import useHandleTaskNodeBindNavigation from "../dataModelTable/useHandleTaskNodeBindNavigation";
+import BoundIcon from "@components/boundIcon/BoundIcon";
 
 const DataBindingControl = ({
   groupKey,
@@ -126,46 +123,23 @@ const DataBindingControl = ({
     );
   };
 
-  const boundedValue = () => {
-    return boundedPathValue(
-      selectedValue,
-      workSpaceNodes,
-      inputMetaDataDetails
-    );
-  };
-
   return (
     <HvGrid display="flex" flex="1" alignItems="center">
       {valueKey === "value" &&
         (isBinding ? (
-          <HvTooltip
-            title={
-              <HvTypography
-                className={styling.tooltipStyle}
-                dangerouslySetInnerHTML={{
-                  __html: replaceNulltoItalic(boundedValue()),
-                }}
-              />
-            }
+          <HvButton
+            className={styling.bindingBtnStyle}
+            variant="secondaryGhost"
+            onClick={() => {
+              validateAndNavigateToNode(selectedValue);
+            }}
+            onContextMenu={(event) => {
+              handleBindingRightClick(event, selectedValue, parameterDetails);
+            }}
+            icon
           >
-            <HvTypographyWrapper
-              variant="link"
-              onContextMenu={(event) => {
-                handleBindingRightClick(event, selectedValue, parameterDetails);
-              }}
-            >
-              <HvButton
-                className={styling.bindingBtnStyle}
-                variant="secondaryGhost"
-                onClick={() => {
-                  validateAndNavigateToNode(selectedValue);
-                }}
-                icon
-              >
-                <img alt="binded-value" src={ICONS.AMPERSAND} />
-              </HvButton>
-            </HvTypographyWrapper>
-          </HvTooltip>
+            <BoundIcon value={selectedValue.value} inputMetadata={inputMetaDataDetails} tooltipContainerId={CONTROL_PANEL_ID} />
+          </HvButton>
         ) : (
           <HvButton
             icon

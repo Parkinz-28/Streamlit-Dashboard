@@ -11,14 +11,12 @@ import {
   EMPTY_VALUE,
   Arrester_Table_First_Step,
   Arrester_Table_Second_Step,
-  INTEGRATOR
 } from "@core/constants";
-import { convertBindingValueToString, returnStringValue, sourceNodeDetails } from "@core/utilities/misc";
+import { returnStringValue, sourceNodeDetails } from "@core/utilities/misc";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import useGenerateArresterData from "@core/utilities/arresterTableUtilities";
 import { isDimensionsAllowed } from "@core/utilities/dataModelUtilities";
 import { setData, setToggleTableArresterWindow, setInitArresterInputData } from "@pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
-import { getAliasesData } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
 import {
   removeBindingValueInControlPanel,
   updatedBindingValueInControlPanel,
@@ -241,22 +239,6 @@ const useParameterInputDisplay = (props) => {
     getNextElement(currentPosition);
   };
 
-  //get the completed bounded path
-  const boundedPathValue = (item) => {
-    const result = sourceNodeDetails(item, workSpaceNodes, inputMetaDataDetails);
-    const aliaseData = getAliasesData(item?.value, inputMetaDataDetails);
-    const value = convertBindingValueToString(aliaseData?.sourceValue);
-    if(aliaseData?.origin === INTEGRATOR[0]) {
-      if(aliaseData?.sourcePath) {
-        return `${result?.data?.label}.${aliaseData?.sourcePath}(${value} ${aliaseData?.sourceValue === null ? "" : aliaseData?.sourceUnit})`
-      } else {
-        return `${result?.data?.label}.${aliaseData?.name}(${value} ${aliaseData?.sourceValue === null ? "" : aliaseData?.sourceUnit})`
-      }
-    } else {
-      return `${result?.data?.label}.${(aliaseData?.name)?aliaseData?.name:aliaseData?.path}(${value} ${aliaseData?.sourceValue === null ? "" : aliaseData?.sourceUnit})`
-    } 
-  };
-
   const handleArresterTableDialogPopup = () => {
     setOpenArrester(false);
   };
@@ -324,7 +306,6 @@ const useParameterInputDisplay = (props) => {
     sourceNodeName,
     setSourceNodeName,
     keyDownHandler,
-    boundedPathValue,
     handleArresterBtnClick,
     openArrester,
     handleArresterTableDialogPopup,
