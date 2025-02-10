@@ -128,8 +128,6 @@ const ExportTseToExcel = (props) => {
     }),
     dataAccordionTable: css({
       padding: "0",
-      borderLeft: `1px solid ${theme.colors.atmo4}`,
-      borderRight: `1px solid ${theme.colors.atmo4}`,
     }),
     hideInputAccordion: css({
       display: "none",
@@ -139,7 +137,7 @@ const ExportTseToExcel = (props) => {
     }),
     checkBoxContainer: css({
       borderBottom: `1px solid ${theme.colors.atmo4}`,
-      padding: "5px 16px 2px 95px",
+      padding: "5px 16px 2px 75px",
     }),
     checkBoxStyle: css({
       color: `${theme.colors.secondary} !important`,
@@ -165,7 +163,7 @@ const ExportTseToExcel = (props) => {
     }),
     paramCheckboxContainer: css({
       borderBottom: `1px solid ${theme.colors.atmo4}`,
-      padding: "5px 16px 0px 95px",
+      padding: "5px 16px 0px 110px",
     }),
     accordionHeaderStyle: css({
       whiteSpace: "nowrap",
