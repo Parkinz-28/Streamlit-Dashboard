@@ -118,7 +118,7 @@ const ExportCanvas = (props) => {
   ).length;
 
   const initialisedNodeCB = nodeDetails?.fn_get_saved_nodes_details?.map(item => item?.execution_status === UNINITIALISED).every(val => val === true);
-  const nodeItemslength = nodeDetails?.fn_get_saved_nodes_details?.filter(item => (!item?.task?.additional_configuration?.IsFileProcessor && item?.execution_status != UNINITIALISED))?.length;  
+  const nodeItemslength = nodeDetails?.fn_get_saved_nodes_details?.filter(item => (!item?.task?.additional_configuration?.exportsDisabled && item?.execution_status != UNINITIALISED))?.length;  
   const selectedAggregatorCount = aggregatorItems?.filter(item => item?.selectedItem)?.length;
   const selectedTransposeCount = aggregatorItems?.filter(item => item?.selected)?.length;
   const displaySelectAllCheckbox = () => {

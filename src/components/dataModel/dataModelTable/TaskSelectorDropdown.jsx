@@ -150,7 +150,7 @@ function TaskSelectorDropdown({nodeSelectorFilter, parameterKey, groupKey, param
         placeholder={t("Placeholders.Select_Task")}
         disabled= {!isEnabled || readOnly}
         values={ dropdownNodeOptions && !dropdownNodeOptions?.length 
-          ? [{ disabled: true, label: t('NoCompatibleSourcesMessage') }]
+          ? [{ disabled: true, label: t('Placeholders.NoCompatibleSourcesMessage') }]
           : dropdownNodeOptions?.map((option) => {
           return {
             id: option.node_id,

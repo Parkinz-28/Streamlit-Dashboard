@@ -213,8 +213,9 @@ const InputParameterValue = (props) => {
                       index,
                       BLUR,
                     );
-                    props.setIsFocus(false);
-                  } 
+                  } ;
+                  props.validateForm();
+                  props.setIsFocus(false);
                 }
               }
               endAdornment={(hasOnlyOneInput && !props.isCanvasLocked)? <div></div>
@@ -240,6 +241,7 @@ InputParameterValue.propTypes = {
   isCanvasLocked: PropTypes.bool,
   isFocus: PropTypes.isFocus,
   parameterValuseErrors: PropTypes.parameterValuseErrors,
+  validateForm: PropTypes.func
 };
 
 export default React.memo(InputParameterValue);

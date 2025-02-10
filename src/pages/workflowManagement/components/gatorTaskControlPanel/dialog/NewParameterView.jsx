@@ -164,7 +164,7 @@ const NewParameterView = (props) => {
     handleSubmit,
     control,
     setValue,
-    isVectorCheck,
+    isVector,
     onCheckClick
   } = useNewParameter(props);
   
@@ -294,7 +294,7 @@ const NewParameterView = (props) => {
           label = {t("Parameters.VectorsAllowed")}
           height={148}
           className={classes.vector_Style}
-          checked = {isVectorCheck}
+          checked = {isVector}
           onClick={onCheckClick}    
          />
       </div>

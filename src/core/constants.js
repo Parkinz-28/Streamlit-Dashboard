@@ -533,15 +533,17 @@ export const CSS_MMNT_CONFIG = {
   empty: { width: 32 }
 };
 export const NODESELECTOR = "NodeSelector";
-export const OneDimension = '1D';
-export const TwoDimension = '2D';
+export const PARAMETER_DIMENSION ={
+  OneDimension : '1D',
+  TwoDimension : '2D',
+  Scalar : 'Scalar'
+}
 export const SETTINGS_LINKS = {
   REPORT_ISSUE: "Report issue or suggestion",
   CHANGE_ACCESS: "Change access level",
   DOCUMENTATION: "Documentation",
   WHATS_NEW: "What's new"
 };
-
 export const CONTROL_PANEL_ID = "input_output_floating_canvas";
 export const DOWNLOAD_LINK = "download-link";
 
