@@ -1,4 +1,4 @@
-import { EMPTY_VALUE, EMPTY_VAL, OBJECT, FORMULA_SPLITTING_SYMBOL, TSEMODEL_KEYS, INTEGRATOR } from "../constants";
+import { EMPTY_VALUE, EMPTY_VAL, OBJECT, FORMULA_SPLITTING_SYMBOL, TSEMODEL_KEYS, INTEGRATOR, FORMULA } from "../constants";
 import { orderSelectedObject } from "./arresterTableUtilities";
 import { appRoles } from "@core/enums";
 import { hasBinding } from "./metaDataUtilities";
@@ -295,3 +295,34 @@ export const convertToBoolean = (value) => {
   }
   return value;
 }
+
+export const consolidateAliasData = (data) => {
+  return Object.entries(data).reduce(
+    (prev, curr) => ({
+      ...prev,
+      [curr[0]]:
+        curr[1]?.sourceValue === EMPTY_VALUE || curr[1]?.sourceValue === EMPTY_VAL
+          ? EMPTY_VAL
+          : curr[1]?.sourceValue,
+    }),
+    {}
+  );
+};
+
+export const consolidateVariableData = (data) => {
+  return data.reduce(
+    (prev, curr) => ({
+      ...prev,
+      [curr?.name]: curr?.value,
+    }),
+    {}
+  );
+}
+
+export const consolidateExpressionData = (data) => {
+  return Object.entries(data).reduce((prev, curr) => {
+    if (FORMULA in curr[1] && curr[1]?.formula !== null) {
+      return { ...prev, [curr[0]]: curr[1] };
+    } else return { ...prev };
+  }, {});
+};

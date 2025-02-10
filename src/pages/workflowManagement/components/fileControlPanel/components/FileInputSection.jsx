@@ -39,7 +39,7 @@ const FileInputSection = () => {
 
   const sources = useMemo(() => {
     const { resolve } = metaDataService(inputMetadata);
-    return [...resolve(inputMetadata?.sources)];
+    return [...resolve(inputMetadata?.sources ?? [])];
   }, [inputMetadata]);
 
 
