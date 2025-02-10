@@ -21,8 +21,6 @@ import {
   PARAMETER,
   EMPTY_VALUE,
   MODEL_KEYS,
-  MAIN_CIRCUIT_CONDITION,
-  ROOM_CONDITION
 } from "@core/constants";
 import { css } from "@emotion/css";
 
