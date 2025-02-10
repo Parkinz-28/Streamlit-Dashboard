@@ -300,21 +300,13 @@ export const getRequiredError = (valueObj, errorRule) => {
 }
 
 /**
- * To check the limit of maximum length
+ * To check the limit of minimum or maximum length
  */
-export const getMaxLengthError = (valueObj, errorRule) => {
+export const getMinMaxLengthError = (valueObj, errorRule) => {
   const value = valueObj.value;
   if(value?.length > errorRule?.condition?.maxLimit){
     return [ERRORS_MESSAGES[errorRule.messageKey][1].replace('[MAX]', errorRule?.condition?.maxLimit)];
   };
-  return [];
-};
-
-/**
- * To check the limit of minimum length
- */
-export const getMinLengthError = (valueObj, errorRule) => {
-  const value = valueObj.value;
   if(value?.length < errorRule?.condition?.minLimit){
     return [ERRORS_MESSAGES[errorRule.messageKey][0].replace('[MIN]', errorRule?.condition?.minLimit)];
   };
@@ -550,16 +542,10 @@ export const getValidationRuleErrors = (selectedNode, item, isVectorValidationRe
           }
           break;
         case 'LengthCheck':
-          if (errorRule?.condition?.maxLimit) {
-            const maximumLengthError = getMaxLengthError(item, errorRule);
-            if (maximumLengthError.length > 0) {
-              errors = [...errors, ...maximumLengthError]
-            };
-          };
-          if (errorRule?.condition?.minLimit) {
-            const minimumLengthError = getMinLengthError(item, errorRule);
+          if (errorRule?.condition?.minLimit || errorRule?.condition?.maxLimit) {
+            const minimumLengthError = getMinMaxLengthError(item, errorRule);
             if (minimumLengthError.length > 0) {
-              errors = [...errors, ...minimumLengthError]
+              errors = [...errors, ...minimumLengthError];
             };
           };
           break;

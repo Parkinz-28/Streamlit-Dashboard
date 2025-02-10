@@ -9,7 +9,7 @@ import useCanvasLocked from "@customHooks/useCanvasLocked";
 import { ID, EMPTY_VAL } from "@core/constants";
 import { taskExecutionStatus } from "@core/enums";
 import useSnackBarService from "@core/utilities/useSnackBarService";
-import { setInFileValue } from "@pages/workflowManagement/components/store/workspaceSlice";
+import { updateControlPanelValues } from "@pages/workflowManagement/components/store/workspaceSlice";
 import fileInputOutputStyles from "../styles/FileInputOutputStyles";
 import InputTaskFileItem from "./InputTaskFileItem";
 import ValidationErrorIcon from "./ValidationErrorIcon";
@@ -58,7 +58,7 @@ const InputTaskFileGroup = ({ source }) => {
     if (!Object.keys(inFilesMap).length && isDirty){
       displayErrorSnackBar(t("SnackBar.AtLeastOneFileSelected"));
     };
-  }, [inFilesMap]);
+  }, [inFilesMap, nodeStatus]);
 
   /**
    * This method is used to select or unselect the individual file grouped into one accordian.
@@ -74,7 +74,14 @@ const InputTaskFileGroup = ({ source }) => {
     }
 
     // dispatch the modified value, which will cause the actual state to update
-    dispatch(setInFileValue(Object.values(inFilesMap)));
+    dispatch(
+      updateControlPanelValues({
+        groupKey: "input",
+        parameterKey: "in_files",
+        valueKey: "value",
+        value: Object.values(inFilesMap)
+      })
+    );
   }, [inFilesMap]);
 
   /**
@@ -96,7 +103,14 @@ const InputTaskFileGroup = ({ source }) => {
     }
 
     // dispatch the modified value, which will cause the actual state to update
-    dispatch(setInFileValue(Object.values(inFilesMap)));
+    dispatch(
+      updateControlPanelValues({
+        groupKey: "input",
+        parameterKey: "in_files",
+        valueKey: "value",
+        value: Object.values(inFilesMap)
+      })
+    );
   };
 
   const accordianCheckboxHandler = (e) => {
