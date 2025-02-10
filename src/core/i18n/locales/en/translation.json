@@ -408,7 +408,8 @@
     "ExportToExcel": "Export Table to Excel",
     "NoSources": "No sources",
     "UpgradeAvailable": "Upgrade available",
-    "CurrentVersion": "Current version"
+    "CurrentVersion": "Current version",
+    "AtLeastOneFileSelected": "At least one file needs to be selected."
   },
   "GatorModel": {
     "NoTableData": "No table data",
@@ -562,7 +563,6 @@
     "NodeUpgradesFailed": "Node upgrades failed",
     "TemplateUpdated": "Template updated",
     "FailedToUnPinProject": "Failed to unpin project",
-    "AtLeastOneFileSelected": "At least one file needs to be selected.",
     "BindingDataTypeErrorMsg": "Data type not supported yet",
     "SourceIsMissingErrorMsg": "Data binding source is not found - it may have been deleted",
     "SettingsSaved": "Settings Saved",

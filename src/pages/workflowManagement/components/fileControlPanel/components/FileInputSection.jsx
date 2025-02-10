@@ -82,6 +82,13 @@ const FileInputSection = () => {
         inDataModel &&
         <div className={classes.inputContainer}>
           <DataModelTable />
+          {
+            inDataModel.input?.in_files?.errors &&
+            <HvTypography className={classes.noFileSelectedErrorMessage}>
+              <img id={"warning-file-name-empty"} alt="warning-icon" src={ICONS.WARNINGTRIANGLE} />
+              {t("ControlPanel.AtLeastOneFileSelected")}
+            </HvTypography>
+          }
           { 
             sources?.length
               ? sources.map(source => (
