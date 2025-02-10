@@ -22,6 +22,7 @@ export const handleErrors = (isVectorValidationRequired, value, param, hasBindin
       ui_type: "Textbox",
     };
   }
+  if (param.InputParameterDimensionType){ validatableObj.InputParameterDimensionType = param.InputParameterDimensionType;}
   let selectedNode = {additional_configuration: additionalConfData}
   let errors = getValidationRuleErrors(selectedNode, validatableObj, isVectorValidationRequired, true);
   if (errors?.length) {
@@ -46,7 +47,7 @@ export const returnAliasesData = (aliasesList) => {
       ...prev,
       [curr[0]]:
         curr[1]?.sourceValue === EMPTY_VALUE ||
-        curr[1]?.sourceValue === EMPTY_VAL
+          curr[1]?.sourceValue === EMPTY_VAL
           ? EMPTY_VAL
           : curr[1]?.sourceValue,
     }),
@@ -87,7 +88,7 @@ export const returnExpressionError = (value) => {
 };
 
 const getValueByPath = (model, path) => {
- return model.find(i => i.key === path)
+  return model.find(i => i.key === path)
 }
 
 export const clearInputForGatorTable = (
