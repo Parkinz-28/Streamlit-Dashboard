@@ -8,7 +8,6 @@ import {
   EMPTY_VAL,
   FLOAT,
   OBJECT,
-  STRING,
   EMPTY_VALUE,
   Arrester_Table_First_Step,
   Arrester_Table_Second_Step,
@@ -86,7 +85,6 @@ const useParameterInputDisplay = (props) => {
   const {loading, generateArresterData} = useGenerateArresterData();
   const { displayErrorSnackBar } = useSnackBarService();
   let isVectorValidationRequired = isDimensionsAllowed(additional_configuration);
-
   useEffect(() => {
     const resolvedValue = resolve(initInputKeys?.value,{addNullIfNoValue:true})
     setParameterInputVal(
@@ -156,13 +154,6 @@ const useParameterInputDisplay = (props) => {
   };
 
   const handleBinidngBtnClick = (parameter) => {
-    if (
-      parameter?.value !== null &&
-      parameter?.value !== undefined &&
-      !(parameter?.value?.value_type === FLOAT || parameter?.value?.value_type === STRING)
-    ) {
-      displayErrorSnackBar(t("SnackBar.BindingDataTypeErrorMsg"));
-    } else {
       setBindingItemData({});
       setSourceNodeName("");
       setSourceNodeId("");
@@ -174,7 +165,6 @@ const useParameterInputDisplay = (props) => {
           { id: index, label: val, selected: selectedUnitVal === val && true },
         ]);
       });
-    }
   };
 
   const handleBindingRightClick = (event, item,paramDetails) => {

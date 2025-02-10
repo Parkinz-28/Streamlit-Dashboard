@@ -60,7 +60,7 @@ const useBinding = (props) => {
     }
 
     const boundDataCallBack = (path, sourceParamValue, sourceParamUnitValue, sourceNodeId,  origin, setButtonLoader, name = "") => {
-        if (isNaN(sourceParamValue) && sourceParamValue !== EMPTY_VAL) {
+        if ((isNaN(sourceParamValue) && sourceParamValue !== EMPTY_VAL )&& (sourceParamValue?.includes(",") || sourceParamValue?.includes(";")))  {
             displayErrorToast(t("SnackBar.BindingDataTypeErrorMsg"));
             setButtonLoader(false);
             return;

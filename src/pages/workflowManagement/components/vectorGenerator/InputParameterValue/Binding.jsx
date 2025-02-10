@@ -8,7 +8,7 @@ import {
   theme,
 } from "@hitachivantara/uikit-react-core";
 
-import { FLOAT } from "@core/constants";
+import { FLOAT, COMPLEX } from "@core/constants";
 import { ICONS } from "@assets/icons/icons";
 import DataBindingView from "@components/dataModel/dataBinding/DataBindingView";
 import useBinding from "./useBinding";
@@ -111,7 +111,7 @@ const Binding = (props) => {
           variant="secondaryGhost"
           startIcon={!isEditable ?"":<img alt="ampersand-btn" src={ICONS.BIND} />}
           onClick={(evt) => {
-            if (paramterType == FLOAT) {
+            if (paramterType == FLOAT || paramterType == COMPLEX) {
               onDataBindingIconClick(evt, parameterName, index);
             } else {
               displayErrorToast(t("SnackBar.NotSupportedDataBinding"))
@@ -138,7 +138,7 @@ const Binding = (props) => {
           aliasesData={inputMetaData}
           taskLabel={label}
           isVector={true}
-          valueType={FLOAT}
+          valueType={paramterType}
         />
       )}
       <EditDataBindingPopup
