@@ -152,7 +152,7 @@ export const arresterTableSlice = createSlice({
     },
     setTempInputMetaData:(state, action) => {
       let {aliases} = action.payload;
-      let metaDataDetails = action.payload &&  Object.keys(aliases).length ? aliases : { aliases:{}}
+      let metaDataDetails = action.payload && aliases && Object.keys(aliases).length ? aliases : { aliases:{}}
       state.tempInputMetaData = metaDataDetails
     },
     setBindingValue: (state,action) => {
