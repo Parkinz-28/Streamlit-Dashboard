@@ -29,4 +29,4 @@ export const AliasPatternRegex = new RegExp(/\[\[.*?\]\]/g); //NOSONAR
 export const NoSpecialCharacterAndNumberStartRegex = new RegExp(/^[A-Za-z][A-Za-z0-9 ]*$/); //NOSONAR
 export const VersionInputRegex = new RegExp(/^(?!0\d)\d\d{0,1}\.\d\d{0,1}\.\d\d{0,1}$/); //NOSONAR
 export const Origin_ReplaceRegex = new RegExp(/^input\-|^output\-/); //NOSONAR
-export const FileExtensionCheckRegex = new RegExp(/[^.]+$/);
+export const FileExtensionCheckRegex = new RegExp(/[^.]+$/); //NOSONAR
