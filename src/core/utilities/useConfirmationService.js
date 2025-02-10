@@ -25,11 +25,19 @@ const useConfirmationService = () => {
         dispatch(displayConfirmation({ ...payload, variant: confirmationVariant.Reset }));
     }
 
+    const displayCannotSaveConfirmation = (payload) => {
+        dispatch(displayConfirmation({ ...payload, variant: confirmationVariant.CannotSave }));
+    }
+
+    const displaySaveConfirmation = (payload) => {
+        dispatch(displayConfirmation({ ...payload, onSaveCallBackFn: payload.onSaveCallBackFn,  variant: confirmationVariant.CanSave }));
+    }
+
     const closeConfirmationPopUp = () => {
         dispatch(closeConfirmation());
     }
 
-    return { displayDefaultConfirmation, displayOKDefaultConfirmation, displayCustomConfirmation, displayAlertConfirmation, closeConfirmationPopUp, displayResetConfirmation }
+    return { displayDefaultConfirmation, displayOKDefaultConfirmation, displayCustomConfirmation, displayAlertConfirmation, closeConfirmationPopUp, displayResetConfirmation, displayCannotSaveConfirmation, displaySaveConfirmation }
 }
 
 export default useConfirmationService;

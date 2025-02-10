@@ -1,6 +1,6 @@
 import { useEffect, useState, useCallback } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams, useBlocker } from 'react-router-dom';
 import { useTranslation } from "react-i18next";
 import { createSelector } from "@reduxjs/toolkit";
 import { useMsal } from "@azure/msal-react";
@@ -76,6 +76,11 @@ const useGatorTaskControlPanel = (props) => {
   }
 
   const [markAsDoneAfterSave, setMarkAsDoneAfterSave] = useState(false);
+
+  const blocker = useBlocker(
+    ({ currentLocation, nextLocation }) =>
+      isAggregatorPanelDirty && currentLocation.pathname !== nextLocation.pathname
+  );
 
   const [saveAggregatorData, { loading: saveInProgress }] = useMutation(SAVE_AGGREGATOR_DATA, {
     onCompleted: () => {
@@ -270,7 +275,7 @@ const useGatorTaskControlPanel = (props) => {
     // if save already in progress, don't do anything
     if (!saveInProgress) {
       setMarkAsDoneAfterSave(true);
-      dispatch(saveGatorData(saveRequestWrapper));
+      return dispatch(saveGatorData(saveRequestWrapper));
     }
   }, [isAggregatorPanelDirty, saveInProgress, saveRequestWrapper])
 
@@ -369,7 +374,8 @@ const useGatorTaskControlPanel = (props) => {
     resetAggregatorTable,
     updateModifiedTag,
     searchTerm,
-    setSearchTerm
+    setSearchTerm,
+    blocker
   };
 };
 
