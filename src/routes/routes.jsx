@@ -1,10 +1,10 @@
+
 import React from "react";
-import { Routes, Route, Navigate } from "react-router-dom";
+import { Navigate } from "react-router-dom";
 import ROUTECONSTANT from "@core/routeConstants";
 
 import {
   ProjectManagement,
-  WorkSpaceCanvas,
   NotFound,
   NoAccess,
   ProjectDashboard,
@@ -12,53 +12,55 @@ import {
   StudyManagement,
   SettingsDashboard
 } from "../pages";
-import PropTypes from "prop-types";
+import WorkSpaceCanvasWrapper from "../pages/workflowManagement/WorkSpaceCanvasWrapper";
 
-const AppRoutes = (props) => (
-  <Routes>
-    <Route
-      exact
-      path={`/`}
-      element={
-        props.isNotAuthorised ? (
-          <NoAccess />
-        ) : (
-          <Navigate to={`/${ROUTECONSTANT.PROJECT}`} />
-        )
-      }
-    />
-    <Route
-      path={`/${ROUTECONSTANT.PROJECT}`}
-      element={props.isNotAuthorised ? <NoAccess /> : <ProjectManagement />}
-    />
-    <Route
-      path={`/${ROUTECONSTANT.ARCHIVEDPROJECTS}`}
-      element={props.isNotAuthorised ? <NoAccess /> : <ProjectManagement />}
-    />
-    <Route
-      path={`/${ROUTECONSTANT.WORKSPACE}/:urlProjectId/:studyShortName/:versionNumber?`}
-      element={props.isNotAuthorised ? <NoAccess /> : <WorkSpaceCanvas />}
-    />
-    <Route
-      path={`/${ROUTECONSTANT.ProjectLanding}/:urlProjectId`}
-      element={props.isNotAuthorised ? <NoAccess /> : <ProjectDashboard />}
-    />
-    <Route
-      path={`/${ROUTECONSTANT.GridStarSettings}/:tab?`}
-      element={props.isSuperAdmin ? <SettingsDashboard /> :  <NoAccess /> }
-    />
-    <Route exact path="*" element={<NotFound />} />
-    <Route exact path={`/${ROUTECONSTANT.NOTFOUND}`} element={<NotFound />} />
-    <Route exact path={`/${ROUTECONSTANT.NOACCESS}`} element={<NoAccess />} />
-    <Route path={`/${ROUTECONSTANT.TEMPLATEPAGE}`} element={props.isNotAuthorised ? <NoAccess /> : <Templates/>} />
-    <Route path={`/${ROUTECONSTANT.STUDYMANAGEMENTPAGE}`} element={props.isAdminOrSuperAdmin ? <StudyManagement/> : <NoAccess />} />
-  </Routes>
-);
+export const appRoutes = ({ isNotAuthorised, isSuperAdminRole, isAdminOrSuperAdmin, isPermissionsLoaded }) => {
+  return [
+    {
+      path: "/",
+      element: isNotAuthorised ? <NoAccess /> : <Navigate to={`/${ROUTECONSTANT.PROJECT}`} />,
+    },
+    {
+      path: `/${ROUTECONSTANT.PROJECT}`,
+      element: isNotAuthorised ? <NoAccess /> : <ProjectManagement />,
+    },
+    {
+      path: `/${ROUTECONSTANT.ARCHIVEDPROJECTS}`,
+      element: isNotAuthorised ? <NoAccess /> : <ProjectManagement />,
+    },
+    {
+      path: `/${ROUTECONSTANT.WORKSPACE}/:urlProjectId/:studyShortName/:versionNumber?`,
+      element: isNotAuthorised ? <NoAccess /> : <WorkSpaceCanvasWrapper />,
+    },
+    {
+      path: `/${ROUTECONSTANT.ProjectLanding}/:urlProjectId`,
+      element: isNotAuthorised ? <NoAccess /> : <ProjectDashboard />,
+    },
+    {
+      path: `/${ROUTECONSTANT.GridStarSettings}/:tab?`,
+      element: isSuperAdminRole ? <SettingsDashboard /> : <NoAccess />,
+    },
+    {
+      path: "*",
+      element: <NotFound />,
+    },
+    {
+      path: `/${ROUTECONSTANT.NOTFOUND}`,
+      element: <NotFound />,
+    },
+    {
+      path: `/${ROUTECONSTANT.NOACCESS}`,
+      element: <NoAccess />,
+    },
+    {
+      path: `/${ROUTECONSTANT.TEMPLATEPAGE}`,
+      element: isNotAuthorised ? <NoAccess /> : <Templates />,
+    },
+    {
+      path: `/${ROUTECONSTANT.STUDYMANAGEMENTPAGE}`, 
+      element: isPermissionsLoaded && isAdminOrSuperAdmin ? <StudyManagement/> : <NoAccess />
+    }
+  ];
+}
 
-AppRoutes.propTypes = {
-  isNotAuthorised: PropTypes.bool,
-  isSuperAdmin: PropTypes.bool,
-  isAdminOrSuperAdmin: PropTypes.bool
-};
-
-export default React.memo(AppRoutes);
+export default React.memo(appRoutes);
