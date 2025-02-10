@@ -1,5 +1,5 @@
 import React from 'react';
-import { AuthenticatedTemplate, UnauthenticatedTemplate, useMsal } from "@azure/msal-react";
+import { AuthenticatedTemplate, UnauthenticatedTemplate } from "@azure/msal-react";
 import { useQuery } from "@apollo/client";
 import { GET_USER_ROLE_PRIVILEGES } from "@core/services/dataService/role/queries";
 import useControlPermissionService from "@core/controls/useControlPermissionService";
@@ -45,6 +45,8 @@ function ProtectedRoute({ children, routeGuardType, isBasePath }) {
 
 ProtectedRoute.propTypes = {
   routeGuardType: PropTypes.string,
+  isBasePath: PropTypes.boolean,
+  children: PropTypes.object
 };
 
 export default React.memo(ProtectedRoute);
