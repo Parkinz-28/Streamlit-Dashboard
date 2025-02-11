@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { useTranslation } from 'react-i18next';
 
-import { INVALID_VECTORS, BINDING_UNIQUE_VECTOR_VALUE, UNDEFINED, VECTOR_VALUE_UNIQUE, INVALID_INPUT,INVALID_PARAMETER , INVALID_NUMBER, DEFAULTVECTORTABNAME, FLOAT, COMPLEX, EMPTY_VAL, NAME, NAMEWITHTYPE, RANGE_CHECK, MODEL_KEYS, VALUE, STRING } from '@core/constants';
+import { INVALID_VECTORS, BINDING_UNIQUE_VECTOR_VALUE, UNDEFINED, VECTOR_VALUE_UNIQUE, INVALID_INPUT,INVALID_PARAMETER , INVALID_NUMBER, DEFAULTVECTORTABNAME, FLOAT, COMPLEX, EMPTY_VAL, NAME, NAMEWITHTYPE, RANGE_CHECK, MODEL_KEYS, VALUE, STRING, INVALID_COMPLEX_NUMBER } from '@core/constants';
 import { taskExecutionStatus } from "@core/enums";
 import { isFloatNumber, isValidComplexNumber, getParsedValues, getRangeCheckError } from "@core/utilities/dataModelUtilities";
 import { setControlPanelStatus } from "@pages/workflowManagement/workspaceManagementSlice";
@@ -302,11 +302,15 @@ const useVectorGenerator = (props) => {
                         /**
                          * if condition for checking MCT to should be removed in future and handled in datamodel
                          * Bug ids #28117 & #28134
+                         * Add formErrors for complex numbers
                          */
-                        if (parameterType == COMPLEX && !isValidComplexNumber(parameter[i], true)) {
-                            formErrors[key] = INVALID_NUMBER;
-                            tempInvalidNumArray.push(i);
-                            parameterValuseErrors[key] = tempInvalidNumArray;
+                        if (!hasBinding(parameter[i])) {
+                            if ((parameterType != COMPLEX && isValidComplexNumber(parameter[i], true)) || 
+                                (parameterType == COMPLEX && !isValidComplexNumber(parameter[i], true))) {
+                                formErrors[key] = INVALID_NUMBER;
+                                tempInvalidNumArray.push(i);
+                                parameterValuseErrors[key] = tempInvalidNumArray;
+                            }
                         }
                     }
                 }
@@ -332,6 +336,8 @@ const useVectorGenerator = (props) => {
                         }
                         if (isDataBindingValue) {
                             formErrors[key] = BINDING_UNIQUE_VECTOR_VALUE
+                        } else if (parameterType == COMPLEX) {
+                            formErrors[key] = INVALID_COMPLEX_NUMBER;
                         } else {
                             formErrors[key] = VECTOR_VALUE_UNIQUE;
                         }
@@ -381,7 +387,7 @@ const useVectorGenerator = (props) => {
                     if (isBinding) {
                       bindingValues.map((otherparameterExpression) => {
                         const aliasKey3 = extractAliasKey(otherparameterExpression);
-                        const otherBindingPath = aliases[aliasKey3].sourceNodeId + '.' + aliases[aliasKey3].path
+                        const otherBindingPath = aliases[aliasKey3]?.sourceNodeId + '.' + aliases[aliasKey3]?.path
                         if (otherBindingPath === CurrentBindingPath) {
                           duplicateIndexes.push(parameterValues.indexOf(otherparameterExpression))
                           foundDuplicate = true;

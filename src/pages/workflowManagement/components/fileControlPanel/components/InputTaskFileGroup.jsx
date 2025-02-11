@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useCallback, useState } from "react";
+import React, { useMemo, useCallback, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router-dom";
@@ -8,8 +8,7 @@ import { HvCheckBox, HvListItem, HvTypography } from "@hitachivantara/uikit-reac
 import useCanvasLocked from "@customHooks/useCanvasLocked";
 import { ID, EMPTY_VAL } from "@core/constants";
 import { taskExecutionStatus } from "@core/enums";
-import useSnackBarService from "@core/utilities/useSnackBarService";
-import { setInFileValue } from "@pages/workflowManagement/components/store/workspaceSlice";
+import { updateControlPanelValues } from "@pages/workflowManagement/components/store/workspaceSlice";
 import fileInputOutputStyles from "../styles/FileInputOutputStyles";
 import InputTaskFileItem from "./InputTaskFileItem";
 import ValidationErrorIcon from "./ValidationErrorIcon";
@@ -26,12 +25,9 @@ const InputTaskFileGroup = ({ source }) => {
   const dispatch = useDispatch();
   const [searchParams] = useSearchParams();
   const { isCanvasLocked }= useCanvasLocked();
-  const { displayErrorSnackBar } = useSnackBarService();
   const sourceFiles = (source.all_files && source.all_files !== EMPTY_VAL) && Array.isArray(source.all_files) ? source.all_files : [];
 
   const [accordianExpended, setAccordianExpended] = useState(true);
-
-  const isDirty = useSelector((state) => state.workspaceStore.canvas?.selectedNode?.Input.IsInputDirty);
 
   // TO-DO this component does not need to listen to the whole infiles value from redux, 
   // it's better if we use create selector and filter out only the files of the group (or some other approach like parent sending prop?)
@@ -54,12 +50,6 @@ const InputTaskFileGroup = ({ source }) => {
   const currentExecutingStatus = nodeStatus === taskExecutionStatus.Initiated || nodeStatus === taskExecutionStatus.Queued || nodeStatus === taskExecutionStatus.Calculating;
   const isInputDisabled = currentExecutingStatus || isCanvasLocked || isexcutionSuccessorFailed;
 
-  useEffect(() => {
-    if (!Object.keys(inFilesMap).length && isDirty){
-      displayErrorSnackBar(t("SnackBar.AtLeastOneFileSelected"));
-    };
-  }, [inFilesMap]);
-
   /**
    * This method is used to select or unselect the individual file grouped into one accordian.
    * @param {*} event 
@@ -74,7 +64,14 @@ const InputTaskFileGroup = ({ source }) => {
     }
 
     // dispatch the modified value, which will cause the actual state to update
-    dispatch(setInFileValue(Object.values(inFilesMap)));
+    dispatch(
+      updateControlPanelValues({
+        groupKey: "input",
+        parameterKey: "in_files",
+        valueKey: "value",
+        value: Object.values(inFilesMap)
+      })
+    );
   }, [inFilesMap]);
 
   /**
@@ -96,7 +93,14 @@ const InputTaskFileGroup = ({ source }) => {
     }
 
     // dispatch the modified value, which will cause the actual state to update
-    dispatch(setInFileValue(Object.values(inFilesMap)));
+    dispatch(
+      updateControlPanelValues({
+        groupKey: "input",
+        parameterKey: "in_files",
+        valueKey: "value",
+        value: Object.values(inFilesMap)
+      })
+    );
   };
 
   const accordianCheckboxHandler = (e) => {

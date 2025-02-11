@@ -3,8 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
 import { useSearchParams } from "react-router-dom";
 
-import { CIRCULAR_CONNECTION, EMPTY_VAL, SOURCENODEID, CONTEXT_CLICKED_FLAG, NAME_SCHEMA, PATH, SOURCEUNIT } from "@core/constants";
-import { convertBindingValueToString } from "@core/utilities/misc";
+import { CIRCULAR_CONNECTION, EMPTY_VAL, SOURCENODEID, CONTEXT_CLICKED_FLAG } from "@core/constants";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { getParameterByName } from "@core/utilities/dataModelUtilities";
 import { addBindingToMetaData, getAliasesData, isSourceNodeAvailable } from '../vectorGeneratorUtil';
@@ -60,7 +59,7 @@ const useBinding = (props) => {
     }
 
     const boundDataCallBack = (path, sourceParamValue, sourceParamUnitValue, sourceNodeId,  origin, setButtonLoader, name = "") => {
-        if (isNaN(sourceParamValue) && sourceParamValue !== EMPTY_VAL) {
+        if ((isNaN(sourceParamValue) && sourceParamValue !== EMPTY_VAL )&& (sourceParamValue?.includes(",") || sourceParamValue?.includes(";")))  {
             displayErrorToast(t("SnackBar.BindingDataTypeErrorMsg"));
             setButtonLoader(false);
             return;
@@ -99,17 +98,6 @@ const useBinding = (props) => {
         dispatch(setSelectedNodeDetails(result));
         setSearchParams({ expand: result?.data?.label.toLowerCase(), id: result?.data?.id });
     }
-
-    const boundedVectorValue = (parameterValue) => {
-      const aliaseData = resolve(parameterValue);
-      const bindedNodeId = resolve(parameterValue, { resolveKey: SOURCENODEID });
-      const bindedParameterName = resolve(parameterValue, { resolveKey: NAME_SCHEMA });
-      const bindedPath = resolve(parameterValue, { resolveKey: PATH });
-      const bindedUnit = resolve(parameterValue, { resolveKey: SOURCEUNIT });
-      const result = getNodes()?.find((data) => (data?.id == bindedNodeId));
-      const value = convertBindingValueToString(aliaseData);
-      return `${result?.data?.label}.${bindedParameterName || bindedPath}(${value} ${aliaseData?.sourceValue === EMPTY_VAL ? "" : bindedUnit})`;
-    };
 
     const handleBindNavigation = (e, parameterValue, index) => {
         sessionStorage.removeItem(CONTEXT_CLICKED_FLAG)
@@ -197,7 +185,6 @@ const useBinding = (props) => {
         selectedIndex,
         onEditBindingHandler,
         onDeleteBindingHandler,
-        boundedVectorValue,
         displayErrorToast,
         displayEdit,
         label,

@@ -4,7 +4,8 @@ import { Down } from "@hitachivantara/uikit-react-icons";
 import { Accordion, AccordionDetails, AccordionSummary } from "@mui/material";
 import Parameter from "./Parameter";
 import styles from "./styles";
-import { MODEL_KEYS } from "@core/constants";
+import { MODEL_KEYS, DELETED_SOURCE } from "@core/constants";
+import PropTypes from "prop-types";
 
 function Group(props) {
   const { groupKey, groupDetails } = props;
@@ -26,6 +27,8 @@ function Group(props) {
   }, [groupDetails]); 
 
   const styling = styles;
+  const isSourceDeleted = groupDetails?.displayName === DELETED_SOURCE;
+  const displayName = isSourceDeleted ? "Deleted Source" : groupDetails?.displayName;
 
   const displayParametersByGroup = () => {
     return filteredParameter?.map(([parameterKey, parameter]) => {
@@ -51,11 +54,13 @@ function Group(props) {
       <AccordionSummary
         expandIcon={<Down />}
         tabIndex={-1}
-        className={styling.accordionContainer}
+        className={`${styling.accordionContainer} ${
+          isSourceDeleted ? styling.accordionError : ""
+        }`}
       >
         <HvGrid container spacing={0}>
           <HvGrid item md={12} lg={12} xl={12}>
-            <HvTypography>{groupDetails?.displayName}</HvTypography>
+            <HvTypography>{isSourceDeleted ? <i>{displayName}</i> : displayName}</HvTypography>
           </HvGrid>
         </HvGrid>
       </AccordionSummary>
@@ -65,5 +70,10 @@ function Group(props) {
     </Accordion>
   );
 }
+
+Group.propTypes = {
+  groupKey: PropTypes.string,
+  groupDetails: PropTypes.object
+};
 
 export default React.memo(Group);

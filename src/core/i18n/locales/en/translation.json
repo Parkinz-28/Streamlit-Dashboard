@@ -408,7 +408,8 @@
     "ExportToExcel": "Export Table to Excel",
     "NoSources": "No sources",
     "UpgradeAvailable": "Upgrade available",
-    "CurrentVersion": "Current version"
+    "CurrentVersion": "Current version",
+    "AtLeastOneFileSelected": "At least one file needs to be selected."
   },
   "GatorModel": {
     "NoTableData": "No table data",
@@ -562,7 +563,6 @@
     "NodeUpgradesFailed": "Node upgrades failed",
     "TemplateUpdated": "Template updated",
     "FailedToUnPinProject": "Failed to unpin project",
-    "AtLeastOneFileSelected": "At least one file needs to be selected.",
     "BindingDataTypeErrorMsg": "Data type not supported yet",
     "SourceIsMissingErrorMsg": "Data binding source is not found - it may have been deleted",
     "SettingsSaved": "Settings Saved",
@@ -632,7 +632,10 @@
     "GroupUniquenessViolation":"Group name already exists",
     "TaskUniquenessViolation":"Task name already exists",
     "GroupDeletionError": "Cannot delete group with tasks",
-    "DownloadRequestProcessing": "Your files are being processed and will be available for download shortly. You will be notified once they are ready."
+    "DownloadRequestProcessing": "Your files are being processed and will be available for download shortly. You will be notified once they are ready.",
+    "IntegratorUpdateError": "Unable to Add new Integrator",
+    "FailedIntegratorPull": "Failed to update/pull latest data in Integrator",
+    "FailedIntegratorUpgrade": "Failed to Upgrade the Integrators"
   },
   "Global": {
     "All": "All",

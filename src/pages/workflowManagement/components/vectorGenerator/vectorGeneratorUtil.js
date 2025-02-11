@@ -266,7 +266,7 @@ export const addBindingToMetaData = (inputMetaData, setInputMetaData, path, node
   const aliasesData = {
     sourceNodeId: parseInt(nodeId),
     path: path,
-    sourceValue: (targetValue === EMPTY_VAL || targetValue === null) ? "null" : parseFloat(targetValue),
+    sourceValue: (targetValue === EMPTY_VAL || targetValue === null) ? "null" : targetValue,
     origin: origin,
     sourceUnit: sourceParamUnitValue,
     bindingKey,

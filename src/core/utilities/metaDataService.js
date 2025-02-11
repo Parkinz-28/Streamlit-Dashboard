@@ -1,4 +1,4 @@
-import { EMPTY_VAL, ALIAS_END, ALIAS_START, aliasPrefixMap, OBJECT, STRING, SOURCEVALUE } from "@core/constants";
+import { EMPTY_VAL, ALIAS_END, ALIAS_START, aliasPrefixMap, OBJECT, STRING, SOURCEVALUE, DELETED_SOURCE } from "@core/constants";
 import { aliasPrefix } from "@core/enums";
 import { AliasPatternRegex } from "./regex";
 import { extractAliasName } from "@core/utilities/metaDataUtilities";
@@ -27,10 +27,24 @@ const metaDataService = (inputMetaData) => {
     return getNewAliasKey(inputMetaData, aliasPrefix.N)
   }
 
-  const getResolvedValue = (placeholder, addNullIfNoValue = false, resolveKey = SOURCEVALUE) => {
+  const getAliasObj = (placeholder) => {
     const key = placeholder.slice(ALIAS_START.length, -ALIAS_END.length); // Removing the [[ ]]
-    const aliasObj = inputMetaData?.aliases?.[key] || inputMetaData?.nodeAliases?.[key];
-    const placeholderValue = aliasObj ? aliasObj?.[resolveKey] : 'Deleted source'; // temporary solution for deleted sources until we find a better flow to show same message
+    return inputMetaData?.aliases?.[key] || inputMetaData?.nodeAliases?.[key];
+  }
+
+  const isSourceNodeDeleted = (placeholder) => {
+    const aliasObj = getAliasObj(placeholder);
+    return !aliasObj || aliasObj.isSourceNodeDeleted;
+  }
+
+  const isSourceParamDeleted = (placeholder) => {
+    const aliasObj = getAliasObj(placeholder);
+    return !aliasObj || aliasObj.isSourceParamDeleted;
+  }
+
+  const getResolvedValue = (placeholder, addNullIfNoValue = false, resolveKey = SOURCEVALUE) => {
+    const aliasObj = getAliasObj(placeholder);
+    const placeholderValue = aliasObj ? aliasObj?.[resolveKey] : DELETED_SOURCE; // temporary solution for deleted sources until we find a better flow to show same message
     if ((placeholderValue === '' || placeholderValue === null || placeholderValue === EMPTY_VAL) && addNullIfNoValue) return EMPTY_VAL;
     return placeholderValue === '' ? EMPTY_VAL : placeholderValue
   }
@@ -99,7 +113,9 @@ const metaDataService = (inputMetaData) => {
     resolve,
     getNewBindingAlias,
     getNewNodeAlias,
-    setupNodeBindingData
+    setupNodeBindingData,
+    isSourceNodeDeleted,
+    isSourceParamDeleted
   }
 };
 

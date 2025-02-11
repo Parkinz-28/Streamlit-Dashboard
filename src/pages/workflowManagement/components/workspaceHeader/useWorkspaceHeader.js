@@ -1,13 +1,13 @@
 import { useEffect, useState } from "react";
 import { useSelector, useDispatch } from 'react-redux';
-import {setInvalidTaskDuplicateNodes, setIsPublishButtonClicked, removeDeletedVersion, setMajorVersion, setSelectedDropdownVersion, setShowVersionPopup, setPublishDialog } from "@pages/workflowManagement/workspaceManagementSlice";
+import {setInvalidTaskDuplicateNodes, setIsPublishButtonClicked, removeDeletedVersion, setMajorVersion, setSelectedDropdownVersion, setShowVersionPopup, setPublishDialog, setUpdatePullClicked } from "@pages/workflowManagement/workspaceManagementSlice";
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from "react-router-dom";
-import { useMutation, useSubscription, useLazyQuery } from "@apollo/client";
+import { useMutation, useSubscription, useLazyQuery, useQuery } from "@apollo/client";
 import ROUTECONSTANT from "@core/routeConstants";
 import { DROPDOWN_VERSION, SAVE_TEMPLATE, EXPORT_CANVAS, DELETE_VERSIONS, VERSION_HISTORY, OUTDATED, ID, HISTORY, SELECTED_VERSION, NO_STORAGE_VERSION, NEW_VERSION, CURRENTSTATUS, NODE_UPGRADE } from "@core/constants";
 import useSnackBarService from "@core/utilities/useSnackBarService";
-import { DELETE_VERSION, CANVAS_HISTORY, CANCEL_BATCH_REQUEST, GET_UPGRADED_INTEGRATORS, WORKSPACE_INTEGRATORS_UPGRADE } from "@core/services/dataService/workSpace/mutations";
+import { DELETE_VERSION, CANVAS_HISTORY, CANCEL_BATCH_REQUEST, GET_UPGRADED_INTEGRATOR, ADD_NEW_INTEGRATORS } from "@core/services/dataService/workSpace/mutations";
 import { UPDATE_TIME_SUBSCRIPTION } from "@core/services/dataService/workSpace/subscription";
 import { getPublishedButtonStatus, setSelectedNodeDetails, controlPanelClose, setControlPanelDirty, setOpenOutdatedContextPopup, setOutdatePopup, setIsTaskUpgradeInProgress } from "../store/workspaceSlice";
 import { setAggregatorPanelDirty } from '@pages/workflowManagement/components/gatorTaskControlPanel/store/gatorSlice';
@@ -69,12 +69,33 @@ const useWorkspaceHeader = (props) => {
   const workspaceOutdated = useSelector((store) => store.workspaceStore.workspaceOutdated);
   const isPublished = useSelector((state) => state.workspaceStore.isPublished);
   const [studyShortNameIntegratorUpgrade,setStudyShortNameIntegratorUpgrade] = useState([]);   //defining study names from which the Integrator Upgrade is available
-  const [integratorUpgradesData, setIntegratorUpgradesData] = useState([]);   //setting the integrator data available for upgrade
+
   const [cancelRequest] = useMutation(CANCEL_BATCH_REQUEST,{
     onCompleted:(res) => {
       props.getWorkspaceDetailsApi();
     }
   });
+
+  const [addNewIntegrators] = useMutation(ADD_NEW_INTEGRATORS,{
+    onCompleted:() => {
+      dispatch(setUpdatePullClicked(true));
+    },
+    onError: (err) => {
+      displayErrorSnackBar(t("SnackBar.IntegratorUpdateError"));
+    }
+  });
+
+  useQuery(GET_UPGRADED_INTEGRATOR, {
+    variables:{
+      p_target_workspace_id : workSpaceId
+    },
+    fetchPolicy: 'no-cache',
+    onCompleted: (result) => {
+      let data = result?.fn_get_missing_integator_studies;
+      setStudyShortNameIntegratorUpgrade(data);
+    }
+  });
+
   const { data: latestUpdatedWorkspaceTime } = useSubscription(
     UPDATE_TIME_SUBSCRIPTION,
     {
@@ -84,17 +105,6 @@ const useWorkspaceHeader = (props) => {
     }
   );
 
-  const [getIntegratorUpgrades] = useMutation(GET_UPGRADED_INTEGRATORS, {
-    variables:{
-      targetworkspaceid : workSpaceId
-    },
-    onCompleted: (result) => {
-      let data = result?.fn_get_upgraded_integrators;
-      setIntegratorUpgradesData(data);
-      setStudyShortNameIntegratorUpgrade(new Set(data.map(e => e.study_name)));
-    }
-  });
-  const [upgradeIntegrators] = useMutation(WORKSPACE_INTEGRATORS_UPGRADE);
   const currWorkspaceIsEyeCanvas = allVersions?.find(item => item.workspace_id === workSpaceId)?.current_status === OUTDATED;
 
   const showTemplatePopup = useSelector(
@@ -106,11 +116,6 @@ const useWorkspaceHeader = (props) => {
   const taskInstanceId = searchParams?.get(ID);
   const historyParamId = searchParams?.get(HISTORY);
   const batchUpgradeProgress = useSelector(store => store.workspaceStore.batchUpgradeProgress);
-
-  // Below useEffect is for calling the getIntegratorUpgrades api 
-  useEffect(() => {
-    getIntegratorUpgrades();
-  },[workSpaceId]);
 
   useEffect(() => {
     if (!props.selectedStudies) return;
@@ -427,16 +432,19 @@ const useWorkspaceHeader = (props) => {
           displayErrorSnackBar(t("SnackBar.NodeUpgradesFailed"));
        });  
      }
-     if(studyShortNameIntegratorUpgrade?.size > 0){
-      upgradeIntegrators({
-        variables: {
-          targetworkspaceid: workSpaceId,
-          upgradedintegrators: integratorUpgradesData,
-        },
-      }).then((res) => {
-        props.getWorkspaceDetailsApi();
-      });
+     if(studyShortNameIntegratorUpgrade?.length > 0){
+      handleIntegratorUpdate();
      }
+  }
+
+  function handleIntegratorUpdate(){
+    let studyIds =  studyShortNameIntegratorUpgrade.map(e => (e?.source_study_id)).join(',');
+    addNewIntegrators({
+      variables:{
+        p_target_workspace_id : workSpaceId,
+        p_source_study_id: '{'+studyIds+'}'
+      }
+    });
   }
 
   return {

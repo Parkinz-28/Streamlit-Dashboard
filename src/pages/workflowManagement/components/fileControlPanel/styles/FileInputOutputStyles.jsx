@@ -247,6 +247,17 @@ const styles = {
   }),
   accordionPadding: css({
     paddingRight: "1px"
+  }),
+  noFileSelectedErrorMessage: css({
+    paddingLeft: "15px",
+    display: "flex",
+    alignItems: "center",
+    backgroundColor: theme.colors.negative_20,
+    borderRight: `1px solid ${theme.colors.atmo3}`,
+    // For Sticky nature
+    position: "sticky",
+    top: "-0.5px",
+    zIndex: 100
   })
 };
 

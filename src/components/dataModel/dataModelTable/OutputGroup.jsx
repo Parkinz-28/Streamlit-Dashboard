@@ -4,7 +4,7 @@ import { Down } from "@hitachivantara/uikit-react-icons";
 import { Accordion, AccordionDetails, AccordionSummary } from "@mui/material";
 import ParameterOutputDisplay from "./ParameterOutputDisplay";
 import styles from "./styles";
-import { MODEL_KEYS } from "@core/constants";
+import { MODEL_KEYS, DELETED_SOURCE } from "@core/constants";
 import PropTypes from "prop-types";
 
 function OutputGroup(props) {
@@ -27,6 +27,8 @@ function OutputGroup(props) {
   }, [groupDetails]); 
 
   const styling = styles;
+  const isSourceDeleted = groupDetails?.displayName === DELETED_SOURCE;
+  const displayName = isSourceDeleted ? "Deleted Source" : groupDetails?.displayName;
 
   const displayParametersByGroup = () => {
     return filteredParameter?.map(([parameterKey, parameter]) => {
@@ -51,11 +53,13 @@ function OutputGroup(props) {
       <AccordionSummary
         expandIcon={<Down />}
         tabIndex={-1}
-        className={styling.accordionContainer}
+        className={`${styling.accordionContainer} ${
+          isSourceDeleted ? styling.accordionError : ""
+        }`}
       >
         <HvGrid container spacing={0}>
           <HvGrid item md={12} lg={12} xl={12}>
-            <HvTypography>{groupDetails?.displayName}</HvTypography>
+            <HvTypography>{isSourceDeleted ? <i>{displayName}</i> : displayName}</HvTypography>
           </HvGrid>
         </HvGrid>
       </AccordionSummary>

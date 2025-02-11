@@ -712,10 +712,6 @@ export const workspaceSlice = createSlice({
     setBatchUpgradeProgress:(state,action) => {
       state.batchUpgradeProgress = action.payload;
     },
-    setInFileValue: (state, action) => {
-      state.canvas.selectedNode.Input.IsInputDirty = true;
-      state.canvas.selectedNode.Input.initInputValues.in_files.value = action.payload;
-    },
     cleanupWorkspaceState: (state) => {
       state.isTaskUpgradeInProgress = false;
       state.isPanelOpen = false;
@@ -788,7 +784,6 @@ export const {
   setOutdatePopup,
   isWorkSpaceOutdated,
   setBatchUpgradeProgress,
-  setInFileValue,
   updateNodeMetaStatus,
   cleanupWorkspaceState,
   updateNodeDeletedSourcesMap,
