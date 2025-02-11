@@ -503,13 +503,14 @@ export const getValidationRuleErrors = (selectedNode, item, isVectorValidationRe
     }
   }
 
+  const isRequiredValidationAvailable = item?.validation_rules?.some(rule => rule.type === "Required");
   // We are adding below check for Dropdown implicitly because we will not be having validation_rules for Dropdown
-  if (item?.ui_type === "Dropdown" && !(item.options.includes(item?.value))) {
+  if (item?.ui_type === "Dropdown" && !isRequiredValidationAvailable && !(item.options.includes(item?.value))) {
     errors = [...errors, ERRORS_MESSAGES?.Required];
   }
 
   // We are adding below check for Checkbox implicitly because we will not be having validation_rules for Checkbox
-  if (item?.ui_type === "Checkbox" && ((item.value ?? "").toString().length === 0 || item.value === "null")) {
+  if (item?.ui_type === "Checkbox" && !isRequiredValidationAvailable && ((item.value ?? "").toString().length === 0 || item.value === "null")) {
     errors = [...errors, ERRORS_MESSAGES?.Required];
   }
 
