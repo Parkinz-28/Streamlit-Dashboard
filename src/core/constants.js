@@ -107,7 +107,7 @@ export const ERRORS_MESSAGES = {
     "The text length should not be less than [MIN] characters",
     "The text length should not be greater than [MAX] characters",
   ],
-  FileExtensionMisMatch: "The [EXTENSIONS] extension is required" 
+  FileExtensionMisMatch: "Invalid file extension (only [EXTENSIONS] allowed)" 
 };
 
 export const DEFAULTVECTORTABNAME = "tabName1";
