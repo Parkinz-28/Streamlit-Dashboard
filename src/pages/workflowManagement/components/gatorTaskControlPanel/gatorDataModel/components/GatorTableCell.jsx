@@ -7,6 +7,7 @@ import {
   SOURCENODEID,
   AGGREGATOR,
   FLOAT,
+  PARAMETER_DIMENSION
 } from "@core/constants";
 import { isSourceNodeAvailable } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
 import {
@@ -215,7 +216,7 @@ function GatorTableCell({
     setButtonLoader,
     name
   ) => {
-    const isInvalidValue = isNaN(sourceParamValue) && sourceParamValue !== EMPTY_VAL && !isVectorValidationRequired && currentParam?.value_type === FLOAT;
+    const isInvalidValue = isNaN(sourceParamValue) && sourceParamValue !== EMPTY_VAL && !isVectorValidationRequired && currentParam?.value_type === FLOAT  && !(currentParam.InputParameterDimensionType===PARAMETER_DIMENSION.OneDimension || currentParam.InputParameterDimensionType===PARAMETER_DIMENSION.TwoDimension);
     if (isInvalidValue) {
       displayErrorSnackBar(t("SnackBar.BindingDataTypeErrorMsg"));
       setButtonLoader(false);
