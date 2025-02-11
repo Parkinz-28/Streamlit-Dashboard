@@ -650,8 +650,11 @@ export const getValidationRuleErrors = (selectedNode, item, isVectorValidationRe
       errors = [...errors, ...handleValidationRule(item.value, errorRule, isVectorValidationRequired, isTSENode, item, isAggregator)];
     }
   }
-  errors = [...errors, ...validateTolPct(item.tolPctMin, item.tolMinValidationRules, isVectorValidationRequired, isTSENode, item)];
-  errors = [...errors, ...validateTolPct(item.tolPctMax, item.tolMaxValidationRules, isVectorValidationRequired, isTSENode, item)];
+  if(item?.tolMinValidationRules && item?.tolMaxValidationRules)
+    {
+    errors = [...errors, ...handleValidationRule(item.tolPctMin, item.tolMinValidationRules[0], isVectorValidationRequired, isTSENode, item)];
+    errors = [...errors, ...handleValidationRule(item.tolPctMax, item.tolMaxValidationRules[0], isVectorValidationRequired, isTSENode, item)];
+    }
   errors = [...new Set(errors)];
   return errors;
 }

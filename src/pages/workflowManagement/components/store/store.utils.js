@@ -411,6 +411,7 @@ const getMMntValidatableObj = (paramObject, initParamObject) => {
     tolMaxValidationRules: paramTolPctMax?.validation_rules,
     tolMinValidationRules: paramTolPctMin?.validation_rules,
     value,
+    value_type: paramTolPctMax?.value_type,
     isBinding,
     isFormulaGenerated
   };
