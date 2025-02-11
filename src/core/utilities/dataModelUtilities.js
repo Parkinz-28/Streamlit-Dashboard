@@ -423,6 +423,84 @@ const getNumberCheckError = (value, errorRule) => {
   return [];
 }
 
+const handleValidationRule = (value, errorRule, isVectorValidationRequired, isTSENode, item, isAggregator) => {
+  let errors = [];
+  switch (errorRule.type) {
+    case 'Required':
+      if (errorRule?.condition?.IsRequired) {
+        const Requirederror = getRequiredError({ value: value }, errorRule);
+        if (Requirederror.length > 0) {
+          errors.push(...Requirederror);
+        }
+      }
+      break;
+    case 'InputCheck':
+      // TO-DO: The isAggregator flag is currently defaulting to false, which maybe incorrect.
+      // A temporary workaround has been implemented: isAggregator is forced to true, and the value type is checked for CSV.
+      // The underlying logic that determines the value of isAggregator needs to be investigated and corrected.
+      if ((isAggregator && item.value_type === CSV) || isTSENode) { // TO-DO: try remove this InputCheck case since its been implicit validation implemented in above code.
+        const InputCheckerrors = getInputCheckError(item, errorRule, isVectorValidationRequired, isTSENode);
+        if (InputCheckerrors.length > 0) {
+          errors = [...errors, ...InputCheckerrors]
+        }
+      }
+      if (hasAnEntry(value) && value !== EMPTY_VAL) {
+        const InputCheckerrors = getInputCheckError({ value: value, value_type: item.value_type }, errorRule, isVectorValidationRequired, isTSENode);
+        if (InputCheckerrors.length > 0) {
+          errors.push(...InputCheckerrors);
+        }
+      }
+      break;
+    case 'RangeCheck':
+      if (hasAnEntry(value) && value !== EMPTY_VAL) {
+        const inputStrings = value?.toString().replace(';', ',').split(',');
+        for (let val of inputStrings) {
+          let rangeError = getRangeCheckError(val, errorRule);
+          if (rangeError?.length > 0) {
+            errors.push(...rangeError);
+            break;
+          }
+        }
+      }
+      break;
+    case 'NumberCheck':
+      if (hasAnEntry(value) && value !== EMPTY_VAL) {
+        const NumberCheckerrors = getNumberCheckError(value, errorRule);
+        if (NumberCheckerrors.length > 0) {
+          errors.push(...NumberCheckerrors);
+        }
+      }
+      break;
+    case 'LengthCheck':
+      if (errorRule?.condition?.minLimit || errorRule?.condition?.maxLimit) {
+        const minimumLengthError = getMinMaxLengthError({ value: value }, errorRule);
+        if (minimumLengthError.length > 0) {
+          errors.push(...minimumLengthError);
+        }
+      }
+      break;
+    case 'FileExtensionCheck':
+      if (errorRule?.condition?.allowedExtensions) {
+        const extensionCheckError = checkFileExtension({ value: value }, errorRule);
+        if (extensionCheckError.length > 0) {
+          errors.push(...extensionCheckError);
+        }
+      }
+      break;
+  }
+  return errors;
+};
+
+const validateTolPct = (value, tolPctValidationRules, isVectorValidationRequired, isTSENode, item) => {
+  let errors = [];
+  item.value_type = "float";
+  if (tolPctValidationRules) {
+    for (let errorRule of tolPctValidationRules) {
+      errors = [...errors, ...handleValidationRule(value, errorRule, isVectorValidationRequired, isTSENode, item)];
+    }
+  }
+  return errors;
+};
 export const getValidationRuleErrors = (selectedNode, item, isVectorValidationRequired, isAggregator, isSourceNodeUndefined, isTSENode = false) => {
   let errors = [];
   if (isSourceNodeUndefined) {
@@ -516,65 +594,12 @@ export const getValidationRuleErrors = (selectedNode, item, isVectorValidationRe
 
   if (item.validation_rules && item.validation_rules.length) {
     for (let errorRule of item.validation_rules) {
-      switch (errorRule.type) {
-        case 'Required':
-          if (errorRule?.condition?.IsRequired) {
-            const Requirederror = getRequiredError(item, errorRule);
-            if (Requirederror.length > 0) {
-              errors = [...errors, ...Requirederror]
-            }
-          }
-          break;
-        case 'InputCheck':
-          // TO-DO: The isAggregator flag is currently defaulting to false, which maybe incorrect. 
-          // A temporary workaround has been implemented: isAggregator is forced to true, and the value type is checked for CSV.
-          // The underlying logic that determines the value of isAggregator needs to be investigated and corrected.
-          if ((isAggregator && item.value_type === CSV) || isTSENode) { // TO-DO: try remove this InputCheck case since its been implicit validation implemented in above code.
-            const InputCheckerrors = getInputCheckError(item, errorRule, isVectorValidationRequired, isTSENode);
-            if (InputCheckerrors.length > 0) {
-              errors = [...errors, ...InputCheckerrors]
-            }
-          }
-          break;
-        case 'RangeCheck':
-          if (hasAnEntry(item.value) && item.value !== EMPTY_VAL) {
-            const inputStrings = item?.value?.toString().replace(';', ',').split(',');
-            for (let value of inputStrings) {
-              let rangeError = getRangeCheckError(value, errorRule);
-              if (rangeError?.length > 0) {
-                errors = [...errors, ...rangeError]
-                break;
-              }
-            }
-          }
-          break;
-        case 'NumberCheck':
-          if (hasAnEntry(item.value) && item.value !== EMPTY_VAL) {
-            const NumberCheckerrors = getNumberCheckError(item.value, errorRule);
-            if (NumberCheckerrors.length > 0) {
-              errors = [...errors, ...NumberCheckerrors]
-            }
-          }
-          break;
-        case 'LengthCheck':
-          if (errorRule?.condition?.minLimit || errorRule?.condition?.maxLimit) {
-            const minimumLengthError = getMinMaxLengthError(item, errorRule);
-            if (minimumLengthError.length > 0) {
-              errors = [...errors, ...minimumLengthError];
-            };
-          };
-          break;
-        case 'FileExtensionCheck':
-          if(errorRule?.condition?.allowedExtensions) {
-            const extensionCheckError = checkFileExtension(item, errorRule);
-            if (extensionCheckError.length > 0) {
-              errors = [...errors, ...extensionCheckError];
-            };
-          }
-          break;
-      }
+      errors = [...errors, ...handleValidationRule(item.value, errorRule, isVectorValidationRequired, isTSENode, item, isAggregator)];
     }
   }
+  errors = [...errors, ...validateTolPct(item.tolPctMin, item.tolMinValidationRules, isVectorValidationRequired, isTSENode, item)];
+  errors = [...errors, ...validateTolPct(item.tolPctMax, item.tolMaxValidationRules, isVectorValidationRequired, isTSENode, item)];
+  errors = [...new Set(errors)];
   return errors;
 }
 
@@ -585,6 +610,7 @@ const handleValidation = (errors, validationFunc, target, errorRule, condition =
       errors = [...errors, ...newErrors];
     }
   }
+
   return errors;
 };
 
