@@ -118,7 +118,7 @@ const AggIntNodes = (props) => {
       height: "16px",
       textAlign: "center",
       fontSize: "10px",
-      left: "3px"
+      left: "2px"
     }),
 
     commonTagStyleAggrigator:css({
