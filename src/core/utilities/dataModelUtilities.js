@@ -1,7 +1,7 @@
 import { SOURCE_NODE_UNDEFINED_MSG, PARAMETER, GUIUNIT, VALUE, GROUP, OBJECT, DROPDOWN, CHECKBOX, FLOAT, CSV, COMPLEX, STRING, ERRORS_MESSAGES, EMPTY_VAL, INF, NEGATIVE_INF, EMPTY_VALUE, MODEL_KEYS, TSEMODEL_KEYS, REQUIRED, PARAMETER_DIMENSION} from '../constants';
 import { convertVectorArrayToString, splitByChar, hasAnEntry } from './misc';
 import { trimSpecialchars, getVectorType } from './vectorValidation';
-import { floatRegex, NumberwithSeparator, COMPLEXNUMBERREGEX, ExponentialRegex } from '@core/utilities/regex';
+import { floatRegex, NumberwithSeparator, COMPLEXNUMBERREGEX, ExponentialRegex, FileExtensionCheckRegex } from '@core/utilities/regex';
 import { vectorType, messageKeys } from "../enums";
 
 
@@ -313,6 +313,20 @@ export const getMinMaxLengthError = (valueObj, errorRule) => {
   return [];
 };
 
+/**
+ * To check the file name extension, if user added extension in the entered filename
+ */
+ export const checkFileExtension = (valueObj, errorRule) => {
+  const value = valueObj?.value?.toString();
+  if(value.split(".").length > 1) {
+    const extension = value?.match(FileExtensionCheckRegex);
+    if(extension && !errorRule?.condition?.allowedExtensions?.includes(extension[0])){
+      return [ERRORS_MESSAGES[errorRule.messageKey]?.replace('[EXTENSIONS]', errorRule?.condition?.allowedExtensions)];
+    };
+  }
+  return [];
+};
+
 export const getInputCheckError = (item, errorRule, isVectorValidationRequired, isTSENode) => {
   let errorFound = false;
   switch (item.value_type) {
@@ -548,6 +562,14 @@ export const getValidationRuleErrors = (selectedNode, item, isVectorValidationRe
               errors = [...errors, ...minimumLengthError];
             };
           };
+          break;
+        case 'FileExtensionCheck':
+          if(errorRule?.condition?.allowedExtensions) {
+            const extensionCheckError = checkFileExtension(item, errorRule);
+            if (extensionCheckError.length > 0) {
+              errors = [...errors, ...extensionCheckError];
+            };
+          }
           break;
       }
     }
