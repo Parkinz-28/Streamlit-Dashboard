@@ -415,52 +415,61 @@ const getMMntValidatableObj = (paramObject, initParamObject) => {
     isFormulaGenerated
   };
 };
+const resolveValidatableObjValue = (validatableObj, initParamObject, resolve, selectedNode, parameterKey) => {
+  if (validatableObj?.isBinding) {
+    validatableObj.value = resolve(initParamObject.value);
+  }
+  if (validatableObj?.isFormulaGenerated) {
+    validatableObj.value = parseFloat(selectedNode?.InputMetadata?.formulas[parameterKey]?.value);
+  }
+};
+
+const getErrors = (selectedNode, validatableObj, isVectorValidationRequired, isAggregator, allCanvasNodes, resolve, initParamObject, isTSENode) => {
+  return getValidationRuleErrors(
+    selectedNode,
+    validatableObj,
+    isVectorValidationRequired,
+    isAggregator,
+    allCanvasNodes && validatableObj?.isBinding && isSourceNodeAvailable(resolve(initParamObject.value, { resolveKey: SOURCENODEID }), allCanvasNodes),
+    isTSENode
+  );
+};
+
+const handleDimensionErrors = (paramObject, errors) => {
+  if (paramObject?.hasOwnProperty(MODEL_KEYS.Errors) && paramObject[MODEL_KEYS.Errors].includes(ERRORS_MESSAGES[messageKeys.DimensionMismatch])) {
+    errors = [...errors, ERRORS_MESSAGES[messageKeys.DimensionMismatch]];
+  }
+  return errors;
+};
+
+const updateParamObjectErrors = (paramObject, errors, selectedNode) => {
+  if (errors?.length) {
+    paramObject["errors"] = [...errors];
+    selectedNode.Input.isInputsHasAnyValidationErrors = true;
+  } else {
+    delete paramObject[MODEL_KEYS.Errors];
+    if (!anyParameterHasErrors(selectedNode.Input.Input_jsonb)) {
+      selectedNode.Input.isInputsHasAnyValidationErrors = false;
+    }
+  }
+};
+
 export const handleErrors = (paramObject, valueKey, selectedNode, parameterKey, initParamObject, allCanvasNodes) => {
   const { resolve } = metaDataService(selectedNode.InputMetadata);
-    let errors;
-    const isVectorValidationRequired = isDimensionsAllowed(selectedNode?.additional_configuration);
-    if(selectedNode?.nodeDetails){
-        const isAggregator = selectedNode?.nodeDetails?.data?.taskType?.toString() === AGGREGATOR[1];
-        const isTSENode = selectedNode?.additional_configuration?.ControlPanelType   === TSE_CONTROL_PANEL;
-    const hasAnyDimensionErrors =
-        paramObject?.hasOwnProperty(MODEL_KEYS.Errors) &&
-        paramObject[MODEL_KEYS.Errors].includes(
-            ERRORS_MESSAGES[messageKeys.DimensionMismatch]
-        );
-        
-    const validatableObj = paramObject.tolPctMax ? getMMntValidatableObj(paramObject, initParamObject) : getValidatableObj(paramObject[valueKey], valueKey,initParamObject);
-    if (validatableObj?.isBinding) {
-        validatableObj.value = resolve(initParamObject.value)
-    }
-    if (validatableObj?.isFormulaGenerated){
-        validatableObj.value = parseFloat(selectedNode?.InputMetadata?.formulas[parameterKey]?.value)
-    }
+  let errors;
+  const isVectorValidationRequired = isDimensionsAllowed(selectedNode?.additional_configuration);
+  if (selectedNode?.nodeDetails) {
+    const isAggregator = selectedNode?.nodeDetails?.data?.taskType?.toString() === AGGREGATOR[1];
+    const isTSENode = selectedNode?.additional_configuration?.ControlPanelType === TSE_CONTROL_PANEL;
 
-    errors = getValidationRuleErrors(
-      selectedNode,
-      validatableObj,
-      isVectorValidationRequired,
-      isAggregator,
-      allCanvasNodes && validatableObj?.isBinding && isSourceNodeAvailable(resolve(initParamObject.value, {resolveKey: SOURCENODEID}), allCanvasNodes),
-      isTSENode
-    );
-    
-    if (hasAnyDimensionErrors) {
-        errors = [...errors, ERRORS_MESSAGES[messageKeys.DimensionMismatch]];
-    }
-    if (errors?.length) {
-        paramObject["errors"] = [...errors];
-        selectedNode.Input.isInputsHasAnyValidationErrors = true;
-    } else {
-        delete paramObject[MODEL_KEYS.Errors];
-        if (
-            !anyParameterHasErrors(selectedNode.Input.Input_jsonb)
-        ) {
-            selectedNode.Input.isInputsHasAnyValidationErrors = false;
-        }
-    }
-    }
-}
+    const validatableObj = paramObject.tolPctMax ? getMMntValidatableObj(paramObject, initParamObject) : getValidatableObj(paramObject[valueKey], valueKey, initParamObject);
+    resolveValidatableObjValue(validatableObj, initParamObject, resolve, selectedNode, parameterKey);
+
+    errors = getErrors(selectedNode, validatableObj, isVectorValidationRequired, isAggregator, allCanvasNodes, resolve, initParamObject, isTSENode);
+    errors = handleDimensionErrors(paramObject, errors);
+    updateParamObjectErrors(paramObject, errors, selectedNode);
+  }
+};
 
 export const isSame=(object1, object2)=>{
   if(typeof object1 === OBJECT && typeof object2 !== OBJECT){
