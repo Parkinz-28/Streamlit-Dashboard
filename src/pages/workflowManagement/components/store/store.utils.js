@@ -424,7 +424,8 @@ const resolveValidatableObjValue = (validatableObj, initParamObject, resolve, se
   }
 };
 
-const getErrors = (selectedNode, validatableObj, isVectorValidationRequired, isAggregator, allCanvasNodes, resolve, initParamObject, isTSENode) => {
+const getErrors = (selectedNode, validatableObj, isVectorValidationRequired, isAggregator, allCanvasNodes, initParamObject, isTSENode) => {
+  const { resolve } = metaDataService(selectedNode.InputMetadata);
   return getValidationRuleErrors(
     selectedNode,
     validatableObj,
