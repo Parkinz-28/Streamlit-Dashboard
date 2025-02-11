@@ -423,69 +423,122 @@ const getNumberCheckError = (value, errorRule) => {
   return [];
 }
 
+const handleRequiredValidation = (value, errorRule) => {
+  let errors = [];
+  if (errorRule?.condition?.IsRequired) {
+    const Requirederror = getRequiredError({ value: value }, errorRule);
+    if (Requirederror.length > 0) {
+      errors.push(...Requirederror);
+    }
+  }
+  return errors;
+};
+
+const handleInputCheckValidation = (value, errorRule, isVectorValidationRequired, isTSENode, item, isAggregator) => {
+  let errors = [];
+  if ((isAggregator && item.value_type === CSV) || isTSENode) {
+    const InputCheckerrors = getInputCheckError(item, errorRule, isVectorValidationRequired, isTSENode);
+    if (InputCheckerrors.length > 0) {
+      InputCheckerrors.forEach(error => {
+        if (!errors.includes(error)) {
+          errors.push(error);
+        }
+      });
+    }
+  }
+  if (hasAnEntry(value) && value !== EMPTY_VAL) {
+    const InputCheckerrors = getInputCheckError({ value: value, value_type: item.value_type }, errorRule, isVectorValidationRequired, isTSENode);
+    if (InputCheckerrors.length > 0) {
+      InputCheckerrors.forEach(error => {
+        if (!errors.includes(error)) {
+          errors.push(error);
+        }
+      });
+    }
+  }
+  return errors;
+};
+
+const handleRangeCheckValidation = (value, errorRule) => {
+  let errors = [];
+  if (hasAnEntry(value) && value !== EMPTY_VAL) {
+    const inputStrings = value?.toString().replace(';', ',').split(',');
+    for (let val of inputStrings) {
+      let rangeError = getRangeCheckError(val, errorRule);
+      if (rangeError?.length > 0) {
+        errors.push(...rangeError);
+        break;
+      }
+    }
+  }
+  return errors;
+};
+
+const handleNumberCheckValidation = (value, errorRule) => {
+  let errors = [];
+  if (hasAnEntry(value) && value !== EMPTY_VAL) {
+    const NumberCheckerrors = getNumberCheckError(value, errorRule);
+    if (NumberCheckerrors.length > 0) {
+      NumberCheckerrors.forEach(error => {
+        if (!errors.includes(error)) {
+          errors.push(error);
+        }
+      });
+    }
+  }
+  return errors;
+};
+
+const handleLengthCheckValidation = (value, errorRule) => {
+  let errors = [];
+  if (errorRule?.condition?.minLimit || errorRule?.condition?.maxLimit) {
+    const minimumLengthError = getMinMaxLengthError({ value: value }, errorRule);
+    if (minimumLengthError.length > 0) {
+      minimumLengthError.forEach(error => {
+        if (!errors.includes(error)) {
+          errors.push(error);
+        }
+      });
+    }
+  }
+  return errors;
+};
+
+const handleFileExtensionCheckValidation = (value, errorRule) => {
+  let errors = [];
+  if (errorRule?.condition?.allowedExtensions) {
+    const extensionCheckError = checkFileExtension({ value: value }, errorRule);
+    if (extensionCheckError.length > 0) {
+      extensionCheckError.forEach(error => {
+        if (!errors.includes(error)) {
+          errors.push(error);
+        }
+      });
+    }
+  }
+  return errors;
+};
+
 const handleValidationRule = (value, errorRule, isVectorValidationRequired, isTSENode, item, isAggregator) => {
   let errors = [];
   switch (errorRule.type) {
     case 'Required':
-      if (errorRule?.condition?.IsRequired) {
-        const Requirederror = getRequiredError({ value: value }, errorRule);
-        if (Requirederror.length > 0) {
-          errors.push(...Requirederror);
-        }
-      }
+      errors = handleRequiredValidation(value, errorRule);
       break;
     case 'InputCheck':
-      // TO-DO: The isAggregator flag is currently defaulting to false, which maybe incorrect.
-      // A temporary workaround has been implemented: isAggregator is forced to true, and the value type is checked for CSV.
-      // The underlying logic that determines the value of isAggregator needs to be investigated and corrected.
-      if ((isAggregator && item.value_type === CSV) || isTSENode) { // TO-DO: try remove this InputCheck case since its been implicit validation implemented in above code.
-        const InputCheckerrors = getInputCheckError(item, errorRule, isVectorValidationRequired, isTSENode);
-        if (InputCheckerrors.length > 0) {
-          errors = [...errors, ...InputCheckerrors]
-        }
-      }
-      if (hasAnEntry(value) && value !== EMPTY_VAL) {
-        const InputCheckerrors = getInputCheckError({ value: value, value_type: item.value_type }, errorRule, isVectorValidationRequired, isTSENode);
-        if (InputCheckerrors.length > 0) {
-          errors.push(...InputCheckerrors);
-        }
-      }
+      errors = handleInputCheckValidation(value, errorRule, isVectorValidationRequired, isTSENode, item, isAggregator);
       break;
     case 'RangeCheck':
-      if (hasAnEntry(value) && value !== EMPTY_VAL) {
-        const inputStrings = value?.toString().replace(';', ',').split(',');
-        for (let val of inputStrings) {
-          let rangeError = getRangeCheckError(val, errorRule);
-          if (rangeError?.length > 0) {
-            errors.push(...rangeError);
-            break;
-          }
-        }
-      }
+      errors = handleRangeCheckValidation(value, errorRule);
       break;
     case 'NumberCheck':
-      if (hasAnEntry(value) && value !== EMPTY_VAL) {
-        const NumberCheckerrors = getNumberCheckError(value, errorRule);
-        if (NumberCheckerrors.length > 0) {
-          errors.push(...NumberCheckerrors);
-        }
-      }
+      errors = handleNumberCheckValidation(value, errorRule);
       break;
     case 'LengthCheck':
-      if (errorRule?.condition?.minLimit || errorRule?.condition?.maxLimit) {
-        const minimumLengthError = getMinMaxLengthError({ value: value }, errorRule);
-        if (minimumLengthError.length > 0) {
-          errors.push(...minimumLengthError);
-        }
-      }
+      errors = handleLengthCheckValidation(value, errorRule);
       break;
     case 'FileExtensionCheck':
-      if (errorRule?.condition?.allowedExtensions) {
-        const extensionCheckError = checkFileExtension({ value: value }, errorRule);
-        if (extensionCheckError.length > 0) {
-          errors.push(...extensionCheckError);
-        }
-      }
+      errors = handleFileExtensionCheckValidation(value, errorRule);
       break;
   }
   return errors;
