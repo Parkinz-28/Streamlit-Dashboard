@@ -544,16 +544,6 @@ const handleValidationRule = (value, errorRule, isVectorValidationRequired, isTS
   return errors;
 };
 
-const validateTolPct = (value, tolPctValidationRules, isVectorValidationRequired, isTSENode, item) => {
-  let errors = [];
-  item.value_type = "float";
-  if (tolPctValidationRules) {
-    for (let errorRule of tolPctValidationRules) {
-      errors = [...errors, ...handleValidationRule(value, errorRule, isVectorValidationRequired, isTSENode, item)];
-    }
-  }
-  return errors;
-};
 export const getValidationRuleErrors = (selectedNode, item, isVectorValidationRequired, isAggregator, isSourceNodeUndefined, isTSENode = false) => {
   let errors = [];
   if (isSourceNodeUndefined) {
