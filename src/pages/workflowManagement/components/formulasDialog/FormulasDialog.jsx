@@ -115,9 +115,6 @@ const FormulasDialog = (props) => {
     isPublished   
   } = useFormulasDialog(props);
   const { resolve } = metaDataService({aliases:aliasesData});
-  
-  const isFormulaNullOrUndefined = !tempExpressions.LIPL?.formula && !tempExpressions.SIPL?.formula;
-
   const styles = {
     dialogStyle: css({
       "& .HvDialog-paper": {
@@ -782,7 +779,7 @@ const FormulasDialog = (props) => {
               >
                   {t("Buttons.EvaluateBtnLabel")}
               </HvButtonWrapper>
-              <HvButtonWrapper {...AccessData.formaulaBindingAccess} accessType={AccessType.enablement} andAccess={loadingPredefinedLiplSipl || isPublished || isFormulaNullOrUndefined }
+              <HvButtonWrapper {...AccessData.formaulaBindingAccess} accessType={AccessType.enablement} andAccess={loadingPredefinedLiplSipl || isPublished }
                 className={
                   isCanvasLocked || props.currentNodeStatus === taskExecutionStatus.Success ||
                     props.currentNodeStatus === taskExecutionStatus.Failed
