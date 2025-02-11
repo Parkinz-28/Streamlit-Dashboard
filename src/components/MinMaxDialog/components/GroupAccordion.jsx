@@ -58,7 +58,8 @@ const GroupAccordionInner = React.memo(({
   parameterCheckboxChange,
   selectedTaskTypeLabel,
   preventParameterSelection,
-  paramErrorsMap
+  paramErrorsMap,
+  showGroupOriginInformation
 }) => {
 
   // get the list of parameters of the group (to be rendered as checkboxes)
@@ -83,7 +84,7 @@ const GroupAccordionInner = React.memo(({
           <HvGrid item md={12} lg={12} xl={12}>
             <HvTypography variant="label">
               {" "}
-              { `${group.displayName} (from ${selectedTaskTypeLabel} ${group.origin})`}
+              { `${group.displayName}` } { showGroupOriginInformation && `(from ${selectedTaskTypeLabel} ${group.origin})`}
             </HvTypography>
           </HvGrid>
         </HvGrid>
@@ -113,7 +114,8 @@ GroupAccordionInner.propTypes = {
   parameterCheckboxChange: PropTypes.func,
   selectedTaskTypeLabel: PropTypes.string,
   preventParameterSelection: PropTypes.bool,
-  paramErrorsMap: PropTypes.object
+  paramErrorsMap: PropTypes.object,
+  showGroupOriginInformation: PropTypes.bool
 };
 
 // this component really just acts as a wrappper to the inner component
@@ -128,7 +130,8 @@ function GroupAccordion({
   parameterCheckboxChange,
   selectedTaskTypeLabel,
   preventParameterSelection,
-  overallParamErrorsMap
+  overallParamErrorsMap,
+  showGroupOriginInformation
 }) {
   // keep own state of selected params map --> this represents ONLY the parameters that are specific to this group
   const [selectedParamsMap, setSelectedParamsMap] = useState({});
@@ -172,6 +175,7 @@ function GroupAccordion({
       selectedTaskTypeLabel={selectedTaskTypeLabel}
       preventParameterSelection={preventParameterSelection}
       paramErrorsMap={paramErrorsMap}
+      showGroupOriginInformation={showGroupOriginInformation}
     />
   )
 }
@@ -186,5 +190,6 @@ GroupAccordion.propTypes = {
   parameterCheckboxChange: PropTypes.func,
   selectedTaskTypeLabel: PropTypes.string,
   preventParameterSelection: PropTypes.bool,
-  overallParamErrorsMap: PropTypes.object
+  overallParamErrorsMap: PropTypes.object,
+  showGroupOriginInformation: PropTypes.bool
 };

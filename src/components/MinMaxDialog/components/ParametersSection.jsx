@@ -290,6 +290,7 @@ function ParametersSection({ taskInstances, defaultParamsList, updateSelectedPar
                 parameterCheckboxChange={parameterCheckboxChange}
                 selectedTaskTypeLabel={selectedTaskTypeLabel}
                 preventParameterSelection={preventParameterSelection}
+                showGroupOriginInformation={showInputParameters}
               />
             ))
           }
