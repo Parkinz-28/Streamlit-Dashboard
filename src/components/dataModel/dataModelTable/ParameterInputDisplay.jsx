@@ -275,6 +275,10 @@ function ParameterInputDisplay(props) {
         }
         <HvTooltip
           containerId={CONTROL_PANEL_ID}
+          placement="right-start"
+          classes={{
+            tooltip: styling.tooltipMaxHeight
+          }}
           title={
             parameterInputVal?.length >
               MIN_CHAR_INPUT_LIMIT_DMT ? (

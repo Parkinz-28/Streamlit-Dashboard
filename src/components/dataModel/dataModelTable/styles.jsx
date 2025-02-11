@@ -840,6 +840,9 @@ const styles = {
   }),
   accordionError: css({
     backgroundColor: theme.colors.negative_20,
+  }),
+  tooltipMaxHeight: css({
+    maxHeight: "200px"
   })
 };
 
