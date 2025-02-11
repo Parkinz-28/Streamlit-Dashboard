@@ -28,6 +28,7 @@ import { setAdditionalConfData, setGatorRenderData, setGatorValuesData, setAggre
 import { returnAliasesData, returnExpressionData, returnExpressionValue, returnVariablesData, clearInputForGatorTable, returnExpressionError } from "./store/gator.utils";
 import { wrapAlias } from "@core/utilities/metaDataUtilities";
 import useCanvasLocked from "@customHooks/useCanvasLocked";
+import { customBlocker } from '@core/services/customBlockerService/customBlockerService';
 
 const useGatorTaskControlPanel = (props) => {
   const { instance } = useMsal();
@@ -77,7 +78,7 @@ const useGatorTaskControlPanel = (props) => {
 
   const [markAsDoneAfterSave, setMarkAsDoneAfterSave] = useState(false);
 
-  const blocker = useBlocker(
+  const navigationBlocker = useBlocker(
     ({ currentLocation, nextLocation }) =>
       isAggregatorPanelDirty && currentLocation.pathname !== nextLocation.pathname
   );
@@ -157,7 +158,15 @@ const useGatorTaskControlPanel = (props) => {
        } 
     };
     taskResData();
-  }, [historyParamId])
+  }, [historyParamId]);
+
+  // Effect to manage custom blocking logic
+  useEffect(() => {
+    customBlocker.addBlocker(isAggregatorPanelDirty);
+    return () => {
+      customBlocker.removeBlocker(isAggregatorPanelDirty);
+    };
+  }, [isAggregatorPanelDirty]);
 
   const updateInitialValues = (resultObject) => {
     const aggregatorInstanceStatus = resultObject?.aggregator_instance_status;
@@ -375,7 +384,8 @@ const useGatorTaskControlPanel = (props) => {
     updateModifiedTag,
     searchTerm,
     setSearchTerm,
-    blocker
+    navigationBlocker,
+    customBlocker: customBlocker,
   };
 };
 

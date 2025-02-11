@@ -258,7 +258,7 @@ const WorkSpaceCanvas = (props) => {
                                                     disabled={addText}
                                                     onClick={() => {
                                                         setAddText(!addText);
-                                                        displayConfirmationPopup();
+                                                        //displayConfirmationPopup();
                                                     }}
                                                     id= "open-text-drawer"
                                                     className={classes.flowTxtBtnStyle}

@@ -36,7 +36,6 @@ const initialState = {
   updatePullClicked: false,
   openPublishDialog: false,
   integratorStatusNode: [],
-  //isHomeButtonClicked:false,
   isDashboardButtonClicked: false,
   isPublishButtonClicked: false,
   isStudyClicked: false,
@@ -164,9 +163,6 @@ export const workspaceManagementSlice = createSlice({
       state.allVersions = [];
       state.invalidTaskDuplicateNodes = [];
     },
-    // onHomeClicked:(state,action)=>{
-    //   state.isHomeButtonClicked = action.payload
-    // }
   },
 });
 
@@ -179,7 +175,6 @@ export const {
   isPublishButtonClicked,
   isDashboardButtonClicked,
   setIsDashboardButtonClicked,
-  //setProjectIconClick,
   setControlPanelStatus,
   setWorkspaceId,
   setCanvasInstance,
@@ -213,7 +208,6 @@ export const {
   integratorStatus,
   setSelectedDropdownVersionWorkspace,
   cleanupWorkspaceManagementState,
-  //onHomeClicked
 } = workspaceManagementSlice.actions;
 
 export default workspaceManagementSlice.reducer;

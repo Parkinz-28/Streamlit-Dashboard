@@ -10,6 +10,7 @@ import { SAVE_DRAFT_DATA } from "@core/services/dataService/workSpace/mutations"
 import { closeAutoBind  } from '@components/dataModel/autoBind/store/autoBindSlice';
 import { setControlPanelStatus, setWorkspaceUpdatedAt } from "@pages/workflowManagement/workspaceManagementSlice";
 import { checkErrorOnSaveDraft, setControlPanelDirty, resetAutoSaveDraft } from "@pages/workflowManagement/components/store/workspaceSlice";
+import  { customBlocker } from '@core/services/customBlockerService/customBlockerService';
 
 const useSaveDraft = (props) => {
   const { handleSaveDraftResponse, outputToggle, setOutputToggle } = props;
@@ -30,7 +31,7 @@ const useSaveDraft = (props) => {
   const { t } = useTranslation();
   const dispatch = useDispatch();
   const taskInstanceId = searchParams?.get(ID);
-  const blocker = useBlocker(
+  const navigationBlocker = useBlocker(
     ({ currentLocation, nextLocation }) =>
       isDirty && currentLocation.pathname !== nextLocation.pathname
   );
@@ -102,10 +103,22 @@ const useSaveDraft = (props) => {
     return await saveApiHandler(shouldDisplayToastMessage);
   };
 
-  return {
-    handleSaveDraftClick, isDirty, buttonLoader, initInputValues, blocker
-  }
+  // Effect to manage custom blocking logic
+  useEffect(() => {
+    customBlocker.addBlocker(isDirty);
+    return () => {
+      customBlocker.removeBlocker(isDirty);
+    };
+  }, [isDirty]);
 
+  return {
+    handleSaveDraftClick,
+    isDirty,
+    buttonLoader,
+    initInputValues,
+    navigationBlocker,
+    customBlocker: customBlocker,
+  };
 };
 
 export default useSaveDraft;

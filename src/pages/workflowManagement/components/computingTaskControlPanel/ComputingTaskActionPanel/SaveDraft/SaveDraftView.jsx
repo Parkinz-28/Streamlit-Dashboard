@@ -26,25 +26,40 @@ const SaveDraftView = (props) => {
     isDirty,
     buttonLoader,
     initInputValues,
-    blocker
+    navigationBlocker,
+    customBlocker,
   } = useSaveDraft(props);
 
   const { displayErrorSnackBar } = useSnackBarService();
 
   useEffect(() => {
-    if (blocker.state === "blocked") {
+    if (customBlocker.state === "blocked") {
       displaySaveConfirmation({
-        message: t("SnackBar.StandardizeConfirmationPopup"), onSubmitCallBackFn: () => { handleConfirmationWindow() }, onSaveCallBackFn: onSaveButtonClicked,
-        onCloseCallBackFn: () => { blocker.reset() }
+        message: t("SnackBar.StandardizeConfirmationPopup"), onSubmitCallBackFn: () => { handleConfirmationWindow(customBlocker) }, onSaveCallBackFn: onSaveButtonClicked,
+        onCloseCallBackFn: () => { customBlocker.reset() }
       })
     } 
-  }, [blocker.state]);
+  }, [customBlocker.state]);
+
+  useEffect(() => {
+    if (navigationBlocker.state === "blocked") {
+      displaySaveConfirmation({
+        message: t("SnackBar.StandardizeConfirmationPopup"), onSubmitCallBackFn: () => { handleConfirmationWindow(navigationBlocker) }, onSaveCallBackFn: onSaveButtonClicked,
+        onCloseCallBackFn: () => { navigationBlocker.reset() }
+      })
+    } 
+  }, [navigationBlocker.state]);
 
   const { displaySaveConfirmation } = useConfirmationService();
   const dispatch = useDispatch();
 
-  const handleConfirmationWindow = () => {
-    blocker.proceed();
+  const handleConfirmationWindow = (blocker) => {
+    if(blocker === customBlocker){
+      customBlocker.proceed();
+    }
+    else if(blocker === navigationBlocker){
+      navigationBlocker.proceed();
+    }
   }
 
   const onSaveButtonClicked = async () => {
@@ -52,8 +67,11 @@ const SaveDraftView = (props) => {
       dispatch(resetAutoSaveDraft());
       dispatch(closeAutoBind());
       await handleSaveDraftClick(true);
-      if (blocker.state === "blocked") {
-        blocker.proceed();
+      if (customBlocker && customBlocker.state === "blocked") {
+        customBlocker.proceed();
+      }
+      else if(navigationBlocker && navigationBlocker.state === "blocked"){
+        navigationBlocker.proceed();
       }
     } 
     catch (error) {

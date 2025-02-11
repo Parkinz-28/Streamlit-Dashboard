@@ -166,7 +166,8 @@ updateModifiedTag,
 resetAggregatorTable,
 searchTerm,
 setSearchTerm,
-blocker
+navigationBlocker,
+customBlocker,
 }) {
   const { t } = useTranslation();
   const classes = styles;
@@ -238,13 +239,22 @@ blocker
   useEffect(() => {getModifiedStatus()}, [readOnly || updateModifiedTag]);
 
   useEffect(() => {
-    if (blocker.state === "blocked") {
+    if (customBlocker.state === "blocked") {
       displaySaveConfirmation({
-        message: t("SnackBar.StandardizeGatorConfirmationPopup"), onSubmitCallBackFn: () => { handleDiscardConfirmation() }, onSaveCallBackFn: handleSaveConfirmation,
-        onCloseCallBackFn: () => { blocker.reset() }
+        message: t("SnackBar.StandardizeConfirmationPopup"), onSubmitCallBackFn: () => { handleDiscardConfirmation(customBlocker) }, onSaveCallBackFn: handleSaveConfirmation,
+        onCloseCallBackFn: () => { customBlocker.reset() }
       })
-    }
-  }, [blocker.state]);
+    } 
+  }, [customBlocker.state]);
+
+  useEffect(() => {
+    if (navigationBlocker.state === "blocked") {
+      displaySaveConfirmation({
+        message: t("SnackBar.StandardizeConfirmationPopup"), onSubmitCallBackFn: () => { handleDiscardConfirmation(navigationBlocker) }, onSaveCallBackFn: handleSaveConfirmation,
+        onCloseCallBackFn: () => { navigationBlocker.reset() }
+      })
+    } 
+  }, [navigationBlocker.state]);
 
   // helper fn that checks data returned by query to see if data model is modified or not
   const isModifiedDataModel = () => {
@@ -393,8 +403,11 @@ blocker
   const handleSaveConfirmation = async () => {
     try {
       await toggleEdit(false);
-      if (blocker.state === "blocked") {
-        blocker.proceed()
+      if (customBlocker && customBlocker.state === "blocked") {
+        customBlocker.proceed();
+      }
+      else if(navigationBlocker && navigationBlocker.state === "blocked"){
+        navigationBlocker.proceed();
       }
     } catch (error) {
       // Added this if the Save fails
@@ -402,8 +415,13 @@ blocker
     }
   };
 
-  const handleDiscardConfirmation = () => {
-    blocker.proceed();
+  const handleDiscardConfirmation = (blocker) => {
+    if(blocker === customBlocker){
+      customBlocker.proceed();
+    }
+    else if(blocker === navigationBlocker){
+      navigationBlocker.proceed();
+    }
   }
 
   return(

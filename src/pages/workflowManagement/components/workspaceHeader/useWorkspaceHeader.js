@@ -18,6 +18,8 @@ import { openProjectHistoryDialog, setOpenCanvasHistoryView, setCanvasData, setC
 import { createSelector } from "@reduxjs/toolkit";
 import { taskExecutionStatus } from "@core/enums";
 import useCanvasLocked from "@customHooks/useCanvasLocked";
+import { customBlocker } from '@core/services/customBlockerService/customBlockerService';
+//import { openConfirmation, closeConfirmation } from '@components/confirmationDialog/useConfirmation.js';
 
 const useWorkspaceHeader = (props) => {
   const [selectedStudyData, setSelectedStudyData] = useState([]);
@@ -135,7 +137,15 @@ const useWorkspaceHeader = (props) => {
   } else {
     dispatch(getPublishedButtonStatus(false));
   }
-  }, [currWorkspaceIsEyeCanvas])
+  }, [currWorkspaceIsEyeCanvas]);
+
+  useEffect(() => {
+    const blocker = () => props.isDirty;
+    customBlocker.addBlocker(blocker);
+    return () => {
+      customBlocker.removeBlocker(blocker);
+    };
+  }, [props.isDirty]);
 
   const handleStudyTabsChange = (data) => {
     if (props.studyId !== data.study_id) {
@@ -172,65 +182,48 @@ const useWorkspaceHeader = (props) => {
   }
 
   const handleConfirmationPopUp = () => {
-    if(props.isDirty){
-      displayDefaultConfirmation({ message: "Global.WorkspaceDirtyWarningMsg", onSubmitCallBackFn: () => {
-        setOpenExportCanvasPopup(true);
-        handleCommonConfirmation();
-      }})
-    }
-    else
+    customBlocker.requestAction( () => {
       setOpenExportCanvasPopup(true);
+      handleCommonConfirmation();
+    })
   }
 
   const handleVersionCreation = () => {
-    props.setOpenDrawer(false)
-    props.setShowPaneContext(false);
-    if (props.isDirty) {
+    customBlocker.requestAction( () => {
+      props.setOpenDrawer(false)
+      props.setShowPaneContext(false);
       props.headerChangeHandler(DROPDOWN_VERSION, true);
-      displayDefaultConfirmation({ message: "Global.WorkspaceDirtyWarningMsg", onSubmitCallBackFn: () => { handleConfirmationWindow()}});
-    } else {
-      dispatch(setShowVersionPopup(true));
-    }
+      handleConfirmationWindow()
+    });
   }
 
   const handleVersionHistory = () =>{
-    if(props.isDirty){
-      displayDefaultConfirmation({ message: "Global.WorkspaceDirtyWarningMsg", onSubmitCallBackFn: () => { handleConfirmationWindowForHistory()}});
-    }
-    else{
+    customBlocker.requestAction( () => {
       handleConfirmationWindowForHistory();
-    }
+    })
     
   }
   const handleDeleteVersionConfirmation = () =>{
-    displayOKDefaultConfirmation({
+    dispatch(closeConfirmation());
+    displayDefaultConfirmation({
       message: "WorkSpace.DeleteVersionConfirmationMessage",
       onSubmitCallBackFn:() => { handleDeleteVersion() }
     });
   }
 
   const handleSaveTemplate = () =>{
-    if(props.isDirty){
-      displayDefaultConfirmation({ message: "Global.WorkspaceDirtyWarningMsg", onSubmitCallBackFn: () => {
-        setOpenSaveTemplatePopup(true);
-        handleCommonConfirmation();
-      }})
-    }
-    else
+    customBlocker.requestAction( () => {
       setOpenSaveTemplatePopup(true);
+      handleCommonConfirmation();
+    })
   }
 
-  const handleVersionDeletion = () =>{
-    if (props?.isDirty) {
-      displayOKDefaultConfirmation({
-        message: "Global.WorkspaceDirtyWarningMsg",
-        onSubmitCallBackFn: () => handleDeleteVersionConfirmation()()
-      });
-    }
-    else {
+  const handleVersionDeletion =  () => {
+    customBlocker.requestAction( () => {
       handleDeleteVersionConfirmation();
-    }
-  }
+      handleCommonConfirmation(); 
+    });
+  };
 
   const handleConfirmationWindow = () => {
     handleCommonConfirmation(); 
@@ -300,9 +293,11 @@ const useWorkspaceHeader = (props) => {
         handleConfirmationPopUp();
         break;
       case NODE_UPGRADE:
-        dispatch(controlPanelClose());
-        setSearchParams({});
-        setOpenTaskUpgradeDialog(true);
+        customBlocker.requestAction(() => {
+          dispatch(controlPanelClose());
+          setSearchParams({});
+          setOpenTaskUpgradeDialog(true);
+        })
         break;
       default: break;
     }

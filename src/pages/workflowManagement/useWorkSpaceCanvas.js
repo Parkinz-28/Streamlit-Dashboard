@@ -84,6 +84,7 @@ import useCalculate from "@customHooks/useCalculate";
 import { formulaEvaluationWrapperRequest } from "@core/services/executionService/formulaEvaluationRequest";
 import useReCalculate from "@customHooks/useReCalculate";
 import useCanvasLocked from "@customHooks/useCanvasLocked";
+import { customBlocker } from '@core/services/customBlockerService/customBlockerService';
 
 const nodeTypes = {
     text: planeTextNode,
@@ -838,47 +839,46 @@ const useWorkSpaceCanvas = () => {
     };
 
     const addTextNode = useCallback((event) => {
+      customBlocker.requestAction( () => {
         removeAllSelection()
         event.preventDefault();
-        if (isDirty || isAggregatorPanelDirty) {
-            setConfirmationModalTrue();
-        } else {
-            hideAndResetCPData()
-            let nodeId = nextNodeId?.toString();
 
-            // check if the dropped element is valid
-            let fontSize = SMALL
-            let textValue = ""
-            const position = reactFlowInstance.screenToFlowPosition({
-                x: event.clientX,
-                y: event.clientY,
-            });
+        hideAndResetCPData()
+        let nodeId = nextNodeId?.toString();
 
-            if (addText) {
-                const newNode = {
-                    id: nodeId,
-                    type: taskNodeTypes.text,
-                    position,
-                    width: 300,
-                    height: 28,
-                    data: {
-                        textValue: "",
-                        textNodeHandler,
-                        reactFlowInstance,
-                        fontSize: SMALL,
-                        setFontSize
-                    },
-                };
-                reactFlowInstance.addNodes(newNode);
-                dispatch(addingNodeToWorkspace(newNode));
-                setNodeText("");
-                setFontSize("");
-                setnextNodeId(nextNodeId + 1);
-                setAddText(false);
-                autoSaveCanvasTextNode(nodeId, position?.x , position?.y,textValue,fontSize);
-            }
-            setTextNodeId(nodeId);
+        // check if the dropped element is valid
+        let fontSize = SMALL
+        let textValue = ""
+        const position = reactFlowInstance.screenToFlowPosition({
+            x: event.clientX,
+            y: event.clientY,
+        });
+
+        if (addText) {
+            const newNode = {
+                id: nodeId,
+                type: taskNodeTypes.text,
+                position,
+                width: 300,
+                height: 28,
+                data: {
+                    textValue: "",
+                    textNodeHandler,
+                    reactFlowInstance,
+                    fontSize: SMALL,
+                    setFontSize
+                },
+            };
+            reactFlowInstance.addNodes(newNode);
+            dispatch(addingNodeToWorkspace(newNode));
+            setNodeText("");
+            setFontSize("");
+            setnextNodeId(nextNodeId + 1);
+            setAddText(false);
+            autoSaveCanvasTextNode(nodeId, position?.x , position?.y,textValue,fontSize);
         }
+        setTextNodeId(nodeId);
+      })
     }, [isDirty, isAggregatorPanelDirty, nextNodeId, addText]);
 
     const handleOpenDrawer = () => {
@@ -1911,6 +1911,14 @@ const useWorkSpaceCanvas = () => {
             setOpenContext(true);
         }
     }
+
+    useEffect(() => {
+      const blocker = () => isDirty || isAggregatorPanelDirty ;
+      customBlocker.addBlocker(blocker);
+      return () => {
+        customBlocker.removeBlocker(blocker);
+      };
+    }, [isDirty, isAggregatorPanelDirty]);
 
     useEffect(() => {
       return () => {
