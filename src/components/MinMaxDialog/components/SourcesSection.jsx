@@ -94,8 +94,9 @@ function SourcesSection({
       workspaceid: task.workspace_id,
       taskInstances: task.tasks.map((instance) => ({
         taskInstanceName: instance.taskInstanceName,
+        value: instance.taskInstanceName,
         workspaceid: task.workspaceid,
-        taskid: instance.taskInstanceId,
+        taskInstanceId: instance.taskInstanceId,
         mainTaskId: instance.taskId,
         selected: false,
         taskName: task.task_name,
@@ -117,7 +118,7 @@ function SourcesSection({
     // if initiallySelectedTaskTypeName is available means, it is a edit operation and emitting the intially selected task instance and task type data to parent component
     if (initiallySelectedTaskTypeName) {
       const intiallySelectedTaskData = transformedTasks.find(taskType => taskType.label === initiallySelectedTaskTypeName);
-      const initallySelectedInstances = intiallySelectedTaskData.taskInstances.filter(instanceData => initallySelectedTaskInstanceIds.includes(parseInt(instanceData.taskid)));
+      const initallySelectedInstances = intiallySelectedTaskData.taskInstances.filter(instanceData => initallySelectedTaskInstanceIds.includes(parseInt(instanceData.taskInstanceId)));
       handleTaskTypeChange(intiallySelectedTaskData, false);
       onTaskInstanceChange(initallySelectedInstances, false);
     }
@@ -130,7 +131,7 @@ function SourcesSection({
     return selectedTaskType?.taskInstances.map((taskInstance => {
       return {
         ...taskInstance,
-        selected: selectedTaskInstances.some((selectedTaskInstance => selectedTaskInstance.taskid === taskInstance.taskid)),
+        selected: selectedTaskInstances.some((selectedTaskInstance => selectedTaskInstance.taskInstanceId === taskInstance.taskInstanceId)),
         label: (
           <HvGrid container alignItems="center" className={styling.taskIconLabelDiv}>
             { taskInstance?.station !== undefined && taskInstance?.station !== NO_TAG && (
@@ -140,7 +141,7 @@ function SourcesSection({
             <HvTypography className={styling.taskInputLabel}> {taskInstance.taskInstanceName} </HvTypography>
           </HvGrid>
         ),
-        id:taskInstance.taskid,
+        id:taskInstance.taskInstanceId,
       }
     })) || [];
   }

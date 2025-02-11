@@ -124,7 +124,7 @@ function ParametersSection({ taskInstances, defaultParamsList, updateSelectedPar
         objects: {
           workspace_id: currentWorkSpaceId,
           task_id: taskInstances[0].mainTaskId,
-          task_instance_id: taskInstances[0].taskid,
+          task_instance_id: taskInstances[0].taskInstanceId,
         }
       },
       onCompleted: (res) => {
@@ -140,8 +140,8 @@ function ParametersSection({ taskInstances, defaultParamsList, updateSelectedPar
   const extractParameterData = (res) => {
     if (!res?.get_task_instance_data?.length) { return; }
     const processedGroups = [
-      ...processDataModel(res?.get_task_instance_data[0]?.out_data_model, 'output'),
-      ...(showInputParameters ? processDataModel(res?.get_task_instance_data[0]?.in_data_model, 'input') : [])
+      ...(showInputParameters ? processDataModel(res?.get_task_instance_data[0]?.in_data_model, 'input', 1) : []),
+      ...processDataModel(res?.get_task_instance_data[0]?.out_data_model, 'output', 2)
     ];
 
     // return selected prameters list
@@ -177,7 +177,7 @@ function ParametersSection({ taskInstances, defaultParamsList, updateSelectedPar
   /**
    * Process the data model returned by server into a usable structure for parameter selection
    */
-  const processDataModel = (dataModel, origin) => {
+  const processDataModel = (dataModel, origin, inputOutputGroupOrder) => {
     if (!dataModel) { return null; }
 
     // helper fn to basically add some properties inside each parameter object of the group
@@ -197,6 +197,8 @@ function ParametersSection({ taskInstances, defaultParamsList, updateSelectedPar
               key: `${origin}-${key}`,
               finalPath: `${origin}.${groupKey}.${key}`,
               origin,
+              groupOrder: group.order,
+              inputOutputGroupOrder: inputOutputGroupOrder,
               ...group[key],
             };
           }
