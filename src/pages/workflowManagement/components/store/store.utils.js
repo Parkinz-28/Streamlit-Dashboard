@@ -466,7 +466,7 @@ export const handleErrors = (paramObject, valueKey, selectedNode, parameterKey, 
     const validatableObj = paramObject.tolPctMax ? getMMntValidatableObj(paramObject, initParamObject) : getValidatableObj(paramObject[valueKey], valueKey, initParamObject);
     resolveValidatableObjValue(validatableObj, initParamObject, resolve, selectedNode, parameterKey);
 
-    errors = getErrors(selectedNode, validatableObj, isVectorValidationRequired, isAggregator, allCanvasNodes, resolve, initParamObject, isTSENode);
+    errors = getErrors(selectedNode, validatableObj, isVectorValidationRequired, isAggregator, allCanvasNodes, initParamObject, isTSENode);
     errors = handleDimensionErrors(paramObject, errors);
     updateParamObjectErrors(paramObject, errors, selectedNode);
   }
