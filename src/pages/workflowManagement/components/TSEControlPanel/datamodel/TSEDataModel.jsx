@@ -201,7 +201,7 @@ function TSEDataModel(props) {
                           <HvButtonWrapper {...AccessData.inputPanelAccess}
                             icon
                             andAccess={makeInActive}
-                            id="delete-group-btn"
+                            id={`${keyPath}-delete-group-btn`}
                             endIcon={<Delete color="negative" />}
                             variant="negativeGhost"
                             onClick={(evt) =>deleteSubGroup(evt,group.order,keyPath, group?.actions?.delete.reorder_groups)}

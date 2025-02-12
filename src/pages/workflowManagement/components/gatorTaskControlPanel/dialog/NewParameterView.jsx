@@ -253,6 +253,7 @@ const NewParameterView = (props) => {
                     selected: item.data_type.charAt(0).toUpperCase() + item.data_type.slice(1) === dataType,
                   };
                 })}
+                id={"dataType_dropdown"}
                 status={parseStatus(name)}
                 statusMessage={parseStatusMessage(name)}
                 onChange={(e, item) => {
@@ -277,6 +278,7 @@ const NewParameterView = (props) => {
                 };
               })}
               className={classes.unit_Style}
+              id={"unit_dropdown"}
               classes={{
                 rootList: classes.dropRootList,
               }}

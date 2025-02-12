@@ -548,7 +548,7 @@ const SecondTableSelector = (props) => {
                   <HvInputWrapper {...AccessData.arresterTableAccess} accessType={AccessType.readOnly}
                     andAccess={ e.groupKey === ENERGYFACTOR || e.groupKey === ARRESTERTYPE || isPublished }
                     inputProps={{ autocomplete: "off" }}
-                    id="second-table-arrester"
+                    id={`${e.groupKey}-second-arrester`}
                     label={<HvTypography className={classes.displayName}>{e?.displayName}</HvTypography>}
                     value={resolve(e?.value?.value)}
                     classes={{

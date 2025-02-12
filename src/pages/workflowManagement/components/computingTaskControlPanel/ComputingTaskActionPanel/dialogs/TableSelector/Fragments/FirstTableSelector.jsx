@@ -305,7 +305,7 @@ const FirstTableSelector = (props) => {
                 item?.value?.ui_type === DROPDOWN && (
                   <HvDropdownWrapper {...AccessData.arresterTableAccess} accessType={AccessType.readOnly}
                     andAccess={isPublished}
-                    id="arresterTypeId"
+                    id={`${item.groupKey}-label`}
                     className={styling.singleDropDownStyle}
                     singleSelectionToggle={false}
                     value={initArresterInputData?.[item?.groupKey]?.value}
@@ -366,6 +366,7 @@ const FirstTableSelector = (props) => {
                         }
                       >
                         <HvInputWrapper {...AccessData.arresterTableAccess} accessType={AccessType.readOnly}
+                          id={`${item.displayName}-inputbox`}
                           andAccess={isPublished || item?.groupKey === NAME}
                           type="text"
                           className={styling.inputStyle}
