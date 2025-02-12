@@ -272,7 +272,7 @@ const Parameter = (props) => {
         }
         key={parameterKey}
       >
-        <div data-automation-tag="parameter_display_name" className={` ${styling.parameterDisplayName} ${!hasAccessPermission ? styling.cursorInput : ''} `}>
+        <div data-automation-tag="parameter-display-name" className={` ${styling.parameterDisplayName} ${!hasAccessPermission ? styling.cursorInput : ''} `}>
           <ParameterTooltip title={parameterDetails?.description}>
             <HvTypography id={`${parameterKey}${"_"}${t("Parameters.INPUT")}`}>
               {parameterDetails?.displayName}
