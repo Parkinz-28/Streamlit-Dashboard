@@ -117,7 +117,7 @@ function TaskSelectorDropdown({nodeSelectorFilter, parameterKey, groupKey, param
     >
       { hasBinding(initInputKeys) ? (
          <HvButton
-          id={"binded-ampersand"}
+          data-automation-tag={"binded-ampersand"}
           classes={{ root: styling.taskSelectorBindedBtnStyle }}
           className={`${styling.bindingBtnStyle} ${ (!isEnabled || readOnly) && styling.disabledBindingBackground}`}
           variant="secondaryGhost"

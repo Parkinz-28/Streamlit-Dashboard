@@ -257,7 +257,7 @@ function ParameterInputDisplay(props) {
       >
         {
           <HvButton
-            id={"binded-ampersand"}
+            data-automation-tag={"binded-ampersand"}
             classes={{root: styling.bindedBtnStyle}}
             className={styling.bindingBtnStyle}
             variant="secondaryGhost"

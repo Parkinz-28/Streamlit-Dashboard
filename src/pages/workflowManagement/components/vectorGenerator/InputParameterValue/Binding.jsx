@@ -76,7 +76,7 @@ const Binding = (props) => {
       {hasBinding ? (
         <HvButton
           icon
-          id={"binded-ampersand"}
+          data-automation-tag={"binded-ampersand"}
           variant="primaryGhost"
           className={`${classes.bindingIconStyles} ${classes.bindedBackgroundStyle}`}
           onClick={(e) => {
