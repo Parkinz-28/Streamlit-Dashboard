@@ -19,7 +19,7 @@ import { createSelector } from "@reduxjs/toolkit";
 import { taskExecutionStatus } from "@core/enums";
 import useCanvasLocked from "@customHooks/useCanvasLocked";
 import { customBlocker } from '@core/services/customBlockerService/customBlockerService';
-//import { openConfirmation, closeConfirmation } from '@components/confirmationDialog/useConfirmation.js';
+import { openConfirmation } from '@components/confirmationDialog/store/confirmationSlice.js';
 
 const useWorkspaceHeader = (props) => {
   const [selectedStudyData, setSelectedStudyData] = useState([]);
@@ -203,8 +203,9 @@ const useWorkspaceHeader = (props) => {
     })
     
   }
-  const handleDeleteVersionConfirmation = () =>{
-    dispatch(closeConfirmation());
+  const handleDeleteVersionConfirmation =  async () =>{
+    await dispatch(openConfirmation());
+    await dispatch(openConfirmation());
     displayDefaultConfirmation({
       message: "WorkSpace.DeleteVersionConfirmationMessage",
       onSubmitCallBackFn:() => { handleDeleteVersion() }
@@ -220,8 +221,8 @@ const useWorkspaceHeader = (props) => {
 
   const handleVersionDeletion =  () => {
     customBlocker.requestAction( () => {
-      handleDeleteVersionConfirmation();
       handleCommonConfirmation(); 
+      handleDeleteVersionConfirmation();
     });
   };
 

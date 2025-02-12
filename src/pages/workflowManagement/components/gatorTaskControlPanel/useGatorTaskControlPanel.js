@@ -162,9 +162,10 @@ const useGatorTaskControlPanel = (props) => {
 
   // Effect to manage custom blocking logic
   useEffect(() => {
-    customBlocker.addBlocker(isAggregatorPanelDirty);
+    const blocker = () => isAggregatorPanelDirty ;
+    customBlocker.addBlocker(blocker);
     return () => {
-      customBlocker.removeBlocker(isAggregatorPanelDirty);
+      customBlocker.removeBlocker(blocker);
     };
   }, [isAggregatorPanelDirty]);
 

@@ -105,9 +105,10 @@ const useSaveDraft = (props) => {
 
   // Effect to manage custom blocking logic
   useEffect(() => {
-    customBlocker.addBlocker(isDirty);
+    const blocker = () => isDirty ;
+    customBlocker.addBlocker(blocker);
     return () => {
-      customBlocker.removeBlocker(isDirty);
+      customBlocker.removeBlocker(blocker);
     };
   }, [isDirty]);
 
