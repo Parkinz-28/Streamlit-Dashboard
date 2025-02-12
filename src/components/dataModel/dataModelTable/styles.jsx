@@ -233,7 +233,10 @@ const styles = {
   dropDownList: css({
     "& .HvDropdownList-listContainer": {
       "& .HvListContainer-root":{
-        maxHeight: "200px"
+        maxHeight: "200px",
+        "& .taskNameLabel":{
+          padding: "0 6px"
+        }
       }
     },
   }),
