@@ -10,6 +10,7 @@ import PropTypes from "prop-types";
 import { useTranslation } from "react-i18next";
 import { taskNodeTypes } from "@core/enums";
 import metaDataService from "@core/utilities/metaDataService";
+import { convertVectorArrayToString } from '@core/utilities/misc';
 
 const styles = {
   parameterTable: css({
@@ -115,7 +116,7 @@ const CsvParameter = ({
         </div>
       )}
       {/* Table to display the input data */}
-      <CsvTable tableData={resolvedValue} />
+      <CsvTable tableData={convertVectorArrayToString(resolvedValue)} />
     </HvContainer>
   );
 };
