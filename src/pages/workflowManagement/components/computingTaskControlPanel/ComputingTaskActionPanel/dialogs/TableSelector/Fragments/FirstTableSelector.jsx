@@ -366,7 +366,7 @@ const FirstTableSelector = (props) => {
                         }
                       >
                         <HvInputWrapper {...AccessData.arresterTableAccess} accessType={AccessType.readOnly}
-                          id={`${item.displayName}-inputbox`}
+                          id={`${item.groupKey}-inputbox`}
                           andAccess={isPublished || item?.groupKey === NAME}
                           type="text"
                           className={styling.inputStyle}
