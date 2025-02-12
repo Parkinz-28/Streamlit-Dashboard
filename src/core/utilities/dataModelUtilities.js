@@ -319,8 +319,8 @@ export const getMinMaxLengthError = (valueObj, errorRule) => {
  export const checkFileExtension = (valueObj, errorRule) => {
   const value = valueObj?.value?.toString();
   if(value.split(".").length > 1) {
-    const extension = value?.match(FileExtensionCheckRegex);
-    if(extension && !errorRule?.condition?.allowedExtensions?.includes(extension[0])){
+    const extension = value?.match(FileExtensionCheckRegex)[0];
+    if(extension && !errorRule?.condition?.allowedExtensions?.includes(`.${extension}`)) {
       return [ERRORS_MESSAGES[errorRule.messageKey]?.replace('[EXTENSIONS]', errorRule?.condition?.allowedExtensions)];
     };
   }
