@@ -22,15 +22,16 @@ const MappingsList = ({ parametersLoading  }) => {
   const [hoveredRow, setHoveredRow] = useState([]);
   const { uid } = uuidv4();
   const targetNode = useSelector((state) => state.workspaceStore.canvas.selectedNode);
-  const { mappings } = useSelector(
+  const { mappings, targetColumnSuggestions } = useSelector(
     (state) => {
       const store = state.autoBindStore;
       return {
-        mappings: store.mappings
+        mappings: store.mappings,
+        targetColumnSuggestions: store.targetColumnSuggestions
       }
     }
   );
-  
+  const selectedTargetColumn = targetColumnSuggestions?.find((suggestion)=> suggestion.selected === true)?.label || ''
   const onDeleteParameterMapping = (mapping) => {
     dispatch(deleteParameter(mapping));
   };
@@ -71,6 +72,42 @@ const MappingsList = ({ parametersLoading  }) => {
     return <HvLoading></HvLoading>;
   }
 
+  const parameterView = (mapping, index) => {
+    const isValidBinding = mapping?.validdatabinding;
+    const filteredMappings = mappings?.appliedMappings?.filter((a) => a?.validdatabinding === isValidBinding);
+    let sourceborderStyle = classes.sourceInputDefaultStyle;
+    let borderStyle = classes.targetInputDefaultStyle;
+    const lastMappingStyle = index === lastMapping ? classes.targetLastInputDefaultStyle : classes.targetMiddleInputDefaultStyle;
+    const borderStyles = index === 0 ? classes.targetFirstInputDefaultStyle : lastMappingStyle;
+    const sourceDefaultStyle = index === lastMapping ? classes.sourceLastInputDefaultStyle : classes.sourceMiddleInputDefaultStyle;
+    const sourceBorderStyle = index === 0 ? classes.sourceFirstInputDefaultStyle : sourceDefaultStyle;
+
+    if (filteredMappings.length > 1) {
+      borderStyle = borderStyles;
+      sourceborderStyle = sourceBorderStyle;
+    }
+    let targetStyles = [borderStyle]
+    if (!isValidBinding) {
+      targetStyles = [...targetStyles, classes.incompatibleDefaultStyle]
+    }
+    const targetColumn = selectedTargetColumn?.length > 0 ? "." + selectedTargetColumn : '';
+    const sourceColumnOrGroupName = mapping?.column_source_display_name?.length > 0 ? "." + mapping?.column_source_display_name : '';
+    const sourceParameter = mapping?.source_node_name + sourceColumnOrGroupName + "." + mapping?.source_param_key_displayname;
+    const targetParameter = targetNode?.nodeDetails?.data?.label + targetColumn + "." + mapping?.target_param_key_displayname;
+
+    return (<>
+      <div className={sourceborderStyle}>
+        <img className={classes.paraInputIcon} alt="" src={mapping?.source_type === INPUT ? ICONS.INPUTICON : ICONS.OUTPUTICON} />
+        <span className={classes.mappingText}>{sourceParameter}</span>
+      </div>
+      <span className={classes.indicatorIcon}><img className={classes.arrowIcon} alt='' src={ICONS.RIGHTARROW} /></span>
+      <div className={targetStyles.join(" ")}>
+        <img className={classes.paraInputIcon} alt="" src={ICONS.INPUTICON} />
+        <span className={classes.mappingText}>{targetParameter}</span>
+      </div>
+    </>)
+  }
+
   return (
     <>
       { mappings && (mappings.appliedMappings?.length ?? 0) > 0 && (
@@ -82,32 +119,10 @@ const MappingsList = ({ parametersLoading  }) => {
         })
           .filter((a) => a?.validdatabinding === true)
           .map((mapping, index) => {
-            let sourceborderStyle = classes.sourceInputDefaultStyle;
-            let borderStyle = classes.targetInputDefaultStyle;
-            const lastMappingStyle = index === lastMapping ? classes.targetLastInputDefaultStyle : classes.targetMiddleInputDefaultStyle;
-            const borderStyles =  index === 0 ? classes.targetFirstInputDefaultStyle : lastMappingStyle; 
-            const sourceDefaultStyle = index === lastMapping ? classes.sourceLastInputDefaultStyle : classes.sourceMiddleInputDefaultStyle;
-            const sourceBorderStyle = index === 0 ? classes.sourceFirstInputDefaultStyle : sourceDefaultStyle;
-            
-            if (filteredMappings.length > 1) {
-              borderStyle = borderStyles;
-              sourceborderStyle = sourceBorderStyle;
-            }
+             
             return (
               <div key={`mapping${mapping?.target_param_key_displayname}`} className={classes.flexDisplay}>
-                <div className={sourceborderStyle}>
-                  <img className={classes.paraInputIcon} alt="" src={mapping?.source_type === INPUT ? ICONS.INPUTICON : ICONS.OUTPUTICON} />
-                  {mapping?.column_source_display_name?.length > 0 ?
-                    <span className={classes.mappingText}>{mapping?.source_node_name + "." + mapping?.column_source_display_name + "." + mapping?.source_param_key_displayname}</span>
-                    :
-                    <span className={classes.mappingText}>{mapping?.source_node_name + "." + mapping?.source_param_key_displayname}</span>
-                  }
-                </div>
-                <span className={classes.indicatorIcon}><img className={classes.arrowIcon} alt='' src={ICONS.RIGHTARROW} /></span>
-                <div className={borderStyle}>
-                  <img className={classes.paraInputIcon} alt="" src={ICONS.INPUTICON} />
-                  <span className={classes.mappingText}>{targetNode?.nodeDetails?.data?.label + "." + mapping?.target_param_key_displayname}</span>
-                </div>
+                {parameterView(mapping, index)} 
                 <HvButtonWrapper {...AccessData.autoBindAccess} accessType={AccessType.visibility} variant="secondaryGhost" icon className={classes.closeButton} onClick={() => { onDeleteParameterMapping(mapping); }} ><CloseXS size="S"></CloseXS></HvButtonWrapper>
               </div>
             );
@@ -133,29 +148,9 @@ const MappingsList = ({ parametersLoading  }) => {
         })
           .filter((a) => a?.validdatabinding === false)
           .map((mapping, index) => {
-            const filteredMapping = mappings?.appliedMappings?.filter((a) => a?.validdatabinding === false);
-            const lastMapping = filteredMapping?.length - 1;
-            let sourceborderStyle = classes.sourceInputDefaultStyle;
-            let borderStyle = classes.targetInputDefaultStyle;
-            const lastMappingStyle = index === lastMapping ? classes.targetLastInputDefaultStyle : classes.targetMiddleInputDefaultStyle;
-            const sourceDefaultStyle = index === lastMapping ? classes.sourceLastInputDefaultStyle : classes.sourceMiddleInputDefaultStyle;
-            const displayName = mapping?.source_param_key_displayname ?? mapping?.source_param_key;
-            
-            if (filteredMapping.length > 1) {
-              borderStyle = index === 0 ? classes.targetFirstInputDefaultStyle : lastMappingStyle;
-              sourceborderStyle = index === 0 ? classes.sourceFirstInputDefaultStyle : sourceDefaultStyle;
-            }
             return (
               <div key={`incompatible_${uid}`} className={classes.flexDisplay}>
-                <div className={sourceborderStyle}>
-                  <img className={classes.paraInputIcon} alt="" src={mapping?.source_type === INPUT ? ICONS.INPUTICON : ICONS.OUTPUTICON} />
-                  <span className={classes.mappingText}>{mapping?.source_node_name + "." + displayName}</span>
-                </div>
-                <span className={classes.indicatorIcon}><img className={classes.arrowIcon} alt='' src={ICONS.RIGHTARROW_DISABLED} /></span>
-                <div className={[borderStyle, classes.incompatibleDefaultStyle].join(" ")}>
-                  <img className={classes.paraInputIcon} alt="" src={ICONS.INPUTICON} />
-                  <span className={classes.mappingText}>{targetNode?.nodeDetails?.data?.label + "." + displayName}</span>
-                </div>
+                {parameterView(mapping,index)}
                 <HvButton id={index} variant="secondaryGhost" icon className={classes.closeButton}
                   onMouseOver={(e) => onMouseHover(e, mapping)} onMouseLeave={onMouseHoverExit} ><img id={index} className={classes.infoIcon} alt='' src={ICONS.DANGER} /></HvButton>
               </div>
