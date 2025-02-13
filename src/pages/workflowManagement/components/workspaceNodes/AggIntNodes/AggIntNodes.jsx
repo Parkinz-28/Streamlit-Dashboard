@@ -174,7 +174,6 @@ const AggIntNodes = (props) => {
     }
     return nodeColor;
   };
-
   return (
     <>
       <>
@@ -202,9 +201,9 @@ const AggIntNodes = (props) => {
                 position="left"
                 onClick={(e) => e.stopPropagation()}
               />
-              <div className={`${classes.commonTagStyleAggrigator} ${classes.tagStyle} ${statusData && invalidGator !== null ? classes.invalidNode : ''}`}>
+              {props?.data?.station && <div className={`${classes.commonTagStyleAggrigator} ${classes.tagStyle} ${statusData && invalidGator !== null ? classes.invalidNode : ''}`}>
                 <span className={classes.stationTagTextstyle}>{props?.data?.station}</span>
-              </div>
+              </div>}
             </div>
           </>
         )}
@@ -235,9 +234,9 @@ const AggIntNodes = (props) => {
                 position="right"
                 onClick={(e) => e.stopPropagation()}
               />
-              <div className={`${classes.commonTagStyleIntegrator} ${classes.tagStyle} ${statusData && invalidGator !== null ? classes.invalidNode : ''}`}>
+              {props?.data?.station && <div className={`${classes.commonTagStyleIntegrator} ${classes.tagStyle} ${statusData && invalidGator !== null ? classes.invalidNode : ''}`}>
                 <span className={classes.stationTagTextstyle}>{props?.data?.station}</span>
-              </div>
+              </div>}
             </div>
           </>
         )}
@@ -253,7 +252,8 @@ const AggIntNodes = (props) => {
 AggIntNodes.propTypes = {
   data: PropTypes.shape({
     isPublished: PropTypes.bool,
-    id: PropTypes.string
+    id: PropTypes.string,
+    station: PropTypes.string
   }),
   type: PropTypes.string
 };
