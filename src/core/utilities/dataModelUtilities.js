@@ -1,5 +1,5 @@
-import { SOURCE_NODE_UNDEFINED_MSG, PARAMETER, GUIUNIT, VALUE, GROUP, OBJECT, DROPDOWN, CHECKBOX, FLOAT, CSV, COMPLEX, STRING, ERRORS_MESSAGES, EMPTY_VAL, INF, NEGATIVE_INF, EMPTY_VALUE, MODEL_KEYS, TSEMODEL_KEYS, REQUIRED, PARAMETER_DIMENSION} from '../constants';
-import { convertVectorArrayToString, splitByChar, hasAnEntry } from './misc';
+import { SOURCE_NODE_UNDEFINED_MSG, PARAMETER, GUIUNIT, VALUE, GROUP, OBJECT, DROPDOWN, CHECKBOX, FLOAT, CSV, COMPLEX, STRING, ERRORS_MESSAGES, EMPTY_VAL, INF, NEGATIVE_INF, EMPTY_VALUE, MODEL_KEYS, TSEMODEL_KEYS, REQUIRED, PARAMETER_DIMENSION, BOOLEAN} from '../constants';
+import { convertVectorArrayToString, splitByChar, hasAnEntry, convertToBoolean } from './misc';
 import { trimSpecialchars, getVectorType } from './vectorValidation';
 import { floatRegex, NumberwithSeparator, COMPLEXNUMBERREGEX, ExponentialRegex, FileExtensionCheckRegex } from '@core/utilities/regex';
 import { vectorType, messageKeys } from "../enums";
@@ -374,7 +374,12 @@ export const getInputCheckError = (item, errorRule, isVectorValidationRequired, 
     
       errorFound = !isValidCSV;
       break;
-    }          
+    } 
+    case BOOLEAN:
+      if(typeof convertToBoolean(item?.value?.toString()?.toLowerCase()) !== "boolean") {
+        errorFound = true;
+      }
+      break;
   }
   if (errorFound)
     return [ERRORS_MESSAGES[errorRule.messageKey]];
