@@ -6,7 +6,7 @@ import { ID } from "@core/constants";
 import { ICONS } from "@assets/icons/icons";
 import { taskExecutionStatus } from "@core/enums";
 import { defaultAppStyles } from "@core/themes/defaultAppStyles";
-import { HvButton, HvInput, HvLoading, HvSwitch, HvTypography } from "@hitachivantara/uikit-react-core";
+import { HvButton, HvGrid, HvInput, HvLoading, HvSwitch, HvTypography } from "@hitachivantara/uikit-react-core";
 import { updateToggleView } from "../store/workspaceSlice";
 import fileInputOutputStyles from "../fileControlPanel/styles/FileInputOutputStyles";
 import OutputFiles from "../fileControlPanel/components/OutputFiles";
@@ -40,6 +40,7 @@ const OutputSection = ({executionStatus, loadingInOut, loadingOut}) => {
   const outputLoader = nodeStatus === taskExecutionStatus.Queued || nodeStatus === taskExecutionStatus.Calculating || loadingInOut || loadingOut || outputUpdate;
   const isFileProducer = additionalConfigurationDetails?.IsFileProducer;
   const isSearchParamRequired = !additionalConfigurationDetails?.isSearchParmetersNotRequired;
+  let isOutputPanelLoading = outputLoader || nodeStatus === undefined;
 
   const closeAsset = () => {
     setIsAssetDialogOpened(false);
@@ -76,8 +77,8 @@ const OutputSection = ({executionStatus, loadingInOut, loadingOut}) => {
                 </div>
               )
             }
-            {showOutputToggle && !isFileProducer && (
-              <div className={classes.outputToggle}>
+            {showOutputToggle && !isFileProducer && !isOutputPanelLoading && (
+              <HvGrid className={classes.outputToggle}>
                 <HvSwitch
                   className={classes.toggleStyle}
                   onChange={(e) => {
@@ -92,9 +93,9 @@ const OutputSection = ({executionStatus, loadingInOut, loadingOut}) => {
                 <HvTypography id="PreviousOutput" className={classes.switchStyle}>
                   {t("ControlPanel.PreviousOutput")}
                 </HvTypography>
-              </div>
+              </HvGrid>
             )}
-            {isSearchParamRequired &&
+            {isSearchParamRequired && !isOutputPanelLoading &&
               (
                 <HvInput
                   id="search-output"
@@ -112,7 +113,7 @@ const OutputSection = ({executionStatus, loadingInOut, loadingOut}) => {
         </div>
         <div className={classes.inputContainer}>
           {
-          outputLoader || nodeStatus === undefined ?
+          isOutputPanelLoading ?
             (
               <HvLoading className={classes.loader} />
             )
