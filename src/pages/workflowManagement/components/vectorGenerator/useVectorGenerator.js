@@ -6,7 +6,7 @@ import { INVALID_VECTORS, BINDING_UNIQUE_VECTOR_VALUE, UNDEFINED, VECTOR_VALUE_U
 import { taskExecutionStatus } from "@core/enums";
 import { isFloatNumber, isValidComplexNumber, getParsedValues, getRangeCheckError } from "@core/utilities/dataModelUtilities";
 import { setControlPanelStatus } from "@pages/workflowManagement/workspaceManagementSlice";
-import { getAliasesData, extractAliasKey, checkEmptyValidations, checkDuplicateValidations, getParameterVectors, getAllParametersNames, getNewParameters, isValidForm, getParameterErrorIfAny, removeFormError, dispalyNullIndicator, deleteAlias, sortVectorObject } from './vectorGeneratorUtil';
+import { getAliasesData, extractAliasKey, checkEmptyValidations, checkDuplicateValidations, getParameterVectors, getAllParametersNames, getNewParameters, isValidForm, getParameterErrorIfAny, removeFormError, dispalyNullIndicator, deleteAlias, sortVectorObject, areValuesEqual } from './vectorGeneratorUtil';
 import useConfirmationService from "@core/utilities/useConfirmationService";
 import { extractAliasName, hasBinding } from "@core/utilities/metaDataUtilities";
 import metaDataService from "@core/utilities/metaDataService";
@@ -315,7 +315,7 @@ const useVectorGenerator = (props) => {
                     }
                 }
                 if (formErrors[key] !== INVALID_INPUT  && formErrors[key] !== INVALID_NUMBER) {
-                    let duplicatesArray = hasAnyDuplicateEntries(parameter, aliases);
+                    let duplicatesArray = hasAnyDuplicateEntries(parameter, aliases, parameterType);
                     if (duplicatesArray.length > 0) {
                         const parameter = vectorgeneratorSource[key];
                         let isDataBindingValue = false
@@ -351,7 +351,7 @@ const useVectorGenerator = (props) => {
         return formErrors;
     }
 
-    const hasAnyDuplicateEntries = (parameterValues, aliases) => {
+    const hasAnyDuplicateEntries = (parameterValues, aliases, parameterType) => {
         const duplicateIndexes = [];
 
         parameterValues.forEach((paramValue, paramindex) => {
@@ -403,9 +403,8 @@ const useVectorGenerator = (props) => {
             else {
                 let foundDuplicate = false;
                 parameterValues.forEach((otherparameter, otherparamindex) => {
-                    let currentvalue = otherparameter;
                     if (otherparamindex != paramindex) {
-                        if (parseFloat(currentvalue.toString()) === parseFloat(paramValue.toString())) {
+                        if (areValuesEqual(otherparameter, paramValue, parameterType)) {
                             duplicateIndexes.push(otherparamindex);
                             foundDuplicate = true;
                         }
