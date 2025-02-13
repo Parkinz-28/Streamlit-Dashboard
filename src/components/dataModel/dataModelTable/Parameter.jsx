@@ -39,8 +39,8 @@ import useCanvasLocked from "@customHooks/useCanvasLocked";
 import { useSearchParams } from "react-router-dom";
 
 const ParameterTooltip = ({ title, children }) => (
-  <HvTooltip containerId={CONTROL_PANEL_ID} title={<HvTypography>{title}</HvTypography>} placement="top-start">
-    {children}
+      <HvTooltip containerId={CONTROL_PANEL_ID} title={<HvTypography data-automation-tag={"paramter-displayName-tooltip"} >{title}</HvTypography>} placement="top-start">
+        {children}
   </HvTooltip>
 );
 
@@ -272,7 +272,7 @@ const Parameter = (props) => {
         }
         key={parameterKey}
       >
-        <div className={` ${styling.parameterDisplayName} ${!hasAccessPermission ? styling.cursorInput : ''} `}>
+        <div data-automation-tag="parameter-display-name" className={` ${styling.parameterDisplayName} ${!hasAccessPermission ? styling.cursorInput : ''} `}>
           <ParameterTooltip title={parameterDetails?.description}>
             <HvTypography id={`${parameterKey}${"_"}${t("Parameters.INPUT")}`}>
               {parameterDetails?.displayName}

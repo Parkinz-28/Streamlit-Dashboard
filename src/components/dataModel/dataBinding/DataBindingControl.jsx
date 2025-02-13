@@ -141,6 +141,7 @@ const DataBindingControl = ({
       {valueKey === "value" &&
         (isBinding ? (
           <HvButton
+            data-automation-tag={"binded-ampersand"}
             className={styling.bindingBtnStyle}
             variant="secondaryGhost"
             onClick={() => {
