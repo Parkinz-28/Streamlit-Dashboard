@@ -89,7 +89,7 @@ export const appRoutes = () => {
     {
       path: `/${ROUTECONSTANT.STUDYMANAGEMENTPAGE}`, 
       element: (
-        <ProtectedRoute routeGuardType={ROUTE_GUARD_TYPES.ADMIN}>
+        <ProtectedRoute routeGuardType={ROUTE_GUARD_TYPES.SUPER_ADMIN}>
           <StudyManagement />
         </ProtectedRoute>
       )
