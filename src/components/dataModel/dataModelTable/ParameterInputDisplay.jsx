@@ -25,7 +25,7 @@ import {
 } from "@core/constants";
 import { taskExecutionStatus } from "@core/enums";
 import { defaultAppStyles } from "@core/themes/defaultAppStyles";
-import { getParsedValues, replaceNulltoItalic, addSpaceAfterCommas } from "@core/utilities/dataModelUtilities";
+import { getParsedValues, addSpaceAfterCommas } from "@core/utilities/dataModelUtilities";
 import {
   setControlPanelDirty,
   updateControlPanelValues,
@@ -37,10 +37,11 @@ import EditDataBindingPopup from "../dataBinding/EditDataBindingPopup";
 import EditTextModelPopUp from "./EditTextModelPopUp";
 import PropTypes from "prop-types";
 import styles from "./styles";
-import { HvInputWrapper, HvButtonWrapper, HvTypographyWrapper } from "@core/controls/Wrappers";
+import { HvInputWrapper, HvButtonWrapper } from "@core/controls/Wrappers";
 import { AccessData, AccessType } from "@core/controlAccessIds";
 import useControlPermissionService from "@core/controls/useControlPermissionService";
 import useHandleTaskNodeBindNavigation from "./useHandleTaskNodeBindNavigation";
+import BoundIcon from "@components/boundIcon/BoundIcon";
 
 
 function ParameterInputDisplay(props) {
@@ -71,7 +72,6 @@ function ParameterInputDisplay(props) {
     sourceNodeName,
     setSourceNodeName,
     keyDownHandler,
-    boundedPathValue,
     handleArresterBtnClick,
     openArrester,
     handleArresterTableDialogPopup,
@@ -256,41 +256,30 @@ function ParameterInputDisplay(props) {
         `}
       >
         {
-          <HvTooltip
-            containerId={CONTROL_PANEL_ID}
-            className={`${styling.bindingBtnStyle}`}
-            title={
-              boundedPathValue(initInputKeys)?.toString()?.length >
-                MIN_CHAR_INPUT_LIMIT_DMT ? (
-                <HvTypography className={styling.tooltipStyle} dangerouslySetInnerHTML={{ __html: (replaceNulltoItalic(boundedPathValue(initInputKeys))) }} />
-              ) : (
-                ""
-              )
-            }
+          <HvButton
+            data-automation-tag={"binded-ampersand"}
+            classes={{root: styling.bindedBtnStyle}}
+            className={styling.bindingBtnStyle}
+            variant="secondaryGhost"
+            onClick={( ) => {
+              validateAndNavigateToNode(initInputKeys);
+            }}
+            onContextMenu={(event) => {
+              event.preventDefault();
+              if (bindingButtonPermission && !inputReadOnlyMode && parameterDetails?.value?.isEnabled ) {
+                handleBindingRightClick(event,initInputKeys, parameterDetails);
+              }
+            }}
           >
-            <HvTypographyWrapper {...AccessData.inputPanelAccess} accessType={AccessType.enablement}
-              variant="link"
-              onContextMenu={(event) => {
-                if (hasAccessPermission && !inputReadOnlyMode && parameterDetails?.value?.isEnabled ) {
-                  handleBindingRightClick(event,initInputKeys, parameterDetails);
-                }
-              }}
-            >
-              <HvButton
-                classes={{root: styling.bindedBtnStyle}}
-                className={styling.bindingBtnStyle}
-                variant="secondaryGhost"
-                onClick={( ) => {
-                  validateAndNavigateToNode(initInputKeys);
-              }}
-              >
-                 <img alt="binded-value" src={ICONS.AMPERSAND} />
-              </HvButton>
-            </HvTypographyWrapper>
-          </HvTooltip>
+            <BoundIcon value={initInputKeys.value} inputMetadata={inputMetaDataDetails} tooltipContainerId={CONTROL_PANEL_ID}/>
+          </HvButton>
         }
         <HvTooltip
           containerId={CONTROL_PANEL_ID}
+          placement="right-start"
+          classes={{
+            tooltip: styling.tooltipMaxHeight
+          }}
           title={
             parameterInputVal?.length >
               MIN_CHAR_INPUT_LIMIT_DMT ? (

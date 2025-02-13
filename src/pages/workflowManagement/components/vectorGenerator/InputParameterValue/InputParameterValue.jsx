@@ -199,22 +199,16 @@ const InputParameterValue = (props) => {
               disableClear={true}
               readOnly={isBinding || props.executionStatusFlag || props.isCanvasLocked}
               onChange={(evt) =>{
-                  if(displayValue.toString() !== evt.target.value.toString()){
                     props.onParameterInputValueChange(evt, parameterName, index)
-                  }
                 }
               }
               onBlur={(evt) =>{
-                  evt.preventDefault();
-                  if(displayValue.toString() !== evt.target.value.toString()){
                     props.onParameterInputValueChange(
                       evt,
                       parameterName,
                       index,
                       BLUR,
                     );
-                  } ;
-                  props.validateForm();
                   props.setIsFocus(false);
                 }
               }
@@ -240,8 +234,7 @@ InputParameterValue.propTypes = {
   executionStatusFlag: PropTypes.bool,
   isCanvasLocked: PropTypes.bool,
   isFocus: PropTypes.isFocus,
-  parameterValuseErrors: PropTypes.parameterValuseErrors,
-  validateForm: PropTypes.func
+  parameterValuseErrors: PropTypes.parameterValuseErrors
 };
 
 export default React.memo(InputParameterValue);

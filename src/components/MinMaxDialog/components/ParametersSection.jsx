@@ -124,7 +124,7 @@ function ParametersSection({ taskInstances, defaultParamsList, updateSelectedPar
         objects: {
           workspace_id: currentWorkSpaceId,
           task_id: taskInstances[0].mainTaskId,
-          task_instance_id: taskInstances[0].taskid,
+          task_instance_id: taskInstances[0].taskInstanceId,
         }
       },
       onCompleted: (res) => {
@@ -140,8 +140,8 @@ function ParametersSection({ taskInstances, defaultParamsList, updateSelectedPar
   const extractParameterData = (res) => {
     if (!res?.get_task_instance_data?.length) { return; }
     const processedGroups = [
-      ...processDataModel(res?.get_task_instance_data[0]?.out_data_model, 'output'),
-      ...(showInputParameters ? processDataModel(res?.get_task_instance_data[0]?.in_data_model, 'input') : [])
+      ...(showInputParameters ? processDataModel(res?.get_task_instance_data[0]?.in_data_model, 'input', 1) : []),
+      ...processDataModel(res?.get_task_instance_data[0]?.out_data_model, 'output', 2)
     ];
 
     // return selected prameters list
@@ -167,9 +167,9 @@ function ParametersSection({ taskInstances, defaultParamsList, updateSelectedPar
     // either we set it to initially selectd params or we set it to default params
     const newSelectionMap = initallySelectedParameters ? validInitiallySelectedParamMap : validDefaultParamsMap;
     setSelectedParamsMap(newSelectionMap);
-    // when updating the form data for selected params map here, we ask it not to validate the form
+    // we are validating when automatically selected params are available
     // (so that minimum 1 param selected error doesn't come up from the beginning)
-    updateFormData(newSelectionMap, processedGroups, false);
+    updateFormData(newSelectionMap, processedGroups, !!Object.keys(newSelectionMap)?.length);
 
     setParameterGroups(processedGroups);
   };
@@ -177,7 +177,7 @@ function ParametersSection({ taskInstances, defaultParamsList, updateSelectedPar
   /**
    * Process the data model returned by server into a usable structure for parameter selection
    */
-  const processDataModel = (dataModel, origin) => {
+  const processDataModel = (dataModel, origin, inputOutputGroupOrder) => {
     if (!dataModel) { return null; }
 
     // helper fn to basically add some properties inside each parameter object of the group
@@ -190,51 +190,37 @@ function ParametersSection({ taskInstances, defaultParamsList, updateSelectedPar
           // if key is an attribute of group like display name etc, pass it through as is
           if (group[key]?.type !== PARAMETER) {
             processingGroup[key] = group[key];
+            return processingGroup
+          }
+
+          // if prevent parameter selection flag is true, then only those params that are selected by default should be added to final list
+          if (preventParameterSelection && !defaultParamsList.includes(`${origin}-${key}`)) {
+            // do nothing: this param should not be added to the processed group
+            return processingGroup;
+          }
 
           // if key is a parameter key, we want to pass through a modified version of parameter object
-          } else if (!onlyNumberParametersAllowed || (group[key]?.value?.value_type !== COMPLEX && group[key]?.value?.value_type !== STRING)) {
+          if (!onlyNumberParametersAllowed || (group[key]?.value?.value_type !== COMPLEX && group[key]?.value?.value_type !== STRING)) {
             processingGroup[`${origin}-${key}`] = {
               key: `${origin}-${key}`,
               finalPath: `${origin}.${groupKey}.${key}`,
               origin,
+              groupOrder: group.order,
+              inputOutputGroupOrder: inputOutputGroupOrder,
               ...group[key],
             };
           }
+
           return processingGroup;
         }, {})
       };
     }
 
-    if( preventParameterSelection ) {
-      dataModel = getDefaultParameterGroupList(dataModel, origin);
-    }
-
     // return the sorted processed groups
     return Object.keys(dataModel)
       .map(groupKey => processGroup(dataModel[groupKey], groupKey))
+      .filter(group => Object.keys(group).filter(key => group[key]?.type === PARAMETER).length)
       .sort((a, b) => a.order - b.order);
-  }
-
-
-  /* return only default parameter groups */
-  const getDefaultParameterGroupList = (dataModel, origin) => {
-    const proccesedGroup = {};
-    for ( const key in dataModel) {
-        const parentObject = dataModel[key];
-        const filteredObject = {}
-        const filteredKeys = Object.keys(parentObject).filter(key => defaultParamsList.indexOf(origin+'-'+key) > -1);
-        filteredKeys.forEach(filteredKey => filteredObject[filteredKey] = parentObject[filteredKey]);
-
-        for (const dataKey in parentObject) {
-          if(typeof parentObject[dataKey] !== "object") {
-            filteredObject[dataKey] = parentObject[dataKey]
-          }
-        }
-       if (filteredKeys.length) {
-        proccesedGroup[key] = filteredObject;
-       }
-    }
-    return proccesedGroup;
   }
 
   /**
@@ -304,6 +290,7 @@ function ParametersSection({ taskInstances, defaultParamsList, updateSelectedPar
                 parameterCheckboxChange={parameterCheckboxChange}
                 selectedTaskTypeLabel={selectedTaskTypeLabel}
                 preventParameterSelection={preventParameterSelection}
+                showGroupOriginInformation={showInputParameters}
               />
             ))
           }

@@ -3,25 +3,27 @@ import { useDispatch, useSelector } from "react-redux";
 import {
   HvButton,
   HvGrid,
-  HvTooltip,
-  HvTypography,
 } from "@hitachivantara/uikit-react-core";
-import HvTypographyWrapper from "@core/controls/HvTypographyWrapper";
 import DataBindingView from "../dataBinding/DataBindingView";
 import EditDataBindingPopup from "../dataBinding/EditDataBindingPopup";
 import { ICONS } from "@assets/icons/icons";
 import metaDataService from "@core/utilities/metaDataService";
 import { extractAliasName } from "@core/utilities/metaDataUtilities";
-import { sourceNodeDetails, boundedPathValue } from "@core/utilities/misc";
+import { sourceNodeDetails } from "@core/utilities/misc";
 import PropTypes from "prop-types";
 import styles from "./styles";
-import { AGGREGATOR } from "@core/constants";
+import { AGGREGATOR, CONTROL_PANEL_ID,ID } from "@core/constants";
 import {
   updatedBindingValueInControlPanel,
   removeBindingValueInControlPanel,
 } from "@pages/workflowManagement/components/store/workspaceSlice";
-import { replaceNulltoItalic } from "@core/utilities/dataModelUtilities";
 import useHandleTaskNodeBindNavigation from "../dataModelTable/useHandleTaskNodeBindNavigation";
+import { HvButtonWrapper } from "@core/controls/Wrappers";
+import BoundIcon from "@components/boundIcon/BoundIcon";
+import { AccessData, AccessType } from "@core/controlAccessIds";
+import useCanvasLocked from "@customHooks/useCanvasLocked";
+import { readOnlyExecutionStatus } from "@core/enums";
+import { useSearchParams } from "react-router-dom";
 
 const DataBindingControl = ({
   groupKey,
@@ -31,7 +33,7 @@ const DataBindingControl = ({
   selectedValue,
   parameterDetails,
   children,
-  disabled,
+  disabled
 }) => {
   const dispatch = useDispatch();
   const { validateAndNavigateToNode } = useHandleTaskNodeBindNavigation();
@@ -54,7 +56,15 @@ const DataBindingControl = ({
 
   const { setupNodeBindingData } = metaDataService(inputMetaDataDetails);
   const isBinding = selectedValue?.isBinding ?? false;
-
+  const { isCanvasLocked } = useCanvasLocked();
+  const [searchParams] = useSearchParams();
+    const taskInstanceId = searchParams?.get(ID);
+  const nodeStatus = useSelector((state) => state.workspaceStore.nodeStatusObject?.[taskInstanceId]);
+  const currentExecutingStatus = Object.values(readOnlyExecutionStatus).includes(
+      nodeStatus
+    );
+  const readOnly = isCanvasLocked || currentExecutingStatus;
+  
   const boundDataCallBack = (
     sourceParameterPath,
     sourceParamValue,
@@ -121,55 +131,33 @@ const DataBindingControl = ({
     );
   };
 
-  const boundedValue = () => {
-    return boundedPathValue(
-      selectedValue,
-      workSpaceNodes,
-      inputMetaDataDetails
-    );
-  };
-
   return (
     <HvGrid display="flex" flex="1" alignItems="center">
       {valueKey === "value" &&
         (isBinding ? (
-          <HvTooltip
-            title={
-              <HvTypography
-                className={styling.tooltipStyle}
-                dangerouslySetInnerHTML={{
-                  __html: replaceNulltoItalic(boundedValue()),
-                }}
-              />
-            }
-          >
-            <HvTypographyWrapper
-              variant="link"
-              onContextMenu={(event) => {
-                handleBindingRightClick(event, selectedValue, parameterDetails);
-              }}
-            >
-              <HvButton
-                className={styling.bindingBtnStyle}
-                variant="secondaryGhost"
-                onClick={() => {
-                  validateAndNavigateToNode(selectedValue);
-                }}
-                icon
-              >
-                <img alt="binded-value" src={ICONS.AMPERSAND} />
-              </HvButton>
-            </HvTypographyWrapper>
-          </HvTooltip>
-        ) : (
           <HvButton
+            data-automation-tag={"binded-ampersand"}
+            className={styling.bindingBtnStyle}
+            variant="secondaryGhost"
+            onClick={() => {
+              validateAndNavigateToNode(selectedValue);
+            }}
+            onContextMenu={(event) => {
+              handleBindingRightClick(event, selectedValue, parameterDetails);
+            }}
+            icon
+          >
+            <BoundIcon value={selectedValue.value} inputMetadata={inputMetaDataDetails} tooltipContainerId={CONTROL_PANEL_ID} />
+          </HvButton>
+        ) : (
+          <HvButtonWrapper  {...AccessData.inputPanelAccess} accessType={AccessType.enablement}
+            andAccess={readOnly || disabled}
             icon
             onClick={() => setOpenDataBindingDialog(true)}
-            disabled={disabled}
-            className={styling.dropDownBindingButton}
+            className={`${styling.dropDownBindingButton} ${isCanvasLocked ? styling.opacityClass : ''}`}
           >
             <img alt="" src={ICONS.BIND} className={styling.dropDownBindingButton}/>
-          </HvButton>
+          </HvButtonWrapper>
         ))}
       {children}
       {openDataBindingDialog && (

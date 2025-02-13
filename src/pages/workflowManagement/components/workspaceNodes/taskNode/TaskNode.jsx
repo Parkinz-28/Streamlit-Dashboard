@@ -238,7 +238,7 @@ const TaskNode = (props) => {
     }),
 
     commonTagStyle:css({
-      top:"41px",
+      top:"42px",
       position:"absolute",
       borderRadius:"4px",
       minWidth:"16px",

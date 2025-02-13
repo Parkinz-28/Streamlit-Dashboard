@@ -56,6 +56,7 @@ import { wrapAlias } from "@core/utilities/metaDataUtilities";
 import metaDataService from "@core/utilities/metaDataService";
 import useCanvasLocked from "@customHooks/useCanvasLocked";
 import { requestAction } from "@core/utilities/blockableActions/blockableActionsService";
+import { consolidateAliasData, consolidateExpressionData, consolidateVariableData } from "@core/utilities/misc";
 
 const useFormulasDialog = (props) => {
   const { displayDefaultConfirmation } = useConfirmationService();
@@ -102,7 +103,7 @@ const useFormulasDialog = (props) => {
           formulaDirtyPopup: store.isFromulaFormDirty,
           suggestedVariables: store.suggestedVariables?.map((v) => v?.variable) || [],
           suggestedVariablesSource: store.suggestedVariables || [],
-          aliasesData: store.aliases,
+          aliasesData: store.aliases || {},
           isFormSubmitted: store.isFormSubmitted
         }
       }
@@ -275,28 +276,9 @@ const useFormulasDialog = (props) => {
       [LIPL]: { ...prevValue[LIPL], errors: EMPTY_VALUE }
     }));
     expressionErrorArray = [];
-    const aliases = aliasesData
-      ? Object.entries(aliasesData).reduce(
-        (prev, curr) => ({ ...prev, [curr[0]]: (curr[1]?.sourceValue === "" || curr[1]?.sourceValue === EMPTY_VAL) ? EMPTY_VAL : curr[1]?.sourceValue }),
-        {}
-      )
-      : {};
-    const variablesData = formulaVariables.reduce(
-      (prev, curr) => ({
-        ...prev,
-        [curr?.name]: curr?.value,
-      }),
-      {}
-    );
-    const expressionData = Object.entries(tempExpressions).reduce(
-      (prev, curr) => {
-        if (("formula" in curr[1]) && curr[1]?.formula !== null) {
-          return { ...prev, [curr[0]]: curr[1] }
-        } else
-          return { ...prev };
-      },
-      {}
-    );
+    const aliases = consolidateAliasData(aliasesData);
+    const variablesData = consolidateVariableData(formulaVariables);
+    const expressionData = consolidateExpressionData(tempExpressions);
     if (Object.keys(variablesData).length || Object.keys(expressionData).length) {
       const payload = {
         alias: aliases,

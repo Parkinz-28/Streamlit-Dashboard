@@ -36,6 +36,7 @@ import {
   NoSpecialCharacterAndNumberStartRegex,
   VersionInputRegex,
 } from "@core/utilities/regex";
+import useConfirmationService from "@core/utilities/useConfirmationService";
 import { getTaskFormData } from "../../utils";
 import PropTypes from "prop-types";
 import { css } from "@emotion/css";
@@ -102,9 +103,10 @@ const CreateNewTaskView = ({ onClose, study }) => {
   const { instance } = useMsal();
   const { t } = useTranslation();
   const { displaySuccessSnackBar, displayErrorSnackBar } = useSnackBarService();
-  const [isDirty, setIsDirty] = useState({ input: false, output: false });
+  const [isDirty, setIsDirty] = useState({ input: false, output: false, formInputs: false });
   const [executableList, setExecutableList] = useState([]);
   const [selectedGroupStudyID, setSelectedGroupStudyID] = useState(null);
+  const { displayCannotSaveConfirmation } = useConfirmationService();
   const appStyles = defaultAppStyles;
   const [uploadErrors, setUploadErrors] = useState({
     input: false,
@@ -250,6 +252,7 @@ const CreateNewTaskView = ({ onClose, study }) => {
   };
 
   const onSubmit = (data) => {
+    setIsDirty(prevState => ({ ...prevState, formInputs: false }));
     const newTaskData = {
       in_executable_type: DEFAULT_EXECUTABLE_TYPE,
       in_computing_executable_filepath: data.executable,
@@ -274,12 +277,23 @@ const CreateNewTaskView = ({ onClose, study }) => {
   };
 
   const handleCancelDialog = () => {
-    reset();
-    onClose();
+    if (isDirty.input || isDirty.output || isDirty.formInputs) {
+      displayCannotSaveConfirmation({
+        titleId: "Global.DiscardChanges",
+        onSubmitCallBackFn: () => {
+          reset();
+          onClose();
+        },
+      });
+    } else {
+      reset();
+      onClose();
+    }
   };
 
   const handleFileUpload = (file, type, onChange) => {
     const reader = new FileReader();
+    setIsDirty(prevState => ({ ...prevState, formInputs: true }))
     reader.onload = (e) => {
       try {
         const parsedData = JSON.parse(e.target.result);
@@ -333,6 +347,7 @@ const CreateNewTaskView = ({ onClose, study }) => {
                     const value = selection?.label;
                     setSelectedGroupStudyID(selection?.studyId)
                     setValue(name, value, { shouldValidate: true });
+                    setIsDirty(prevState => ({ ...prevState, formInputs: true }));
                   }}
                 />
               )}
@@ -356,6 +371,7 @@ const CreateNewTaskView = ({ onClose, study }) => {
                     disableClear
                     onChange={(e) => {
                       setValue(name, e.target.value, { shouldValidate: true });
+                      setIsDirty(prevState => ({ ...prevState, formInputs: true }));
                     }}
                     onBlur={(_, value) => {
                       setValue(name, value);
@@ -401,6 +417,7 @@ const CreateNewTaskView = ({ onClose, study }) => {
                     className={appStyles.inputDefaultStyle}
                     onChange={(e) => {
                       setValue(name, e.target.value, { shouldValidate: true });
+                      setIsDirty(prevState => ({ ...prevState, formInputs: true }));
                     }}
                     onBlur={(_, value) => {
                       setValue(name, value);
@@ -428,6 +445,7 @@ const CreateNewTaskView = ({ onClose, study }) => {
                     onChange={(selection) => {
                       const value = selection?.label;
                       setValue(name, value, { shouldValidate: true });
+                      setIsDirty(prevState => ({ ...prevState, formInputs: true }));
                     }}
                   />
                 )}
@@ -450,6 +468,7 @@ const CreateNewTaskView = ({ onClose, study }) => {
                     onChange={(selection) => {
                       const value = selection?.label;
                       setValue(name, value, { shouldValidate: true });
+                      setIsDirty(prevState => ({ ...prevState, formInputs: true }));
                     }}
                   />
                 )}
@@ -474,6 +493,7 @@ const CreateNewTaskView = ({ onClose, study }) => {
                     onChange={(selection) => {
                       const value = selection?.label;
                       setValue(name, value, { shouldValidate: true });
+                      setIsDirty(prevState => ({ ...prevState, formInputs: true }));
                     }}
                   />
                 )}
@@ -492,6 +512,7 @@ const CreateNewTaskView = ({ onClose, study }) => {
                     statusMessage={parseStatusMessage(name)}
                     onChange={(e) => {
                       setValue(name, e.target.value, { shouldValidate: true });
+                      setIsDirty(prevState => ({ ...prevState, formInputs: true }));
                     }}
                     disableClear
                     className={appStyles.inputDefaultStyle}

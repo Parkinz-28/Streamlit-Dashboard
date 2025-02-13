@@ -299,12 +299,16 @@ const ContextMenu = (props) => {
       <div
         className={classes.disableRightClick}
         ref={wrapperRef}
+        onContextMenu={(e) => {e.preventDefault();}}
+        role="menu"
+        aria-label="Context Menu"
+        aria-hidden={openContext ? "false" : "true"}
+        tabIndex={0}
         style={{
           left: `${position?.x - 20}px`,
           top: `${position?.y - 40}px`,
           position: "absolute",
           display:openContext ? "": "none"
-
         }}
       >
       {hasAccessPermission && dropDownOpen && <HvDropDownMenu

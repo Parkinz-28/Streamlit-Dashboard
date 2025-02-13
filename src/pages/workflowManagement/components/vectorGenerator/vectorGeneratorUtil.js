@@ -1,6 +1,7 @@
-import { BOOLEAN, FLOAT, TEXTBOX, INVALID_NUMBER, VECTOR_VALUE_UNIQUE, INVALID_INPUT, PARAMETER, GROUP, DEFAULTVECTORTABNAME, EMPTY_VAL, STRING } from "@core/constants";
+import { BOOLEAN, FLOAT, TEXTBOX, INVALID_NUMBER, VECTOR_VALUE_UNIQUE, INVALID_INPUT, PARAMETER, GROUP, DEFAULTVECTORTABNAME, EMPTY_VAL, STRING, COMPLEX } from "@core/constants";
 import { extractAliasName, hasBinding } from "@core/utilities/metaDataUtilities";
 import metaDataService from "@core/utilities/metaDataService";
+import { COMPLEXNUMBERREGEX, WhiteSpaceRegex } from "@core/utilities/regex";
 
 export const isSourceNodeAvailable = (sourceNodeId, NodeObj) => {
   const result = NodeObj?.find((data) => {
@@ -266,7 +267,7 @@ export const addBindingToMetaData = (inputMetaData, setInputMetaData, path, node
   const aliasesData = {
     sourceNodeId: parseInt(nodeId),
     path: path,
-    sourceValue: (targetValue === EMPTY_VAL || targetValue === null) ? "null" : parseFloat(targetValue),
+    sourceValue: (targetValue === EMPTY_VAL || targetValue === null) ? "null" : targetValue,
     origin: origin,
     sourceUnit: sourceParamUnitValue,
     bindingKey,
@@ -442,4 +443,34 @@ export const getModifiedMetaData = (newinitValues, metaData, vectorGeneratorSour
   else {
     return metaData
   }
+}
+
+export function parseComplexNumber(complexStr) {
+    // Remove whitespace and match the complex number pattern
+  const trimmedInput = complexStr ? complexStr.toString().trim().replace(WhiteSpaceRegex,'') : '';
+  const match = trimmedInput.match(COMPLEXNUMBERREGEX);
+  if (match) {
+    return {
+      real: parseFloat(match[1]),
+      imaginary: parseFloat(match[3])
+    };
+  }
+  return null;
+}
+ 
+export function areComplexNumbersEqual(complex1, complex2) {
+  // Compare real and imaginary parts of two complex numbers
+  return complex1.real === complex2.real && complex1.imaginary === complex2.imaginary;
+}
+ 
+export function areValuesEqual(value1, value2, valueType) {
+  // Compare values based on their type (FLOAT or COMPLEX)
+  if (valueType === FLOAT) {
+    return parseFloat(value1.toString()) === parseFloat(value2.toString());
+  } else if (valueType === COMPLEX) {
+    const parsedValue1 = parseComplexNumber(value1.toString());
+    const parsedValue2 = parseComplexNumber(value2.toString());
+    return parsedValue1 && parsedValue2 && areComplexNumbersEqual(parsedValue1, parsedValue2);
+  }
+  return false;
 }

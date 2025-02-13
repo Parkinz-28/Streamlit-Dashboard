@@ -33,6 +33,10 @@ const useSaveDraft = (props) => {
   const { t } = useTranslation();
   const dispatch = useDispatch();
   const taskInstanceId = searchParams?.get(ID);
+  const blocker = useBlocker(
+    ({ currentLocation, nextLocation }) =>
+      isDirty && currentLocation.pathname !== nextLocation.pathname
+  );
 
   const navigationBlocker = useBlocker(
     ({ currentLocation, nextLocation }) =>

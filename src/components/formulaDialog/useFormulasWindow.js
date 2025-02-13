@@ -128,17 +128,18 @@ const useFormulasWindow = (props) => {
   };
 
   const validateAllVariables = () => {
-    let errorsArray = [];
-    variablesList.forEach((variable, index) => {
-      const errorMessage = validateVariableName(variable?.name ?? "", index, variablesList, [], []);
-      errorsArray.push(errorMessage === "" ? null : errorMessage)
-    })
-    const updatedList = variablesList.map((variable, index) => {
-        return { ...variable, errors : errorsArray[index]}
-    });
-    setVariablesList([...updatedList]);
-    setSelectedIndex(-1);
-  }
+  let errorsArray = [];
+  variablesList.forEach((variable, index) => {
+    const errorMessage = validateVariableName(variable?.name ?? "", index, variablesList, [], []);
+    errorsArray.push(errorMessage === "" ? null : errorMessage);
+  });
+  const updatedList = variablesList.map((variable, index) => {
+    return { ...variable, errors: errorsArray[index] };
+  });
+  setVariablesList([...updatedList]);
+  setSelectedIndex(-1);
+  return errorsArray.every(error => error === null);
+};
 
   const checkNoError = (value) => {
     return value?.error === null || value?.error === NULL_BINDING
@@ -197,6 +198,11 @@ const useFormulasWindow = (props) => {
     return removingErrors;
   }
   const formulaEvaluation = (insertBtnClick) => {
+    const isValid = validateAllVariables();
+                           
+    if (!isValid) {
+      return;                                 // check validation errors
+    }
     const payload = {
       alias: returnAliasesData(aliasesList),
       variables: returnVariablesData(variablesList),
@@ -209,7 +215,6 @@ const useFormulasWindow = (props) => {
           .then((res) => {
             const keysToUpdate = [];
             let keyNameArray = []
-            validateAllVariables();
             let updatedList = updatedListData(res?.data?.success); 
             updatedList.forEach((value) => {
               keyNameArray.push(value?.expressionName?.split('.').pop())

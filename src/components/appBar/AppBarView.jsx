@@ -186,7 +186,9 @@ const AppBarView = () => {
                 title={t("Global.Settings")}
               />
           }
-          <NotificationPanel/>
+          {
+            (window.location.pathname !== ERROR_CODE_NO_ACCESS) && <NotificationPanel />
+          }
           <HvButton className={styles.profilePic} icon overrideIconColors={false} onClick={onProfile} id="appHeaderUserBtn">
             <ProfilePic value={userInfo?.value} size={"64x64"}></ProfilePic>
           </HvButton>

@@ -14,6 +14,7 @@ import React, { useMemo } from "react";
 import PropTypes from "prop-types";
 import { AccessData, AccessType } from "@core/controlAccessIds";
 import { useTranslation } from "react-i18next";
+import BoundIcon from "@components/boundIcon/BoundIcon";
 
 function TaskSelectorDropdown({nodeSelectorFilter, parameterKey, groupKey, parameterDetails, initInputKeys, isEnabled, readOnly}) {
 
@@ -66,7 +67,7 @@ function TaskSelectorDropdown({nodeSelectorFilter, parameterKey, groupKey, param
     // adding the fake option that will show the "Deleted source" text
     // user shouldn't actually be able to see this option in the option list dropdown, 
     // because we only expect this scenario to happen in blue nodes, where the parameter will be uneditable. 
-    return [...originalOptions, { node_label: 'Deleted source', node_id: selectedNodeId, isFakeOption: true }];
+    return [...originalOptions, { node_label: 'Deleted source', node_id: selectedNodeId, disabled: true }];
 
   }, [nodeSelectorBindingOptions, selectedNodeId]);
 
@@ -80,8 +81,6 @@ function TaskSelectorDropdown({nodeSelectorFilter, parameterKey, groupKey, param
   };
 
   const onTaskNodeSelection = (selectedNode) => {
-    if (selectedNode.isFakeOption) { return; } // to understand what a fake option is, please refer to comments above about "Deleted Source"
-
     const sourceNodeId = selectedNode.id;
     const nodeData = {
       sourceParamValue :  selectedNode.param_for_data_binding?.value,
@@ -118,6 +117,7 @@ function TaskSelectorDropdown({nodeSelectorFilter, parameterKey, groupKey, param
     >
       { hasBinding(initInputKeys) ? (
          <HvButton
+          data-automation-tag={"binded-ampersand"}
           classes={{ root: styling.taskSelectorBindedBtnStyle }}
           className={`${styling.bindingBtnStyle} ${ (!isEnabled || readOnly) && styling.disabledBindingBackground}`}
           variant="secondaryGhost"
@@ -125,7 +125,7 @@ function TaskSelectorDropdown({nodeSelectorFilter, parameterKey, groupKey, param
               validateAndNavigateToNode(initInputKeys);
           }}
         >
-          <img alt="binded-value" src={ICONS.AMPERSAND} />
+          <BoundIcon value={initInputKeys.value} inputMetadata={inputMetaDataDetails} hideTooltip={true} />
        </HvButton>
       ) : (
         <HvButton icon

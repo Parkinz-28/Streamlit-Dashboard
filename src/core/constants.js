@@ -106,7 +106,8 @@ export const ERRORS_MESSAGES = {
   LengthMismatch: [
     "The text length should not be less than [MIN] characters",
     "The text length should not be greater than [MAX] characters",
-  ]
+  ],
+  FileExtensionMisMatch: "Invalid file extension (only [EXTENSIONS] allowed)" 
 };
 
 export const DEFAULTVECTORTABNAME = "tabName1";
@@ -343,8 +344,6 @@ export const VARIABLES = "variables";
 export const ARRESTERTABLE = "Arrester_Table";
 export const TSE_ICON_PREFIX = "TSEICON";
 export const BLUE_ICON_PREFIX = "BLUE";
-export const MAIN_CIRCUIT_CONDITION = "Main Circuit equipment condition";
-export const ROOM_CONDITION = "Room Condition";
 export const BINDING_ICON_ARRESTER_GROUP_KEY = [UC, CCOV, DCOV];
 export const IS_LOGGED_IN = 'isLoggedIn';
 export const ARRESTER_BLOCK_SELECTION = "Selected arrester block combination";
@@ -544,4 +543,6 @@ export const SETTINGS_LINKS = {
 };
 export const CONTROL_PANEL_ID = "input_output_floating_canvas";
 export const DOWNLOAD_LINK = "download-link";
+export const INVALID_COMPLEX_NUMBER = "The complex values should be unique.";
+export const DELETED_SOURCE = "{{Deleted Source}}"
 

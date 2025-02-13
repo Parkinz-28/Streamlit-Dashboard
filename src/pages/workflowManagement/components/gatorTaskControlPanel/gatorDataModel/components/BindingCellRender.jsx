@@ -8,11 +8,8 @@ import {
 } from "@hitachivantara/uikit-react-core";
 import {
   MIN_CHAR_INPUT_LIMIT_DMT,
-  EMPTY_VAL,
-  NULL,
   CONTROL_PANEL_ID
 } from "@core/constants";
-import { ICONS } from "@assets/icons/icons";
 import { convertBindingValueToString, sourceNodeDetails } from "@core/utilities/misc";
 import { getAliasesData } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
 import { useSearchParams } from 'react-router-dom';
@@ -23,6 +20,7 @@ import useSelectorRef from "@core/utilities/useSelectorRef";
 import EditDataBindingPopup from "@components/dataModel/dataBinding/EditDataBindingPopup";
 import { css } from '@emotion/css';
 import PropTypes from "prop-types";
+import BoundIcon from "@components/boundIcon/BoundIcon";
 
 const styles = {
   tooltipStyle: css({
@@ -103,19 +101,6 @@ function BindingCellRender({
     setOpenDataBindingDialog(true);
   };
 
-  //get the completed bounded path
-  const boundedPath = (item) => {
-    const result = sourceNodeDetails(item, workSpaceNodes, inputMetaDataDetails);
-    const aliaseData = getAliasesData(item?.value, inputMetaDataDetails);
-
-    const value = convertBindingValueToString(aliaseData?.sourceValue);
-    const hasValue = value === EMPTY_VAL ? "" : aliaseData?.sourceUnit
-    const displayName = aliaseData?.name || 
-    (aliaseData?.columnSourceDisplayName !== NULL && aliaseData?.columnSourceDisplayName ? aliaseData.columnSourceDisplayName : '') + 
-    (aliaseData?.sourceParamDisplayName ? (aliaseData?.columnSourceDisplayName !== NULL ? `.${aliaseData.sourceParamDisplayName}` : aliaseData.sourceParamDisplayName) : '');
-    return `${result?.data?.label}.${displayName}(${value} ${hasValue})`;
-  };
-
   //get bounded values
   const boundedValue = (item) => {
     if (item?.isVectorGenerated) {
@@ -151,26 +136,17 @@ function BindingCellRender({
   return (
     <>
       {nodeType !== taskNodeTypes.integrator && (
-        <HvTooltip
-          containerId={CONTROL_PANEL_ID}
+        <HvTypography
+          onClick={(e) => handleBindValueNavigation(e, data)}
           className={getBindingButtonStyle()}
-          title={
-            <HvTypography className={classes.tooltipStyle}>
-              {boundedPath(data)}
-            </HvTypography>
-          }
+          onContextMenu={(event) => {
+            if (!readOnly) {
+              handleBindingRightClick(event, data, cellKey, param);
+            }
+          }}
         >
-          <HvTypography
-            onClick={(e) => handleBindValueNavigation(e, data)}
-            onContextMenu={(event) => {
-              if (!readOnly) {
-                handleBindingRightClick(event, data, cellKey, param);
-              }
-            }}
-          >
-            <img alt="binded-value" src={ICONS.AMPERSAND} />
-          </HvTypography>
-        </HvTooltip>
+          <BoundIcon value={data.value} inputMetadata={inputMetaDataDetails} tooltipContainerId={CONTROL_PANEL_ID} />
+        </HvTypography>
       )}
       <HvTooltip
         containerId={CONTROL_PANEL_ID}

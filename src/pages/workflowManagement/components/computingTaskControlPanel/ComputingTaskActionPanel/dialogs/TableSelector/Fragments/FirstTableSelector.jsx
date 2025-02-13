@@ -4,7 +4,6 @@ import { useTranslation } from "react-i18next";
 import {
   HvTypography,
   HvWarningText,
-  HvTooltip,
   HvOverflowTooltip,
   theme
 } from "@hitachivantara/uikit-react-core";
@@ -19,7 +18,7 @@ import {
 } from "@core/constants";
 import { ICONS } from "@assets/icons/icons";
 import { defaultAppStyles } from "@core/themes/defaultAppStyles";
-import { replaceNulltoItalic, getParsedValues } from "@core/utilities/dataModelUtilities";
+import { getParsedValues } from "@core/utilities/dataModelUtilities";
 import DataBindingView from "@components/dataModel/dataBinding/DataBindingView";
 import EditDataBindingPopup from "@components/dataModel/dataBinding/EditDataBindingPopup";
 import metaDataService from "@core/utilities/metaDataService";
@@ -30,6 +29,7 @@ import { HvButtonWrapper, HvInputWrapper, HvDropdownWrapper } from "@core/contro
 import { AccessData, AccessType } from "@core/controlAccessIds";
 import useControlPermissionService from "@core/controls/useControlPermissionService";
 import { css } from "@emotion/css";
+import BoundIcon from "@components/boundIcon/BoundIcon";
 
 const styles = {
   autoBindContainer: css({
@@ -215,7 +215,7 @@ const FirstTableSelector = (props) => {
   const {  setSourceNodeId,
     sourceNodeId, displayEdit, parameters, updateValuetoJSON, openDataBindingPopup, bindingIconClickHandler, unitValue,
     setUnitValue, sourceNodeName, setSourceNodeName, bindingItemData,
-    setBindingItemData, setOpenDataBindingPopup, boundDataCallBack, resolveBoundedPath, handleBindingRightClick, anchorEl, label,
+    setBindingItemData, setOpenDataBindingPopup, boundDataCallBack, handleBindingRightClick, anchorEl, label,
     setAnchorEl, onEditBindingHandler, onDeleteBindingHandler, handleBindingNavigation, tempInputMetaData, initArresterInputData, autoBindClickHandler, isCanvasLocked, additionalConfiguration ,arresterTaskDetails } = useArresterTable(props);
   const isElligibleForBinding = (groupKey) => {
     return BINDING_ICON_ARRESTER_GROUP_KEY.includes(groupKey);
@@ -305,7 +305,7 @@ const FirstTableSelector = (props) => {
                 item?.value?.ui_type === DROPDOWN && (
                   <HvDropdownWrapper {...AccessData.arresterTableAccess} accessType={AccessType.readOnly}
                     andAccess={isPublished}
-                    id="arresterTypeId"
+                    id={`${item.groupKey}-label`}
                     className={styling.singleDropDownStyle}
                     singleSelectionToggle={false}
                     value={initArresterInputData?.[item?.groupKey]?.value}
@@ -335,24 +335,18 @@ const FirstTableSelector = (props) => {
                   isElligibleForBinding(item?.groupKey) && initArresterInputData?.[item?.groupKey]?.isBinding ?
 
                     (
-                      <HvTooltip
-                        className={`${styling.bindingBtnStyle}`}
-                        title={
-                          <HvTypography dangerouslySetInnerHTML={{ __html: (replaceNulltoItalic(resolveBoundedPath(initArresterInputData?.[item?.groupKey]?.value))) }} />
-                        }
+                      <HvTypography
+                        variant="link"
+                        className={styling.bindingBtnStyle}
+                        onContextMenu={(evt) => {
+                          hasAccessPermission && handleBindingRightClick(evt, initArresterInputData, item);
+                        }}
+                        onClick={() => {
+                          handleBindingNavigation(initArresterInputData?.[item?.groupKey]?.value);
+                        }}
                       >
-                        <HvTypography
-                          variant="link"
-                          onContextMenu={(evt) => {
-                            hasAccessPermission && handleBindingRightClick(evt, initArresterInputData, item);
-                          }}
-                          onClick={() => {
-                            handleBindingNavigation(initArresterInputData?.[item?.groupKey]?.value);
-                          }}
-                        >
-                          <img alt="binded-value" src={ICONS.AMPERSAND} />
-                        </HvTypography>
-                      </HvTooltip>
+                        <BoundIcon value={initArresterInputData?.[item?.groupKey]?.value} inputMetadata={tempInputMetaData} />
+                      </HvTypography>
                     )
                     : renderDisabledBinding (item)
                 }
@@ -372,6 +366,7 @@ const FirstTableSelector = (props) => {
                         }
                       >
                         <HvInputWrapper {...AccessData.arresterTableAccess} accessType={AccessType.readOnly}
+                          id={`${item.groupKey}-inputbox`}
                           andAccess={isPublished || item?.groupKey === NAME}
                           type="text"
                           className={styling.inputStyle}

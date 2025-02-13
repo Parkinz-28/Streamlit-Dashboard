@@ -11,6 +11,7 @@ import {
   HvTooltip,
   HvLoading,
   theme,
+  HvGrid,
 } from "@hitachivantara/uikit-react-core";
 import {
   Close,
@@ -525,7 +526,7 @@ function ComputingTaskControlPanelView(props) {
             <img src={ICONS.INPUTICON} alt="tasknode" />
             <HvTypography>{t("Global.Inputs")}</HvTypography>
           </div>
-          <div className={classes.inputOutputSearch}>
+          {!loadingInOut && !isLoading && (<HvGrid className={classes.inputOutputSearch}>
             {isSearchParamRequired && <HvInput
               id="in-inputsearch"
               type="search"
@@ -536,13 +537,13 @@ function ComputingTaskControlPanelView(props) {
               }}
               inputProps={{ autoComplete: "off" }}
               className={`${appStyles.inputDefaultStyle} ${classes.searchbuttonMarginn}`}/>}
-            <div className={classes.calculateAlign}>
+            <HvGrid className={classes.calculateAlign}>
               { renderAutoBindButton() }
               { renderAutoGenerationButton() }
               { renderFormulaButton() }
               { renderArresterTableButton() }
-            </div>
-          </div>
+            </HvGrid>
+          </HvGrid>)}
           </div>
           <div
             className={classes.inputOutputContent}

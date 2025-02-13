@@ -21,8 +21,6 @@ import {
   PARAMETER,
   EMPTY_VALUE,
   MODEL_KEYS,
-  MAIN_CIRCUIT_CONDITION,
-  ROOM_CONDITION
 } from "@core/constants";
 import { css } from "@emotion/css";
 
@@ -71,14 +69,6 @@ const ExportTseToExcel = (props) => {
       textDecoration: "none",
       color: "white",
     }),
-    switchBtn: css({
-      padding: "20px 0 0 10px",
-    }),
-    switchText: css({
-      position: "relative",
-      left: "10px",
-      bottom: "3px",
-    }),
     inputParamLabel: css({
       fontSize: "14px",
       fontWeight: 400,
@@ -87,13 +77,6 @@ const ExportTseToExcel = (props) => {
       display: "flex",
       justifyContent: "space-between",
       paddingBottom: '16px'
-    }),
-    outputParamLabel: css({
-      fontSize: "14px",
-      fontWeight: 400,
-      lineHeight: "20px",
-      letterSpacing: "0.02em",
-      margin: "10px 0 15px 0px",
     }),
     accordionContainer: css({
       width: "100%",
@@ -112,15 +95,10 @@ const ExportTseToExcel = (props) => {
         transform: "rotate(180deg)",
       },
       "& .MuiAccordionSummary-content": {
-        marginLeft: theme.spacing(1),
         display: "flow-root",
       },
     }),
     accordionHeader: css({
-      margin: "0 !important",
-    }),
-    accordionInputHeader: css({
-      display: "block",
       margin: "0 !important",
     }),
     accordionRoot: css({
@@ -128,18 +106,6 @@ const ExportTseToExcel = (props) => {
     }),
     dataAccordionTable: css({
       padding: "0",
-      borderLeft: `1px solid ${theme.colors.atmo4}`,
-      borderRight: `1px solid ${theme.colors.atmo4}`,
-    }),
-    hideInputAccordion: css({
-      display: "none",
-    }),
-    hideInputLabel: css({
-      display: "none",
-    }),
-    checkBoxContainer: css({
-      borderBottom: `1px solid ${theme.colors.atmo4}`,
-      padding: "5px 16px 2px 95px",
     }),
     checkBoxStyle: css({
       color: `${theme.colors.secondary} !important`,
@@ -157,15 +123,16 @@ const ExportTseToExcel = (props) => {
       left: '6px'
     }),
     controlLabel: css({
-      marginLeft: "-8px",
-      marginRight: 0,
+      margin: "0px !important"
     }),
     exportBtn: css({
       marginRight: '20px'
     }),
     paramCheckboxContainer: css({
+      borderLeft: `1px solid ${theme.colors.atmo4}`,
+      borderRight: `1px solid ${theme.colors.atmo4}`,
       borderBottom: `1px solid ${theme.colors.atmo4}`,
-      padding: "5px 16px 0px 95px",
+      padding: "5px 19px 2px 0px",
     }),
     accordionHeaderStyle: css({
       whiteSpace: "nowrap",
@@ -177,34 +144,34 @@ const ExportTseToExcel = (props) => {
 
   const {
     onDownloadCloseClick,
-    dataExport,
     onExportClick,
     isLoading,
-    handleSelectAll,
     isCheckAll,
     isError,
     modelData,
-    getAllCheckboxValues,
-    groupLevelInputCheckbox
+    isGroupChecked,
+    onCheckBoxClick,
+    onSelectAllClicked,
+
   } = useExportTseToExcel(props);
   const styling = styles;
   const { t } = useTranslation();
 
-  const getValesFromObject = (group) => {
+  const getValesFromObject = (group, groupPaddingLeft) => {
     const values = Object.values(group)
       .filter((e) => e.type === PARAMETER)
       .sort((a, b) => a.order - b.order)
       .map((parameter) => {
-        return getCheckBoxAndParameter(parameter, group);
+        const parameterPaddingLeft = groupPaddingLeft + 60;
+        return getCheckBoxAndParameter(parameter, group, parameterPaddingLeft);
       });
     return values;
   };
 
   const getAccordion = (parentKeyPath, parentObject, parentPaddingLeft) => {
     if (parentObject) {
-      const groups = Object.entries(
-        JSON.parse(JSON.stringify(parentObject))
-      ).filter(([_, item]) => item.type === MODEL_KEYS.Group);
+      const groups = Object.entries((parentObject))
+      .filter(([_, item]) => item.type === MODEL_KEYS.Group);
       return groups
         .sort(([__, aitem], [_, bitem]) => aitem.order - bitem.order)
         .map(([groupKey, group]) => {
@@ -212,13 +179,14 @@ const ExportTseToExcel = (props) => {
             ? parentKeyPath + "." + groupKey
             : groupKey;
           const groupPaddingLeft = parentPaddingLeft + 20;
-          let isChecked = getAllCheckboxValues(group);
+          let isChecked = isGroupChecked(group);
           return (
             <Accordion
               id={groupKey}
               className={styling.accordionHeader}
               classes={{ root: styling.accordionRoot }}
               defaultExpanded
+              key= {groupKey}
             >
               <AccordionSummary
                 expandIcon={<Down />}
@@ -240,9 +208,9 @@ const ExportTseToExcel = (props) => {
                           control={
                             <HvCheckBox
                               id={group.displayName}
-                              checked={isChecked.every((item) => item === true)}
+                              checked={isChecked}
                               onChange={(e) =>
-                                groupLevelInputCheckbox(e, group)
+                                onCheckBoxClick(group, e.target.checked)
                               }
                               classes={{ root: styling.checkBoxStyle }}
                             />
@@ -256,7 +224,7 @@ const ExportTseToExcel = (props) => {
               </AccordionSummary>
               <AccordionDetails className={styling.dataAccordionTable}>
                 {getAccordion(keyPath, group, groupPaddingLeft)}
-                {getValesFromObject(group)}
+                {getValesFromObject(group, groupPaddingLeft)}
               </AccordionDetails>
             </Accordion>
           );
@@ -264,22 +232,21 @@ const ExportTseToExcel = (props) => {
     }
   };
 
-  const getCheckBoxAndParameter = (parameter, group) => {
+  const getCheckBoxAndParameter = (parameter, group, parameterPaddingLeft) => {
     return (
       <HvGrid
         item
         md={12}
         lg={12}
         xl={12}
-        className={group?.displayName === MAIN_CIRCUIT_CONDITION || group?.displayName === ROOM_CONDITION ?
-          styling.paramCheckboxContainer :
-          styling.checkBoxContainer}
+        style={{ paddingLeft: parameterPaddingLeft }}
+        className={ styling.paramCheckboxContainer}
       >
         <HvCheckBox
           label={parameter?.displayName}
             checked={Boolean(parameter?.checked)}
             value={parameter?.displayName}
-            onChange={(e) => dataExport(e, parameter)}
+            onChange={(e) => onCheckBoxClick(parameter, e.target.checked)}
         />
       </HvGrid>
     );
@@ -296,8 +263,8 @@ const ExportTseToExcel = (props) => {
       >
         <HvCheckBox
           label={t("Global.SelectAllLabel")}
-            checked={isCheckAll}
-            onChange={(e) => handleSelectAll(e)}
+          checked={isCheckAll}
+          onChange={(e) => {onSelectAllClicked(e.target.checked);}}
         />
       </HvGrid>
     );

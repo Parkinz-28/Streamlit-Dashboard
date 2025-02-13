@@ -2,11 +2,11 @@ import { useState, useEffect } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { useTranslation } from 'react-i18next';
 
-import { INVALID_VECTORS, BINDING_UNIQUE_VECTOR_VALUE, UNDEFINED, VECTOR_VALUE_UNIQUE, INVALID_INPUT,INVALID_PARAMETER , INVALID_NUMBER, DEFAULTVECTORTABNAME, FLOAT, COMPLEX, EMPTY_VAL, NAME, NAMEWITHTYPE, RANGE_CHECK, MODEL_KEYS, VALUE, STRING } from '@core/constants';
+import { INVALID_VECTORS, BINDING_UNIQUE_VECTOR_VALUE, UNDEFINED, VECTOR_VALUE_UNIQUE, INVALID_INPUT,INVALID_PARAMETER , INVALID_NUMBER, DEFAULTVECTORTABNAME, FLOAT, COMPLEX, EMPTY_VAL, NAME, NAMEWITHTYPE, RANGE_CHECK, MODEL_KEYS, VALUE, STRING, INVALID_COMPLEX_NUMBER } from '@core/constants';
 import { taskExecutionStatus } from "@core/enums";
 import { isFloatNumber, isValidComplexNumber, getParsedValues, getRangeCheckError } from "@core/utilities/dataModelUtilities";
 import { setControlPanelStatus } from "@pages/workflowManagement/workspaceManagementSlice";
-import { getAliasesData, extractAliasKey, checkEmptyValidations, checkDuplicateValidations, getParameterVectors, getAllParametersNames, getNewParameters, isValidForm, getParameterErrorIfAny, removeFormError, dispalyNullIndicator, deleteAlias, sortVectorObject } from './vectorGeneratorUtil';
+import { getAliasesData, extractAliasKey, checkEmptyValidations, checkDuplicateValidations, getParameterVectors, getAllParametersNames, getNewParameters, isValidForm, getParameterErrorIfAny, removeFormError, dispalyNullIndicator, deleteAlias, sortVectorObject, areValuesEqual } from './vectorGeneratorUtil';
 import useConfirmationService from "@core/utilities/useConfirmationService";
 import { extractAliasName, hasBinding } from "@core/utilities/metaDataUtilities";
 import metaDataService from "@core/utilities/metaDataService";
@@ -302,16 +302,20 @@ const useVectorGenerator = (props) => {
                         /**
                          * if condition for checking MCT to should be removed in future and handled in datamodel
                          * Bug ids #28117 & #28134
+                         * Add formErrors for complex numbers
                          */
-                        if (parameterType == COMPLEX && !isValidComplexNumber(parameter[i], true)) {
-                            formErrors[key] = INVALID_NUMBER;
-                            tempInvalidNumArray.push(i);
-                            parameterValuseErrors[key] = tempInvalidNumArray;
+                        if (!hasBinding(parameter[i])) {
+                            if ((parameterType != COMPLEX && isValidComplexNumber(parameter[i], true)) || 
+                                (parameterType == COMPLEX && !isValidComplexNumber(parameter[i], true))) {
+                                formErrors[key] = INVALID_NUMBER;
+                                tempInvalidNumArray.push(i);
+                                parameterValuseErrors[key] = tempInvalidNumArray;
+                            }
                         }
                     }
                 }
                 if (formErrors[key] !== INVALID_INPUT  && formErrors[key] !== INVALID_NUMBER) {
-                    let duplicatesArray = hasAnyDuplicateEntries(parameter, aliases);
+                    let duplicatesArray = hasAnyDuplicateEntries(parameter, aliases, parameterType);
                     if (duplicatesArray.length > 0) {
                         const parameter = vectorgeneratorSource[key];
                         let isDataBindingValue = false
@@ -332,6 +336,8 @@ const useVectorGenerator = (props) => {
                         }
                         if (isDataBindingValue) {
                             formErrors[key] = BINDING_UNIQUE_VECTOR_VALUE
+                        } else if (parameterType == COMPLEX) {
+                            formErrors[key] = INVALID_COMPLEX_NUMBER;
                         } else {
                             formErrors[key] = VECTOR_VALUE_UNIQUE;
                         }
@@ -345,7 +351,7 @@ const useVectorGenerator = (props) => {
         return formErrors;
     }
 
-    const hasAnyDuplicateEntries = (parameterValues, aliases) => {
+    const hasAnyDuplicateEntries = (parameterValues, aliases, parameterType) => {
         const duplicateIndexes = [];
 
         parameterValues.forEach((paramValue, paramindex) => {
@@ -381,7 +387,7 @@ const useVectorGenerator = (props) => {
                     if (isBinding) {
                       bindingValues.map((otherparameterExpression) => {
                         const aliasKey3 = extractAliasKey(otherparameterExpression);
-                        const otherBindingPath = aliases[aliasKey3].sourceNodeId + '.' + aliases[aliasKey3].path
+                        const otherBindingPath = aliases[aliasKey3]?.sourceNodeId + '.' + aliases[aliasKey3]?.path
                         if (otherBindingPath === CurrentBindingPath) {
                           duplicateIndexes.push(parameterValues.indexOf(otherparameterExpression))
                           foundDuplicate = true;
@@ -397,9 +403,8 @@ const useVectorGenerator = (props) => {
             else {
                 let foundDuplicate = false;
                 parameterValues.forEach((otherparameter, otherparamindex) => {
-                    let currentvalue = otherparameter;
                     if (otherparamindex != paramindex) {
-                        if (parseFloat(currentvalue.toString()) === parseFloat(paramValue.toString())) {
+                        if (areValuesEqual(otherparameter, paramValue, parameterType)) {
                             duplicateIndexes.push(otherparamindex);
                             foundDuplicate = true;
                         }

@@ -32,9 +32,7 @@ function ParameterCheckbox({ parameter, selected, disabled, parameterCheckboxCha
           }}
         />
       )}
-
-      {( preventParameterSelection && <HvTypography variant={"secondarySubtle"} > {parameter.displayName} </HvTypography> )}
-
+      {preventParameterSelection && <HvTypography variant={"secondarySubtle"}> {parameter.displayName} </HvTypography>}
       {
         error &&
         <HvWarningText disableAdornment disableBorder isVisible>

@@ -198,8 +198,8 @@ const useMinMaxDialog = (props) => {
       workspaceId: currentWorkSpaceId,
       taskInstanceId: selectedCanvasNodeInstanceId,
       taskInfo: {
-        taskInstances: selectedTaskInstances.map((d) => ({ name: d.taskInstanceName, sourceNodeId: d.taskid })),
-        parameters: getValues('parameter').map(param => ({
+        taskInstances: selectedTaskInstances.map((d) => ({ name: d.taskInstanceName, sourceNodeId: d.taskInstanceId })),
+        parameters: getSortedParameterList(getValues('parameter')).map(param => ({
           key: param.key,
           displayName: param.displayName,
           bindingPath: param.finalPath,
@@ -230,6 +230,19 @@ const useMinMaxDialog = (props) => {
   const markFormDirty = useCallback(() => {
     setIsDirty(true);
   });
+
+  /* return sorted parameters using 3 order values */
+  const getSortedParameterList = (parameters) => {
+    return parameters.sort((a, b) => {
+      if (a.inputOutputGroupOrder !== b.inputOutputGroupOrder) {
+          return a.inputOutputGroupOrder - b.inputOutputGroupOrder;
+      } else if (a.groupOrder !== b.groupOrder) {
+          return a.groupOrder - b.groupOrder;
+      } else {
+          return a.order - b.order;
+      }
+    });
+  }
 
   return {
     onMinMaxCloseClick,

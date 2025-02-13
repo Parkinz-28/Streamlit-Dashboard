@@ -233,7 +233,10 @@ const styles = {
   dropDownList: css({
     "& .HvDropdownList-listContainer": {
       "& .HvListContainer-root":{
-        maxHeight: "200px"
+        maxHeight: "200px",
+        "& .taskNameLabel":{
+          padding: "0 6px"
+        }
       }
     },
   }),
@@ -267,7 +270,7 @@ const styles = {
    width: 'fit-content'
   }),
   outputAreaLabelWrapper: css({
-    flex: "auto",    
+    flex: "auto",
     paddingLeft: 23,
     "& .HvTypography-body": { width: 170}
   }),
@@ -826,13 +829,28 @@ const styles = {
     width: "32px",
     display: "flex",
     height: "32px",
-    background: theme.colors.neutral_20, 
+    background: theme.colors.neutral_20,
     justifyContent: "center"
   }),
   bindedDropdown: css({
     "& .HvBaseDropdown-headerDisabled": {
-      background: theme.colors.neutral_20, 
+      background: theme.colors.neutral_20,
     },
+    "& .HvDropdown-selectionDisabled": {
+      color: theme.colors.primary,
+      fontWeight:600
+    },
+  }),
+  accordionError: css({
+    backgroundColor: theme.colors.negative_20,
+  }),
+  tooltipMaxHeight: css({
+    maxHeight: "200px"
+  }),
+  outputSectionCheckbox: css({
+    display: 'flex',
+    justifyContent: 'end',
+    marginRight: '30px'
   })
 };
 

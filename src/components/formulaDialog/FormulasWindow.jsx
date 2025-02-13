@@ -126,7 +126,7 @@ function FormulasWindow(props) {
     })
   };
   const classes = styles;
-
+ 
   return (
     <HvDialog
       open={props.formulaWindowDisplay}
@@ -258,7 +258,6 @@ function FormulasWindow(props) {
             {t("Buttons.EvaluateBtnLabel")}
           </HvButtonWrapper>
           <HvButtonWrapper {...AccessData.inputPanelAccess}
-          disabled={!expressionList.length}
             id="formula-dialog-insert"
             onClick={insetValuesClickHandler}
           >

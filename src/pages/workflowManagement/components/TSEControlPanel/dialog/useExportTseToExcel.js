@@ -1,4 +1,4 @@
-import { MODEL_KEYS, CONTENT_TYPE, DOWNLOAD_TEXT, HIDDEN_TEXT, PARAMETER, OBJECT } from "@core/constants";
+import { MODEL_KEYS, CONTENT_TYPE, DOWNLOAD_TEXT, HIDDEN_TEXT, PARAMETER, OBJECT, GROUP } from "@core/constants";
 import { getExportTseTableToExcel } from "@core/services/executionService/exportToCsvRequest";
 import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
@@ -87,75 +87,18 @@ const useExportTseToExcel = (props) => {
   const onDownloadCloseClick = () => {
     props.closeTseExportDialog();
   };
-  
-  const recursiveUpdate = (group, e, val) => {
-    const modifiedGroup = { ...group };
-    Object.keys(modifiedGroup).forEach((key) => {
-      if (
-        modifiedGroup[key]?.type === PARAMETER &&
-        modifiedGroup[key]?.displayName === e.target.value &&
-        modifiedGroup[key]?.order === val?.order &&
-        modifiedGroup[key]?.path === val?.path
-      ) {
-        modifiedGroup[key].checked = e.target.checked;
-      }
-      if (typeof modifiedGroup[key] === OBJECT) {
-        modifiedGroup[key] = recursiveUpdate(modifiedGroup[key], e, val);
-      }
-    });
-    return modifiedGroup;
-  };
-
-  //Parameter checkbox click handle
-  const dataExport = (e, val) => {
-    const modifiedInputObject = modelData?.map((group) =>
-      recursiveUpdate(group, e, val)
-    );
-    
-    setModelData(modifiedInputObject);
-    checkAllCheckboxChecked(modifiedInputObject);
-    setIsError(false);
-  };
-
-  const recursiveUpdateAllParamCheckbox = (group, e) => {
-    const modifiedGroup = { ...group };
-    Object.keys(modifiedGroup).forEach((key) => {
-      if (
-        modifiedGroup[key]?.type === PARAMETER
-      ) {
-        modifiedGroup[key].checked = e.target.checked;
-      }
-      if (typeof modifiedGroup[key] === OBJECT) {
-        modifiedGroup[key] = recursiveUpdateAllParamCheckbox(modifiedGroup[key], e);
-      }
-    });
-    return modifiedGroup;
-  }
-
-  //Function to uncheck/check checkbox on Select All
-  const toggleChildCheckbox = (e, obj) => {
-    const modifiedObject =  obj?.map((group) =>
-    recursiveUpdateAllParamCheckbox(group, e))
-    return modifiedObject;
-  };
-
-  //Click handler of select all
-  const handleSelectAll = (e) => {
-    setIsCheckAll(!isCheckAll);
-    let inputData = toggleChildCheckbox(e, modelData);
-    setModelData(inputData);
-    setIsError(false);
-  };
 
   //Checking checked/unchecked values of particular group
-  const getAllCheckboxValues = (group) => {
-    let checkTrueOrFalse = [];
-    checkTrueOrFalse?.push(
-      Object.values(group)
-        .filter((item) => item?.type === PARAMETER)
-        .every((item) => item?.checked === true)
-    );
-    return checkTrueOrFalse;
+  const isGroupChecked = (group) => {
+    return Object.keys(group).reduce((isChecked, key) => {
+      if (group[key].type === PARAMETER) {
+        return isChecked && group[key].checked;
+      }
+      if (group[key].type === GROUP) {
+        return isChecked && isGroupChecked(group[key]);
+      }
+      return isChecked; 
+    }, true);
   };
 
   //Function to send payload in expected output
@@ -245,47 +188,42 @@ const useExportTseToExcel = (props) => {
           .every((item) => item?.checked === true)
       );
     });
-    setIsCheckAll(checkTrueOrFalse.every((item) => item === true));
+    setIsCheckAll(checkTrueOrFalse.every((item) => item === true))
   };
 
-  const getGroupLevelCheckboxData = (e, obj, value) => {
-    const modifiedInputObject = obj?.map((group) => {
-      const modifiedGroup = { ...group };
-      if (modifiedGroup?.order === value?.order) {
-        modifiedGroup.checked = e?.target?.checked;
-        Object.keys(modifiedGroup).forEach((key) => {
-          if (
-            modifiedGroup[key].type === PARAMETER &&
-            modifiedGroup.order === value?.order
-          ) {
-            modifiedGroup[key].checked = e?.target?.checked;
-          }
-        });
-      }
-      return modifiedGroup;
-    });
-    checkAllCheckboxChecked(modelData);
-    return modifiedInputObject;
+  const onCheckBoxClick = (groupOrParameter, newValue) => {
+    changeCheckboxValueRecursively(groupOrParameter, newValue);
+    checkAllCheckboxChecked([...modelData])
+    setModelData([...modelData]);
   };
 
-  //Group level checkbox handler
-  const groupLevelInputCheckbox = (e, value) => {
-    let inputDataObject = getGroupLevelCheckboxData(e, modelData, value);
-    setModelData(inputDataObject);
+  const changeCheckboxValueRecursively = (groupOrParameter, newValue) => {
+    if (groupOrParameter.type === PARAMETER) {
+      groupOrParameter.checked = newValue;
+      return groupOrParameter.checked;
+    }
+    Object.values(groupOrParameter)
+      .filter((obj) => obj.type === PARAMETER || obj.type === GROUP)
+      .forEach((child) => changeCheckboxValueRecursively(child, newValue));
+  };
+
+  const onSelectAllClicked = (newValue) => {
+    setIsCheckAll(newValue)
+    modelData.forEach((group) => changeCheckboxValueRecursively(group, newValue));
+    setModelData([...modelData]);
     setIsError(false);
   };
 
   return {
     onDownloadCloseClick,
     modelData,
-    dataExport,
     isCheckAll,
-    handleSelectAll,
-    getAllCheckboxValues,
+    isGroupChecked,
     onExportClick,
-    groupLevelInputCheckbox,
+    onCheckBoxClick,
     isError,
     isLoading,
+    onSelectAllClicked
   };
 }
 

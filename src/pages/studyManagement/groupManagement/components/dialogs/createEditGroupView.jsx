@@ -70,6 +70,9 @@ const CreateEditGroupView = ({ onClose, isEdit, studyId, groupDetails }) => {
   // figuring out what order index to attribute to the new group
   const maxGroupOrderIndex = useMemo(() => Math.max(...(taskGroupsData?.view_study_groups?.map(group => group?.order_by) || [1])), [taskGroupsData]);
 
+  // listing out the existing groups
+  const existingGroups = useMemo(() => taskGroupsData?.view_study_groups?.map(group => group.name.toLowerCase()) ?? [] ,[taskGroupsData]);
+
   const [createNewGroup] = useMutation(CREATE_STUDY_GROUP, {
     fetchPolicy: "network-only",
     onError: (error) => {
@@ -139,6 +142,10 @@ const CreateEditGroupView = ({ onClose, isEdit, studyId, groupDetails }) => {
   };
 
   const onSubmit = async (group) => {
+    if (existingGroups?.includes(group.groupName.toLowerCase())) {
+      displayErrorSnackBar(t("SnackBar.GroupUniquenessViolation"));
+      return
+    }
     if(isEdit){
       await updateGroupName({
         variables: {

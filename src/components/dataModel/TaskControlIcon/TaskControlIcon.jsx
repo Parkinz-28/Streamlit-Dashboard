@@ -2,9 +2,9 @@ import React from 'react';
 import { ICONS } from "@assets/icons/icons";
 import { css } from "@emotion/css";
 import PropTypes from "prop-types";
-import { HvTooltip, HvTypography, theme } from "@hitachivantara/uikit-react-core";
+import { HvOverflowTooltip, HvTypography, theme } from "@hitachivantara/uikit-react-core";
 import { integratorStatus, taskNodeTypes } from "@core/enums";
-import { MAX_TASK_NAME_LENGTH , NO_TAG,   MARK_SUCCESS } from "@core/constants";
+import { NO_TAG,   MARK_SUCCESS } from "@core/constants";
 
 const TaskControlIcon = ({ Status, label, type, disabledTask, id ,station}) => {
     const styles = {
@@ -68,15 +68,7 @@ const TaskControlIcon = ({ Status, label, type, disabledTask, id ,station}) => {
         }),
         taskInputLabel: css({
             padding: "6px 0px 5px 5px",
-            textOverflow: "ellipsis",
-            whiteSpace: "nowrap"
-        }),
-        taskInputLabelEllipsis: css({
-            padding: "6px 0px 5px 5px",
-            textOverflow: "ellipsis",
-            whiteSpace: "nowrap",
-            width:'280px',
-            overflow:'hidden'
+            maxWidth:'280px'
         }),
         inputIcon: css({
             marginTop: '1px',
@@ -133,19 +125,11 @@ const TaskControlIcon = ({ Status, label, type, disabledTask, id ,station}) => {
                 <span>
                     {station !== NO_TAG  && station !== undefined && <HvTypography className= {classes.stationDisplay}>  {station}</HvTypography>}     
                 </span>
-                <HvTooltip
-                    title={
-                        label?.length >= MAX_TASK_NAME_LENGTH && (
-                            <div className={classes.tooltipValue}>
-                                <HvTypography>{label}</HvTypography>
-                            </div>
-                        )
-                    }
+                <HvOverflowTooltip
+                    data = {label}
+                    className={`${classes.taskInputLabel} taskNameLabel`}
                 >
-                    <HvTypography className={label?.length >= MAX_TASK_NAME_LENGTH ? classes.taskInputLabelEllipsis : classes.taskInputLabel}>
-                        {label}
-                    </HvTypography>
-                </HvTooltip>
+                </HvOverflowTooltip>
         </div>
     );
 };
