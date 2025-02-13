@@ -11,7 +11,6 @@ import useSnackBarService from "@core/utilities/useSnackBarService";
 import { getToken } from "@core/services/authService/authService";
 import { REQUEST_CANCELLATION, SAVE_DRAFT_NEW_CALCULATION } from "@core/services/dataService/workSpace/mutations";
 import { utilityServiceApiRequest } from "@core/services/authService/authConfig";
-import { callSaveDraft } from "@pages/workflowManagement/components/store/workspaceSlice";
 import { setOpenTaskHistoryView, setHistoryTitle, openProjectHistoryDialog } from "@components/HistoryDialog/store/projectHistorySlice";
 import { setWorkspaceUpdatedAt } from "@pages/workflowManagement/workspaceManagementSlice";
 import { formulaEvaluationWrapperRequest } from "@core/services/executionService/formulaEvaluationRequest";
@@ -37,10 +36,8 @@ const useCalculateButton = (props) => {
   const { isCanvasLocked } = useCanvasLocked();
   const currentWorkSpaceId = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.workSpaceId);
   const numberOfFiles = useSelector((state) => state.workspaceStore.canvas.selectedNode.Input?.numberOfFiles);
-  const isDirty = useSelector((state) => state.workspaceStore.canvas?.selectedNode?.Input.IsInputDirty);
   const isInputsHasAnyValidationErrors = useSelector((state) => state.workspaceStore.canvas.selectedNode?.Input?.isInputsHasAnyValidationErrors);
   const taskId = useSelector((state) => state.workspaceStore.canvas.selectedNode?.nodeDetails?.data?.taskId);
-  const isAggregatorPanelDirty = useSelector((state) => state.gatorStore.IsAggreInputDirty);
   const taskInstanceId = searchParams?.get(ID);
   const expandParamLabel = searchParams?.get(EXPAND);
   const historyParamId = searchParams?.get(HISTORY);
@@ -87,12 +84,7 @@ const useCalculateButton = (props) => {
       setCalculateClicked(true);
     }
     props.checkIsValid(true);
-      if (isDirty || isAggregatorPanelDirty) {
-        if (!isInputsHasAnyValidationErrors) {
-          dispatch(callSaveDraft());
-        } 
-      }
-    if(isInputsHasAnyValidationErrors){
+    if (isInputsHasAnyValidationErrors){
       setCalculateClicked(false);
     }
   }

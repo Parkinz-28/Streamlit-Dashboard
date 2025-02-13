@@ -10,7 +10,8 @@ import { SAVE_DRAFT_DATA } from "@core/services/dataService/workSpace/mutations"
 import { closeAutoBind  } from '@components/dataModel/autoBind/store/autoBindSlice';
 import { setControlPanelStatus, setWorkspaceUpdatedAt } from "@pages/workflowManagement/workspaceManagementSlice";
 import { checkErrorOnSaveDraft, setControlPanelDirty, resetAutoSaveDraft } from "@pages/workflowManagement/components/store/workspaceSlice";
-import  { customBlocker } from '@core/services/customBlockerService/customBlockerService';
+import { useActionBlocker } from "@core/utilities/blockableActions/useActionBlocker";
+import useCanvasLocked from "@customHooks/useCanvasLocked";
 
 const useSaveDraft = (props) => {
   const { handleSaveDraftResponse, outputToggle, setOutputToggle } = props;
@@ -27,14 +28,17 @@ const useSaveDraft = (props) => {
   const workSpaceId = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.workSpaceId);
   const updatedAt = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.workspaceUpdatedAt);
   const triggerSaveControlPanel = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workspaceStore.canvas?.selectedNode?.triggerSaveControlPanel || false);
+  const { isCanvasLocked } = useCanvasLocked();
   
   const { t } = useTranslation();
   const dispatch = useDispatch();
   const taskInstanceId = searchParams?.get(ID);
+
   const navigationBlocker = useBlocker(
     ({ currentLocation, nextLocation }) =>
-      isDirty && currentLocation.pathname !== nextLocation.pathname
+      isDirty && currentLocation.pathname !== nextLocation.pathname && !isCanvasLocked
   );
+  const actionBlocker = useActionBlocker('CONTROL_PANEL', () => isDirty && !isCanvasLocked);
 
   // useEffect to call saveDraft function on auto triggerSaveControl Panel 
   useEffect(() => {
@@ -103,22 +107,13 @@ const useSaveDraft = (props) => {
     return await saveApiHandler(shouldDisplayToastMessage);
   };
 
-  // Effect to manage custom blocking logic
-  useEffect(() => {
-    const blocker = () => isDirty ;
-    customBlocker.addBlocker(blocker);
-    return () => {
-      customBlocker.removeBlocker(blocker);
-    };
-  }, [isDirty]);
-
   return {
     handleSaveDraftClick,
     isDirty,
     buttonLoader,
     initInputValues,
     navigationBlocker,
-    customBlocker: customBlocker,
+    actionBlocker
   };
 };
 

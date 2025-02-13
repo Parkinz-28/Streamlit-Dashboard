@@ -36,9 +36,6 @@ const initialState = {
   updatePullClicked: false,
   openPublishDialog: false,
   integratorStatusNode: [],
-  isDashboardButtonClicked: false,
-  isPublishButtonClicked: false,
-  isStudyClicked: false,
   invalidTaskDuplicateNodes: [],
 };
 
@@ -48,15 +45,6 @@ export const workspaceManagementSlice = createSlice({
   reducers: {
     setInvalidTaskDuplicateNodes: (state,action) => {
       state.invalidTaskDuplicateNodes = action.payload;
-    },
-    setIsStudyClicked: (state,action) => {
-      state.isStudyClicked = action.payload;
-    },
-    setIsPublishButtonClicked: (state,action) => {
-      state.isPublishButtonClicked = action.payload;
-    },
-    setIsDashboardButtonClicked: (state,action) => {
-      state.isDashboardButtonClicked = action.payload;
     },
     setWorkspaceUsedBy: (state,action) => {
       state.workspaceUsedBy_UUID = action.payload;
@@ -169,12 +157,6 @@ export const workspaceManagementSlice = createSlice({
 export const {
   invalidTaskDuplicateNodes,
   setInvalidTaskDuplicateNodes,
-  isStudyClicked,
-  setIsStudyClicked,
-  setIsPublishButtonClicked,
-  isPublishButtonClicked,
-  isDashboardButtonClicked,
-  setIsDashboardButtonClicked,
   setControlPanelStatus,
   setWorkspaceId,
   setCanvasInstance,

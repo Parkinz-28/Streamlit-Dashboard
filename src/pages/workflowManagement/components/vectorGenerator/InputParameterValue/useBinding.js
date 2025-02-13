@@ -12,6 +12,7 @@ import useConfirmationService from "@core/utilities/useConfirmationService";
 import { setSelectedNodeDetails } from "@pages/workflowManagement/components/store/workspaceSlice";
 import { wrapAlias, extractAliasName } from "@core/utilities/metaDataUtilities";
 import metaDataService from "@core/utilities/metaDataService";
+import { requestAction } from "@core/utilities/blockableActions/blockableActionsService";
 
 const useBinding = (props) => {
     const { displayDefaultConfirmation } = useConfirmationService();
@@ -39,7 +40,6 @@ const useBinding = (props) => {
     });
     const dispatch = useDispatch();
     const { resolve } = metaDataService(inputMetaData);
-    const isDirty = useSelector((state) => state.workspaceStore.canvas?.selectedNode?.Input.IsInputDirty)
     const getNodes = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.reactFlowInstance?.getNodes);
     const onDataBindingIconClick = (evt, parameterName, index) => {
         resetBindingData();
@@ -116,18 +116,15 @@ const useBinding = (props) => {
         let nodes = getNodes();
         let sourceNodeId = resolve(parameterValue, { resolveKey: SOURCENODEID });
         let isSourceNodeUndefined = isSourceNodeAvailable(sourceNodeId, nodes);
-        if (props.isFormDirty||isDirty) {
-            if (isSourceNodeUndefined) {
-               displayErrorSnackBar(t("SnackBar.SourceIsMissingErrorMsg"));
-            }else{
-               displayDefaultConfirmation({ message: "Global.WorkspaceDirtyWarningMsg", onSubmitCallBackFn: () => { closingBindingPopup(parameterValue); }});
-            }
+        if (isSourceNodeUndefined) {
+            return displayErrorSnackBar(t("SnackBar.SourceIsMissingErrorMsg"));
+         }
+        if (props.isFormDirty) {
+            displayDefaultConfirmation({ message: "Global.WorkspaceDirtyWarningMsg", onSubmitCallBackFn: () => { closingBindingPopup(parameterValue); }});
         } else {
-            if (isSourceNodeUndefined) {
-                displayErrorSnackBar(t("SnackBar.SourceIsMissingErrorMsg"));
-            }else{
+            requestAction(() => {
                 closingBindingPopup(parameterValue);
-            }
+            });
         }
     }
 

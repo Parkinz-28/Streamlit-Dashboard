@@ -52,11 +52,7 @@ const useNewVersionPopup = (props) => {
     setVersionValue(currentWorkspaceId)
   };
   const matchingWorkspace = workspaceAllVersionDetails.find(workspace => workspace.version_num === versionValue);
-  const closeAggregatorPanel = (isEmptyVersion) => {
-    if (isEmptyVersion) {
-      props.closAggregatorPanel();
-    }
-  }
+  
   // Create version based on parameter
   const handleCreateVersion = (isEmptyVersion) => {
     setSearchParams({});
@@ -72,9 +68,6 @@ const useNewVersionPopup = (props) => {
       dispatch(setSelectedDropdownVersionWorkspace(matchingWorkspace?.workspace_id));
       dispatch(createBasedWorkspace())
       dispatch(setVersionNote(versionNotes)) 
-    }
-    if (props.isAggregatorPanelOpen) {
-      closeAggregatorPanel(isEmptyVersion)
     }
     dispatch(setVersionClose(true))
     handleClose();

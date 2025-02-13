@@ -43,6 +43,7 @@ import { css } from '@emotion/css';
 import useConfirmationService from "@core/utilities/useConfirmationService";
 import { defaultAppStyles } from "@core/themes/defaultAppStyles";
 import useSnackBarService from "@core/utilities/useSnackBarService";
+import { requestAction } from '@core/utilities/blockableActions/blockableActionsService';
 
 const styles = {
   panelHeader: css({
@@ -146,28 +147,27 @@ const styles = {
 };
 
 function GatorPanelHeader({
-isLoading,
-unEditable,
-readOnly,
-isPublished,
-toggleEdit,
-studyName,
-studyId,
-pulledStatus,
-showVersion,
-isPublishedOutdated,
-releaseStatus,
-handleExpandPanel,
-autoBindClickHandler,
-panelToggle, 
-setPanelToggle,
-handleConfirmationModal,
-updateModifiedTag,
-resetAggregatorTable,
-searchTerm,
-setSearchTerm,
-navigationBlocker,
-customBlocker,
+  isLoading,
+  unEditable,
+  readOnly,
+  isPublished,
+  toggleEdit,
+  studyName,
+  studyId,
+  pulledStatus,
+  showVersion,
+  isPublishedOutdated,
+  releaseStatus,
+  handleExpandPanel,
+  autoBindClickHandler,
+  panelToggle, 
+  setPanelToggle,
+  updateModifiedTag,
+  resetAggregatorTable,
+  searchTerm,
+  setSearchTerm,
+  navigationBlocker,
+  actionBlocker,
 }) {
   const { t } = useTranslation();
   const classes = styles;
@@ -176,12 +176,10 @@ customBlocker,
   const appStyles = defaultAppStyles;
   const isInputsHasAnyValidationErrors = useSelector(state => state.gatorStore.isInputsHasAnyValidationErrors);
   const selectedTaskNodeDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.nodeDetails);
-  const workspaceOutdated = useSelector((store) => store.workspaceStore.workspaceOutdated);
   const aggInstanceId = selectedTaskNodeDetails?.data?.aggregator_instance_id;
   const tableId = selectedTaskNodeDetails?.data?.tableId;
   const pulledVersion = useSelector((state) => state.gatorStore.gatorPulledWorkspaceVersion);
   const [getPulledData] = useMutation(COPY_DATA_MASTER_TO_LOCAL);
-  const isAggregatorPanelDirty = useSelector((state) => state.gatorStore.IsAggreInputDirty);
   const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
   const isProjectArchived = useSelector(store => store.workspaceStore.selectedProject?.projectStatus) === ARCHIVED;
   const dataModelNotEditable = useSelector((state) => state.gatorStore.additionalConfData?.dataModelNotEditable);
@@ -239,22 +237,18 @@ customBlocker,
   useEffect(() => {getModifiedStatus()}, [readOnly || updateModifiedTag]);
 
   useEffect(() => {
-    if (customBlocker.state === "blocked") {
-      displaySaveConfirmation({
-        message: t("SnackBar.StandardizeConfirmationPopup"), onSubmitCallBackFn: () => { handleDiscardConfirmation(customBlocker) }, onSaveCallBackFn: handleSaveConfirmation,
-        onCloseCallBackFn: () => { customBlocker.reset() }
-      })
-    } 
-  }, [customBlocker.state]);
+    let triggeredBlocker;
+    if (navigationBlocker.state === 'blocked') { triggeredBlocker = navigationBlocker; }
+    if (actionBlocker.state === 'blocked') { triggeredBlocker = actionBlocker; }
+    if (!triggeredBlocker) { return; }
 
-  useEffect(() => {
-    if (navigationBlocker.state === "blocked") {
-      displaySaveConfirmation({
-        message: t("SnackBar.StandardizeConfirmationPopup"), onSubmitCallBackFn: () => { handleDiscardConfirmation(navigationBlocker) }, onSaveCallBackFn: handleSaveConfirmation,
-        onCloseCallBackFn: () => { navigationBlocker.reset() }
-      })
-    } 
-  }, [navigationBlocker.state]);
+    displaySaveConfirmation({
+      message: t("SnackBar.StandardizeConfirmationPopup"), 
+      onSubmitCallBackFn: () => { triggeredBlocker.proceed() }, 
+      onSaveCallBackFn: async () => { await handleSaveConfirmation(triggeredBlocker) },
+      onCloseCallBackFn: () => { triggeredBlocker.reset() }
+    });
+  }, [actionBlocker.state, navigationBlocker.state]);
 
   // helper fn that checks data returned by query to see if data model is modified or not
   const isModifiedDataModel = () => {
@@ -337,15 +331,11 @@ customBlocker,
   }
 
   const handlePanelClose = () => {
-    if (isAggregatorPanelDirty === true && !workspaceOutdated) {
-      handleConfirmationModal();
-      dispatch(setIsAddOrDeleteCol(false));
-    }
-    else {
+    requestAction(() => {
       dispatch(controlPanelClose());
       dispatch(setSelectedNodeDetails({}));
-      setSearchParams({})
-    }
+      setSearchParams({});
+    });
   }
   
 
@@ -400,29 +390,16 @@ customBlocker,
     return isViewerRole ? renderIfViewer : !isProjectArchived && renderDropdown();
   };
 
-  const handleSaveConfirmation = async () => {
+  const handleSaveConfirmation = async (blocker) => {
     try {
       await toggleEdit(false);
-      if (customBlocker && customBlocker.state === "blocked") {
-        customBlocker.proceed();
-      }
-      else if(navigationBlocker && navigationBlocker.state === "blocked"){
-        navigationBlocker.proceed();
-      }
+      blocker.proceed();
     } catch (error) {
       // Added this if the Save fails
       displayErrorSnackBar(t("SnackBar.failedSaveDraftMessage"));
+      throw new Error(error);
     }
   };
-
-  const handleDiscardConfirmation = (blocker) => {
-    if(blocker === customBlocker){
-      customBlocker.proceed();
-    }
-    else if(blocker === navigationBlocker){
-      navigationBlocker.proceed();
-    }
-  }
 
   return(
     <HvContainer className={classes.panelHeader}>
@@ -702,7 +679,6 @@ GatorPanelHeader.propTypes = {
   setPanelToggle: PropTypes.func,
   handleExpandPanel: PropTypes.func,
   autoBindClickHandler: PropTypes.func,
-  handleConfirmationModal: PropTypes.func,
   resetAggregatorTable: PropTypes.func,
   updateModifiedTag: PropTypes.bool,
   searchTerm: PropTypes.string,

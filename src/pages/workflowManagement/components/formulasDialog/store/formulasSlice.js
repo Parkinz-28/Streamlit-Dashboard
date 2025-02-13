@@ -19,7 +19,6 @@ const initialState = {
   expressionFormErrors: {},
   deletedVariable: "",
   dataLoader: false,
-  initialDraftStatus: false,
   displayIcon: false,
   aliases: {},
   isFormSubmitted:false
@@ -138,13 +137,12 @@ export const formulasSlice = createSlice({
       }
     },
     loadInitialValues: (state, action) => {
-      const { Variables, SIPL, LIPL, initialDraftStatus, aliases } = action.payload;
+      const { Variables, SIPL, LIPL, aliases } = action.payload;
       state.variables = [...Variables];
       state.expressions.LIPL = { ...LIPL };
       state.expressions.SIPL = { ...SIPL };
       state.dataLoader = true;
       state.aliases = aliases;
-      state.initialDraftStatus = initialDraftStatus;
       state.isFromulaFormDirty = false;
     },
     deleteFormulaBindingAlias: (state, action) => {
@@ -173,7 +171,6 @@ export const {
   makeFormDirty,
   displayConfirmationPopup,
   updateExpressionNameError,
-  updateInitialDraftStatus,
   resetSiplLiplValues,
   updatedAutoBindingVariables,
   updateInitialAliases,

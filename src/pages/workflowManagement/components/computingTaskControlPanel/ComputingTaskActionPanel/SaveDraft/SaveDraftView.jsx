@@ -27,56 +27,43 @@ const SaveDraftView = (props) => {
     buttonLoader,
     initInputValues,
     navigationBlocker,
-    customBlocker,
+    actionBlocker
   } = useSaveDraft(props);
 
   const { displayErrorSnackBar } = useSnackBarService();
 
-  useEffect(() => {
-    if (customBlocker.state === "blocked") {
-      displaySaveConfirmation({
-        message: t("SnackBar.StandardizeConfirmationPopup"), onSubmitCallBackFn: () => { handleConfirmationWindow(customBlocker) }, onSaveCallBackFn: onSaveButtonClicked,
-        onCloseCallBackFn: () => { customBlocker.reset() }
-      })
-    } 
-  }, [customBlocker.state]);
+
 
   useEffect(() => {
-    if (navigationBlocker.state === "blocked") {
-      displaySaveConfirmation({
-        message: t("SnackBar.StandardizeConfirmationPopup"), onSubmitCallBackFn: () => { handleConfirmationWindow(navigationBlocker) }, onSaveCallBackFn: onSaveButtonClicked,
-        onCloseCallBackFn: () => { navigationBlocker.reset() }
-      })
-    } 
-  }, [navigationBlocker.state]);
+    let triggeredBlocker;
+    if (navigationBlocker.state === 'blocked') { triggeredBlocker = navigationBlocker; }
+    if (actionBlocker.state === 'blocked') { triggeredBlocker = actionBlocker; }
+    if (!triggeredBlocker) { return; }
+
+    displaySaveConfirmation({
+      message: t("SnackBar.StandardizeConfirmationPopup"), 
+      onSubmitCallBackFn: () => { triggeredBlocker.proceed() }, 
+      onSaveCallBackFn: async () => { await saveBeforeProceeding(triggeredBlocker) },
+      onCloseCallBackFn: () => { triggeredBlocker.reset() }
+    });
+  }, [actionBlocker.state, navigationBlocker.state]);
 
   const { displaySaveConfirmation } = useConfirmationService();
   const dispatch = useDispatch();
 
-  const handleConfirmationWindow = (blocker) => {
-    if(blocker === customBlocker){
-      customBlocker.proceed();
-    }
-    else if(blocker === navigationBlocker){
-      navigationBlocker.proceed();
-    }
-  }
 
-  const onSaveButtonClicked = async () => {
+  const saveBeforeProceeding = async (blocker) => {
     try {
       dispatch(resetAutoSaveDraft());
       dispatch(closeAutoBind());
       await handleSaveDraftClick(true);
-      if (customBlocker && customBlocker.state === "blocked") {
-        customBlocker.proceed();
-      }
-      else if(navigationBlocker && navigationBlocker.state === "blocked"){
-        navigationBlocker.proceed();
-      }
+      // TO-DO what if graphql responese contains an ERROR ???
+      blocker.proceed();
     } 
     catch (error) {
       // Added this if the Save fails
-      displayErrorSnackBar(t("SnackBar.failedSaveDraftMessage"))
+      displayErrorSnackBar(t("SnackBar.failedSaveDraftMessage"));
+      throw new Error(error);
     }
   };
 

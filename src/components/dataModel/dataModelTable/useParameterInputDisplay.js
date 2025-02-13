@@ -23,7 +23,6 @@ import { getAliasesData } from "@pages/workflowManagement/components/vectorGener
 import {
   removeBindingValueInControlPanel,
   updatedBindingValueInControlPanel,
-  setAggregatorPanelDirty,
   showVectorGenerator
 } from "@pages/workflowManagement/components/store/workspaceSlice";
 import { createSelector } from "@reduxjs/toolkit";
@@ -206,9 +205,6 @@ const useParameterInputDisplay = (props) => {
   };
 
   const onDeleteBindingHandler = () => {
-    if (taskType === AGGREGATOR[1]) {
-      dispatch(setAggregatorPanelDirty(true));
-    }
     dispatch(
       removeBindingValueInControlPanel({
         groupKey: groupKey,

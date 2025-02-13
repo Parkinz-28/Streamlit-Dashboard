@@ -28,9 +28,9 @@ import { setAdditionalConfData, setGatorRenderData, setGatorValuesData, setAggre
 import { returnAliasesData, returnExpressionData, returnExpressionValue, returnVariablesData, clearInputForGatorTable, returnExpressionError } from "./store/gator.utils";
 import { wrapAlias } from "@core/utilities/metaDataUtilities";
 import useCanvasLocked from "@customHooks/useCanvasLocked";
-import { customBlocker } from '@core/services/customBlockerService/customBlockerService';
+import { useActionBlocker } from "@core/utilities/blockableActions/useActionBlocker";
 
-const useGatorTaskControlPanel = (props) => {
+const useGatorTaskControlPanel = () => {
   const { instance } = useMsal();
   const dispatch = useDispatch();
   const { t } = useTranslation();
@@ -80,8 +80,9 @@ const useGatorTaskControlPanel = (props) => {
 
   const navigationBlocker = useBlocker(
     ({ currentLocation, nextLocation }) =>
-      isAggregatorPanelDirty && currentLocation.pathname !== nextLocation.pathname
+      isAggregatorPanelDirty && currentLocation.pathname !== nextLocation.pathname && !isCanvasLocked
   );
+  const actionBlocker = useActionBlocker('GATOR_PANEL', () => isAggregatorPanelDirty && !isCanvasLocked);
 
   const [saveAggregatorData, { loading: saveInProgress }] = useMutation(SAVE_AGGREGATOR_DATA, {
     onCompleted: () => {
@@ -159,15 +160,6 @@ const useGatorTaskControlPanel = (props) => {
     };
     taskResData();
   }, [historyParamId]);
-
-  // Effect to manage custom blocking logic
-  useEffect(() => {
-    const blocker = () => isAggregatorPanelDirty ;
-    customBlocker.addBlocker(blocker);
-    return () => {
-      customBlocker.removeBlocker(blocker);
-    };
-  }, [isAggregatorPanelDirty]);
 
   const updateInitialValues = (resultObject) => {
     const aggregatorInstanceStatus = resultObject?.aggregator_instance_status;
@@ -361,6 +353,13 @@ const useGatorTaskControlPanel = (props) => {
   const autoBindClickHandler = useCallback(() => {
     dispatch(displayAutoBind({ includeAutoSaveDraft: false , callBackFunc: handleAutoBindResponse }));
   }, [handleAutoBindResponse]);
+
+  // cleanup
+  useEffect(() => {
+    return () => {
+      dispatch(setAggregatorPanelDirty(false));
+    }
+  }, []);
   
   return {
     isViewerRole,
@@ -386,7 +385,7 @@ const useGatorTaskControlPanel = (props) => {
     searchTerm,
     setSearchTerm,
     navigationBlocker,
-    customBlocker: customBlocker,
+    actionBlocker
   };
 };
 

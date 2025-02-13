@@ -11,8 +11,9 @@ import { GET_TASK_DETAILS } from "@core/services/dataService/workSpace/queries";
 import { cleanInput } from "@core/utilities/clearInput";
 import { setPropValue } from "@core/utilities/dataModelUtilities";
 import { openProjectHistoryDialog, setOpenTaskHistoryView, setHistoryTitle, setTaskComponentName } from "@components/HistoryDialog/store/projectHistorySlice";
-import { updateSelectedNodeInputDetails, updateTaskDetails, resetSelectedNode, setNodeExecutionStatus, initiateCalculation,updateNodeStatusObject, resetCalculationTrigger, callSaveDraft, controlPanelClose, setSelectedNodeDetails,setControlPanelDirty} from "@pages/workflowManagement/components/store/workspaceSlice";
+import { updateSelectedNodeInputDetails, updateTaskDetails, resetSelectedNode, setNodeExecutionStatus, initiateCalculation,updateNodeStatusObject, resetCalculationTrigger, controlPanelClose, setSelectedNodeDetails, setControlPanelDirty} from "@pages/workflowManagement/components/store/workspaceSlice";
 import useCanvasLocked from "@customHooks/useCanvasLocked";
+import { requestAction } from "@core/utilities/blockableActions/blockableActionsService";
 
 const useTSETaskControlPanel = (props) => {
   const dispatch = useDispatch();
@@ -32,7 +33,6 @@ const useTSETaskControlPanel = (props) => {
   const [taskDescription, setTaskDescription] = useState("");
   const { isCanvasLocked } = useCanvasLocked();
   const shouldTriggerCalculation = useSelector((state) => state.workspaceStore.shouldTriggerCalculation);
-  const isDirty = useSelector((state) => state.workspaceStore.canvas?.selectedNode?.Input.IsInputDirty);
   const inputJsonb = useSelector((state) => state.workspaceStore.canvas.selectedNode?.Input?.Input_jsonb);
   const inputMetadata = useSelector((state) => state.workspaceStore.canvas.selectedNode?.InputMetadata);
   const initInputValues = useSelector((state) => state.workspaceStore.canvas.selectedNode?.Input.initInputValues);
@@ -205,24 +205,17 @@ const useTSETaskControlPanel = (props) => {
   };
  
   const handlePanelClose = () => {
-    if (isDirty === true) {
-      props.handleConfirmationModal();
-      setDisplayPanel(true);
-    }
-    else {
+    requestAction(() => {
       setDisplayPanel(false);
       setPanelToggle(false);
       setSearchParams({});
       dispatch(controlPanelClose());
       dispatch(setSelectedNodeDetails({}));
-    }
+    });
   }
 
   const handleTSENodeClickApi = async (isMarkCompleted)=>{
     try {
-      if (isDirty){
-        dispatch(callSaveDraft());
-      }
       let cleanedInputData = cleanInput(JSON.parse(JSON.stringify(inputJsonb)), false, inputMetadata);
       const inputTSEDataModel = isTseControlPanel ? cleanedInputData : null; 
       const res =  await markAsCompleted({
@@ -276,6 +269,13 @@ const useTSETaskControlPanel = (props) => {
   const closeTseExportDialog = () => {
     setOpenTseExportDialog(false);
   }
+
+  // cleanup
+  useEffect(() => {
+    return () => {
+      dispatch(setControlPanelDirty(false));
+    }
+  }, []);
 
   return {
     anchorEl,

@@ -44,6 +44,7 @@ import useDisplayMessage from "@components/dataModel/autoBind/autobind.utils";
 import metaDataService from "@core/utilities/metaDataService";
 import { extractAliasName, hasBinding, wrapAlias } from "@core/utilities/metaDataUtilities";
 import useCanvasLocked from "@customHooks/useCanvasLocked";
+import { requestAction } from "@core/utilities/blockableActions/blockableActionsService";
 
 const useArresterTable = (props) => {
   const { t } = useTranslation();
@@ -75,7 +76,6 @@ const useArresterTable = (props) => {
       taskId: nodeDetails.data?.taskId
     };
   });
-  const isDirty = useSelector((store) => store.workspaceStore.canvas.selectedNode.Input.IsInputDirty)
   const studyResourceGroupId = useSelector((store) => store.workspaceStore.canvas.selectedNode?.study_resource_group_id)
   const targetInputModel = useSelector((state) => state.workspaceStore?.canvas?.selectedNode?.Input?.Input_jsonb);
   const selectedArresterTableRecord = useSelector((store) => store.arresterTableStore.selectedArresterTableRecord);
@@ -358,31 +358,30 @@ const useArresterTable = (props) => {
     let sourceNodeId = resolve(item, {resolveKey:SOURCENODEID});
     let isSourceNodeUndefined = isSourceNodeAvailable(sourceNodeId, nodes);
     setBindingItem(item);
-    if ( isDirty || isDirtyArresterTable) {
-      if (isSourceNodeUndefined) {
-        displayErrorSnackBar(t("SnackBar.SourceIsMissingErrorMsg"));
-      }else{
-        displayDefaultConfirmation({ message: "Global.NavigationWarningMsg", onSubmitCallBackFn:() => {  closingBindingPopup(item);} })
-      }
+    if (isSourceNodeUndefined) {
+      return displayErrorSnackBar(t("SnackBar.SourceIsMissingErrorMsg"));
+    }
+
+    if (isDirtyArresterTable) {
+      displayDefaultConfirmation({ message: "Global.NavigationWarningMsg", onSubmitCallBackFn:() => {  closingBindingPopup(item);} })
     } else {
-      if (isSourceNodeUndefined) {
-        displayErrorSnackBar(t("SnackBar.SourceIsMissingErrorMsg"));
-      }else{
-        closingBindingPopup(item);
-      }
+      closingBindingPopup(item);
     }
   };
+
   const closingBindingPopup = (item) => {
-    let bItem = item ? item : bindingItem;
-    const aliaseData = getAliasesData(bItem, tempInputMetaData);
-    const result = getNodes()?.find(
-      (e) => e.data.id == aliaseData.sourceNodeId
-    );
-    setSearchParams({ expand: result?.data?.label.toLowerCase(), id: result?.data?.id });
-    dispatch(resetGeneralData());
-    dispatch(setToggleTableArresterWindow(false));
-    dispatch(setSelectedNodeDetails(result));
-    props.handleArresterTableDialogPopup();
+    requestAction(() => {
+      let bItem = item ? item : bindingItem;
+      const aliaseData = getAliasesData(bItem, tempInputMetaData);
+      const result = getNodes()?.find(
+        (e) => e.data.id == aliaseData.sourceNodeId
+      );
+      setSearchParams({ expand: result?.data?.label.toLowerCase(), id: result?.data?.id });
+      dispatch(resetGeneralData());
+      dispatch(setToggleTableArresterWindow(false));
+      dispatch(setSelectedNodeDetails(result));
+      props.handleArresterTableDialogPopup();
+    });
   };
 
   const handleAutoBindResponse = (appliedMappings) => {

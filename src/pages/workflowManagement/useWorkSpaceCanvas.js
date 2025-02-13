@@ -18,12 +18,10 @@ import {
     NODE_TASK,
     PAN,
     MAX_TEXT_LIMIT,
-    DROPDOWN_VERSION,
     STUDY_MCP,
     AGGREGATOR,
     INTEGRATOR,
     TEXT_NODE_FONT_SIZE,
-    STUDY,
     NEXT_NODEID,
     EXPAND,
     ID,
@@ -40,12 +38,10 @@ import {
     CALCULATE,
     CONTEXT_CLICKED_FLAG,
     STRING,
-    NEWVERSION,
     RECALCULATE,
 } from "@core/constants";
 import {
     setCanvasInstance,
-    setShowVersionPopup,
     setSelectedDropdownVersion,
     setMajorVersion,
     setWorkspaceId,
@@ -54,9 +50,6 @@ import {
     setWorkSpaceChangesDoneBy,
     setReleaseNotesAndOutputStatus,
     setUpdatePullClicked,
-    setIsStudyClicked,
-    setIsPublishButtonClicked,
-    setIsDashboardButtonClicked,
     setInvalidTaskDuplicateNodes,
     cleanupWorkspaceManagementState,  
 } from "@pages/workflowManagement/workspaceManagementSlice";
@@ -67,8 +60,7 @@ import { GET_PROJECT_SELECTED_STUDIES, GET_PROJECT_NAME, GET_WORKSPACE_DETAIL, G
     from "@core/services/dataService/workSpace/queries.js";
 import { UPDATE_TIME_SUBSCRIPTION, CONTEXT_UPDATE_STATUS, GET_EDGES, TASK_UPGRADE_PROGRESS, GET_NODE_STATUS_ID, GET_DELETED_SOURCES_TASK } from "@core/services/dataService/workSpace/subscription";
 import { displayTemplates, loadSelectedStudies, resetTemplates, updateSelectedStudyId, cancelTemplate } from "@components/predefinedTemplates/store/predefinedTemplatesSlice.js";
-import { setSelectedNodeDetails, setWorkSpaceData, setControlPanelDirty, addingNodeToWorkspace, setInitialNodesData, confirmtionModalPopup, updateIsPublished, updateNavigationNodeDetails, setselectedNodeId, setArresterError, loadProjectDetails, setStationData, setOpenOutdatedContextPopup, controlPanelOpen, controlPanelClose, resetSelectedNode, setPossibleSources, initiateCalculation, resetCalculationTrigger, resetNodeStatusObject, setOutdatePopup, setIsTaskUpgradeInProgress, setBatchUpgradeProgress, setIsContextOutdated, updateNodeStatusObject, updateNodeMetaStatus, updateNodeDeletedSourcesMap, resetNodeDeletedSourcesMap, cleanupWorkspaceState } from "./components/store/workspaceSlice";
-import { setAggregatorPanelDirty } from '@pages/workflowManagement/components/gatorTaskControlPanel/store/gatorSlice';
+import { setSelectedNodeDetails, setWorkSpaceData, addingNodeToWorkspace, setInitialNodesData, updateIsPublished, setselectedNodeId, setArresterError, loadProjectDetails, setStationData, setOpenOutdatedContextPopup, controlPanelOpen, controlPanelClose, resetSelectedNode, setPossibleSources, initiateCalculation, resetCalculationTrigger, resetNodeStatusObject, setOutdatePopup, setIsTaskUpgradeInProgress, setBatchUpgradeProgress, setIsContextOutdated, updateNodeStatusObject, updateNodeMetaStatus, updateNodeDeletedSourcesMap, resetNodeDeletedSourcesMap, cleanupWorkspaceState } from "./components/store/workspaceSlice";
 
 import { GET_USER_ROLE_PRIVILEGES } from "@core/services/dataService/role/queries";
 import { getToken } from "@core/services/authService/authService";
@@ -84,7 +76,7 @@ import useCalculate from "@customHooks/useCalculate";
 import { formulaEvaluationWrapperRequest } from "@core/services/executionService/formulaEvaluationRequest";
 import useReCalculate from "@customHooks/useReCalculate";
 import useCanvasLocked from "@customHooks/useCanvasLocked";
-import { customBlocker } from '@core/services/customBlockerService/customBlockerService';
+import { requestAction } from "@core/utilities/blockableActions/blockableActionsService";
 
 const nodeTypes = {
     text: planeTextNode,
@@ -127,7 +119,6 @@ const useWorkSpaceCanvas = () => {
     const isPublishClicked = workSpaceSliceInfo.isPublished;
     const isUpdatePullClicked = workSpaceSliceInfo.updatePullClicked;
     const [selectedStudies, setSelectedStudies] = useState();
-    const workspaceOutdated = useSelector((store) => store.workspaceStore.workspaceOutdated);
     const [dropDownOpen,setDropDownOpen] = useState(false);
     const [dropDownOpenHeader,setDropDownOpenHeader] = useState(false);
     const { autoSaveDroppedNodeDetails, autoSaveRepositionNode, autoSaveCanvasTextNode, autoSaveCanvasStationTagging, autoSaveCopiedNodes, reloadOnApiFail } = useAutoSave();
@@ -162,8 +153,6 @@ const useWorkSpaceCanvas = () => {
     const [reactFlowInstance, setReactFlowInstance] = useState(null);
     const [addText, setAddText] = useState(false);
     const [openDrawer, setOpenDrawer] = useState(false);
-    const isDirty = useSelector((state) => state.workspaceStore.canvas?.selectedNode?.Input.IsInputDirty);
-    const isAggregatorPanelDirty = useSelector((state) => state.gatorStore.IsAggreInputDirty);
     const [nodeText, setNodeText] = useState("");
     const [textNodeId, setTextNodeId] = useState("");
     const [fontSize, setFontSize] = useState("");
@@ -171,15 +160,12 @@ const useWorkSpaceCanvas = () => {
     const [openContext, setOpenContext] = useState(false);
     const [anchorEl, setAnchorEl] = useState(null);
     const [selection, setSelection] = useState(0);
-    const [index, setIndex] = useState(0);
     const [taskNodeText, setTaskNodeText] = useState("");
     const [taskNodeId, setTaskNodeId] = useState("");
     const [contextNode, setcontextNode] = useState();
     const [nextNodeId, setnextNodeId] = useState();
-    const [studyOrStageLabel, setStudyOrStageLabel] = useState();
     const [showPaneContext, setShowPaneContext] = useState(false);
     const [copiedNodeDetails, setCopiedNodeDetails] = useState({});
-    const [versionValue, setVersionValue] = useState();
     const [allSelectedNodes,setAllSelectedNodes] = useState([])
     const [singleNodeSelectionRubberband,setSingleNodeSelectionRubberband] = useState()
     const Navigate = useNavigate();
@@ -189,20 +175,7 @@ const useWorkSpaceCanvas = () => {
     const dispatch = useDispatch();
     const [initialPosition, setInitialPosition] = useState(null);
     const [multiNodePos, setMultiSelectPos] = useState(null);
-    const [contextEvent, setContextEvent] = useState();
-    const [isSelectedNode, setIsSelectedNode] = useState("");
     const isAggregatorPanelOpen = useSelector((store) => store.workSpaceSaveInfo.isAggregatorPanelOpen);
-    const initialClickedData = {
-        isDrawerClicked: false,
-        isTextLabelClicked: false,
-        isStageClicked: false,
-        isNodeClicked: false,
-        isNodeRightClicked: false,
-        isIntregtorClick: false,
-        isAggregatorPanel: false,
-    };
-    const [clicked, setClicked] = useState(initialClickedData);
-    const navigationNode = useSelector((state) => state.workspaceStore.setNavigationNode);
     const workSpaceUsedBy = useSelector((store) => store.workSpaceSaveInfo.workspaceUsedBy_UUID);
     const selectedNodeDetails = useSelector((store) => store.workspaceStore.canvas.selectedNode);
     const [updatedAt, setUpdatedAt] = useState("");
@@ -214,7 +187,6 @@ const useWorkSpaceCanvas = () => {
     const nodeDetails = useSelector((state) => state?.workspaceStore?.canvas?.selectedNode?.nodeDetails)
     const additionalConfigurationDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.additional_configuration);    
     const isTaskUpgradeInProgress = useSelector(store => store.workspaceStore.isTaskUpgradeInProgress);
-    const checkToDisplayConfMessage = isAggregatorPanelDirty  ? "Global.AggregatorDirtyWarningMsg" : "Global.DirtyWarningMsg"
     const { initiateRecalculation } = useReCalculate(updatedAt);
     const isNonCalculatableTask = useSelector((state) => state.workspaceStore.canvas.selectedNode.additional_configuration?.isNonCalculatableTask ?? false);
 
@@ -610,14 +582,6 @@ const useWorkSpaceCanvas = () => {
                 });
         }
     }
-    //props.setStudyId
-    const handleStudyChange = (id) => {
-        setStudyId(id);
-        dispatch(updateSelectedStudyId(id));
-        refetch({
-            project_id: urlProjectId
-        });
-    }
 
     //props.nodeSelection
     const handleNodeSelection = (newNode) => {
@@ -625,25 +589,6 @@ const useWorkSpaceCanvas = () => {
         setNode(newNode);
     }
     //management functions end
-
-    useEffect(() => {
-        if (!workspaceOutdated) {
-            if (isDirty || isAggregatorPanelDirty) {
-                window.addEventListener("beforeunload", handleLeavePage);
-            }
-
-            return () => {
-                window.removeEventListener("beforeunload", handleLeavePage);
-            };
-        }
-    }, [isDirty, isPanelOpen, workspaceOutdated, isAggregatorPanelDirty]);
-
-    // function to check for dirty and display popup when user tries to refresh page
-    const handleLeavePage = (e) => {
-        let confirmationMessage = t("Global.WorkspaceDirtyWarningMsg");
-        e.returnValue = confirmationMessage;
-        return confirmationMessage;
-    };
 
     const validProjectIDs = projectId?.project?.map(e => (e?.project_id?.toString()));
     useEffect(() => {
@@ -710,25 +655,6 @@ const useWorkSpaceCanvas = () => {
         currentWorkspace,
         taskInstanceId
     ]);
-    /**
-     * function to set modal and panel to true when isDirty is true
-     */
-    const setConfirmationModalTrue = () => {
-        handleConfirmationModal();
-        handleOpenPanel();
-    };
-
-    useEffect(() => {
-        if (clicked.isDrawerClicked || clicked.isNodeClicked) {
-          setConfirmationModalTrue();
-        }
-    }, [clicked.isDrawerClicked,clicked.isNodeClicked]);
-
-    useEffect(() => {
-        if (!isDirty) {
-            dispatch(setControlPanelDirty(false));
-        }
-    }, [isDirty]);
 
     useEffect(() => {
         if (reactFlowInstance && currentWorkspace.workspace_jsonb) {
@@ -739,7 +665,6 @@ const useWorkSpaceCanvas = () => {
             batch(() => {
                 dispatch(setCanvasInstance(reactFlowInstance));
                 dispatch(setInitialNodesData(currentWorkspace?.workspace_jsonb?.nodes))
-                dispatch(confirmtionModalPopup(setConfirmationModalTrue));
             });
 
             setnextNodeId(allTaskNodes.nextNodeId);
@@ -832,18 +757,14 @@ const useWorkSpaceCanvas = () => {
             sessionStorage.setItem(SELECTED_VERSION, NO_STORAGE_VERSION);
         }
     }, []);
-    const resetDefaults = () => {
-        setClicked((prevState) => ({
-            ...initialClickedData,
-        }));
-    };
+    
+    const onPaneClick = useCallback((event) => {
+      removeAllSelection();
 
-    const addTextNode = useCallback((event) => {
-      customBlocker.requestAction( () => {
-        removeAllSelection()
+      requestAction(() => {
         event.preventDefault();
 
-        hideAndResetCPData()
+        hideAndResetCPData();
         let nodeId = nextNodeId?.toString();
 
         // check if the dropped element is valid
@@ -879,51 +800,22 @@ const useWorkSpaceCanvas = () => {
         }
         setTextNodeId(nodeId);
       })
-    }, [isDirty, isAggregatorPanelDirty, nextNodeId, addText]);
+    }, [nextNodeId, addText]);
 
     const handleOpenDrawer = () => {
-        if (isDirty || isAggregatorPanelDirty) {
-            setClicked((prevState) => ({
-                ...initialClickedData,
-                isDrawerClicked: true,
-            }));
-        } else {
+        requestAction(() => {
             setOpenDrawer(true);
             hideAndResetCPData();
-        }
+        });
     };
 
-    const checkIfPanelIsDirty = (node) => {
-        return isDirty === true
-            || isAggregatorPanelDirty === true
-            && isSelectedNode != node.id
-    }
-
-    const checkTypeOfNode = (node) => {
-        return node.type !== taskNodeTypes.text
-         && node.type !== taskNodeTypes.aggregator
-    }
-
     const openControlPanelClick = useCallback((event, node) => {
-        sessionStorage.removeItem(CONTEXT_CLICKED_FLAG)
-        if (!isDirty && !isAggregatorPanelDirty) {
+        removeAllSelection();
+        requestAction(() => {
+            sessionStorage.removeItem(CONTEXT_CLICKED_FLAG);
             dispatch(setSelectedNodeDetails(node));
             dispatch(setArresterError(false));
-        };
-        if (checkIfPanelIsDirty(node) && taskInstanceId) {
-            setClicked((prevState) => ({
-                ...initialClickedData,
-                isNodeClicked: true,
-            }));
-            if (node) {
-                const selectedNode = nodes.find((i) => node.id === i.id);
-                dispatch(updateNavigationNodeDetails(selectedNode));
-            }
-        } else {
-            if (checkTypeOfNode(node)) {
-                if (node?.id) {
-                    setIsSelectedNode(node.id);
-                }
+            if (node.type !== taskNodeTypes.text && node.type !== taskNodeTypes.aggregator) {
                 setSearchParams({ expand: node?.data?.label.toLowerCase(), id: node?.data?.id });
                 handleNodeSelection(node);
             }
@@ -932,13 +824,8 @@ const useWorkSpaceCanvas = () => {
                 event.stopPropagation();
                 dispatch(controlPanelClose());
                 return;
-            } else if (
-                node?.type === taskNodeTypes?.aggregator
-            ) {
+            } else if (node?.type === taskNodeTypes?.aggregator) {
                 handleOpenPanel();
-                if (node?.id) {
-                    setIsSelectedNode(node.id);
-                }
                 setSearchParams({ expand: node?.data?.label.toLowerCase(), id: node?.data?.id });
                 handleNodeSelection(node);
                 setOpenDrawer(false);
@@ -952,22 +839,11 @@ const useWorkSpaceCanvas = () => {
                 event.preventDefault();
                 setOpenDrawer(false);
             }
-        }
-        removeAllSelection()
-    }, [isDirty, isAggregatorPanelDirty, taskInstanceId, nodes]);
+        });
+    }, [taskInstanceId, nodes]);
 
     const proOptions = {
         hideAttribution: true,
-    };
-
-    const handlePanelMovement = () => {
-        if (isPanelOpen && !isDirty || !isAggregatorPanelDirty) {
-            dispatch(controlPanelClose());
-            dispatch(setSelectedNodeDetails({}));
-        }
-        if (workSpaceSliceInfo.isControlPanelChangesSaved === false) {
-            hideAndResetCPData();
-        }
     };
 
     const onNodeDragStart = useCallback((event, node) => {
@@ -1013,19 +889,14 @@ const useWorkSpaceCanvas = () => {
     }, []);
 
 
-    const onNodeDrag = useCallback(
-        (event, node) => {
-            if (isDirty || isAggregatorPanelDirty) {
-                displayDefaultConfirmation({ message: checkToDisplayConfMessage, onSubmitCallBackFn: () => { handleSaveConfirmation(); }});
-            } else {
-                event.preventDefault();
-                setOpenContext(false);
-                setAnchorEl(null);
-                handlePanelMovement();
-            }
-        },
-        [workSpaceSliceInfo.isControlPanelChangesSaved, reactFlowInstance, isDirty, isAggregatorPanelDirty]
-    );
+    const onNodeDrag = useCallback((event) => {
+        requestAction(() => {
+            event.preventDefault();
+            setOpenContext(false);
+            setAnchorEl(null);
+        });
+    }, [workSpaceSliceInfo.isControlPanelChangesSaved, reactFlowInstance]);
+
     const onDrop = (event) => {
         event.preventDefault();
         //This on drop function is being invoked whenever any HTML element is dropped on the canvas, but we only care about react flow items being dropped here
@@ -1188,40 +1059,37 @@ const useWorkSpaceCanvas = () => {
     //on opening context menu previous states will be saved to the state
     
     const contextHandler = (e, node) => {
-        setcontextNode(node);
-        setDropDownOpen(true)
-        setDropDownOpenHeader(false)
-        setSingleNodeSelectionRubberband([])
-        dispatch(setselectedNodeId(node.id));
-        setAllSelectedNodes([])
-        setAnchorEl(null)
-        if (node.type === NODE_TEXT) {
-            e.preventDefault();
-            setPosition({ x: e.clientX, y: e.clientY });
-            setOpenContext(true);
-            setAnchorEl(null);
-            setTextNodeId(node.id);
-            setFontSize(node.data.fontSize);
-            setNodeText(node.data.textValue);
-            setPosition({ x: e.clientX, y: e.clientY });
+        if (node.type === taskNodeTypes.aggregator){
+            setOpenContext(false)
         }
 
-        if (node.type === NODE_TASK) {
-            if (isDirty || isAggregatorPanelDirty) {
-                setConfirmationModalTrue();
-                setClicked((prevState) => ({
-                    ...initialClickedData,
-                    isNodeRightClicked: true,
-                }));
-            } else {
-                hideAndResetCPData();
+        requestAction(() => {
+            setcontextNode(node);
+            setDropDownOpen(true)
+            setDropDownOpenHeader(false)
+            setSingleNodeSelectionRubberband([])
+            dispatch(setselectedNodeId(node.id));
+            setAllSelectedNodes([])
+            setAnchorEl(null);
+            hideAndResetCPData();
+
+            if (node.type === NODE_TEXT) {
+                e.preventDefault();
+                setPosition({ x: e.clientX, y: e.clientY });
+                setOpenContext(true);
+                setAnchorEl(null);
+                setTextNodeId(node.id);
+                setFontSize(node.data.fontSize);
+                setNodeText(node.data.textValue);
+                setPosition({ x: e.clientX, y: e.clientY });
+                dispatch(setSelectedNodeDetails({}));
+            }
+
+            if (node.type === NODE_TASK) {
                 dispatch(setSelectedNodeDetails(node));
                 setPositionAndOpenContextMenu(e, node);
             }
-        }
-        if(node.type === taskNodeTypes.aggregator){
-            setOpenContext(false)
-        }
+        });
     };
 
     //pan context or canvas context menu
@@ -1657,110 +1525,6 @@ const useWorkSpaceCanvas = () => {
             }
         }
     };
-    
-    const headerChangeHandler = (label, val = "") => {
-       setStudyOrStageLabel(label);
-        if (val !== "") {
-            setVersionValue(val);
-            sessionStorage.setItem(SELECTED_VERSION, val) 
-        }
-    };
-
-    // handle Save confirmation Dialog  and save the workspace details
-    const handleSaveConfirmation = () => {
-        if(isAggregatorPanelDirty){
-            dispatch(setAggregatorPanelDirty(false));
-        }
-        if (isDirty || isAggregatorPanelDirty) {
-            sessionStorage.setItem(SELECTED_VERSION, NO_STORAGE_VERSION);
-            closeConfirmationPopUp();
-            dispatch(controlPanelClose());
-            if (openDrawer === false && clicked.isDrawerClicked) {
-                setOpenDrawer(true);
-                dispatch(setSelectedNodeDetails({}));
-                resetDefaults();
-            } else if (openContext === false && clicked.isNodeRightClicked) {
-                const selectedNode = nodes.find((e) => e.selected === true);
-                setPositionAndOpenContextMenu(contextEvent, selectedNode);
-                resetDefaults();
-            } else if (clicked.isTextLabelClicked) {
-                setAddText(true);
-                resetDefaults();
-            } else if (clicked.isNodeClicked) {
-                if (navigationNode?.type === taskNodeTypes.text) {
-                    hideAndResetCPData();
-                } 
-                else {
-                    if (navigationNode && navigationNode?.id) {
-                        setIsSelectedNode(navigationNode.id);
-                    }
-                    setSearchParams({
-                        expand: navigationNode?.data?.label?.toLowerCase(), id: navigationNode?.id
-                    });
-                    dispatch(setSelectedNodeDetails(navigationNode));
-                    handleOpenPanel();                   
-                    dispatch(updateNavigationNodeDetails({}));
-                    dispatch(setControlPanelDirty(false));
-                    dispatch(setAggregatorPanelDirty(false));
-                    openControlPanelClick(navigationNode)
-                }
-                resetDefaults();
-            } else if (isAggregatorPanelOpen === false && clicked.isAggregatorPanel) {
-                setSearchParams({
-                    expand: navigationNode?.data?.label?.toLowerCase(), id: navigationNode?.id
-                });
-                resetDefaults();
-                dispatch(updateNavigationNodeDetails({}));
-            } else if (workSpaceSliceInfo.isStudyClicked) {
-                setOpenDrawer(false);
-            } else if (DROPDOWN_VERSION === studyOrStageLabel) {
-                dispatch(setShowVersionPopup(versionValue));
-                dispatch(controlPanelClose());
-                setVersionValue();
-            } else if (studyOrStageLabel === NEWVERSION) {
-                dispatch(setSelectedDropdownVersion(versionValue));
-                dispatch(setMajorVersion(versionValue));
-                dispatch(controlPanelClose());
-                setVersionValue();
-            } else if (Object.keys(navigationNode).length > 0) {
-                setSearchParams({
-                    expand: navigationNode?.data?.label?.toLowerCase(), id: navigationNode?.id
-                });
-                dispatch(setSelectedNodeDetails(navigationNode));
-                dispatch(updateNavigationNodeDetails({}));
-            } else if(workSpaceSliceInfo.isDashboardButtonClicked) {
-                Navigate(`/${ROUTECONSTANT.ProjectLanding}/${urlProjectId}`);
-                resetDefaults();
-            } 
-        } else {
-            hideAndResetCPData();
-            if (studyOrStageLabel === STUDY) {
-                setSelection(index);
-                handleStudyChange(study.study_id);
-                Navigate(
-                    `/${ROUTECONSTANT.WORKSPACE}/${urlProjectId}/${study?.short_name}/V${workSpaceSliceInfo?.majorVersion}`
-                );
-            }
-            if (DROPDOWN_VERSION === studyOrStageLabel) {
-                dispatch(setShowVersionPopup(versionValue));
-                dispatch(controlPanelClose());
-            }
-            if (studyOrStageLabel === NEWVERSION) {
-                dispatch(setSelectedDropdownVersion(versionValue));
-                dispatch(setMajorVersion(versionValue));
-                dispatch(controlPanelClose());
-            }
-        }
-        hideAndResetCPData();
-    };
-    // handle cancel confirmation Dialog Close and refetch the workspace details
-    const confirmationDialogClose = () => {
-        dispatch(setIsDashboardButtonClicked(false));
-        dispatch(setIsPublishButtonClicked(false));
-        dispatch(setIsStudyClicked(false));
-        setStudyOrStageLabel("");
-        resetDefaults();
-    };
 
     function useCloseIfOutsideWindow(ref) {
         useEffect(() => {
@@ -1790,40 +1554,6 @@ const useWorkSpaceCanvas = () => {
             };
         }, [ref, addText, contextNode, setAddText, setAnchorEl]);
     }
-    
-    useEffect(() => {
-        if ((studyOrStageLabel === NEWVERSION || clicked.isTextLabelClicked || workSpaceSliceInfo.isDashboardButtonClicked)) {
-            handleConfirmationModal()
-        }
-    }, [studyOrStageLabel, clicked.isTextLabelClicked, workSpaceSliceInfo.isDashboardButtonClicked]);
-    /**
-     * function to set confirmation modal to true
-     */
-    const handleConfirmationModal = () => {
-       displayDefaultConfirmation({ message: checkToDisplayConfMessage, onSubmitCallBackFn: () => { handleSaveConfirmation(); }, onCloseCallBackFn: () => { confirmationDialogClose(); } });
-       resetDefaults();
-    };
-
-    /**
-     * function to set confirmation modal to true when click of drawer
-     */
-    const displayConfirmationPopup = useCallback(() => {
-        if (isDirty || isAggregatorPanelDirty ) {
-            setClicked((prevState) => ({
-                ...initialClickedData,
-                isTextLabelClicked: !clicked.isTextLabelClicked,
-            }));
-        }
-    }, [isDirty, isAggregatorPanelDirty]);
-
-    const closAggregatorPanel = useCallback((value = false) => {
-        if (isDirty || isAggregatorPanelDirty) {
-            setConfirmationModalTrue();
-        } else {
-            hideAndResetCPData();
-        }
-    }, [isDirty, isAggregatorPanelDirty]);
-
 
     const deleteDependentNode = (nodeId,isTextNode) => {
         let nodeIdArrayToString = nodeId.join(',');
@@ -1912,20 +1642,18 @@ const useWorkSpaceCanvas = () => {
         }
     }
 
-    useEffect(() => {
-      const blocker = () => isDirty || isAggregatorPanelDirty ;
-      customBlocker.addBlocker(blocker);
-      return () => {
-        customBlocker.removeBlocker(blocker);
-      };
-    }, [isDirty, isAggregatorPanelDirty]);
+    const onAddTextButtonClick = useCallback(() => {
+        requestAction(() => {
+            setAddText(true);
+            hideAndResetCPData();
+        });
+    }, []);
 
     useEffect(() => {
       return () => {
           // do clean up dispatches here
           dispatch(cleanupWorkspaceManagementState());
           dispatch(cleanupWorkspaceState());
-          dispatch(setAggregatorPanelDirty(false));
           dispatch(displayTemplates(false));
           sessionStorage.removeItem(SELECTED_VERSION);
       }
@@ -1933,7 +1661,7 @@ const useWorkSpaceCanvas = () => {
 
     return {
         reactFlowWrapper,
-        addTextNode,
+        onPaneClick,
         nodes,
         edges,
         onNodesChange,
@@ -1943,7 +1671,7 @@ const useWorkSpaceCanvas = () => {
         edgeTypes,
         proOptions,
         addText,
-        setAddText,
+        onAddTextButtonClick,
         openDrawer,
         setOpenDrawer,
         handleOpenDrawer,
@@ -1964,22 +1692,14 @@ const useWorkSpaceCanvas = () => {
         onNodeDrag,
         onPanMovement,
         openTextNode,
-        headerChangeHandler,
         setStudy,
         selection,
         setSelection,
-        setIndex,
         useCloseIfOutsideWindow,
         paneContextHandler,
         contextNode,
-        handleConfirmationModal,
-        isDirty,
-        displayConfirmationPopup,
         setShowPaneContext,
-        setClicked,
-        setContextEvent,
         isAggregatorPanelOpen,
-        closAggregatorPanel,
         isCanvasLocked,
         isPublished,
         setStudyFlag,
@@ -1990,7 +1710,6 @@ const useWorkSpaceCanvas = () => {
         selectedNode,
         workspaceloading,
         onDiscardChangesAndRefreshClick,
-        isAggregatorPanelDirty,
         taskNodeTypes,
         dropDownOpen,
         setDropDownOpen,

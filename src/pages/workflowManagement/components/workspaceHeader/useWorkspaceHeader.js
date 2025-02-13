@@ -1,11 +1,11 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { useSelector, useDispatch } from 'react-redux';
-import {setInvalidTaskDuplicateNodes, setIsPublishButtonClicked, removeDeletedVersion, setMajorVersion, setSelectedDropdownVersion, setShowVersionPopup, setPublishDialog } from "@pages/workflowManagement/workspaceManagementSlice";
+import {setInvalidTaskDuplicateNodes, removeDeletedVersion, setMajorVersion, setSelectedDropdownVersion, setShowVersionPopup, setPublishDialog } from "@pages/workflowManagement/workspaceManagementSlice";
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from "react-router-dom";
 import { useMutation, useSubscription, useLazyQuery } from "@apollo/client";
 import ROUTECONSTANT from "@core/routeConstants";
-import { DROPDOWN_VERSION, SAVE_TEMPLATE, EXPORT_CANVAS, DELETE_VERSIONS, VERSION_HISTORY, OUTDATED, ID, HISTORY, SELECTED_VERSION, NO_STORAGE_VERSION, NEW_VERSION, CURRENTSTATUS, NODE_UPGRADE } from "@core/constants";
+import { SAVE_TEMPLATE, EXPORT_CANVAS, DELETE_VERSIONS, VERSION_HISTORY, OUTDATED, ID, HISTORY, SELECTED_VERSION, NO_STORAGE_VERSION, NEW_VERSION, CURRENTSTATUS, NODE_UPGRADE } from "@core/constants";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { DELETE_VERSION, CANVAS_HISTORY, CANCEL_BATCH_REQUEST, GET_UPGRADED_INTEGRATORS, WORKSPACE_INTEGRATORS_UPGRADE } from "@core/services/dataService/workSpace/mutations";
 import { UPDATE_TIME_SUBSCRIPTION } from "@core/services/dataService/workSpace/subscription";
@@ -18,8 +18,8 @@ import { openProjectHistoryDialog, setOpenCanvasHistoryView, setCanvasData, setC
 import { createSelector } from "@reduxjs/toolkit";
 import { taskExecutionStatus } from "@core/enums";
 import useCanvasLocked from "@customHooks/useCanvasLocked";
-import { customBlocker } from '@core/services/customBlockerService/customBlockerService';
 import { openConfirmation } from '@components/confirmationDialog/store/confirmationSlice.js';
+import { requestAction } from "@core/utilities/blockableActions/blockableActionsService";
 
 const useWorkspaceHeader = (props) => {
   const [selectedStudyData, setSelectedStudyData] = useState([]);
@@ -27,11 +27,9 @@ const useWorkspaceHeader = (props) => {
   const dispatch = useDispatch();
   const { t } = useTranslation();
   let navigate = useNavigate();
-  const { displayDefaultConfirmation, displayOKDefaultConfirmation } = useConfirmationService();
+  const { displayDefaultConfirmation } = useConfirmationService();
   const [openSaveTemplatePopup, setOpenSaveTemplatePopup] = useState(false);
   const [openExportCanvasPopup, setOpenExportCanvasPopup] = useState(false);
-  const saveDraftAggregator = useSelector((state) => state.workspaceStore.canvas?.selectedNode?.Input.isAggregatorPanelDirty);
-  const isAggregatorPanelDirty = useSelector((state) => state.gatorStore.IsAggreInputDirty);
   const [loader,setLoader] = useState(false);
   const {isCanvasLocked, isViewerOrOutdated} = useCanvasLocked();
   const isEyeCanvasPublished = useSelector((store) => store.workspaceStore.isEyeCanvasPublished);
@@ -139,14 +137,6 @@ const useWorkspaceHeader = (props) => {
   }
   }, [currWorkspaceIsEyeCanvas]);
 
-  useEffect(() => {
-    const blocker = () => props.isDirty;
-    customBlocker.addBlocker(blocker);
-    return () => {
-      customBlocker.removeBlocker(blocker);
-    };
-  }, [props.isDirty]);
-
   const handleStudyTabsChange = (data) => {
     if (props.studyId !== data.study_id) {
       navigate(`/${ROUTECONSTANT.WORKSPACE}/${urlProjectId}/${data.short_name}`);
@@ -181,28 +171,33 @@ const useWorkspaceHeader = (props) => {
       });
   }
 
-  const handleConfirmationPopUp = () => {
-    customBlocker.requestAction( () => {
+  const handleExportCanvas = () => {
+    requestAction(() => {
       setOpenExportCanvasPopup(true);
       handleCommonConfirmation();
-    })
+    });
   }
 
   const handleVersionCreation = () => {
-    customBlocker.requestAction( () => {
+    requestAction(() => {
       props.setOpenDrawer(false)
       props.setShowPaneContext(false);
-      props.headerChangeHandler(DROPDOWN_VERSION, true);
-      handleConfirmationWindow()
+      handleCommonConfirmation(); 
+      dispatch(setShowVersionPopup(true));
     });
   }
 
   const handleVersionHistory = () =>{
-    customBlocker.requestAction( () => {
-      handleConfirmationWindowForHistory();
-    })
-    
+    requestAction(() => {
+      dispatch(openProjectHistoryDialog(true));
+      dispatch(setOpenCanvasHistoryView(true));
+      setSearchParams({ history: "1" });
+      dispatch(setSelectedNodeDetails({}));
+      dispatch(setAggregatorPanelDirty(false));
+      dispatch(setControlPanelDirty(false));
+    });
   }
+
   const handleDeleteVersionConfirmation =  async () =>{
     await dispatch(openConfirmation());
     await dispatch(openConfirmation());
@@ -213,68 +208,37 @@ const useWorkspaceHeader = (props) => {
   }
 
   const handleSaveTemplate = () =>{
-    customBlocker.requestAction( () => {
+    requestAction(() => {
       setOpenSaveTemplatePopup(true);
       handleCommonConfirmation();
     })
   }
 
   const handleVersionDeletion =  () => {
-    customBlocker.requestAction( () => {
+    requestAction(() => {
       handleCommonConfirmation(); 
       handleDeleteVersionConfirmation();
     });
   };
 
-  const handleConfirmationWindow = () => {
-    handleCommonConfirmation(); 
-    dispatch(setShowVersionPopup(true));
-  }
-
-  const handleConfirmationWindowForHistory = () => {
-    dispatch(openProjectHistoryDialog(true));
-    dispatch(setOpenCanvasHistoryView(true));
-    setSearchParams({ history: "1" });
-    dispatch(setSelectedNodeDetails({}));
-    dispatch(setAggregatorPanelDirty(false));
-    dispatch(setControlPanelDirty(false))
-  }
-
-
   const handleVersionChange = (selectedVersion) => {
-    dispatch(setInvalidTaskDuplicateNodes([]));
-    props.setOpenDrawer(false);
-    if (isTaskUpgradeInProgress) {
-      dispatch(setIsTaskUpgradeInProgress(false));
-    }
     if (selectedVersion === undefined || selectedVersion === null || majorVersion === selectedVersion?.version) {
       return;
-    } else {
-      props.setShowPaneContext(false);
-      if (props.isDirty) {
-        props.headerChangeHandler(t("WorkSpace.newVersion"), selectedVersion?.version);
-        displayDefaultConfirmation({
-          message: "Global.WorkspaceDirtyWarningMsg", onSubmitCallBackFn: () => {
-            dispatch(setSelectedNodeDetails({}));
-            sessionStorage.setItem(SELECTED_VERSION, NO_STORAGE_VERSION);
-            dispatch(setSelectedDropdownVersion(selectedVersion?.version));
-            dispatch(setMajorVersion(selectedVersion?.version));
-            handleCommonConfirmation();
-          }
-        });
-      } else {
-        handleConfirmationWindowVersionChange(selectedVersion)
-      }
-    }
-  };
+    } 
 
-  const handleConfirmationWindowVersionChange = (selectedVersion) => { 
-    dispatch(setSelectedNodeDetails({}));
-    sessionStorage.setItem(SELECTED_VERSION, NO_STORAGE_VERSION);
-    dispatch(setSelectedDropdownVersion(selectedVersion?.version));
-    dispatch(setMajorVersion(selectedVersion?.version));
-    handleCommonConfirmation(); 
-  }
+    requestAction(() => {
+      dispatch(setInvalidTaskDuplicateNodes([]));
+      props.setOpenDrawer(false);
+      if (isTaskUpgradeInProgress) {
+        dispatch(setIsTaskUpgradeInProgress(false));
+      }
+      dispatch(setSelectedNodeDetails({}));
+      sessionStorage.setItem(SELECTED_VERSION, NO_STORAGE_VERSION);
+      dispatch(setSelectedDropdownVersion(selectedVersion?.version));
+      dispatch(setMajorVersion(selectedVersion?.version));
+      handleCommonConfirmation();
+    });
+  };
 
   const onCanvasMenuOptionClick = (selectedOption) => {
     switch (selectedOption?.name) {
@@ -291,10 +255,10 @@ const useWorkspaceHeader = (props) => {
         handleVersionDeletion();
         break;
       case EXPORT_CANVAS:
-        handleConfirmationPopUp();
+        handleExportCanvas();
         break;
       case NODE_UPGRADE:
-        customBlocker.requestAction(() => {
+        requestAction(() => {
           dispatch(controlPanelClose());
           setSearchParams({});
           setOpenTaskUpgradeDialog(true);
@@ -315,6 +279,11 @@ const useWorkspaceHeader = (props) => {
   }
 
   const handlePublishDialog = async() => {
+    if (invalidTaskDuplicateNodes?.length > 0){
+      displayErrorSnackBar(t("SnackBar.DuplicateNodeErrorPublishMsg"));
+      return;
+    }
+
     let filteredNodes = [];
     await getNodeDetails({
       variables: { workspaceId: workSpaceId, projectId: urlProjectId },
@@ -331,22 +300,17 @@ const useWorkspaceHeader = (props) => {
       displayErrorSnackBar(t("SnackBar.NodeIsCalculating"));
       return;
     }
-    if(invalidTaskDuplicateNodes?.length > 0){
-      displayErrorSnackBar(t("SnackBar.DuplicateNodeErrorPublishMsg"));
-      return;
-    }
-    if(isAggregatorPanelDirty || props?.isDirty){
-      displayDefaultConfirmation({
-        message: "Global.WorkspaceDirtyWarningMsg", onSubmitCallBackFn: () => {
-        dispatch(setIsPublishButtonClicked(true))
-        dispatch(setPublishDialog(!openPublishDialog));
-        handleCommonConfirmation();
-      }})
-    }else{
-      dispatch(setPublishDialog(!openPublishDialog));
-    }
-    props?.setOpenDrawer(false);
+
+    requestAction(() => {
+      handleCommonConfirmation();
+      props?.setOpenDrawer(false);
+      dispatch(setPublishDialog(true));
+    });
   }
+
+  const handleClosePublishDialog = useCallback(() => {
+    dispatch(setPublishDialog(false));
+  });
 
   const navigateToLandingPage = () => {
     navigate(`/${ROUTECONSTANT.ProjectLanding}/${urlProjectId}`);
@@ -452,6 +416,7 @@ const useWorkspaceHeader = (props) => {
     showTemplatePopup,
     openPublishDialog,
     handlePublishDialog,
+    handleClosePublishDialog,
     loader,
     setLoader,
     navigateToLandingPage,
@@ -462,7 +427,6 @@ const useWorkspaceHeader = (props) => {
     isPublished,
     workspaceOutdated,
     isEyeCanvasPublished,
-    saveDraftAggregator,
     isViewerRole,
     currWorkspaceIsEyeCanvas,
     allVersions,

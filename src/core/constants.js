@@ -148,7 +148,6 @@ export const EMPTY_VECTOR_VALUES =
 export const MAX_TEXT_LIMIT = 1000;
 
 
-export const DROPDOWN_VERSION = "dropDownVersion";
 export const SIPL = "SIPL";
 export const LIPL = "LIPL";
 export const currentSharingParamkeys = [
