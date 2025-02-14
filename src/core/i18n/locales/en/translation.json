@@ -409,7 +409,10 @@
     "NoSources": "No sources",
     "UpgradeAvailable": "Upgrade available",
     "CurrentVersion": "Current version",
-    "AtLeastOneFileSelected": "At least one file needs to be selected."
+    "AtLeastOneFileSelected": "At least one file needs to be selected.",
+    "SaveDraft": "Save draft?",
+    "DiscardChanges": "Discard changes?",
+    "Confirmation": "Confirmation"
   },
   "GatorModel": {
     "NoTableData": "No table data",

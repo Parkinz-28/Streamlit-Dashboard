@@ -41,6 +41,7 @@ const SaveDraftView = (props) => {
     if (!triggeredBlocker) { return; }
 
     displaySaveConfirmation({
+      titleId: t("ControlPanel.SaveDraft"),
       message: t("SnackBar.StandardizeConfirmationPopup"), 
       onSubmitCallBackFn: () => { triggeredBlocker.proceed() }, 
       onSaveCallBackFn: async () => { await saveBeforeProceeding(triggeredBlocker) },

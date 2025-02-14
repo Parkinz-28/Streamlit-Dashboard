@@ -28,11 +28,11 @@ const ConfirmationView = () => {
   const actionButtonsVariant = (variant) => {
     if (variant === confirmationVariant.OKDefault) {
       return (<>
-        <HvButton id="ok-confirmation" onClick={handleClickOK} variant={"primary"}>
-        {t("Buttons.OK")}
-      </HvButton>
-      <HvButton id="cancel-confirmation" onClick={handleClose} autoFocus variant={"secondaryGhost"}>
-        {t("Buttons.cancelPopup")}
+      <HvButton id="cancel-confirmation" onClick={handleClose} autoFocus variant={"subtle"}>
+          {t("Buttons.ContinueEditingButton")}
+        </HvButton>
+      <HvButton id="ok-confirmation" onClick={handleClickOK} variant={"primary"}>
+          {t("Buttons.DiscardPopup")}
       </HvButton>
       </>)
     }
@@ -109,11 +109,11 @@ const ConfirmationView = () => {
     }
     
     return (<>
-      <HvButton id="ok-confirmation" onClick={handleClickOK} variant={"secondaryGhost"}>
-        {t(submitButtonText)}
-      </HvButton>
-      <HvButton id="cancel-confirmation" onClick={handleClose} autoFocus variant={"primary"}>
-        {t("Buttons.cancelPopup")}
+      <HvButton id="cancel-confirmation" onClick={handleClose} autoFocus variant={"subtle"}>
+          {t("Buttons.ContinueEditingButton")}
+        </HvButton>
+      <HvButton id="ok-confirmation" onClick={handleClickOK} variant={"primary"}>
+          {t("Buttons.DiscardPopup")}
       </HvButton>
     </>)
   }

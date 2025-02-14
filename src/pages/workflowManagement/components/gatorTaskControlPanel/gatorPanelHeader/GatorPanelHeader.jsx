@@ -244,6 +244,7 @@ function GatorPanelHeader({
     if (!triggeredBlocker) { return; }
 
     displaySaveConfirmation({
+      titleId: t("ControlPanel.SaveDraft"),
       message: t("SnackBar.StandardizeConfirmationPopup"), 
       onSubmitCallBackFn: () => { triggeredBlocker.proceed() }, 
       onSaveCallBackFn: async () => { await handleSaveConfirmation(triggeredBlocker) },

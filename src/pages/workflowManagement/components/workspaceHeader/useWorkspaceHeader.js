@@ -18,6 +18,7 @@ import { createSelector } from "@reduxjs/toolkit";
 import { taskExecutionStatus } from "@core/enums";
 import useCanvasLocked from "@customHooks/useCanvasLocked";
 import { requestAction } from "@core/utilities/blockableActions/blockableActionsService";
+import { confirmationVariant } from "@core/enums";
 
 const useWorkspaceHeader = (props) => {
   const [selectedStudyData, setSelectedStudyData] = useState([]);
@@ -216,7 +217,9 @@ const useWorkspaceHeader = (props) => {
   const showDelayedDeleteConfirmation = () => {
     // using set-timeout so that the previous dirty check cofirmation modal can close properly before this new one
     setTimeout(() => displayDefaultConfirmation({
-      message: "WorkSpace.DeleteVersionConfirmationMessage",
+      titleId: t("ControlPanel.Confirmation"),
+      message: t("WorkSpace.DeleteVersionConfirmationMessage"),
+      variant: confirmationVariant.Custom,
       onSubmitCallBackFn:() => { handleDeleteVersion() }
     }));
   }
