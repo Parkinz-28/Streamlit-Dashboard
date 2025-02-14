@@ -17,7 +17,6 @@ import { openProjectHistoryDialog, setOpenCanvasHistoryView, setCanvasData, setC
 import { createSelector } from "@reduxjs/toolkit";
 import { taskExecutionStatus } from "@core/enums";
 import useCanvasLocked from "@customHooks/useCanvasLocked";
-import { openConfirmation } from '@components/confirmationDialog/store/confirmationSlice.js';
 import { requestAction } from "@core/utilities/blockableActions/blockableActionsService";
 
 const useWorkspaceHeader = (props) => {
@@ -200,15 +199,6 @@ const useWorkspaceHeader = (props) => {
     });
   }
 
-  const handleDeleteVersionConfirmation =  async () =>{
-    await dispatch(openConfirmation());
-    await dispatch(openConfirmation());
-    displayDefaultConfirmation({
-      message: "WorkSpace.DeleteVersionConfirmationMessage",
-      onSubmitCallBackFn:() => { handleDeleteVersion() }
-    });
-  }
-
   const handleSaveTemplate = () =>{
     requestAction(() => {
       setOpenSaveTemplatePopup(true);
@@ -216,10 +206,14 @@ const useWorkspaceHeader = (props) => {
     })
   }
 
-  const handleVersionDeletion =  () => {
-    requestAction(() => {
+  const confirmDeleteVersion = () => {
+    requestAction(async () => {
       handleCommonConfirmation(); 
-      handleDeleteVersionConfirmation();
+      // using set-timeout so that the previous dirty check cofirmation modal can close properly before this new one
+      setTimeout(() => displayDefaultConfirmation({
+        message: "WorkSpace.DeleteVersionConfirmationMessage",
+        onSubmitCallBackFn:() => { handleDeleteVersion() }
+      }));
     });
   };
 
@@ -254,7 +248,7 @@ const useWorkspaceHeader = (props) => {
         handleSaveTemplate();
         break;
       case DELETE_VERSIONS:
-        handleVersionDeletion();
+        confirmDeleteVersion();
         break;
       case EXPORT_CANVAS:
         handleExportCanvas();

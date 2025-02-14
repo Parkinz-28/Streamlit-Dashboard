@@ -38,19 +38,12 @@ export const confirmationSlice = createSlice({
             state.onCloseCallBackFn = null;
             state.onSaveCallBackFn = null;
         },
-        openConfirmation: (state) => {
-          state.openConfirmation = true;
-          state.onSubmitCallBackFn = null;
-          state.onCloseCallBackFn = null;
-          state.onSaveCallBackFn = null;
-        }
     },
 });
 
 export const {
     displayConfirmation,
-    closeConfirmation ,
-    openConfirmation
+    closeConfirmation
 } = confirmationSlice.actions;
 
 export default confirmationSlice.reducer;
