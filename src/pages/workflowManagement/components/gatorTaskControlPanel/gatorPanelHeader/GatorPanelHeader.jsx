@@ -694,7 +694,12 @@ GatorPanelHeader.propTypes = {
   updateModifiedTag: PropTypes.bool,
   searchTerm: PropTypes.string,
   setSearchTerm: PropTypes.func,
-  blocker: PropTypes.shape({
+  navigationBlocker: PropTypes.shape({
+    state: PropTypes.string,
+    proceed: PropTypes.func,
+    reset: PropTypes.func
+  }),
+  actionBlocker: PropTypes.shape({
     state: PropTypes.string,
     proceed: PropTypes.func,
     reset: PropTypes.func

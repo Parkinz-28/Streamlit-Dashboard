@@ -74,7 +74,6 @@ const WorkSpaceCanvas = (props) => {
         setFontSize,
         onPanMovement,
         openTextNode,
-        setStudy,
         setSelection,
         useCloseIfOutsideWindow,
         contextNode,
@@ -83,8 +82,6 @@ const WorkSpaceCanvas = (props) => {
         isAggregatorPanelOpen,
         propsisProjectArchived,
         isPublished,
-        setStudyFlag,
-        setStudyId,
         studyId,
         selectedStudies,
         searchParams,
@@ -148,9 +145,6 @@ const WorkSpaceCanvas = (props) => {
                     >
                             <WorkspaceHeaderView
                                 setShowPaneContext={setShowPaneContext}
-                                setStudyFlag={setStudyFlag}
-                                setStudy={setStudy}
-                                setStudyId={setStudyId}
                                 studyId={studyId}
                                 selectedStudies={selectedStudies}
                                 setOpenDrawer={setOpenDrawer}

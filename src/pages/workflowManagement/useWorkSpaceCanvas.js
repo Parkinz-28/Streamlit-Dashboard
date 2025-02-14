@@ -92,7 +92,7 @@ const useWorkSpaceCanvas = () => {
     const { instance } = useMsal();
     //mangement usestates start
     const { handlePanelResponseData } = useDataProcessing();
-    const { displayAlertConfirmation, displayDefaultConfirmation, closeConfirmationPopUp } = useConfirmationService();
+    const { displayAlertConfirmation } = useConfirmationService();
     const { urlProjectId, studyShortName, versionNumber } = useParams();
     const workSpaceSliceInfo = useSelector(
         (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo
@@ -100,7 +100,6 @@ const useWorkSpaceCanvas = () => {
     const { isCanvasLocked } = useCanvasLocked();
     const [selectedNode, setNode] = useState(null);
     const [multiSelectedNode,setMultiSelectedNode] = useState([])
-    const [studyFlag, setStudyFlag] = useState(false);
     const currentProjectStatus = useSelector(store => store.workspaceStore.selectedProject); 
     const [studyId, setStudyId] = useState(null);
     const [getWorkspaceData, { loading: workspaceloading }] = useMutation(GET_WORKSPACE_DETAIL, {fetchPolicy: 'no-cache', refetchQueries: [{query: GET_USER_ROLE_PRIVILEGES}]});
@@ -123,7 +122,7 @@ const useWorkSpaceCanvas = () => {
     const [dropDownOpenHeader,setDropDownOpenHeader] = useState(false);
     const { autoSaveDroppedNodeDetails, autoSaveRepositionNode, autoSaveCanvasTextNode, autoSaveCanvasStationTagging, autoSaveCopiedNodes, reloadOnApiFail } = useAutoSave();
 
-    const [getSelectedStudiesLazy, { refetch }] = useLazyQuery(GET_PROJECT_SELECTED_STUDIES, { fetchPolicy: 'network-only' });
+    const [getSelectedStudiesLazy] = useLazyQuery(GET_PROJECT_SELECTED_STUDIES, { fetchPolicy: 'network-only' });
     let initialWorkspaceState = {
         "workspaceId": null,
         "workspace_jsonb": {
@@ -143,7 +142,6 @@ const useWorkSpaceCanvas = () => {
     const { displaySuccessSnackBar, displayErrorSnackBar } = useSnackBarService();
     const { onCalculate } = useCalculate();
     const reactFlowWrapper = useRef(null);
-    const [study, setStudy] = useState();
     const [nodes, setNodes, onNodesChange] = useNodesState(
         currentWorkspace.nodes
     );
@@ -525,7 +523,7 @@ const useWorkSpaceCanvas = () => {
         if (urlProjectId && studyId) {
             getWorkspaceDetailsApi();
         }
-    }, [studyId, studyFlag, studyShortName, workSpaceSliceInfo.majorVersion, isPublishClicked, workSpaceSliceInfo.overRideFlag, selectedStudies, isUpdatePullClicked, currentProjectStatus?.projectStatus]);
+    }, [studyId, studyShortName, workSpaceSliceInfo.majorVersion, isPublishClicked, workSpaceSliceInfo.overRideFlag, selectedStudies, isUpdatePullClicked, currentProjectStatus?.projectStatus]);
 
     useEffect(() => {
         getProjectStatus({
@@ -815,30 +813,36 @@ const useWorkSpaceCanvas = () => {
             sessionStorage.removeItem(CONTEXT_CLICKED_FLAG);
             dispatch(setSelectedNodeDetails(node));
             dispatch(setArresterError(false));
+
             if (node.type !== taskNodeTypes.text && node.type !== taskNodeTypes.aggregator) {
                 setSearchParams({ expand: node?.data?.label.toLowerCase(), id: node?.data?.id });
                 handleNodeSelection(node);
+                setOpenDrawer(false);
             }
+
             if (node?.type === taskNodeTypes?.text) {
                 event.preventDefault();
                 event.stopPropagation();
                 dispatch(controlPanelClose());
                 return;
-            } else if (node?.type === taskNodeTypes?.aggregator) {
+            } 
+
+            if (node?.type === taskNodeTypes?.aggregator) {
                 handleOpenPanel();
                 setSearchParams({ expand: node?.data?.label.toLowerCase(), id: node?.data?.id });
                 handleNodeSelection(node);
                 setOpenDrawer(false);
                 return;
-            } else if (node?.type === taskNodeTypes?.integrator) {
+            } 
+
+            if (node?.type === taskNodeTypes?.integrator) {
                 event.preventDefault();
                 event.stopPropagation();
                 setOpenDrawer(false);
                 return;
-            } else {
-                event.preventDefault();
-                setOpenDrawer(false);
-            }
+            } 
+
+            event.preventDefault();
         });
     }, [taskInstanceId, nodes]);
 
@@ -1692,7 +1696,6 @@ const useWorkSpaceCanvas = () => {
         onNodeDrag,
         onPanMovement,
         openTextNode,
-        setStudy,
         selection,
         setSelection,
         useCloseIfOutsideWindow,
@@ -1702,8 +1705,6 @@ const useWorkSpaceCanvas = () => {
         isAggregatorPanelOpen,
         isCanvasLocked,
         isPublished,
-        setStudyFlag,
-        setStudyId,
         studyId,
         selectedStudies,
         searchParams,

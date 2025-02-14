@@ -3,7 +3,6 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { useMsal } from "@azure/msal-react";
 import { useSelector, useDispatch } from 'react-redux';
 import { useLazyQuery, useSubscription } from "@apollo/client";
-import useConfirmationService from "@core/utilities/useConfirmationService";
 import ROUTECONSTANT from "@core/routeConstants";
 import { handleLogout } from "@core/services/authService/authService";
 import { setWorkspaceUsedBy } from "@pages/workflowManagement/workspaceManagementSlice";
@@ -24,7 +23,6 @@ const useAppBar = () => {
   const location = useLocation();
   const Navigate = useNavigate();
   const { instance } = useMsal();
-  const { displayDefaultConfirmation } = useConfirmationService();
   const userDetails = instance?.getActiveAccount();
   const userNameInfo = userDetails?.name?.split(' ');
   const given_name = userNameInfo && userNameInfo[0] ? userNameInfo[0] : "";
