@@ -15,10 +15,9 @@ import { useSearchParams } from 'react-router-dom';
 import useConfirmationService from "@core/utilities/useConfirmationService";
 import { openProjectHistoryDialog, setOpenCanvasHistoryView, setCanvasData, setCanvasResponse, setCanvasInitialData, setCanvasLastSeen, setHistoryTitle } from "@components/HistoryDialog/store/projectHistorySlice";
 import { createSelector } from "@reduxjs/toolkit";
-import { taskExecutionStatus } from "@core/enums";
+import { taskExecutionStatus, confirmationVariant } from "@core/enums";
 import useCanvasLocked from "@customHooks/useCanvasLocked";
 import { requestAction } from "@core/utilities/blockableActions/blockableActionsService";
-import { confirmationVariant } from "@core/enums";
 
 const useWorkspaceHeader = (props) => {
   const [selectedStudyData, setSelectedStudyData] = useState([]);
