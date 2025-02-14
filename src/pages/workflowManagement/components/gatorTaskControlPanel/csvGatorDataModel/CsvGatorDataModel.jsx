@@ -75,7 +75,7 @@ function CsvGatorDataModel({ readOnly, pulledStatus, nodeType, searchTerm, handl
   const dispatch = useDispatch();
 
   const autoBindClickHandler = (column) => {
-    dispatch(displayAutoBind({ includeAutoSaveDraft: false, selectedTargetColumn: column?.sourceDisplayName, callBackFunc: handleAutoBindResponse }));
+    dispatch(displayAutoBind({ includeAutoSaveDraft: false, selectedTargetColumn: column?.label, callBackFunc: handleAutoBindResponse }));
   }
 
   const renderContentArea = () => (

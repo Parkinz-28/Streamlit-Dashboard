@@ -171,7 +171,7 @@ function GatorTableCell({
       setColAndRow(cellData, item);
       setCurrentParam(param);
       event.preventDefault();
-      const selectedUnitVal = param.guiunit;
+      const selectedUnitVal = param.guiunit ?? "";
       setUnitValue((prevValue) => [
           ...prevValue,
           { id: 0, label: selectedUnitVal, selected: true },
