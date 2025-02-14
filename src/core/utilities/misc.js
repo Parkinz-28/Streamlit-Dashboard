@@ -273,9 +273,10 @@ export const sourceNodeDetails = (item, nodes, inputMetaDataDetails) => {
 };
 
 export const convertToBoolean = (value) => {
-  if (value === "true") {
+  const lowerCaseValue = value?.toString().toLowerCase();
+  if (lowerCaseValue === "true") {
     return true;
-  } else if (value === "false") {
+  } else if (lowerCaseValue === "false") {
     return false;
   }
   return value;

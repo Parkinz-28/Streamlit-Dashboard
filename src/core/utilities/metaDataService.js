@@ -1,7 +1,8 @@
-import { EMPTY_VAL, ALIAS_END, ALIAS_START, aliasPrefixMap, OBJECT, STRING, SOURCEVALUE, DELETED_SOURCE } from "@core/constants";
+import { EMPTY_VAL, ALIAS_END, ALIAS_START, aliasPrefixMap, OBJECT, STRING, SOURCEVALUE, DELETED_SOURCE, BOOLEAN } from "@core/constants";
 import { aliasPrefix } from "@core/enums";
 import { AliasPatternRegex } from "./regex";
 import { extractAliasName } from "@core/utilities/metaDataUtilities";
+import { convertToBoolean } from "./misc";
 
 const aliasPrefixDefaultValue = 1;
 
@@ -80,13 +81,16 @@ const metaDataService = (inputMetaData) => {
       metaDataKey = editBindingKey;
     }
 
+    sourceParamValue = targetParameterDetails?.value?.value_type === BOOLEAN ? convertToBoolean(sourceParamValue) : sourceParamValue;
     const validatedParamValue =
-      typeof sourceParamValue === "boolean" ||
-      isNaN(sourceParamValue) ||
-      sourceParamValue?.includes(",") ||
-      sourceParamValue?.includes(";")
-        ? sourceParamValue
-        : parseFloat(sourceParamValue);
+    typeof sourceParamValue === "boolean" ||
+    isNaN(sourceParamValue) ||
+    sourceParamValue?.includes(",") ||
+    sourceParamValue?.includes(";")
+      ? sourceParamValue 
+      : parseFloat(sourceParamValue);
+
+
 
     const sourceValue =
       sourceParamValue === EMPTY_VAL || sourceParamValue === null
