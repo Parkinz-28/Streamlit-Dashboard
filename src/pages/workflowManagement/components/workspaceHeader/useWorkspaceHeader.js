@@ -209,13 +209,17 @@ const useWorkspaceHeader = (props) => {
   const confirmDeleteVersion = () => {
     requestAction(async () => {
       handleCommonConfirmation(); 
-      // using set-timeout so that the previous dirty check cofirmation modal can close properly before this new one
-      setTimeout(() => displayDefaultConfirmation({
-        message: "WorkSpace.DeleteVersionConfirmationMessage",
-        onSubmitCallBackFn:() => { handleDeleteVersion() }
-      }));
+      showDelayedDeleteConfirmation();
     });
   };
+
+  const showDelayedDeleteConfirmation = () => {
+    // using set-timeout so that the previous dirty check cofirmation modal can close properly before this new one
+    setTimeout(() => displayDefaultConfirmation({
+      message: "WorkSpace.DeleteVersionConfirmationMessage",
+      onSubmitCallBackFn:() => { handleDeleteVersion() }
+    }));
+  }
 
   const handleVersionChange = (selectedVersion) => {
     if (selectedVersion === undefined || selectedVersion === null || majorVersion === selectedVersion?.version) {
