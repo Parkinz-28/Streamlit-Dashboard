@@ -136,7 +136,7 @@ function GatorTableCell({
   const [anchorEl, setAnchorEl] = useState(null);
 
   const additionalConfData = useSelector((state) => state.gatorStore.additionalConfData);
-  const isVectorValidationRequired = isDimensionsAllowed(additionalConfData);
+  let isVectorValidationRequired = isDimensionsAllowed(additionalConfData);
   const { displayErrorSnackBar } = useSnackBarService();
 
   const boundFormulaValue = useSelector((state) => 
@@ -207,6 +207,7 @@ function GatorTableCell({
     }
   }
 
+
   const boundDataCallBack = (
     boundpath,
     sourceParamValue,
@@ -216,7 +217,10 @@ function GatorTableCell({
     setButtonLoader,
     name
   ) => {
-    const isInvalidValue = isNaN(sourceParamValue) && sourceParamValue !== EMPTY_VAL && !isVectorValidationRequired && currentParam?.value_type === FLOAT  && !(currentParam?.InputParameterDimensionType===PARAMETER_DIMENSION.OneDimension || currentParam?.InputParameterDimensionType===PARAMETER_DIMENSION.TwoDimension);
+    if (!isVectorValidationRequired) {
+      isVectorValidationRequired =  currentParam?.InputParameterDimensionType===PARAMETER_DIMENSION.OneDimension || currentParam?.InputParameterDimensionType===PARAMETER_DIMENSION.TwoDimension;
+    }
+    const isInvalidValue = isNaN(sourceParamValue) && sourceParamValue !== EMPTY_VAL && !isVectorValidationRequired && currentParam?.value_type === FLOAT 
     if (isInvalidValue) {
       displayErrorSnackBar(t("SnackBar.BindingDataTypeErrorMsg"));
       setButtonLoader(false);
