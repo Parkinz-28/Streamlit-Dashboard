@@ -42,6 +42,7 @@ const removeBindingValue = (state, groupKey, bindingKey) => {
   state.gatorDataValues[groupKey]["isFormulaGenerated"] = false;
   delete state.InputMetadata.aliases[bindingKey];
   state.IsAggreInputDirty = true;
+  delete state.gatorDataValues[groupKey]["errors"];
 };
 
 export const saveGatorData = createAsyncThunk(

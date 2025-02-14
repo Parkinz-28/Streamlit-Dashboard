@@ -11,6 +11,9 @@ const styles = {
     padding: "16px",
     overflowY: "auto",
   }),
+  gridContainer: css({
+    maxWidth: "1200px",
+  }),
   gridItem: css({
     width: "376px",
   }),
@@ -27,7 +30,7 @@ const ContentArea = ({
 }) => {
   return (
     <HvContainer className={styles.contentArea} disableGutters id={CONTROL_PANEL_ID}>
-      <HvGrid container spacing={2}>
+      <HvGrid container className={styles.gridContainer} spacing={2}>
         {parameters.map((param, paramIndex) => (
           <HvGrid key={param.key} item className={styles.gridItem}>
             <CsvParameter
