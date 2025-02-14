@@ -34,7 +34,7 @@ const SpinnerAnimation = keyframes`
     height: 42px;
     border-radius: 50%;
     left: 9px;
-    top: 4px;
+    top: 5px;
     border: 2px solid ${props => props.theme.colors.atmo3};
     animation: ${SpinnerAnimation} 0.8s linear infinite;
     &::after {

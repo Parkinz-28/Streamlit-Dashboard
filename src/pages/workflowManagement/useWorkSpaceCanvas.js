@@ -304,35 +304,41 @@ const useWorkSpaceCanvas = () => {
         }
     );
 
-    useSubscription(TASK_UPGRADE_PROGRESS,
-        {
-            variables:{
-                workspaceId : workSpaceSliceInfo?.workSpaceId
-            },
-            onData:(res)=>{
-                let progress =
-                  res.data.data.fn_batch_upgrade_progress[0].progress;
-                const { cancelled, queued, success, total_count, in_progress } =
-                  progress;
-                if (cancelled > 0 && isTaskUpgradeInProgress) {
-                  displayErrorSnackBar(t("SnackBar.NodeUpgradesCancelled"));
-                  dispatch(setIsTaskUpgradeInProgress(false));
-                } else if (queued > 0 || in_progress > 0) {
-                  dispatch(setIsTaskUpgradeInProgress(true));
-                  dispatch(
-                    setBatchUpgradeProgress(`${success ?? 0}/${total_count}`)
-                  );
-                } else if (success === total_count) {
-                  dispatch(setBatchUpgradeProgress(""));
-                  if (isTaskUpgradeInProgress) {
-                    displaySuccessSnackBar(t("WorkSpace.NodeUpgradeSuccessfull"));
-                    dispatch(setIsTaskUpgradeInProgress(false));
-                    getWorkspaceDetailsApi();
-                  }
-                }
-            }
+    useSubscription(TASK_UPGRADE_PROGRESS, {
+      variables: {
+        workspaceId: workSpaceSliceInfo?.workSpaceId,
+      },
+      onData: (res) => {
+        let progress = res.data.data.fn_batch_upgrade_progress[0].progress;
+        const { cancelled, queued, success, total_count, in_progress } =
+          progress;
+        const checkIsCurrentWorkspaceNotUpgrading =
+          res.data.data.fn_batch_upgrade_progress[0].workspace_upgrade_id ===
+          null;
+
+        if (checkIsCurrentWorkspaceNotUpgrading) {
+          //TO-DO
+          // This block handles the case where the current workspace is not undergoing an upgrade.
+          // It resets the batch upgrade progress and task upgrade status to ensure that the UI reflects the correct state.
+          // This is a temporary solution. Ideally, when the workspace ID changes, the component should reset the states so for new id states should be according to that.
+          dispatch(setBatchUpgradeProgress(""));
+          dispatch(setIsTaskUpgradeInProgress(false));
+        } else if (cancelled > 0 && isTaskUpgradeInProgress) {
+          displayErrorSnackBar(t("SnackBar.NodeUpgradesCancelled"));
+          dispatch(setIsTaskUpgradeInProgress(false));
+        } else if (queued > 0 || in_progress > 0) {
+          dispatch(setIsTaskUpgradeInProgress(true));
+          dispatch(setBatchUpgradeProgress(`${success ?? 0}/${total_count}`));
+        } else if (success === total_count) {
+          dispatch(setBatchUpgradeProgress(""));
+          if (isTaskUpgradeInProgress) {
+            displaySuccessSnackBar(t("WorkSpace.NodeUpgradeSuccessfull"));
+            dispatch(setIsTaskUpgradeInProgress(false));
+            getWorkspaceDetailsApi();
+          }
         }
-    )
+      },
+    });
     const historyParamId = searchParams?.get(HISTORY);
     const expandParamLabel = searchParams?.get(EXPAND);
     const taskInstanceId = searchParams?.get(ID);
@@ -1915,6 +1921,8 @@ const useWorkSpaceCanvas = () => {
     useEffect(() => {
       return () => {
           // do clean up dispatches here
+          dispatch(setIsTaskUpgradeInProgress(false));
+          dispatch(setBatchUpgradeProgress(""));  
           dispatch(cleanupWorkspaceManagementState());
           dispatch(cleanupWorkspaceState());
           dispatch(setAggregatorPanelDirty(false));
