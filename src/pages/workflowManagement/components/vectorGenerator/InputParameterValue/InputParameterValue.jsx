@@ -109,6 +109,7 @@ const InputParameterValue = (props) => {
   const setVectorGeneratorSource = props.setVectorGeneratorSource;
   const setInputMetaData = props.setInputMetaData;
   const paramterType = props.paramterType;
+  const paramNameIndex = parameterName + index;
   
   let isLastInput =
     props.vectorGeneratorSource[props.parameterName]?.values?.length - 1 ===
@@ -116,13 +117,28 @@ const InputParameterValue = (props) => {
   let hasOnlyOneInput =
     props.vectorGeneratorSource[props.parameterName]?.values?.length === 1;
   const hasValue = displayValue?.toString()?.length > 0;
+
+  const handleOnFocus = () => {
+    props.setInFoucusParam({
+      parameterName: parameterName,
+      index: index,
+      paramNameIndex: paramNameIndex,
+    });
+  }
+
+  // Determine if the parameter is not in focus
+  const isParamNotInFocus = parameterName !== props.inFoucusParam?.parameterName || paramNameIndex !== props.inFoucusParam?.paramNameIndex;
+
+  // Determine if errors should be shown
+  const shouldShowErrors = isParamNotInFocus;
+
   return (
     
     <div className={`${classes.parameterInputStyle} ${isBinding && parameterName!==EMPTY_VAL && parameterValuseErrors?.[parameterName]?.includes(
       index
     ) ? classes.invalidBindingCss : parameterValuseErrors?.[parameterName]?.includes(
       index
-    )&& parameterName !==EMPTY_VAL  && !props.isFocus ? classes.errorStyle: EMPTY_VALUE} ${ props.isCanvasLocked  || props.executionStatusFlag ? classes.vecReadOnly :""}` }
+    )&& parameterName !==EMPTY_VAL  && isParamNotInFocus ? classes.errorStyle: EMPTY_VALUE} ${ props.isCanvasLocked  || props.executionStatusFlag ? classes.vecReadOnly :""}` }
     >
       <Binding
         hasBinding={isBinding}
@@ -175,13 +191,12 @@ const InputParameterValue = (props) => {
           ) : (
             <HvInput
               id="vector-input"
-              onFocus={()=> props.setIsFocus(true)}
-        
+              onFocus={()=> handleOnFocus()}
               autoFocus={isLastInput && !hasValue && parameterName !==EMPTY_VAL  }
               style={{
                 borderColor: parameterValuseErrors?.[parameterName]?.includes(
                   index
-                )&& parameterName !==EMPTY_VAL  && !props.isFocus
+                )&& parameterName !==EMPTY_VAL  && shouldShowErrors
                   ? theme.colors.brand
                   : "",
                 width: 90,
@@ -189,7 +204,7 @@ const InputParameterValue = (props) => {
                   }`,
                 borderLeftColor: parameterValuseErrors?.[parameterName]?.includes(
                   index
-                ) && parameterName !==EMPTY_VAL  && !props.isFocus
+                ) && parameterName !==EMPTY_VAL  && shouldShowErrors
                 ? theme.colors.brand
                 : "",
               }}
@@ -209,7 +224,7 @@ const InputParameterValue = (props) => {
                       index,
                       BLUR,
                     );
-                  props.setIsFocus(false);
+                  props.setInFoucusParam({});
                 }
               }
               endAdornment={(hasOnlyOneInput && !props.isCanvasLocked)? <div></div>
@@ -230,11 +245,31 @@ const InputParameterValue = (props) => {
     </div>
   );
 };
+
 InputParameterValue.propTypes = {
   executionStatusFlag: PropTypes.bool,
   isCanvasLocked: PropTypes.bool,
-  isFocus: PropTypes.isFocus,
-  parameterValuseErrors: PropTypes.parameterValuseErrors
+  parameterValuseErrors: PropTypes.parameterValuseErrors,
+  parameterName: PropTypes.string,
+  index: PropTypes.number,
+  parameterValue: PropTypes.string,
+  displayValue: PropTypes.string,
+  isBinding: PropTypes.bool,
+  inputMetaData: PropTypes.object,
+  onParameterInputValueChange: PropTypes.func,
+  vectorGeneratorSource: PropTypes.object,
+  setVectorGeneratorSource: PropTypes.func,
+  setInputMetaData: PropTypes.func,
+  deleteDataBinding: PropTypes.func,
+  modelInput: PropTypes.object,
+  handleShowHideVectorGenerator: PropTypes.func,
+  onRemoveParameterInput: PropTypes.func,
+  isFormDirty: PropTypes.bool,
+  updateAllInputsValidations: PropTypes.func,
+  paramterType: PropTypes.string,
+  setIsFormDirty: PropTypes.func,
+  setInFoucusParam: PropTypes.func,
+  inFoucusParam: PropTypes.object,
 };
 
 export default React.memo(InputParameterValue);

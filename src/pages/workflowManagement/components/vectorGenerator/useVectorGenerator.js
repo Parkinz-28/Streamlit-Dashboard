@@ -6,7 +6,7 @@ import { INVALID_VECTORS, BINDING_UNIQUE_VECTOR_VALUE, UNDEFINED, VECTOR_VALUE_U
 import { taskExecutionStatus } from "@core/enums";
 import { isFloatNumber, isValidComplexNumber, getParsedValues, getRangeCheckError } from "@core/utilities/dataModelUtilities";
 import { setControlPanelStatus } from "@pages/workflowManagement/workspaceManagementSlice";
-import { getAliasesData, extractAliasKey, checkEmptyValidations, checkDuplicateValidations, getParameterVectors, getAllParametersNames, getNewParameters, isValidForm, getParameterErrorIfAny, removeFormError, dispalyNullIndicator, deleteAlias, sortVectorObject, areValuesEqual } from './vectorGeneratorUtil';
+import { getAliasesData, extractAliasKey, getParameterVectors, getAllParametersNames, getNewParameters, isValidForm, dispalyNullIndicator, deleteAlias, sortVectorObject, areValuesEqual } from './vectorGeneratorUtil';
 import useConfirmationService from "@core/utilities/useConfirmationService";
 import { extractAliasName, hasBinding } from "@core/utilities/metaDataUtilities";
 import metaDataService from "@core/utilities/metaDataService";
@@ -186,6 +186,7 @@ const useVectorGenerator = (props) => {
         parameterValues?.values?.push('');
         setVectorGeneratorSource((prevState) => { return { ...prevState, [parameterName]: parameterValues } })
         setIsFormDirty(true);
+        validateForm();
     }
 
     const onRemoveParameterInput = (parameterName, index) => {
@@ -419,29 +420,6 @@ const useVectorGenerator = (props) => {
         return duplicateIndexes;
     }
 
-    const validateInput = (parameterValues, parameterName) => {
-        setIsFormDirty(true);
-        setparameterValuseErrors({ ...parameterValuseErrors, [parameterName]: [] })
-        const ErrorMessage = getParameterErrorIfAny(parameterValues);
-        switch (ErrorMessage) {
-            case INVALID_INPUT:
-                const emptyPrameters = checkEmptyValidations(parameterValues);
-                setparameterValuseErrors({ ...parameterValuseErrors, [parameterName]: emptyPrameters })
-                break;
-            case VECTOR_VALUE_UNIQUE:
-                const errorIndexs = checkDuplicateValidations(parameterValues);
-                setparameterValuseErrors({ ...parameterValuseErrors, [parameterName]: errorIndexs })
-                break;
-
-        }
-        if (ErrorMessage) {
-            setFormErrors({ ...formErrors, [parameterName]: ErrorMessage });
-            return;
-        }
-        else {
-            setFormErrors({ ...removeFormError(formErrors, parameterName) });
-        }
-    }
     const hasAnyInvalidPrameters = (vectorgeneratorSource) => {
         const result = Object.keys(vectorgeneratorSource).find((key) => key === UNDEFINED)
         return result?.length > 0;
@@ -480,7 +458,6 @@ const useVectorGenerator = (props) => {
         vectorValues,
         formErrors,
         setVectorGeneratorSource,
-        validateInput,
         validateForm,
         hasAnyNulls,
         deleteDataBinding,
