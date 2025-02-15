@@ -9,6 +9,7 @@ import {
   HvDropdown,
   HvTypography,
   theme,
+  HvTooltip,
 } from "@hitachivantara/uikit-react-core";
 import { css } from '@emotion/css';
 import { GET_TASK_LIST } from "@core/services/dataService/workSpace/queries";
@@ -41,7 +42,9 @@ const styling = {
   }),
   taskIconLabelDiv: css({
     height: '32px',
-    margin: '0px'
+    margin: '0px',
+    display: 'flex',
+    alignItems: 'center'
   })
 };
 
@@ -100,7 +103,9 @@ function SourcesSection({
         mainTaskId: instance.taskId,
         selected: false,
         taskName: task.task_name,
-        station: instance.station
+        station: instance.station,
+        disabled: instance?.is_circular_ref_node,
+        isCircularRefNode: instance?.is_circular_ref_node
       }))
     })).sort((a, b) => a.label.localeCompare(b.label));
 
@@ -133,13 +138,18 @@ function SourcesSection({
         ...taskInstance,
         selected: selectedTaskInstances.some((selectedTaskInstance => selectedTaskInstance.taskInstanceId === taskInstance.taskInstanceId)),
         label: (
-          <HvGrid container alignItems="center" className={styling.taskIconLabelDiv}>
-            { taskInstance?.station !== undefined && taskInstance?.station !== NO_TAG && (
-                <HvTypography className={styling.stationDisplay} variant="caption2">{taskInstance?.station}</HvTypography>
-              )
+          <HvTooltip title={
+             <HvTypography>{taskInstance?.isCircularRefNode ? t("Global.CircularReferenceDetectedTaskInstance") : taskInstance.taskInstanceName } </HvTypography>
             }
-            <HvTypography className={styling.taskInputLabel}> {taskInstance.taskInstanceName} </HvTypography>
-          </HvGrid>
+          >
+            <div className={styling.taskIconLabelDiv}>
+              { taskInstance?.station !== undefined && taskInstance?.station !== NO_TAG && (
+                  <HvTypography className={styling.stationDisplay} variant="caption2"> {taskInstance?.station} </HvTypography>
+                )
+              }
+              <HvTypography className={styling.taskInputLabel}> {taskInstance.taskInstanceName} </HvTypography>
+            </div>
+          </HvTooltip>
         ),
         id:taskInstance.taskInstanceId,
       }
