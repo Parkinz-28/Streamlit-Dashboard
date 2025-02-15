@@ -2,11 +2,13 @@ import React from 'react';
 import { ICONS } from "@assets/icons/icons";
 import { css } from "@emotion/css";
 import PropTypes from "prop-types";
-import { HvOverflowTooltip, HvTypography, theme } from "@hitachivantara/uikit-react-core";
+import { HvOverflowTooltip, HvTooltip, HvTypography, theme } from "@hitachivantara/uikit-react-core";
 import { integratorStatus, taskNodeTypes } from "@core/enums";
 import { NO_TAG,   MARK_SUCCESS } from "@core/constants";
+import { useTranslation } from "react-i18next";
 
 const TaskControlIcon = ({ Status, label, type, disabledTask, id ,station}) => {
+    const { t } = useTranslation();
     const styles = {
         // latestStatus
         greenNodeStyle: css({
@@ -100,37 +102,45 @@ const TaskControlIcon = ({ Status, label, type, disabledTask, id ,station}) => {
     const nodeExcutionStyle = `${(status === integratorStatus.Outdated || status === integratorStatus.Available || status === integratorStatus.NotAvailable) ?
         classes.darkGreyStyle :
         latestStatusStyle}`;
-
+    const isDisabled = disabledTask ? classes.disablingText : ""
     return (
-        <div className={classes.parentBox}>
-            <span
-                className={`${Status === MARK_SUCCESS
-                        ? classes.blueNodeStyle
-                        : nodeExcutionStyle
-                    } ${disabledTask ? classes.disablingText : ""}`}
-            > </span>
-                <span className={classes.inputIcon}>
-                    {
-                        <img
-                            alt=""
-                            src={
-                                type === taskNodeTypes.integrator
-                                    ? ICONS.INTEGRATERNODES
-                                    : ICONS.COMPUTINGTASK
-                            }
-                            className={classes.allInputIcon}
-                        />
-                    }
-                </span>
-                <span>
-                    {station !== NO_TAG  && station !== undefined && <HvTypography className= {classes.stationDisplay}>  {station}</HvTypography>}     
-                </span>
-                <HvOverflowTooltip
-                    data = {label}
-                    className={`${classes.taskInputLabel} taskNameLabel`}
-                >
-                </HvOverflowTooltip>
-        </div>
+
+        <HvTooltip title={disabledTask ? t("Global.CircularReferenceDetectedTaskInstance") : ''}>
+            <div className={classes.parentBox}>
+                <span
+                    className={`${Status === MARK_SUCCESS
+                            ? classes.blueNodeStyle
+                            : nodeExcutionStyle
+                        } ${isDisabled}`}
+                > </span>
+                    <span className={`${classes.inputIcon} ${isDisabled}`}>
+                        {
+                            <img
+                                alt=""
+                                src={
+                                    type === taskNodeTypes.integrator
+                                        ? ICONS.INTEGRATERNODES
+                                        : ICONS.COMPUTINGTASK
+                                }
+                                className={classes.allInputIcon}
+                            />
+                        }
+                    </span>
+                    <span className={isDisabled}>
+                        {station !== NO_TAG  && station !== undefined && <HvTypography className= {classes.stationDisplay}>  {station}</HvTypography>}     
+                    </span>
+                    {!disabledTask ? (
+                        <HvOverflowTooltip
+                        data={label}
+                        className={`${classes.taskInputLabel} taskNameLabel`}
+                        ></HvOverflowTooltip>
+                    ) : (
+                        <HvTypography className={`${classes.taskInputLabel} ${isDisabled}`}>
+                            {label}
+                        </HvTypography>
+                    )}
+            </div>
+        </HvTooltip>
     );
 };
 

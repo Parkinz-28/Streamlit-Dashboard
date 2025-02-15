@@ -141,7 +141,7 @@ const useDataBinding = (props) => {
         tableId: arr?.table_id,
         selected: selectedTaskId === arr.node_id,
         aggregatorInstanceId: arr?.aggregator_instance_id,
-        node_icon: arr?.task?.node_icons,
+        node_icon: arr?.task?.node_icons
       }));
   
     if (filteredSuggestions?.length) {

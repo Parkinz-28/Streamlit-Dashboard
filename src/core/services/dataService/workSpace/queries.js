@@ -544,6 +544,7 @@ export const GET_NODE_SELECTOR_BINDING_OPTIONS = gql`query fn_get_node_selector_
     node_type
     station_name
     param_for_data_binding
+    is_circular_ref_node
   }
 }`;
 

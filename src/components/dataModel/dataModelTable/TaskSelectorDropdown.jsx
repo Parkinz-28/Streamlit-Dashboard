@@ -162,10 +162,12 @@ function TaskSelectorDropdown({nodeSelectorFilter, parameterKey, groupKey, param
                 id={ option.node_id }
                 station={option.station_name}
                 Status = { option.node_status }
+                disabledTask = {option.is_circular_ref_node}
               />
             ),
             selected:
-              option.node_id.toString() === selectedNodeId?.toString()
+              option.node_id.toString() === selectedNodeId?.toString(),
+              disabled: option.is_circular_ref_node
           };
         })}
         onChange={onTaskNodeSelection}

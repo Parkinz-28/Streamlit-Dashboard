@@ -119,8 +119,7 @@ const DataBindingView = (props) => {
 
   const suggestionData = (suggestionList) => {
     return suggestionList.map((arr) => {
-        let isDisabled =
-          arr?.status === taskExecutionStatus.Uninitialized 
+        let isDisabled = arr?.status === taskExecutionStatus.Uninitialized
         return {
           id: arr.id,
           label: (
