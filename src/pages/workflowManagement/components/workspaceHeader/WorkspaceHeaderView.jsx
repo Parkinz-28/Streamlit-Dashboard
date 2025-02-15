@@ -312,6 +312,7 @@ const WorkspaceHeaderView = (props) => {
     showTemplatePopup,
     openPublishDialog,
     handlePublishDialog,
+    handleClosePublishDialog,
     loader,
     setLoader,
     navigateToLandingPage,
@@ -701,10 +702,7 @@ const WorkspaceHeaderView = (props) => {
         />
       }
       { showVersionPopup &&
-        <NewVersionPopup
-          closAggregatorPanel={props.closAggregatorPanel}
-          isAggregatorPanelOpen={props.isAggregatorPanelOpen}
-        />
+        <NewVersionPopup />
       }    
       {openSaveTemplatePopup && (
         <SaveTemplatePopup
@@ -724,7 +722,7 @@ const WorkspaceHeaderView = (props) => {
       {openPublishDialog && (
         <PublishDialogView
           openPublishDialog={openPublishDialog}
-          closeDialog={handlePublishDialog}
+          closeDialog={handleClosePublishDialog}
           setLoader={setLoader}
         />
       )}

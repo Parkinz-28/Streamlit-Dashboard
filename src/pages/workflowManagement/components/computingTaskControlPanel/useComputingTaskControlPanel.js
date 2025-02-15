@@ -28,6 +28,8 @@ import metaDataService from "@core/utilities/metaDataService";
 import useDataProcessing from "../../../../customHooks/useDataProcessing";
 import useCanvasLocked from "@customHooks/useCanvasLocked";
 import useReCalculate from "@customHooks/useReCalculate";
+import { requestAction } from "@core/utilities/blockableActions/blockableActionsService";
+import { setControlPanelDirty } from "../store/workspaceSlice";
 
 const useComputingTaskControlPanel = (props) => {
   const { t } = useTranslation();
@@ -62,7 +64,6 @@ const useComputingTaskControlPanel = (props) => {
   const general_inputs = useSelector((state) => state.workspaceStore.canvas.selectedNode?.Input?.Input_jsonb?.general_inputs);
   const sipl_and_lipl_inputs = useSelector((state) => state.workspaceStore.canvas.selectedNode?.Input?.Input_jsonb?.sipl_and_lipl_inputs);
   const initValues = useSelector((state) => state.workspaceStore.canvas.selectedNode.Input.initInputValues);
-  const isDirty = useSelector((state) => state.workspaceStore.canvas?.selectedNode?.Input.IsInputDirty);
   const { resolve } = metaDataService(inputMetaDataDetails);
 
   const getNodeDetails = createSelector((state)=> state.workspaceStore.canvas.selectedNode?.nodeDetails,(nodeDetails)=> ({
@@ -362,18 +363,14 @@ const useComputingTaskControlPanel = (props) => {
   }
 
   const handlePanelClose = () => {
-    if (isDirty === true && !isCanvasLocked) {
-      props.handleConfirmationModal();
-      setDisplayPanel(true);
-    }
-    else {
+    removeAllSelection();
+    requestAction(() => {
       setDisplayPanel(false);
       setPanelToggle(false);
       setSearchParams({});
       dispatch(controlPanelClose());
       dispatch(setSelectedNodeDetails({}));
-    }
-    removeAllSelection()
+    });
   }
 
   const handleShowHideVectorGenerator = (showVectorGeneratorBindingPopUp) => {
@@ -496,6 +493,13 @@ const useComputingTaskControlPanel = (props) => {
   const autoBindClickHandler = () =>{
     dispatch(displayAutoBind({ includeAutoSaveDraft: true }))
   }
+
+  // cleanup
+  useEffect(() => {
+    return () => {
+      dispatch(setControlPanelDirty(false));
+    }
+  }, []);
 
   return {
     isPublished,

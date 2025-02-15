@@ -149,7 +149,6 @@ export const EMPTY_VECTOR_VALUES =
 export const MAX_TEXT_LIMIT = 1000;
 
 
-export const DROPDOWN_VERSION = "dropDownVersion";
 export const SIPL = "SIPL";
 export const LIPL = "LIPL";
 export const currentSharingParamkeys = [
@@ -311,7 +310,7 @@ export const MANDATORY_PARAMETER_ARRESTER = [UC, CCOV];
 export const SOURCE_NODE_UNDEFINED_MSG =
   "Source not found";
 export const ON_CANCEL_CONFIMATION_MESSAGE = "Global.OnCancelConfimationMessage";
-export const CONFIRMATION = "Confirmation";
+export const DISCARD_CHANGES = "Discard Changes?";
 
 
 export const ARRESTERTYPE = "ArresterType";

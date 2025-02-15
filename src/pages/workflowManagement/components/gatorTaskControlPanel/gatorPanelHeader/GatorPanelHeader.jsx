@@ -31,7 +31,7 @@ import ExportGatorTableToExcel from "../dialog/ExportGatorTableToExcel";
 import PanelHeaderDetails from "./components/PanelHeaderDetails";
 import AutoBindAndFormulas from "./components/AutoBindAndFormulas";
 import ReleaseNotesView from "@pages/workflowManagement/components/gatorTaskControlPanel/dialog/PublishModel/ReleaseNotesView"
-import { setIsAddOrDeleteCol, openAddEditColumn } from '@pages/workflowManagement/components/gatorTaskControlPanel/store/gatorSlice';
+import { openAddEditColumn } from '@pages/workflowManagement/components/gatorTaskControlPanel/store/gatorSlice';
 import { setOpenTaskHistoryView } from "@components/HistoryDialog/store/projectHistorySlice";
 import { controlPanelClose, setSelectedNodeDetails} from "@pages/workflowManagement/components/store/workspaceSlice";
 import { useSearchParams } from 'react-router-dom';
@@ -43,6 +43,7 @@ import { css } from '@emotion/css';
 import useConfirmationService from "@core/utilities/useConfirmationService";
 import { defaultAppStyles } from "@core/themes/defaultAppStyles";
 import useSnackBarService from "@core/utilities/useSnackBarService";
+import { requestAction } from '@core/utilities/blockableActions/blockableActionsService';
 
 const styles = {
   panelHeader: css({
@@ -146,27 +147,27 @@ const styles = {
 };
 
 function GatorPanelHeader({
-isLoading,
-unEditable,
-readOnly,
-isPublished,
-toggleEdit,
-studyName,
-studyId,
-pulledStatus,
-showVersion,
-isPublishedOutdated,
-releaseStatus,
-handleExpandPanel,
-autoBindClickHandler,
-panelToggle, 
-setPanelToggle,
-handleConfirmationModal,
-updateModifiedTag,
-resetAggregatorTable,
-searchTerm,
-setSearchTerm,
-blocker
+  isLoading,
+  unEditable,
+  readOnly,
+  isPublished,
+  toggleEdit,
+  studyName,
+  studyId,
+  pulledStatus,
+  showVersion,
+  isPublishedOutdated,
+  releaseStatus,
+  handleExpandPanel,
+  autoBindClickHandler,
+  panelToggle, 
+  setPanelToggle,
+  updateModifiedTag,
+  resetAggregatorTable,
+  searchTerm,
+  setSearchTerm,
+  navigationBlocker,
+  actionBlocker,
 }) {
   const { t } = useTranslation();
   const classes = styles;
@@ -175,13 +176,11 @@ blocker
   const appStyles = defaultAppStyles;
   const isInputsHasAnyValidationErrors = useSelector(state => state.gatorStore.isInputsHasAnyValidationErrors);
   const selectedTaskNodeDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.nodeDetails);
-  const workspaceOutdated = useSelector((store) => store.workspaceStore.workspaceOutdated);
   const aggInstanceId = selectedTaskNodeDetails?.data?.aggregator_instance_id;
   const tableId = selectedTaskNodeDetails?.data?.tableId;
   const pulledVersion = useSelector((state) => state.gatorStore.gatorPulledWorkspaceVersion);
   const [getPulledData] = useMutation(COPY_DATA_MASTER_TO_LOCAL);
-  const [integratorUpgrade] = useMutation(WORKSPACE_INTEGRATORS_UPGRADE)
-  const isAggregatorPanelDirty = useSelector((state) => state.gatorStore.IsAggreInputDirty);
+  const [integratorUpgrade] = useMutation(WORKSPACE_INTEGRATORS_UPGRADE);
   const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
   const isProjectArchived = useSelector(store => store.workspaceStore.selectedProject?.projectStatus) === ARCHIVED;
   const dataModelNotEditable = useSelector((state) => state.gatorStore.additionalConfData?.dataModelNotEditable);
@@ -239,13 +238,19 @@ blocker
   useEffect(() => {getModifiedStatus()}, [readOnly || updateModifiedTag]);
 
   useEffect(() => {
-    if (blocker.state === "blocked") {
-      displaySaveConfirmation({
-        message: t("SnackBar.StandardizeGatorConfirmationPopup"), onSubmitCallBackFn: () => { handleDiscardConfirmation() }, onSaveCallBackFn: handleSaveConfirmation,
-        onCloseCallBackFn: () => { blocker.reset() }
-      })
-    }
-  }, [blocker.state]);
+    let triggeredBlocker;
+    if (navigationBlocker.state === 'blocked') { triggeredBlocker = navigationBlocker; }
+    if (actionBlocker.state === 'blocked') { triggeredBlocker = actionBlocker; }
+    if (!triggeredBlocker) { return; }
+
+    displaySaveConfirmation({
+      titleId: t("ControlPanel.SaveDraft"),
+      message: t("SnackBar.StandardizeConfirmationPopup"), 
+      onSubmitCallBackFn: () => { triggeredBlocker.proceed() }, 
+      onSaveCallBackFn: async () => { await handleSaveConfirmation(triggeredBlocker) },
+      onCloseCallBackFn: () => { triggeredBlocker.reset() }
+    });
+  }, [actionBlocker.state, navigationBlocker.state]);
 
   // helper fn that checks data returned by query to see if data model is modified or not
   const isModifiedDataModel = () => {
@@ -338,15 +343,11 @@ blocker
   }
 
   const handlePanelClose = () => {
-    if (isAggregatorPanelDirty === true && !workspaceOutdated) {
-      handleConfirmationModal();
-      dispatch(setIsAddOrDeleteCol(false));
-    }
-    else {
+    requestAction(() => {
       dispatch(controlPanelClose());
       dispatch(setSelectedNodeDetails({}));
-      setSearchParams({})
-    }
+      setSearchParams({});
+    });
   }
   
 
@@ -401,21 +402,16 @@ blocker
     return isViewerRole ? renderIfViewer : !isProjectArchived && renderDropdown();
   };
 
-  const handleSaveConfirmation = async () => {
+  const handleSaveConfirmation = async (blocker) => {
     try {
       await toggleEdit(false);
-      if (blocker.state === "blocked") {
-        blocker.proceed()
-      }
+      blocker.proceed();
     } catch (error) {
       // Added this if the Save fails
       displayErrorSnackBar(t("SnackBar.failedSaveDraftMessage"));
+      throw new Error(error);
     }
   };
-
-  const handleDiscardConfirmation = () => {
-    blocker.proceed();
-  }
 
   return(
     <HvContainer className={classes.panelHeader}>
@@ -695,12 +691,16 @@ GatorPanelHeader.propTypes = {
   setPanelToggle: PropTypes.func,
   handleExpandPanel: PropTypes.func,
   autoBindClickHandler: PropTypes.func,
-  handleConfirmationModal: PropTypes.func,
   resetAggregatorTable: PropTypes.func,
   updateModifiedTag: PropTypes.bool,
   searchTerm: PropTypes.string,
   setSearchTerm: PropTypes.func,
-  blocker: PropTypes.shape({
+  navigationBlocker: PropTypes.shape({
+    state: PropTypes.string,
+    proceed: PropTypes.func,
+    reset: PropTypes.func
+  }),
+  actionBlocker: PropTypes.shape({
     state: PropTypes.string,
     proceed: PropTypes.func,
     reset: PropTypes.func

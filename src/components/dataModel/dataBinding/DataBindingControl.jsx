@@ -14,7 +14,6 @@ import PropTypes from "prop-types";
 import styles from "./styles";
 import { AGGREGATOR, CONTROL_PANEL_ID,ID } from "@core/constants";
 import {
-  setAggregatorPanelDirty,
   updatedBindingValueInControlPanel,
   removeBindingValueInControlPanel,
 } from "@pages/workflowManagement/components/store/workspaceSlice";
@@ -72,7 +71,6 @@ const DataBindingControl = ({
     sourceParamUnitValue,
     sourceNodeId,
     sourceParamterOrigin,
-    setButtonLoader,
     sourceParameterName
   ) => {
     const nodeData = {
@@ -122,9 +120,6 @@ const DataBindingControl = ({
   };
 
   const onDeleteBindingHandler = () => {
-    if (taskType === AGGREGATOR[1]) {
-      dispatch(setAggregatorPanelDirty(true));
-    }
     dispatch(
       removeBindingValueInControlPanel({
         groupKey: groupKey,

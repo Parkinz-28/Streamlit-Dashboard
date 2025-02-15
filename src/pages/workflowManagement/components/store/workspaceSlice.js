@@ -80,7 +80,6 @@ const initialState = {
   majorVersion: null,
   workspaceId: null,
   isPublished: false,
-  confirmtionModalPopup: null,
   stationData:[],
   canvas: {
     workSpace: getDefaultWorkspace(),
@@ -91,13 +90,10 @@ const initialState = {
       textValue: "",
     },
   },
-  setNavigationNode: {},
-  setAggrigatorPannelState:null,
   selectedNodeId:"",
   nodeDeleted:false,
   arresterError: false,
   showVectorGenerator: false,
-  saveDraftStatus: false,
   isProjectConfigClicked: false,
   currentProjectStatus: '',
   openOutdatedContextPopup: false,
@@ -236,9 +232,6 @@ export const workspaceSlice = createSlice({
     },
     setControlPanelDirty: (state, action) => {
       state.canvas.selectedNode.Input.IsInputDirty = action.payload;
-    },
-    setAggregatorPanelDirty: (state, action) => {
-      state.canvas.selectedNode.Input.isAggregatorPanelDirty = action.payload;
     },
     setBannerPageDirty: (state, action) => {
       state.IsBannerSettingDirty = action.payload;
@@ -613,9 +606,6 @@ export const workspaceSlice = createSlice({
     setInitialNodesData: (state, action) => {
       state.canvas.workSpace.Nodes = action.payload;
     },
-    confirmtionModalPopup: (state, action) => {
-      state.confirmtionModalPopup = action.payload;
-    },
     updateIsPublished: (state, action) => {
       state.isPublished = action.payload;
     },
@@ -625,20 +615,11 @@ export const workspaceSlice = createSlice({
       state.canvas.selectedNode.Input.isInputsHasAnyValidationErrors =
         hasAnyError;
     },
-    updateNavigationNodeDetails: (state, action) => {
-      state.setNavigationNode = action.payload;
-    },
-    setAggrigatorPannelState: (state, action) => {
-      state.setAggrigatorPannelState = action.payload;
-    },
     setselectedNodeId:(state,action)=>{
       state.selectedNodeId=action.payload;
     },
     setnodeDeleted:(state,action)=>{
       state.nodeDeleted=action.payload;
-    },
-    callSaveDraft: (state, action) => {
-      state.saveDraftStatus= !state.saveDraftStatus;
     },
     projectConfigClickHandle: (state, action) => {
       state.isProjectConfigClicked = action.payload;
@@ -736,7 +717,6 @@ export const {
   setSelectedNodeDetails,
   updateTaskDetails,
   setControlPanelDirty,
-  setAggregatorPanelDirty,
   setBannerPageDirty,
   updateControlPanelValues,
   updatedBindingValueInControlPanel,
@@ -755,18 +735,14 @@ export const {
   updateVectorDetailsInInput,
   addingNodeToWorkspace,
   setInitialNodesData,
-  confirmtionModalPopup,
   removingNodeInWorkspace,
   updateIsPublished,
-  setAggrigatorPannelState,
   checkErrorOnSaveDraft,
-  updateNavigationNodeDetails,
   setselectedNodeId,
   setnodeDeleted,
   setArresterError,
   addRule,
   removeRule,
-  callSaveDraft,
   projectConfigClickHandle,
   getCurrentProjectStatus,
   setStationData,

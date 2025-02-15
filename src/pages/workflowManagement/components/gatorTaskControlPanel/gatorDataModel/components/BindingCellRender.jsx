@@ -13,8 +13,7 @@ import {
 import { convertBindingValueToString, sourceNodeDetails } from "@core/utilities/misc";
 import { getAliasesData } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
 import { useSearchParams } from 'react-router-dom';
-import { setSelectedNodeDetails,setControlPanelDirty } from "@pages/workflowManagement/components/store/workspaceSlice";
-import { setAggregatorPanelDirty } from "@pages/workflowManagement/components/gatorTaskControlPanel/store/gatorSlice";
+import { setSelectedNodeDetails } from "@pages/workflowManagement/components/store/workspaceSlice";
 import useConfirmationService from "@core/utilities/useConfirmationService";
 import { useSelector, useDispatch } from 'react-redux';
 import useSelectorRef from "@core/utilities/useSelectorRef";
@@ -119,8 +118,6 @@ function BindingCellRender({
         id: selectedNodeData?.data?.id
     });
     dispatch(setSelectedNodeDetails(selectedNodeData));
-    dispatch(setAggregatorPanelDirty(false));
-    dispatch(setControlPanelDirty(false));
   };
 
   const handleBindValueNavigation = (e, item) => {

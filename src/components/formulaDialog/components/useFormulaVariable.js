@@ -20,6 +20,7 @@ import {
 import { setAggregatorPanelDirty } from "@pages/workflowManagement/components/gatorTaskControlPanel/store/gatorSlice";
 import useConfirmationService from "@core/utilities/useConfirmationService";
 import { extractAliasName, wrapAlias } from "@core/utilities/metaDataUtilities";
+import { requestAction } from "@core/utilities/blockableActions/blockableActionsService";
 
 const useFormulaVariable = (props) => {
   const { displayDefaultConfirmation } = useConfirmationService();
@@ -45,7 +46,6 @@ const useFormulaVariable = (props) => {
     };
   });
   const workSpaceNodes = useSelector((state) => state.workspaceStore.canvas.workSpace.Nodes);
-  const isAggregatorDirty = useSelector((state) => state.gatorStore?.IsAggreInputDirty);
 
 
   useEffect(() => {
@@ -241,12 +241,15 @@ const useFormulaVariable = (props) => {
       aliaseData?.sourceNodeId,
       workSpaceNodes
     );
-    if (isAggregatorDirty || props.isFormulaWindowDirty) {
+    if (isSourceNodeUndefined) {
+     return displayErrorSnackBar(t("SnackBar.SourceIsMissingErrorMsg"));
+    }
+    if (props.isFormulaWindowDirty) {
       displayDefaultConfirmation({ message: "Global.NavigationWarningMsg", onSubmitCallBackFn:() => { closingFormulaPopup();} })
-    } else if (isSourceNodeUndefined) {
-      displayErrorSnackBar(t("SnackBar.SourceIsMissingErrorMsg"));
     } else {
-      closingFormulaPopup();
+      requestAction(() => {
+        closingFormulaPopup();
+      });
     }
   };
 
