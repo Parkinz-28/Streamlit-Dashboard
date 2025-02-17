@@ -398,80 +398,75 @@ export const updateVectorSizeValidationError = (InputGroups, selectedNode, flatJ
         })
 }
 
-export const getValidatableObj = (paramObject, valueKey,initParamObject) => {
-  return { ...paramObject, value: initParamObject[valueKey], isBinding: initParamObject.isBinding, isFormulaGenerated: initParamObject.isFormulaGenerated};
-}
-const getMMntValidatableObj = (paramObject, initParamObject) => {
-  const { tolPctMax, tolPctMin, value, isBinding, isFormulaGenerated } = initParamObject;
+export const getValidatableObj = (paramObject, valueKey, initParamObject) => {
+  const { tolPctMax, tolPctMin, isBinding, isFormulaGenerated } = initParamObject;
   const { tolPctMax: paramTolPctMax, tolPctMin: paramTolPctMin } = paramObject;
-  return {
+  const baseObj = {
     ...paramObject.value,
-    tolPctMax,
-    tolPctMin,
-    tolMaxValidationRules: paramTolPctMax?.validation_rules,
-    tolMinValidationRules: paramTolPctMin?.validation_rules,
-    value,
-    value_type: paramTolPctMax?.value_type,
-    isBinding,
-    isFormulaGenerated
+    value: initParamObject[valueKey],
+    isBinding: isBinding,
+    isFormulaGenerated: isFormulaGenerated
   };
-};
-const resolveValidatableObjValue = (validatableObj, initParamObject, resolve, selectedNode, parameterKey) => {
-  if (validatableObj?.isBinding) {
-    validatableObj.value = resolve(initParamObject.value);
-  }
-  if (validatableObj?.isFormulaGenerated) {
-    validatableObj.value = parseFloat(selectedNode?.InputMetadata?.formulas[parameterKey]?.value);
-  }
-};
 
-const getErrors = (selectedNode, validatableObj, isVectorValidationRequired, isAggregator, allCanvasNodes, initParamObject, isTSENode) => {
-  const { resolve } = metaDataService(selectedNode.InputMetadata);
-  return getValidationRuleErrors(
-    selectedNode,
-    validatableObj,
-    isVectorValidationRequired,
-    isAggregator,
-    allCanvasNodes && validatableObj?.isBinding && isSourceNodeAvailable(resolve(initParamObject.value, { resolveKey: SOURCENODEID }), allCanvasNodes),
-    isTSENode
-  );
-};
-
-const handleDimensionErrors = (paramObject, errors) => {
-  if (paramObject?.hasOwnProperty(MODEL_KEYS.Errors) && paramObject[MODEL_KEYS.Errors].includes(ERRORS_MESSAGES[messageKeys.DimensionMismatch])) {
-    errors = [...errors, ERRORS_MESSAGES[messageKeys.DimensionMismatch]];
+  if (tolPctMax !== undefined && tolPctMin !== undefined) {
+    return {
+      ...baseObj,
+      tolPctMax,
+      tolPctMin,
+      tolMaxValidationRules: paramTolPctMax?.validation_rules,
+      tolMinValidationRules: paramTolPctMin?.validation_rules,
+      value: initParamObject.value,
+      value_type: paramTolPctMax?.value_type
+    };
   }
-  return errors;
+  return baseObj;
 };
-
-const updateParamObjectErrors = (paramObject, errors, selectedNode) => {
-  if (errors?.length) {
-    paramObject["errors"] = [...errors];
-    selectedNode.Input.isInputsHasAnyValidationErrors = true;
-  } else {
-    delete paramObject[MODEL_KEYS.Errors];
-    if (!anyParameterHasErrors(selectedNode.Input.Input_jsonb)) {
-      selectedNode.Input.isInputsHasAnyValidationErrors = false;
-    }
-  }
-};
-
 export const handleErrors = (paramObject, valueKey, selectedNode, parameterKey, initParamObject, allCanvasNodes) => {
   const { resolve } = metaDataService(selectedNode.InputMetadata);
-  let errors;
-  const isVectorValidationRequired = isDimensionsAllowed(selectedNode?.additional_configuration);
-  if (selectedNode?.nodeDetails) {
-    const isAggregator = selectedNode?.nodeDetails?.data?.taskType?.toString() === AGGREGATOR[1];
-    const isTSENode = selectedNode?.additional_configuration?.ControlPanelType === TSE_CONTROL_PANEL;
+    let errors;
+    const isVectorValidationRequired = isDimensionsAllowed(selectedNode?.additional_configuration);
+    if(selectedNode?.nodeDetails){
+        const isAggregator = selectedNode?.nodeDetails?.data?.taskType?.toString() === AGGREGATOR[1];
+        const isTSENode = selectedNode?.additional_configuration?.ControlPanelType   === TSE_CONTROL_PANEL;
+    const hasAnyDimensionErrors =
+        paramObject?.hasOwnProperty(MODEL_KEYS.Errors) &&
+        paramObject[MODEL_KEYS.Errors].includes(
+            ERRORS_MESSAGES[messageKeys.DimensionMismatch]
+        );
+        
+    const validatableObj = getValidatableObj(paramObject, valueKey,initParamObject);
+    if (validatableObj?.isBinding) {
+        validatableObj.value = resolve(initParamObject.value)
+    }
+    if (validatableObj?.isFormulaGenerated){
+        validatableObj.value = parseFloat(selectedNode?.InputMetadata?.formulas[parameterKey]?.value)
+    }
 
-    const validatableObj = paramObject.tolPctMax ? getMMntValidatableObj(paramObject, initParamObject) : getValidatableObj(paramObject[valueKey], valueKey, initParamObject);
-    resolveValidatableObjValue(validatableObj, initParamObject, resolve, selectedNode, parameterKey);
-
-    errors = getErrors(selectedNode, validatableObj, isVectorValidationRequired, isAggregator, allCanvasNodes, initParamObject, isTSENode);
-    errors = handleDimensionErrors(paramObject, errors);
-    updateParamObjectErrors(paramObject, errors, selectedNode);
-  }
-};
+    errors = getValidationRuleErrors(
+      selectedNode,
+      validatableObj,
+      isVectorValidationRequired,
+      isAggregator,
+      allCanvasNodes && validatableObj?.isBinding && isSourceNodeAvailable(resolve(initParamObject.value, {resolveKey: SOURCENODEID}), allCanvasNodes),
+      isTSENode
+    );
+    
+    if (hasAnyDimensionErrors) {
+        errors = [...errors, ERRORS_MESSAGES[messageKeys.DimensionMismatch]];
+    }
+    if (errors?.length) {
+        paramObject["errors"] = [...errors];
+        selectedNode.Input.isInputsHasAnyValidationErrors = true;
+    } else {
+        delete paramObject[MODEL_KEYS.Errors];
+        if (
+            !anyParameterHasErrors(selectedNode.Input.Input_jsonb)
+        ) {
+            selectedNode.Input.isInputsHasAnyValidationErrors = false;
+        }
+    }
+    }
+}
 
 export const isSame=(object1, object2)=>{
   if(typeof object1 === OBJECT && typeof object2 !== OBJECT){
