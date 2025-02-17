@@ -271,10 +271,10 @@
     "TaskCopied": "Task copied from ",
     "AggregatorInclude": "Aggregator included in canvas creation",
     "TaskInclude": "Task included in canvas creation",
-    "AddedTasks": "Added task(s)",
+    "AddedTasks": "Added source(s)",
     "AddedParameters": "Added parameter(s)",
-    "DeletedTasks": "Deleted task(s)",
-    "DeletedParameters": "Deleted parameter(s)"
+    "DeletedTasks": "Removed source(s)",
+    "DeletedParameters": "Removed parameter(s)"
   },
   "DataBinding": {
     "BindingTitle": "Data Binding to ",
@@ -307,7 +307,7 @@
     "AddedAggregator": "Added aggregator",
     "DeletedAggregator": "Deleted aggregator",
     "UpgradedVersion": "{{name}} ",
-    "Instances": "( x{{instance}} instances ) ",
+    "Instances": "( x{{instance}}) ",
     "AddedAggregatorToCanvas": "Added (new)",
     "DeletedAggregatorFromCanvas": "Deleted (discontinued)",
     "Upgrade": "Upgraded tasks",
