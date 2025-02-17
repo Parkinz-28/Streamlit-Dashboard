@@ -372,24 +372,21 @@ const useWorkspaceHeader = (props) => {
 
 
   const bannerAction = () => {
-    if(workspaceOutdated){ 
-      dispatch(setOutdatePopup(true))
-     }
-     if(isContextOutdated){
-       dispatch(setOpenOutdatedContextPopup(true))
-     }
-     if(isTaskUpgradeInProgress){
-      cancelRequest({                     
-        variables:{
-            workspaceid: workSpaceId
-        }
-       }).catch(err => {
-          displayErrorSnackBar(t("SnackBar.NodeUpgradesFailed"));
-       });  
-     }
-     if(studyShortNameIntegratorUpgrade?.length > 0){
+    if (workspaceOutdated) {
+      dispatch(setOutdatePopup(true));
+    } else if (isContextOutdated) {
+      dispatch(setOpenOutdatedContextPopup(true));
+    } else if (isTaskUpgradeInProgress) {
+      cancelRequest({
+        variables: {
+          workspaceid: workSpaceId,
+        },
+      }).catch((err) => {
+        displayErrorSnackBar(t("SnackBar.NodeUpgradesFailed"));
+      });
+    } else if (studyShortNameIntegratorUpgrade?.length > 0) {
       handleIntegratorUpdate();
-     }
+    }
   }
 
   function handleIntegratorUpdate(){
