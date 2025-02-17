@@ -5,10 +5,7 @@ import { getToken } from "@core/services/authService/authService";
 import { SAVE_DRAFT_NEW_CALCULATION } from "@core/services/dataService/workSpace/mutations";
 import { formulaEvaluationWrapperRequest, postFormulaEvaluationRequest } from "@core/services/executionService/formulaEvaluationRequest";
 import useSnackBarService from "@core/utilities/useSnackBarService";
-import {
-  initiateCalculation,
-  setPossibleSources,
-} from "@pages/workflowManagement/components/store/workspaceSlice";
+import { initiateCalculation } from "@pages/workflowManagement/components/store/workspaceSlice";
 import { useDispatch, useSelector } from "react-redux";
 import useDataProcessing from "./useDataProcessing";
 import { useSearchParams } from "react-router-dom";
@@ -102,7 +99,6 @@ function useReCalculate(updatedAt) {
   const triggerCalculation = async (data) => {
     try {
       await handlePanelResponseData(data, null);
-      dispatch(setPossibleSources(data?.possible_sources));
       dispatch(initiateCalculation({ aliasError: false, triggerCalculate: true, setSearchParams: setSearchParams }));
     } catch (err) {}
   };

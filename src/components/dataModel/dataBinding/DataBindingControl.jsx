@@ -129,6 +129,9 @@ const DataBindingControl = ({
         valueToBeDeleted: extractAliasName(bindingItemData?.value?.value),
       })
     );
+    setBindingItemData({});
+    setSourceNodeName("");
+    setSourceNodeId("");
   };
 
   return (
