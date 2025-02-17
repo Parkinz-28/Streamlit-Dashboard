@@ -293,7 +293,7 @@ export const isVectorHasAllValidEntries = (item, isComplexAllowed, isVectorValid
 
 export const getRequiredError = (valueObj, errorRule) => {
   const value = valueObj.value;
-  if (value?.length === 0 || value == null || value == undefined || (value === EMPTY_VAL && valueObj.isBinding)) {
+  if (value?.length === 0 || value == null || value == "null" || value == undefined || (value === EMPTY_VAL && valueObj.isBinding)) {
     return [ERRORS_MESSAGES[errorRule.messageKey]];
   }
   return [];
