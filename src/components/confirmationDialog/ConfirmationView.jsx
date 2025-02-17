@@ -8,7 +8,7 @@ import {
   HvLoading
 } from "@hitachivantara/uikit-react-core";
 import { useTranslation } from "react-i18next";
-
+import { Save } from "@hitachivantara/uikit-react-icons";
 import { ICONS } from "@assets/icons/icons";
 import useConfirmation from "./useConfirmation";
 import styles from "./styles";
@@ -131,7 +131,7 @@ const ConfirmationView = () => {
       <HvDialogTitle
         id="alert-dialog-title"
         className={classes.titleStyle}
-        customIcon={<img alt="dialog-info" src={ICONS.INFO}></img>}
+        customIcon={variant === confirmationVariant.CanSave ? <Save /> : <img alt="dialog-info" src={ICONS.INFO}></img>}
       >
         {t(titleId)}
       </HvDialogTitle>
