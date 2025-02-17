@@ -67,7 +67,7 @@ function TaskSelectorDropdown({nodeSelectorFilter, parameterKey, groupKey, param
     // adding the fake option that will show the "Deleted source" text
     // user shouldn't actually be able to see this option in the option list dropdown, 
     // because we only expect this scenario to happen in blue nodes, where the parameter will be uneditable. 
-    return [...originalOptions, { node_label: 'Deleted source', node_id: selectedNodeId, disabled: true }];
+    return [...originalOptions, { node_label: t("ControlPanel.DeletedSource"), node_id: selectedNodeId, disabled: true }];
 
   }, [nodeSelectorBindingOptions, selectedNodeId]);
 

@@ -110,7 +110,7 @@ const InputTaskFileGroup = ({ source }) => {
   const renderAccordionLabel = (
     <>
       <HvCheckBox
-        label={source.node_name}
+        label={isSourceDeleted ? t("ControlPanel.DeletedSource") : source.node_name}
         onClick={(e) => accordianCheckboxHandler(e)}
         className={isSourceDeleted ? classes.inputRowLabelDeleted : classes.inputRowLabel}
         indeterminate={sourceFiles?.length > selectedSourceFiles.length && selectedSourceFiles.length > 0}

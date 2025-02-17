@@ -28,7 +28,7 @@ function Group(props) {
 
   const styling = styles;
   const isSourceDeleted = groupDetails?.displayName === DELETED_SOURCE;
-  const displayName = isSourceDeleted ? "Deleted Source" : groupDetails?.displayName;
+  const displayName = isSourceDeleted ? t("ControlPanel.DeletedSource") : groupDetails?.displayName;
 
   const displayParametersByGroup = () => {
     return filteredParameter?.map(([parameterKey, parameter]) => {

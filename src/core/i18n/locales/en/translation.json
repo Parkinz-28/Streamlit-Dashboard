@@ -412,7 +412,9 @@
     "AtLeastOneFileSelected": "At least one file needs to be selected.",
     "SaveDraft": "Save draft?",
     "DiscardChanges": "Discard changes?",
-    "Confirmation": "Confirmation"
+    "Confirmation": "Confirmation",
+    "DeletedSource": "Deleted Source",
+    "DeletedParameter": "Deleted Parameter"
   },
   "GatorModel": {
     "NoTableData": "No table data",
