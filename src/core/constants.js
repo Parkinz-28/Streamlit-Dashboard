@@ -215,7 +215,7 @@ export const EVENTS = [
   "click",
   "load",
 ];
-export const SESSION_EXPIRY_DURATION = 1;
+export const SESSION_EXPIRY_DURATION = 60;
 export const MINUTES_PER_HOUR = 60;
 export const MILLI_SECONDS = 1000;
 export const GENERAL_INPUTS = "general_inputs";
