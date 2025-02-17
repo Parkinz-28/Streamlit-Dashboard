@@ -40,6 +40,7 @@ function DropDownControl(props) {
       readOnly={readOnly || AccessType.readOnly}
       parameterDetails={parameterDetails}
       disabled={props?.isEnabled || !hasAccessPermission}
+      hasAccessPermission={hasAccessPermission}
     >
       <HvDropdownWrapper
         {...AccessData.inputPanelAccess}
