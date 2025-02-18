@@ -293,7 +293,7 @@ export const isVectorHasAllValidEntries = (item, isComplexAllowed, isVectorValid
 
 export const getRequiredError = (valueObj, errorRule) => {
   const value = valueObj.value;
-  if (value?.length === 0 || value == null || value == "null" || value == undefined || (value === EMPTY_VAL && valueObj.isBinding)) {
+  if (value?.length === 0 || value == null || value == undefined || (value === EMPTY_VAL && valueObj.isBinding)) {
     return [ERRORS_MESSAGES[errorRule.messageKey]];
   }
   return [];
@@ -428,127 +428,6 @@ const getNumberCheckError = (value, errorRule) => {
   return [];
 }
 
-const handleRequiredValidation = (value, errorRule) => {
-  let errors = [];
-  if (errorRule?.condition?.IsRequired) {
-    const Requirederror = getRequiredError({ value: value }, errorRule);
-    if (Requirederror.length > 0) {
-      errors.push(...Requirederror);
-    }
-  }
-  return errors;
-};
-
-const handleInputCheckValidation = (value, errorRule, isVectorValidationRequired, isTSENode, item, isAggregator) => {
-  let errors = [];
-  if ((isAggregator && item.value_type === CSV) || isTSENode) {
-    const InputCheckerrors = getInputCheckError(item, errorRule, isVectorValidationRequired, isTSENode);
-    if (InputCheckerrors.length > 0) {
-      InputCheckerrors.forEach(error => {
-        if (!errors.includes(error)) {
-          errors.push(error);
-        }
-      });
-    }
-  }
-  if (hasAnEntry(value) && value !== EMPTY_VAL) {
-    const InputCheckerrors = getInputCheckError({ value: value, value_type: item.value_type }, errorRule, isVectorValidationRequired, isTSENode);
-    if (InputCheckerrors.length > 0) {
-      InputCheckerrors.forEach(error => {
-        if (!errors.includes(error)) {
-          errors.push(error);
-        }
-      });
-    }
-  }
-  return errors;
-};
-
-const handleRangeCheckValidation = (value, errorRule) => {
-  let errors = [];
-  if (hasAnEntry(value) && value !== EMPTY_VAL) {
-    const inputStrings = value?.toString().replace(';', ',').split(',');
-    for (let val of inputStrings) {
-      let rangeError = getRangeCheckError(val, errorRule);
-      if (rangeError?.length > 0) {
-        errors.push(...rangeError);
-        break;
-      }
-    }
-  }
-  return errors;
-};
-
-const handleNumberCheckValidation = (value, errorRule) => {
-  let errors = [];
-  if (hasAnEntry(value) && value !== EMPTY_VAL) {
-    const NumberCheckerrors = getNumberCheckError(value, errorRule);
-    if (NumberCheckerrors.length > 0) {
-      NumberCheckerrors.forEach(error => {
-        if (!errors.includes(error)) {
-          errors.push(error);
-        }
-      });
-    }
-  }
-  return errors;
-};
-
-const handleLengthCheckValidation = (value, errorRule) => {
-  let errors = [];
-  if (errorRule?.condition?.minLimit || errorRule?.condition?.maxLimit) {
-    const minimumLengthError = getMinMaxLengthError({ value: value }, errorRule);
-    if (minimumLengthError.length > 0) {
-      minimumLengthError.forEach(error => {
-        if (!errors.includes(error)) {
-          errors.push(error);
-        }
-      });
-    }
-  }
-  return errors;
-};
-
-const handleFileExtensionCheckValidation = (value, errorRule) => {
-  let errors = [];
-  if (errorRule?.condition?.allowedExtensions) {
-    const extensionCheckError = checkFileExtension({ value: value }, errorRule);
-    if (extensionCheckError.length > 0) {
-      extensionCheckError.forEach(error => {
-        if (!errors.includes(error)) {
-          errors.push(error);
-        }
-      });
-    }
-  }
-  return errors;
-};
-
-const handleValidationRule = (value, errorRule, isVectorValidationRequired, isTSENode, item, isAggregator) => {
-  let errors = [];
-  switch (errorRule.type) {
-    case 'Required':
-      errors = handleRequiredValidation(value, errorRule);
-      break;
-    case 'InputCheck':
-      errors = handleInputCheckValidation(value, errorRule, isVectorValidationRequired, isTSENode, item, isAggregator);
-      break;
-    case 'RangeCheck':
-      errors = handleRangeCheckValidation(value, errorRule);
-      break;
-    case 'NumberCheck':
-      errors = handleNumberCheckValidation(value, errorRule);
-      break;
-    case 'LengthCheck':
-      errors = handleLengthCheckValidation(value, errorRule);
-      break;
-    case 'FileExtensionCheck':
-      errors = handleFileExtensionCheckValidation(value, errorRule);
-      break;
-  }
-  return errors;
-};
-
 export const getValidationRuleErrors = (selectedNode, item, isVectorValidationRequired, isAggregator, isSourceNodeUndefined, isTSENode = false) => {
   let errors = [];
   if (isSourceNodeUndefined) {
@@ -645,15 +524,65 @@ export const getValidationRuleErrors = (selectedNode, item, isVectorValidationRe
 
   if (item.validation_rules && item.validation_rules.length) {
     for (let errorRule of item.validation_rules) {
-      errors = [...errors, ...handleValidationRule(item.value, errorRule, isVectorValidationRequired, isTSENode, item, isAggregator)];
+      switch (errorRule.type) {
+        case 'Required':
+          if (errorRule?.condition?.IsRequired) {
+            const Requirederror = getRequiredError(item, errorRule);
+            if (Requirederror.length > 0) {
+              errors = [...errors, ...Requirederror]
+            }
+          }
+          break;
+        case 'InputCheck':
+          // TO-DO: The isAggregator flag is currently defaulting to false, which maybe incorrect. 
+          // A temporary workaround has been implemented: isAggregator is forced to true, and the value type is checked for CSV.
+          // The underlying logic that determines the value of isAggregator needs to be investigated and corrected.
+          if ((isAggregator && item.value_type === CSV) || isTSENode) { // TO-DO: try remove this InputCheck case since its been implicit validation implemented in above code.
+            const InputCheckerrors = getInputCheckError(item, errorRule, isVectorValidationRequired, isTSENode);
+            if (InputCheckerrors.length > 0) {
+              errors = [...errors, ...InputCheckerrors]
+            }
+          }
+          break;
+        case 'RangeCheck':
+          if (hasAnEntry(item.value) && item.value !== EMPTY_VAL) {
+            const inputStrings = item?.value?.toString().replace(';', ',').split(',');
+            for (let value of inputStrings) {
+              let rangeError = getRangeCheckError(value, errorRule);
+              if (rangeError?.length > 0) {
+                errors = [...errors, ...rangeError]
+                break;
+              }
+            }
+          }
+          break;
+        case 'NumberCheck':
+          if (hasAnEntry(item.value) && item.value !== EMPTY_VAL) {
+            const NumberCheckerrors = getNumberCheckError(item.value, errorRule);
+            if (NumberCheckerrors.length > 0) {
+              errors = [...errors, ...NumberCheckerrors]
+            }
+          }
+          break;
+        case 'LengthCheck':
+          if (errorRule?.condition?.minLimit || errorRule?.condition?.maxLimit) {
+            const minimumLengthError = getMinMaxLengthError(item, errorRule);
+            if (minimumLengthError.length > 0) {
+              errors = [...errors, ...minimumLengthError];
+            };
+          };
+          break;
+        case 'FileExtensionCheck':
+          if(errorRule?.condition?.allowedExtensions) {
+            const extensionCheckError = checkFileExtension(item, errorRule);
+            if (extensionCheckError.length > 0) {
+              errors = [...errors, ...extensionCheckError];
+            };
+          }
+          break;
+      }
     }
   }
-  if(item?.tolMinValidationRules && item?.tolMaxValidationRules)
-    {
-    errors = [...errors, ...handleValidationRule(item.tolPctMin, item.tolMinValidationRules[0], isVectorValidationRequired, isTSENode, item)];
-    errors = [...errors, ...handleValidationRule(item.tolPctMax, item.tolMaxValidationRules[0], isVectorValidationRequired, isTSENode, item)];
-    }
-  errors = [...new Set(errors)];
   return errors;
 }
 
@@ -664,7 +593,6 @@ const handleValidation = (errors, validationFunc, target, errorRule, condition =
       errors = [...errors, ...newErrors];
     }
   }
-
   return errors;
 };
 

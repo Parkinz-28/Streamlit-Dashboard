@@ -398,29 +398,9 @@ export const updateVectorSizeValidationError = (InputGroups, selectedNode, flatJ
         })
 }
 
-export const getValidatableObj = (paramObject, valueKey, initParamObject) => {
-  const { tolPctMax, tolPctMin, isBinding, isFormulaGenerated } = initParamObject;
-  const { tolPctMax: paramTolPctMax, tolPctMin: paramTolPctMin } = paramObject;
-  const baseObj = {
-    ...paramObject.value,
-    value: initParamObject[valueKey],
-    isBinding: isBinding,
-    isFormulaGenerated: isFormulaGenerated
-  };
-
-  if (tolPctMax !== undefined && tolPctMin !== undefined) {
-    return {
-      ...baseObj,
-      tolPctMax,
-      tolPctMin,
-      tolMaxValidationRules: paramTolPctMax?.validation_rules,
-      tolMinValidationRules: paramTolPctMin?.validation_rules,
-      value: initParamObject.value,
-      value_type: paramTolPctMax?.value_type
-    };
-  }
-  return baseObj;
-};
+export const getValidatableObj = (paramObject, valueKey,initParamObject) => {
+  return { ...paramObject, value: initParamObject[valueKey], isBinding: initParamObject.isBinding, isFormulaGenerated: initParamObject.isFormulaGenerated};
+}
 export const handleErrors = (paramObject, valueKey, selectedNode, parameterKey, initParamObject, allCanvasNodes) => {
   const { resolve } = metaDataService(selectedNode.InputMetadata);
     let errors;
@@ -434,7 +414,7 @@ export const handleErrors = (paramObject, valueKey, selectedNode, parameterKey, 
             ERRORS_MESSAGES[messageKeys.DimensionMismatch]
         );
         
-    const validatableObj = getValidatableObj(paramObject, valueKey,initParamObject);
+    const validatableObj = getValidatableObj(paramObject[valueKey], valueKey,initParamObject);
     if (validatableObj?.isBinding) {
         validatableObj.value = resolve(initParamObject.value)
     }
