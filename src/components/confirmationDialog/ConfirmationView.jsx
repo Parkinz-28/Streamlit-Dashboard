@@ -25,6 +25,17 @@ const ConfirmationView = () => {
     variant,
     handleClose, handleClickOK, submitButtonText, handleClickSave, buttonLoader } =
     useConfirmation();
+
+  let customIcon;
+
+  if (variant === confirmationVariant.CanSave) {
+    customIcon = <Save />;
+  } else if (message === "ControlPanel.DiscardDraftWarningMsg") {
+    customIcon = <Delete />;
+  } else {
+    customIcon = <img alt="dialog-info" src={ICONS.INFO} />;
+  }
+
   const actionButtonsVariant = (variant) => {
     if (variant === confirmationVariant.OKDefault) {
       return (<>
@@ -131,15 +142,7 @@ const ConfirmationView = () => {
       <HvDialogTitle
         id="alert-dialog-title"
         className={classes.titleStyle}
-        customIcon={
-          variant === confirmationVariant.CanSave ? (
-            <Save />
-          ) : message === "ControlPanel.DiscardDraftWarningMsg" ? (
-            <Delete />
-          ) : (
-            <img alt="dialog-info" src={ICONS.INFO} />
-          )
-          }
+        customIcon={customIcon}
       >
         {t(titleId)}
       </HvDialogTitle>
