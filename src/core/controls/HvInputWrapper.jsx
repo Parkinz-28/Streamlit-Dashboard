@@ -7,6 +7,8 @@ import PropTypes from "prop-types";
 const HvInputWrapper = (inputprops) => {
     const { accessId, accessType, orAccess, andAccess } = inputprops;
 
+    const disableInjectingGlobalStyles = inputprops.disableInjectingGlobalStyles !== false;
+
     const { getControlPermission } = useControlPermissionService()
     let hasPermission = getControlPermission(accessId) || false;
     if(andAccess !== undefined){  
@@ -20,13 +22,13 @@ const HvInputWrapper = (inputprops) => {
     }
 
     if (accessType === AccessType.readOnly) {
-        return <HvInput {...inputprops} readOnly={!hasPermission} />
+        return <HvInput {...inputprops} readOnly={!hasPermission} disableInjectingGlobalStyles={disableInjectingGlobalStyles} />
     }
 
     if (accessType === AccessType.enablement) {
-        return <HvInput {...inputprops} disabled={!hasPermission} />
+        return <HvInput {...inputprops} disabled={!hasPermission} disableInjectingGlobalStyles={disableInjectingGlobalStyles} />
     }
-    return (<HvInput {...inputprops} />)
+    return (<HvInput {...inputprops} disableInjectingGlobalStyles={disableInjectingGlobalStyles} />)
 } 
 
 HvInputWrapper.propTypes = {
