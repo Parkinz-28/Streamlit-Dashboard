@@ -2,7 +2,7 @@ import { useEffect, useState, useCallback } from "react";
 import { useSelector, useDispatch } from 'react-redux';
 import {setInvalidTaskDuplicateNodes, removeDeletedVersion, setMajorVersion, setSelectedDropdownVersion, setShowVersionPopup, setPublishDialog, setUpdatePullClicked } from "@pages/workflowManagement/workspaceManagementSlice";
 import { useTranslation } from 'react-i18next';
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useMutation, useSubscription, useLazyQuery, useQuery } from "@apollo/client";
 import ROUTECONSTANT from "@core/routeConstants";
 import { SAVE_TEMPLATE, EXPORT_CANVAS, DELETE_VERSIONS, VERSION_HISTORY, OUTDATED, ID, HISTORY, SELECTED_VERSION, NO_STORAGE_VERSION, NEW_VERSION, CURRENTSTATUS, NODE_UPGRADE } from "@core/constants";
@@ -11,7 +11,6 @@ import { DELETE_VERSION, CANVAS_HISTORY, CANCEL_BATCH_REQUEST, GET_UPGRADED_INTE
 import { UPDATE_TIME_SUBSCRIPTION } from "@core/services/dataService/workSpace/subscription";
 import { getPublishedButtonStatus, setSelectedNodeDetails, controlPanelClose, setOpenOutdatedContextPopup, setOutdatePopup, setIsTaskUpgradeInProgress } from "../store/workspaceSlice";
 import { GET_LAST_CANVAS_SEEN, GETNODENAME } from "@core/services/dataService/workSpace/queries";
-import { useSearchParams } from 'react-router-dom';
 import useConfirmationService from "@core/utilities/useConfirmationService";
 import { openProjectHistoryDialog, setOpenCanvasHistoryView, setCanvasData, setCanvasResponse, setCanvasInitialData, setCanvasLastSeen, setHistoryTitle } from "@components/HistoryDialog/store/projectHistorySlice";
 import { createSelector } from "@reduxjs/toolkit";
@@ -234,11 +233,12 @@ const useWorkspaceHeader = (props) => {
       if (isTaskUpgradeInProgress) {
         dispatch(setIsTaskUpgradeInProgress(false));
       }
+      dispatch(controlPanelClose());
+      setSearchParams({});
       dispatch(setSelectedNodeDetails({}));
       sessionStorage.setItem(SELECTED_VERSION, NO_STORAGE_VERSION);
       dispatch(setSelectedDropdownVersion(selectedVersion?.version));
       dispatch(setMajorVersion(selectedVersion?.version));
-      handleCommonConfirmation();
     });
   };
 
