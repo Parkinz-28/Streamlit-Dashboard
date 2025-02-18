@@ -22,6 +22,7 @@ const PlaneTextNode = (props) => {
 
   let textFontSize = props.data.fontSize
   let valueOfText = props.data.textValue
+  let openContext = props.data.setOpenContext
   const { getControlPermission } = useControlPermissionService();
   const { isCanvasLocked } = useCanvasLocked();
   const hasAccessPermission = getControlPermission(AccessData.canvasAccess.accessId);
@@ -71,6 +72,7 @@ const PlaneTextNode = (props) => {
         maxLength={MAX_TEXT_LIMIT}
         onChange={(e) => {
           const trimmedValue = e.target.value.trim();
+          openContext(false)
           if (trimmedValue === "") {
             e.target.value = "";
           }
