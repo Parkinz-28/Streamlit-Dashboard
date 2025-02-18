@@ -26,39 +26,45 @@ const SaveDraftView = (props) => {
     isDirty,
     buttonLoader,
     initInputValues,
-    blocker
+    navigationBlocker,
+    actionBlocker
   } = useSaveDraft(props);
 
   const { displayErrorSnackBar } = useSnackBarService();
 
+
+
   useEffect(() => {
-    if (blocker.state === "blocked") {
-      displaySaveConfirmation({
-        message: t("SnackBar.StandardizeConfirmationPopup"), onSubmitCallBackFn: () => { handleConfirmationWindow() }, onSaveCallBackFn: onSaveButtonClicked,
-        onCloseCallBackFn: () => { blocker.reset() }
-      })
-    } 
-  }, [blocker.state]);
+    let triggeredBlocker;
+    if (navigationBlocker.state === 'blocked') { triggeredBlocker = navigationBlocker; }
+    if (actionBlocker.state === 'blocked') { triggeredBlocker = actionBlocker; }
+    if (!triggeredBlocker) { return; }
+
+    displaySaveConfirmation({
+      titleId: t("ControlPanel.SaveDraft"),
+      message: t("SnackBar.StandardizeConfirmationPopup"), 
+      onSubmitCallBackFn: () => { triggeredBlocker.proceed() }, 
+      onSaveCallBackFn: async () => { await saveBeforeProceeding(triggeredBlocker) },
+      onCloseCallBackFn: () => { triggeredBlocker.reset() }
+    });
+  }, [actionBlocker.state, navigationBlocker.state]);
 
   const { displaySaveConfirmation } = useConfirmationService();
   const dispatch = useDispatch();
 
-  const handleConfirmationWindow = () => {
-    blocker.proceed();
-  }
 
-  const onSaveButtonClicked = async () => {
+  const saveBeforeProceeding = async (blocker) => {
     try {
       dispatch(resetAutoSaveDraft());
       dispatch(closeAutoBind());
       await handleSaveDraftClick(true);
-      if (blocker.state === "blocked") {
-        blocker.proceed();
-      }
+      // TO-DO what if graphql responese contains an ERROR ???
+      blocker.proceed();
     } 
     catch (error) {
       // Added this if the Save fails
-      displayErrorSnackBar(t("SnackBar.failedSaveDraftMessage"))
+      displayErrorSnackBar(t("SnackBar.failedSaveDraftMessage"));
+      throw new Error(error);
     }
   };
 

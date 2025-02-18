@@ -30,3 +30,5 @@ export const NoSpecialCharacterAndNumberStartRegex = new RegExp(/^[A-Za-z][A-Za-
 export const VersionInputRegex = new RegExp(/^(?!0\d)\d\d{0,1}\.\d\d{0,1}\.\d\d{0,1}$/); //NOSONAR
 export const Origin_ReplaceRegex = new RegExp(/^input\-|^output\-/); //NOSONAR
 export const FileExtensionCheckRegex = new RegExp(/[^.]+$/); //NOSONAR
+export const NonNumericRegex = new RegExp(/\D/g); //NOSONAR
+export const WhiteSpaceRegex = new RegExp(/\s/g); //NOSONAR

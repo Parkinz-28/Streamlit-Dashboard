@@ -167,9 +167,9 @@ function ParametersSection({ taskInstances, defaultParamsList, updateSelectedPar
     // either we set it to initially selectd params or we set it to default params
     const newSelectionMap = initallySelectedParameters ? validInitiallySelectedParamMap : validDefaultParamsMap;
     setSelectedParamsMap(newSelectionMap);
-    // when updating the form data for selected params map here, we ask it not to validate the form
+    // we are validating when automatically selected params are available
     // (so that minimum 1 param selected error doesn't come up from the beginning)
-    updateFormData(newSelectionMap, processedGroups, false);
+    updateFormData(newSelectionMap, processedGroups, !!Object.keys(newSelectionMap)?.length);
 
     setParameterGroups(processedGroups);
   };
@@ -191,13 +191,13 @@ function ParametersSection({ taskInstances, defaultParamsList, updateSelectedPar
           if (group[key]?.type !== PARAMETER) {
             processingGroup[key] = group[key];
             return processingGroup
-          } 
+          }
 
           // if prevent parameter selection flag is true, then only those params that are selected by default should be added to final list
           if (preventParameterSelection && !defaultParamsList.includes(`${origin}-${key}`)) {
             // do nothing: this param should not be added to the processed group
             return processingGroup;
-          } 
+          }
 
           // if key is a parameter key, we want to pass through a modified version of parameter object
           if (!onlyNumberParametersAllowed || (group[key]?.value?.value_type !== COMPLEX && group[key]?.value?.value_type !== STRING)) {

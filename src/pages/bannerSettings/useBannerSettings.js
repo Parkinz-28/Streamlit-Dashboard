@@ -67,7 +67,8 @@ const useBannerSettings = () => {
   useEffect(() => {
     if (blocker.state === "blocked") {
       displayCannotSaveConfirmation({
-        message: "Global.DirtyWarningMsg", onSubmitCallBackFn: handleDiscardConfirmation,
+        titleId: t("ControlPanel.DiscardChanges"),
+        message: t("Global.DirtyWarningMsg"), onSubmitCallBackFn: handleDiscardConfirmation,
         onCloseCallBackFn: () => { blocker.reset() }
       })
     }

@@ -7,6 +7,7 @@ import {
   SOURCENODEID,
   AGGREGATOR,
   FLOAT,
+  PARAMETER_DIMENSION
 } from "@core/constants";
 import { isSourceNodeAvailable } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
 import {
@@ -135,7 +136,7 @@ function GatorTableCell({
   const [anchorEl, setAnchorEl] = useState(null);
 
   const additionalConfData = useSelector((state) => state.gatorStore.additionalConfData);
-  const isVectorValidationRequired = isDimensionsAllowed(additionalConfData);
+  let isVectorValidationRequired = isDimensionsAllowed(additionalConfData);
   const { displayErrorSnackBar } = useSnackBarService();
 
   const boundFormulaValue = useSelector((state) => 
@@ -171,7 +172,7 @@ function GatorTableCell({
       setColAndRow(cellData, item);
       setCurrentParam(param);
       event.preventDefault();
-      const selectedUnitVal = param.guiunit;
+      const selectedUnitVal = param.guiunit ?? "";
       setUnitValue((prevValue) => [
           ...prevValue,
           { id: 0, label: selectedUnitVal, selected: true },
@@ -206,6 +207,7 @@ function GatorTableCell({
     }
   }
 
+
   const boundDataCallBack = (
     boundpath,
     sourceParamValue,
@@ -215,7 +217,10 @@ function GatorTableCell({
     setButtonLoader,
     name
   ) => {
-    const isInvalidValue = isNaN(sourceParamValue) && sourceParamValue !== EMPTY_VAL && !isVectorValidationRequired && currentParam?.value_type === FLOAT;
+    if (!isVectorValidationRequired) {
+      isVectorValidationRequired =  currentParam?.InputParameterDimensionType===PARAMETER_DIMENSION.OneDimension || currentParam?.InputParameterDimensionType===PARAMETER_DIMENSION.TwoDimension;
+    }
+    const isInvalidValue = isNaN(sourceParamValue) && sourceParamValue !== EMPTY_VAL && !isVectorValidationRequired && currentParam?.value_type === FLOAT 
     if (isInvalidValue) {
       displayErrorSnackBar(t("SnackBar.BindingDataTypeErrorMsg"));
       setButtonLoader(false);

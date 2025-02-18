@@ -3,12 +3,16 @@ import { css } from "@emotion/css";
 import CsvParameter from "./CsvParameter";
 import PropTypes from "prop-types";
 import { HvContainer, HvGrid } from "@hitachivantara/uikit-react-core";
+import { CONTROL_PANEL_ID } from "@core/constants";
 
 const styles = {
   contentArea: css({
     flex: 1,
     padding: "16px",
     overflowY: "auto",
+  }),
+  gridContainer: css({
+    maxWidth: "1200px",
   }),
   gridItem: css({
     width: "376px",
@@ -26,7 +30,7 @@ const ContentArea = ({
 }) => {
   return (
     <HvContainer className={styles.contentArea} disableGutters id={CONTROL_PANEL_ID}>
-      <HvGrid container spacing={2}>
+      <HvGrid container className={styles.gridContainer} spacing={2}>
         {parameters.map((param, paramIndex) => (
           <HvGrid key={param.key} item className={styles.gridItem}>
             <CsvParameter

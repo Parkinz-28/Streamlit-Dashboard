@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import {
+  HvCheckBox,
   HvGrid,
   HvInput,
   HvTooltip,
@@ -69,6 +70,20 @@ const ParameterOutputDisplay = (props) => {
     );
   };
 
+  /* render checkbox control */
+  const renderOutputCheckboxControl = (propertyKey) => {
+    return (
+      <div className={styling.outputProperty}>
+        <HvCheckBox
+          className={styling.outputSectionCheckbox}
+          id={`${parameterKey}-output`}
+          checked={initOutputValue?.[parameterKey]?.[propertyKey]}
+          disabled={true}
+        />
+      </div>
+    );
+  }
+
   /* Render unit data */
   const renderGuiUnit = ()=>{
     return (
@@ -104,11 +119,14 @@ const ParameterOutputDisplay = (props) => {
             )}
           </HvTooltip>
         </div>
-
         {
-          // rendering the output input boxes by using the property array
+          // rendering the output controls by using the property array
           propertiesWithoutGUnit.map((propertyKey) => {
-            return renderHvOutputData(propertyKey);
+            if (parameterDetails?.value?.ui_type === "Checkbox") {
+              return renderOutputCheckboxControl(propertyKey);
+            } else {
+              return renderHvOutputData(propertyKey);
+            }
           })
         }
 

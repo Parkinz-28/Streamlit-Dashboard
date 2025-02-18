@@ -144,15 +144,15 @@ const ExportTseToExcel = (props) => {
 
   const {
     onDownloadCloseClick,
-    dataExport,
     onExportClick,
     isLoading,
-    handleSelectAll,
     isCheckAll,
     isError,
     modelData,
-    getAllCheckboxValues,
-    groupLevelInputCheckbox
+    isGroupChecked,
+    onCheckBoxClick,
+    onSelectAllClicked,
+
   } = useExportTseToExcel(props);
   const styling = styles;
   const { t } = useTranslation();
@@ -170,9 +170,8 @@ const ExportTseToExcel = (props) => {
 
   const getAccordion = (parentKeyPath, parentObject, parentPaddingLeft) => {
     if (parentObject) {
-      const groups = Object.entries(
-        JSON.parse(JSON.stringify(parentObject))
-      ).filter(([_, item]) => item.type === MODEL_KEYS.Group);
+      const groups = Object.entries((parentObject))
+      .filter(([_, item]) => item.type === MODEL_KEYS.Group);
       return groups
         .sort(([__, aitem], [_, bitem]) => aitem.order - bitem.order)
         .map(([groupKey, group]) => {
@@ -180,13 +179,14 @@ const ExportTseToExcel = (props) => {
             ? parentKeyPath + "." + groupKey
             : groupKey;
           const groupPaddingLeft = parentPaddingLeft + 20;
-          let isChecked = getAllCheckboxValues(group);
+          let isChecked = isGroupChecked(group);
           return (
             <Accordion
               id={groupKey}
               className={styling.accordionHeader}
               classes={{ root: styling.accordionRoot }}
               defaultExpanded
+              key= {groupKey}
             >
               <AccordionSummary
                 expandIcon={<Down />}
@@ -208,9 +208,9 @@ const ExportTseToExcel = (props) => {
                           control={
                             <HvCheckBox
                               id={group.displayName}
-                              checked={isChecked.every((item) => item === true)}
+                              checked={isChecked}
                               onChange={(e) =>
-                                groupLevelInputCheckbox(e, group)
+                                onCheckBoxClick(group, e.target.checked)
                               }
                               classes={{ root: styling.checkBoxStyle }}
                             />
@@ -246,7 +246,7 @@ const ExportTseToExcel = (props) => {
           label={parameter?.displayName}
             checked={Boolean(parameter?.checked)}
             value={parameter?.displayName}
-            onChange={(e) => dataExport(e, parameter)}
+            onChange={(e) => onCheckBoxClick(parameter, e.target.checked)}
         />
       </HvGrid>
     );
@@ -263,8 +263,8 @@ const ExportTseToExcel = (props) => {
       >
         <HvCheckBox
           label={t("Global.SelectAllLabel")}
-            checked={isCheckAll}
-            onChange={(e) => handleSelectAll(e)}
+          checked={isCheckAll}
+          onChange={(e) => {onSelectAllClicked(e.target.checked);}}
         />
       </HvGrid>
     );

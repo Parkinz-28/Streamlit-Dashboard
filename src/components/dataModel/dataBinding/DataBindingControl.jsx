@@ -12,14 +12,18 @@ import { extractAliasName } from "@core/utilities/metaDataUtilities";
 import { sourceNodeDetails } from "@core/utilities/misc";
 import PropTypes from "prop-types";
 import styles from "./styles";
-import { AGGREGATOR, CONTROL_PANEL_ID } from "@core/constants";
+import { AGGREGATOR, CONTROL_PANEL_ID,ID } from "@core/constants";
 import {
-  setAggregatorPanelDirty,
   updatedBindingValueInControlPanel,
   removeBindingValueInControlPanel,
 } from "@pages/workflowManagement/components/store/workspaceSlice";
 import useHandleTaskNodeBindNavigation from "../dataModelTable/useHandleTaskNodeBindNavigation";
+import { HvButtonWrapper } from "@core/controls/Wrappers";
 import BoundIcon from "@components/boundIcon/BoundIcon";
+import { AccessData, AccessType } from "@core/controlAccessIds";
+import useCanvasLocked from "@customHooks/useCanvasLocked";
+import { readOnlyExecutionStatus } from "@core/enums";
+import { useSearchParams } from "react-router-dom";
 
 const DataBindingControl = ({
   groupKey,
@@ -30,6 +34,7 @@ const DataBindingControl = ({
   parameterDetails,
   children,
   disabled,
+  hasAccessPermission
 }) => {
   const dispatch = useDispatch();
   const { validateAndNavigateToNode } = useHandleTaskNodeBindNavigation();
@@ -52,6 +57,14 @@ const DataBindingControl = ({
 
   const { setupNodeBindingData } = metaDataService(inputMetaDataDetails);
   const isBinding = selectedValue?.isBinding ?? false;
+  const { isCanvasLocked } = useCanvasLocked();
+  const [searchParams] = useSearchParams();
+    const taskInstanceId = searchParams?.get(ID);
+  const nodeStatus = useSelector((state) => state.workspaceStore.nodeStatusObject?.[taskInstanceId]);
+  const currentExecutingStatus = Object.values(readOnlyExecutionStatus).includes(
+      nodeStatus
+    );
+  const readOnly = isCanvasLocked || currentExecutingStatus;
 
   const boundDataCallBack = (
     sourceParameterPath,
@@ -59,7 +72,6 @@ const DataBindingControl = ({
     sourceParamUnitValue,
     sourceNodeId,
     sourceParamterOrigin,
-    setButtonLoader,
     sourceParameterName
   ) => {
     const nodeData = {
@@ -90,7 +102,6 @@ const DataBindingControl = ({
   };
 
   const handleBindingRightClick = (event, item, paramDetails) => {
-    event.preventDefault();
     let result = sourceNodeDetails(item, workSpaceNodes, inputMetaDataDetails);
     setSourceNodeName(result?.data?.label);
     setSourceNodeId(result?.data?.id);
@@ -109,9 +120,6 @@ const DataBindingControl = ({
   };
 
   const onDeleteBindingHandler = () => {
-    if (taskType === AGGREGATOR[1]) {
-      dispatch(setAggregatorPanelDirty(true));
-    }
     dispatch(
       removeBindingValueInControlPanel({
         groupKey: groupKey,
@@ -121,6 +129,9 @@ const DataBindingControl = ({
         valueToBeDeleted: extractAliasName(bindingItemData?.value?.value),
       })
     );
+    setBindingItemData({});
+    setSourceNodeName("");
+    setSourceNodeId("");
   };
 
   return (
@@ -128,27 +139,31 @@ const DataBindingControl = ({
       {valueKey === "value" &&
         (isBinding ? (
           <HvButton
+            data-automation-tag={"binded-ampersand"}
             className={styling.bindingBtnStyle}
             variant="secondaryGhost"
             onClick={() => {
               validateAndNavigateToNode(selectedValue);
             }}
             onContextMenu={(event) => {
-              handleBindingRightClick(event, selectedValue, parameterDetails);
+              if (hasAccessPermission && !readOnly) {
+                event.preventDefault();
+                handleBindingRightClick(event, selectedValue, parameterDetails);
+              }
             }}
             icon
           >
             <BoundIcon value={selectedValue.value} inputMetadata={inputMetaDataDetails} tooltipContainerId={CONTROL_PANEL_ID} />
           </HvButton>
         ) : (
-          <HvButton
+          <HvButtonWrapper  {...AccessData.inputPanelAccess} accessType={AccessType.enablement}
+            andAccess={readOnly || disabled}
             icon
             onClick={() => setOpenDataBindingDialog(true)}
-            disabled={disabled}
-            className={styling.dropDownBindingButton}
+            className={`${styling.dropDownBindingButton} ${isCanvasLocked ? styling.opacityClass : ''}`}
           >
             <img alt="" src={ICONS.BIND} className={styling.dropDownBindingButton}/>
-          </HvButton>
+          </HvButtonWrapper>
         ))}
       {children}
       {openDataBindingDialog && (
@@ -193,6 +208,7 @@ DataBindingControl.propTypes = {
   parameterDetails: PropTypes.object,
   children: PropTypes.node,
   disabled: PropTypes.bool,
+  hasAccessPermission: PropTypes.bool
 };
 
 export default DataBindingControl;

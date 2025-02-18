@@ -29,7 +29,7 @@ const styles = {
   }),
   popperStyle: css({
     width: 400,
-    maxHeight: 700,
+    maxHeight: "80vh",
     boxShadow: theme.colors.shadow,
   }),
   headerStyle: css({
@@ -47,7 +47,7 @@ const styles = {
   }),
   notificationList: css({
     overflow: "auto",
-    maxHeight: 600,
+    maxHeight: "60vh",
   }),
   dropDownContainer: css({
     width: theme.sizes.sm,
@@ -56,7 +56,7 @@ const styles = {
 };
 
 
-const tenDaysAgoISOString = new Date(Date.now() - 10 * 24 * 60 * 60 * 1000).toUTCString(); // 10 days ago
+const sevenDaysAgoUTCString = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toUTCString(); // 7 days ago
 
 
 /**
@@ -77,7 +77,7 @@ const NotificationPanel = () => {
 
   useSubscription(GET_ZIP_DOWNLOAD_NOTIFICATION, {
     variables: {
-      isOlder: tenDaysAgoISOString, // Fetch notifications from the last 10 days
+      isOlder: sevenDaysAgoUTCString, // Fetch notifications from the last 7 days
     },
     onData: (res) => {
       const newNotifications = res?.data?.data?.zip_file_request_users;

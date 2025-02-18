@@ -6,7 +6,7 @@ import { useMutation } from "@apollo/client";
 import { ICONS } from "@assets/icons/icons";
 import { ID, NO_TAG } from "@core/constants";
 import { UPDATE_FILE_SOURCES } from "@core/services/dataService/studyManagement/tasks/mutations";
-import { HvButton, HvCheckBox, HvContainer, HvDialogActions, HvListContainer, HvLoading, HvPanel, HvTypography } from "@hitachivantara/uikit-react-core";
+import { HvButton, HvCheckBox, HvContainer, HvDialogActions, HvListContainer, HvLoading, HvPanel, HvTooltip, HvTypography } from "@hitachivantara/uikit-react-core";
 import { updateTaskDetails } from "@pages/workflowManagement/components/store/workspaceSlice";
 import NoSourcesSection from "./NoSourcesSection";
 import addSourcesDropdownStyles from "../styles/AddSourcesDropdownStyles";
@@ -43,14 +43,14 @@ const SourceListDropdownView = ({ closeDropdown }) => {
 
   /**
    * Submit the form to call api to merge the selected files to create file task data-modal.
-   * @param {*} event 
+   * @param {*} event
    */
   const onSubmit = (event) => {
     event.preventDefault();
     updateFileSources({
-      variables: { 
-        sourceNodeIds: `{${Object.keys(selectedSourcesMap).toString()}}`, 
-        workspaceid: workSpaceId, 
+      variables: {
+        sourceNodeIds: `{${Object.keys(selectedSourcesMap).toString()}}`,
+        workspaceid: workSpaceId,
         taskId,
         taskInstanceId,
       },
@@ -80,12 +80,17 @@ const SourceListDropdownView = ({ closeDropdown }) => {
     const taggedStation = nodeDetails?.node?.station;
     return (
       <div>
-        { taggedStation && taggedStation !== NO_TAG &&
-          <HvTypography variant="xxsStation" className={classes.nodeStationTag}>
-            <span className={classes.stationTextStyles}>{taggedStation}</span>
-          </HvTypography>
+        <HvTooltip title={
+          <HvTypography>{nodeDetails?.is_circular_ref_node ? t("Global.CircularReferenceDetectedTaskInstance") : nodeDetails?.node?.label } </HvTypography>
         }
-        <span className={classes.checkboxLabelStyle}>{nodeDetails?.node?.label}</span>
+        >
+          { taggedStation && taggedStation !== NO_TAG &&
+            <HvTypography variant="xxsStation" className={classes.nodeStationTag}>
+              <span className={classes.stationTextStyles}>{taggedStation}</span>
+            </HvTypography>
+          }
+          <span className={classes.checkboxLabelStyle}>{nodeDetails?.node?.label}</span>
+        </HvTooltip>
       </div>
     );
   };
@@ -103,7 +108,7 @@ const SourceListDropdownView = ({ closeDropdown }) => {
             key={source?.task_instance_id}
             onChange={() => onSourceCheckboxChange(source?.task_instance_id)}
             checked={!!selectedSourcesMap[source?.task_instance_id]}
-            disabled={loading}
+            disabled={loading || source?.is_circular_ref_node}
           />
         )) : <NoSourcesSection height="230px" />
       }
@@ -118,9 +123,9 @@ const SourceListDropdownView = ({ closeDropdown }) => {
       <HvButton id="add-source-cancel-btn" variant="secondaryGhost" onClick={closeDropdown}>
         {t("Buttons.Cancel")}
       </HvButton>
-      <HvButton 
-        id="add-source-submit-btn" 
-        type="submit" 
+      <HvButton
+        id="add-source-submit-btn"
+        type="submit"
         disabled={isApplyButtonDisable}
         startIcon={
           loading && (

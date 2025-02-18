@@ -17,11 +17,13 @@ import {
   OBJECT,
   ORIGINS,
   BINDING,
-  ERROR_CIRCULAR_CONNECTION
+  ERROR_CIRCULAR_CONNECTION,
+  SITE
 } from "@core/constants";
 import { taskNodeTypes } from "@core/enums";
 import { convertBindingValueToString, getSourceParameterDetails } from "@core/utilities/misc";
 import { isDimensionsAllowed } from "@core/utilities/dataModelUtilities";
+import { getSortedNodesByStation } from "./databinding.utils";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import {
   GET_INTEGRATOR_DATA,
@@ -139,7 +141,7 @@ const useDataBinding = (props) => {
         tableId: arr?.table_id,
         selected: selectedTaskId === arr.node_id,
         aggregatorInstanceId: arr?.aggregator_instance_id,
-        node_icon: arr?.task?.node_icons,
+        node_icon: arr?.task?.node_icons
       }));
   
     if (filteredSuggestions?.length) {
@@ -181,8 +183,10 @@ const useDataBinding = (props) => {
     {
       fetchPolicy: 'network-only'
     }).then((res) => {
-      if(res){
-        getNodeData(res?.data?.fn_get_workspace_binding_sources);
+      if(res){     
+        // Sorting nodes by station name
+        const sortedNodes = getSortedNodesByStation(res.data.fn_get_workspace_binding_sources, SITE, targetNodeStation )
+        getNodeData(sortedNodes);
         setIsTaskLoading(false);
       }
     });
@@ -297,10 +301,10 @@ const useDataBinding = (props) => {
         let result = [];
         result = data?.map((d, index) => {
           return {
-            label: `${d.column_source_display_name}.${d?.param_target_display_name?d?.param_target_display_name : d?.param_source_display_name} (${convertBindingValueToString(
+            label: `${d.column_source_display_name}.${d?.param_target_display_name ?? d?.param_source_display_name} (${convertBindingValueToString(
               d.value
             )} ${d?.guiunit ? d?.guiunit : ""})`,
-            value: `${d.column_source_display_name}.${d?.param_target_display_name?d?.param_target_display_name : d?.param_source_display_name} (${
+            value: `${d.column_source_display_name}.${d?.param_target_display_name ?? d?.param_source_display_name} (${
               typeof d.value === OBJECT && !Array.isArray(d.value)
                 ? JSON.stringify(d.value)
                 : convertBindingValueToString(d.value)
@@ -400,8 +404,9 @@ const useDataBinding = (props) => {
   }, [selectedTaskId, taskValue,!suggestionList.length]);
 
   const setIntegratorParamData = () => {
+    let paramName = output[paramId].param_target_display_name ?? output[paramId].param_source_display_name;
     setPath(output[paramId].cell_key);
-    setSourceName(output[paramId]?.column_source_display_name +"."+ output[paramId].param_target_display_name)
+    setSourceName(output[paramId]?.column_source_display_name +"."+ paramName);
     setValue(BIND_VALUE, output[paramId].value);
     const targetValue = convertBindingValueToString(output[paramId].value);
     const GuiUnit = `${

@@ -1,5 +1,5 @@
-import { SOURCE_NODE_UNDEFINED_MSG, PARAMETER, GUIUNIT, VALUE, GROUP, OBJECT, DROPDOWN, CHECKBOX, FLOAT, CSV, COMPLEX, STRING, ERRORS_MESSAGES, EMPTY_VAL, INF, NEGATIVE_INF, EMPTY_VALUE, MODEL_KEYS, TSEMODEL_KEYS, REQUIRED, PARAMETER_DIMENSION} from '../constants';
-import { convertVectorArrayToString, splitByChar, hasAnEntry } from './misc';
+import { SOURCE_NODE_UNDEFINED_MSG, PARAMETER, GUIUNIT, VALUE, GROUP, OBJECT, DROPDOWN, CHECKBOX, FLOAT, CSV, COMPLEX, STRING, ERRORS_MESSAGES, EMPTY_VAL, INF, NEGATIVE_INF, EMPTY_VALUE, MODEL_KEYS, TSEMODEL_KEYS, REQUIRED, PARAMETER_DIMENSION, BOOLEAN} from '../constants';
+import { convertVectorArrayToString, splitByChar, hasAnEntry, convertToBoolean } from './misc';
 import { trimSpecialchars, getVectorType } from './vectorValidation';
 import { floatRegex, NumberwithSeparator, COMPLEXNUMBERREGEX, ExponentialRegex, FileExtensionCheckRegex } from '@core/utilities/regex';
 import { vectorType, messageKeys } from "../enums";
@@ -319,8 +319,8 @@ export const getMinMaxLengthError = (valueObj, errorRule) => {
  export const checkFileExtension = (valueObj, errorRule) => {
   const value = valueObj?.value?.toString();
   if(value.split(".").length > 1) {
-    const extension = value?.match(FileExtensionCheckRegex);
-    if(extension && !errorRule?.condition?.allowedExtensions?.includes(extension[0])){
+    const extension = value?.match(FileExtensionCheckRegex)[0];
+    if(extension && !errorRule?.condition?.allowedExtensions?.includes(`.${extension}`)) {
       return [ERRORS_MESSAGES[errorRule.messageKey]?.replace('[EXTENSIONS]', errorRule?.condition?.allowedExtensions)];
     };
   }
@@ -374,7 +374,12 @@ export const getInputCheckError = (item, errorRule, isVectorValidationRequired, 
     
       errorFound = !isValidCSV;
       break;
-    }          
+    } 
+    case BOOLEAN:
+      if(typeof convertToBoolean(item?.value?.toString()?.toLowerCase()) !== "boolean") {
+        errorFound = true;
+      }
+      break;
   }
   if (errorFound)
     return [ERRORS_MESSAGES[errorRule.messageKey]];
@@ -626,8 +631,11 @@ export const getValidationRuleErrors = (selectedNode, item, isVectorValidationRe
 
   const isRequiredValidationAvailable = item?.validation_rules?.some(rule => rule.type === "Required");
   // We are adding below check for Dropdown implicitly because we will not be having validation_rules for Dropdown
-  if (item?.ui_type === "Dropdown" && !isRequiredValidationAvailable && !(item.options.includes(item?.value))) {
-    errors = [...errors, ERRORS_MESSAGES?.Required];
+  if (item?.ui_type === "Dropdown" && !isRequiredValidationAvailable) {
+    if (Array.isArray(item.options) && !item.options.find(option => typeof option === "object" ? option.value === item.value : option === item.value)) {
+      
+        errors = [...errors, ERRORS_MESSAGES?.Required];
+      }
   }
 
   // We are adding below check for Checkbox implicitly because we will not be having validation_rules for Checkbox

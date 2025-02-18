@@ -1,5 +1,5 @@
 import React from "react";
-import { useDispatch, useSelector } from "react-redux";
+import { useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router-dom";
 import { ICONS } from "@assets/icons/icons";
@@ -8,11 +8,10 @@ import useCanvasLocked from "@customHooks/useCanvasLocked";
 import { ID } from "@core/constants";
 import { taskExecutionStatus } from "@core/enums";
 import useSnackBarService from "@core/utilities/useSnackBarService";
-import useConfirmationService from "@core/utilities/useConfirmationService";
 import fileInputOutputStyles from "../styles/FileInputOutputStyles";
-import { setControlPanelDirty } from "../../store/workspaceSlice";
 import ValidationErrorIcon from "./ValidationErrorIcon";
 import PropTypes from "prop-types";
+import { requestAction } from "@core/utilities/blockableActions/blockableActionsService";
 
 const InputTaskFileItem = ({file, onSelection, isChecked, targetLabel, targetNodeId, isSourceDeleted}) => {
   //declared all predefined initial here
@@ -20,46 +19,33 @@ const InputTaskFileItem = ({file, onSelection, isChecked, targetLabel, targetNod
   const [searchParams, setSearchParams] = useSearchParams();
   const { isCanvasLocked }= useCanvasLocked();
   const { displayErrorSnackBar } = useSnackBarService();
-  const { displayDefaultConfirmation } = useConfirmationService();
   const { t } = useTranslation();
-  const dispatch = useDispatch();
   const navIcon = "@";
 
   const taskInstanceId = searchParams?.get(ID);
   const nodeStatus = useSelector((state) => state.workspaceStore.nodeStatusObject?.[taskInstanceId]);
-  const isDirty = useSelector((state) => state.workspaceStore.canvas?.selectedNode?.Input.IsInputDirty);
 
   const isexcutionSuccessorFailed = nodeStatus === taskExecutionStatus.Success || nodeStatus === taskExecutionStatus.Failed;
   const currentExecutingStatus = nodeStatus === taskExecutionStatus.Initiated || nodeStatus === taskExecutionStatus.Queued || nodeStatus === taskExecutionStatus.Calculating;
   const isInputDisabled = currentExecutingStatus || isCanvasLocked || isexcutionSuccessorFailed;
 
-  const navigateToSource = () => {
-    if (isSourceDeleted) {
-      displayErrorSnackBar(t("ControlPanel.SourceNotFound"));
-    } else {
-      setSearchParams({
-        expand: targetLabel?.toLowerCase(),
-        id: targetNodeId
-      });
-      dispatch(setControlPanelDirty(false));
-    }
-  };
-
-
   /**
    * Method to handle the navigation to binded source node.
    */
   const handleNodeNavigation = () => {
-    if (isDirty) {
-      displayDefaultConfirmation({ message: t("Global.DirtyWarningMsg"), onSubmitCallBackFn: () => { navigateToSource(); } });
-    } else {
-      navigateToSource();
-    };
+    if (isSourceDeleted) {
+      return displayErrorSnackBar(t("ControlPanel.SourceNotFound"));
+    }
+    requestAction(() => {
+      setSearchParams({
+        expand: targetLabel?.toLowerCase(),
+        id: targetNodeId
+      });
+    });
   };
 
   /**
    * Method to render the label with the node of html for a checkbox in a row
-   * @returns 
    */
   const renderCheckboxLabel = () => {
     return (

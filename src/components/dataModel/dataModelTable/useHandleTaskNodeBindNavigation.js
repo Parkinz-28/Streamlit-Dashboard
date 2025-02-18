@@ -1,17 +1,15 @@
-import { setAggregatorPanelDirty, setControlPanelDirty, setSelectedNodeDetails } from "@pages/workflowManagement/components/store/workspaceSlice";
+import { setSelectedNodeDetails } from "@pages/workflowManagement/components/store/workspaceSlice";
 import { useDispatch, useSelector } from "react-redux"
 import { useSearchParams } from "react-router-dom";
-import useConfirmationService from "@core/utilities/useConfirmationService";
 import { useTranslation } from "react-i18next";
 import { sourceNodeDetails } from "@core/utilities/misc";
+import { requestAction } from "@core/utilities/blockableActions/blockableActionsService";
 
 
 const useHandleTaskNodeBindNavigation = () => {
   const { t } = useTranslation();
   const dispatch = useDispatch();
   const [, setSearchParams] = useSearchParams();
-  const isDirty = useSelector((state) => state.workspaceStore.canvas.selectedNode.Input.IsInputDirty);
-  const { displayDefaultConfirmation } = useConfirmationService();
   const workSpaceNodes = useSelector((state) => state.workspaceStore.canvas.workSpace.Nodes)
   const inputMetaDataDetails =  useSelector((state) => state.workspaceStore.canvas.selectedNode.InputMetadata);
 
@@ -23,9 +21,6 @@ const useHandleTaskNodeBindNavigation = () => {
       id: selectedNodeData?.data?.id
     });
     dispatch(setSelectedNodeDetails(selectedNodeData));
-    dispatch(setAggregatorPanelDirty(false));
-    dispatch(setControlPanelDirty(false));
-
   };
 
   // renamed handleBindNavigation to validateAndNavigateToNode 
@@ -39,14 +34,9 @@ const useHandleTaskNodeBindNavigation = () => {
       return;
     }
 
-    if (isDirty) {
-      displayDefaultConfirmation({
-        message: "Global.AggregatorDirtyWarningMsg",
-        onSubmitCallBackFn: () => navigateToBindedNode(selectedNodeData)
-      });
-    } else {
+    requestAction(() => {
       navigateToBindedNode(selectedNodeData);
-    }
+    });
     
   };
 

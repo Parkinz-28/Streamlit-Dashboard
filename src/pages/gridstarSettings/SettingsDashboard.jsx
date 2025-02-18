@@ -90,10 +90,6 @@ const SettingsDashboard = () => {
     Navigate(`/site-settings/${id}`);
   };
 
-  // If the tab is invalid or missing, manually navigate to the "general" tab
-  if (!tab) {
-    Navigate(`/site-settings/general`);
-  }
 
   const homeNavigation = () => {
     Navigate("/");

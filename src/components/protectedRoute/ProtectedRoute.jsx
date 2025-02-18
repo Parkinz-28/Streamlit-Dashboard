@@ -8,6 +8,10 @@ import { ROUTE_GUARD_TYPES } from './routeGuardTypes';
 import { HvLoading } from '@hitachivantara/uikit-react-core';
 import PropTypes from 'prop-types';
 import { Navigate } from "react-router-dom";
+import ROUTECONSTANT from "@core/routeConstants";
+
+  
+
 
 function ProtectedRoute({ children, routeGuardType, isBasePath }) {
 
@@ -24,6 +28,7 @@ function ProtectedRoute({ children, routeGuardType, isBasePath }) {
         <>
           <AuthenticatedTemplate>
             <>
+              { isNotAuthorized && <Navigate to={`/${ROUTECONSTANT.NOACCESS}`} /> }
               { routeGuardType === ROUTE_GUARD_TYPES.BASIC_AUTHORIZATION && (isNotAuthorized ? <NoAccess /> : children) }
               { isPermissionsLoaded && 
                 <>

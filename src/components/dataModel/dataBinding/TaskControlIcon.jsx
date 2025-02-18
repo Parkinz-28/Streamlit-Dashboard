@@ -6,7 +6,7 @@
   import { getNodeIcon } from "@pages/Utilities/getNodeIcon";
   import styles from "./styles";
 
-  const TaskControlIcon = ({Status, label, type, disabledTask, id, nodeIcon, workSpaceSliceInfo, }) => {
+  const TaskControlIcon = ({Status, label, type, disabledTask, id, nodeIcon, workSpaceSliceInfo}) => {
     const classes = styles;
     const status = Status;
     const latestStatusStyle = `${ status === integratorStatus.Latest ? classes.greenNodeStyle : classes.transparentNodeStyle }`;
@@ -70,7 +70,7 @@
     disabledTask: PropTypes.bool,
     id: PropTypes.number,
     nodeIcon: PropTypes.string,
-    workSpaceSliceInfo: PropTypes.object,
+    workSpaceSliceInfo: PropTypes.object
   };
 
   export default React.memo(TaskControlIcon);

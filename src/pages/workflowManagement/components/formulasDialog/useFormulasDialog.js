@@ -55,6 +55,7 @@ import useConfirmationService from "@core/utilities/useConfirmationService";
 import { wrapAlias } from "@core/utilities/metaDataUtilities";
 import metaDataService from "@core/utilities/metaDataService";
 import useCanvasLocked from "@customHooks/useCanvasLocked";
+import { requestAction } from "@core/utilities/blockableActions/blockableActionsService";
 import { consolidateAliasData, consolidateExpressionData, consolidateVariableData } from "@core/utilities/misc";
 
 const useFormulasDialog = (props) => {
@@ -111,7 +112,6 @@ const useFormulasDialog = (props) => {
   const workSpaceId = useSelector((state) => state.workspaceStore.canvas.workSpace.workspaceId);
   const { isCanvasLocked } = useCanvasLocked();
   const workSpaceSliceId = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.workSpaceId);
-  const isDirty = useSelector((state) => state.workspaceStore.canvas?.selectedNode?.Input.IsInputDirty);
   const {label, taskId} = useSelector((state) => {
     const nodeDetails = state.workspaceStore.canvas.selectedNode?.nodeDetails;
     return {
@@ -172,7 +172,6 @@ const useFormulasDialog = (props) => {
         Variables: inputMetaDataDetails?.formulas?.variables || [],
         SIPL: (inputMetaDataDetails?.formulas?.[SIPL] && inputMetaDataDetails?.formulas?.[SIPL]?.formula !== null) ? inputMetaDataDetails.formulas?.[SIPL] : SIPLANDLIPLINITIALSTATE,
         LIPL: (inputMetaDataDetails?.formulas?.[LIPL] && inputMetaDataDetails?.formulas?.[LIPL]?.formula !== null) ? inputMetaDataDetails?.formulas?.[LIPL] : SIPLANDLIPLINITIALSTATE,
-        initialDraftStatus: isDirty,
         aliases: inputMetaDataDetails.aliases
       })
     );
@@ -706,14 +705,15 @@ const useFormulasDialog = (props) => {
     let sourceNodeId = resolve(obj.value, { resolveKey: SOURCENODEID });
     let isSourceNodeUndefined = isSourceNodeAvailable(sourceNodeId, workSpaceNodes);
     setEditOrDeleteIndex(index);
-    if (formulaDirtyPopup || isDirty) {
+    if (isSourceNodeUndefined) {
+      return displayErrorSnackBar(t("SnackBar.SourceIsMissingErrorMsg"));
+    }
+    if (formulaDirtyPopup) {
       displayDefaultConfirmation({ message: "Global.NavigationWarningMsg", onSubmitCallBackFn:() => {  navigatingToSourceNode(index);} })
     } else {
-      if (isSourceNodeUndefined) {
-        displayErrorSnackBar(t("SnackBar.SourceIsMissingErrorMsg"));
-      } else {
+      requestAction(() => {
         navigatingToSourceNode(index);
-      }
+      });
     }
   };
 

@@ -6,7 +6,7 @@ const useConfirmationService = () => {
     const dispatch = useDispatch();
 
     const displayDefaultConfirmation = (payload) => {
-        dispatch(displayConfirmation({ message: payload.message, onSubmitCallBackFn: payload.onSubmitCallBackFn, onCloseCallBackFn: payload.onCloseCallBackFn }));
+        dispatch(displayConfirmation({ ...payload, message: payload.message, onSubmitCallBackFn: payload.onSubmitCallBackFn, onCloseCallBackFn: payload.onCloseCallBackFn }));
     }
 
     const displayOKDefaultConfirmation = (payload) => {

@@ -40,15 +40,16 @@ import { HvDropDownMenuWrapper } from "@core/controls/Wrappers";
 import { AccessData } from "@core/controlAccessIds";
 import useControlPermissionService from '@core/controls/useControlPermissionService';
 import { css } from "@emotion/css";
+
 function ProjectCard({
   data,
   allProjectsRefetch,
-  studiesData,
   assignedToYouProjectsRefetch,
   projectRole,
   index,
   display_section,
-  onProjectArchiveOrUnarchive
+  isParentAccordionExpanded,
+  onProjectArchiveOrUnarchive,
 }) {
   const { t } = useTranslation();
   const {
@@ -400,25 +401,25 @@ function ProjectCard({
                 </HvButton>
               }
               {
-                  dropDownMenus.length && hasAccessPermissionMoreOption ? 
+                dropDownMenus.length && hasAccessPermissionMoreOption && isParentAccordionExpanded ?
                   <HvDropDownMenuWrapper
-                  className={pageStyles.moreActionsButton}
-                  key={data?.project_name}
-                  id={display_section + "-projectcard-dropdownmenu-"+ index}
-                  placement="left"
-                  onClick={(e, item) => {
-                    openPanel(e, item, data)
-                  }}
-                  disablePortal={true}
-                  keepOpened={false}
-                  dataList={dropDownMenus}
-                  onClickOutside={(e) => {
-                    setAnchorEl(null);
-                  }}
-                  onToggle={(e, s) => {
-                    setAnchorEl(null);
-                  }}
-                /> : null
+                    className={pageStyles.moreActionsButton}
+                    key={data?.project_name}
+                    id={display_section + "-projectcard-dropdownmenu-" + index}
+                    placement="left"
+                    onClick={(e, item) => {
+                      openPanel(e, item, data)
+                    }}
+                    disablePortal={true}
+                    keepOpened={false}
+                    dataList={dropDownMenus}
+                    onClickOutside={(e) => {
+                      setAnchorEl(null);
+                    }}
+                    onToggle={(e, s) => {
+                      setAnchorEl(null);
+                    }}
+                  /> : null
               }
               {(openEditProject || openProjectInfo) && (
                 <CreateNewProject
@@ -510,6 +511,7 @@ ProjectCard.propTypes = {
   }),
   index: PropTypes.number,
   display_section: PropTypes.string,
+  isParentAccordionExpanded: PropTypes.bool,
   onProjectArchiveOrUnarchive: PropTypes.func
 };
 

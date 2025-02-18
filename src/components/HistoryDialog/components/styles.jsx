@@ -65,7 +65,7 @@ export const styles = {
   dialogPopUp: css({
     overflow: "hidden",
     "& .HvDialog-paper": {
-      width: "500px",
+      width: "650px",
       height: "80%",
     },
   }),
@@ -73,8 +73,9 @@ export const styles = {
     maxHeight: "fit-content",
   }),
   timeStyle: css({
-    margin: "-35px 0px 0px 345px", //-36px given for TaskHistoryView.jsx
+    margin: "-35px 20px 0px 0px", //-36px given for TaskHistoryView.jsx
     display: "flex",
+    justifyContent:"flex-end"
   }),
   timeStyleNoUser: css({
     margin: "-13px 0px 0px 345px",
@@ -108,8 +109,10 @@ export const styles = {
     borderBottom: `2px solid ${theme.colors.atmo3}`,
   }),
   loader: css({
-    width: 500,
-    height: 395,
+    height: "80%",
+    display: "flex",
+    justifyContent: "center",
+    alignItems: "center"
   }),
   toolIconStyle: css({
     margin: "-32px 0px 20px 44px",
@@ -414,8 +417,8 @@ export const styles = {
   }),
   accordionRoot: css({
     boxShadow:"none !important",
-    margin: "0px 0px 0px 0px",
-    justifyContent: "flex-end"
+    margin: "10px 0px 0px 0px",
+    justifyContent: "flex-start"
   }),
   accordionStyles: css({
     "& .HvAccordion-label:hover": {
@@ -425,6 +428,7 @@ export const styles = {
       },
       "& .HvAccordion-label": {
         borderRadius: 2,
+        justifyContent: "space-between",
         background: 'none',
         height: 21,
 
@@ -432,17 +436,22 @@ export const styles = {
     "& .HvAccordion-container":{
         backgroundColor: theme.colors.atmo1,
     },
+    minWidth: "100%",
     display: "flex",
     flexDirection:"column",
-    alignItems: "center",
+    justifyContent: "space-between",
     margin: "0px 0px 0px 0px",
   }),
   accordionLabel: css({
     display: "flex",
     flexDirection: "row-reverse",
     justifyContent: "left",
-    alignItems: "center"
+    alignItems: "center",
   }),
+  numberCount: css({
+    fontStyle: "italic", 
+    fontSize: ".8rem",   
+  }), 
   popperStyle: css({
     "& .HvTooltip-tooltip": {
         color: theme.colors.base_dark,
@@ -457,8 +466,8 @@ export const styles = {
     display: "flex",
     alignItems: "center",
     fontSize: "14px",
-    width: "fit-content",
-    height: "21px !important",
+    width: "fit-content !important",
+    height: "fit-content !important",
     padding: "0px 5px 0px 5px",
     backgroundColor: theme.colors.atmo3,
   }),
@@ -467,24 +476,30 @@ export const styles = {
     display: "flex",
     alignItems: "center",
     justifyContent: "flex-start",
-    paddingLeft: 2,
-    width: "100%",
+    whiteSpace: "nowrap",
+    overflow: "hidden",
+    padding: "2px 5px",
     backgroundColor: theme.colors.atmo3,
   }),
   nodesUpgradeContainer: css({
     display: "flex",
-    marginLeft: "28px",
+    margin: "0px 28px",
     alignItems: "left",
     flexDirection: "column",
     overflow: "hidden",
-  }),
-  nodeGrid: css({
-    display: "grid",
-    margin:0,
-    padding:0,
-    gridTemplateColumns: "repeat(3)",
+    gap: 15
   }),
   worspace_upgraded: css({
     display: "flex"
+  }),
+  listItemStyle: css({
+    width: "100%",
+    padding: "0px 0px 0px 5px",
+  }),
+  accordionBottomNoMargin: css({
+    margin: "0px 0px 0px 0px",
+  }),
+  accordionBottomWithMargin: css({
+    margin: "0px 0px 12px 0px",
   })
 };

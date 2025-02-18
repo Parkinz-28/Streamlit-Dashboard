@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import PropTypes from "prop-types";
 import { Add } from "@hitachivantara/uikit-react-icons";
@@ -73,8 +73,8 @@ const styles = {
     marginTop: "20px"
   }),
   contentStyle: css({
-    minHeight: 272,
-    maxHeight: 300,
+    minHeight: 450,
+    maxHeight: 500,
     padding: "0px 16px 0px 16px",
   }),
   contentStyleNoParam: css({
@@ -102,6 +102,7 @@ const styles = {
     padding: "0px 16px 16px 16px"
   }),
   parameterButtonCenteredContainer: css({
+    height: "250px",
     textAlign: "center",
     marginTop: "50px",
     marginBottom: "70px",
@@ -138,7 +139,6 @@ const VectorGeneratorView = (props) => {
     formErrors,
     parameterValuseErrors,
     setVectorGeneratorSource,
-    validateInput,
     hasAnyNulls,
     deleteDataBinding,
     isFormDirty,
@@ -160,12 +160,9 @@ const VectorGeneratorView = (props) => {
   const isParam = Object.keys(vectorGeneratorSource).includes("null");
   const shouldRenderHvDialogActions = (!executionStatusFlag && !isCanvasLocked);
   const isAccessable = !executionStatusFlag || isCanvasLocked;
+  const addParameterButtonRef = useRef(null); // Created a reference for the AddParameter button
 
-  useEffect(() => {
-    const id = ADDPARAMSEC;
-    const element = document.getElementById(id);
-    element?.scrollIntoView();
-  }, [lastParameterValues]);
+
   
   let vectorDetails = (
     <div>
@@ -219,50 +216,53 @@ const VectorGeneratorView = (props) => {
         </HvDialogTitle>
         {!isPreviewMode ? (
           <HvDialogContent className={hasAnyParameters ? classes.contentStyle : classes.contentStyleNoParam}>
-            <>
-              <InputParametersContainer
-                vectorGeneratorSource={vectorGeneratorSource}
-                formErrors={formErrors}
-                lastParameterValues={lastParameterValues}
-                parameterValuseErrors={parameterValuseErrors}
-                inputMetaData={props.inputMetaData}
-                onParameterInputValueChange={onParameterInputValueChange}
-                onLastParameterChange={onLastParameterChange}
-                onAddParameterInput={onAddParameterInput}
-                onRemoveParameterInput={onRemoveParameterInput}
-                onRemoveParameter={onRemoveParameter}
-                validateInput={validateInput}
-                setVectorGeneratorSource={setVectorGeneratorSource}
-                setInputMetaData={props.setInputMetaData}
-                deleteDataBinding={deleteDataBinding}
-                modelInput={modelInput}
-                modelData={props.modelData}
-                handleShowHideVectorGenerator={props.handleShowHideVectorGenerator}
-                isFormDirty={isFormDirty}
-                setIsFormDirty={setIsFormDirty}
-                updateAllInputsValidations={updateAllInputsValidations}
-                proptsInputParameterWithType={proptsInputParameterWithType}
-                executionStatusFlag={executionStatusFlag}
-                isCanvasLocked={isCanvasLocked}
-                setParamError={setParamError}
-                showNoParameters={!hasAnyParameters}
-                validateForm={validateForm}
-              />
-              { hasAnyParameters && isAccessable && <HvButtonWrapper
-                accessId ={AccessData.addParamSec.accessId} 
-                accessType={AccessType.enablement} 
-                andAccess = {isParam}
-                id={ADDPARAMSEC }
+          <>
+            <InputParametersContainer
+              vectorGeneratorSource={vectorGeneratorSource}
+              formErrors={formErrors}
+              lastParameterValues={lastParameterValues}
+              parameterValuseErrors={parameterValuseErrors}
+              inputMetaData={props.inputMetaData}
+              onParameterInputValueChange={onParameterInputValueChange}
+              onLastParameterChange={onLastParameterChange}
+              onAddParameterInput={onAddParameterInput}
+              onRemoveParameterInput={onRemoveParameterInput}
+              onRemoveParameter={onRemoveParameter}
+              setVectorGeneratorSource={setVectorGeneratorSource}
+              setInputMetaData={props.setInputMetaData}
+              deleteDataBinding={deleteDataBinding}
+              modelInput={modelInput}
+              modelData={props.modelData}
+              handleShowHideVectorGenerator={props.handleShowHideVectorGenerator}
+              isFormDirty={isFormDirty}
+              setIsFormDirty={setIsFormDirty}
+              updateAllInputsValidations={updateAllInputsValidations}
+              proptsInputParameterWithType={proptsInputParameterWithType}
+              executionStatusFlag={executionStatusFlag}
+              isCanvasLocked={isCanvasLocked}
+              setParamError={setParamError}
+              showNoParameters={!hasAnyParameters}
+              validateForm={validateForm}
+            />
+            <div ref={addParameterButtonRef}>
+              {hasAnyParameters && isAccessable && <HvButtonWrapper
+                accessId={AccessData.addParamSec.accessId}
+                accessType={AccessType.enablement}
+                andAccess={isParam}
+                id={ADDPARAMSEC}
                 variant="secondaryGhost"
                 startIcon={<Add />}
                 className={!hasAnyParameters ? classes.addParameterButtonCentered : classes.addParameterBtn}
-                onClick={() => {
-                  onAddParameter()
+                onClick={async () => {
+                  onAddParameter();
+                  await new Promise((resolve) => setTimeout(resolve, 0));
+                  addParameterButtonRef.current.scrollIntoView({ behavior: "smooth" });
                 }}
               >
                 {t("Buttons.AddParameter")}
               </HvButtonWrapper>}
-            </>
+            </div>
+          </>
           </HvDialogContent>
         ) : (
           <HvDialogContent className={classes.contentStylePreview}>
@@ -304,8 +304,8 @@ const VectorGeneratorView = (props) => {
               startIcon={<Add />}
               className={!hasAnyParameters ? classes.addParameterButtonCentered : classes.addParameterBtn}
               onClick={() => {
-                onAddParameter()
-              }}         
+                onAddParameter();
+              }}   
             >          
               {t("Buttons.AddParameter")}
             </HvButtonWrapper>}

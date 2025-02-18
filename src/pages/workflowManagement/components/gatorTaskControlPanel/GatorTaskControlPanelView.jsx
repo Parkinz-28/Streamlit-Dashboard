@@ -56,7 +56,7 @@ const styles = {
   }),
 };
 
-function GatorTaskControlPanelView(props) {
+function GatorTaskControlPanelView() {
   const {
     panelToggle,
     setPanelToggle,
@@ -80,8 +80,9 @@ function GatorTaskControlPanelView(props) {
     updateModifiedTag,
     searchTerm,
     setSearchTerm,
-    blocker
-  } = useGatorTaskControlPanel(props);
+    navigationBlocker,
+    actionBlocker
+  } = useGatorTaskControlPanel();
 
   const classes = styles;
   let statusBorderStyle = (nodeType) => {
@@ -126,12 +127,12 @@ function GatorTaskControlPanelView(props) {
           handleExpandPanel={handleExpandPanel}
           panelToggle={panelToggle}
           setPanelToggle={setPanelToggle}
-          handleConfirmationModal={props.handleConfirmationModal}
           resetAggregatorTable={resetAggregatorTable}
           updateModifiedTag={updateModifiedTag}
           searchTerm={searchTerm}
           setSearchTerm={setSearchTerm}
-          blocker={blocker}
+          navigationBlocker={navigationBlocker}
+          actionBlocker={actionBlocker}
         />
         <>
           {isLoading && <HvLoading className={classes.loader} />}

@@ -1,9 +1,9 @@
 
 import { createSlice } from "@reduxjs/toolkit";
-import { OK, CONFIRMATION, ON_CANCEL_CONFIMATION_MESSAGE } from "@core/constants";
+import { OK, DISCARD_CHANGES, ON_CANCEL_CONFIMATION_MESSAGE } from "@core/constants";
 import { confirmationVariant } from "@core/enums";
 
-const defaultTitleId = CONFIRMATION;
+const defaultTitleId = DISCARD_CHANGES;
 const defaultMessage = ON_CANCEL_CONFIMATION_MESSAGE;
 const submitButtonDefaultText = OK;
 const initialState = {
@@ -43,7 +43,7 @@ export const confirmationSlice = createSlice({
 
 export const {
     displayConfirmation,
-    closeConfirmation 
+    closeConfirmation
 } = confirmationSlice.actions;
 
 export default confirmationSlice.reducer;

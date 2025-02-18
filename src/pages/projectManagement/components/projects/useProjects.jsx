@@ -1,9 +1,5 @@
 import { useState, useEffect, useMemo } from "react";
 import { useSelector } from 'react-redux';
-import { useQuery } from "@apollo/client";
-import {
- GET_ALL_STUDIES_IN_PROJECT
-} from "@core/services/dataService/projects/queries";
 import { DISPLAY_PROJECTS_MAX } from "@core/config";
 import ProjectCard from './projectCard/ProjectCard';
 import { IS_EXPANDED, PROJECTS } from "@core/constants";
@@ -61,10 +57,8 @@ const useProjects = ({ allProjectsRefetch, assignedToYouProjectsRefetch, searchV
     setAssignedToYouProjectsCount(prev => prev + DISPLAY_PROJECTS_MAX)
   }
 
-  const { data: studiesData } = useQuery(GET_ALL_STUDIES_IN_PROJECT);
-
-  const projectCardDisplay = (projectCardData, index, display_section, projectRole = "") => {
-    return <ProjectCard assignedToYouProjectsRefetch={assignedToYouProjectsRefetch} data={projectCardData} allProjectsRefetch={allProjectsRefetch} studiesData={studiesData} key= {index} projectRole={projectRole} display_section = {display_section} index ={index} onProjectArchiveOrUnarchive={onProjectArchiveOrUnarchive}/>
+  const projectCardDisplay = (projectCardData, index, display_section, isParentAccordionExpanded, projectRole = "") => {
+    return <ProjectCard assignedToYouProjectsRefetch={assignedToYouProjectsRefetch} data={projectCardData} allProjectsRefetch={allProjectsRefetch} key= {index} projectRole={projectRole} display_section = {display_section} index ={index} onProjectArchiveOrUnarchive={onProjectArchiveOrUnarchive} isParentAccordionExpanded={isParentAccordionExpanded}/>
   }
 
   const handleExpandChange = (expandedItem) => {

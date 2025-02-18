@@ -191,7 +191,7 @@
   "WorkSpace": {
     "newVersion": "New Version",
     "Publish": "Publish",
-    "NodeUpgradeSuccessfull": "Node upgrades successfull",
+    "NodeUpgradeSuccessfull": "Node upgrades successful",
     "ResultApprove": "Result Approved",
     "ExportCanvas": "Export Canvas to Excel",
     "SaveTemplate": "Save as Template",
@@ -271,10 +271,10 @@
     "TaskCopied": "Task copied from ",
     "AggregatorInclude": "Aggregator included in canvas creation",
     "TaskInclude": "Task included in canvas creation",
-    "AddedTasks": "Added task(s)",
+    "AddedTasks": "Added source(s)",
     "AddedParameters": "Added parameter(s)",
-    "DeletedTasks": "Deleted task(s)",
-    "DeletedParameters": "Deleted parameter(s)"
+    "DeletedTasks": "Removed source(s)",
+    "DeletedParameters": "Removed parameter(s)"
   },
   "DataBinding": {
     "BindingTitle": "Data Binding to ",
@@ -307,7 +307,7 @@
     "AddedAggregator": "Added aggregator",
     "DeletedAggregator": "Deleted aggregator",
     "UpgradedVersion": "{{name}} ",
-    "Instances": "( x{{instance}} instances ) ",
+    "Instances": "( x{{instance}}) ",
     "AddedAggregatorToCanvas": "Added (new)",
     "DeletedAggregatorFromCanvas": "Deleted (discontinued)",
     "Upgrade": "Upgraded tasks",
@@ -409,7 +409,12 @@
     "NoSources": "No sources",
     "UpgradeAvailable": "Upgrade available",
     "CurrentVersion": "Current version",
-    "AtLeastOneFileSelected": "At least one file needs to be selected."
+    "AtLeastOneFileSelected": "At least one file needs to be selected.",
+    "SaveDraft": "Save draft?",
+    "DiscardChanges": "Discard changes?",
+    "Confirmation": "Confirmation",
+    "DeletedSource": "Deleted Source",
+    "DeletedParameter": "Deleted Parameter"
   },
   "GatorModel": {
     "NoTableData": "No table data",
@@ -678,7 +683,9 @@
     "Notifications": "Notifications",
     "Version": "Version",
     "NoNotifications": "No messages, all seems to be working fine.",
-    "DownloadFileNotification": "The file {{fileName}} is ready for download. Click here to download to your device."
+    "DownloadFileNotification": "The file {{fileName}} is ready for download. Click here to download to your device.",
+    "DiscardChanges": "Discard changes?",
+    "CircularReferenceDetectedTaskInstance" : "Circular reference detected"
   },
   "FileUploadView": {
     "fileUploaderInfoHeading": "Executable File* should contain the executable file with its dependencies [.zip]"

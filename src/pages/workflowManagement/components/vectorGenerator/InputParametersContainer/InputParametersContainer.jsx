@@ -52,6 +52,7 @@ const styles = {
     "& .HvEmptyState-messageContainer": {
       color: theme.colors.brand,
       marginLeft: "5px",
+      maxWidth: "160px",
     },
   }),
   parameterTitle: css({
@@ -91,12 +92,13 @@ const InputParametersContainer = (props) => {
   const inputMetaData = props.inputMetaData;
   const setVectorGeneratorSource = props.setVectorGeneratorSource;
   const setInputMetaData = props.setInputMetaData;
-  const validateInput = props.validateInput;
   const onRemoveParameterInput = props.onRemoveParameterInput;
   const sourceParameterNames = Object.entries(vectorGeneratorSource).sort(([key1,value1],[key2,value2])=>value1?.order - value2?.order);
   const proptsInputParameterWithType = props.proptsInputParameterWithType;
-  const [isFocus , setIsFocus] = useState(false);
+
+  const [inFoucusParam, setInFoucusParam] = useState({}); 
   const { resolve } = metaDataService(inputMetaData);
+
 
   const Parameters = sourceParameterNames.map(([parameterName,value], index) => {
     const isLastParameterIndex = sourceParameterNames.length - 1;
@@ -141,13 +143,10 @@ const InputParametersContainer = (props) => {
                 vectorGeneratorSource={vectorGeneratorSource}
                 setVectorGeneratorSource={setVectorGeneratorSource}
                 setInputMetaData={setInputMetaData}
-                validateInput={validateInput}
                 deleteDataBinding={props.deleteDataBinding}
                 modelInput={props.modelInput}
                 modelData={props.modelData}
-                handleShowHideVectorGenerator={
-                  props.handleShowHideVectorGenerator
-                }
+                handleShowHideVectorGenerator={props.handleShowHideVectorGenerator}
                 onRemoveParameterInput={onRemoveParameterInput}
                 isFormDirty={props.isFormDirty}
                 updateAllInputsValidations={props.updateAllInputsValidations}
@@ -155,8 +154,8 @@ const InputParametersContainer = (props) => {
                 setIsFormDirty={props.setIsFormDirty}
                 executionStatusFlag={props.executionStatusFlag}
                 isCanvasLocked= {props.isCanvasLocked}
-                isFocus = {isFocus}
-                setIsFocus = {setIsFocus}
+                inFoucusParam = {inFoucusParam}
+                setInFoucusParam = {setInFoucusParam}
                 validateForm={props.validateForm}
               />
             </>
@@ -170,6 +169,13 @@ const InputParametersContainer = (props) => {
       );
     };
 
+    // Count the number of current parameter errors, excluding the one in focus
+    const paramErrorCountExcludingFocus = Object.values(parameterValuseErrors?.[parameterName] ?? {}).filter(i => i !== inFoucusParam?.index).length;
+    // Check if the parameter name is not in focus
+    const isParameterOutOfFocus = parameterName !== inFoucusParam?.parameterName;
+    // Determine if the error should be displayed
+    const shouldDisplayError = isParameterOutOfFocus  || paramErrorCountExcludingFocus !== 0;
+
     return (
         <div key ={ parameterName + "parameterMainContainer" } className={classes.parameterMainContainer}>
           <div className={classes.parameterHolder}>
@@ -182,7 +188,7 @@ const InputParametersContainer = (props) => {
               isCanvasLocked= {props.isCanvasLocked}
             />
             <div className={classes.hasErrorContainer}>
-              {hasError && !isFocus && formErrors && formErrors[parameterName]?.length > 0 && (
+              {shouldDisplayError && formErrors[parameterName]?.length > 0 && (
                 <HvEmptyState
                   className={classes.hasErrorStyle}
                   message={formErrors[parameterName]}

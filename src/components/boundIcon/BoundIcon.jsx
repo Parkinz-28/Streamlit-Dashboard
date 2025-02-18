@@ -8,6 +8,7 @@ import { useSelector } from "react-redux";
 import { HvTooltip, HvTypography, theme } from '@hitachivantara/uikit-react-core';
 import { css } from '@emotion/react';
 import PropTypes from 'prop-types';
+import { useTranslation } from 'react-i18next';
 
 const styling = {
   bindingBtnStyle: css({
@@ -35,6 +36,7 @@ function BoundIcon({ value, inputMetadata, hideTooltip, tooltipContainerId }) {
 
   const workSpaceNodes = useSelector((state) => state.workspaceStore.canvas.workSpace.Nodes);
   const { isSourceNodeDeleted, isSourceParamDeleted } = metaDataService(inputMetadata);
+  const { t } = useTranslation();
 
   // get the completed bounded path
   const tooltipText = () => {
@@ -47,9 +49,9 @@ function BoundIcon({ value, inputMetadata, hideTooltip, tooltipContainerId }) {
     let paramPath = aliaseData?.sourcePath || aliaseData?.name || aliaseData?.path;
 
     if (isSourceNodeDeleted(value)) {
-      nodeName = 'Deleted source';
+      nodeName = t("ControlPanel.DeletedSource");
     } else if (isSourceParamDeleted(value)) {
-      paramPath = 'Deleted parameter';
+      paramPath = t("ControlPanel.DeletedParameter");
     }
 
     return `${nodeName}.${paramPath}(${resolvedValue} ${unit})`;

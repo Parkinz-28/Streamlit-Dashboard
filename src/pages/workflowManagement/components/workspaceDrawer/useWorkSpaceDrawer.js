@@ -42,10 +42,6 @@ const useWorkSpaceDrawer = (props) => {
 
   const handleCloseDrawer = () => {
     props.setOpenDrawer(false);
-    props.setClicked((prevState) => ({
-      ...prevState,
-      isDrawerClicked: false,
-    }));
     props.reactFlowWrapper.current.focus();
   };
 

@@ -22,7 +22,6 @@ function Projects({
   displayFilters,
   allProjectsData,
   allProjectsLoading,
-  displayClearAll,
   allProjectsCalled,
   allProjectsRefetch,
   assignedToYouProjectsRefetch,
@@ -106,7 +105,7 @@ function Projects({
       return (
         <HvSimpleGrid breakpoints={breakPointsArray} spacing="sm">
           {projects?.map((e, index) => {
-            return projectCardDisplay(e, index, "allproject", e?.member_project_role[0]?.project_role);
+            return projectCardDisplay(e, index, "allproject", expanded.expandedAll, e?.member_project_role[0]?.project_role);
           })}
         </HvSimpleGrid>)
     }
@@ -121,7 +120,7 @@ function Projects({
       return (
         <HvSimpleGrid breakpoints={breakPointsArray} spacing="sm">
           {projects?.map((project, index) => {
-            return projectCardDisplay(project, index, "assignedtoyou", project.project_role);
+            return projectCardDisplay(project, index, "assignedtoyou", expanded.expandedAssigned, project.project_role);
           })}
         </HvSimpleGrid>)
     }
@@ -160,7 +159,7 @@ function Projects({
       >
         <HvSimpleGrid breakpoints={breakPointsArray} spacing="sm">
           {sortedPinedProjects?.map((project, index) => {
-            return projectCardDisplay(project, index, "pinned", project?.member_project_role ? project?.member_project_role[0]?.project_role : project.project_role);
+            return projectCardDisplay(project, index, "pinned", expanded.expandedPinned, project?.member_project_role ? project?.member_project_role[0]?.project_role : project.project_role);
           })}
         </HvSimpleGrid>
       </HvAccordion>

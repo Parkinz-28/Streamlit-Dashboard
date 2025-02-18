@@ -4,7 +4,6 @@ import { APPROVAL_VISIBILITY_ACTIONS } from "@core/constants";
 export const projectStatus = createEnum(['Active', 'Archived', 'Approved', 'Rejected']);
 export const projectListDisplayType = createEnum(['Grid', 'List']);
 export const shortNameIconType = createEnum(['Dark', 'Light', 'DarkSmall']);
-export const entityType = createEnum(['STUDY']);
 export const taskStatusEnum = createEnum(['Draft', 'Active', 'Disabled']);
 export const computingApplicationEnum = createEnum(['Matlab', 'Python']);
 export const computingOSEnum = createEnum(['Window', 'Linux']);

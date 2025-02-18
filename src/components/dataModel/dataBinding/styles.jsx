@@ -327,7 +327,10 @@
       height: "32px",
       minWidth: "32px",
       margin: "0px"
-    })
+    }),
+    opacityClass: css({
+      opacity: "0.5",
+    }),
 };
 
 export default styles;

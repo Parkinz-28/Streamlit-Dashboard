@@ -312,6 +312,7 @@ const WorkspaceHeaderView = (props) => {
     showTemplatePopup,
     openPublishDialog,
     handlePublishDialog,
+    handleClosePublishDialog,
     loader,
     setLoader,
     navigateToLandingPage,
@@ -515,19 +516,18 @@ const WorkspaceHeaderView = (props) => {
       name: VERSION_HISTORY,
     }
   ];
-
+  const isNewIntegratorAvailable = studyShortNameIntegratorUpgrade.length > 0;
   const bannerActionButtonLabel = isTaskUpgradeInProgress ? t("Buttons.Cancel") : t("Buttons.updateBtnTitle");
-  const isWorkspaceBannerVisible = workspaceOutdated || isContextOutdated || (isTaskUpgradeInProgress && istaskUpgradeVisible) || studyShortNameIntegratorUpgrade.length > 0 ;
+  const isWorkspaceBannerVisible = workspaceOutdated || isContextOutdated || (isTaskUpgradeInProgress && istaskUpgradeVisible) || isNewIntegratorAvailable ;
   const bannerLabel = () => {
-    const integratorUpgradesLabel = t('WorkSpace.IntegratorUpdate',{studyName : Array.from(studyShortNameIntegratorUpgrade.map(e => e?.source_study_name)).join(',')});
-    const taskUpgradeLabel = isTaskUpgradeInProgress ? t('WorkSpace.NodeUpgradeInpProgress',{progress: batchUpgradeProgress}) : '';
+    const integratorUpgradesLabel = isNewIntegratorAvailable ? t('WorkSpace.IntegratorUpdate',{studyName : Array.from(studyShortNameIntegratorUpgrade.map(e => e?.source_study_name)).join(',')}) : '';
+    const taskUpgradeLabel = isTaskUpgradeInProgress ? t('WorkSpace.NodeUpgradeInpProgress',{progress: batchUpgradeProgress}) : integratorUpgradesLabel;
     const contextOutdatedLabel = isContextOutdated ? CANVAS_OBSOLETE_WARNING : taskUpgradeLabel
-    return studyShortNameIntegratorUpgrade.length > 0 ? integratorUpgradesLabel : contextOutdatedLabel;
-    
+    return isContextOutdated ? contextOutdatedLabel : taskUpgradeLabel;
   }
   
   const bannerVarient = () => {
-    const bannerVarientDefault =  studyShortNameIntegratorUpgrade.length > 0 ? BANNER_VARIENT_MAP.Warning : BANNER_VARIENT_MAP.Info;
+    const bannerVarientDefault =  isNewIntegratorAvailable ? BANNER_VARIENT_MAP.Warning : BANNER_VARIENT_MAP.Info;
     return workspaceOutdated || (!isEyeCanvasPublished && isContextOutdated) ? BANNER_VARIENT_MAP.Danger : bannerVarientDefault;
   }
 
@@ -701,10 +701,7 @@ const WorkspaceHeaderView = (props) => {
         />
       }
       { showVersionPopup &&
-        <NewVersionPopup
-          closAggregatorPanel={props.closAggregatorPanel}
-          isAggregatorPanelOpen={props.isAggregatorPanelOpen}
-        />
+        <NewVersionPopup />
       }    
       {openSaveTemplatePopup && (
         <SaveTemplatePopup
@@ -724,7 +721,7 @@ const WorkspaceHeaderView = (props) => {
       {openPublishDialog && (
         <PublishDialogView
           openPublishDialog={openPublishDialog}
-          closeDialog={handlePublishDialog}
+          closeDialog={handleClosePublishDialog}
           setLoader={setLoader}
         />
       )}

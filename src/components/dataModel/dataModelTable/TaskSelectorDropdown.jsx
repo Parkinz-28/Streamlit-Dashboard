@@ -67,7 +67,7 @@ function TaskSelectorDropdown({nodeSelectorFilter, parameterKey, groupKey, param
     // adding the fake option that will show the "Deleted source" text
     // user shouldn't actually be able to see this option in the option list dropdown, 
     // because we only expect this scenario to happen in blue nodes, where the parameter will be uneditable. 
-    return [...originalOptions, { node_label: 'Deleted source', node_id: selectedNodeId, disabled: true }];
+    return [...originalOptions, { node_label: t("ControlPanel.DeletedSource"), node_id: selectedNodeId, disabled: true }];
 
   }, [nodeSelectorBindingOptions, selectedNodeId]);
 
@@ -117,6 +117,7 @@ function TaskSelectorDropdown({nodeSelectorFilter, parameterKey, groupKey, param
     >
       { hasBinding(initInputKeys) ? (
          <HvButton
+          data-automation-tag={"binded-ampersand"}
           classes={{ root: styling.taskSelectorBindedBtnStyle }}
           className={`${styling.bindingBtnStyle} ${ (!isEnabled || readOnly) && styling.disabledBindingBackground}`}
           variant="secondaryGhost"
@@ -161,10 +162,12 @@ function TaskSelectorDropdown({nodeSelectorFilter, parameterKey, groupKey, param
                 id={ option.node_id }
                 station={option.station_name}
                 Status = { option.node_status }
+                disabledTask = {option.is_circular_ref_node}
               />
             ),
             selected:
-              option.node_id.toString() === selectedNodeId?.toString()
+              option.node_id.toString() === selectedNodeId?.toString(),
+              disabled: option.is_circular_ref_node
           };
         })}
         onChange={onTaskNodeSelection}

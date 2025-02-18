@@ -3,7 +3,6 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { useMsal } from "@azure/msal-react";
 import { useSelector, useDispatch } from 'react-redux';
 import { useLazyQuery, useSubscription } from "@apollo/client";
-import useConfirmationService from "@core/utilities/useConfirmationService";
 import ROUTECONSTANT from "@core/routeConstants";
 import { handleLogout } from "@core/services/authService/authService";
 import { setWorkspaceUsedBy } from "@pages/workflowManagement/workspaceManagementSlice";
@@ -18,12 +17,12 @@ import useSnackBarService from "@core/utilities/useSnackBarService";
 import { createSelector } from "@reduxjs/toolkit";
 import useControlPermissionService from "@core/controls/useControlPermissionService";
 import { AccessData } from "@core/controlAccessIds";
+import { requestAction } from "@core/utilities/blockableActions/blockableActionsService";
 
 const useAppBar = () => {
   const location = useLocation();
   const Navigate = useNavigate();
   const { instance } = useMsal();
-  const { displayDefaultConfirmation } = useConfirmationService();
   const userDetails = instance?.getActiveAccount();
   const userNameInfo = userDetails?.name?.split(' ');
   const given_name = userNameInfo && userNameInfo[0] ? userNameInfo[0] : "";
@@ -42,9 +41,6 @@ const useAppBar = () => {
 
   const dispatch = useDispatch();
   const [projectDetail, setProjectDetail] = useState();
-  const isDirty = useSelector((state) => state.workspaceStore.canvas?.selectedNode?.Input.IsInputDirty);
-  const isBannerDirty = useSelector((state) => state.workspaceStore.IsBannerSettingDirty);
-  const isAggregatorPanelDirty = useSelector((state) => state.gatorStore.IsAggreInputDirty);
   const permissionsStoreDetails = createSelector((state)=>state.permissionsStore ,(store)=>({
     isAppRoleChanged: store.isAppRoleChanged,
     isProjectRoleChanged: store.isProjectRoleChanged, 
@@ -155,16 +151,13 @@ const useAppBar = () => {
     document.title = finalSiteTitle;
   }, [finalSiteTitle])
 
-  // function to handle dirty check on click of Logout button
   const redirectToLogout = () => {
-    if (isDirty || isAggregatorPanelDirty || isBannerDirty) {
-      setAnchorEl(null);
-      displayDefaultConfirmation({ message: "Global.OnCancelConfimationMessage", onSubmitCallBackFn:() => { onLogout();} })
-    }
-    else {
-      onLogout()
-    }
+    setAnchorEl(null);
+    requestAction(() => {
+      onLogout();
+    });
   }
+
   const onLogout = () => {
     handleLogout(instance);
     localStorage.removeItem(IS_LOGGED_IN);

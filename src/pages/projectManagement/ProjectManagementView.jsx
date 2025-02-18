@@ -246,7 +246,6 @@ function ProjectManagementView() {
             displayFilters={displayFilters}
             allProjectsData={allProjectsData}
             allProjectsLoading={allProjectsLoading}
-            displayClearAll={displayClearAll}
             allProjectsCalled={allProjectsCalled}
             allProjectsRefetch={allProjectsRefetch}
             assignedToYouProjectsRefetch={assignedToYouProjectsRefetch}
