@@ -9,7 +9,7 @@ import { SAVE_TEMPLATE, EXPORT_CANVAS, DELETE_VERSIONS, VERSION_HISTORY, OUTDATE
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { DELETE_VERSION, CANVAS_HISTORY, CANCEL_BATCH_REQUEST, GET_UPGRADED_INTEGRATOR, ADD_NEW_INTEGRATORS } from "@core/services/dataService/workSpace/mutations";
 import { UPDATE_TIME_SUBSCRIPTION } from "@core/services/dataService/workSpace/subscription";
-import { getPublishedButtonStatus, setSelectedNodeDetails, controlPanelClose, setOpenOutdatedContextPopup, setOutdatePopup, setIsTaskUpgradeInProgress } from "../store/workspaceSlice";
+import { getPublishedButtonStatus, setSelectedNodeDetails, controlPanelClose, setOpenOutdatedContextPopup, setOutdatePopup, setIsTaskUpgradeInProgress, taskUpgradeReset } from "../store/workspaceSlice";
 import { GET_LAST_CANVAS_SEEN, GETNODENAME } from "@core/services/dataService/workSpace/queries";
 import { useSearchParams } from 'react-router-dom';
 import useConfirmationService from "@core/utilities/useConfirmationService";
@@ -229,18 +229,20 @@ const useWorkspaceHeader = (props) => {
     } 
 
     requestAction(() => {
-      dispatch(setInvalidTaskDuplicateNodes([]));
       props.setOpenDrawer(false);
       if (isTaskUpgradeInProgress) {
         dispatch(setIsTaskUpgradeInProgress(false));
       }
+      dispatch(setInvalidTaskDuplicateNodes([]));
       dispatch(setSelectedNodeDetails({}));
-      sessionStorage.setItem(SELECTED_VERSION, NO_STORAGE_VERSION);
       dispatch(setSelectedDropdownVersion(selectedVersion?.version));
       dispatch(setMajorVersion(selectedVersion?.version));
+      dispatch(taskUpgradeReset());
+      sessionStorage.setItem(SELECTED_VERSION, NO_STORAGE_VERSION);
       handleCommonConfirmation();
     });
   };
+
 
   const onCanvasMenuOptionClick = (selectedOption) => {
     switch (selectedOption?.name) {
