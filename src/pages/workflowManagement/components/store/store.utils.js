@@ -411,20 +411,20 @@ const getValidatableValue = (validatableObj, paramkey, initParamObject, selected
   return validatableObj;
 };
 
-const getParamObjErrors = (paramObject, initParamObject, selectedNode, parameterKey, allCanvasNodes, resolve, isVectorValidationRequired, isAggregator, isTSENode) => {
+const getParamObjErrors = (item) => {
   const allParamErrors = [];
-  for (const paramkey in paramObject) {
-    if (typeof paramObject[paramkey] === OBJECT && !Array.isArray(paramObject[paramkey])) {
-      if (paramObject[paramkey]?.isEnabled || paramObject[paramkey].isReadOnly) {
-        let validatableObj = getValidatableObj(paramObject[paramkey], paramkey, initParamObject);
-        validatableObj = getValidatableValue(validatableObj, paramkey, initParamObject, selectedNode, parameterKey, resolve);
+  for (const paramkey in item.paramObject) {
+    if (typeof item.paramObject[paramkey] === OBJECT && !Array.isArray(item.paramObject[paramkey])) {
+      if (item.paramObject[paramkey]?.isEnabled || item.paramObject[paramkey].isReadOnly) {
+        let validatableObj = getValidatableObj(item.paramObject[paramkey], paramkey, item.initParamObject);
+        validatableObj = getValidatableValue(validatableObj, paramkey, item.initParamObject, item.selectedNode, item.parameterKey, item.resolve);
         const errors = getValidationRuleErrors(
-          selectedNode,
+          item.selectedNode,
           validatableObj,
-          isVectorValidationRequired,
-          isAggregator,
-          allCanvasNodes && validatableObj?.isBinding && isSourceNodeAvailable(resolve(initParamObject.value, { resolveKey: SOURCENODEID }), allCanvasNodes),
-          isTSENode
+          item.isVectorValidationRequired,
+          item.isAggregator,
+          item.allCanvasNodes && validatableObj?.isBinding && isSourceNodeAvailable(item.resolve(initParamObject.value, { resolveKey: SOURCENODEID }), item.allCanvasNodes),
+          item.isTSENode
         );
         if (errors?.length) {
           allParamErrors.push(...errors);
@@ -442,7 +442,7 @@ export const handleErrors = (paramObject, valueKey, selectedNode, parameterKey, 
     const isAggregator = selectedNode?.nodeDetails?.data?.taskType?.toString() === AGGREGATOR[1];
     const isTSENode = selectedNode?.additional_configuration?.ControlPanelType === TSE_CONTROL_PANEL;
 
-    const allParamErrors = getParamObjErrors(paramObject, initParamObject, selectedNode, parameterKey, allCanvasNodes, resolve, isVectorValidationRequired, isAggregator, isTSENode);
+    const allParamErrors = getParamObjErrors({paramObject, initParamObject, selectedNode, parameterKey, allCanvasNodes, resolve, isVectorValidationRequired, isAggregator, isTSENode});
     const errors = [...new Set(allParamErrors)];
     if (allParamErrors.length) {
       paramObject[MODEL_KEYS.Errors] = errors;
