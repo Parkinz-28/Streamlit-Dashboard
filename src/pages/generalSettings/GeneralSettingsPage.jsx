@@ -135,6 +135,7 @@ const GeneralSettingsPage = () => {
     setValue,
     control,
     trigger,
+    reset
   } = useForm({
     resolver: yupResolver(schema),
     defaultValues: {
@@ -180,6 +181,7 @@ const GeneralSettingsPage = () => {
         dispatch(setSiteTitle(data.siteTitle.value));
         document.title = data.siteTitle.value;
         displaySuccessSnackBar("Settings updated successfully");
+        reset(data, { isDirty: false });
       },
       onError: (error) => {
         displayErrorSnackBar("Error updating settings", error.message);

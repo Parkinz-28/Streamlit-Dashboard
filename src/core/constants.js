@@ -310,7 +310,7 @@ export const MANDATORY_PARAMETER_ARRESTER = [UC, CCOV];
 export const SOURCE_NODE_UNDEFINED_MSG =
   "Source not found";
 export const ON_CANCEL_CONFIMATION_MESSAGE = "Global.OnCancelConfimationMessage";
-export const DISCARD_CHANGES = "Discard Changes?";
+export const DISCARD_CHANGES = "Discard changes?";
 
 
 export const ARRESTERTYPE = "ArresterType";
