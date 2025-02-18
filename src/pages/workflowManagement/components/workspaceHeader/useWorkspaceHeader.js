@@ -9,7 +9,7 @@ import { SAVE_TEMPLATE, EXPORT_CANVAS, DELETE_VERSIONS, VERSION_HISTORY, OUTDATE
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { DELETE_VERSION, CANVAS_HISTORY, CANCEL_BATCH_REQUEST, GET_UPGRADED_INTEGRATOR, ADD_NEW_INTEGRATORS } from "@core/services/dataService/workSpace/mutations";
 import { UPDATE_TIME_SUBSCRIPTION } from "@core/services/dataService/workSpace/subscription";
-import { getPublishedButtonStatus, setSelectedNodeDetails, controlPanelClose, setOpenOutdatedContextPopup, setOutdatePopup, setIsTaskUpgradeInProgress } from "../store/workspaceSlice";
+import { getPublishedButtonStatus, setSelectedNodeDetails, controlPanelClose, setOpenOutdatedContextPopup, setOutdatePopup, setIsTaskUpgradeInProgress, taskUpgradeReset } from "../store/workspaceSlice";
 import { GET_LAST_CANVAS_SEEN, GETNODENAME } from "@core/services/dataService/workSpace/queries";
 import useConfirmationService from "@core/utilities/useConfirmationService";
 import { openProjectHistoryDialog, setOpenCanvasHistoryView, setCanvasData, setCanvasResponse, setCanvasInitialData, setCanvasLastSeen, setHistoryTitle } from "@components/HistoryDialog/store/projectHistorySlice";
@@ -228,19 +228,21 @@ const useWorkspaceHeader = (props) => {
     } 
 
     requestAction(() => {
-      dispatch(setInvalidTaskDuplicateNodes([]));
       props.setOpenDrawer(false);
       if (isTaskUpgradeInProgress) {
         dispatch(setIsTaskUpgradeInProgress(false));
       }
       dispatch(controlPanelClose());
       setSearchParams({});
+      dispatch(setInvalidTaskDuplicateNodes([]));
       dispatch(setSelectedNodeDetails({}));
-      sessionStorage.setItem(SELECTED_VERSION, NO_STORAGE_VERSION);
       dispatch(setSelectedDropdownVersion(selectedVersion?.version));
       dispatch(setMajorVersion(selectedVersion?.version));
+      dispatch(taskUpgradeReset());
+      sessionStorage.setItem(SELECTED_VERSION, NO_STORAGE_VERSION);
     });
   };
+
 
   const onCanvasMenuOptionClick = (selectedOption) => {
     switch (selectedOption?.name) {
@@ -372,24 +374,21 @@ const useWorkspaceHeader = (props) => {
 
 
   const bannerAction = () => {
-    if(workspaceOutdated){ 
-      dispatch(setOutdatePopup(true))
-     }
-     if(isContextOutdated){
-       dispatch(setOpenOutdatedContextPopup(true))
-     }
-     if(isTaskUpgradeInProgress){
-      cancelRequest({                     
-        variables:{
-            workspaceid: workSpaceId
-        }
-       }).catch(err => {
-          displayErrorSnackBar(t("SnackBar.NodeUpgradesFailed"));
-       });  
-     }
-     if(studyShortNameIntegratorUpgrade?.length > 0){
+    if (workspaceOutdated) {
+      dispatch(setOutdatePopup(true));
+    } else if (isContextOutdated) {
+      dispatch(setOpenOutdatedContextPopup(true));
+    } else if (isTaskUpgradeInProgress) {
+      cancelRequest({
+        variables: {
+          workspaceid: workSpaceId,
+        },
+      }).catch((err) => {
+        displayErrorSnackBar(t("SnackBar.NodeUpgradesFailed"));
+      });
+    } else if (studyShortNameIntegratorUpgrade?.length > 0) {
       handleIntegratorUpdate();
-     }
+    }
   }
 
   function handleIntegratorUpdate(){

@@ -65,6 +65,7 @@ const ParameterOutputDisplay = (props) => {
           classes={{ input: outputToggle ? styling.calculatedoutputStyle : styling.outputStyle }}
           output-toggle={outputToggle}
         endAdornment={<DropRightXS className={styling.inputEditIconStyle}  onClick={() => handleEditTextClick(propertyKey)} />}
+        disableInjectingGlobalStyles
         />
       </HvTooltip>
     );

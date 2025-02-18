@@ -355,7 +355,7 @@ export const NO_TAG = "No Tag";
 export const COPY_NODE = "copyNode";
 export const STATION_SELECTION = "stationSelection";
 
-
+export const MAX_ACCORDION_NAME_LENGTH = 20;
 export const BEFORE_UNLOAD = "beforeunload";
 export const MULTI_SELECTION = 'multiSelection';
 export const DEFAULT_STATION = "S1";

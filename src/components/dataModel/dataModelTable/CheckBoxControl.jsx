@@ -67,6 +67,7 @@ function CheckBoxControl(props) {
       readOnly={readOnly}
       parameterDetails={parameterDetails}
       disabled={checkBoxEnable || !checkBoxPermission || isBinding}
+      hasAccessPermission={checkBoxPermission}
     >
       <HvCheckBoxWrapper
         {...AccessData.inputPanelAccess}

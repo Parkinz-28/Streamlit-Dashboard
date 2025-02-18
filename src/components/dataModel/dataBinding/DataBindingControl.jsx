@@ -33,7 +33,8 @@ const DataBindingControl = ({
   selectedValue,
   parameterDetails,
   children,
-  disabled
+  disabled,
+  hasAccessPermission
 }) => {
   const dispatch = useDispatch();
   const { validateAndNavigateToNode } = useHandleTaskNodeBindNavigation();
@@ -64,7 +65,7 @@ const DataBindingControl = ({
       nodeStatus
     );
   const readOnly = isCanvasLocked || currentExecutingStatus;
-  
+
   const boundDataCallBack = (
     sourceParameterPath,
     sourceParamValue,
@@ -101,7 +102,6 @@ const DataBindingControl = ({
   };
 
   const handleBindingRightClick = (event, item, paramDetails) => {
-    event.preventDefault();
     let result = sourceNodeDetails(item, workSpaceNodes, inputMetaDataDetails);
     setSourceNodeName(result?.data?.label);
     setSourceNodeId(result?.data?.id);
@@ -129,6 +129,9 @@ const DataBindingControl = ({
         valueToBeDeleted: extractAliasName(bindingItemData?.value?.value),
       })
     );
+    setBindingItemData({});
+    setSourceNodeName("");
+    setSourceNodeId("");
   };
 
   return (
@@ -143,7 +146,10 @@ const DataBindingControl = ({
               validateAndNavigateToNode(selectedValue);
             }}
             onContextMenu={(event) => {
-              handleBindingRightClick(event, selectedValue, parameterDetails);
+              if (hasAccessPermission && !readOnly) {
+                event.preventDefault();
+                handleBindingRightClick(event, selectedValue, parameterDetails);
+              }
             }}
             icon
           >
@@ -202,6 +208,7 @@ DataBindingControl.propTypes = {
   parameterDetails: PropTypes.object,
   children: PropTypes.node,
   disabled: PropTypes.bool,
+  hasAccessPermission: PropTypes.bool
 };
 
 export default DataBindingControl;
