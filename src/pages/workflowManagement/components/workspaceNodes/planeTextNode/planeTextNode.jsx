@@ -94,8 +94,9 @@ PlaneTextNode.propTypes = {
   textValue: PropTypes.string,
   fontSize: PropTypes.string,
   textNodeHandler: PropTypes.func,
+  setOpenContext: PropTypes.func,
   data: PropTypes.shape({
-    isPublished: PropTypes.bool
+  isPublished: PropTypes.bool
   })
 };
 
