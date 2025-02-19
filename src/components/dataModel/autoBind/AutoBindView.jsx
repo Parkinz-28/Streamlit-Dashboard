@@ -51,68 +51,82 @@ const AutoBindView = (props) => {
       aria-describedby="alert-dialog-description"
       id="add-edit-column-dialog-cross-btn"
     >
-      <HvDialogTitle
-        id="data-binding-title"
-        customIcon={<img alt="" src={ICONS.AUTOBIND} />}
-        className={classes.titleStyle}
-      >
-        {`${t("Global.AutoBind")}`}
-      </HvDialogTitle>
-      <HvDialogContent className={classes.themeContainer} indentContent>
-        <div className={classes.flexDisplay}>
-          <div className={classes.sourcesContainer}>
-            <AutoBindSources workSpaceId={workSpaceId}
-              TargetInstance={TargetInstance}
-              canAddSource={canAddSource}
-              inputMetaDataDetails={inputMetaDataDetails}
-              onAddSource={onAddSource}
-              isSourcesLoading={isSourcesLoading}>
-            </AutoBindSources>
-          </div>
-          <div className={classes.targetContainer}>
-            <AutoBindTarget></AutoBindTarget>
-          </div>
-        </div>
-        <AutoBindParameterMappings
-          workSpaceId={workSpaceId}
-          TargetInstance={TargetInstance}>
-        </AutoBindParameterMappings>
-      </HvDialogContent>
-        {!isDataLoading && selectedSources?.length > 0 && appliedMappings?.length === 0 && !targetColumnSuggestions?.length &&
-          <div className={classes.NoBindingsErrorContainer}>
-            <img alt="" src={ICONS.INFORMATION}></img>
-            <HvTypography id={"no-value-text"}>
-              {t("Autobind.NoBindings")}. {t("Autobind.TryAdjustSourcesAndTargetMessage")}
-            </HvTypography>
-          </div>
-        }
-      <HvDialogActions className={classes.action_Style}>
-        <HvButton
-          variant="secondaryGhost" onClick={() => { onCloseClickHandler() }}>
-          {t("Buttons.Cancel")}
-        </HvButton>
-        <HvButtonWrapper {...AccessData.autoBindAccess} accessType={AccessType.enablement} 
-          id="create-bindings-btn"
-          startIcon={
-            buttonLoader && (
-              <HvLoading
-                small
-                color="white"
-                className={classes.loaderDisplay}
-              ></HvLoading>
-            )
-          }
-          onClick={() => {
-            if (!isDataLoading) {
-              setButtonLoader(true);
-              onSubmitClickHandler();
-            }
-          }}
-          andAccess={isCircularConnection}
+      <div id="auto-bind-dialog">
+        <HvDialogTitle
+          id="data-binding-title"
+          customIcon={<img alt="" src={ICONS.AUTOBIND} />}
+          className={classes.titleStyle}
         >
-          {t("Buttons.CreateBindings")}
-        </HvButtonWrapper>
-      </HvDialogActions>
+          {`${t("Global.AutoBind")}`}
+        </HvDialogTitle>
+        <HvDialogContent className={classes.themeContainer} indentContent>
+          <div className={classes.flexDisplay}>
+            <div className={classes.sourcesContainer}>
+              <AutoBindSources
+                workSpaceId={workSpaceId}
+                TargetInstance={TargetInstance}
+                canAddSource={canAddSource}
+                inputMetaDataDetails={inputMetaDataDetails}
+                onAddSource={onAddSource}
+                isSourcesLoading={isSourcesLoading}
+              ></AutoBindSources>
+            </div>
+            <div className={classes.targetContainer}>
+              <AutoBindTarget></AutoBindTarget>
+            </div>
+          </div>
+          <AutoBindParameterMappings
+            workSpaceId={workSpaceId}
+            TargetInstance={TargetInstance}
+          ></AutoBindParameterMappings>
+        </HvDialogContent>
+        {!isDataLoading &&
+          selectedSources?.length > 0 &&
+          appliedMappings?.length === 0 &&
+          !targetColumnSuggestions?.length && (
+            <div className={classes.NoBindingsErrorContainer}>
+              <img alt="" src={ICONS.INFORMATION}></img>
+              <HvTypography id={"no-value-text"}>
+                {t("Autobind.NoBindings")}
+                {t("Autobind.TryAdjustSourcesAndTargetMessage")}
+              </HvTypography>
+            </div>
+          )}
+        <HvDialogActions className={classes.action_Style}>
+          <HvButton
+            id="cancel"
+            variant="secondaryGhost"
+            onClick={() => {
+              onCloseClickHandler();
+            }}
+          >
+            {t("Buttons.Cancel")}
+          </HvButton>
+          <HvButtonWrapper
+            {...AccessData.autoBindAccess}
+            accessType={AccessType.enablement}
+            id="create-bindings-btn"
+            startIcon={
+              buttonLoader && (
+                <HvLoading
+                  small
+                  color="white"
+                  className={classes.loaderDisplay}
+                ></HvLoading>
+              )
+            }
+            onClick={() => {
+              if (!isDataLoading) {
+                setButtonLoader(true);
+                onSubmitClickHandler();
+              }
+            }}
+            andAccess={isCircularConnection}
+          >
+            {t("Buttons.CreateBindings")}
+          </HvButtonWrapper>
+        </HvDialogActions>
+      </div>
     </HvDialog>
   );
 };

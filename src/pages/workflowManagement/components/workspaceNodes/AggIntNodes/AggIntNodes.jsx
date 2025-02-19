@@ -180,6 +180,7 @@ const AggIntNodes = (props) => {
         {props?.type === AGGREGATOR[0] && (
           <>
             <div
+              id={`${props.data.taskName}_agg`}
               className={`${classes.notExecutedStyle} ${classes.nodeWrapper} ${
                 props?.data?.isPublished 
                   ? classes.activeStatus

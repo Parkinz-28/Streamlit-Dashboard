@@ -390,6 +390,7 @@ const SecondTableSelector = (props) => {
               <HvRadioWrapper {...AccessData.arresterTableAccess} accessType={AccessType.readOnly} andAccess = {isPublished}
                 name="arrest"
                 value={cellData.cell.row.original.index}
+                id="radio-btn-arrester"
                 onChange={(e) => {
                   if(hasAccess){
                     setCheckedIndex(cellData.cell.row.original.index);
@@ -665,7 +666,6 @@ const SecondTableSelector = (props) => {
                     <HvTableRow {...row.getRowProps()}>
                       {row.cells.map((cell) => (
                         <HvTableCell
-                          id="radio-btn-arrester"
                           classes={{
                             body: classes.bodyTableCell,
                           }}
