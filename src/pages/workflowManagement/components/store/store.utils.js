@@ -402,10 +402,10 @@ export const getValidatableObj = (paramObject, valueKey,initParamObject) => {
   return { ...paramObject, value: initParamObject[valueKey], isBinding: initParamObject.isBinding, isFormulaGenerated: initParamObject.isFormulaGenerated};
 }
 const getValidatableValue = (validatableObj, paramkey, initParamObject, selectedNode, parameterKey, resolve) => {
-  if (validatableObj?.isBinding && (paramkey !== "tolPctMax" && paramkey !== "tolPctMin")) {
+  if (validatableObj?.isBinding && paramkey === "value") {
     validatableObj.value = resolve(initParamObject.value);
   }
-  if (validatableObj?.isFormulaGenerated && (paramkey != "tolPctMax" || paramkey != "tolPctMin")) {
+  if (validatableObj?.isFormulaGenerated && paramkey === "value") {
     validatableObj.value = parseFloat(selectedNode?.InputMetadata?.formulas[parameterKey]?.value);
   }
   return validatableObj;
@@ -423,7 +423,7 @@ const getParamObjErrors = (item) => {
           validatableObj,
           item.isVectorValidationRequired,
           item.isAggregator,
-          item.allCanvasNodes && validatableObj?.isBinding && isSourceNodeAvailable(item.resolve(initParamObject.value, { resolveKey: SOURCENODEID }), item.allCanvasNodes),
+          item.allCanvasNodes && validatableObj?.isBinding && isSourceNodeAvailable(item.resolve(item.initParamObject.value, { resolveKey: SOURCENODEID }), item.allCanvasNodes),
           item.isTSENode
         );
         if (errors?.length) {
