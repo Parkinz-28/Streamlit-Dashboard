@@ -39,7 +39,7 @@
             />
           </span>
           <span>
-            {stationShortName !== undefined && stationShortName !== NO_TAG && (
+            {stationShortName !== null && stationShortName !== undefined && stationShortName !== NO_TAG && (
               <HvTypography className={classes.stationDisplay} variant="body">
                 {stationShortName}
               </HvTypography>
