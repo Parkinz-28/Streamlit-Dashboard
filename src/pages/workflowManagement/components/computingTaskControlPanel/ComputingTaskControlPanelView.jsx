@@ -570,6 +570,9 @@ function ComputingTaskControlPanelView(props) {
   };
 
   const renderControlPanelContent = () => {
+    if(loadingInOut) {
+      return <HvLoading className={classes.loader} />
+    }
     if ((!!additionalConfigurationDetails?.arresterConfiguration  || additionalConfigurationDetails?.isAddParameterButton) && !isLoading && checkNodeStatus ) {
       return (
         <MmntArresterInitialButton
