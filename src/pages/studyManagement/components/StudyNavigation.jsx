@@ -26,8 +26,8 @@ const styles = {
 const NAV_CONFIG = [
   { type: 'templates', label: 'Templates', icon: <img alt={'templates'} src={ICONS.TEMPLATE} /> },
   { type: 'tasks', label: 'Tasks', icon: <img alt={'tasks'} src={ICONS.NOBORDERCOMPUTINGTASK} /> },
-  { type: 'aggregators', label: 'Aggregators', icon: <img alt={'aggregators'} src={ICONS.NOBORDERAGGREGATORNODE} />, disabled: true },
-  { type: 'autoBind', label: 'Auto bind maps', icon: <img alt={'autoBind'} src={ICONS.AUTOBIND} />, disabled: true },
+  { type: 'aggregators', label: 'Aggregators', icon: <img alt={'aggregators'} src={ICONS.NOBORDERAGGREGATORNODEDISABLED} />, disabled: true },
+  { type: 'autoBind', label: 'Auto bind maps', icon: <img alt={'autoBind'} src={ICONS.AUTOBINDDISABLED} />, disabled: true },
 ];
 
 const StudyNavigation = ({ onChangeMenuOption }) => {

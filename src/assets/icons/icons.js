@@ -104,6 +104,7 @@ import TseDrawerNodes from "./TseDrawerNodes.svg";
 import RowAddGator from "./RowAddGator.svg";
 import AddColumn from "./AddColumn.svg";
 import AutoBind from "./AutoBind.svg";
+import AutoBindDisabled from "./AutoBindDisabled.svg";
 import UpArrow from "./UpArrow.svg";
 import DownArrow from "./DownArrow.svg";
 import RightArrow from "./RightArrow.svg";
@@ -182,6 +183,7 @@ import MMnTControlPanelIcon from "./MMnTExecutionPanelIcon.svg" ;
 import MMnTControlPanelDisabledIcon from "./MMnTExecutionPanelDisabledIcon.svg";
 import TimeIcon from "./TimeIcon.svg";
 import NoBorderAggregatorNode from "./NoBorderAggregatorNode.svg";
+import NoBorderAggregatorNodeDisabled from "./NoBorderAggregatorNodeDisabled.svg";
 import NoBorderComputingTask from "./NoBorderComputingTask.svg";
 import Wrench from "./Wrench.svg";
 import Folder from "./Folder.svg"
@@ -296,6 +298,7 @@ export const ICONS = {
   ROWADDGATOR: RowAddGator,
   ADDCOLUMN : AddColumn ,
   AUTOBIND: AutoBind,
+  AUTOBINDDISABLED: AutoBindDisabled,
   UPARROW: UpArrow,
   DOWNARROW: DownArrow,
   LINE: Line,
@@ -372,6 +375,7 @@ export const ICONS = {
   MMnTCONTROL_PANEL_DISABLED_ICON : MMnTControlPanelDisabledIcon,
   TIMEICON: TimeIcon,
   NOBORDERAGGREGATORNODE: NoBorderAggregatorNode,
+  NOBORDERAGGREGATORNODEDISABLED: NoBorderAggregatorNodeDisabled,
   NOBORDERCOMPUTINGTASK: NoBorderComputingTask,
   WRENCH: Wrench,
   FOLDER: Folder,

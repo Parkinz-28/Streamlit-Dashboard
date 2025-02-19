@@ -192,10 +192,12 @@ const CreateNewTaskView = ({ onClose, study }) => {
         NoSpecialCharacterAndNumberStartRegex,
         t("StudyManagement.NoSpecialCharacterErrMessage")
       )
-      .max(50, t("StudyManagement.TaskNameLimitErrMessage")),
+      .max(50, t("StudyManagement.TaskNameLimitErrMessage"))
+      .trim(),
     description: yup
       .string()
-      .max(250, t("StudyManagement.TaskDescriptionLimitErrMessage")),
+      .max(250, t("StudyManagement.TaskDescriptionLimitErrMessage"))
+      .trim(),
     executable: yup
       .string()
       .required(t("StudyManagement.ExecutableReqMessage")),
