@@ -540,7 +540,7 @@ export const getValidationRuleErrors = (selectedNode, item, isVectorValidationRe
           // TO-DO: The isAggregator flag is currently defaulting to false, which maybe incorrect. 
           // A temporary workaround has been implemented: isAggregator is forced to true, and the value type is checked for CSV.
           // The underlying logic that determines the value of isAggregator needs to be investigated and corrected.
-          if ((isAggregator && item.value_type === CSV) || isTSENode) { // TO-DO: try remove this InputCheck case since its been implicit validation implemented in above code.
+          if (hasAnEntry(item.value) && ((isAggregator && item.value_type === CSV) || isTSENode)) { // TO-DO: try remove this InputCheck case since its been implicit validation implemented in above code.
             const InputCheckerrors = getInputCheckError(item, errorRule, isVectorValidationRequired, isTSENode);
             if (InputCheckerrors.length > 0) {
               errors = [...errors, ...InputCheckerrors]
