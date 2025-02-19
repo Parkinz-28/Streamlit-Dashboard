@@ -695,6 +695,7 @@ export const workspaceSlice = createSlice({
     },
     cleanupWorkspaceState: (state) => {
       state.isTaskUpgradeInProgress = false;
+      state.workspaceOutdated = false;
       state.batchUpgradeProgress = '';
       state.isPanelOpen = false;
       state.isPublished = false;
@@ -704,9 +705,16 @@ export const workspaceSlice = createSlice({
       state.canvas.workSpace = getDefaultWorkspace();
       state.nodeDeletedSourcesMap = {};
     },
-    taskUpgradeReset:(state) => {
+    prepareWorkspaceForVersionChange:(state) => {
       state.isTaskUpgradeInProgress = false;
       state.batchUpgradeProgress = '';
+      state.isPanelOpen = false;
+      state.isPublished = false;
+      state.nodeStatusObject = {};
+      state.nodeMetaStatus = {};
+      state.canvas.selectedNode = getDefaultSelectedNode();
+      state.nodeDeletedSourcesMap = {};
+      state.workspaceOutdated = false;
     }
   },
 });
@@ -767,7 +775,7 @@ export const {
   setBatchUpgradeProgress,
   updateNodeMetaStatus,
   cleanupWorkspaceState,
-  taskUpgradeReset,
+  prepareWorkspaceForVersionChange,
   updateNodeDeletedSourcesMap,
   resetNodeDeletedSourcesMap
 } = workspaceSlice.actions;

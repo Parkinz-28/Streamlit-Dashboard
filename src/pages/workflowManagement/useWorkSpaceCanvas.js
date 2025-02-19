@@ -60,7 +60,7 @@ import { GET_PROJECT_SELECTED_STUDIES, GET_PROJECT_NAME, GET_WORKSPACE_DETAIL, G
     from "@core/services/dataService/workSpace/queries.js";
 import { UPDATE_TIME_SUBSCRIPTION, CONTEXT_UPDATE_STATUS, GET_EDGES, TASK_UPGRADE_PROGRESS, GET_NODE_STATUS_ID, GET_DELETED_SOURCES_TASK } from "@core/services/dataService/workSpace/subscription";
 import { displayTemplates, loadSelectedStudies, resetTemplates, updateSelectedStudyId, cancelTemplate } from "@components/predefinedTemplates/store/predefinedTemplatesSlice.js";
-import { setSelectedNodeDetails, setWorkSpaceData, addingNodeToWorkspace, setInitialNodesData, updateIsPublished, setselectedNodeId, setArresterError, loadProjectDetails, setStationData, setOpenOutdatedContextPopup, controlPanelOpen, controlPanelClose, resetSelectedNode, setPossibleSources, initiateCalculation, resetCalculationTrigger, resetNodeStatusObject, setOutdatePopup, setIsTaskUpgradeInProgress, setBatchUpgradeProgress, setIsContextOutdated, updateNodeStatusObject, updateNodeMetaStatus, updateNodeDeletedSourcesMap, resetNodeDeletedSourcesMap, cleanupWorkspaceState, taskUpgradeReset } from "./components/store/workspaceSlice";
+import { setSelectedNodeDetails, setWorkSpaceData, addingNodeToWorkspace, setInitialNodesData, updateIsPublished, setselectedNodeId, setArresterError, loadProjectDetails, setStationData, setOpenOutdatedContextPopup, controlPanelOpen, controlPanelClose, resetSelectedNode, setPossibleSources, initiateCalculation, resetCalculationTrigger, resetNodeStatusObject, setOutdatePopup, setIsTaskUpgradeInProgress, setBatchUpgradeProgress, setIsContextOutdated, updateNodeStatusObject, updateNodeMetaStatus, updateNodeDeletedSourcesMap, resetNodeDeletedSourcesMap, cleanupWorkspaceState, prepareWorkspaceForVersionChange } from "./components/store/workspaceSlice";
 
 import { GET_USER_ROLE_PRIVILEGES } from "@core/services/dataService/role/queries";
 import { getToken } from "@core/services/authService/authService";
@@ -475,7 +475,7 @@ const useWorkSpaceCanvas = () => {
                     );
                     dispatch(cancelTemplate(false));
                     dispatch(setMajorVersion(1));
-                    dispatch(taskUpgradeReset());
+                    dispatch(prepareWorkspaceForVersionChange());
                     dispatch(
                       setAllVersions([{ version_num: "1", display_name: "1" }])
                     );
@@ -583,7 +583,7 @@ const useWorkSpaceCanvas = () => {
                       );
                       setCurrentWorkspace(workspace);
                       dispatch(resetTemplates());
-                      dispatch(taskUpgradeReset());
+                      dispatch(prepareWorkspaceForVersionChange());
                 }).catch(error => {
                     dispatch(resetTemplates());
                 });
