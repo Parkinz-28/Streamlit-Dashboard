@@ -723,7 +723,8 @@ const useWorkSpaceCanvas = () => {
                             textValue: nodeText,
                             textNodeHandler,
                             reactFlowInstance,
-                            fontSize
+                            fontSize,
+                            setOpenContext
                         },
                     };
                 })
