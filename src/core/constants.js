@@ -93,7 +93,7 @@ export const NEXT_NODEID = 1;
 
 export const ERRORS_MESSAGES = {
   Required: "This field is required",
-  InvalidInput: "Invalid Input type",
+  InvalidInput: "Invalid input type",
   InvalidInputArrester: "Invalid input type. Regenerate Arrester Table.",
   RangeMismatch: [
     "The value should not be less than [MIN]",
