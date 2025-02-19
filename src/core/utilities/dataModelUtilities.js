@@ -355,8 +355,8 @@ export const getInputCheckError = (item, errorRule, isVectorValidationRequired, 
       }
       break;
     case CSV: {
-      if (!item.value) {
-        // If the value is empty, exit
+      if (!item.value || (item.isBinding && item.value === EMPTY_VAL)) {
+        // If the value is empty or null binding, exit
         break;
       }
     
