@@ -254,7 +254,8 @@ AggIntNodes.propTypes = {
   data: PropTypes.shape({
     isPublished: PropTypes.bool,
     id: PropTypes.string,
-    station: PropTypes.string
+    station: PropTypes.string,
+    taskName: PropTypes.string
   }),
   type: PropTypes.string
 };

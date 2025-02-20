@@ -87,8 +87,7 @@ const AutoBindView = (props) => {
             <div className={classes.NoBindingsErrorContainer}>
               <img alt="" src={ICONS.INFORMATION}></img>
               <HvTypography id={"no-value-text"}>
-                {t("Autobind.NoBindings")}
-                {t("Autobind.TryAdjustSourcesAndTargetMessage")}
+                {t("Autobind.NoBindings")}.{t("Autobind.TryAdjustSourcesAndTargetMessage")}
               </HvTypography>
             </div>
           )}
