@@ -9,13 +9,9 @@ import { hasBinding } from "@core/utilities/metaDataUtilities";
 import metaDataService from "@core/utilities/metaDataService";
 
 export const updateAllParameterErrors = (NodeObj, isVectorValidationRequired, selectedNode, Nodes, aliasError, flatJsonInput) => {
-  
-  const { resolve } = metaDataService(selectedNode?.InputMetadata);
   if (selectedNode?.nodeDetails) {
     let hasAnyError = false;
     let isVectorSizeErrorFound = false;
-    const isAggregator = selectedNode?.nodeDetails?.data?.taskType?.toString() === AGGREGATOR[1];
-    const isTSENode = selectedNode?.additional_configuration?.ControlPanelType   === TSE_CONTROL_PANEL;
     resetRowsandColumns();
     const validateGroupObj = (groupObj, key) => {
       for (const pkey in groupObj) {
@@ -24,60 +20,22 @@ export const updateAllParameterErrors = (NodeObj, isVectorValidationRequired, se
           validateNodeObj(paramObj)
         }
           if (paramObj?.type === MODEL_KEYS.Parameter) {
-          const allParamErrors = [];
-          for (const paramkey in paramObj) {
-            if (typeof paramObj[paramkey] === OBJECT && !Array.isArray(paramObj[paramkey])) {
-              if (
-                (paramObj[paramkey]?.isEnabled || paramObj[paramkey].isReadOnly)
-              ) {
+            for(const paramkey in paramObj){
+              // handling vector size validation.
+              isVectorValidationRequired = paramObj[paramkey]?.InputParameterDimensionType === '1D' || paramObj[paramkey]?.InputParameterDimensionType === '2D' || isVectorValidationRequired;
+              if (isVectorValidationRequired && !isVectorSizeErrorFound) {
                 const validatableObj = { ...paramObj[paramkey], 
-                  value: flatJsonInput[pkey][paramkey], 
-                  isBinding: paramkey=== VALUE && flatJsonInput[pkey]?.isBinding ? flatJsonInput[pkey]?.isBinding : false, 
-                  isFormulaGenerated: (paramkey=== VALUE && flatJsonInput[pkey]?.isFormulaGenerated) ?? false };
-                let sourceNodeId = resolve(validatableObj.value, { resolveKey: SOURCENODEID });
-                let isSourceNodeUndefined = validatableObj.isBinding && !(selectedNode?.nodeStatus === taskExecutionStatus?.Success || selectedNode?.nodeStatus === taskExecutionStatus?.Failed) ? isSourceNodeAvailable(sourceNodeId, Nodes) : false;
-                if (validatableObj?.isBinding) {
-                  const resolvedValue = resolve(validatableObj.value);
-                  validatableObj.value = convertBindingValueToString(resolvedValue);
-                  //commeted the below line because isBinding is getting false while calculating the node
-                  //validatableObj.isBinding = false;
-                }
-                if (validatableObj?.isFormulaGenerated) {
-                  validatableObj.value = selectedNode?.InputMetadata?.formulas[pkey]?.value === "null" ? null : parseFloat(selectedNode?.InputMetadata?.formulas[pkey]?.value);
-                }
-                let errors = getValidationRuleErrors(
-                  selectedNode,
-                  validatableObj,
-                  isVectorValidationRequired,
-                  isAggregator,
-                  isSourceNodeUndefined,
-                  isTSENode
-                );
-
-                if (!errors.length && key === ARRESTER_INFO && pkey === ALIAS_NAME && aliasError) {
-                  errors = [ERRORS_MESSAGES['UniqueAliasName']];
-                }
-                // handling vector size validation.
-                isVectorValidationRequired = validatableObj?.InputParameterDimensionType ==='1D' || validatableObj?.InputParameterDimensionType ==='2D' || isVectorValidationRequired;
-                if (isVectorValidationRequired && !isVectorSizeErrorFound) {
-                  isVectorSizeErrorFound = selectedNode?.isVectorValidationRequired && validateVectorSizeValidaion(validatableObj, selectedNode)
-                }
-                if (errors?.length) {
-                  allParamErrors.push(...errors)
-                  paramObj[MODEL_KEYS.Errors] = [...errors];
-                  //This is will work only Uc/CCOV is null
-                  if(MANDATORY_PARAMETER_ARRESTER.includes(pkey)){
-                    NodeObj.inserted_values[ARRESTERTABLE][MODEL_KEYS.Errors] = [ ERRORS_MESSAGES['InvalidInputArrester']];
-                  }
-                  if (!hasAnyError) {
-                    hasAnyError = true;
-                  }
-                }
+                                    value: flatJsonInput[pkey][paramkey], 
+                                    isBinding: paramkey=== VALUE && flatJsonInput[pkey]?.isBinding ? flatJsonInput[pkey]?.isBinding : false, 
+                                    isFormulaGenerated: (paramkey=== VALUE && flatJsonInput[pkey]?.isFormulaGenerated) ?? false };
+                isVectorSizeErrorFound = selectedNode?.isVectorValidationRequired && validateVectorSizeValidaion(validatableObj, selectedNode);
               }
             }
-          }
-          if(allParamErrors.length) {
-            paramObj[MODEL_KEYS.Errors] = allParamErrors;
+          const parameterErrors = getParameterErrors(selectedNode, pkey, Nodes);
+          const errors = [...new Set(parameterErrors)];
+          if(parameterErrors.length) {
+            paramObj[MODEL_KEYS.Errors] = errors;
+            hasAnyError = true;
           } else {
             delete paramObj[MODEL_KEYS.Errors];
           }
@@ -111,8 +69,6 @@ export const updateBindingErrors = (NodeObj, isVectorValidationRequired, selecte
   const isArrestorNode = !!selectedNode?.additional_configuration?.arresterConfiguration
   const { resolve } = metaDataService(selectedNode.InputMetadata);
   if (selectedNode?.nodeDetails && (!(isArrestorNode))) {
-    const isAggregator = selectedNode?.nodeDetails?.data?.taskType?.toString() === AGGREGATOR[1];
-    const isTSENode = selectedNode?.additional_configuration?.ControlPanelType   === TSE_CONTROL_PANEL;
     let hasAnyError = false;
     for (const key in NodeObj) {
       if (NodeObj[key]?.type === MODEL_KEYS.Group) {
@@ -120,37 +76,7 @@ export const updateBindingErrors = (NodeObj, isVectorValidationRequired, selecte
         for (const pkey in groupObj) {
           const paramObj = groupObj[pkey];
           if (paramObj?.type === MODEL_KEYS.Parameter) {
-            for (const paramkey in paramObj) {
-              if (typeof paramObj[paramkey] === OBJECT && !Array.isArray(paramObj[paramkey])) {
-                if (
-                  paramObj[paramkey]?.isEnabled &&
-                  "isBinding" in paramObj[paramkey] && paramObj[paramkey]["isBinding"] &&
-                  hasBinding(paramObj[paramkey][VALUE])
-                ) {
-                  if (paramObj[paramkey].hasOwnProperty(MODEL_KEYS.ValidationRules)) {
-                    delete paramObj[MODEL_KEYS.Errors];
-                    const validatableObj = getValidatableObj(paramObj, VALUE, initValuesJson);
-                    let sourceNodeId = resolve(validatableObj.value, { resolveKey: SOURCENODEID })
-                    validatableObj.value = resolve(validatableObj.value)
-                    let isSourceNodeUndefined = validatableObj.isBinding && !(selectedNode?.nodeStatus === taskExecutionStatus?.Success || selectedNode?.nodeStatus === taskExecutionStatus?.Failed) ? isSourceNodeAvailable(sourceNodeId, Nodes) : false;
-                    let errors = getValidationRuleErrors(
-                      selectedNode,
-                      validatableObj,
-                      isVectorValidationRequired,
-                      isAggregator,
-                      isSourceNodeUndefined,
-                      isTSENode
-                    );
-                    if (errors?.length) {
-                      paramObj[MODEL_KEYS.Errors] = [...errors];
-                      if (!hasAnyError) {
-                        hasAnyError = true;
-                      }
-                    }
-                  }
-                }
-              }
-            }
+            getParameterErrors(selectedNode, pkey, Nodes);
           }
         }
       }
@@ -401,53 +327,56 @@ export const updateVectorSizeValidationError = (InputGroups, selectedNode, flatJ
 export const getValidatableObj = (paramObject, valueKey,initParamObject) => {
   return { ...paramObject, value: initParamObject[valueKey], isBinding: initParamObject.isBinding, isFormulaGenerated: initParamObject.isFormulaGenerated};
 }
-const getValidatableValue = (validatableObj, paramkey, initParamObject, selectedNode, parameterKey, resolve) => {
-  if (validatableObj?.isBinding && paramkey === "value") {
-    validatableObj.value = resolve(initParamObject.value);
-  }
-  if (validatableObj?.isFormulaGenerated && paramkey === "value") {
-    validatableObj.value = parseFloat(selectedNode?.InputMetadata?.formulas[parameterKey]?.value);
-  }
-  return validatableObj;
-};
 
-const getParamObjErrors = (item) => {
-  const allParamErrors = [];
-  for (const paramkey in item.paramObject) {
-    if (typeof item.paramObject[paramkey] === OBJECT && !Array.isArray(item.paramObject[paramkey])) {
-      if (item.paramObject[paramkey]?.isEnabled || item.paramObject[paramkey].isReadOnly) {
-        let validatableObj = getValidatableObj(item.paramObject[paramkey], paramkey, item.initParamObject);
-        validatableObj = getValidatableValue(validatableObj, paramkey, item.initParamObject, item.selectedNode, item.parameterKey, item.resolve);
+const getParameterErrors = (selectedNode, parameterKey, Nodes) => {
+  const { resolve } = metaDataService(selectedNode?.InputMetadata);
+  const inputValues = selectedNode.Input.initInputValues;
+  const parameterPath = inputValues?.[parameterKey]?.path;
+  const parameterObj = getValueByPath(selectedNode.Input.Input_jsonb, parameterPath);
+  const inputParameterObject = inputValues?.[parameterKey];
+  const isVectorValidationRequired = isDimensionsAllowed(selectedNode?.additional_configuration);
+  const isAggregator = selectedNode?.nodeDetails?.data?.taskType?.toString() === AGGREGATOR[1];
+  const isTSENode = selectedNode?.additional_configuration?.ControlPanelType === TSE_CONTROL_PANEL;
+
+  const parameterErrors = [];
+  for (const p_key in parameterObj) {
+    if (typeof parameterObj[p_key] === OBJECT && !Array.isArray(parameterObj[p_key])) {
+      if (parameterObj[p_key]?.isEnabled || parameterObj[p_key].isReadOnly) {
+        let validatableObj = getValidatableObj(parameterObj[p_key], p_key, inputParameterObject);
+        if (validatableObj?.isBinding && p_key === "value") {
+          validatableObj.value = resolve(inputParameterObject?.value);
+        }
+        if (validatableObj?.isFormulaGenerated && p_key === "value") {
+          validatableObj.value = parseFloat(selectedNode?.InputMetadata?.formulas[parameterKey]?.value);
+        }
         const errors = getValidationRuleErrors(
-          item.selectedNode,
+          selectedNode,
           validatableObj,
-          item.isVectorValidationRequired,
-          item.isAggregator,
-          item.allCanvasNodes && validatableObj?.isBinding && isSourceNodeAvailable(item.resolve(item.initParamObject.value, { resolveKey: SOURCENODEID }), item.allCanvasNodes),
-          item.isTSENode
+          isVectorValidationRequired,
+          isAggregator,
+          Nodes && validatableObj?.isBinding && isSourceNodeAvailable(resolve(inputParameterObject.value, { resolveKey: SOURCENODEID }), Nodes),
+          isTSENode
         );
         if (errors?.length) {
-          allParamErrors.push(...errors);
+          parameterErrors.push(...errors);
         }
       }
     }
   }
-  return allParamErrors;
+  return parameterErrors;
 };
 
-export const handleErrors = (paramObject, valueKey, selectedNode, parameterKey, initParamObject, allCanvasNodes) => {
-  const { resolve } = metaDataService(selectedNode?.InputMetadata);
+export const handleErrors = (paramObject, valueKey, selectedNode, parameterKey, initParamObject, Nodes) => {
   if (selectedNode?.nodeDetails) {
-    const isVectorValidationRequired = isDimensionsAllowed(selectedNode?.additional_configuration);
-    const isAggregator = selectedNode?.nodeDetails?.data?.taskType?.toString() === AGGREGATOR[1];
-    const isTSENode = selectedNode?.additional_configuration?.ControlPanelType === TSE_CONTROL_PANEL;
-
-    const allParamErrors = getParamObjErrors({paramObject, initParamObject, selectedNode, parameterKey, allCanvasNodes, resolve, isVectorValidationRequired, isAggregator, isTSENode});
-    const errors = [...new Set(allParamErrors)];
-    if (allParamErrors.length) {
+    const parameterErrors = getParameterErrors(selectedNode, parameterKey, Nodes);
+    const errors = [...new Set(parameterErrors)];
+    if (parameterErrors.length) {
       paramObject[MODEL_KEYS.Errors] = errors;
     } else {
-      delete paramObject[MODEL_KEYS.Errors];
+        delete paramObject[MODEL_KEYS.Errors];
+        if ( !anyParameterHasErrors(selectedNode.Input.Input_jsonb)) {
+            selectedNode.Input.isInputsHasAnyValidationErrors = false;
+        }
     }
   }
 };
