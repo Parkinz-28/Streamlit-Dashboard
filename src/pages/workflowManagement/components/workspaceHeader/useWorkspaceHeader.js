@@ -234,14 +234,22 @@ const useWorkspaceHeader = (props) => {
       }
       dispatch(controlPanelClose());
       setSearchParams({});
-      dispatch(resetNodeDeletedSourcesMap());
-      dispatch(resetNodeStatusObject())
-      dispatch(setInvalidTaskDuplicateNodes([]));
-      dispatch(setSelectedNodeDetails({}));
-      dispatch(setSelectedDropdownVersion(selectedVersion?.version));
-      dispatch(setMajorVersion(selectedVersion?.version));
-      dispatch(prepareWorkspaceForVersionChange());
-      sessionStorage.setItem(SELECTED_VERSION, NO_STORAGE_VERSION);
+
+      /* using set-timeout here as the asynchronous dispatch calls are completing before the setSearchParams is set to empty object,
+         hence in useWorkSpaceCanvas, the searchParams are fetching the taskInstanceId from search params and opening the control panel 
+         Now, only once setSearchParams() completes the dispatches are called.
+      */
+
+      setTimeout(() => {
+        dispatch(resetNodeDeletedSourcesMap());
+        dispatch(resetNodeStatusObject())
+        dispatch(setInvalidTaskDuplicateNodes([]));
+        dispatch(setSelectedNodeDetails({}));
+        dispatch(setSelectedDropdownVersion(selectedVersion?.version));
+        dispatch(setMajorVersion(selectedVersion?.version));
+        dispatch(prepareWorkspaceForVersionChange());
+        sessionStorage.setItem(SELECTED_VERSION, NO_STORAGE_VERSION);
+      })
     });
   };
 
