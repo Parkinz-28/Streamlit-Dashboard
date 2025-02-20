@@ -2,29 +2,33 @@ import { msalConfig, loginRequest } from "./authConfig";
 import { PublicClientApplication, EventType, InteractionRequiredAuthError } from "@azure/msal-browser";
 
 export function getToken(instance, request) {
-    let promise = new Promise(function (resolve, reject) {
+    return new Promise((resolve, reject) => {
+        const activeAccount = instance.getActiveAccount();
+        if (!activeAccount) {
+            handleLogout(instance);
+            return reject(new Error("No active account found"));
+        }
+
         instance.acquireTokenSilent({
             ...request,
-            account: instance.getActiveAccount()
+            account: activeAccount
         }).then(tokenResponse => {
             resolve(tokenResponse);
-        }).catch(async (error) => {
+        }).catch(async error => {
             if (error instanceof InteractionRequiredAuthError) {
-                try{
-                    // fallback to interaction when silent call fails
-                    const acquireTokenRes = await instance.acquireTokenPopup(request);
-                    resolve(acquireTokenRes);
-                } catch (acquirePopupErr){
-                    reject(acquirePopupErr);
+                try {
+                    const tokenResponsePopup = await instance.acquireTokenPopup(request);
+                    resolve(tokenResponsePopup);
+                } catch (acquirePopupError) {
                     handleLogout(instance);
+                    reject(new Error(acquirePopupError || "AcquireTokenPopup error occurred"));
                 }
+            } else {
+                handleLogout(instance);
+                reject(new Error(error || "An unknown error occurred"));
             }
-        }).catch(error => {
-            reject(error);
         });
-
     });
-    return promise;
 }
 
 export function initMsal() {
