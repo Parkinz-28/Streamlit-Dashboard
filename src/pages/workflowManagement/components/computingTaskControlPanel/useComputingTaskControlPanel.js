@@ -231,7 +231,7 @@ const useComputingTaskControlPanel = (props) => {
   const getTaskDetailsInOut = async () => {
     setModelData(initialData);
     dispatch(resetSelectedNode());
-    if(additionalConfigurationDetails?.isFormulasRequired){
+    if(nodeDetails?.data?.additional_configuration?.isFormulasRequired){
       await getToken(instance, utilityServiceApiRequest).then((data) => {
       const token = data?.accessToken;
       const payload = {
