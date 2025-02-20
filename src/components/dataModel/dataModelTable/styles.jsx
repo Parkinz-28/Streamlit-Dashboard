@@ -608,7 +608,7 @@ const styles = {
   dropdownListContainerInner: css({
     minWidth: 100,
     "& .HvDropdownList-dropdownListContainer": {
-      maxHeight: "fit-content"
+      maxHeight: "250px"
     }
   }),
   dropdownListContainerOuter:css({

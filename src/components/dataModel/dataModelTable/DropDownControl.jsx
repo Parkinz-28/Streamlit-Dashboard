@@ -8,6 +8,7 @@ import { updateControlPanelValues } from "@pages/workflowManagement/components/s
 import DataBindingControl from "../dataBinding/DataBindingControl";
 import useControlPermissionService from "@core/controls/useControlPermissionService";
 import metaDataService from "@core/utilities/metaDataService";
+import { hasAnEntry } from "@core/utilities/misc";
 import { EventType, TSEMODEL_KEYS } from "@core/constants";
 
 function DropDownControl(props) {
@@ -32,7 +33,7 @@ function DropDownControl(props) {
   const { NOT_APPLICABLE } = TSEMODEL_KEYS;
 
   const getDropdownLabel = (label) => {
-    return label === "" || label === null || label === undefined ? NOT_APPLICABLE : label;
+    return hasAnEntry(label) ? label : NOT_APPLICABLE;
   };
 
   return (

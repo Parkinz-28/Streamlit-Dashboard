@@ -8,10 +8,10 @@ const MmntArresterButtonComp = ({ id, category, disabled, onClick, startIcon, ic
 
   const styles = {
     iconStyle: css({
-      marginBottom: "20px", 
+      marginBottom: "17px", 
       width: "32px",
       padding: "34px 0px 25px 0px",
-      marginTop: "34px"
+      marginTop: "25px"
     }),
   };
 
