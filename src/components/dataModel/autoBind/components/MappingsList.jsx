@@ -121,7 +121,7 @@ const MappingsList = ({ parametersLoading  }) => {
           .map((mapping, index) => {
              
             return (
-              <div id={`${index+1}_parametre_row`} key={`mapping${mapping?.target_param_key_displayname}`} className={classes.flexDisplay}>
+              <div id={`${index+1}_parameter_row`} key={`mapping${mapping?.target_param_key_displayname}`} className={classes.flexDisplay}>
                 {parameterView(mapping, index)} 
                 <HvButtonWrapper {...AccessData.autoBindAccess} accessType={AccessType.visibility} variant="secondaryGhost" icon className={classes.closeButton} onClick={() => { onDeleteParameterMapping(mapping); }} ><CloseXS id="Close_button" size="S"></CloseXS></HvButtonWrapper>
               </div>
