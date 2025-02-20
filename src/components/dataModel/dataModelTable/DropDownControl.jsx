@@ -71,12 +71,12 @@ function DropDownControl(props) {
             ? {
                 label: getDropdownLabel(option.label),
                 value: option.value, 
-                selected: option.value === selectedValue,
+                selected: option.value === selectedValue
               }
             : {
                 label: getDropdownLabel(option),
                 value: option,
-                selected: option === selectedValue,
+                selected: option === selectedValue
               };
         })}
 
