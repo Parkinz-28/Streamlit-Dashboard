@@ -8,7 +8,7 @@ import { updateControlPanelValues } from "@pages/workflowManagement/components/s
 import DataBindingControl from "../dataBinding/DataBindingControl";
 import useControlPermissionService from "@core/controls/useControlPermissionService";
 import metaDataService from "@core/utilities/metaDataService";
-import { EventType } from "@core/constants";
+import { EventType, TSEMODEL_KEYS } from "@core/constants";
 
 function DropDownControl(props) {
   const {
@@ -29,6 +29,11 @@ function DropDownControl(props) {
   const { resolve } = metaDataService(inputMetaDataDetails);
   const isBinding = selectedDropDownValue?.isBinding ?? false;
   const selectedValue = isBinding ? resolve(selectedDropDownValue[valueKey]) : selectedDropDownValue[valueKey];
+  const { NOT_APPLICABLE } = TSEMODEL_KEYS;
+
+  const getDropdownLabel = (label) => {
+    return label === "" || label === null || label === undefined ? NOT_APPLICABLE : label;
+  };
 
   return (
     <DataBindingControl
@@ -63,12 +68,12 @@ function DropDownControl(props) {
           // the options in dropdown options list can either be string or an object.
           return typeof option === "object"
             ? {
-                label: option.label,
+                label: getDropdownLabel(option.label),
                 value: option.value, 
                 selected: option.value === selectedValue,
               }
             : {
-                label: option,
+                label: getDropdownLabel(option),
                 value: option,
                 selected: option === selectedValue,
               };
