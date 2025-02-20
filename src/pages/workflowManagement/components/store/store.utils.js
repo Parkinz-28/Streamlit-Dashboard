@@ -332,9 +332,22 @@ export const updateVectorSizeValidationError = (InputGroups, selectedNode, flatJ
         })
 }
 
-export const getValidatableObj = (paramObject, valueKey,initParamObject) => {
-  return { ...paramObject, value: initParamObject[valueKey], isBinding: initParamObject.isBinding, isFormulaGenerated: initParamObject.isFormulaGenerated};
-}
+const getValidatableObj = (selectedNode, parameterKey, valueKey) => {
+  const { resolve } = metaDataService(selectedNode?.InputMetadata);
+  const inputValues = selectedNode.Input.initInputValues;
+  const parameterPath = inputValues?.[parameterKey]?.path;
+  const parameterObj = getValueByPath(selectedNode.Input.Input_jsonb, parameterPath);
+  const inputParameterObject = inputValues?.[parameterKey];
+
+  let validatableObj = { ...parameterObj[valueKey], value: inputParameterObject[valueKey], isBinding: inputParameterObject.isBinding, isFormulaGenerated: inputParameterObject.isFormulaGenerated }
+  if (validatableObj?.isBinding && propertyKey === "value") {
+    validatableObj.value = resolve(inputParameterObject?.value);
+  }
+  if (validatableObj?.isFormulaGenerated && propertyKey === "value") {
+    validatableObj.value = parseFloat(selectedNode?.InputMetadata?.formulas[parameterKey]?.value);
+  }
+  return validatableObj;
+};
 
 const getParameterErrors = (selectedNode, parameterKey, Nodes) => {
   const { resolve } = metaDataService(selectedNode?.InputMetadata);
@@ -350,13 +363,7 @@ const getParameterErrors = (selectedNode, parameterKey, Nodes) => {
   for (const p_key in parameterObj) {
     if (typeof parameterObj[p_key] === OBJECT && !Array.isArray(parameterObj[p_key])) {
       if (parameterObj[p_key]?.isEnabled || parameterObj[p_key].isReadOnly) {
-        let validatableObj = getValidatableObj(parameterObj[p_key], p_key, inputParameterObject);
-        if (validatableObj?.isBinding && p_key === "value") {
-          validatableObj.value = resolve(inputParameterObject?.value);
-        }
-        if (validatableObj?.isFormulaGenerated && p_key === "value") {
-          validatableObj.value = parseFloat(selectedNode?.InputMetadata?.formulas[parameterKey]?.value);
-        }
+        const validatableObj = getValidatableObj(selectedNode, parameterKey, p_key);
         const errors = getValidationRuleErrors(
           selectedNode,
           validatableObj,
