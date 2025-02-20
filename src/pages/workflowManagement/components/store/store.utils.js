@@ -1,5 +1,5 @@
 import { isDimensionsAllowed, hasCommaOrSemiColon, getValidationRuleErrors } from "@core/utilities/dataModelUtilities";
-import { GUIUNIT, SOURCENODEID, OBJECT, MODEL_KEYS, FLOAT, COMPLEX, ERRORS_MESSAGES, AGGREGATOR, VALUE, EMPTY_VAL, TEXTBOX, MANDATORY_PARAMETER_ARRESTER, PATH,TSE_CONTROL_PANEL, ARRESTERTABLE, isenabled, isrequired, options, PARAMETER_KEY_MAX, PARAMETER_KEY_MIN, PARAMETER_KEY_STEP, PARAMETER_KEY_Q, PARAMETER_KEY_P } from '@core/constants';
+import { GUIUNIT, SOURCENODEID, OBJECT, MODEL_KEYS, FLOAT, COMPLEX, ERRORS_MESSAGES, AGGREGATOR, VALUE, EMPTY_VAL, TEXTBOX, MANDATORY_PARAMETER_ARRESTER, ARRESTER_INFO, ALIAS_NAME, PATH,TSE_CONTROL_PANEL, ARRESTERTABLE, isenabled, isrequired, options, PARAMETER_KEY_MAX, PARAMETER_KEY_MIN, PARAMETER_KEY_STEP, PARAMETER_KEY_Q, PARAMETER_KEY_P } from '@core/constants';
 import { isVectorSizeValid, resetRowsandColumns} from "@core/utilities/vectorValidation";
 import { convertBindingValueToString, convertVectorArrayToString, hasAnEntry } from '@core/utilities/misc';
 import { isSourceNodeAvailable, validateVectorGenerator } from "../vectorGenerator/vectorGeneratorUtil";
@@ -20,6 +20,14 @@ export const updateAllParameterErrors = (NodeObj, isVectorValidationRequired, se
           validateNodeObj(paramObj)
         }
           if (paramObj?.type === MODEL_KEYS.Parameter) {
+            const parameterErrors = getParameterErrors(selectedNode, pkey, Nodes);
+            const errors = [...new Set(parameterErrors)];
+            if(parameterErrors.length) {
+              paramObj[MODEL_KEYS.Errors] = errors;
+              hasAnyError = true;
+            } else {
+              delete paramObj[MODEL_KEYS.Errors];
+            }
             for(const paramkey in paramObj){
               // handling vector size validation.
               isVectorValidationRequired = paramObj[paramkey]?.InputParameterDimensionType === '1D' || paramObj[paramkey]?.InputParameterDimensionType === '2D' || isVectorValidationRequired;
@@ -30,15 +38,15 @@ export const updateAllParameterErrors = (NodeObj, isVectorValidationRequired, se
                                     isFormulaGenerated: (paramkey=== VALUE && flatJsonInput[pkey]?.isFormulaGenerated) ?? false };
                 isVectorSizeErrorFound = selectedNode?.isVectorValidationRequired && validateVectorSizeValidaion(validatableObj, selectedNode);
               }
+              if (!paramObj[MODEL_KEYS.Errors] && key === ARRESTER_INFO && pkey === ALIAS_NAME && aliasError) {
+                paramObj[MODEL_KEYS.Errors] = [ERRORS_MESSAGES['UniqueAliasName']];
+              }
+              //This is will work only Uc/CCOV is null
+              if (MANDATORY_PARAMETER_ARRESTER.includes(pkey)) {
+                NodeObj.inserted_values[ARRESTERTABLE][MODEL_KEYS.Errors] = [ERRORS_MESSAGES['InvalidInputArrester']];
+              }
             }
-          const parameterErrors = getParameterErrors(selectedNode, pkey, Nodes);
-          const errors = [...new Set(parameterErrors)];
-          if(parameterErrors.length) {
-            paramObj[MODEL_KEYS.Errors] = errors;
-            hasAnyError = true;
-          } else {
-            delete paramObj[MODEL_KEYS.Errors];
-          }
+
         }
       }
     }
