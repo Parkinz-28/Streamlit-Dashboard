@@ -69,6 +69,7 @@ const useComputingTaskControlPanel = (props) => {
   const label = useSelector((state) => state.workspaceStore.canvas.selectedNode?.nodeDetails?.data?.label);
   const taskId = useSelector((state) => state.workspaceStore.canvas.selectedNode?.nodeDetails?.data?.taskId);
   const taskName = useSelector((state) => state.workspaceStore.canvas.selectedNode?.nodeDetails?.data?.taskName);
+  const nodeDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode?.nodeDetails);
   
   const showHideVectorGenerator = useSelector((state) => state.workspaceStore.showVectorGenerator);
   const arresterError = useSelector((state) => state.workspaceStore.arresterError);

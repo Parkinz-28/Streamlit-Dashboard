@@ -45,7 +45,7 @@ OnScreenRenderer.propTypes = {
   rootElementId: PropTypes.string,
   rootElement: PropTypes.node,
   neverDestroy: PropTypes.bool,
-  identifiers: PropTypes.array
+  identifiers: PropTypes.string
 };
 
 export default React.memo(OnScreenRenderer);
