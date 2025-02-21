@@ -542,6 +542,8 @@ export const SETTINGS_LINKS = {
   WHATS_NEW: "What's new"
 };
 export const CONTROL_PANEL_ID = "input_output_floating_canvas";
+export const CONTROL_PANEL_INPUT_CONTENT_ID = "control_panel_input_content";
+export const CONTROL_PANEL_OUTPUT_CONTENT_ID = "control_panel_output_content"
 export const DOWNLOAD_LINK = "download-link";
 export const INVALID_COMPLEX_NUMBER = "The complex values should be unique.";
 export const DELETED_SOURCE = "{{Deleted Source}}"

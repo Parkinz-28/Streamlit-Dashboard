@@ -165,6 +165,7 @@ const styles = {
     "& .MuiAccordionSummary-content": {
       marginLeft: theme.spacing(1),
       display: "flow-root",
+      overflow: "hidden"
     },
   }),
   dropdownArresterStyle: css({

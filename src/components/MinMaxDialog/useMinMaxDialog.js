@@ -7,7 +7,7 @@ import { useMsal } from "@azure/msal-react";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
 
-import { ID, DROPDOWN } from "@core/constants";
+import { ID, DROPDOWN, FLOAT } from "@core/constants";
 import { getToken } from "@core/services/authService/authService";
 import postUpdateMinMaxToleranceRequest from "@core/services/executionService/updateMinMaxToleranceRequest";
 import { utilityServiceApiRequest } from "@core/services/authService/authConfig";
@@ -71,7 +71,11 @@ const useMinMaxDialog = (props) => {
         const hasUniqueDisplayNames = new Set(displayNames).size === displayNames.length;
 
         return hasUniqueKeys && hasUniqueDisplayNames;
-      }),
+      })
+      //This validation check if float type parameters are selected or not with additional configuration flag
+      .test('no-float-value-type-param-selected', t('MinMaxDialog.atleatOneFloatValueErrorMsg'), function (currentParameters) {
+        return !(additionalConfigurationDetails?.atleasetOneFloatParamRequired && currentParameters.filter(( param ) => param?.value?.value_type === FLOAT ).length === 0)
+      })
   };
 
   const schema = yup.object().shape(schemaDetails);

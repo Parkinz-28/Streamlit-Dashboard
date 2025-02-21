@@ -16,10 +16,18 @@ export default function useSelectorRef(selector) {
   // we're using the comparator function to set the current value in the ref
   // and then we return true, so that even when the value changes, we don't re-render
   // this hack breaks the react dev tools (and possibly other tooling) because the inner selector there will always show the original value only
-  useSelector(selector, (_, value) => {
+  const initialValue = useSelector(selector, (_, value) => {
     ref.current = value;
-    return true;
+    return '{CONSTANT}';
   });
+
+  // the reason we have this weird thing here is that in production, redux doesn't even run our comparison function
+  // that means initially our ref value will be undefined. So we take the initial value from the useSelector.
+  // if the value is this {CONSTANT}, we know that our comparison function returned this, and thus ref already updated,
+  // but if it's anything else, then we should update the ref.current now, because our comparison function was not run.
+  if (initialValue !== '{CONSTANT}') {
+    ref.current = initialValue;
+  }
 
   return ref;
 }

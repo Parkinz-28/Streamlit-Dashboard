@@ -1,9 +1,9 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState, useCallback, useRef } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { useTranslation } from 'react-i18next';
 import { useMsal } from "@azure/msal-react";
 import { useSearchParams } from 'react-router-dom';
-import { useLazyQuery, useMutation } from "@apollo/client";
+import { useLazyQuery, useMutation, useApolloClient } from "@apollo/client";
 
 import { GET_TASK_DETAILS, GET_TASK_DETAILS_OUTPUT } from "@core/services/dataService/workSpace/queries";
 import { taskExecutionStatus } from "@core/enums";
@@ -22,7 +22,6 @@ import { formulaEvaluationWrapperRequest } from "@core/services/executionService
 import { displayAutoBind } from '@components/dataModel/autoBind/store/autoBindSlice';
 import { setTaskComponentName } from "@components/HistoryDialog/store/projectHistorySlice";
 import { enableOrDisableParameters, generateQuery, removeAllSelection } from "../store/store.utils";
-import { createSelector } from "@reduxjs/toolkit";
 import gql from "graphql-tag"
 import metaDataService from "@core/utilities/metaDataService";
 import useDataProcessing from "../../../../customHooks/useDataProcessing";
@@ -34,6 +33,7 @@ import { setControlPanelDirty } from "../store/workspaceSlice";
 const useComputingTaskControlPanel = (props) => {
   const { t } = useTranslation();
   const dispatch = useDispatch();
+  const apolloClient = useApolloClient();
   const [searchParams, setSearchParams] = useSearchParams();
   const taskInstanceId = searchParams?.get(ID);
   const { displayDefaultConfirmation } = useConfirmationService();
@@ -66,14 +66,11 @@ const useComputingTaskControlPanel = (props) => {
   const initValues = useSelector((state) => state.workspaceStore.canvas.selectedNode.Input.initInputValues);
   const { resolve } = metaDataService(inputMetaDataDetails);
 
-  const getNodeDetails = createSelector((state)=> state.workspaceStore.canvas.selectedNode?.nodeDetails,(nodeDetails)=> ({
-      label: nodeDetails?.data?.label,
-      taskId: nodeDetails?.data?.taskId,
-      taskName: nodeDetails?.data?.taskName,
-      nodeDetails: nodeDetails
-  }));
-
-  const {label,taskId, taskName, nodeDetails} = useSelector(getNodeDetails);
+  const label = useSelector((state) => state.workspaceStore.canvas.selectedNode?.nodeDetails?.data?.label);
+  const taskId = useSelector((state) => state.workspaceStore.canvas.selectedNode?.nodeDetails?.data?.taskId);
+  const taskName = useSelector((state) => state.workspaceStore.canvas.selectedNode?.nodeDetails?.data?.taskName);
+  const nodeDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode?.nodeDetails);
+  
   const showHideVectorGenerator = useSelector((state) => state.workspaceStore.showVectorGenerator);
   const arresterError = useSelector((state) => state.workspaceStore.arresterError);
   const isPublished = useSelector((state) => state.workspaceStore.isPublished);
@@ -94,7 +91,6 @@ const useComputingTaskControlPanel = (props) => {
   const [inputMetaData, setInputMetaData] = useState({});
   const [outputToggle, setOutputToggle] = useState(false);
   const [modelData, setModelData] = useState(initialData);
-  const [displayPanel, setDisplayPanel] = useState(false);
   const [openMinMaxDialog, setOpenMinMaxDialog] = useState(false);
   const [showArresterTable, setShowArresterTable] = useState(false);
   const [showFormulaDialog, setShowFormulaDialog] = useState(false);
@@ -109,7 +105,8 @@ const useComputingTaskControlPanel = (props) => {
   const isDecommissioned = useSelector((state) => state.workspaceStore.canvas.selectedNode.taskDetails?.is_decommisioned ?? false);
   const isVectorValidationRequired = useSelector((state) => state.workspaceStore.canvas.selectedNode?.isVectorValidationRequired ?? false);
   const isArresterTask = useSelector((state) => !!state.workspaceStore.canvas.selectedNode.additional_configuration?.arresterConfiguration);
-
+  const latestVersionAvailable = useSelector((state) => state.workspaceStore.canvas.selectedNode.latestVersionAvailable);
+  const isTaskUpgradeNotAllowed = useSelector((state) => state.workspaceStore.canvas.selectedNode.additional_configuration?.isTaskUpgradeNotAllowed)
   const getArresterAliasNames = gql`
         query getArresterAliasNames {
           ${generateQuery(taskId, taskInstanceId, getNodes())}
@@ -188,15 +185,6 @@ const useComputingTaskControlPanel = (props) => {
     return () => {
     }
   }, [currentWorkSpaceId, taskInstanceId]);
-
-  //rework
-  useEffect(() => {
-    if (nodeDetails) {
-      setDisplayPanel(true);
-    } else {
-      setDisplayPanel(false);
-    }
-  }, [nodeDetails]);
 
   const getTaskData = async ()=>{
     await getTaskDetails({
@@ -365,7 +353,6 @@ const useComputingTaskControlPanel = (props) => {
   const handlePanelClose = () => {
     removeAllSelection();
     requestAction(() => {
-      setDisplayPanel(false);
       setPanelToggle(false);
       setSearchParams({});
       dispatch(controlPanelClose());
@@ -473,9 +460,9 @@ const useComputingTaskControlPanel = (props) => {
     dispatch(updateFormulaVariablesInControlPanel({formulaExpressions, formulaVariables, aliasesData}))
   }
 
-  const displayFormulaDialogWindow = () => {
+  const displayFormulaDialogWindow = useCallback(() => {
     setFormulaButtonClicked(true);
-  }
+  }, []);
 
   const hasFormulaErrors = (inputMetaDataDetails) => {
     return (
@@ -498,6 +485,12 @@ const useComputingTaskControlPanel = (props) => {
   useEffect(() => {
     return () => {
       dispatch(setControlPanelDirty(false));
+      // Clear the apollo client cahce of the node selector dropdown options results, 
+      // so that next time the control panel opens, it doesn't use the cache and uses fresh results from server.
+      // while this control panel is open, the cache is valid, but becomes invalid as soon as it closes
+      // TO-DO this feels too hard coded, find a way for child components to register stuff that they want to clear from cache when parent unmounts
+      apolloClient.cache.evict({ fieldName: 'fn_get_node_selector_binding_options' });
+      apolloClient.cache.gc(); 
     }
   }, []);
 
@@ -505,7 +498,7 @@ const useComputingTaskControlPanel = (props) => {
     isPublished,
     validateVectorGeneratorFlag,
     setModelData,
-    handleCloseCreepageVoltageSLD, handleCreepageVoltageSLD, creepageVoltageSLD, onDiscardDraftClick, handleVectorResults, modelData, anchorEl, open, panelToggle, displayPanel,
+    handleCloseCreepageVoltageSLD, handleCreepageVoltageSLD, creepageVoltageSLD, onDiscardDraftClick, handleVectorResults, modelData, anchorEl, open, panelToggle, 
     handlePanelClose, handleExpandPanel, handleClickInfoEnter, handleClickInfoLeave,
     loadingInOut, loadingOut, checkIsValid,
     isVectorValidationRequired, showHideVectorGenerator, handleShowHideVectorGenerator, inputMetaData, setInputMetaData, newCalculateButtonVisible,
@@ -525,7 +518,9 @@ const useComputingTaskControlPanel = (props) => {
     setInputSearchText,
     isRecalculationNeeded,
     initiateRecalculation,
-    taskDescription
+    taskDescription,
+    latestVersionAvailable,
+    isTaskUpgradeNotAllowed
   };
 };
 

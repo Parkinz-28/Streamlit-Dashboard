@@ -76,10 +76,12 @@ const DownloadFileNotification = ({ notification, markAsRead }) => {
         <HvOverflowTooltip
           data={
             <HvTypography id="notification-title" variant="label">
-              {notification?.zip_file_request?.zip_file_blob_filepath
-                ?.toString()
-                ?.split("/")
-                ?.pop() ?? notification?.zip_file_request?.node_name}
+              {`${t("Global.FileReady")}: ${
+                notification?.zip_file_request?.zip_file_blob_filepath
+                  ?.toString()
+                  ?.split("/")
+                  ?.pop() ?? notification?.zip_file_request?.node_name
+              }`}
             </HvTypography>
           }
         />

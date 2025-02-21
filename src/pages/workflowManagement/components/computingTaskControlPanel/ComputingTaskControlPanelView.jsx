@@ -27,7 +27,8 @@ import {
   DEFAULTVECTORTABNAME,
   ROLE_PRIVILEGES,
   DRAFT_NODE,
-  CONTROL_PANEL_ID
+  CONTROL_PANEL_ID,
+  CONTROL_PANEL_INPUT_CONTENT_ID
 } from "@core/constants";
 import { taskExecutionStatus } from "@core/enums";
 import { checkPrivileges } from "@core/utilities/privileges";
@@ -63,7 +64,6 @@ function ComputingTaskControlPanelView(props) {
     handleVectorResults,
     modelData,
     panelToggle,
-    displayPanel,
     handlePanelClose,
     handleExpandPanel,
     loadingInOut,
@@ -113,7 +113,9 @@ function ComputingTaskControlPanelView(props) {
     setInputSearchText,
     isRecalculationNeeded,
     initiateRecalculation,
-    taskDescription
+    taskDescription,
+    latestVersionAvailable,
+    isTaskUpgradeNotAllowed
   } = useComputingTaskControlPanel(props);
 
   const isVectorGenerated =
@@ -157,12 +159,12 @@ function ComputingTaskControlPanelView(props) {
     panelRoot: css({
       position: "fixed",
       bottom: 0,
-      height: "calc(100% / 2.5)",
       padding: 0,
       margin: "8px 0px 0px 0px",
       borderTopLeftRadius: 4,
       borderTopRightRadius: 4,
       width: "100%",
+      overflow: 'hidden'
     }),
     panelHeader: css({
       justifyContent: "space-between",
@@ -177,6 +179,9 @@ function ComputingTaskControlPanelView(props) {
     title: css({
       display: "flex",
       alignItems: "center",
+    }),
+    notExpanded: css({
+      height: "calc(100% / 2.5)",
     }),
     expanded: css({
       height: "calc(100vh - 130px)",
@@ -208,7 +213,7 @@ function ComputingTaskControlPanelView(props) {
     }),
     inputOutputItem: css({
       height: "100%",
-      width: "100%",
+      width: "50%",
       "&:first-child": {
         borderRight: `2px solid  ${theme.colors.atmo3}`,
       },
@@ -344,8 +349,9 @@ function ComputingTaskControlPanelView(props) {
     display: "flex",
   }),
   nonCalculatableTaskInputContainer : css({
-    width: "50%",
-    margin: "0 auto"
+    margin: "0 auto",
+    display: "flex",
+    justifyContent: "center",
    }),
    nonCalculatableTaskInputItem : css({
     borderRight: `2px solid  ${theme.colors.atmo3}`,
@@ -545,13 +551,13 @@ function ComputingTaskControlPanelView(props) {
             </HvGrid>
           </HvGrid>)}
           </div>
-          <div
+          <div id={CONTROL_PANEL_INPUT_CONTENT_ID}
             className={classes.inputOutputContent}
           >
             {!loadingInOut && !isLoading ? (
               <DataModelTable
                 displayFormulaDialogWindow={displayFormulaDialogWindow}
-                inputSearchText={inputSearchText}
+                searchText={inputSearchText}
               />
             ) : (
               <HvLoading className={classes.loader} />
@@ -600,13 +606,12 @@ function ComputingTaskControlPanelView(props) {
 
   return (
     <>
-      {taskInstanceId && displayPanel && (
+      {taskInstanceId && (
         <HvPanel
           width="100%"
           classes={{
-            root: classes.panelRoot,
+            root: `${classes.panelRoot} ${panelToggle ? bannerDisplayed : styles.notExpanded}`,
           }}
-          className={panelToggle ? bannerDisplayed : ""}
         >
           <div
             className={
@@ -656,8 +661,10 @@ function ComputingTaskControlPanelView(props) {
               >
                 <Info />
               </HvTooltip>
-              <UpgradeInfo hasPanelAccess={hasPanelAccess} taskName={taskName} currentVersionNum={taskDetails?.ts_version} />
-            </div>
+              {latestVersionAvailable && !isTaskUpgradeNotAllowed &&
+                <UpgradeInfo taskName={taskName} currentVersionNum={taskDetails?.ts_version} latestVersion={latestVersionAvailable}/>
+              }
+                </div>
             <div className={classes.calculateAlign}>
                 <div className ={classes.leftPanelHeader} >
                 {!loadingInOut && !isLoading &&

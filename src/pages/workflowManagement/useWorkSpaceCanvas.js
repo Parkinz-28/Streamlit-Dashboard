@@ -175,7 +175,6 @@ const useWorkSpaceCanvas = () => {
     const [multiNodePos, setMultiSelectPos] = useState(null);
     const isAggregatorPanelOpen = useSelector((store) => store.workSpaceSaveInfo.isAggregatorPanelOpen);
     const workSpaceUsedBy = useSelector((store) => store.workSpaceSaveInfo.workspaceUsedBy_UUID);
-    const selectedNodeDetails = useSelector((store) => store.workspaceStore.canvas.selectedNode);
     const [updatedAt, setUpdatedAt] = useState("");
     const [isOverride, setIsOverride] = useState(false);
     const projectVisibility = useSelector((appStore) => appStore.predefinedTemplatesStore.selectedStudies);
@@ -487,7 +486,7 @@ const useWorkSpaceCanvas = () => {
                     let searchParamExpand = '';
                     if(expandParamLabel){
                         searchParamExpand = `expand=${expandParamLabel}&id=${taskInstanceId}`
-                        if(selectedNodeDetails?.nodeDetails?.id === undefined){
+                        if(nodeDetails?.id === undefined){
                             expandWithNoSelectedNode(res?.data?.get_specific_or_latest_workspace_version[0]?.workspace_jsonb?.nodes);
                         }
                     }
@@ -1731,7 +1730,6 @@ const useWorkSpaceCanvas = () => {
         onSelectionContextMenu,
         allSelectedNodes,
         singleNodeSelectionRubberband,
-        selectedNodeDetails,
         onNodeDragStop,
         onNodeDragStart,
         onSelectionDragStart,
