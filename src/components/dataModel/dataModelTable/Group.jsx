@@ -1,5 +1,5 @@
 import React, { useMemo } from "react";
-import { HvGrid, HvTypography } from "@hitachivantara/uikit-react-core";
+import { HvGrid, HvOverflowTooltip } from "@hitachivantara/uikit-react-core";
 import { Down } from "@hitachivantara/uikit-react-icons";
 import { Accordion, AccordionDetails, AccordionSummary } from "@mui/material";
 import Parameter from "./Parameter";
@@ -95,7 +95,9 @@ function Group({ isOutputGroup, groupKey, groupDetails, displayFormulaDialogWind
       >
         <HvGrid container spacing={0}>
           <HvGrid item md={12} lg={12} xl={12}>
-            <HvTypography>{isSourceDeleted ? <i>{displayName}</i> : displayName}</HvTypography>
+            <HvOverflowTooltip
+              data={isSourceDeleted ? <i>{displayName}</i> : displayName} 
+            />
           </HvGrid>
         </HvGrid>
       </AccordionSummary>
