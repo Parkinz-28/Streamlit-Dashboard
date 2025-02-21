@@ -113,7 +113,9 @@ function ComputingTaskControlPanelView(props) {
     setInputSearchText,
     isRecalculationNeeded,
     initiateRecalculation,
-    taskDescription
+    taskDescription,
+    latestVersionAvailable,
+    isTaskUpgradeNotAllowed
   } = useComputingTaskControlPanel(props);
 
   const isVectorGenerated =
@@ -658,8 +660,10 @@ function ComputingTaskControlPanelView(props) {
               >
                 <Info />
               </HvTooltip>
-              <UpgradeInfo hasPanelAccess={hasPanelAccess} taskName={taskName} currentVersionNum={taskDetails?.ts_version} />
-            </div>
+              {latestVersionAvailable && !isTaskUpgradeNotAllowed &&
+                <UpgradeInfo taskName={taskName} currentVersionNum={taskDetails?.ts_version} latestVersion={latestVersionAvailable}/>
+              }
+                </div>
             <div className={classes.calculateAlign}>
                 <div className ={classes.leftPanelHeader} >
                 {!loadingInOut && !isLoading &&
