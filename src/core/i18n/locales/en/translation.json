@@ -131,7 +131,8 @@
     "MMnTSearchEmptyMessage": "Your search \"{{searchText}}\" did not match any results",
     "ParameterWarningMsg": "A minimum of one parameter needs to be selected",
     "AddSourcetoselectParameters": "Add Source to select Parameters",
-    "ParameterNonUniqueError": "Two parameters with the same name cannot be selected together"
+    "ParameterNonUniqueError": "Two parameters with the same name cannot be selected together",
+    "atleatOneFloatValueErrorMsg": "A minimum of 1 numeric-type parameter is required"
   },
   "TaskUpgrade": {
     "ReleaseNote": "Release notes",
