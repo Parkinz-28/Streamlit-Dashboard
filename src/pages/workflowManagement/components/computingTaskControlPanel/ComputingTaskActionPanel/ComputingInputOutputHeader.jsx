@@ -46,7 +46,7 @@ const ComputingInputOutputHeader = (props) => {
 };
 
 ComputingInputOutputHeader.propTypes = {
-  inputOutputConfigData:PropTypes.object
+  inputOutputConfigData: PropTypes.array
 };
 
 export default React.memo(ComputingInputOutputHeader);

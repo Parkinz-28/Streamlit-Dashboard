@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { useDispatch } from "react-redux";
 import {
@@ -42,6 +42,7 @@ import { AccessData, AccessType } from "@core/controlAccessIds";
 import useControlPermissionService from "@core/controls/useControlPermissionService";
 import useHandleTaskNodeBindNavigation from "./useHandleTaskNodeBindNavigation";
 import BoundIcon from "@components/boundIcon/BoundIcon";
+import { useReferencedUnmountAction } from "@customHooks/useReferencedUnmountAction";
 
 
 function ParameterInputDisplay(props) {
@@ -98,11 +99,43 @@ function ParameterInputDisplay(props) {
   const hasAccessPermission = getControlPermission(AccessData.canvasAccess.accessId);
   const bindingButtonPermission = getControlPermission(AccessData.inputPanelAccess.accessId);
   
+  // for use in cleanup function to update redux state if it has undispatched changes
+  const hasUnDispatchedChangesRef = useRef(false);
+
+  const updateValueInStore = (inputTextValue) => {
+    if (hasAccessPermission && !isexcutionSuccessorFailed && !isCanvasLocked) { 
+      let parsedValue = inputTextValue;
+      if (parameterDetails?.value?.value_type === COMPLEX) {
+          parsedValue = parsedValue?.replaceAll(' ', '');
+      }
+      parsedValue = getParsedValues(parsedValue);
+      setParameterInputVal(parsedValue);
+      dispatch(
+        updateControlPanelValues({
+          groupKey: props.groupKey,
+          parameterKey: props.parameterKey,
+          keyPath:props.keyPath+'.value.value',
+          valueKey: "value",
+          updateKey: "value",
+          value: parsedValue,
+        })
+      );
+      hasUnDispatchedChangesRef.current = false;
+    }
+  }
+
+  // make sure that before component unmounts, that it's latest changes are sent to redux store
+  // this is needed if element has focus and user scrolls a lot, thus destroying this component.
+  useReferencedUnmountAction(() => {
+    if (hasUnDispatchedChangesRef.current) {
+      updateValueInStore(parameterInputVal);
+    }
+  });
+
   const renderBindingButtonwithInput = () => {
     const parameterOrGroupkeyCheck = (props?.parameterKey === ARRESTERTABLE || props?.groupKey === GENERAL_INPUTS) && isArresterTask;
     
-    
-  return  (
+    return  (
       <div
         tabIndex={-1}
         id="bindingInDataModel"
@@ -201,30 +234,13 @@ function ParameterInputDisplay(props) {
                 if(hasAccessPermission){
                   setParameterInputVal(e?.target?.value);
                   if(!isCanvasLocked){
-                    dispatch(setControlPanelDirty(true))
+                    dispatch(setControlPanelDirty(true));
+                    hasUnDispatchedChangesRef.current = true;
                   }
                 }
               }}
               onBlur={(e) => {   
-                if (hasAccessPermission && !isexcutionSuccessorFailed && !isCanvasLocked) { 
-                  let parsedValue = e?.target?.value;
-                  if (parameterDetails?.value?.value_type === COMPLEX) {
-                      parsedValue = parsedValue?.replaceAll(' ', '');
-                  }
-                  parsedValue = getParsedValues(parsedValue);
-                  setParameterInputVal (parsedValue);
-                  dispatch(
-                    updateControlPanelValues({
-                      groupKey: props.groupKey,
-                      parameterKey: props.parameterKey,
-                      keyPath:props.keyPath+'.value.value',
-                      valueKey: "value",
-                      updateKey: "value",
-                      value: parsedValue,
-                      eventType: e?.type,
-                    })
-                  );
-                }
+                updateValueInStore(e?.target?.value);
               }}
               endAdornment={
                 <DropRightXS

@@ -1,5 +1,5 @@
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useMemo, useDeferredValue } from "react";
 import PropTypes from "prop-types";
 import Group from "./dataModelTable/Group";
 import { MODEL_KEYS } from "@core/constants";
@@ -12,25 +12,20 @@ import { css } from "@emotion/css";
 import ComputingInputOutputHeader from "../../pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/ComputingInputOutputHeader";
 import metaDataService from "../../core/utilities/metaDataService";
 
-function DataModelTable(props) {
-  const { displayFormulaDialogWindow ,inputSearchText} = props;
-  const InputGroups = useSelector((state) => state.workspaceStore.canvas.selectedNode?.Input?.Input_jsonb);
-  const InputMetadata = useSelector((state) => state.workspaceStore.canvas.selectedNode.InputMetadata);
-
-  const [filteredGroups, setFilteredGroups] = useState([]);
+const classes = {
+  loading : css({
+    height : "calc(100% - 42px)",
+  }),
+  noResultsMessage: css({
+    alignItems:"flex-start",
+    paddingTop:"10px"
+  })
+}
+function DataModelTable({ displayFormulaDialogWindow, searchText }) {
   const { t } = useTranslation();
 
-
-  const styles = {
-    loading : css({
-      height : "100%",
-    }),
-    searchtext: css({
-      alignItems:"flex-start",
-      paddingTop:"10px"
-    })
-  }
-  const classes = styles;
+  const InputGroups = useSelector((state) => state.workspaceStore.canvas.selectedNode?.Input?.Input_jsonb);
+  const InputMetadata = useSelector((state) => state.workspaceStore.canvas.selectedNode.InputMetadata);
 
   // This we are using to display the headers in input section
   const inputHeaders = useSelector((state) => state.workspaceStore.canvas.selectedNode.additional_configuration)?.inputHeaders;
@@ -41,30 +36,16 @@ function DataModelTable(props) {
     return resolve(InputGroups);
   }, [InputGroups, InputMetadata]);
 
-  useEffect(() => {
-    if (resolvedInputGroups && window.Worker) {
-      const newWorker = new Worker(new URL('./worker/GroupWorker.js', import.meta.url));
-      newWorker.postMessage({ type: MODEL_KEYS.Group, payload: applySearchOnGroups(resolvedInputGroups,inputSearchText) });
-
-      newWorker.onmessage = function (e) {
-        setFilteredGroups(e.data);
-      };
-
-      return () => {
-        newWorker.terminate();
-      };
-    }
-  }, [InputGroups,inputSearchText]); 
-
+  const filteredGroups = useDeferredValue(useMemo(() => {
+    return resolvedInputGroups && Object.entries(applySearchOnGroups(resolvedInputGroups, searchText))
+      .filter(([itemKey, item]) => item.type === MODEL_KEYS.Group)
+      .sort(([a, aitem], [b, bitem]) => aitem.order - bitem.order)
+  }, [resolvedInputGroups, searchText]));
 
   const getAccordion = () => {
     return (
       <>
-        {
-          // Loading the input section headers
-        inputHeaders && ( <ComputingInputOutputHeader inputOutputConfigData={inputHeaders} /> )
-        }
-
+        {inputHeaders && <ComputingInputOutputHeader inputOutputConfigData={inputHeaders} />}
         {filteredGroups.map(([groupKey, group]) => {
           return (
             group.groupType !== 'FileList'
@@ -81,18 +62,18 @@ function DataModelTable(props) {
     );
   };
 
-    return (
+  return (
     <>
       {filteredGroups?.length > 0 && getAccordion()}
-      {filteredGroups?.length === 0 && InputGroups && inputSearchText && (<HvEmptyState className={classes.searchtext} message={t("ControlPanel.SearchEmptyMessage",{searchText :inputSearchText })} icon={<Info />} />)}
-      {filteredGroups?.length === 0 && !InputGroups && (<HvLoading className={classes.loading} />)}
+      {filteredGroups?.length === 0 && InputGroups && searchText && (<HvEmptyState className={classes.noResultsMessage} message={t("ControlPanel.SearchEmptyMessage", { searchText: searchText })} icon={<Info />} />)}
+      {filteredGroups?.length === 0 && (!InputGroups || !searchText) && (<HvLoading className={classes.loading} />)}
     </>
   );
 }
 
 DataModelTable.propTypes = {
   displayFormulaDialogWindow: PropTypes.func,
-  inputSearchText: PropTypes.string,
+  searchText: PropTypes.string,
 };
 
 export default React.memo(DataModelTable);

@@ -55,8 +55,10 @@ const ParameterOutputDisplay = (props) => {
     return (
       <HvTooltip
         title={output}
+        key={propertyKey}
       >
         <HvInput
+          key={propertyKey}
           id={`${parameterKey}-output`}
           value={value}
           className={inputClasses}
@@ -64,8 +66,8 @@ const ParameterOutputDisplay = (props) => {
           readOnly
           classes={{ input: outputToggle ? styling.calculatedoutputStyle : styling.outputStyle }}
           output-toggle={outputToggle}
-        endAdornment={<DropRightXS className={styling.inputEditIconStyle}  onClick={() => handleEditTextClick(propertyKey)} />}
-        disableInjectingGlobalStyles
+          endAdornment={<DropRightXS className={styling.inputEditIconStyle}  onClick={() => handleEditTextClick(propertyKey)} />}
+          disableInjectingGlobalStyles
         />
       </HvTooltip>
     );
@@ -74,7 +76,7 @@ const ParameterOutputDisplay = (props) => {
   /* render checkbox control */
   const renderOutputCheckboxControl = (propertyKey) => {
     return (
-      <div className={styling.outputProperty}>
+      <div className={styling.outputProperty} key={propertyKey}>
         <HvCheckBox
           className={styling.outputSectionCheckbox}
           id={`${parameterKey}-output`}
