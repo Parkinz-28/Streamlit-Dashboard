@@ -177,6 +177,7 @@ const styles = {
         height: 29,
         marginTop: 1,
         border: "none", // override during upgrade need to remove after complete
+        backgroundColor: theme.colors.atmo1,
       },
     },
     "& .HvBaseInput-readOnly": {
