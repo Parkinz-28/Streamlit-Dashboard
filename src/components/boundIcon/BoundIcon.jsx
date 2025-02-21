@@ -30,6 +30,9 @@ const styling = {
     overflow: "auto !important",
     maxWidth: 450
   }),
+  binding_icon: css({
+    maxWidth:"none"
+  })
 }
 
 function BoundIcon({ value, inputMetadata, hideTooltip, tooltipContainerId }) {
@@ -70,7 +73,7 @@ function BoundIcon({ value, inputMetadata, hideTooltip, tooltipContainerId }) {
             <HvTypography className={styling.tooltipStyle} dangerouslySetInnerHTML={{ __html: (replaceNulltoItalic(tooltipText())) }} />
           }
         >
-          <img alt="binded-value" src={icon} />
+          <img className={styling.binding_icon} alt="binded-value" src={icon} />
         </HvTooltip>
   );
 
