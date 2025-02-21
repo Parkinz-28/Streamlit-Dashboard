@@ -381,9 +381,13 @@ function InputCellRender({
         onClick={() => handleBinidngBtnClick(column, param)}
         disabled={readOnly}
         tabIndex={-1}
+        data-automation-tag={"binding-btn"}
       />
       {data?.errors?.length && isParameterGuiUnitVisible !== false && (
-        <HvTooltip title={getErrorsTooltip(data.errors)} containerId={CONTROL_PANEL_ID}>
+        <HvTooltip
+         data-automation-tag={"warn-tooltip"}
+         title={getErrorsTooltip(data.errors)} 
+         containerId={CONTROL_PANEL_ID}>
           <img alt="warning" src={ICONS.WARNINGTRIANGLE} />
         </HvTooltip>
       )}
@@ -401,6 +405,7 @@ function InputCellRender({
       >
         <HvInputWrapper
           {...AccessData.inputPanelAccess}
+          data-automation-tag={"input"}
           accessType={AccessType.readOnly}
           andAccess={readOnly}
           value={data?.isBinding ? getResolvedValue(resolvedValue) : data?.value}
@@ -421,7 +426,7 @@ function InputCellRender({
         />
       </HvTooltip>
       <HvLabel
-        id="parameterLabel"
+      id="parameterLabel"
         label={
           <HvOverflowTooltip data={param.guiunit} placement="top" className={classes.guiunitTooltip} />
         }
@@ -429,6 +434,7 @@ function InputCellRender({
       />
 
       <DropRightXS
+        data-automation-tag={"right-btn"}
         className={classes.inputEditIconStyle}
         onClick={() => setOpenLargeView(true)}
       />
