@@ -2,12 +2,10 @@ import React from "react";
 import { taskNodeTypes } from "@core/enums";
 import {
   HvTypography,
-  HvTooltip,
   HvLabel,
   HvOverflowTooltip,
 } from "@hitachivantara/uikit-react-core";
 import {
-  MIN_CHAR_INPUT_LIMIT_DMT,
   CONTROL_PANEL_ID
 } from "@core/constants";
 import { convertBindingValueToString, sourceNodeDetails } from "@core/utilities/misc";
@@ -36,9 +34,7 @@ const styles = {
     maxWidth: "none",
   }),
   overflowTool: css({
-    marginTop: "7px",
-    width: 100,
-    marginRight: 5,
+    marginRight: 8,
     marginLeft: 5,
     fontSize: "12px",
     lineHeight: "16px",
@@ -148,17 +144,6 @@ function BindingCellRender({
           <BoundIcon value={data.value} inputMetadata={inputMetaDataDetails} tooltipContainerId={CONTROL_PANEL_ID} />
         </HvTypography>
       )}
-      <HvTooltip
-        containerId={CONTROL_PANEL_ID}
-        title={
-          boundedValue(data)?.toString().length >
-            MIN_CHAR_INPUT_LIMIT_DMT ? (
-            <HvTypography className={classes.tooltipStyle}>
-              {boundedValue(data)}
-            </HvTypography>
-          ) : ""
-        }
-      >
         <HvTypography
           variant={nodeType !== taskNodeTypes.integrator && "link"}
           className={`
@@ -169,7 +154,6 @@ function BindingCellRender({
         >
           <HvOverflowTooltip
             tooltipsProps={{containerId:`${CONTROL_PANEL_ID}`}}
-            open={false}
             className={classes.overflowTool}
             data={boundedValue(data)}
           />
@@ -180,7 +164,6 @@ function BindingCellRender({
             }
           ></HvLabel>
         </HvTypography>
-      </HvTooltip>
 
       <EditDataBindingPopup
           anchorEl={anchorEl}

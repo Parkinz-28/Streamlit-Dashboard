@@ -108,14 +108,8 @@ const styles = {
       },
     },
   }),
-  modelInputStyleOutdatedDataIntFreeWidth: css({
-    width: "100%",
-    "& .HvBaseInput-inputRoot": {
-      width: "100% !important",
-    },
-  }),
   warningErrorStyle: css({
-    width: 101,
+    width: "calc(100% - 138px)",
     marginLeft: 0,
     paddingBottom: 3,
     height: 30,
@@ -132,6 +126,7 @@ const styles = {
     },
     "& .HvBaseInput-root": {
       "& .HvBaseInput-inputRoot": {
+        width: "100% !important",
         height: 29,
         marginTop: 1,
         border: "none" // added override during vantara upgrade need to remove later
@@ -157,7 +152,7 @@ const styles = {
     },
   }),
   modelInputStyle: css({
-    width: 134,
+    width: "100% !important",
     marginLeft: 0,
     paddingBottom: 3,
     height: 30,
@@ -174,6 +169,7 @@ const styles = {
     },
     "& .HvBaseInput-root": {
       "& .HvBaseInput-inputRoot": {
+        width: "100% !important",
         height: 29,
         marginTop: 1,
         border: "none", // override during upgrade need to remove after complete
@@ -201,12 +197,6 @@ const styles = {
       border: `1px solid ${theme.colors.atmo4}`,
       width: "133px",
       cursor: "auto"
-    },
-  }),
-  freeWidth: css({
-    width: "100% !important",
-    "& .HvBaseInput-inputRoot": {
-      width: "100% !important",
     },
   }),
   tooltipStyle: css({
@@ -318,7 +308,7 @@ function InputCellRender({
     switch (nodeType) {
       case taskNodeTypes.aggregator:
         if (isPublished) {
-          return `${classes.modelInputStylePublished} ${freeWidth && classes.modelInputStylePublishedFreeWidth}`;
+          return `${classes.modelInputStylePublished}`;
         } else {
           return `${gatorDataValueErrorsStyle()}`;
         }
@@ -327,9 +317,9 @@ function InputCellRender({
           pulledStatus === integratorStatus.Available ||
           pulledStatus === integratorStatus.Outdated
         ) {
-          return `${classes.modelInputStyleOutdatedDataInt} ${freeWidth && classes.modelInputStyleOutdatedDataIntFreeWidth}`;
+          return `${classes.modelInputStyleOutdatedDataInt}`;
         } else if (pulledStatus === integratorStatus.Latest) {
-          return `${classes.modelInputStylePublished} ${freeWidth && classes.modelInputStylePublishedFreeWidth}`;
+          return `${classes.modelInputStylePublished}`;
         } else {
           return `${gatorDataValueErrorsStyle()}`;
         }
@@ -338,9 +328,10 @@ function InputCellRender({
 
   const gatorDataValueErrorsStyle = () => {
     if (data?.errors?.length) {
+      // Using freeWidth because of the warning icon in harmonics gator cell
       return `${classes.warningErrorStyle} ${freeWidth && classes.warningErrorStylefreeWidth}`
     }
-    let baseStyle = `${classes.modelInputStyle} ${freeWidth && classes.freeWidth}`
+    let baseStyle = `${classes.modelInputStyle}`
     if (!readOnly) {
       baseStyle += ' editable';
     }  
