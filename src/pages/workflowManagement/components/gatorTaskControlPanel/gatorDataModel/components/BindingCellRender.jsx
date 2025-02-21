@@ -2,12 +2,10 @@ import React from "react";
 import { taskNodeTypes } from "@core/enums";
 import {
   HvTypography,
-  HvTooltip,
   HvLabel,
   HvOverflowTooltip,
 } from "@hitachivantara/uikit-react-core";
 import {
-  MIN_CHAR_INPUT_LIMIT_DMT,
   CONTROL_PANEL_ID
 } from "@core/constants";
 import { convertBindingValueToString, sourceNodeDetails } from "@core/utilities/misc";
