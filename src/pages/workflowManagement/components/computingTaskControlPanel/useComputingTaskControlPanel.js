@@ -112,7 +112,7 @@ const useComputingTaskControlPanel = (props) => {
 
   const getArresterAliasNames = gql`
         query getArresterAliasNames {
-          ${generateQuery(taskId, taskInstanceId, getNodes())}
+          ${generateQuery(taskInstanceId, getNodes(),currentWorkSpaceId)}
         }`;
 
   const [arresterAliasName] = useLazyQuery(getArresterAliasNames, { fetchPolicy: 'no-cache' });

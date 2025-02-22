@@ -20,13 +20,8 @@ export const updateAllParameterErrors = (NodeObj, isVectorValidationRequired, se
           validateNodeObj(paramObj)
         }
           if (paramObj?.type === MODEL_KEYS.Parameter) {
-            const parameterErrors = getParameterErrors(selectedNode, pkey, Nodes);
-            const errors = [...new Set(parameterErrors)];
-            if(parameterErrors.length) {
-              paramObj[MODEL_KEYS.Errors] = errors;
+            if(updateParameterErrors(selectedNode, pkey, Nodes)){
               hasAnyError = true;
-            } else {
-              delete paramObj[MODEL_KEYS.Errors];
             }
             for(const paramkey in paramObj){
               // handling vector size validation.
@@ -34,16 +29,14 @@ export const updateAllParameterErrors = (NodeObj, isVectorValidationRequired, se
               if (isVectorValidationRequired && !isVectorSizeErrorFound) {
                 const validatableObj = { ...paramObj[paramkey], 
                                     value: flatJsonInput[pkey][paramkey], 
-                                    isBinding: paramkey=== VALUE && flatJsonInput[pkey]?.isBinding ? flatJsonInput[pkey]?.isBinding : false, 
-                                    isFormulaGenerated: (paramkey=== VALUE && flatJsonInput[pkey]?.isFormulaGenerated) ?? false };
+                                    isBinding: paramkey === VALUE && flatJsonInput[pkey]?.isBinding ? flatJsonInput[pkey]?.isBinding : false, 
+                                    isFormulaGenerated: (paramkey === VALUE && flatJsonInput[pkey]?.isFormulaGenerated) ?? false };
                 isVectorSizeErrorFound = selectedNode?.isVectorValidationRequired && validateVectorSizeValidaion(validatableObj, selectedNode);
               }
+              // handling unique alias name validation for Alias Name in Arrester Table.
               if (!paramObj[MODEL_KEYS.Errors] && key === ARRESTER_INFO && pkey === ALIAS_NAME && aliasError) {
                 paramObj[MODEL_KEYS.Errors] = [ERRORS_MESSAGES['UniqueAliasName']];
-              }
-              //This is will work only Uc/CCOV is null
-              if (MANDATORY_PARAMETER_ARRESTER.includes(pkey)) {
-                NodeObj.inserted_values[ARRESTERTABLE][MODEL_KEYS.Errors] = [ERRORS_MESSAGES['InvalidInputArrester']];
+                hasAnyError = true;
               }
             }
 
@@ -68,84 +61,6 @@ export const updateAllParameterErrors = (NodeObj, isVectorValidationRequired, se
     let isVectorGeneratorValid = validateVectorGenerator(flatJsonInput, selectedNode?.InputMetadata);
     if(isVectorGeneratorValid){
       return true;
-    }
-    return hasAnyError;
-  }
-};
-
-export const updateBindingErrors = (NodeObj, isVectorValidationRequired, selectedNode, Nodes, initValuesJson) => {
-  const isArrestorNode = !!selectedNode?.additional_configuration?.arresterConfiguration
-  const { resolve } = metaDataService(selectedNode.InputMetadata);
-  if (selectedNode?.nodeDetails && (!(isArrestorNode))) {
-    let hasAnyError = false;
-    for (const key in NodeObj) {
-      if (NodeObj[key]?.type === MODEL_KEYS.Group) {
-        const groupObj = NodeObj[key];
-        for (const pkey in groupObj) {
-          const paramObj = groupObj[pkey];
-          if (paramObj?.type === MODEL_KEYS.Parameter) {
-            getParameterErrors(selectedNode, pkey, Nodes);
-          }
-        }
-      }
-    }
-    return hasAnyError;
-  }
-  if (isArrestorNode) {
-    let hasAnyError = false;
-    let general_inputs = NodeObj?.general_inputs;
-    let inserted_Value = NodeObj?.inserted_values;
-    for (const paramkey in general_inputs) {
-      if (typeof general_inputs[paramkey] === OBJECT && (MANDATORY_PARAMETER_ARRESTER.includes(paramkey))) {
-        if (
-          general_inputs[paramkey]?.value.hasOwnProperty(MODEL_KEYS.ValidationRules) &&
-          MODEL_KEYS.isBinding in general_inputs[paramkey]?.value && general_inputs[paramkey]?.value[MODEL_KEYS.isBinding] &&
-          hasBinding(general_inputs[paramkey]?.value[VALUE])
-        ) {
-          delete general_inputs[paramkey][MODEL_KEYS.Errors];
-          const validatableObj = { ...general_inputs[paramkey]?.value, value: initValuesJson[pkey]?.value };
-          validatableObj.value = resolve(validatableObj.value)
-          let errors = getValidationRuleErrors(
-            selectedNode,
-            validatableObj,
-            isVectorValidationRequired,
-            false
-          );
-          if (errors?.length) {
-            general_inputs[paramkey][MODEL_KEYS.Errors] = [...errors];
-            inserted_Value[ARRESTERTABLE][MODEL_KEYS.Errors] = [ERRORS_MESSAGES['InvalidInputArrester']]
-            if (!hasAnyError) {
-              hasAnyError = true;
-            }
-          }
-        }
-      }
-    }
-    let sipl_lipl_inputs = NodeObj?.sipl_and_lipl_inputs;
-    for (const paramkey in sipl_lipl_inputs) {
-      if (typeof sipl_lipl_inputs[paramkey] === OBJECT) {
-        if (
-          sipl_lipl_inputs[paramkey]?.value?.hasOwnProperty(MODEL_KEYS.ValidationRules) &&
-          MODEL_KEYS.isBinding in sipl_lipl_inputs[paramkey]?.value && sipl_lipl_inputs[paramkey]?.value[MODEL_KEYS.isBinding] &&
-          hasBinding(sipl_lipl_inputs[paramkey]?.value[VALUE])
-        ) {
-          delete sipl_lipl_inputs[paramkey][MODEL_KEYS.Errors];
-          const validatableObj = { ...sipl_lipl_inputs[paramkey]?.value, value: initValuesJson[pkey]?.value };
-          validatableObj.value = resolve(validatableObj.value)
-          let errors = getValidationRuleErrors(
-            selectedNode,
-            validatableObj,
-            isVectorValidationRequired,
-            false
-          );
-          if (errors?.length) {
-            sipl_lipl_inputs[paramkey][MODEL_KEYS.Errors] = [...errors];
-            if (!hasAnyError) {
-              hasAnyError = true;
-            }
-          }
-        }
-      }
     }
     return hasAnyError;
   }
@@ -338,18 +253,17 @@ const getValidatableObj = (selectedNode, parameterKey, valueKey) => {
   const parameterPath = inputValues?.[parameterKey]?.path;
   const parameterObj = getValueByPath(selectedNode.Input.Input_jsonb, parameterPath);
   const inputParameterObject = inputValues?.[parameterKey];
-
   let validatableObj = { ...parameterObj[valueKey], value: inputParameterObject[valueKey], isBinding: inputParameterObject.isBinding, isFormulaGenerated: inputParameterObject.isFormulaGenerated }
-  if (validatableObj?.isBinding && propertyKey === "value") {
+  if (validatableObj?.isBinding && valueKey === "value") {
     validatableObj.value = resolve(inputParameterObject?.value);
   }
-  if (validatableObj?.isFormulaGenerated && propertyKey === "value") {
+  if (validatableObj?.isFormulaGenerated && valueKey === "value") {
     validatableObj.value = parseFloat(selectedNode?.InputMetadata?.formulas[parameterKey]?.value);
   }
   return validatableObj;
 };
 
-const getParameterErrors = (selectedNode, parameterKey, Nodes) => {
+const updateParameterErrors = (selectedNode, parameterKey, Nodes) => {
   const { resolve } = metaDataService(selectedNode?.InputMetadata);
   const inputValues = selectedNode.Input.initInputValues;
   const parameterPath = inputValues?.[parameterKey]?.path;
@@ -360,6 +274,7 @@ const getParameterErrors = (selectedNode, parameterKey, Nodes) => {
   const isTSENode = selectedNode?.additional_configuration?.ControlPanelType === TSE_CONTROL_PANEL;
 
   const parameterErrors = [];
+  let hasParameterErrors = false;
   for (const p_key in parameterObj) {
     if (typeof parameterObj[p_key] === OBJECT && !Array.isArray(parameterObj[p_key])) {
       if (parameterObj[p_key]?.isEnabled || parameterObj[p_key].isReadOnly) {
@@ -378,20 +293,21 @@ const getParameterErrors = (selectedNode, parameterKey, Nodes) => {
       }
     }
   }
-  return parameterErrors;
+  if(parameterErrors.length){
+    const errors = [...new Set(parameterErrors)];
+    parameterObj[MODEL_KEYS.Errors] = errors;
+    hasParameterErrors = true;
+  }else{
+    delete parameterObj[MODEL_KEYS.Errors];
+  }
+  return hasParameterErrors;
 };
 
-export const handleErrors = (paramObject, valueKey, selectedNode, parameterKey, initParamObject, Nodes) => {
+export const handleErrors = ( selectedNode, parameterKey, Nodes) => {
   if (selectedNode?.nodeDetails) {
-    const parameterErrors = getParameterErrors(selectedNode, parameterKey, Nodes);
-    const errors = [...new Set(parameterErrors)];
-    if (parameterErrors.length) {
-      paramObject[MODEL_KEYS.Errors] = errors;
-    } else {
-        delete paramObject[MODEL_KEYS.Errors];
-        if ( !anyParameterHasErrors(selectedNode.Input.Input_jsonb)) {
-            selectedNode.Input.isInputsHasAnyValidationErrors = false;
-        }
+    const hasParameterErrors = updateParameterErrors(selectedNode, parameterKey, Nodes);
+    if (!hasParameterErrors) {
+      selectedNode.Input.isInputsHasAnyValidationErrors = false;
     }
   }
 };
@@ -506,7 +422,7 @@ export const conditionalRenderingFunction = (item, updateObj, result, inputMetaD
   });
  }
 
- export const generateQuery = (taskId, taskInstanceId, allNodes) => {
+ export const generateQuery = ( taskInstanceId, allNodes, currentWorkSpaceId ) => {
   let query = "";
   let arresterNodes = [];
   arresterNodes = allNodes?.filter(
@@ -519,7 +435,7 @@ export const conditionalRenderingFunction = (item, updateObj, result, inputMetaD
   {
   for (const node of arresterNodes) {
     const series = `node${node.id}`;
-    const workspace_id = `${node.data?.workspaceId}`;
+    const workspace_id = `${currentWorkSpaceId}`;
     const task_id = `${node.data?.taskId}`;
     const task_instance_id = `${node.data?.id}`
 
