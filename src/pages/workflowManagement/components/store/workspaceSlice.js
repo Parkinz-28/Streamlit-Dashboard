@@ -15,7 +15,7 @@ import {
   isCTLModulationParameter
 } from "./store.utils";
 import { deleteKeyFromPath, handleTSERules } from "./tse.utils";
-import { DEFAULTVECTORTABNAME, EMPTY_VAL, NULL_BINDING, MODEL_KEYS,FORMULA, EMPTY_VALUE, VALUE, VARIABLES, ARCHIVED,
+import { DEFAULTVECTORTABNAME, EMPTY_VAL, NULL_BINDING, MODEL_KEYS,FORMULA, EMPTY_VALUE, VARIABLES,
  PARAMETER_KEY_MAX,PARAMETER_KEY_MIN,PARAMETER_KEY_STEP,PARAMETER_KEY_Q,PARAMETER_KEY_P, CONTEXT_CLICKED_FLAG ,TSE_CONTROL_PANEL
  } from "@core/constants";
 import { convertBindingValueToString } from "@core/utilities/misc";
@@ -350,8 +350,6 @@ export const workspaceSlice = createSlice({
       state.canvas.selectedNode.InputMetadata.aliases[metaDataKey] =
         aliasesData;
       state.canvas.selectedNode.Input.IsInputDirty = true;
-      const paramObject =
-        state.canvas.selectedNode.Input.Input_jsonb[groupKey][parameterKey];
         if (keyObject?.rules?.length) {
           loopingOverRules(keyObject?.rules, state.canvas.selectedNode.Input.Input_jsonb, state?.canvas?.selectedNode?.InputMetadata, state.canvas.selectedNode?.Input?.initInputValues)
         }
