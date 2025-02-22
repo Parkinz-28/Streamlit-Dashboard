@@ -306,7 +306,6 @@ export const ORIGINS = {
 };
 export const UC = "Uc";
 export const CCOV = "CCOV";
-export const MANDATORY_PARAMETER_ARRESTER = [UC, CCOV];
 export const SOURCE_NODE_UNDEFINED_MSG =
   "Source not found";
 export const ON_CANCEL_CONFIMATION_MESSAGE = "Global.OnCancelConfimationMessage";

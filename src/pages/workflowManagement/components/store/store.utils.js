@@ -23,14 +23,14 @@ export const updateAllParameterErrors = (NodeObj, isVectorValidationRequired, se
             if(updateParameterErrors(selectedNode, pkey, Nodes)){
               hasAnyError = true;
             }
-            for(const paramkey in paramObj){
+            for(const propertyKey in paramObj){
               // handling vector size validation.
-              isVectorValidationRequired = paramObj[paramkey]?.InputParameterDimensionType === '1D' || paramObj[paramkey]?.InputParameterDimensionType === '2D' || isVectorValidationRequired;
+              isVectorValidationRequired = paramObj[propertyKey]?.InputParameterDimensionType === '1D' || paramObj[propertyKey]?.InputParameterDimensionType === '2D' || isVectorValidationRequired;
               if (isVectorValidationRequired && !isVectorSizeErrorFound) {
-                const validatableObj = { ...paramObj[paramkey], 
-                                    value: flatJsonInput[pkey][paramkey], 
-                                    isBinding: paramkey === VALUE && flatJsonInput[pkey]?.isBinding ? flatJsonInput[pkey]?.isBinding : false, 
-                                    isFormulaGenerated: (paramkey === VALUE && flatJsonInput[pkey]?.isFormulaGenerated) ?? false };
+                const validatableObj = { ...paramObj[propertyKey], 
+                                    value: flatJsonInput[pkey][propertyKey], 
+                                    isBinding: propertyKey === VALUE && flatJsonInput[pkey]?.isBinding ? flatJsonInput[pkey]?.isBinding : false, 
+                                    isFormulaGenerated: (propertyKey === VALUE && flatJsonInput[pkey]?.isFormulaGenerated) ?? false };
                 isVectorSizeErrorFound = selectedNode?.isVectorValidationRequired && validateVectorSizeValidaion(validatableObj, selectedNode);
               }
               // handling unique alias name validation for Alias Name in Arrester Table.
@@ -43,6 +43,8 @@ export const updateAllParameterErrors = (NodeObj, isVectorValidationRequired, se
         }
       }
     }
+    // Note: This function only validates odd-level groups (first level, third level, etc.)
+    // because it only sends child groups for further validation if they are also groups.
     const validateNodeObj = (NodeObj) => {
       for (const key in NodeObj) {
         if (NodeObj[key]?.type === MODEL_KEYS.Group) {
@@ -66,6 +68,7 @@ export const updateAllParameterErrors = (NodeObj, isVectorValidationRequired, se
   }
 };
 
+// TO-DO: Refactor updateErrorsWhileDeletion to use existing helper functions..
 export const updateErrorsWhileDeletion = (
   NodeObj,
 ) => {
@@ -76,13 +79,13 @@ export const updateErrorsWhileDeletion = (
       for (const pkey in groupObj) {
         const paramObj = groupObj[pkey];
         if (paramObj?.type === MODEL_KEYS.Parameter) {
-          for (const paramkey in paramObj) {
+          for (const propertyKey in paramObj) {
             if (
-              typeof paramObj[paramkey] === OBJECT &&
-              !Array.isArray(paramObj[paramkey])
+              typeof paramObj[propertyKey] === OBJECT &&
+              !Array.isArray(paramObj[propertyKey])
             ) {
               if (
-                (paramObj[paramkey]?.isEnabled || paramObj[paramkey]?.isReadOnly)
+                (paramObj[propertyKey]?.isEnabled || paramObj[propertyKey]?.isReadOnly)
               ) {
                 if (paramObj[MODEL_KEYS.Errors]) {
                   if (!hasAnyError) {
@@ -230,13 +233,13 @@ export const updateVectorSizeValidationError = (InputGroups, selectedNode, flatJ
             return Object.entries(groupItem)
                 .filter(([_, paramItem]) =>
                     paramItem.type === MODEL_KEYS.Parameter)
-                .forEach(([paramKey, paramItem]) => {
+                .forEach(([propertyKey, paramItem]) => {
                     return Object.entries(paramItem)
                         .filter(([propKey, propItem]) =>
                             propItem.type === MODEL_KEYS.Property
                             && propItem.ui_type === MODEL_KEYS.TextBox
                             && propItem.isEnabled
-                            && isEligibleVectorProperty({...propItem, value: flatJsonInput[paramKey][propKey]}, selectedNode))
+                            && isEligibleVectorProperty({...propItem, value: flatJsonInput[propertyKey][propKey]}, selectedNode))
                         .forEach((prop) => {
                             if (paramItem.hasOwnProperty(MODEL_KEYS.Errors))
                                 paramItem[MODEL_KEYS.Errors] = [...paramItem[MODEL_KEYS.Errors], ERRORS_MESSAGES[messageKeys.DimensionMismatch]]
@@ -247,17 +250,17 @@ export const updateVectorSizeValidationError = (InputGroups, selectedNode, flatJ
         })
 }
 
-const getValidatableObj = (selectedNode, parameterKey, valueKey) => {
+const getValidatableObj = (selectedNode, parameterKey, propertyKey) => {
   const { resolve } = metaDataService(selectedNode?.InputMetadata);
   const inputValues = selectedNode.Input.initInputValues;
   const parameterPath = inputValues?.[parameterKey]?.path;
   const parameterObj = getValueByPath(selectedNode.Input.Input_jsonb, parameterPath);
   const inputParameterObject = inputValues?.[parameterKey];
-  let validatableObj = { ...parameterObj[valueKey], value: inputParameterObject[valueKey], isBinding: inputParameterObject.isBinding, isFormulaGenerated: inputParameterObject.isFormulaGenerated }
-  if (validatableObj?.isBinding && valueKey === "value") {
+  let validatableObj = { ...parameterObj[propertyKey], value: inputParameterObject[propertyKey], isBinding: inputParameterObject.isBinding, isFormulaGenerated: inputParameterObject.isFormulaGenerated }
+  if (validatableObj?.isBinding && propertyKey === VALUE) {
     validatableObj.value = resolve(inputParameterObject?.value);
   }
-  if (validatableObj?.isFormulaGenerated && valueKey === "value") {
+  if (validatableObj?.isFormulaGenerated && propertyKey === VALUE) {
     validatableObj.value = parseFloat(selectedNode?.InputMetadata?.formulas[parameterKey]?.value);
   }
   return validatableObj;
@@ -275,10 +278,10 @@ const updateParameterErrors = (selectedNode, parameterKey, Nodes) => {
 
   const parameterErrors = [];
   let hasParameterErrors = false;
-  for (const p_key in parameterObj) {
-    if (typeof parameterObj[p_key] === OBJECT && !Array.isArray(parameterObj[p_key])) {
-      if (parameterObj[p_key]?.isEnabled || parameterObj[p_key].isReadOnly) {
-        const validatableObj = getValidatableObj(selectedNode, parameterKey, p_key);
+  for (const propertyKey in parameterObj) {
+    if (typeof parameterObj[propertyKey] === OBJECT && !Array.isArray(parameterObj[propertyKey])) {
+      if (parameterObj[propertyKey]?.isEnabled || parameterObj[propertyKey].isReadOnly) {
+        const validatableObj = getValidatableObj(selectedNode, parameterKey, propertyKey);
         const errors = getValidationRuleErrors(
           selectedNode,
           validatableObj,
@@ -367,8 +370,8 @@ export const updateObjectValue = (object, newValue, path, inputMetaData, valueOb
       delete object?.errors;
     }
     if(path.toLowerCase().endsWith('value') && object !== undefined){
-      let [paramKey, valueKey] = object.path.split(".");
-      delete updateObj[paramKey][valueKey]?.errors;
+      let [propertyKey, valueKey] = object.path.split(".");
+      delete updateObj[propertyKey][valueKey]?.errors;
     }
   }
   let last_key = stack.shift();
@@ -523,11 +526,11 @@ export const getNavigationDetails = (inputJson) => {
       Object.entries(JSON.parse(JSON.stringify(model)))
         .filter(([_, item]) => item.type === MODEL_KEYS.Parameter && item.hasOwnProperty(VALUE) && item?.value?.ui_type === TEXTBOX)
         .sort(([__, aitem], [_, bitem]) => aitem.order - bitem.order)
-        .forEach(([paramKey, _]) => {
+        .forEach(([propertyKey, _]) => {
           sequenceNo = sequenceNo + 1;
           const navigationObj = {
-            textKey: `${paramKey}`,
-            path: `${parentKey}.${paramKey}`,
+            textKey: `${propertyKey}`,
+            path: `${parentKey}.${propertyKey}`,
             sequenceNo: sequenceNo
           }
           result.push(navigationObj);
