@@ -233,13 +233,13 @@ export const updateVectorSizeValidationError = (InputGroups, selectedNode, flatJ
             return Object.entries(groupItem)
                 .filter(([_, paramItem]) =>
                     paramItem.type === MODEL_KEYS.Parameter)
-                .forEach(([parameterKey, paramItem]) => {
+                .forEach(([paramKey, paramItem]) => {
                     return Object.entries(paramItem)
                         .filter(([propKey, propItem]) =>
                             propItem.type === MODEL_KEYS.Property
                             && propItem.ui_type === MODEL_KEYS.TextBox
                             && propItem.isEnabled
-                            && isEligibleVectorProperty({...propItem, value: flatJsonInput[parameterKey][propKey]}, selectedNode))
+                            && isEligibleVectorProperty({...propItem, value: flatJsonInput[paramKey][propKey]}, selectedNode))
                         .forEach((prop) => {
                             if (paramItem.hasOwnProperty(MODEL_KEYS.Errors))
                                 paramItem[MODEL_KEYS.Errors] = [...paramItem[MODEL_KEYS.Errors], ERRORS_MESSAGES[messageKeys.DimensionMismatch]]
