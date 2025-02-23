@@ -308,13 +308,9 @@ export const updateParameterErrors = (selectedNode, parameterKey, Nodes) => {
 
 export const handleErrors = ( selectedNode, parameterKey, Nodes) => {
   if (selectedNode?.nodeDetails) {
-    const hasParameterErrors = updateParameterErrors(selectedNode, parameterKey, Nodes);
-    if (hasParameterErrors) {
-      selectedNode.Input.isInputsHasAnyValidationErrors = true;
-    }else{
-      if(!anyParameterHasErrors(selectedNode.Input.Input_jsonb)){
-        selectedNode.Input.isInputsHasAnyValidationErrors = false;
-      }
+    updateParameterErrors(selectedNode, parameterKey, Nodes);
+    if (!anyParameterHasErrors(selectedNode.Input.Input_jsonb)) {
+      selectedNode.Input.isInputsHasAnyValidationErrors = false;
     }
   }
 };
