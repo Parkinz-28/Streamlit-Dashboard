@@ -233,13 +233,13 @@ export const updateVectorSizeValidationError = (InputGroups, selectedNode, flatJ
             return Object.entries(groupItem)
                 .filter(([_, paramItem]) =>
                     paramItem.type === MODEL_KEYS.Parameter)
-                .forEach(([propertyKey, paramItem]) => {
+                .forEach(([parameterKey, paramItem]) => {
                     return Object.entries(paramItem)
                         .filter(([propKey, propItem]) =>
                             propItem.type === MODEL_KEYS.Property
                             && propItem.ui_type === MODEL_KEYS.TextBox
                             && propItem.isEnabled
-                            && isEligibleVectorProperty({...propItem, value: flatJsonInput[propertyKey][propKey]}, selectedNode))
+                            && isEligibleVectorProperty({...propItem, value: flatJsonInput[parameterKey][propKey]}, selectedNode))
                         .forEach((prop) => {
                             if (paramItem.hasOwnProperty(MODEL_KEYS.Errors))
                                 paramItem[MODEL_KEYS.Errors] = [...paramItem[MODEL_KEYS.Errors], ERRORS_MESSAGES[messageKeys.DimensionMismatch]]
@@ -266,7 +266,7 @@ const getValidatableObj = (selectedNode, parameterKey, propertyKey) => {
   return validatableObj;
 };
 
-const updateParameterErrors = (selectedNode, parameterKey, Nodes) => {
+export const updateParameterErrors = (selectedNode, parameterKey, Nodes) => {
   const { resolve } = metaDataService(selectedNode?.InputMetadata);
   const inputValues = selectedNode.Input.initInputValues;
   const parameterPath = inputValues?.[parameterKey]?.path;
@@ -309,8 +309,12 @@ const updateParameterErrors = (selectedNode, parameterKey, Nodes) => {
 export const handleErrors = ( selectedNode, parameterKey, Nodes) => {
   if (selectedNode?.nodeDetails) {
     const hasParameterErrors = updateParameterErrors(selectedNode, parameterKey, Nodes);
-    if (!hasParameterErrors) {
-      selectedNode.Input.isInputsHasAnyValidationErrors = false;
+    if (hasParameterErrors) {
+      selectedNode.Input.isInputsHasAnyValidationErrors = true;
+    }else{
+      if(!anyParameterHasErrors(selectedNode.Input.Input_jsonb)){
+        selectedNode.Input.isInputsHasAnyValidationErrors = false;
+      }
     }
   }
 };
@@ -370,8 +374,8 @@ export const updateObjectValue = (object, newValue, path, inputMetaData, valueOb
       delete object?.errors;
     }
     if(path.toLowerCase().endsWith('value') && object !== undefined){
-      let [propertyKey, valueKey] = object.path.split(".");
-      delete updateObj[propertyKey][valueKey]?.errors;
+      let [paramKey, propertyKey] = object.path.split(".");
+      delete updateObj[paramKey][propertyKey]?.errors;
     }
   }
   let last_key = stack.shift();
@@ -526,11 +530,11 @@ export const getNavigationDetails = (inputJson) => {
       Object.entries(JSON.parse(JSON.stringify(model)))
         .filter(([_, item]) => item.type === MODEL_KEYS.Parameter && item.hasOwnProperty(VALUE) && item?.value?.ui_type === TEXTBOX)
         .sort(([__, aitem], [_, bitem]) => aitem.order - bitem.order)
-        .forEach(([propertyKey, _]) => {
+        .forEach(([paramKey, _]) => {
           sequenceNo = sequenceNo + 1;
           const navigationObj = {
-            textKey: `${propertyKey}`,
-            path: `${parentKey}.${propertyKey}`,
+            textKey: `${paramKey}`,
+            path: `${parentKey}.${paramKey}`,
             sequenceNo: sequenceNo
           }
           result.push(navigationObj);
