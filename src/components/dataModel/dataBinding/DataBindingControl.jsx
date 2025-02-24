@@ -148,7 +148,7 @@ const DataBindingControl = ({
               validateAndNavigateToNode(selectedValue);
             }}
             onContextMenu={(event) => {
-              if (hasAccessPermission && !readOnly && !parameterDetails?.uneditableBinding) {
+              if (hasAccessPermission && !readOnly && !parameterDetails?.value?.uneditableBinding) {
                 event.preventDefault();
                 handleBindingRightClick(event, selectedValue, parameterDetails);
               }
