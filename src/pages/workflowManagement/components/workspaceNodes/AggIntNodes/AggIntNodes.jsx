@@ -176,7 +176,7 @@ const AggIntNodes = (props) => {
   };
   return (
     <>
-      <>
+      <div id={`${props.data.label}-node-wrapper`}>
         {props?.type === AGGREGATOR[0] && (
           <>
             <div
@@ -201,9 +201,11 @@ const AggIntNodes = (props) => {
                 position="left"
                 onClick={(e) => e.stopPropagation()}
               />
-              {props?.data?.station && <div className={`${classes.commonTagStyleAggrigator} ${classes.tagStyle} ${statusData && invalidGator !== null ? classes.invalidNode : ''}`}>
-                <span className={classes.stationTagTextstyle}>{props?.data?.station}</span>
-              </div>}
+              {props?.data?.station &&
+                <div data-automation-tag={"station-tag"} 
+                  className={`${classes.commonTagStyleAggrigator} ${classes.tagStyle} ${statusData && invalidGator !== null ? classes.invalidNode : ''}`}>
+                  <span className={classes.stationTagTextstyle}>{props?.data?.station}</span>
+                </div>}
             </div>
           </>
         )}
@@ -220,7 +222,7 @@ const AggIntNodes = (props) => {
             >
               {
                 (pulledStatus === integratorStatus.Outdated || pulledStatus === integratorStatus.Available) &&
-                <NodeBadge badgeColor={theme.colors.warning}>
+                <NodeBadge data-automation-tag={"badge"} badgeColor={theme.colors.warning}>
                   <BadgeMessageItem headingColor={theme.colors.warning_120} heading={t("Global.NewDataAvailable")} text={t("WorkSpace.PublishedNewData")} />
                 </NodeBadge>
               }
@@ -234,18 +236,20 @@ const AggIntNodes = (props) => {
                 position="right"
                 onClick={(e) => e.stopPropagation()}
               />
-              {props?.data?.station && <div className={`${classes.commonTagStyleIntegrator} ${classes.tagStyle} ${statusData && invalidGator !== null ? classes.invalidNode : ''}`}>
-                <span className={classes.stationTagTextstyle}>{props?.data?.station}</span>
-              </div>}
+              {props?.data?.station &&
+                <div data-automation-tag={"station-tag"} className={`${classes.commonTagStyleIntegrator} ${classes.tagStyle} ${statusData && invalidGator !== null ? classes.invalidNode : ''}`}>
+                  <span className={classes.stationTagTextstyle}>{props?.data?.station}</span>
+                </div>}
             </div>
           </>
         )}
         <textarea
+          data-automation-tag="node-label"
           className={`${classes.labelWrapper} ${classes.borderNone}`}
           value={props.data.label}
           disabled={true}
         />
-      </>
+      </div>
     </>
   );
 };
@@ -254,7 +258,7 @@ AggIntNodes.propTypes = {
     isPublished: PropTypes.bool,
     id: PropTypes.string,
     station: PropTypes.string,
-    taskName: PropTypes.string
+    label: PropTypes.string
   }),
   type: PropTypes.string
 };

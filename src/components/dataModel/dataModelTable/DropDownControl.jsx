@@ -8,7 +8,8 @@ import { updateControlPanelValues } from "@pages/workflowManagement/components/s
 import DataBindingControl from "../dataBinding/DataBindingControl";
 import useControlPermissionService from "@core/controls/useControlPermissionService";
 import metaDataService from "@core/utilities/metaDataService";
-import { EventType } from "@core/constants";
+import { hasAnEntry } from "@core/utilities/misc";
+import { EventType, TSEMODEL_KEYS } from "@core/constants";
 
 function DropDownControl(props) {
   const {
@@ -29,6 +30,11 @@ function DropDownControl(props) {
   const { resolve } = metaDataService(inputMetaDataDetails);
   const isBinding = selectedDropDownValue?.isBinding ?? false;
   const selectedValue = isBinding ? resolve(selectedDropDownValue[valueKey]) : selectedDropDownValue[valueKey];
+  const { NOT_APPLICABLE } = TSEMODEL_KEYS;
+
+  const getDropdownLabel = (label) => {
+    return hasAnEntry(label) ? label : NOT_APPLICABLE;
+  };
 
   return (
     <DataBindingControl
@@ -40,6 +46,7 @@ function DropDownControl(props) {
       readOnly={readOnly || AccessType.readOnly}
       parameterDetails={parameterDetails}
       disabled={props?.isEnabled || !hasAccessPermission}
+      hasAccessPermission={hasAccessPermission}
     >
       <HvDropdownWrapper
         {...AccessData.inputPanelAccess}
@@ -53,29 +60,27 @@ function DropDownControl(props) {
           container: styling.dropdownListContainerOuter,
         }}
         className={isBinding && valueKey !== "guiunit" ? styling.bindedDropdown : ""}
-        value={selectedValue}
+        value={selectedValue} 
         disablePortal={true}
         values={dropDownOptions?.map((option) => {
           // most dropdowns will have only string options.
           // however sometimes we need to have objects (eg. in index match when the user has to select a parameter)
           // so the actual value that's store in data model vs what's displayed to the user could be different
-          // the options in deopdown options list can either be string or an object.
+          // the options in dropdown options list can either be string or an object.
           return typeof option === "object"
             ? {
-                label: option.label,
-                // here to check for "selected", we compare the parameter value (selectedDropdownValue) with option.id or option.value
-                // TO-DO we should finalize on only one (id or value) in the backend data models, and make the change here
-                // Currently "value" seems like a better fit. Only reason to use "id" would be if HvComponents work well with id or something (unsure)
-                selected:
-                  (option.id && option.id === selectedValue) ||
-                  (option.value && option.value === selectedValue),
+                label: getDropdownLabel(option.label),
+                value: option.value, 
+                selected: option.value === selectedValue
               }
             : {
-                label: option,
-                selected: option === selectedValue,
+                label: getDropdownLabel(option),
+                value: option,
+                selected: option === selectedValue
               };
         })}
-        onChange={(option) => {
+
+        onChange={(hvOption) => {
           dispatch(
             updateControlPanelValues({
               groupKey: groupKey,
@@ -83,7 +88,7 @@ function DropDownControl(props) {
               keyPath: keyPath + "." + valueKey + ".value",
               valueKey: valueKey,
               updateKey: "value",
-              value: option && (option.id || option.value || option.label),
+              value: hvOption.value,
               eventType: EventType.onChange,
             })
           );

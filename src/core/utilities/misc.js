@@ -135,7 +135,7 @@ export const convertBindingValueToString = (resolvedValue) => {
       : resolvedValue?.toString();
   }
   if (typeof resolvedValue === OBJECT) return resolvedValue;
-  return resolvedValue?.toString();
+  return resolvedValue;
 };
 
 export const handleOutputValues = (input) => {

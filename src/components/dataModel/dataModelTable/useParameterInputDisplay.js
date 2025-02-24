@@ -11,6 +11,7 @@ import {
   EMPTY_VALUE,
   Arrester_Table_First_Step,
   Arrester_Table_Second_Step,
+  CONTROL_PANEL_INPUT_CONTENT_ID
 } from "@core/constants";
 import { returnStringValue, sourceNodeDetails } from "@core/utilities/misc";
 import useSnackBarService from "@core/utilities/useSnackBarService";
@@ -22,10 +23,10 @@ import {
   updatedBindingValueInControlPanel,
   showVectorGenerator
 } from "@pages/workflowManagement/components/store/workspaceSlice";
-import { createSelector } from "@reduxjs/toolkit";
 import metaDataService from "@core/utilities/metaDataService";
 import { extractAliasName } from "@core/utilities/metaDataUtilities";
 import useCanvasLocked from "@customHooks/useCanvasLocked";
+import useSelectorRef from "@core/utilities/useSelectorRef";
 
 const useParameterInputDisplay = (props) => {
   const { groupKey, parameterKey, parameterDetails, initInputKeys } = props;
@@ -44,34 +45,21 @@ const useParameterInputDisplay = (props) => {
   const workSpaceNodes = useSelector((state) => state.workspaceStore.canvas.workSpace.Nodes);//need to remove
   const isArresterTask = useSelector((state) => !!state.workspaceStore.canvas.selectedNode.additional_configuration?.arresterConfiguration); 
   
-  const getNodeInput = createSelector((state) => state.workspaceStore.canvas.selectedNode.Input , (nodeInput) => ({
-      general_inputs: nodeInput.Input_jsonb["general_inputs"],
-      sipl_and_lipl_inputs: nodeInput.Input_jsonb["sipl_and_lipl_inputs"],
-      inputParamDetails: nodeInput.Input_jsonb,
-      initParamObject: nodeInput.initInputValues,
-    })
-  );
-  const {general_inputs, sipl_and_lipl_inputs, inputParamDetails, initParamObject} =  useSelector(getNodeInput);
-  const getNodeDetails = createSelector(
-    (state)=> state.workspaceStore.canvas.selectedNode?.nodeDetails,
-    (nodeDetails) => ({
-      label: nodeDetails?.data?.label,
-      taskType: nodeDetails?.data?.taskType,
-      taskId: nodeDetails?.data?.taskId,
-      currentStatus: nodeDetails?.data?.current_status,
-    })
-  );
+  // these are NOT your normal selectors!! It's a custom hook that keeps the latest value in a ref and prevents re-render of the component when value in store changes
+  // the reason we can do this for these variables is because they are only being used in callback functions, and do not directly impact anything that's being rendered in UI
+  const general_inputsRef = useSelectorRef((state) => state.workspaceStore.canvas.selectedNode.Input.Input_jsonb["general_inputs"]);
+  const sipl_and_lipl_inputsRef = useSelectorRef((state) => state.workspaceStore.canvas.selectedNode.Input.Input_jsonb["sipl_and_lipl_inputs"]);
+  const inputParamDetailsRef = useSelectorRef((state) => state.workspaceStore.canvas.selectedNode.Input.Input_jsonb);
+  const initParamObjectRef = useSelectorRef((state) => state.workspaceStore.canvas.selectedNode.Input.initInputValues);
 
-  const {label, taskType, currentStatus} = useSelector(getNodeDetails)
+  const label = useSelector((state) => state.workspaceStore.canvas.selectedNode?.nodeDetails?.data?.label);
+  const taskType = useSelector((state) => state.workspaceStore.canvas.selectedNode?.nodeDetails?.data?.taskType);
+  const currentStatus = useSelector((state) => state.workspaceStore.canvas.selectedNode?.nodeDetails?.data?.current_status);
   
-  const getSelectedNode = createSelector((state) => state.workspaceStore.canvas.selectedNode,(selectedNode)=>({
-      inputMetaDataDetails: selectedNode.InputMetadata,
-      additional_configuration: selectedNode.additional_configuration,
-      panelNavigationData: selectedNode.panelNavigationData
-    })
-  );
+  const inputMetaDataDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.InputMetadata);
+  const additional_configuration = useSelector((state) => state.workspaceStore.canvas.selectedNode.additional_configuration);
+  const panelNavigationData = useSelector((state) => state.workspaceStore.canvas.selectedNode.panelNavigationData);
 
-  const {inputMetaDataDetails, additional_configuration, panelNavigationData} = useSelector(getSelectedNode);
   const { resolve, setupNodeBindingData } = metaDataService(inputMetaDataDetails);
 
   const { isCanvasLocked }= useCanvasLocked();
@@ -208,7 +196,7 @@ const useParameterInputDisplay = (props) => {
   //control panel navigation
   const keyDownHandler = (event, parameterKey) => {
     const isBoundedTextBox = (paramKey) =>{
-      return  initParamObject[paramKey].isBinding || initParamObject[paramKey].isVectorGenerated  || initParamObject[paramKey].isFormulaGenerated 
+      return  initParamObjectRef.current[paramKey].isBinding || initParamObjectRef.current[paramKey].isVectorGenerated  || initParamObjectRef.current[paramKey].isFormulaGenerated 
     }
     const getNextElement = (currentPosition) => {
       let nextSequenceNo = 1;
@@ -218,18 +206,31 @@ const useParameterInputDisplay = (props) => {
         nextSequenceNo = currentPosition.sequenceNo - 1
 
       const nextPosition = panelNavigationData.find((parameter) => parameter.sequenceNo === nextSequenceNo);
-      if (nextPosition) {
-        let elementId = nextPosition ? nextPosition.textKey + '-input1-input' : '';
-        let element = document.getElementById(elementId);
-        if (element?.readOnly || element?.disabled || isBoundedTextBox(nextPosition.textKey)) {
-          getNextElement(nextPosition)
-        }
-        else {
-          if (element !== null) {
-            setTimeout(function () { element.focus(); element.select(); }, 100);
-          }
-        }
+      if (!nextPosition) { return; }
+
+      const elementId = nextPosition ? nextPosition.textKey + '-input1-input' : '';
+      const element = document.getElementById(elementId);
+
+      if (element?.readOnly || element?.disabled || isBoundedTextBox(nextPosition.textKey)) {
+        return getNextElement(nextPosition)
       }
+
+      // if we found the element, focus on that element
+      if (element !== null) {
+        return element.focus();
+      }
+
+      // if element was not found, it could be that that particular parameter has not been rendered due to conditoinal on-screen rendering
+      // in this case, we would first need to scroll to the placeholder div that's rendered instead of that parmeter component
+      const allPlaceholderDivs = document.getElementById(CONTROL_PANEL_INPUT_CONTENT_ID).querySelectorAll('[data-identifiers]');
+      const placeholderDiv = Array.from(allPlaceholderDivs).filter(div => div.dataset.identifiers?.split(',').includes(nextPosition.textKey))[0];
+      if (!placeholderDiv) { return; } // if we can't find such a placeholder, just return now
+      // else we focus on the div that is the placeholder for this input
+      placeholderDiv.focus();
+      // then give it time to render the parameters, and then continue to recursion to find the next element to focus on.
+      setTimeout(() => {
+        return getNextElement(currentPosition);
+      }, 100);
     }
     const currentPosition = panelNavigationData.find((parameter)=> parameter.textKey === parameterKey );
     getNextElement(currentPosition);
@@ -240,32 +241,26 @@ const useParameterInputDisplay = (props) => {
   };
 
   const handleArresterBtnClick = (page) => {
-    dispatch(setInitArresterInputData(JSON.parse(JSON.stringify(initParamObject))));
+    dispatch(setInitArresterInputData(JSON.parse(JSON.stringify(initParamObjectRef.current))));
     if (page === Arrester_Table_First_Step) {
       dispatch(setToggleTableArresterWindow(false));
     } else if (page === Arrester_Table_Second_Step) {
       if (
-        initParamObject?.Uc?.value !== EMPTY_VALUE &&
-        (initParamObject?.Uc?.isBinding &&
-          (resolve(initParamObject?.Uc?.value) !== null) 
-          && (resolve(initParamObject?.Uc?.value) !== EMPTY_VALUE))
+        initParamObjectRef.current?.Uc?.value !== EMPTY_VALUE &&
+        (!initParamObjectRef.current?.Uc?.isBinding || 
+        (initParamObjectRef.current?.Uc?.isBinding &&
+          (resolve(initParamObjectRef.current?.Uc?.value) !== null) 
+          && (resolve(initParamObjectRef.current?.Uc?.value) !== EMPTY_VALUE)))
       ) {
         generateArresterData(
-          general_inputs,
+          general_inputsRef.current,
           inputMetaDataDetails,
-          sipl_and_lipl_inputs
-        );
-        dispatch(setToggleTableArresterWindow(true));
-      }else if(initParamObject?.Uc?.value !== EMPTY_VALUE && !initParamObject?.Uc?.isBinding){
-        generateArresterData(
-          general_inputs,
-          inputMetaDataDetails,
-          sipl_and_lipl_inputs
+          sipl_and_lipl_inputsRef.current
         );
         dispatch(setToggleTableArresterWindow(true));
       }
     }
-    dispatch(setData({ input: inputParamDetails, inputMetadata: inputMetaDataDetails?.aliases }));
+    dispatch(setData({ input: inputParamDetailsRef.current, inputMetadata: inputMetaDataDetails?.aliases }));
     setOpenArrester(true);
   };
 

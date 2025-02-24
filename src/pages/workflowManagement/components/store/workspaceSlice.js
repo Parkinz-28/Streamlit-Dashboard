@@ -695,6 +695,8 @@ export const workspaceSlice = createSlice({
     },
     cleanupWorkspaceState: (state) => {
       state.isTaskUpgradeInProgress = false;
+      state.workspaceOutdated = false;
+      state.batchUpgradeProgress = '';
       state.isPanelOpen = false;
       state.isPublished = false;
       state.nodeStatusObject = {};
@@ -702,6 +704,17 @@ export const workspaceSlice = createSlice({
       state.canvas.selectedNode = getDefaultSelectedNode(); // This resets the selectedNode state and task related data
       state.canvas.workSpace = getDefaultWorkspace();
       state.nodeDeletedSourcesMap = {};
+    },
+    prepareWorkspaceForVersionChange:(state) => {
+      state.isTaskUpgradeInProgress = false;
+      state.batchUpgradeProgress = '';
+      state.isPanelOpen = false;
+      state.isPublished = false;
+      state.nodeStatusObject = {};
+      state.nodeMetaStatus = {};
+      state.canvas.selectedNode = getDefaultSelectedNode();
+      state.nodeDeletedSourcesMap = {};
+      state.workspaceOutdated = false;
     }
   },
 });
@@ -762,6 +775,7 @@ export const {
   setBatchUpgradeProgress,
   updateNodeMetaStatus,
   cleanupWorkspaceState,
+  prepareWorkspaceForVersionChange,
   updateNodeDeletedSourcesMap,
   resetNodeDeletedSourcesMap
 } = workspaceSlice.actions;

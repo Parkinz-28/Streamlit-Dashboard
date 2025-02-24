@@ -60,7 +60,7 @@ import { GET_PROJECT_SELECTED_STUDIES, GET_PROJECT_NAME, GET_WORKSPACE_DETAIL, G
     from "@core/services/dataService/workSpace/queries.js";
 import { UPDATE_TIME_SUBSCRIPTION, CONTEXT_UPDATE_STATUS, GET_EDGES, TASK_UPGRADE_PROGRESS, GET_NODE_STATUS_ID, GET_DELETED_SOURCES_TASK } from "@core/services/dataService/workSpace/subscription";
 import { displayTemplates, loadSelectedStudies, resetTemplates, updateSelectedStudyId, cancelTemplate } from "@components/predefinedTemplates/store/predefinedTemplatesSlice.js";
-import { setSelectedNodeDetails, setWorkSpaceData, addingNodeToWorkspace, setInitialNodesData, updateIsPublished, setselectedNodeId, setArresterError, loadProjectDetails, setStationData, setOpenOutdatedContextPopup, controlPanelOpen, controlPanelClose, resetSelectedNode, setPossibleSources, initiateCalculation, resetCalculationTrigger, resetNodeStatusObject, setOutdatePopup, setIsTaskUpgradeInProgress, setBatchUpgradeProgress, setIsContextOutdated, updateNodeStatusObject, updateNodeMetaStatus, updateNodeDeletedSourcesMap, resetNodeDeletedSourcesMap, cleanupWorkspaceState } from "./components/store/workspaceSlice";
+import { setSelectedNodeDetails, setWorkSpaceData, addingNodeToWorkspace, setInitialNodesData, updateIsPublished, setselectedNodeId, setArresterError, loadProjectDetails, setStationData, setOpenOutdatedContextPopup, controlPanelOpen, controlPanelClose, resetSelectedNode, setPossibleSources, initiateCalculation, resetCalculationTrigger, resetNodeStatusObject, setOutdatePopup, setIsTaskUpgradeInProgress, setBatchUpgradeProgress, setIsContextOutdated, updateNodeStatusObject, updateNodeMetaStatus, updateNodeDeletedSourcesMap, resetNodeDeletedSourcesMap, cleanupWorkspaceState, prepareWorkspaceForVersionChange } from "./components/store/workspaceSlice";
 
 import { GET_USER_ROLE_PRIVILEGES } from "@core/services/dataService/role/queries";
 import { getToken } from "@core/services/authService/authService";
@@ -175,7 +175,6 @@ const useWorkSpaceCanvas = () => {
     const [multiNodePos, setMultiSelectPos] = useState(null);
     const isAggregatorPanelOpen = useSelector((store) => store.workSpaceSaveInfo.isAggregatorPanelOpen);
     const workSpaceUsedBy = useSelector((store) => store.workSpaceSaveInfo.workspaceUsedBy_UUID);
-    const selectedNodeDetails = useSelector((store) => store.workspaceStore.canvas.selectedNode);
     const [updatedAt, setUpdatedAt] = useState("");
     const [isOverride, setIsOverride] = useState(false);
     const projectVisibility = useSelector((appStore) => appStore.predefinedTemplatesStore.selectedStudies);
@@ -283,30 +282,18 @@ const useWorkSpaceCanvas = () => {
         let progress = res.data.data.fn_batch_upgrade_progress[0].progress;
         const { cancelled, queued, success, total_count, in_progress } =
           progress;
-        const checkIsCurrentWorkspaceNotUpgrading =
-          res.data.data.fn_batch_upgrade_progress[0].workspace_upgrade_id ===
-          null;
 
-        if (checkIsCurrentWorkspaceNotUpgrading) {
-          //TO-DO
-          // This block handles the case where the current workspace is not undergoing an upgrade.
-          // It resets the batch upgrade progress and task upgrade status to ensure that the UI reflects the correct state.
-          // This is a temporary solution. Ideally, when the workspace ID changes, the component should reset the states so for new id states should be according to that.
-          dispatch(setBatchUpgradeProgress(""));
-          dispatch(setIsTaskUpgradeInProgress(false));
-        } else if (cancelled > 0 && isTaskUpgradeInProgress) {
+        if (cancelled > 0 && isTaskUpgradeInProgress) {
           displayErrorSnackBar(t("SnackBar.NodeUpgradesCancelled"));
           dispatch(setIsTaskUpgradeInProgress(false));
         } else if (queued > 0 || in_progress > 0) {
           dispatch(setIsTaskUpgradeInProgress(true));
           dispatch(setBatchUpgradeProgress(`${success ?? 0}/${total_count}`));
-        } else if (success === total_count) {
-          dispatch(setBatchUpgradeProgress(""));
-          if (isTaskUpgradeInProgress) {
+        } else if ((success === total_count) && isTaskUpgradeInProgress) {
+              dispatch(setBatchUpgradeProgress(""));
             displaySuccessSnackBar(t("WorkSpace.NodeUpgradeSuccessfull"));
             dispatch(setIsTaskUpgradeInProgress(false));
             getWorkspaceDetailsApi();
-          }
         }
       },
     });
@@ -480,20 +467,26 @@ const useWorkSpaceCanvas = () => {
                     };
                 }
                 if (res?.data?.allversions?.length === 0) {
-                    dispatch(displayTemplates(currentProjectStatus?.projectStatus === ACTIVE));
+                    dispatch(
+                      displayTemplates(
+                        currentProjectStatus?.projectStatus === ACTIVE
+                      )
+                    );
                     dispatch(cancelTemplate(false));
                     dispatch(setMajorVersion(1));
-                    dispatch(setAllVersions([{ version_num: '1', display_name: '1' }]));
-                }
-                else if (res?.data?.allversions?.length > 0) {
-                    dispatch(setAllVersions(res?.data?.allversions));
+                    dispatch(prepareWorkspaceForVersionChange());
+                    dispatch(
+                      setAllVersions([{ version_num: "1", display_name: "1" }])
+                    );
+                } else if (res?.data?.allversions?.length > 0) {
+                  dispatch(setAllVersions(res?.data?.allversions));
                 }
                 dispatch(setSelectedDropdownVersion(""));
                 {
                     let searchParamExpand = '';
                     if(expandParamLabel){
                         searchParamExpand = `expand=${expandParamLabel}&id=${taskInstanceId}`
-                        if(selectedNodeDetails?.nodeDetails?.id === undefined){
+                        if(nodeDetails?.id === undefined){
                             expandWithNoSelectedNode(res?.data?.get_specific_or_latest_workspace_version[0]?.workspace_jsonb?.nodes);
                         }
                     }
@@ -577,10 +570,19 @@ const useWorkSpaceCanvas = () => {
                     let workspace = {};
                     workspace.workspaceId = res.data.fn_create_new_study_version[0].workspace_id;
                     sessionStorage.setItem(SELECTED_VERSION, res.data.fn_create_new_study_version[0]?.version_num);
-                    dispatch(setMajorVersion(res.data.fn_create_new_study_version[0]?.version_num));
-                    dispatch(setWorkspaceId(res.data.fn_create_new_study_version[0].workspace_id));
-                    setCurrentWorkspace(workspace);
-                    dispatch(resetTemplates());
+                      dispatch(
+                        setMajorVersion(
+                          res.data.fn_create_new_study_version[0]?.version_num
+                        )
+                      );
+                      dispatch(
+                        setWorkspaceId(
+                          res.data.fn_create_new_study_version[0].workspace_id
+                        )
+                      );
+                      setCurrentWorkspace(workspace);
+                      dispatch(resetTemplates());
+                      dispatch(prepareWorkspaceForVersionChange());
                 }).catch(error => {
                     dispatch(resetTemplates());
                 });
@@ -1663,8 +1665,6 @@ const useWorkSpaceCanvas = () => {
     useEffect(() => {
       return () => {
           // do clean up dispatches here
-          dispatch(setIsTaskUpgradeInProgress(false));
-          dispatch(setBatchUpgradeProgress(""));  
           dispatch(cleanupWorkspaceManagementState());
           dispatch(cleanupWorkspaceState());
           dispatch(displayTemplates(false));
@@ -1730,7 +1730,6 @@ const useWorkSpaceCanvas = () => {
         onSelectionContextMenu,
         allSelectedNodes,
         singleNodeSelectionRubberband,
-        selectedNodeDetails,
         onNodeDragStop,
         onNodeDragStart,
         onSelectionDragStart,

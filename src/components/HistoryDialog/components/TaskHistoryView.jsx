@@ -293,8 +293,8 @@ const TaskHistoryView = (props) => {
         const { additions, deletions } = task.metadata || {};
         const addedTaskNames = additions?.task_instance_name || [];
         const deletedTaskNames = deletions?.task_instance_name || [];
-        const addedParams = additions?.params || [];
-        const deletedParams = deletions?.params || [];
+        const addedParams = additions?.params?.map(param => param.name || param) || [];
+        const deletedParams = deletions?.params?.map(param => param.name || param) || [];
 
         return (
             <div className={styling.TaskHistorySectionStyle}>

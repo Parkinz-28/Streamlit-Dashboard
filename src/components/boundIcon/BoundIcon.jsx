@@ -8,6 +8,7 @@ import { useSelector } from "react-redux";
 import { HvTooltip, HvTypography, theme } from '@hitachivantara/uikit-react-core';
 import { css } from '@emotion/react';
 import PropTypes from 'prop-types';
+import { useTranslation } from 'react-i18next';
 
 const styling = {
   bindingBtnStyle: css({
@@ -35,6 +36,7 @@ function BoundIcon({ value, inputMetadata, hideTooltip, tooltipContainerId }) {
 
   const workSpaceNodes = useSelector((state) => state.workspaceStore.canvas.workSpace.Nodes);
   const { isSourceNodeDeleted, isSourceParamDeleted } = metaDataService(inputMetadata);
+  const { t } = useTranslation();
 
   // get the completed bounded path
   const tooltipText = () => {
@@ -68,7 +70,7 @@ function BoundIcon({ value, inputMetadata, hideTooltip, tooltipContainerId }) {
             <HvTypography className={styling.tooltipStyle} dangerouslySetInnerHTML={{ __html: (replaceNulltoItalic(tooltipText())) }} />
           }
         >
-          <img alt="binded-value" src={icon} />
+          <img style={{maxWidth:"none"}} alt="binded-value" src={icon} />
         </HvTooltip>
   );
 

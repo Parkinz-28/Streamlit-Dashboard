@@ -2,7 +2,7 @@
 import React, { useState,useMemo} from "react";
 import PropTypes from "prop-types";
 import { useDispatch, useSelector } from "react-redux";
-import { HvGrid, HvTypography ,HvEmptyState,HvLoading} from "@hitachivantara/uikit-react-core";
+import { HvGrid, HvEmptyState, HvLoading, HvOverflowTooltip} from "@hitachivantara/uikit-react-core";
 import styles from "./groupstyles";
 
 import { Accordion, AccordionDetails, AccordionSummary } from "@mui/material";
@@ -183,7 +183,14 @@ function TSEDataModel(props) {
                 <HvGrid container spacing={0}>
                   <HvGrid item md={12} lg={12} xl={12}>
                     <div className={styling.accordionHeaderStyle}>
-                      <HvTypography>{group.displayName}</HvTypography>
+                     <HvOverflowTooltip
+                       tooltipsProps={{
+                          classes:{
+                             tooltip:styling.tooltipMaxHeight,
+                          }
+                        }}
+                        data={group.displayName} 
+                     />
                       <div id="actions" className={styling.accordionActionsStyle}>
                         {canAddGroup && !isCanvasLocked &&
                           <HvButtonWrapper {...AccessData.inputPanelAccess}

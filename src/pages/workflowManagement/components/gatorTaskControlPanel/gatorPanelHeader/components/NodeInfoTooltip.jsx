@@ -58,7 +58,7 @@ function NodeInfoTooltip({ isModifiedDataModel }) {
       </HvTooltip>
       {latestVersionAvailable && 
         <UpgradeInfo 
-          latestVersionAvailable = {latestVersionAvailable} 
+          latestVersion = {latestVersionAvailable}
           taskName = {selectedTaskNodeDetails?.data?.taskName} 
           currentVersionNum = {selectedTaskNodeDetails?.data?.version}/>
       }

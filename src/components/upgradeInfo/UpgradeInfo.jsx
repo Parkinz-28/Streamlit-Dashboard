@@ -4,7 +4,8 @@ import React from "react";
 import { css } from "@emotion/css";
 import { useTranslation } from "react-i18next";
 import PropTypes from "prop-types";
-import { useSelector } from "react-redux";
+import useControlPermissionService from "@core/controls/useControlPermissionService";
+import { AccessData } from "@core/controlAccessIds";
 
  const styles = {
     taskGroupTitle: css({
@@ -13,13 +14,13 @@ import { useSelector } from "react-redux";
     })
   };
 
-const UpgradeInfo = ({taskName, currentVersionNum, hasPanelAccess}) => {
+const UpgradeInfo = ({taskName, currentVersionNum, latestVersion}) => {
   const classes = styles;
   const { t } = useTranslation();
-  const latestVersionAvailable = useSelector((state) => state.workspaceStore.canvas.selectedNode.latestVersionAvailable);
-  const isTaskUpgradeNotAllowed = useSelector((state) => state.workspaceStore.canvas.selectedNode.additional_configuration?.isTaskUpgradeNotAllowed)
-  const isUpgradeInfoVisibilityAllowed = latestVersionAvailable && hasPanelAccess && !isTaskUpgradeNotAllowed;
-  if (!isUpgradeInfoVisibilityAllowed) {
+  const { getControlPermissionWithoutContextOutdated }=useControlPermissionService();
+  const hasPanelAccess  = getControlPermissionWithoutContextOutdated(AccessData.inputPanelAccess.accessId);
+
+  if (!hasPanelAccess) {
     return null;
   }
   return (
@@ -32,7 +33,7 @@ const UpgradeInfo = ({taskName, currentVersionNum, hasPanelAccess}) => {
             className={classes.taskGroupTitle}
           >
             {t("ControlPanel.UpgradeAvailable")}: {taskName}{" "}
-            {latestVersionAvailable}
+            {latestVersion}
           </HvTypography>
           <HvTypography variant="body">
             {t("ControlPanel.CurrentVersion")}: {taskName} {t("Global.v")}
@@ -42,13 +43,13 @@ const UpgradeInfo = ({taskName, currentVersionNum, hasPanelAccess}) => {
       }
       placement="bottom"
     >
-      <img alt="" src={ICONS.UPGRADE} />
+      <img alt="" src={ICONS.UPGRADE} id="upgrade-info-btn" />
     </HvTooltip>
   );
 };
 UpgradeInfo.propTypes = {
-  hasPanelAccess : PropTypes.boolean,
   taskName : PropTypes.string,
-  currentVersionNum : PropTypes.string
+  currentVersionNum : PropTypes.string,
+  latestVersion: PropTypes.string
 }
 export default UpgradeInfo;

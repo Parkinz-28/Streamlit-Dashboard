@@ -93,7 +93,7 @@ export const NEXT_NODEID = 1;
 
 export const ERRORS_MESSAGES = {
   Required: "This field is required",
-  InvalidInput: "Invalid Input type",
+  InvalidInput: "Invalid input type",
   InvalidInputArrester: "Invalid input type. Regenerate Arrester Table.",
   RangeMismatch: [
     "The value should not be less than [MIN]",
@@ -310,7 +310,7 @@ export const MANDATORY_PARAMETER_ARRESTER = [UC, CCOV];
 export const SOURCE_NODE_UNDEFINED_MSG =
   "Source not found";
 export const ON_CANCEL_CONFIMATION_MESSAGE = "Global.OnCancelConfimationMessage";
-export const DISCARD_CHANGES = "Discard Changes?";
+export const DISCARD_CHANGES = "Discard changes?";
 
 
 export const ARRESTERTYPE = "ArresterType";
@@ -355,7 +355,7 @@ export const NO_TAG = "No Tag";
 export const COPY_NODE = "copyNode";
 export const STATION_SELECTION = "stationSelection";
 
-
+export const MAX_ACCORDION_NAME_LENGTH = 20;
 export const BEFORE_UNLOAD = "beforeunload";
 export const MULTI_SELECTION = 'multiSelection';
 export const DEFAULT_STATION = "S1";
@@ -542,6 +542,8 @@ export const SETTINGS_LINKS = {
   WHATS_NEW: "What's new"
 };
 export const CONTROL_PANEL_ID = "input_output_floating_canvas";
+export const CONTROL_PANEL_INPUT_CONTENT_ID = "control_panel_input_content";
+export const CONTROL_PANEL_OUTPUT_CONTENT_ID = "control_panel_output_content"
 export const DOWNLOAD_LINK = "download-link";
 export const INVALID_COMPLEX_NUMBER = "The complex values should be unique.";
 export const DELETED_SOURCE = "{{Deleted Source}}"

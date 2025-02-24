@@ -37,7 +37,6 @@ function TaskSelectorDropdown({nodeSelectorFilter, parameterKey, groupKey, param
         p_node_selector_filter: nodeSelectorFilter,
         p_option_code: BINDING,
       },
-      fetchPolicy: "no-cache",
       onCompleted: (data) => {
         // it's possible that the selected node no longer is part of the query list of possible nodes to bind to
         // this usually happens on blue nodes where the selected source has been deleted.

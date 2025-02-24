@@ -8,7 +8,7 @@ import {
   HvLoading
 } from "@hitachivantara/uikit-react-core";
 import { useTranslation } from "react-i18next";
-
+import { Save, Delete } from "@hitachivantara/uikit-react-icons";
 import { ICONS } from "@assets/icons/icons";
 import useConfirmation from "./useConfirmation";
 import styles from "./styles";
@@ -25,6 +25,17 @@ const ConfirmationView = () => {
     variant,
     handleClose, handleClickOK, submitButtonText, handleClickSave, buttonLoader } =
     useConfirmation();
+
+  let customIcon;
+
+  if (variant === confirmationVariant.CanSave) {
+    customIcon = <Save />;
+  } else if (message === "ControlPanel.DiscardDraftWarningMsg") {
+    customIcon = <Delete />;
+  } else {
+    customIcon = <img alt="dialog-info" src={ICONS.INFO} />;
+  }
+
   const actionButtonsVariant = (variant) => {
     if (variant === confirmationVariant.OKDefault) {
       return (<>
@@ -131,7 +142,7 @@ const ConfirmationView = () => {
       <HvDialogTitle
         id="alert-dialog-title"
         className={classes.titleStyle}
-        customIcon={<img alt="dialog-info" src={ICONS.INFO}></img>}
+        customIcon={customIcon}
       >
         {t(titleId)}
       </HvDialogTitle>

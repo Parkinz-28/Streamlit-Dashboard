@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from 'react-router-dom';
-import { ID } from "@core/constants";
+import { ID, CONTROL_PANEL_OUTPUT_CONTENT_ID } from "@core/constants";
 import { ICONS } from "@assets/icons/icons";
 import { taskExecutionStatus } from "@core/enums";
 import { defaultAppStyles } from "@core/themes/defaultAppStyles";
@@ -55,7 +55,7 @@ const OutputSection = ({executionStatus, loadingInOut, loadingOut}) => {
       executionStatus={executionStatus}
       handleOpenDownloadAsset={handleOpenDownloadAsset}
     />) :
-    (<OutputDataModelTable outputSearchText={outputSearchText} />);
+    (<OutputDataModelTable searchText={outputSearchText} />);
 
   return (
     <>
@@ -111,7 +111,7 @@ const OutputSection = ({executionStatus, loadingInOut, loadingOut}) => {
             }
           </div>
         </div>
-        <div className={classes.inputContainer}>
+        <div className={classes.inputContainer} id={CONTROL_PANEL_OUTPUT_CONTENT_ID}>
           {
           isOutputPanelLoading ?
             (

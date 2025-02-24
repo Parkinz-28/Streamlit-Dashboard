@@ -3,7 +3,7 @@ import {
   HvTooltip,
   HvTypography,
 } from "@hitachivantara/uikit-react-core";
-import React from "react";
+import React, { useRef } from "react";
 import PropTypes from "prop-types";
 import { useDispatch, useSelector } from "react-redux";
 import { Caution } from "@hitachivantara/uikit-react-icons";
@@ -37,6 +37,7 @@ import useControlPermissionService from "@core/controls/useControlPermissionServ
 import TaskSelectorDropdown from "./TaskSelectorDropdown";
 import useCanvasLocked from "@customHooks/useCanvasLocked";
 import { useSearchParams } from "react-router-dom";
+import { useReferencedUnmountAction } from "@customHooks/useReferencedUnmountAction";
 
 const ParameterTooltip = ({ title, children }) => (
       <HvTooltip containerId={CONTROL_PANEL_ID} title={<HvTypography data-automation-tag={"paramter-displayName-tooltip"} >{title}</HvTypography>} placement="top-start">
@@ -88,7 +89,6 @@ const ParameterDropDownControl = ({
   dropDownOptions,
   readOnly,
   isEnabled,
-  initInputValues,
   styling,
   parameterDetails,
 }) => (
@@ -102,7 +102,6 @@ const ParameterDropDownControl = ({
       dropDownOptions={dropDownOptions}
       readOnly={readOnly}
       isEnabled={isEnabled}
-      initInputValues={initInputValues}
       variableWidth={true}
       parameterDetails={parameterDetails}
     />
@@ -118,7 +117,6 @@ ParameterDropDownControl.propTypes = {
   dropDownOptions: PropTypes.array,
   readOnly: PropTypes.bool,
   isEnabled: PropTypes.bool,
-  initInputValues: PropTypes.object,
   styling: PropTypes.object,
   parameterDetails: PropTypes.object
 }
@@ -132,34 +130,54 @@ const ParameterToleranceInput = ({
   onBlur,
   styling,
   onChange
-}) => (
-  <HvTooltip
-    title={
-      defaultValue?.length > MAX_CHAR_CTRL_PANAL_INPUT ? (
-        <HvTypography>{defaultValue}</HvTypography>
-      ) : (
-        ""
-      )
+}) => {
+  const hasUnDispatchedChangesRef = useRef(false);
+  const inputValueRef = useRef(defaultValue);
+
+  // make sure that before component unmounts, that it's latest changes are sent to redux store
+  // this is needed if element has focus and user scrolls a lot, thus destroying this component.
+  useReferencedUnmountAction(() => {
+    if (hasUnDispatchedChangesRef.current) {
+      onBlur(inputValueRef.current);
     }
-    containerId={CONTROL_PANEL_ID}
-  >
-    <HvInputWrapper {...AccessData.inputPanelAccess} accessType={AccessType.readOnly} andAccess = {readOnly}
-      id={id}
-      inputProps={{ autoComplete: "off" }}
-      className={styling?.inputMinBoxContainer}
-      defaultValue={defaultValue}
-      disableClear={true}
-      placeholder={placeholder}
-      onBlur={onBlur}
-      onChange={onChange}
-      endAdornment={
-        <InputAdornment className={styling?.percentageIcon}>
-          %
-        </InputAdornment>
+  });
+
+  return (
+    <HvTooltip
+      title={
+        defaultValue?.length > MAX_CHAR_CTRL_PANAL_INPUT ? (
+          <HvTypography>{defaultValue}</HvTypography>
+        ) : (
+          ""
+        )
       }
-    />
-  </HvTooltip>
-);
+      containerId={CONTROL_PANEL_ID}
+    >
+      <HvInputWrapper {...AccessData.inputPanelAccess} accessType={AccessType.readOnly} andAccess = {readOnly}
+        id={id}
+        inputProps={{ autoComplete: "off" }}
+        className={styling?.inputMinBoxContainer}
+        defaultValue={defaultValue}
+        disableClear={true}
+        placeholder={placeholder}
+        onBlur={(e) => {
+          hasUnDispatchedChangesRef.current = false;
+          onBlur(e.target.value);
+        }}
+        onChange={(e) => {
+          hasUnDispatchedChangesRef.current = true;
+          inputValueRef.current = e.target.value;
+          onChange(e);
+        }}
+        endAdornment={
+          <InputAdornment className={styling?.percentageIcon}>
+            %
+          </InputAdornment>
+        }
+      />
+    </HvTooltip>
+  );
+};
 
 const Parameter = (props) => {
   const {
@@ -178,9 +196,7 @@ const Parameter = (props) => {
   const [searchParams] = useSearchParams();
   const taskInstanceId = searchParams?.get(ID);
 
-  const initInputValues = useSelector(
-    (state) => state.workspaceStore.canvas.selectedNode.Input.initInputValues
-  );
+  const initInputValues = useSelector((state) => state.workspaceStore.canvas.selectedNode.Input.initInputValues?.[parameterKey]);
 
   const isArresterTask = useSelector(
     (state) => !!state.workspaceStore.canvas.selectedNode.additional_configuration?.arresterConfiguration 
@@ -281,13 +297,13 @@ const Parameter = (props) => {
         </div>
 
         {parameterDetails[checkBoxDisplay]?.ui_type === "Checkbox" &&
-          Object.keys(initInputValues).length !== 0 && (
+          (
             <ParameterCheckBoxControl
               parameterDetails={parameterDetails}
               groupKey={groupKey}
               parameterKey={parameterKey}
               checkBoxDisplay={checkBoxDisplay}
-              defaultValue={initInputValues[parameterKey]}
+              defaultValue={initInputValues}
               currentExecutingStatus={currentExecutingStatus}
               isEnabled={parameterDetails[checkBoxDisplay]?.isEnabled}
               readOnly={readOnly}
@@ -296,13 +312,13 @@ const Parameter = (props) => {
           )}
 
         {parameterDetails?.value?.ui_type === "Checkbox" &&
-          Object.keys(initInputValues).length !== 0 && (
+          (
             <ParameterCheckBoxControl
               parameterDetails={parameterDetails}
               groupKey={groupKey}
               parameterKey={parameterKey}
               checkBoxDisplay={"value"}
-              defaultValue={initInputValues[parameterKey]}
+              defaultValue={initInputValues}
               currentExecutingStatus={currentExecutingStatus}
               isEnabled={parameterDetails["value"]?.isEnabled}
               readOnly={readOnly}
@@ -310,24 +326,23 @@ const Parameter = (props) => {
             />
           )}
 
-        {datDisplay && Object.keys(initInputValues).length !== 0 && (
+        {datDisplay && (
           <ParameterDropDownControl
             groupKey={groupKey}
             parameterKey={parameterKey}
             valueKey={datDisplay}
             keyPath={keyPath}
-            selectedDropDownValue={initInputValues[parameterKey]}
+            selectedDropDownValue={initInputValues}
             dropDownOptions={parameterDetails[datDisplay]?.options}
             readOnly={parameterDetails[datDisplay]?.isReadOnly || readOnly}
             isEnabled={!parameterDetails[datDisplay]?.isEnabled}
-            initInputValues={initInputValues}
             styling={{ dropDownControlClass }}
             parameterDetails={parameterDetails}
           />
         )}
 
         {parameterDetails?.value?.ui_type === "Textbox" &&
-          Object.keys(initInputValues).length !== 0 && (
+          (
             <ParameterInputDisplay
               groupKey={groupKey}
               parameterKey={parameterKey}
@@ -335,20 +350,20 @@ const Parameter = (props) => {
               parameterDetails={parameterDetails}
               nodeStatus={nodeStatus}
               displayFormulaDialogWindow={props.displayFormulaDialogWindow}
-              initInputKeys={initInputValues[parameterKey]}
+              initInputKeys={initInputValues}
             />
           )}
 
 
 {/* task selector ui type which is used for the task nodes which has only one default paramter */}
         {parameterDetails?.value?.ui_type === NODESELECTOR &&
-          Object.keys(initInputValues).length !== 0 && (
+          (
             <TaskSelectorDropdown
               groupKey={groupKey}
               parameterKey={parameterKey}
               parameterDetails={parameterDetails}
               nodeSelectorFilter={parameterDetails?.value?.nodeSelectorFilter}
-              initInputKeys={initInputValues[parameterKey]}
+              initInputKeys={initInputValues}
               isEnabled={parameterDetails.value?.isEnabled}
               readOnly={readOnly}
             />
@@ -359,14 +374,14 @@ const Parameter = (props) => {
           (!isGenralInputs &&
           !isArresterTask &&
           !paramValueKey &&
-           parameterDetails?.value?.options?.length > 1 ? (
+          parameterDetails?.value?.options.length > 1 ? (
             <div className={`${styling.singleDropDown} ${!hasAccessPermission ? styling.cursorInput : ''}`}>
               <DropDownControl
                 groupKey={groupKey}
                 parameterKey={parameterKey}
                 valueKey={MODEL_KEYS.value}
                 keyPath={keyPath}
-                selectedDropDownValue={initInputValues[parameterKey]}
+                selectedDropDownValue={initInputValues}
                 dropDownOptions={parameterDetails?.value?.options}
                 readOnly={parameterDetails?.value?.isReadOnly || readOnly}
                 isEnabled={!parameterDetails?.value?.isEnabled}
@@ -415,7 +430,7 @@ const Parameter = (props) => {
                   parameterKey={parameterKey}
                   valueKey={"guiunit"}
                   keyPath={keyPath}
-                  selectedDropDownValue={initInputValues[parameterKey]}
+                  selectedDropDownValue={initInputValues}
                   dropDownOptions={parameterDetails["guiunit"]?.options}
                   readOnly={readOnly || guiunitOptions || (isGenralInputs && isArresterTask)}
                   parameterDetails={parameterDetails}
@@ -431,13 +446,13 @@ const Parameter = (props) => {
           <div className={styling.inputPropertyMinMax}>
             <ParameterToleranceInput
               id={`${parameterKey}-min`}
-              defaultValue={initInputValues[parameterKey]?.tolPctMin}
+              defaultValue={initInputValues?.tolPctMin}
               placeholder={parameterDetails?.tolPctMin?.placeholder_text}
               readOnly={readOnly}
               onChange={() => dispatch(setControlPanelDirty(true))}
-              onBlur={(e) => {
+              onBlur={(newValue) => {
                 if (!readOnly) {
-                  const parsedValue = getParsedValues(e?.target?.value);
+                  const parsedValue = getParsedValues(newValue);
                   dispatch(
                     updateControlPanelValues({
                       groupKey: groupKey,
@@ -445,7 +460,6 @@ const Parameter = (props) => {
                       valueKey: "tolPctMin",
                       updateKey: "value",
                       value: parsedValue,
-                      eventType: e?.type
                     })
                   );
                 }
@@ -455,13 +469,13 @@ const Parameter = (props) => {
 
             <ParameterToleranceInput
               id={`${parameterKey}-max`}
-              defaultValue={initInputValues[parameterKey]?.tolPctMax}
+              defaultValue={initInputValues?.tolPctMax}
               placeholder={parameterDetails?.tolPctMax?.placeholder_text}
               readOnly={readOnly}
               onChange={() => dispatch(setControlPanelDirty(true))}
-              onBlur={(e) => {
+              onBlur={(newValue) => {
                 if (!readOnly) {
-                  const parsedValue = getParsedValues(e?.target?.value);
+                  const parsedValue = getParsedValues(newValue);
                   dispatch(
                     updateControlPanelValues({
                       groupKey: groupKey,
@@ -469,7 +483,6 @@ const Parameter = (props) => {
                       valueKey: "tolPctMax",
                       updateKey: "value",
                       value: parsedValue,
-                      eventType: e?.type
                     })
                   );
                 }
@@ -492,7 +505,7 @@ const Parameter = (props) => {
     );
   };
 
-  return parameterDetails && Object.keys(initInputValues).length !== 0 && renderParameterGrid();
+  return parameterDetails && renderParameterGrid();
 };
 
 Parameter.propTypes = {

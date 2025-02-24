@@ -5,17 +5,13 @@ import {
   HvEmptyState,
   HvVerticalNavigation,
   HvVerticalNavigationTree,
-  HvTypography,
 } from "@hitachivantara/uikit-react-core";
 import { Info } from "@hitachivantara/uikit-react-icons";
 import ContentArea from "./components/ContentArea";
 import PropTypes from "prop-types";
 import { css } from "@emotion/css";
 import { useCsvGatorDataModel } from "./useCsvGatorDataModel";
-import { ICONS } from "@assets/icons/icons";
-import { HvButtonWrapper } from "@core/controls/Wrappers";
-import { displayAutoBind } from "@components/dataModel/autoBind/store/autoBindSlice";
-import { useDispatch } from "react-redux";
+import CsvColumnLabel from "./components/CsvColumnLabel";
 
 const styles = {
   container: css({
@@ -39,26 +35,6 @@ const styles = {
       width: "100%",
     },
   }),
-  columnButtonWrapper: css({
-    display: "flex",
-    justifyContent: "space-between",
-    alignItems: "center",
-    padding: "0 0 0 8px",
-  }),
-  columnLabel: css({
-    textOverflow: "ellipsis",
-    overflow: "hidden",
-    width: "200px"
-  }),
-  autoBindIcon: css({
-    width: "32px",
-    height: "32px",
-    cursor: "pointer",
-  }),
-  bindingBtn: css({
-    minWidth: "32px",
-    padding: "0px",
-  }),
 };
 
 function CsvGatorDataModel({ readOnly, pulledStatus, nodeType, searchTerm, handleAutoBindResponse }) {
@@ -71,12 +47,6 @@ function CsvGatorDataModel({ readOnly, pulledStatus, nodeType, searchTerm, handl
     transformedColumns,
     parameters,
   } = useCsvGatorDataModel({ readOnly, pulledStatus, nodeType, searchTerm });
-
-  const dispatch = useDispatch();
-
-  const autoBindClickHandler = (column) => {
-    dispatch(displayAutoBind({ includeAutoSaveDraft: false, selectedTargetColumn: column?.label, callBackFunc: handleAutoBindResponse }));
-  }
 
   const renderContentArea = () => (
     <ContentArea
@@ -102,22 +72,11 @@ function CsvGatorDataModel({ readOnly, pulledStatus, nodeType, searchTerm, handl
           data={transformedColumns.map((column) => ({
             ...column,
             label: (
-              <div className={styles.columnButtonWrapper}>
-                <HvTypography className={styles.columnLabel}>{column.label}</HvTypography>
-                {!readOnly && (
-                  <HvButtonWrapper
-                    variant="secondaryGhost"
-                    onClick={() => autoBindClickHandler(column)}
-                    className={styles.bindingBtn}
-                  >
-                    <img
-                      alt="Auto-bind"
-                      src={ICONS.AUTOBIND}
-                      className={styles.autoBindIcon}
-                    />
-                  </HvButtonWrapper>
-                )}
-              </div>
+              <CsvColumnLabel
+                column={column}
+                readOnly={readOnly}
+                handleAutoBindResponse={handleAutoBindResponse}
+              />
             ),
           }))}
         />
