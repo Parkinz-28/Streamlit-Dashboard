@@ -109,7 +109,7 @@ const useComputingTaskControlPanel = (props) => {
   const isTaskUpgradeNotAllowed = useSelector((state) => state.workspaceStore.canvas.selectedNode.additional_configuration?.isTaskUpgradeNotAllowed)
   const getArresterAliasNames = gql`
         query getArresterAliasNames {
-          ${generateQuery(taskId, taskInstanceId, getNodes())}
+          ${generateQuery(taskInstanceId, getNodes(),currentWorkSpaceId)}
         }`;
 
   const [arresterAliasName] = useLazyQuery(getArresterAliasNames, { fetchPolicy: 'no-cache' });
