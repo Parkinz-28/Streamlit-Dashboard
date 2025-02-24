@@ -6,7 +6,6 @@ import {
   updateAllParameterErrors,
   setModelPathValue,
   handleErrors,
-  updateBindingErrors,
   updateErrorsWhileDeletion,
   isSame,
   loopingOverRules,
@@ -16,7 +15,7 @@ import {
   isCTLModulationParameter
 } from "./store.utils";
 import { deleteKeyFromPath, handleTSERules } from "./tse.utils";
-import { DEFAULTVECTORTABNAME, EMPTY_VAL, NULL_BINDING, MODEL_KEYS,FORMULA, EMPTY_VALUE, VALUE, VARIABLES, ARCHIVED,
+import { DEFAULTVECTORTABNAME, EMPTY_VAL, NULL_BINDING, MODEL_KEYS,FORMULA, EMPTY_VALUE, VARIABLES,
  PARAMETER_KEY_MAX,PARAMETER_KEY_MIN,PARAMETER_KEY_STEP,PARAMETER_KEY_Q,PARAMETER_KEY_P, CONTEXT_CLICKED_FLAG ,TSE_CONTROL_PANEL
  } from "@core/constants";
 import { convertBindingValueToString } from "@core/utilities/misc";
@@ -210,22 +209,6 @@ export const workspaceSlice = createSlice({
       state.canvas.selectedNode.Input.default_Value =
         action.payload.default_value ||  {};
       state.canvas.selectedNode.latestVersionAvailable = action.payload.upgrade_available?.latest_version ?? "";
-      if (
-        state?.canvas?.selectedNode?.InputMetadata?.aliases &&  Object.keys(state?.canvas?.selectedNode?.InputMetadata?.aliases).length
-        && state?.selectedProject?.projectStatus !== ARCHIVED
-      ) {
-        const isVectorValidationRequired = isDimensionsAllowed(state.canvas.selectedNode.additional_configuration);
-        const hasAnyError = updateBindingErrors(
-          state.canvas.selectedNode.Input.Input_jsonb,
-          isVectorValidationRequired,
-          state.canvas.selectedNode,
-          state.canvas.workSpace.Nodes,
-          state.canvas.selectedNode.Input.initInputValues
-        );
-        state.canvas.selectedNode.Input.isInputsHasAnyValidationErrors =
-          hasAnyError;
-          state.arresterError = hasAnyError;
-      }
     },
     setArresterError: (state, action) => {
       state.arresterError = action.payload;
@@ -297,13 +280,7 @@ export const workspaceSlice = createSlice({
         selectedNode.Input.Input_jsonb=model;
         selectedNode.Input.initInputValues=initValues;
       }
-      handleErrors(
-        paramObject,
-        valueKey,
-        state.canvas.selectedNode,
-        parameterKey, 
-        initParamObject
-      );
+      handleErrors(state.canvas.selectedNode, parameterKey);
       if (paramObject[valueKey]?.rules?.length) {
         loopingOverRules(paramObject[valueKey]?.rules, selectedNode.Input.Input_jsonb, selectedNode?.InputMetadata, inputValues)
       }
@@ -373,19 +350,10 @@ export const workspaceSlice = createSlice({
       state.canvas.selectedNode.InputMetadata.aliases[metaDataKey] =
         aliasesData;
       state.canvas.selectedNode.Input.IsInputDirty = true;
-      const paramObject =
-        state.canvas.selectedNode.Input.Input_jsonb[groupKey][parameterKey];
         if (keyObject?.rules?.length) {
           loopingOverRules(keyObject?.rules, state.canvas.selectedNode.Input.Input_jsonb, state?.canvas?.selectedNode?.InputMetadata, state.canvas.selectedNode?.Input?.initInputValues)
         }
-      handleErrors(
-        paramObject,
-        valueKey,
-        state.canvas.selectedNode,
-        parameterKey,
-        initParamObject,
-        state.canvas.workSpace.Nodes,
-      );
+      handleErrors(state.canvas.selectedNode, parameterKey, state.canvas.workSpace.Nodes);
       const hasAnyError = updateErrorsWhileDeletion(
         state.canvas.selectedNode.Input.Input_jsonb,
       );
@@ -420,17 +388,8 @@ export const workspaceSlice = createSlice({
         hasAnyError;
     },
     validateBindingValueInControlPanel: (state, action) => {
-      const { groupKey, parameterKey, valueKey } = action.payload;
-      const paramObject = state.canvas.selectedNode.Input.Input_jsonb[groupKey][parameterKey];
-      const initParamObject = state.canvas.selectedNode?.Input?.initInputValues[parameterKey];
-      handleErrors(
-        paramObject,
-        valueKey,
-        state.canvas.selectedNode,
-        parameterKey,
-        initParamObject,
-        state.canvas.workSpace.Nodes,
-      );
+      const { parameterKey } = action.payload;
+      handleErrors( state.canvas.selectedNode, parameterKey, state.canvas.workSpace.Nodes);
     },
     processAutoBindings: (state, action) => {
       const { bindingsToBeProcessed, bindingsToBeRemoved } = action.payload;
@@ -504,7 +463,7 @@ export const workspaceSlice = createSlice({
           if (paramObject?.value?.rules?.length) {
             loopingOverRules(paramObject?.value?.rules, state.canvas.selectedNode.Input.Input_jsonb, state.canvas.selectedNode.InputMetadata, state.canvas.selectedNode?.Input?.initInputValues);
           }
-          handleErrors(paramObject, VALUE, state.canvas.selectedNode, key, initValues[key]);
+          handleErrors(state.canvas.selectedNode, key);
         } else {
           if (key !== VARIABLES && initValues[key][MODEL_KEYS.isFormulaGenerated]) {
             initValues[key][MODEL_KEYS.isFormulaGenerated] = false;
