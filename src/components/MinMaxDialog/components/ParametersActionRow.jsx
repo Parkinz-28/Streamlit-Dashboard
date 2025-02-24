@@ -133,7 +133,7 @@ function ParametersActionRow({
           {t("ControlPanel.Reset")}
         </HvButtonWrapper>)}
        { (!preventParameterSelection && <HvCheckBoxWrapper {...AccessData.selectParameters}
-          id = "selectAllParameters"
+          data-automation-tag = "selectAllParameters"
           accessType={AccessType.readOnly}
           label={t("Global.SelectAllLabel")}
           checked={!!allParameterCheckboxState}

@@ -98,7 +98,7 @@ const MappingsList = ({ parametersLoading  }) => {
     return (<>
       <div className={sourceborderStyle}>
         <img className={classes.paraInputIcon} alt="" src={mapping?.source_type === INPUT ? ICONS.INPUTICON : ICONS.OUTPUTICON} />
-        <span id={`${index+1}_parameter_display_name`} className={classes.mappingText}>{sourceParameter}</span>
+        <span data-automation-tag = {`parameter-display-name-${index+1}`} className={classes.mappingText}>{sourceParameter}</span>
       </div>
       <span className={classes.indicatorIcon}><img className={classes.arrowIcon} alt='' src={ICONS.RIGHTARROW} /></span>
       <div className={targetStyles.join(" ")}>
@@ -121,9 +121,9 @@ const MappingsList = ({ parametersLoading  }) => {
           .map((mapping, index) => {
              
             return (
-              <div id={`${index+1}_parameter_row`} key={`mapping${mapping?.target_param_key_displayname}`} className={classes.flexDisplay}>
+              <div data-automation-tag = {`parameter-row-${index+1}`} key={`mapping${mapping?.target_param_key_displayname}`} className={classes.flexDisplay}>
                 {parameterView(mapping, index)} 
-                <HvButtonWrapper {...AccessData.autoBindAccess} accessType={AccessType.visibility} variant="secondaryGhost" icon className={classes.closeButton} onClick={() => { onDeleteParameterMapping(mapping); }} ><CloseXS id="Close_button" size="S"></CloseXS></HvButtonWrapper>
+                <HvButtonWrapper {...AccessData.autoBindAccess} accessType={AccessType.visibility} variant="secondaryGhost" icon className={classes.closeButton} onClick={() => { onDeleteParameterMapping(mapping); }} ><CloseXS data-automation-tag = "close-button" size="S"></CloseXS></HvButtonWrapper>
               </div>
             );
           })

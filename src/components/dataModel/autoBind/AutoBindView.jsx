@@ -51,7 +51,7 @@ const AutoBindView = (props) => {
       aria-describedby="alert-dialog-description"
       id="add-edit-column-dialog-cross-btn"
     >
-      <div id="auto-bind-dialog">
+      <div data-automation-tag = "auto-bind-dialog">
         <HvDialogTitle
           id="data-binding-title"
           customIcon={<img alt="" src={ICONS.AUTOBIND} />}
