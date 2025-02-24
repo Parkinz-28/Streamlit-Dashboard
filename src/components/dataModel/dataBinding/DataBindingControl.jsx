@@ -148,7 +148,7 @@ const DataBindingControl = ({
               validateAndNavigateToNode(selectedValue);
             }}
             onContextMenu={(event) => {
-              if (hasAccessPermission && !readOnly) {
+              if (hasAccessPermission && !readOnly && !parameterDetails?.uneditableBinding) {
                 event.preventDefault();
                 handleBindingRightClick(event, selectedValue, parameterDetails);
               }
@@ -158,7 +158,9 @@ const DataBindingControl = ({
             <BoundIcon value={selectedValue.value} inputMetadata={inputMetaDataDetails} tooltipContainerId={CONTROL_PANEL_ID} />
           </HvButton>
         ) : (
-          <HvButtonWrapper  {...AccessData.inputPanelAccess} accessType={AccessType.enablement}
+          !parameterDetails?.value?.restrictBinding && <HvButtonWrapper
+            {...AccessData.inputPanelAccess}
+            accessType={AccessType.enablement}
             andAccess={readOnly || disabled}
             icon
             onClick={() => setOpenDataBindingDialog(true)}

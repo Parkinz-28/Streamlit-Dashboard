@@ -281,8 +281,9 @@ function ParameterInputDisplay(props) {
               validateAndNavigateToNode(initInputKeys);
             }}
             onContextMenu={(event) => {
-              event.preventDefault();
-              if (bindingButtonPermission && !inputReadOnlyMode && parameterDetails?.value?.isEnabled ) {
+              if (bindingButtonPermission && !inputReadOnlyMode && 
+                  parameterDetails?.value?.isEnabled && !parameterDetails?.uneditableBinding) {
+                event.preventDefault();
                 handleBindingRightClick(event,initInputKeys, parameterDetails);
               }
             }}

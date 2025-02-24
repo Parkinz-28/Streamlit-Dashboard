@@ -288,7 +288,6 @@ const TaskNode = (props) => {
   const classes = styles;
   let reactFlowInstance = workSpaceSliceInfo;
   let className = "";
-
   switch (true) {
     case nodeStatus === taskExecutionStatus.Uninitialized:
       className = `${classes.uninitializedStyle} ${props?.data?.id === taskInstanceId ? classes.selectedExecutedMinMaxNode : ""
