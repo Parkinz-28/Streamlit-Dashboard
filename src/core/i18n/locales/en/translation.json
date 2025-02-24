@@ -131,7 +131,8 @@
     "MMnTSearchEmptyMessage": "Your search \"{{searchText}}\" did not match any results",
     "ParameterWarningMsg": "A minimum of one parameter needs to be selected",
     "AddSourcetoselectParameters": "Add Source to select Parameters",
-    "ParameterNonUniqueError": "Two parameters with the same name cannot be selected together"
+    "ParameterNonUniqueError": "Two parameters with the same name cannot be selected together",
+    "atleatOneFloatValueErrorMsg": "A minimum of 1 numeric-type parameter is required"
   },
   "TaskUpgrade": {
     "ReleaseNote": "Release notes",
@@ -551,7 +552,7 @@
     "SaveDraft": "Save Draft",
     "Cancel": "Cancel",
     "SubmitBtnLabel": "Submit",
-    "ContinueEditingButton": "Continue Editing",
+    "ContinueEditingButton": "Continue editing",
     "CreateBinding": "Create Binding",
     "CreateBindings": "Create Bindings",
     "CancelBtnLabel": "Cancel",
@@ -685,7 +686,8 @@
     "NoNotifications": "No messages, all seems to be working fine.",
     "DownloadFileNotification": "The file {{fileName}} is ready for download. Click here to download to your device.",
     "DiscardChanges": "Discard changes?",
-    "CircularReferenceDetectedTaskInstance" : "Circular reference detected"
+    "CircularReferenceDetectedTaskInstance" : "Circular reference detected",
+    "FileReady": "File ready"
   },
   "FileUploadView": {
     "fileUploaderInfoHeading": "Executable File* should contain the executable file with its dependencies [.zip]"

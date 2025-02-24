@@ -11,11 +11,11 @@ const styles = {
     height: "calc(100% - 52px)",
   }),
   input: css({
-    width: "100%",
+    width: "50%",
     borderRight: `1px solid ${theme.colors.atmo4}`,
   }),
   output: css({
-    width: "100%",
+    width: "50%",
   }),
   inputOutputBanner: css({
     display: "flex",
@@ -172,7 +172,7 @@ const styles = {
   }),
   inputRowLabel: css({
     position: "relative",
-    float: "left"
+    float: "left",
   }),
   inputRowLabelDeleted: css({
     position: "relative",

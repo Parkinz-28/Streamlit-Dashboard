@@ -355,8 +355,8 @@ export const getInputCheckError = (item, errorRule, isVectorValidationRequired, 
       }
       break;
     case CSV: {
-      if (!item.value) {
-        // If the value is empty, exit
+      if (!item.value || (item.isBinding && item.value === EMPTY_VAL)) {
+        // If the value is empty or null binding, exit
         break;
       }
     
@@ -508,17 +508,20 @@ export const getValidationRuleErrors = (selectedNode, item, isVectorValidationRe
     }
   }
 
-  const isRequiredValidationAvailable = item?.validation_rules?.some(rule => rule.type === "Required");
+  const isRequiredValidationAvailable = item?.validation_rules?.some(rule => rule.type === REQUIRED);
   // We are adding below check for Dropdown implicitly because we will not be having validation_rules for Dropdown
-  if (item?.ui_type === "Dropdown" && !isRequiredValidationAvailable) {
-    if (Array.isArray(item.options) && !item.options.find(option => typeof option === "object" ? option.value === item.value : option === item.value)) {
-      
-        errors = [...errors, ERRORS_MESSAGES?.Required];
-      }
+  if (item?.ui_type === DROPDOWN && !isRequiredValidationAvailable && !hasAnEntry(item.value)) {
+    errors = [...errors, ERRORS_MESSAGES?.Required];     
+  }
+
+  if (item?.ui_type === DROPDOWN && hasAnEntry(item.value)) {
+    if (Array.isArray(item.options) && !item.options.find(option => typeof option === OBJECT ? option.value === item.value : option === item.value)) {
+        errors = [...errors, ERRORS_MESSAGES?.InvalidInput];
+    }
   }
 
   // We are adding below check for Checkbox implicitly because we will not be having validation_rules for Checkbox
-  if (item?.ui_type === "Checkbox" && !isRequiredValidationAvailable && ((item.value ?? "").toString().length === 0 || item.value === "null")) {
+  if (item?.ui_type === CHECKBOX && !isRequiredValidationAvailable && ((item.value ?? EMPTY_VALUE).toString().length === 0 || item.value === EMPTY_VAL)) {
     errors = [...errors, ERRORS_MESSAGES?.Required];
   }
 
@@ -537,7 +540,7 @@ export const getValidationRuleErrors = (selectedNode, item, isVectorValidationRe
           // TO-DO: The isAggregator flag is currently defaulting to false, which maybe incorrect. 
           // A temporary workaround has been implemented: isAggregator is forced to true, and the value type is checked for CSV.
           // The underlying logic that determines the value of isAggregator needs to be investigated and corrected.
-          if ((isAggregator && item.value_type === CSV) || isTSENode) { // TO-DO: try remove this InputCheck case since its been implicit validation implemented in above code.
+          if (hasAnEntry(item.value) && ((isAggregator && item.value_type === CSV) || isTSENode)) { // TO-DO: try remove this InputCheck case since its been implicit validation implemented in above code.
             const InputCheckerrors = getInputCheckError(item, errorRule, isVectorValidationRequired, isTSENode);
             if (InputCheckerrors.length > 0) {
               errors = [...errors, ...InputCheckerrors]

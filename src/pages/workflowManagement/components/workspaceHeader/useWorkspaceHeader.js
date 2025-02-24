@@ -2,16 +2,15 @@ import { useEffect, useState, useCallback } from "react";
 import { useSelector, useDispatch } from 'react-redux';
 import {setInvalidTaskDuplicateNodes, removeDeletedVersion, setMajorVersion, setSelectedDropdownVersion, setShowVersionPopup, setPublishDialog, setUpdatePullClicked } from "@pages/workflowManagement/workspaceManagementSlice";
 import { useTranslation } from 'react-i18next';
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useMutation, useSubscription, useLazyQuery, useQuery } from "@apollo/client";
 import ROUTECONSTANT from "@core/routeConstants";
 import { SAVE_TEMPLATE, EXPORT_CANVAS, DELETE_VERSIONS, VERSION_HISTORY, OUTDATED, ID, HISTORY, SELECTED_VERSION, NO_STORAGE_VERSION, NEW_VERSION, CURRENTSTATUS, NODE_UPGRADE } from "@core/constants";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { DELETE_VERSION, CANVAS_HISTORY, CANCEL_BATCH_REQUEST, GET_UPGRADED_INTEGRATOR, ADD_NEW_INTEGRATORS } from "@core/services/dataService/workSpace/mutations";
 import { UPDATE_TIME_SUBSCRIPTION } from "@core/services/dataService/workSpace/subscription";
-import { getPublishedButtonStatus, setSelectedNodeDetails, controlPanelClose, setOpenOutdatedContextPopup, setOutdatePopup, setIsTaskUpgradeInProgress, taskUpgradeReset } from "../store/workspaceSlice";
+import { getPublishedButtonStatus, setSelectedNodeDetails, controlPanelClose, setOpenOutdatedContextPopup, setOutdatePopup, setIsTaskUpgradeInProgress, prepareWorkspaceForVersionChange, resetNodeStatusObject, resetNodeDeletedSourcesMap } from "../store/workspaceSlice";
 import { GET_LAST_CANVAS_SEEN, GETNODENAME } from "@core/services/dataService/workSpace/queries";
-import { useSearchParams } from 'react-router-dom';
 import useConfirmationService from "@core/utilities/useConfirmationService";
 import { openProjectHistoryDialog, setOpenCanvasHistoryView, setCanvasData, setCanvasResponse, setCanvasInitialData, setCanvasLastSeen, setHistoryTitle } from "@components/HistoryDialog/store/projectHistorySlice";
 import { createSelector } from "@reduxjs/toolkit";
@@ -233,13 +232,24 @@ const useWorkspaceHeader = (props) => {
       if (isTaskUpgradeInProgress) {
         dispatch(setIsTaskUpgradeInProgress(false));
       }
-      dispatch(setInvalidTaskDuplicateNodes([]));
-      dispatch(setSelectedNodeDetails({}));
-      dispatch(setSelectedDropdownVersion(selectedVersion?.version));
-      dispatch(setMajorVersion(selectedVersion?.version));
-      dispatch(taskUpgradeReset());
-      sessionStorage.setItem(SELECTED_VERSION, NO_STORAGE_VERSION);
-      handleCommonConfirmation();
+      dispatch(controlPanelClose());
+      setSearchParams({});
+
+      /* using set-timeout here as the asynchronous dispatch calls are completing before the setSearchParams is set to empty object,
+         hence in useWorkSpaceCanvas, the searchParams are fetching the taskInstanceId from search params and opening the control panel 
+         Now, only once setSearchParams() completes the dispatches are called.
+      */
+
+      setTimeout(() => {
+        dispatch(resetNodeDeletedSourcesMap());
+        dispatch(resetNodeStatusObject())
+        dispatch(setInvalidTaskDuplicateNodes([]));
+        dispatch(setSelectedNodeDetails({}));
+        dispatch(setSelectedDropdownVersion(selectedVersion?.version));
+        dispatch(setMajorVersion(selectedVersion?.version));
+        dispatch(prepareWorkspaceForVersionChange());
+        sessionStorage.setItem(SELECTED_VERSION, NO_STORAGE_VERSION);
+      })
     });
   };
 

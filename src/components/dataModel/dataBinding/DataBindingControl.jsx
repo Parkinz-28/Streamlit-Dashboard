@@ -72,6 +72,7 @@ const DataBindingControl = ({
     sourceParamUnitValue,
     sourceNodeId,
     sourceParamterOrigin,
+    setButtonLoader,
     sourceParameterName
   ) => {
     const nodeData = {
@@ -97,6 +98,7 @@ const DataBindingControl = ({
         aliasesData: aliasesData,
       })
     );
+    setButtonLoader(false);
     setOpenDataBindingDialog(false);
     setUnitValue([]);
   };

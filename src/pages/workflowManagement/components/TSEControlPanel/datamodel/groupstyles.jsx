@@ -5,7 +5,7 @@ const styles = {
   accordionHeaderStyle: css({
     display: "flex",
     justifyContent: "space-between",
-    alignItems: "center"
+    alignItems: "center",
   }),
   accordionActionsStyle: css({
     display: "flex",
@@ -17,6 +17,7 @@ const styles = {
     borderLeft: 0,
   }),
   accordionContainer: css({
+    overflow: "hidden",
     width: "100%",
     maxHeight: "32px",
     minHeight: "32px !important",
@@ -35,6 +36,7 @@ const styles = {
     "& .MuiAccordionSummary-content": {
       marginLeft: theme.spacing(1),
       display: "flow-root",
+      overflow: "hidden"
     },
   }),
   dataAccordionTable: css({
@@ -48,7 +50,13 @@ const styles = {
   searchtext: css({
     alignItems:"flex-start",
     paddingTop:"10px"
-  })
+  }),
+  tooltipMaxHeight: css({
+    maxHeight: "200px",
+    "& .HvOverflowTooltip-tooltipData" :{
+       overflowY: "auto !important"
+    }
+  }),
 };
 
 export default styles

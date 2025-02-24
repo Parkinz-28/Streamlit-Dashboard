@@ -34,7 +34,7 @@ import { useMsal } from "@azure/msal-react";
 import { CREATE_NEW_TASK } from "@core/services/dataService/studyManagement/tasks/mutations";
 import {
   NoSpecialCharacterAndNumberStartRegex,
-  VersionInputRegex,
+  VersionInputRegex
 } from "@core/utilities/regex";
 import useConfirmationService from "@core/utilities/useConfirmationService";
 import { getTaskFormData } from "../../utils";
@@ -192,10 +192,12 @@ const CreateNewTaskView = ({ onClose, study }) => {
         NoSpecialCharacterAndNumberStartRegex,
         t("StudyManagement.NoSpecialCharacterErrMessage")
       )
-      .max(50, t("StudyManagement.TaskNameLimitErrMessage")),
+      .max(50, t("StudyManagement.TaskNameLimitErrMessage"))
+      .trim(),
     description: yup
       .string()
-      .max(250, t("StudyManagement.TaskDescriptionLimitErrMessage")),
+      .max(250, t("StudyManagement.TaskDescriptionLimitErrMessage"))
+      .trim(),
     executable: yup
       .string()
       .required(t("StudyManagement.ExecutableReqMessage")),
@@ -252,6 +254,8 @@ const CreateNewTaskView = ({ onClose, study }) => {
   };
 
   const onSubmit = (data) => {
+    const normalizedTaskName = data.taskName.replace(/\s+/g, ' ');
+    
     setIsDirty(prevState => ({ ...prevState, formInputs: false }));
     const newTaskData = {
       in_executable_type: DEFAULT_EXECUTABLE_TYPE,
@@ -262,7 +266,7 @@ const CreateNewTaskView = ({ onClose, study }) => {
       in_study_short_name: selectedGroupStudyID !== null ? study.shortName : "",
       in_study_resource_group_name: data.groupName,
       in_task_description: data.description,
-      in_task_name: data.taskName,
+      in_task_name: normalizedTaskName,
       in_task_version: data.version,
       in_task_configuration:
         data.configuration === "All" ? "" : data.configuration,

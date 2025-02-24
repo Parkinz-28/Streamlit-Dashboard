@@ -165,6 +165,7 @@ const styles = {
     "& .MuiAccordionSummary-content": {
       marginLeft: theme.spacing(1),
       display: "flow-root",
+      overflow: "hidden"
     },
   }),
   dropdownArresterStyle: css({
@@ -608,7 +609,7 @@ const styles = {
   dropdownListContainerInner: css({
     minWidth: 100,
     "& .HvDropdownList-dropdownListContainer": {
-      maxHeight: "fit-content"
+      maxHeight: "250px"
     }
   }),
   dropdownListContainerOuter:css({

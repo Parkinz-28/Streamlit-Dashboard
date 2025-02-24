@@ -92,7 +92,7 @@ const useAppBar = () => {
    * Redirect to home page
    */
   const onHome = () => {
-    Navigate(`/${ROUTECONSTANT.PROJECT}`)
+    Navigate(`/`)
   };
 
   useReduxSideEffects();

@@ -29,10 +29,6 @@ import clsx from "clsx";
 import { sourceNodeDetails } from '@core/utilities/misc';
 
 const styles = {
-  tableCell: css({
-    display: "flex",
-    width: 241,
-  }),
   tableCellFreeWidth: css({
     display: "flex",
     width: "100%",
@@ -55,6 +51,7 @@ const styles = {
     background: theme.colors.warning_20,
   }),
   bindingBtnStyle: css({
+    width:27,
     textDecoration: "none",
     height: 33,
     display: "flex",
@@ -77,21 +74,22 @@ const styles = {
     paddingRight: 23,
   }),
   bindingStyle: css({
+    alignItems:"center",
+    width:"calc(100% - 38px)",
     textDecoration: "none",
     fontSize: "small",
-    maxWidth: "195px",
     textAlign: "-webkit-right",
     display: "flex",
     paddingTop: "1px",
     justifyContent: "right",
   }),
   bindingStyleWhenPublish: css({
+    alignItems:"center",
     textDecoration: "none",
     fontSize: "small",
     textAlign: "-webkit-right",
-    width: "175px",
+    width: "calc(100% - 50px)",
     display: "flex",
-    paddingTop: "1px",
     justifyContent: "right",
   }),
   neutralTextColor: css({
@@ -277,7 +275,7 @@ function GatorTableCell({
         if (isPublished) {
           return `${classes.tableCellPublished}`;
         } else {
-          return (freeWidth ? `${classes.tableCellFreeWidth}` : `${classes.tableCell}`);
+          return (`${classes.tableCellFreeWidth}`);
         }
       case taskNodeTypes.integrator:
         if (
@@ -288,7 +286,7 @@ function GatorTableCell({
         } else if (pulledStatus === integratorStatus.Latest) {
           return `${classes.tableCellPublished}`;
         } else {
-          return (freeWidth ? `${classes.tableCellFreeWidth}` : `${classes.tableCell}`);
+          return (`${classes.tableCellFreeWidth}`);
         }  
     }
   };
