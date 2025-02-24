@@ -206,6 +206,7 @@ const useVectorGenerator = (props) => {
             parameterValues.values[index] = isNaN(evt.target.value) ? evt.target.value.toString().trim() : value;
         }
         setVectorGeneratorSource((prevState) => { return { ...prevState, [parameterName]: parameterValues } });
+        setIsFormDirty(true);
         validateForm();
     }
 
