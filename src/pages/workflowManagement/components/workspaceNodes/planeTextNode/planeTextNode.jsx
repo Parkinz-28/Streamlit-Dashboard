@@ -83,7 +83,10 @@ const PlaneTextNode = (props) => {
         onContextMenu={(e) => e.preventDefault()}
         onDoubleClick={() => isCanvasLocked || !hasAccessPermission ? null : onDoubleClickText()}
         onKeyDown={(event) => onKeyDownInput(event)}
-        onClick={(e) => e.preventDefault()}
+        onClick={(e) => {
+          e.preventDefault();
+          e.stopPropagation();
+        }}
       />
     </React.Fragment>
   );
