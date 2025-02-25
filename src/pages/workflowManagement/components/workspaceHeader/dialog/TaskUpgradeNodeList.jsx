@@ -3,7 +3,6 @@ import {
   HvListItem,
   HvTypography,
   HvCheckBox,
-  HvTimeAgo,
   theme,
 } from "@hitachivantara/uikit-react-core";
 import { useTranslation } from "react-i18next";
@@ -11,6 +10,7 @@ import { ICONS } from "@assets/icons/icons.js";
 import { css } from "@emotion/css";
 import { AGGREGATOR, TSE_ICON_PREFIX, COLLECTOR, MERGER, STAIONINSTANCED } from "@core/constants";
 import PropTypes from "prop-types";
+import TimeAgo from "@components/timeAgo/TimeAgo";
 
 const styles = {
   alignListElement: css({
@@ -88,8 +88,8 @@ const TaskUpgradeNodeList = (props) => {
             </div>
           </HvListItem>
           <HvTypography variant="vizTextDisabled" className={styling.timeAgoStyle}>
-            <HvTimeAgo
-              timestamp={new Date(task.release_date).getTime()}
+            <TimeAgo
+              timestamp={task.release_date}
               justText
             />
             . {task.instance_type === STAIONINSTANCED? stationInstance : taskInstance}

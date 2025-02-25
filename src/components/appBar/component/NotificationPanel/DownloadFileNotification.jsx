@@ -3,7 +3,6 @@ import {
   HvGrid,
   HvOverflowTooltip,
   HvPanel,
-  HvTimeAgo,
   HvTypography,
   theme,
 } from "@hitachivantara/uikit-react-core";
@@ -18,6 +17,7 @@ import useSnackBarService from "@core/utilities/useSnackBarService";
 import { getToken } from "@core/services/authService/authService";
 import { utilityServiceApiRequest } from "@core/services/authService/authConfig";
 import { downloadSasUrl } from "@core/utilities/misc";
+import TimeAgo from "@components/timeAgo/TimeAgo";
 
 const styles = {
   notification: css({
@@ -106,12 +106,9 @@ const DownloadFileNotification = ({ notification, markAsRead }) => {
           })}
         </HvTypography>
         <HvTypography variant="caption1">
-          <HvTimeAgo
+          <TimeAgo
             justText={true}
-            locale="en"
-            timestamp={new Date(
-              notification?.zip_file_request?.updated_at ?? null
-            )?.getTime()}
+            timestamp={notification?.zip_file_request?.updated_at ?? null}
           />
         </HvTypography>
       </HvGrid>

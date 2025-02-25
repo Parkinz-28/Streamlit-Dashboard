@@ -745,5 +745,12 @@
     "EditGroupLabel": "Edit Group",
     "DeleteGroupLabel": "Delete Group",
     "JSONFileType": "json"
+  },
+  "TimeAgo": {
+    "now": "Now",
+    "few_seconds": "In a few seconds",
+    "today": "Today",
+    "tomorrow": "Tomorrow",
+    "yesterday": "Yesterday"
   }
 }

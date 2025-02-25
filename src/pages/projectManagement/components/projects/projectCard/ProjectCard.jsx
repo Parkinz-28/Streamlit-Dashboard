@@ -9,7 +9,6 @@ import {
   HvCardContent,
   HvGrid,
   HvTooltip,
-  HvTimeAgo,
   theme,
   HvLoading
 } from "@hitachivantara/uikit-react-core";
@@ -40,6 +39,7 @@ import { HvDropDownMenuWrapper } from "@core/controls/Wrappers";
 import { AccessData } from "@core/controlAccessIds";
 import useControlPermissionService from '@core/controls/useControlPermissionService';
 import { css } from "@emotion/css";
+import TimeAgo from "@components/timeAgo/TimeAgo";
 
 function ProjectCard({
   data,
@@ -466,14 +466,10 @@ function ProjectCard({
           <HvTypography
             id={"timeAgoText_" + [data?.project_name]}
           />
-          <HvTimeAgo
+          <TimeAgo
             onClick={(event) => event.currentTarget === event.target && handleGroups(event, data?.project_stage?.name, data)}
             onKeyDown={() =>{}}
-            locale="en"
-            timestamp={
-              new Date(data?.updated_at).getTime() ||
-              new Date(data?.created_at).getTime()
-            }
+            timestamp={data?.updated_at || data?.created_at}
           />
         </HvGrid>
         <div onClick={(event) => handleGroups(event, data?.project_stage?.name, data)}
@@ -507,7 +503,9 @@ ProjectCard.propTypes = {
       fore_color: PropTypes.string,
       background_color: PropTypes.string,
     }),
-    projectRole: PropTypes.string
+    projectRole: PropTypes.string,
+    updated_at: PropTypes.string,
+    created_at: PropTypes.string,
   }),
   index: PropTypes.number,
   display_section: PropTypes.string,

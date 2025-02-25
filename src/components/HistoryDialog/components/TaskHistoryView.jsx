@@ -1,6 +1,6 @@
 import React,{ useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { HvLoading, HvDialogContent, HvTypography, HvTimeAgo, HvTag, theme } from "@hitachivantara/uikit-react-core";
+import { HvLoading, HvDialogContent, HvTypography, HvTag, theme } from "@hitachivantara/uikit-react-core";
 import { styles } from './styles';
 import { ICONS } from "@assets/icons/icons";
 import { Add, Play, Save, Edit, Next } from "@hitachivantara/uikit-react-icons";
@@ -11,6 +11,7 @@ import { GET_LAST_AUDIT_SEEN, GET_LAST_AGG_AUDIT_SEEN } from "@core/services/dat
 import { TASK_INSTANCE_HISTORY, AGG_INSTANCE_HISTORY } from "@core/services/dataService/workSpace/mutations";
 import { setTaskData, setTaskInitialData, setTaskLastSeen } from "@components/HistoryDialog/store/projectHistorySlice";
 import useHistoryDialog from "../useHistoryDialog";
+import TimeAgo from "@components/timeAgo/TimeAgo";
 
 const TaskHistoryView = (props) => {
     const styling = styles;
@@ -95,7 +96,7 @@ const TaskHistoryView = (props) => {
         const taskDate = task?.updated_at + "+00:00";
         return (
             <HvTypography className={styling.timeStyle} variant="vizTextDisabled">
-                <HvTimeAgo className={styling.timeStamp} timestamp={new Date(taskDate).getTime()} id="time-date"/>
+                <TimeAgo className={styling.timeStamp} timestamp={taskDate} id="time-date" />  
             </HvTypography>
         );
     };
@@ -123,7 +124,7 @@ const TaskHistoryView = (props) => {
                     !isUserDisplay && renderUserName(task)
                 }
                 <HvTypography className={isUserDisplay ? styling.timeStyleNoUser : styling.timeStyle} variant="vizTextDisabled">
-                    <HvTimeAgo className={`${styling.timeStamp} ${isUserDisplay && styling.timeNoUser}`} timestamp={new Date(taskDate).getTime()} />
+                    <TimeAgo className={`${styling.timeStamp} ${isUserDisplay && styling.timeNoUser}`} timestamp={taskDate} id="time-date" />
                 </HvTypography>
                 <HvDialogContent className={isUserDisplay ? styling. TaskHistoryTaskNameNoUser : styling. TaskHistoryTaskName}>
                     <HvTypography className={styling.taskCreated}>
