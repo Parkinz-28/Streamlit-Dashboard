@@ -19,6 +19,7 @@ import EditDataBindingPopup from "@components/dataModel/dataBinding/EditDataBind
 import { css } from '@emotion/css';
 import PropTypes from "prop-types";
 import BoundIcon from "@components/boundIcon/BoundIcon";
+import { requestAction } from "@core/utilities/blockableActions/blockableActionsService";
 
 const styles = {
   tooltipStyle: css({
@@ -120,10 +121,13 @@ function BindingCellRender({
       const selectedNodeData = sourceNodeDetails(item, workSpaceNodes, inputMetaDataDetails);
 
       if (isAggregatorPanelDirtyRef.current) {
-          displayDefaultConfirmation({
-              message: "Global.AggregatorDirtyWarningMsg",
-              onSubmitCallBackFn: () => handleBindButtonNavigation(selectedNodeData)
-          });
+        requestAction(() => {
+          handleBindButtonNavigation(selectedNodeData)
+        })
+          // displayDefaultConfirmation({
+          //     message: "Global.AggregatorDirtyWarningMsg",
+          //     onSubmitCallBackFn: () => handleBindButtonNavigation(selectedNodeData)
+          // });
       } else {
         handleBindButtonNavigation(selectedNodeData);
       }
