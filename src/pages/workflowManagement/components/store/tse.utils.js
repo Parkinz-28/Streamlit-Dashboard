@@ -232,3 +232,13 @@ export const handleTSERules = (model,initValues, parameterKey, valueKey, default
     model = handleCustomRoomNameChange(model,initValues, parameterKey);
     return {model,initValues};
 }
+
+export const updateRoomOptionsForAllIndoorEnvironmentParams = (model, initValues, defaultValues) => {
+    const { INDOOR, INDOOR_ENV_TYPE, ROOM_HALL } = TSEMODEL_KEYS;
+    Object.keys(model[INDOOR]).forEach((key)=>{
+        if (key.endsWith(ROOM_HALL)){
+            const index = key.split('.').map((part) => part.split('-')[0]).find((res) => !isNaN(Number(res)));
+            handleEnvTypeDropdownChange(model, initValues, `${index}-${INDOOR_ENV_TYPE}`, defaultValues?.indoor_equipment_station);
+        }
+    });
+}
