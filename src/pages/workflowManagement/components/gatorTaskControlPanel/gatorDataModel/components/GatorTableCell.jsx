@@ -77,7 +77,7 @@ const styles = {
     alignItems:"center",
     width:"calc(100% - 38px)",
     textDecoration: "none",
-    fontSize: "small",
+    fontSize: theme.fontSizes.base,
     textAlign: "-webkit-right",
     display: "flex",
     paddingTop: "1px",
