@@ -847,12 +847,7 @@ const styles = {
   tooltipMaxHeight: css({
     maxHeight: "200px"
   }),
-  // dropDownBindingButtonbtn: css({
-  //   borderLeft: `1px solid ${theme.colors.atmo4}`,
-  //   height: "32px",
-  //   minWidth: "32px",
-  //   margin: "-10px"
-  // }),
+
   outputSectionCheckbox: css({
     display: 'flex',
     justifyContent: 'end',
