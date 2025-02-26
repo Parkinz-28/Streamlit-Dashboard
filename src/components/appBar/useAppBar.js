@@ -161,7 +161,7 @@ const useAppBar = () => {
   const onLogout = () => {
     handleLogout(instance);
     localStorage.removeItem(IS_LOGGED_IN);
-    Navigate(`/${ROUTECONSTANT.LOGIN}`);
+    Navigate(`/`);
   }
 
   const onProfile = (event) => {
