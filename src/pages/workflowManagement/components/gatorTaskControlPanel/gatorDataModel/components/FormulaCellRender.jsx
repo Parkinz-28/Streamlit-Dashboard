@@ -24,7 +24,6 @@ const styles = {
     maxWidth: 450,
   }),
   overflowTool: css({
-    marginTop: "7px",
     width: 100,
     marginRight: 5,
     marginLeft: 5,

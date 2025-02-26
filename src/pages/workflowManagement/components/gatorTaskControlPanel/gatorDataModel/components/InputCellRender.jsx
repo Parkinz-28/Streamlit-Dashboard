@@ -37,7 +37,8 @@ const styles = {
     padding: "5px",
   }),
   modelInputStylePublished: css({
-    width: 150,
+    flex: "1 1 auto",
+    minWidth: "15px",
     marginLeft: 0,
     paddingBottom: 3,
     height: 30,
@@ -109,9 +110,10 @@ const styles = {
     },
   }),
   warningErrorStyle: css({
-    width: "calc(100% - 138px)",
     marginLeft: 0,
     paddingBottom: 3,
+    minWidth: "15px",
+    flex: "1 1 auto",
     height: 30,
     paddingRight: 2,
     "& .HvBaseInput-inputBorderContainer": {
@@ -125,10 +127,11 @@ const styles = {
       marginRight: 5,
     },
     "& .HvBaseInput-root": {
+      display:"flex",
       "& .HvBaseInput-inputRoot": {
-        width: "100% !important",
+        minWidth:"15px",
+        flex: "1 1 auto",
         height: 29,
-        marginTop: 1,
         border: "none" // added override during vantara upgrade need to remove later
       },
     },
@@ -145,16 +148,11 @@ const styles = {
       width: 100,
     },
   }),
-  warningErrorStylefreeWidth: css({
-    width: "100% !important",
-    "& .HvBaseInput-inputRoot": {
-      width: "100% !important",
-    },
-  }),
   modelInputStyle: css({
+    minWidth: "15px",
+    flex: "1 1 auto",
     width: "100% !important",
     marginLeft: 0,
-    paddingBottom: 3,
     height: 30,
     paddingRight: 2,
     "& .HvBaseInput-inputBorderContainer": {
@@ -168,8 +166,10 @@ const styles = {
       marginRight: 5,
     },
     "& .HvBaseInput-root": {
+      display:"flex !important",
       "& .HvBaseInput-inputRoot": {
-        width: "100% !important",
+        flex: "1 1 auto",
+        minWidth: "15px",
         height: 29,
         marginTop: 1,
         border: "none", // override during upgrade need to remove after complete
@@ -259,7 +259,6 @@ function InputCellRender({
   nodeType,
   pulledStatus,
   handleBinidngBtnClick,
-  freeWidth,
 }) {
 
   const { t } = useTranslation();
@@ -328,8 +327,7 @@ function InputCellRender({
 
   const gatorDataValueErrorsStyle = () => {
     if (data?.errors?.length) {
-      // Using freeWidth because of the warning icon in harmonics gator cell
-      return `${classes.warningErrorStyle} ${freeWidth && classes.warningErrorStylefreeWidth}`
+      return `${classes.warningErrorStyle}`
     }
     let baseStyle = `${classes.modelInputStyle}`
     if (!readOnly) {

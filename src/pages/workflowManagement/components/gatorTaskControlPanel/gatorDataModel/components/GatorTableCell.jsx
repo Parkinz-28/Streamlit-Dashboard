@@ -34,7 +34,7 @@ const styles = {
     width: "100%",
   }),
   tableColumnCell: css({
-    width: "100%"
+    width: "inherit",
   }),
   tableCellPublished: css({
     display: "flex",
@@ -51,7 +51,7 @@ const styles = {
     background: theme.colors.warning_20,
   }),
   bindingBtnStyle: css({
-    width:27,
+    minWidth: 32,
     textDecoration: "none",
     height: 33,
     display: "flex",
@@ -60,7 +60,6 @@ const styles = {
     paddingLeft: 11,
     fontSize: "large",
     flex: "auto",
-    paddingRight: 23,
   }),
   bindingBtnWhenPublish: css({
     textDecoration: "none",
@@ -75,12 +74,12 @@ const styles = {
   }),
   bindingStyle: css({
     alignItems:"center",
-    width:"calc(100% - 38px)",
+    flex: "1 1 auto",
+    minWidth: "15px",
     textDecoration: "none",
     fontSize: "small",
     textAlign: "-webkit-right",
     display: "flex",
-    paddingTop: "1px",
     justifyContent: "right",
   }),
   bindingStyleWhenPublish: css({
@@ -116,7 +115,6 @@ function GatorTableCell({
   nodeType, 
   pulledStatus,
   readOnly,
-  freeWidth,
 }) {
 
   const { t } = useTranslation();
@@ -389,7 +387,6 @@ function GatorTableCell({
         nodeType={nodeType}
         pulledStatus={pulledStatus}
         handleBinidngBtnClick={handleBinidngBtnClick} 
-        freeWidth={freeWidth}
       />
     );
   }
@@ -437,5 +434,4 @@ GatorTableCell.propTypes = {
   nodeType: PropTypes.string,
   pulledStatus: PropTypes.string,
   readOnly: PropTypes.bool,
-  freeWidth: PropTypes.bool
 };
