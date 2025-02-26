@@ -221,7 +221,6 @@ const styles = {
     "& .HvBaseDropdown-header": {
       border: "none",
       height: "31px",
-      borderLeft: `1px solid ${theme.colors.atmo4}`,
     },
   }),
   dropDownWithIcon: css({
@@ -564,7 +563,7 @@ const styles = {
     },
   }),
   modelInputStyle: css({
-    width: 150,
+    width: 177,
     marginLeft: 0,
     paddingBottom: 3,
     height: 30,
@@ -848,6 +847,12 @@ const styles = {
   tooltipMaxHeight: css({
     maxHeight: "200px"
   }),
+  // dropDownBindingButtonbtn: css({
+  //   borderLeft: `1px solid ${theme.colors.atmo4}`,
+  //   height: "32px",
+  //   minWidth: "32px",
+  //   margin: "-10px"
+  // }),
   outputSectionCheckbox: css({
     display: 'flex',
     justifyContent: 'end',
