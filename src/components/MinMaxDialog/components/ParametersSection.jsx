@@ -38,7 +38,7 @@ function ParametersSection({ taskInstances, defaultParamsList, updateSelectedPar
   const currentWorkSpaceId = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.workSpaceId);
 
   // this flag we are using to decide whether to display input parameters (in addition to output parameters) or not
-  const showInputParameters = useSelector((state) => state.workspaceStore.canvas.selectedNode.additional_configuration?.isDisplayInputParameter);;
+  const showInputParameters = useSelector((state) => state.workspaceStore.canvas.selectedNode.additional_configuration?.isDisplayInputParameter);
   // this flag we are using to remove the complex and string value type parameters
   const onlyNumberParametersAllowed = useSelector((state) => state.workspaceStore.canvas.selectedNode.additional_configuration?.onlyNumberParametersAllowed);
   // this flag we are using to disable all parameter checkboxes

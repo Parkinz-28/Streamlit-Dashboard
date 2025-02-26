@@ -74,7 +74,8 @@ function CalculateButton(props) {
     numberOfFiles,
     isCanvasLocked,
     isArresterTask,
-    additionalConfigurationDetails
+    additionalConfigurationDetails,
+    updatedNodeStatus
   } = useCalculateButton(props);
 
   const styles = {
@@ -148,10 +149,10 @@ function CalculateButton(props) {
   : [])
 ]
 
-  const checkedForDisable = (isArresterTask && (executionStatus === "" || executionStatus === taskExecutionStatus.NotSaved)) || props.hasFormulaErrors || calculateClicked;
-  const copyedCheck = checkedForDisable ||  (executionStatus === taskExecutionStatus.CopiedNotSaved && copiedNodeCurrentStatus === taskExecutionStatus.Uninitialized);
-  const executionStatusCheck = copyedCheck || executionStatus === taskExecutionStatus.Uninitialized || executionStatus === taskExecutionStatus.PreparationNeeded;
-  const checkAllStatus = executionStatusCheck ||numberOfFiles === 0;
+  const checkedForDisable = (isArresterTask && (updatedNodeStatus === "" || updatedNodeStatus === taskExecutionStatus.NotSaved)) || props.hasFormulaErrors || calculateClicked;
+  const copyedCheck = checkedForDisable ||  (updatedNodeStatus === taskExecutionStatus.CopiedNotSaved && copiedNodeCurrentStatus === taskExecutionStatus.Uninitialized);
+  const executionStatusCheck = copyedCheck || updatedNodeStatus === taskExecutionStatus.Uninitialized || updatedNodeStatus === taskExecutionStatus.PreparationNeeded;
+  const checkAllStatus = executionStatusCheck || numberOfFiles === 0;
 
   return (
     <>

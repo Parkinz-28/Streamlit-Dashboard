@@ -136,7 +136,7 @@ function ComputingTaskControlPanelView(props) {
   const isCurrentNodeFailed = statusEqualityCheck(nodeStatus, taskExecutionStatus.Failed);
   const isCurrentNodeSuccess = statusEqualityCheck(nodeStatus, taskExecutionStatus.Success);
   const ifRenderVectorGeneratorButton =additionalConfigurationDetails?.isVectorGeneratorRequired;
-  const isSearchParamRequired = !additionalConfigurationDetails?.isSearchParmetersNotRequired
+  const isSearchParamRequired = !additionalConfigurationDetails?.isSearchParmetersNotRequired;
   const isAutoBindButtonVisible =
         !additionalConfigurationDetails?.autoBindingNotSupported &&
         !isCanvasLocked &&
