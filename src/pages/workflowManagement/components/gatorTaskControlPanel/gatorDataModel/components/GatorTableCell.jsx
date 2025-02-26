@@ -84,6 +84,7 @@ const styles = {
     justifyContent: "right",
   }),
   bindingStyleWhenPublish: css({
+    color: theme.colors.secondary,
     alignItems:"center",
     textDecoration: "none",
     fontSize: "small",
