@@ -312,7 +312,7 @@ const styles = {
   }),
   tableContainer: css({
     maxHeight: 360,
-    paddingBottom: 8,
+    paddingBottom: 6,
   }),
   tableBorder:css({
     borderLeft: `1px solid ${theme.colors.atmo3}`,

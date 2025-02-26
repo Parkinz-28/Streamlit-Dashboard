@@ -187,7 +187,7 @@ const useArresterTable = (props) => {
       await dispatch(setGenerateArresterData(Arrester_Table?.data));
       dispatch(setToggleTableArresterWindow(true));
     } catch (error) {
-      displayErrorSnackBar(response?.data?.error)
+      displayErrorSnackBar(error?.message);
     }
   }
 

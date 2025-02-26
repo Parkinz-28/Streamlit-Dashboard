@@ -6,7 +6,7 @@ import {
   HvTooltip,
   HvTypography,
 } from "@hitachivantara/uikit-react-core";
-import { OUTPUT, EMPTY_VAL, MODEL_KEYS, CONTROL_PANEL_ID, MIN_CHAR_OUTPUT_LIMIT_DMT } from "@core/constants";
+import { OUTPUT, EMPTY_VAL, MODEL_KEYS, CONTROL_PANEL_ID, MIN_CHAR_OUTPUT_LIMIT_DMT, VALUE } from "@core/constants";
 import { useSelector } from "react-redux";
 import PropTypes from "prop-types";
 
@@ -43,7 +43,7 @@ const ParameterOutputDisplay = (props) => {
   // propertyKey : it is a key of property object and using it to display the value fron in jsonb object
   const renderHvOutputData = (propertyKey) => {
     const value = handleOutputValues(initOutputValue?.[parameterKey]?.[propertyKey]);
-    const inputClasses = `${ styling.outputProperty} ${value === EMPTY_VAL ? styling.fontItalicStyle : ""} ${propertyKey !== 'value' ? styling.defaultInputBoxWidth : ""}`;
+    const inputClasses = `${ styling.outputProperty} ${value === EMPTY_VAL ? styling.fontItalicStyle : ""} ${propertyKey !== VALUE ? styling.defaultInputBoxWidth : ""}`;
     const output = (
       value?.length > MIN_CHAR_OUTPUT_LIMIT_DMT ? (
         <HvTypography className={styling.tooltipStyle}>
