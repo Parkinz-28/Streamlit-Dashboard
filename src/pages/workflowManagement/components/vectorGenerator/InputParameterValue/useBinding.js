@@ -89,7 +89,7 @@ const useBinding = (props) => {
     };
 
     const closingBindingPopup = (parameterValue) => {
-        const aliaseData = resolve(parameterValue);
+        const aliaseData = getAliasesData(parameterValue, props.inputMetaData);
         const result = getNodes()?.find((data) => {
             return data?.id == aliaseData?.sourceNodeId;
         });
