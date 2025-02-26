@@ -192,7 +192,7 @@ const TaskNode = (props) => {
       backgroundColor: theme.colors.primary,
     }),
     inputBorder: css({
-      border: `1px solid${theme.colors.secondary_60}`,
+      border: `1px solid ${theme.colors.secondary_60}`,
     }),
     borderNone: css({
       border: "none",
@@ -288,7 +288,6 @@ const TaskNode = (props) => {
   const classes = styles;
   let reactFlowInstance = workSpaceSliceInfo;
   let className = "";
-
   switch (true) {
     case nodeStatus === taskExecutionStatus.Uninitialized:
       className = `${classes.uninitializedStyle} ${props?.data?.id === taskInstanceId ? classes.selectedExecutedMinMaxNode : ""

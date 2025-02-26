@@ -9,7 +9,6 @@ import {
   HvDropDownMenu,
   HvGrid,
   HvBannerContent,
-  HvTimeAgo,
   theme,
   HvBadge
 } from "@hitachivantara/uikit-react-core";
@@ -33,6 +32,7 @@ import { AccessData } from '@core/controlAccessIds';
 import useControlPermissionService from '@core/controls/useControlPermissionService';
 import { css } from "@emotion/css";
 import WorkspaceBanner from '@components/workspaceBanner/WorkspaceBanner';
+import TimeAgo from '@components/timeAgo/TimeAgo';
 
 const styles = {
   appBorder: css({
@@ -589,11 +589,7 @@ const WorkspaceHeaderView = (props) => {
                  <HvTypographyWrapper {...AccessData.lastSavedInfo} className={classes.autoSavedText} id= "last-saved-info">
                     <span className={classes.lastSavedText}>{`${t("WorkSpace.LastSaved")}`}</span>
                     <span className={classes.formatTimeSentenceCase}>
-                      <HvTimeAgo
-                        justText={true}
-                        locale="en"
-                        timestamp={new Date(autoUpdateTime)?.getTime() ?? null}
-                      />
+                      <TimeAgo justText timestamp={autoUpdateTime} />
                       </span>
                  </HvTypographyWrapper> }
                 </>

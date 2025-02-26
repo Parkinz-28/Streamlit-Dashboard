@@ -1,6 +1,6 @@
 import React from "react";
 import {
-    HvLoading, HvDialogContent, HvTypography, HvTimeAgo,
+    HvLoading, HvDialogContent, HvTypography,
     HvTag,
     theme,
     HvAccordion,
@@ -23,6 +23,7 @@ import {
     APPROVED,
 } from "@core/constants";
 import useHistoryDialog from "../useHistoryDialog";
+import TimeAgo from "@components/timeAgo/TimeAgo";
 
 const CanvasHistoryView = (props) => {
     const styling = styles;
@@ -39,7 +40,7 @@ const CanvasHistoryView = (props) => {
         const isDuplicateProject = canvas?.metadata?.from === DUPLICATEPROJECT;
         return (
             <HvTypography className={isDuplicateProject ? styling.timeStyleNoUser : styling.timeStyle} variant="vizTextDisabled">
-                <HvTimeAgo className={styling.timeStamp} timestamp={new Date(canvasDate).getTime()} id={id} />
+                <TimeAgo className={styling.timeStamp} timestamp={canvasDate} id={id} />
             </HvTypography>
         );
     };
