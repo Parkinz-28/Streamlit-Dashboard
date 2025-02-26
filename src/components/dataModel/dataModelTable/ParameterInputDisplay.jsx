@@ -178,12 +178,10 @@ function ParameterInputDisplay(props) {
               ? styling.opacityClass
               : ""
               } ${!bindingButtonPermission ? styling.inputCursorIconStyle : ''}`}
-            startIcon={
-              <img alt="" 
-                src={ICONS.BIND}
-                onClick={() => {
-                  handleBinidngBtnClick(parameterDetails);
-                }}
+              startIcon={<img alt="" src={ICONS.BIND} 
+              onClick={() => {
+                handleBinidngBtnClick(parameterDetails);
+              }}
               />
             } 
             icon        
