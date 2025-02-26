@@ -179,8 +179,7 @@ function ParameterInputDisplay(props) {
               : ""
               } ${!bindingButtonPermission ? styling.inputCursorIconStyle : ''}`}
             startIcon={
-              <img 
-                alt="" 
+              <img alt="" 
                 src={ICONS.BIND}
                 onClick={() => {
                   handleBinidngBtnClick(parameterDetails);
@@ -345,12 +344,11 @@ function ParameterInputDisplay(props) {
             cursor: currentExecutingStatus ?  'not-allowed' : ''
           }}
           variant="primaryGhost"
-          startIcon={ <img
-            alt=""
-            src={
-               ICONS.VECTORGENERATED
-            }              
-          />}
+          startIcon={ 
+            <img alt=""
+              src={ICONS.VECTORGENERATED}              
+            />
+          }
         ></HvButtonWrapper>
         <HvTooltip
           containerId={CONTROL_PANEL_ID}
