@@ -51,7 +51,7 @@ const useFilter = () => {
 	*	showing date Popper
 	*/
 	const visibilityFilterClick = (event) => {
-		if (showPoppers.date) {
+		if (showPoppers.visibility) {
 			showFilter(event, null)
 			setShowPoppers({ ...initialPoppersState, visibility: false })
 		} else {
