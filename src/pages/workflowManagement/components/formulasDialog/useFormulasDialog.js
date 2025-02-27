@@ -615,8 +615,8 @@ const useFormulasDialog = (props) => {
     const isNameSplitLessThanOrEqual2 = Name.split(stringSplitRegex).length <= 2;
     const isPreviousValueKey = (isPreviousValueNull || isPreviousValueSplitLessThan2) && isNameSplitLessThanOrEqual2;
 
-    const previousValueSplitFilteredGreaterThan2 = previousValue[key] && previousValue[key].split(stringSplitRegex).filter((e) => e !== "").length > 2;
-    const isPreviousValueSplitFiltered = foundValues && previousValueSplitFilteredGreaterThan2;
+    const previousValueSplitLengthValid = previousValue[key] && previousValue[key].split(stringSplitRegex).filter((e) => e !== "").length >= 2;   //Checking if the length of the previous value is greater than equal to 2
+    const isPreviousValueSplitFiltered = foundValues && previousValueSplitLengthValid;
 
     if (!foundValues) {
       const tempExpressionData = previousValue[key] && previousValue[key].split(stringSplitRegex);

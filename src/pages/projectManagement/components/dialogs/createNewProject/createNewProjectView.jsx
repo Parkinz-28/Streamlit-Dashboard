@@ -166,9 +166,10 @@ const styles = {
     gap: "8px",
     paddingTop: "8px !important",
   }),
-  parentGridStyle1: css({
+  gridItemStyle: css({
     maxHeight: "95%",
     display: "flex",
+    marginLeft: "3px !important",
     gap: "8px",
     paddingTop: "20px !important",
   }),
@@ -509,7 +510,7 @@ function CreateNewProject(props) {
             item
             md={12}
             className={
-              index === 0 ? styling.parentGridStyle1 : styling.parentGridStyle
+              index === 0 ? styling.gridItemStyle : styling.parentGridStyle
             }
           >
            <HvGrid

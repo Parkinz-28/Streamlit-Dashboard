@@ -14,7 +14,8 @@ const createEmptyFakeParameter = (originalParameter, coalasceParametersBy) => {
       originalParameter.displayName,
       coalasceParametersBy
     ),
-    order: originalParameter?.order
+    order: originalParameter?.order,
+    description: originalParameter?.description
   };
 };
 

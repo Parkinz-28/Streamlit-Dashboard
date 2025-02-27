@@ -1,10 +1,11 @@
-import { HvButton, HvDialog, HvDialogActions, HvDialogContent, HvDialogTitle, HvTypography, HvTimeAgo, theme } from '@hitachivantara/uikit-react-core';
+import { HvButton, HvDialog, HvDialogActions, HvDialogContent, HvDialogTitle, HvTypography, theme } from '@hitachivantara/uikit-react-core';
 import { css } from '@emotion/css';
 import { ICONS } from '@assets/icons/icons';
 import { isWorkSpaceOutdated, setOutdatePopup } from '@pages/workflowManagement/components/store/workspaceSlice';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { useDispatch, useSelector } from 'react-redux';
+import TimeAgo from '@components/timeAgo/TimeAgo';
 
 const styles ={
   dialogPaper: css({
@@ -77,7 +78,7 @@ const OutdatedCanvasPopup = (props) => {
             <HvTypography classes={{ root: classes.usedByName }}>{workspaceChangesDoneBy?.given_name + " " + workspaceChangesDoneBy?.family_name}</HvTypography>
             <HvTypography classes={{root: classes.timestampStyling}}>
               {t("OutDated.LAST_SAVED")}
-              <HvTimeAgo timestamp={new Date(workspaceChangesDoneBy?.lastupdated_at).getTime()} justText={true} classes={{ root: classes.timestampStyling }}/>
+              <TimeAgo timestamp={workspaceChangesDoneBy?.lastupdated_at} justText={true} classes={{ root: classes.timestampStyling }}/>
             </HvTypography>
           </a>
         </HvDialogContent>

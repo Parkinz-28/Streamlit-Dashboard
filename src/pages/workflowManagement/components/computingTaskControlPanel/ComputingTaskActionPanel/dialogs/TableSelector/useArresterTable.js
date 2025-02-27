@@ -91,7 +91,6 @@ const useArresterTable = (props) => {
   const insertValueToggle = useSelector((store) => store.arresterTableStore.insertValueToggle);
   const toggleTableArresterWindow = useSelector((store) => store.arresterTableStore.toggleTableArresterWindow);
   const generateArresterData = useSelector((store) => store.arresterTableStore.generateArresterData);
-  const additionalConfiguration = useSelector((state) => !!state?.workspaceStore?.canvas?.selectedNode?.additional_configuration?.configurationType);  
   const arresterTaskDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.additional_configuration?.arresterConfiguration)
   const taskInstanceId = searchParams?.get(ID);
   let parameters = processObjectToArray(arrestInputJSON);
@@ -188,7 +187,7 @@ const useArresterTable = (props) => {
       await dispatch(setGenerateArresterData(Arrester_Table?.data));
       dispatch(setToggleTableArresterWindow(true));
     } catch (error) {
-      displayErrorSnackBar(response?.data?.error)
+      displayErrorSnackBar(error?.message);
     }
   }
 
@@ -512,7 +511,6 @@ const useArresterTable = (props) => {
     generateArresterData,
     isCanvasLocked,
     arresterTaskDetails,
-    additionalConfiguration
   };
 };
 export default useArresterTable;

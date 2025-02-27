@@ -45,7 +45,7 @@ const useCalculateButton = (props) => {
   const updatedNodeStatus = useSelector((state) => state.workspaceStore.nodeStatusObject?.[taskInstanceId]);
   const additionalConfigurationDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.additional_configuration);
   const isArresterTask = useSelector((state) => !!state.workspaceStore.canvas.selectedNode.additional_configuration?.arresterConfiguration);
-  
+
   useEffect(() => {
     setExecutionStatus(updatedNodeStatus)
     if (updatedNodeStatus == taskExecutionStatus.Queued
@@ -157,8 +157,24 @@ const useCalculateButton = (props) => {
   };
 
   return {
-    calculateClicked, handleCancelRunningExecution, handleCalculate, calculating, executionStatus, onDownloadClick, isDownloadDialogOpened, closeDownload, selectOption, isAssetDialogOpened, closeAsset, enableInputControlPanel,
-    numberOfFiles, taskId, isCanvasLocked, isArresterTask, additionalConfigurationDetails
+    calculateClicked,
+    handleCancelRunningExecution,
+    handleCalculate,
+    calculating,
+    executionStatus,
+    onDownloadClick,
+    isDownloadDialogOpened,
+    closeDownload,
+    selectOption,
+    isAssetDialogOpened,
+    closeAsset,
+    enableInputControlPanel,
+    numberOfFiles,
+    taskId,
+    isCanvasLocked,
+    isArresterTask,
+    additionalConfigurationDetails,
+    updatedNodeStatus
   };
 };
 

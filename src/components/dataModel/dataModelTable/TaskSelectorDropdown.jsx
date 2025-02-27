@@ -4,7 +4,7 @@ import TaskControlIcon from "../TaskControlIcon/TaskControlIcon";
 import { useSelector, useDispatch } from "react-redux"
 import { ICONS } from "@assets/icons/icons";
 import { updatedBindingValueInControlPanel, validateBindingValueInControlPanel } from "@pages/workflowManagement/components/store/workspaceSlice";
-import { SOURCENODEID, BINDING } from "@core/constants";
+import { SOURCENODEID, BINDING, VALUE } from "@core/constants";
 import metaDataService from "@core/utilities/metaDataService";
 import { HvButton } from "@hitachivantara/uikit-react-core";
 import useHandleTaskNodeBindNavigation from "./useHandleTaskNodeBindNavigation";
@@ -42,7 +42,7 @@ function TaskSelectorDropdown({nodeSelectorFilter, parameterKey, groupKey, param
         // this usually happens on blue nodes where the selected source has been deleted.
         // in such cases we want to trigger validtion for this param immediately, so that the undefined source error is seen in UI
         if (selectedNodeId && !data.nodeOptions.find(option => option.node_id === selectedNodeId)) {
-          dispatch(validateBindingValueInControlPanel({ groupKey, parameterKey, valueKey: 'value' }));
+          dispatch(validateBindingValueInControlPanel({ groupKey, parameterKey, valueKey: VALUE }));
         }
       }
     },

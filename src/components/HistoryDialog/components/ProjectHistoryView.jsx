@@ -1,6 +1,6 @@
 import React from "react";
 import {
-    HvLoading, HvDialogContent, HvTypography, HvTimeAgo
+    HvLoading, HvDialogContent, HvTypography,
 } from "@hitachivantara/uikit-react-core";
 import { styles } from './styles';
 import { ICONS } from "@assets/icons/icons";
@@ -21,6 +21,7 @@ import VisibilityHistoryView from "./VisibilityHistoryView";
 import ApprovalVisibilityHistoryView from "./ApprovalVisibilityHistoryView";
 import { useTranslation } from "react-i18next";
 import useHistoryDialog from "../useHistoryDialog";
+import TimeAgo from "@components/timeAgo/TimeAgo";
 
 const ProjectHistoryView = (props) => {
     const styling = styles;
@@ -51,7 +52,7 @@ const ProjectHistoryView = (props) => {
                                 {audit.changed_by?.given_name}  {audit.changed_by?.family_name}
                             </HvTypography>
                             <HvTypography className={styling.projectHistoryTimeStyle} variant="vizTextDisabled" >
-                                <HvTimeAgo className={styling.timeStamp} timestamp={new Date(auditDate).getTime()} id={"audit-action-" + index + "-timestamp"} />
+                                <TimeAgo className={styling.timeStamp} timestamp={auditDate} id={"audit-action-" + index + "-timestamp"} />
                             </HvTypography>
                             {audit.action == MEMBER_LEFT && <HvTypography className={styling.projectHistoryStateStyle}>
                                 {t("Projects.MemberLeft")}

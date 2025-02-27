@@ -192,7 +192,7 @@ const TaskNode = (props) => {
       backgroundColor: theme.colors.primary,
     }),
     inputBorder: css({
-      border: `1px solid${theme.colors.secondary_60}`,
+      border: `1px solid ${theme.colors.secondary_60}`,
     }),
     borderNone: css({
       border: "none",
