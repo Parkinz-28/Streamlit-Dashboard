@@ -77,9 +77,8 @@ const useFormulaVariable = (props) => {
       }
       return variable;
     });
-    props.setVariablesList([...updatedList]);
+    props.setVariablesList([...updatedList]);    
     props.resetIconDisplay();
-    props.resetParameterValues();
   };
 
   const updateAliasesList = (aliasesData, deleteKey = false) => {
