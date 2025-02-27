@@ -1,4 +1,4 @@
-import { NODES, PROPS, currentSharingParamkeys } from "@core/constants";
+import { NODES, PROPS, currentSharingParamkeys, VALUE  } from "@core/constants";
 import { pythonUtilityApiRequest } from "@core/services/authService/authConfig";
 import { useMsal } from "@azure/msal-react";
 import { useDispatch, useSelector } from "react-redux";
@@ -16,7 +16,7 @@ export const flattenJSON = (modelData,inputMetaData, initArresterData , isError)
   Object.entries(modelData).forEach(element => {
     const [key, value] = element;
     if (typeof value === 'object') {
-      if (value.hasOwnProperty('value')) {
+      if (value.hasOwnProperty(VALUE)) {
         if (value?.errors && value?.errors.length > 0) {
           isError = true;
           return;

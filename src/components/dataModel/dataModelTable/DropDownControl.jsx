@@ -9,7 +9,7 @@ import DataBindingControl from "../dataBinding/DataBindingControl";
 import useControlPermissionService from "@core/controls/useControlPermissionService";
 import metaDataService from "@core/utilities/metaDataService";
 import { hasAnEntry } from "@core/utilities/misc";
-import { EventType, TSEMODEL_KEYS } from "@core/constants";
+import { EventType, TSEMODEL_KEYS, VALUE } from "@core/constants";
 
 function DropDownControl(props) {
   const {
@@ -28,7 +28,7 @@ function DropDownControl(props) {
   const hasAccessPermission = getControlPermission(AccessData.inputPanelAccess.accessId);
   const inputMetaDataDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode?.InputMetadata);
   const { resolve } = metaDataService(inputMetaDataDetails);
-  const isBinding = selectedDropDownValue?.isBinding ?? false;
+  const isBinding = selectedDropDownValue?.isBinding && valueKey === VALUE;
   const selectedValue = isBinding ? resolve(selectedDropDownValue[valueKey]) : selectedDropDownValue[valueKey];
   const { NOT_APPLICABLE } = TSEMODEL_KEYS;
 
@@ -59,7 +59,7 @@ function DropDownControl(props) {
           rootList: styling.dropdownListContainerInner,
           container: styling.dropdownListContainerOuter,
         }}
-        className={isBinding && valueKey !== "guiunit" ? styling.bindedDropdown : ""}
+        className={isBinding ? styling.bindedDropdown : ""}
         value={selectedValue} 
         disablePortal={true}
         values={dropDownOptions?.map((option) => {

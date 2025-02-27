@@ -139,7 +139,6 @@ const styles = {
       },
     },
     "& .HvBaseInput-inputRoot:hover": {
-      border: `1px solid ${theme.colors.atmo4}`,
       height: "31px !important",
       marginTop: "0px !important",
       width: 100,
@@ -154,6 +153,7 @@ const styles = {
   modelInputStyle: css({
     width: "100% !important",
     marginLeft: 0,
+    marginRight:6,
     paddingBottom: 3,
     height: 30,
     paddingRight: 2,
@@ -194,7 +194,6 @@ const styles = {
       cursor: "default",
     },
     "&.editable .HvBaseInput-inputRoot:hover": {
-      border: `1px solid ${theme.colors.atmo4}`,
       width: "133px",
       cursor: "auto"
     },

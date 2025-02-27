@@ -9,12 +9,13 @@ import DataBindingControl from "../dataBinding/DataBindingControl";
 import useControlPermissionService from "@core/controls/useControlPermissionService";
 import metaDataService from "@core/utilities/metaDataService";
 import { convertToBoolean } from "@core/utilities/misc";
+import { VALUE } from "@core/constants";
 
 function CheckBoxControl(props) {
   const {
     groupKey,
     parameterKey,
-    checkBoxDisplay,
+    checkBoxPropertyKey,
     defaultValue,
     currentExecutingStatus,
     readOnly,
@@ -27,16 +28,16 @@ function CheckBoxControl(props) {
   const styling = styles;
   const inputMetaDataDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode?.InputMetadata);
   const { resolve } = metaDataService(inputMetaDataDetails);
-  const isBinding = defaultValue?.isBinding ?? false;
-  const resolvedValue = isBinding ? convertToBoolean(resolve(defaultValue?.[checkBoxDisplay])) : defaultValue?.[checkBoxDisplay];
+  const isBinding = defaultValue?.isBinding && checkBoxPropertyKey === VALUE;
+  const resolvedValue = isBinding ? convertToBoolean(resolve(defaultValue?.[checkBoxPropertyKey])) : defaultValue?.[checkBoxPropertyKey];
 
   const checkBoxChange = (value, eventType) => {
     dispatch(
       updateControlPanelValues({
         groupKey: groupKey,
         parameterKey: parameterKey,
-        valueKey: checkBoxDisplay,
-        updateKey: "value",
+        valueKey: checkBoxPropertyKey,
+        updateKey: VALUE,
         value: value,
         eventType: eventType,
       })
@@ -61,7 +62,7 @@ function CheckBoxControl(props) {
     <DataBindingControl
       groupKey={groupKey}
       parameterKey={parameterKey}
-      valueKey={checkBoxDisplay}
+      valueKey={checkBoxPropertyKey}
       keyPath=""
       selectedValue={defaultValue}
       readOnly={readOnly}
@@ -73,7 +74,7 @@ function CheckBoxControl(props) {
         {...AccessData.inputPanelAccess}
         accessType={AccessType.readOnly}
         andAccess={currentExecutingStatus || readOnly}
-        id={groupKey + parameterKey + checkBoxDisplay + "-checkbox"}
+        id={groupKey + parameterKey + checkBoxPropertyKey + "-checkbox"}
         indeterminate={showIndeterminate()}
         checked={showIndeterminate() ? false : resolvedValue}
         disabled={checkBoxEnable || !checkBoxPermission || isBinding}
@@ -89,7 +90,7 @@ function CheckBoxControl(props) {
 CheckBoxControl.propTypes = {
   groupKey: PropTypes.string,
   parameterKey: PropTypes.string,
-  checkBoxDisplay: PropTypes.string,
+  checkBoxPropertyKey: PropTypes.string,
   defaultValue: PropTypes.object,
   currentExecutingStatus: PropTypes.string,
   readOnly: PropTypes.bool,

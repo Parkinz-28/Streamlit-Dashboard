@@ -728,7 +728,7 @@ const styles = {
   bindingStyle: css({
     textDecoration: "none",
     paddingRight: "15px",
-    fontSize: "small",
+    fontSize: theme.fontSizes.base,
     textAlign: "-webkit-right",
     width: 150
   }),
