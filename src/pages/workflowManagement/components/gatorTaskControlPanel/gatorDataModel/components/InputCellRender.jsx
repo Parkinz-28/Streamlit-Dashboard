@@ -161,7 +161,6 @@ const styles = {
       backgroundColor: "none",
     },
     "& .HvBaseInput-input": {
-      height: "6px",
       textAlign: "right",
       marginLeft: 5,
       marginRight: 5,
