@@ -12,13 +12,12 @@ import { convertBindingValueToString, sourceNodeDetails } from "@core/utilities/
 import { getAliasesData } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
 import { useSearchParams } from 'react-router-dom';
 import { setSelectedNodeDetails } from "@pages/workflowManagement/components/store/workspaceSlice";
-import useConfirmationService from "@core/utilities/useConfirmationService";
 import { useSelector, useDispatch } from 'react-redux';
-import useSelectorRef from "@core/utilities/useSelectorRef";
 import EditDataBindingPopup from "@components/dataModel/dataBinding/EditDataBindingPopup";
 import { css } from '@emotion/css';
 import PropTypes from "prop-types";
 import BoundIcon from "@components/boundIcon/BoundIcon";
+import { requestAction } from "@core/utilities/blockableActions/blockableActionsService";
 
 const styles = {
   tooltipStyle: css({
@@ -83,13 +82,11 @@ function BindingCellRender({
 
   const classes = styles;
   const dispatch = useDispatch();
-  const { displayDefaultConfirmation } = useConfirmationService();
 
   const [, setSearchParams] = useSearchParams();
 
   const data = useSelector((state) => state.gatorStore.gatorDataValues ? state.gatorStore.gatorDataValues[cellKey] : null);
   const inputMetaDataDetails = useSelector((state) => state.gatorStore.InputMetadata);
-  const isAggregatorPanelDirtyRef = useSelectorRef((state) => state.gatorStore.IsAggreInputDirty);
   const workSpaceNodes = useSelector((state) => state.workspaceStore.canvas.workSpace.Nodes);
 
   const onEditBindingHandler = () => {
@@ -116,16 +113,10 @@ function BindingCellRender({
   };
 
   const handleBindValueNavigation = (e, item) => {
-      const selectedNodeData = sourceNodeDetails(item, workSpaceNodes, inputMetaDataDetails);
-
-      if (isAggregatorPanelDirtyRef.current) {
-          displayDefaultConfirmation({
-              message: "Global.AggregatorDirtyWarningMsg",
-              onSubmitCallBackFn: () => handleBindButtonNavigation(selectedNodeData)
-          });
-      } else {
-        handleBindButtonNavigation(selectedNodeData);
-      }
+    const selectedNodeData = sourceNodeDetails(item, workSpaceNodes, inputMetaDataDetails);
+    requestAction(() => {
+      handleBindButtonNavigation(selectedNodeData)
+    })
   };
 
   return (

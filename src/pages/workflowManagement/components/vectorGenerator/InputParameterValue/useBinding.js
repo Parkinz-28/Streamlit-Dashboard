@@ -89,9 +89,9 @@ const useBinding = (props) => {
     };
 
     const closingBindingPopup = (parameterValue) => {
-        const aliaseData = resolve(parameterValue);
+        const sourceNodeId = resolve(parameterValue, { resolveKey: SOURCENODEID })
         const result = getNodes()?.find((data) => {
-            return data?.id == aliaseData?.sourceNodeId;
+            return data?.id == sourceNodeId;
         });
         props.handleShowHideVectorGenerator(false)
         props.setIsFormDirty(false);
