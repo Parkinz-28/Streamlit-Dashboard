@@ -384,8 +384,7 @@ const Parameter = (props) => {
         {parameterDetails?.value?.ui_type === DROPDOWN &&
           (!isGenralInputs &&
           !isArresterTask &&
-          !paramValueKey &&
-          parameterDetails?.value?.options.length > 1 ? (
+          !paramValueKey ? (
             <div className={`${styling.singleDropDown} ${!hasAccessPermission ? styling.cursorInput : ''}`}>
               <DropDownControl
                 groupKey={groupKey}

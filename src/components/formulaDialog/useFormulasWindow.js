@@ -95,15 +95,11 @@ const useFormulasWindow = (props) => {
         errors: null,
       },
     ]);
-    resetParameterValues();
   };
 
   const addParameterClickHandler = () => {
-    const resettingAllExpressionValue = expressionList.map((expression) => {
-      return { ...expression, expressionValue: null, error: null }
-    })
     setExpressionList([
-      ...resettingAllExpressionValue,
+      ...expressionList,
       {
         id: (expressionList[expressionList?.length - 1]?.id || 0) + 1,
         expressionName: null,

@@ -87,7 +87,7 @@ const handleLeavePage = (e) => {
           };
         } else return { ...expression, [key]: value === "" ? null : value, expressionValue: null };
       }
-      return { ...expression, expressionValue: null };
+      return { ...expression};
     });
     props.setExpressionList([...updatedList]);
     props.resetIconDisplay();
