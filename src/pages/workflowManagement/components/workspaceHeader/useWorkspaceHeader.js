@@ -60,7 +60,7 @@ const useWorkspaceHeader = (props) => {
   );
 
   const { openPublishDialog, workSpaceId, allVersions, majorVersion, isCurrentVersionPublished, showVersionPopup } = useSelector(getWorkSpaceSaveInfo);
-  const workSpaceDetail = allVersions?.filter(v => parseFloat(v.version_num) === parseFloat(majorVersion))[0];
+  const workSpaceDetail = allVersions?.filter(v => v.version_num === majorVersion)[0];
   const isWorkSpaceInitialized = CURRENTSTATUS in (workSpaceDetail ?? {});
   const workSpaceNodes = getCanvasDetails?.reactFlowInstance?.getNodes?.() ?? [];
   const workspaceOutdated = useSelector((store) => store.workspaceStore.workspaceOutdated);
