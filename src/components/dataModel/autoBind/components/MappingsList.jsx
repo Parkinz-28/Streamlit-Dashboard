@@ -98,7 +98,7 @@ const MappingsList = ({ parametersLoading  }) => {
     return (<>
       <div className={sourceborderStyle}>
         <img className={classes.paraInputIcon} alt="" src={mapping?.source_type === INPUT ? ICONS.INPUTICON : ICONS.OUTPUTICON} />
-        <span data-automation-tag = {`parameter-display-name-${index+1}`} className={classes.mappingText}>{sourceParameter}</span>
+        <span data-automation-tag = {"parameters-display-name"} className={classes.mappingText}>{sourceParameter}</span>
       </div>
       <span className={classes.indicatorIcon}><img className={classes.arrowIcon} alt='' src={ICONS.RIGHTARROW} /></span>
       <div className={targetStyles.join(" ")}>
