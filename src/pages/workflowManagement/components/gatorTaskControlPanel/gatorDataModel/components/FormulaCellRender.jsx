@@ -27,7 +27,6 @@ const styles = {
     width: 100,
     marginRight: 5,
     marginLeft: 5,
-    fontSize: "12px",
     lineHeight: "16px",
     fontWeight: "bolder",
   }),

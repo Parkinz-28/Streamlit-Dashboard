@@ -36,7 +36,6 @@ const styles = {
   overflowTool: css({
     marginRight: 8,
     marginLeft: 5,
-    fontSize: "12px",
     lineHeight: "16px",
     fontWeight: "bolder",
   }),

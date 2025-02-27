@@ -1588,6 +1588,7 @@ const useWorkSpaceCanvas = () => {
                     }
                     else if(nodeId) {
                         displaySuccessSnackBar(t("SnackBar.taskDeleted"));
+                        setShowPaneContext(false);
                     }
                 })
                 .catch(() => {

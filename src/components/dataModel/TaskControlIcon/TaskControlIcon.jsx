@@ -26,7 +26,7 @@ const TaskControlIcon = ({ Status, label, type, disabledTask, id ,station}) => {
             textAlign:"center",
             border: `1px solid ${theme.colors.atmo3}`,
             borderRadius: 1,
-            marginTop: "9px",
+            marginTop: "2px",
             marginLeft: "2px",
             display: "flex",
             alignItems: "center",
@@ -45,7 +45,7 @@ const TaskControlIcon = ({ Status, label, type, disabledTask, id ,station}) => {
             display: "flex",
             height: "20px",
             borderLeft: `3px solid ${theme.colors.atmo2}`,
-            margin: "6px 0 0 3px"
+            margin: "0px 0 0 3px"
         }),
         // excutedNodeStatus
         blueNodeStyle: css({
@@ -53,7 +53,7 @@ const TaskControlIcon = ({ Status, label, type, disabledTask, id ,station}) => {
             display: "flex",
             height: "20px",
             borderLeft: `3px solid ${theme.colors.primary}`,
-            margin: "6px 0 0 3px"
+            margin: "2px 0 0 3px"
         }),
         disablingText: css({
             opacity: 0.4,
@@ -69,12 +69,11 @@ const TaskControlIcon = ({ Status, label, type, disabledTask, id ,station}) => {
             overflow: "auto",
         }),
         taskInputLabel: css({
-            padding: "6px 0px 5px 5px",
-            maxWidth:'280px'
+            maxWidth:'280px',
+            paddingLeft: "6px"
         }),
         inputIcon: css({
-            marginTop: '1px',
-            height: "20px"
+            height: "28px"
         }),
         lContainer:css({
             borderLeft: `3px solid ${theme.colors.atmo4}`,
@@ -93,7 +92,8 @@ const TaskControlIcon = ({ Status, label, type, disabledTask, id ,station}) => {
                 marginBottom: "5px"
         }),
         parentBox:css({
-           display: 'flex'
+           display: 'flex',
+           alignItems: "center"
         })
     };
     const classes = styles;

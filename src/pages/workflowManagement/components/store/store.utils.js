@@ -372,7 +372,7 @@ export const updateObjectValue = (object, newValue, path, inputMetaData, valueOb
     if (newValue === false && object?.value?.ui_type === TEXTBOX && isEnabled ) {
       delete object?.errors;
     }
-    if(path.toLowerCase().endsWith('value') && object !== undefined){
+    if(path.toLowerCase().endsWith(VALUE) && object !== undefined){
       let [paramKey, propertyKey] = object.path.split(".");
       delete updateObj[paramKey][propertyKey]?.errors;
     }

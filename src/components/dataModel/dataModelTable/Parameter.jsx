@@ -49,7 +49,7 @@ const ParameterCheckBoxControl = ({
   parameterDetails,
   groupKey,
   parameterKey,
-  checkBoxDisplay,
+  checkBoxPropertyKey,
   defaultValue,
   currentExecutingStatus,
   isEnabled,
@@ -70,7 +70,7 @@ const ParameterCheckBoxControl = ({
     <CheckBoxControl
       groupKey={groupKey}
       parameterKey={parameterKey}
-      checkBoxDisplay={checkBoxDisplay}
+      checkBoxPropertyKey={checkBoxPropertyKey}
       defaultValue={defaultValue}
       currentExecutingStatus={currentExecutingStatus}
       checkBoxEnable={!isEnabled}
@@ -121,6 +121,17 @@ ParameterDropDownControl.propTypes = {
   parameterDetails: PropTypes.object
 }
 
+ParameterCheckBoxControl.propTypes = {
+  parameterDetails:PropTypes.object,
+  groupKey: PropTypes.string ,
+  parameterKey: PropTypes.string,
+  checkBoxPropertyKey: PropTypes.string,
+  defaultValue: PropTypes.string,
+  currentExecutingStatus: PropTypes.string,
+  isEnabled: PropTypes.bool,
+  readOnly: PropTypes.bool,
+  styling: PropTypes.object
+}
 
 const ParameterToleranceInput = ({
   id,
@@ -202,9 +213,9 @@ const Parameter = (props) => {
     (state) => !!state.workspaceStore.canvas.selectedNode.additional_configuration?.arresterConfiguration 
   );
 
-  let checkBoxDisplay = `${parameterKey}cb`;
+  let checkBoxPropertyKey = `${parameterKey}cb`;
   if (parameterDetails[parameterKey] !== undefined) {
-    checkBoxDisplay = parameterKey;
+    checkBoxPropertyKey = parameterKey;
   }
 
   const datDisplay = Object.keys(parameterDetails)
@@ -296,16 +307,16 @@ const Parameter = (props) => {
           </ParameterTooltip>
         </div>
 
-        {parameterDetails[checkBoxDisplay]?.ui_type === "Checkbox" &&
+        {parameterDetails[checkBoxPropertyKey]?.ui_type === "Checkbox" &&
           (
             <ParameterCheckBoxControl
               parameterDetails={parameterDetails}
               groupKey={groupKey}
               parameterKey={parameterKey}
-              checkBoxDisplay={checkBoxDisplay}
+              checkBoxPropertyKey={checkBoxPropertyKey}
               defaultValue={initInputValues}
               currentExecutingStatus={currentExecutingStatus}
-              isEnabled={parameterDetails[checkBoxDisplay]?.isEnabled}
+              isEnabled={parameterDetails[checkBoxPropertyKey]?.isEnabled}
               readOnly={readOnly}
               styling={styling}
             />
@@ -317,7 +328,7 @@ const Parameter = (props) => {
               parameterDetails={parameterDetails}
               groupKey={groupKey}
               parameterKey={parameterKey}
-              checkBoxDisplay={"value"}
+              checkBoxPropertyKey={"value"}
               defaultValue={initInputValues}
               currentExecutingStatus={currentExecutingStatus}
               isEnabled={parameterDetails["value"]?.isEnabled}
