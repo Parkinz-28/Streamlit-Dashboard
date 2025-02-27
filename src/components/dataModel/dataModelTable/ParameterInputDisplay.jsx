@@ -179,13 +179,12 @@ function ParameterInputDisplay(props) {
               : ""
               } ${!bindingButtonPermission ? styling.inputCursorIconStyle : ''}`}
             startIcon={
-            <img 
-             alt="" 
-             src={ICONS.BIND} 
-             onClick={() => {
-              handleBinidngBtnClick(parameterDetails);
-             }}/>
-            }
+              <img alt="" 
+              src={ICONS.BIND} 
+              onClick={() => {
+                handleBinidngBtnClick(parameterDetails);
+              }}
+            />}
             icon        
             focusVisibleClassName={appStyles.bindingButtonShadowStyles}
           ></HvButtonWrapper>)
