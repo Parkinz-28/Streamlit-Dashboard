@@ -126,6 +126,7 @@ const styles = {
     border: 0,
   }),
   bindingBackground: css({
+    paddingRight:"22px",
     display: "flex",
     alignItems: "center",
     width: 209,
@@ -563,7 +564,7 @@ const styles = {
     },
   }),
   modelInputStyle: css({
-    width: 177,
+    width: 176,
     marginLeft: 0,
     paddingBottom: 3,
     height: 30,
@@ -727,7 +728,7 @@ const styles = {
   }),
   bindingStyle: css({
     textDecoration: "none",
-    paddingRight: "15px",
+    paddingRight: "8px",
     fontSize: theme.fontSizes.base,
     textAlign: "-webkit-right",
     width: 150
