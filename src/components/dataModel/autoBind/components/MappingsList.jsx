@@ -121,7 +121,7 @@ const MappingsList = ({ parametersLoading  }) => {
           .map((mapping, index) => {
              
             return (
-              <div data-automation-tag = {`parameter-row-${index+1}`} key={`mapping${mapping?.target_param_key_displayname}`} className={classes.flexDisplay}>
+              <div data-automation-tag = {"parameter-row"} key={`mapping${mapping?.target_param_key_displayname}`} className={classes.flexDisplay}>
                 {parameterView(mapping, index)} 
                 <HvButtonWrapper {...AccessData.autoBindAccess} accessType={AccessType.visibility} variant="secondaryGhost" icon className={classes.closeButton} onClick={() => { onDeleteParameterMapping(mapping); }} ><CloseXS data-automation-tag = "close-button" size="S"></CloseXS></HvButtonWrapper>
               </div>

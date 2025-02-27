@@ -93,7 +93,7 @@ const AutoBindView = (props) => {
           )}
         <HvDialogActions className={classes.action_Style}>
           <HvButton
-            id="cancel"
+            data-automation-tag = {"autobind-cancel-btn"}
             variant="secondaryGhost"
             onClick={() => {
               onCloseClickHandler();

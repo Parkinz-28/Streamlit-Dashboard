@@ -267,7 +267,7 @@ const ProjectMemberDialog = (props) => {
               icon
               onClick={() => onRemoveMemberClick(role)}
               className={classes.revokeButton}
-              id={`revoke-member-${index+1}`}
+              data-automation-tag = {"revoke-member"}
             >
               <CloseXS size="S"></CloseXS>
             </HvButton>

@@ -390,7 +390,7 @@ const SecondTableSelector = (props) => {
               <HvRadioWrapper {...AccessData.arresterTableAccess} accessType={AccessType.readOnly} andAccess = {isPublished}
                 name="arrest"
                 value={cellData.cell.row.original.index}
-                id="radio-btn-arrester"
+                data-automation-tag = {"radio-btn-arrester"}
                 onChange={(e) => {
                   if(hasAccess){
                     setCheckedIndex(cellData.cell.row.original.index);
