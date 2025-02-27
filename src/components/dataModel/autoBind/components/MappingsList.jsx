@@ -123,7 +123,7 @@ const MappingsList = ({ parametersLoading  }) => {
             return (
               <div data-automation-tag = {"parameter-row"} key={`mapping${mapping?.target_param_key_displayname}`} className={classes.flexDisplay}>
                 {parameterView(mapping, index)} 
-                <HvButtonWrapper {...AccessData.autoBindAccess} accessType={AccessType.visibility} variant="secondaryGhost" icon className={classes.closeButton} onClick={() => { onDeleteParameterMapping(mapping); }} ><CloseXS data-automation-tag = "close-button" size="S"></CloseXS></HvButtonWrapper>
+                <HvButtonWrapper {...AccessData.autoBindAccess} accessType={AccessType.visibility} variant="secondaryGhost" icon className={classes.closeButton} onClick={() => { onDeleteParameterMapping(mapping); }} ><CloseXS data-automation-tag = "delete-paramter-close-button" size="S"></CloseXS></HvButtonWrapper>
               </div>
             );
           })
