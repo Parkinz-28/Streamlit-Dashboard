@@ -4,7 +4,7 @@ import { Down } from "@hitachivantara/uikit-react-icons";
 import { Accordion, AccordionDetails, AccordionSummary } from "@mui/material";
 import Parameter from "./Parameter";
 import styles from "./styles";
-import { MODEL_KEYS, DELETED_SOURCE, CONTROL_PANEL_INPUT_CONTENT_ID, CONTROL_PANEL_OUTPUT_CONTENT_ID } from "@core/constants";
+import { MODEL_KEYS, DELETED_SOURCE } from "@core/constants";
 import PropTypes from "prop-types";
 import { useTranslation } from "react-i18next";
 import OnScreenRenderer from "@components/onScreenRenderer/OnScreenRenderer";
@@ -13,7 +13,7 @@ import ParameterOutputDisplay from "./ParameterOutputDisplay";
 // with on screen rendering, not all parameters are rendered. The parameters are put into sets of 10 (for eg)
 // and then if that set is close to being visible in screen, then the whole set is rendered else not rendered.
 const NUMBER_OF_PARAMS_PER_RENDER_SET = 10;
-function Group({ isOutputGroup, groupKey, groupDetails, displayFormulaDialogWindow, initOutputValue }) {
+function Group({ isOutputGroup, groupKey, groupDetails, displayFormulaDialogWindow, initOutputValue, containerRef }) {
 
   const { t } = useTranslation();
   const styling = styles;
@@ -42,7 +42,7 @@ function Group({ isOutputGroup, groupKey, groupDetails, displayFormulaDialogWind
       <OnScreenRenderer
         itemHeight={32}
         itemCount={set.length}
-        rootElementId={isOutputGroup ? CONTROL_PANEL_OUTPUT_CONTENT_ID : CONTROL_PANEL_INPUT_CONTENT_ID}
+        rootElementRef={containerRef}
         buffer={150}
         key={`rendering-set-${set[0][0]}`}
         identifiers={set.map(([key]) => key).join(',')} // list of all param keys that belong to this set (so that we can find the placeholder for any given param)
@@ -113,7 +113,8 @@ Group.propTypes = {
   groupKey: PropTypes.string,
   groupDetails: PropTypes.object,
   displayFormulaDialogWindow: PropTypes.func,
-  initOutputValue: PropTypes.object
+  initOutputValue: PropTypes.object,
+  containerRef: PropTypes.object
 };
 
 export default React.memo(Group);

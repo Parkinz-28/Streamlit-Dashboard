@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useRef } from "react";
 import { useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useSelector } from "react-redux";
@@ -379,6 +379,7 @@ function ComputingTaskControlPanelView(props) {
   const { urlProjectId } = useParams();
   const getPrivilegesData = useSelector((appSlice) => appSlice.appPrivileges);
   const checkEditWorkSpacePriv = checkPrivileges(getPrivilegesData, ROLE_PRIVILEGES.EDIT_WORKSPACE, urlProjectId !== undefined ? parseInt(urlProjectId) : 0);
+  const inputContentRef = useRef(null);
 
   const checkNodeStatus = (nodeStatus === taskExecutionStatus.Uninitialized ||
     nodeStatus === taskExecutionStatus.NotSaved ||
@@ -551,13 +552,14 @@ function ComputingTaskControlPanelView(props) {
             </HvGrid>
           </HvGrid>)}
           </div>
-          <div id={CONTROL_PANEL_INPUT_CONTENT_ID}
+          <div id={CONTROL_PANEL_INPUT_CONTENT_ID} ref={inputContentRef}
             className={classes.inputOutputContent}
           >
             {!loadingInOut && !isLoading ? (
               <DataModelTable
                 displayFormulaDialogWindow={displayFormulaDialogWindow}
                 searchText={inputSearchText}
+                containerRef={inputContentRef}
               />
             ) : (
               <HvLoading className={classes.loader} />
@@ -576,9 +578,10 @@ function ComputingTaskControlPanelView(props) {
   };
 
   const renderControlPanelContent = () => {
-    if(loadingInOut) {
+    if (loadingInOut) {
       return <HvLoading className={classes.loader} />
     }
+
     if ((!!additionalConfigurationDetails?.arresterConfiguration  || additionalConfigurationDetails?.isAddParameterButton) && !isLoading && checkNodeStatus ) {
       return (
         <MmntArresterInitialButton

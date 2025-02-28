@@ -1,10 +1,10 @@
-import React, { useMemo } from "react";
+import React, { useMemo, useRef } from "react";
 import { useSelector } from "react-redux";
 import { useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { ICONS } from "@assets/icons/icons";
 import useCanvasLocked from "@customHooks/useCanvasLocked";
-import { ID } from "@core/constants";
+import { ID, CONTROL_PANEL_INPUT_CONTENT_ID } from "@core/constants";
 import HvButtonWrapper from "@core/controls/HvButtonWrapper";
 import { AccessType } from "@core/controlAccessIds";
 import { taskExecutionStatus } from "@core/enums";
@@ -25,6 +25,7 @@ const FileInputSection = () => {
   const { t } = useTranslation();
   const [searchParams] = useSearchParams();
   const { isCanvasLocked } = useCanvasLocked();
+  const inputContentRef = useRef(null);
 
   //declared all selector here
   const inDataModel = useSelector((store) => store.workspaceStore.canvas.selectedNode?.Input?.Input_jsonb);
@@ -80,8 +81,8 @@ const FileInputSection = () => {
       {!inDataModel && <HvLoading className={classes.loader} />}
       {
         inDataModel &&
-        <div className={classes.inputContainer}>
-          <DataModelTable />
+        <div className={classes.inputContainer} id={CONTROL_PANEL_INPUT_CONTENT_ID} ref={inputContentRef}>
+          <DataModelTable containerRef={inputContentRef} />
           {
             inDataModel.input?.in_files?.errors &&
             <HvTypography className={classes.noFileSelectedErrorMessage}>
