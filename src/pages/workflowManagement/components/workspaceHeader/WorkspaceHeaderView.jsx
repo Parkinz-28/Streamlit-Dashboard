@@ -137,7 +137,7 @@ const styles = {
   }),
   versionDropRootList: css({
     marginRight:"8px",
-    maxWidth: 260,
+    width:"fit-content",
     minWidth: 250,
     "& .HvBaseDropdown-rootDisabled": {
       marginBottom: 5
@@ -145,11 +145,10 @@ const styles = {
   }),
   versionDropDownRoot: css({
     height: "32px",
-    maxWidth: 245
   }),
   versionDropDownLabel: css({
     float: "left",
-    margin: "4px 5px 5px 0"
+    margin: "5px 4px 4px 4px"
   }),
   versionIcons: css({
     float: "right",
