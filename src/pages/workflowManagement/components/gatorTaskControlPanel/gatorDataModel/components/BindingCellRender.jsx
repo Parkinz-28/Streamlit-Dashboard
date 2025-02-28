@@ -101,7 +101,7 @@ function BindingCellRender({
     let outPut;
     const aliaseData = getAliasesData(item?.value, inputMetaDataDetails);
     outPut = convertBindingValueToString(aliaseData?.sourceValue);
-    if(typeof outPut==BOOLEAN){ return outPut?.toString();}
+    if(typeof outPut===BOOLEAN){ return outPut.toString();}
     return outPut;
   };
 
