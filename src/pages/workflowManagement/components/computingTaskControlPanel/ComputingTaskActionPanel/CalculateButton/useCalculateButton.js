@@ -26,7 +26,6 @@ const useCalculateButton = (props) => {
   const [updateWorkSpace] = useMutation(REQUEST_CANCELLATION);
   const [NewCalculation] = useMutation(SAVE_DRAFT_NEW_CALCULATION);
   const [calculating, setCalculating] = useState(false);
-  const [executionStatus, setExecutionStatus] = useState(props?.executionStatus);
   const [isDownloadDialogOpened, setIsDownloadDialogOpened] = useState(false);
   const [selectOption, setSelectOption] = useState("");
   const [isAssetDialogOpened, setIsAssetDialogOpened] = useState(false);
@@ -42,25 +41,24 @@ const useCalculateButton = (props) => {
   const expandParamLabel = searchParams?.get(EXPAND);
   const historyParamId = searchParams?.get(HISTORY);
   const { handlePanelResponseData } = useDataProcessing();
-  const updatedNodeStatus = useSelector((state) => state.workspaceStore.nodeStatusObject?.[taskInstanceId]);
+  const nodeStatus = useSelector((state) => state.workspaceStore.nodeStatusObject?.[taskInstanceId]);
   const additionalConfigurationDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.additional_configuration);
   const isArresterTask = useSelector((state) => !!state.workspaceStore.canvas.selectedNode.additional_configuration?.arresterConfiguration);
 
   useEffect(() => {
-    setExecutionStatus(updatedNodeStatus)
-    if (updatedNodeStatus == taskExecutionStatus.Queued
-      || updatedNodeStatus == taskExecutionStatus.Calculating
-      || updatedNodeStatus == taskExecutionStatus.Initiated) {
+    if (nodeStatus == taskExecutionStatus.Queued
+      || nodeStatus == taskExecutionStatus.Calculating
+      || nodeStatus == taskExecutionStatus.Initiated) {
       setCalculating(true);
     } else {
       setCalculating(false);
     }
-    if (updatedNodeStatus === taskExecutionStatus.Success || updatedNodeStatus === taskExecutionStatus.Failed) {
+    if (nodeStatus === taskExecutionStatus.Success || nodeStatus === taskExecutionStatus.Failed) {
       props.setNewCalculateButtonVisible(true);
     } else {
       props.setNewCalculateButtonVisible(false);
     }
-  }, [updatedNodeStatus])
+  }, [nodeStatus])
 
   useEffect(() => {
     if (isInputsHasAnyValidationErrors) {
@@ -161,7 +159,6 @@ const useCalculateButton = (props) => {
     handleCancelRunningExecution,
     handleCalculate,
     calculating,
-    executionStatus,
     onDownloadClick,
     isDownloadDialogOpened,
     closeDownload,
@@ -174,7 +171,7 @@ const useCalculateButton = (props) => {
     isCanvasLocked,
     isArresterTask,
     additionalConfigurationDetails,
-    updatedNodeStatus
+    nodeStatus
   };
 };
 

@@ -52,7 +52,6 @@ const getDefaultSelectedNode = () => ({
       LIPL: {},
     },
   },
-  nodeStatus: "",
   OutputToggle: false,
   PreviousOutput: {},
   OutputCopy: {},
@@ -546,9 +545,6 @@ export const workspaceSlice = createSlice({
         state.canvas.selectedNode.Input.initOutputValue = state.canvas.selectedNode.OutputCopy;
       }
     },
-    setNodeExecutionStatus: (state, action) => {
-      state.canvas.selectedNode.nodeStatus = action.payload;
-    },
     updateVectorDetailsInInput: (state, action) => {
       const { initValues, inputMetaData } = action.payload;
         state.canvas.selectedNode.Input.initInputValues = initValues;
@@ -704,7 +700,6 @@ export const {
   updateSelectedNodeInputDetails,
   updateArresterTableData,
   updateToggleView,
-  setNodeExecutionStatus,
   updateVectorDetailsInInput,
   addingNodeToWorkspace,
   setInitialNodesData,

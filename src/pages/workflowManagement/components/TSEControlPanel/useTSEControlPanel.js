@@ -11,7 +11,7 @@ import { GET_TASK_DETAILS } from "@core/services/dataService/workSpace/queries";
 import { cleanInput } from "@core/utilities/clearInput";
 import { setPropValue } from "@core/utilities/dataModelUtilities";
 import { openProjectHistoryDialog, setOpenTaskHistoryView, setHistoryTitle, setTaskComponentName } from "@components/HistoryDialog/store/projectHistorySlice";
-import { updateSelectedNodeInputDetails, updateTaskDetails, resetSelectedNode, setNodeExecutionStatus, initiateCalculation,updateNodeStatusObject, resetCalculationTrigger, controlPanelClose, setSelectedNodeDetails, setControlPanelDirty} from "@pages/workflowManagement/components/store/workspaceSlice";
+import { updateSelectedNodeInputDetails, updateTaskDetails, resetSelectedNode, initiateCalculation,updateNodeStatusObject, resetCalculationTrigger, controlPanelClose, setSelectedNodeDetails, setControlPanelDirty} from "@pages/workflowManagement/components/store/workspaceSlice";
 import useCanvasLocked from "@customHooks/useCanvasLocked";
 import { requestAction } from "@core/utilities/blockableActions/blockableActionsService";
 
@@ -114,7 +114,12 @@ const useTSETaskControlPanel = (props) => {
       setTaskDescription(res?.data?.get_task_instance_data?.[0]?.task?.description)
       handlePanelResponseData(res, null);
       setIsEdit(res?.data?.get_task_instance_data[0]?.current_status === MARK_SUCCESS)
-      dispatch(setNodeExecutionStatus(res?.data?.get_task_instance_data[0]?.current_status));
+      dispatch(
+        updateNodeStatusObject({
+          id: taskInstanceId,
+          status: res?.data?.get_task_instance_data[0]?.current_status,
+        })
+      );
     }).catch((err) => {
       if(err){
         setIsLoading(false);
@@ -229,8 +234,7 @@ const useTSETaskControlPanel = (props) => {
         }
       })
       setIsCalculating(false);
-      setIsEdit(res?.data?.get_task_instance_data[0]?.current_status === MARK_SUCCESS )
-      dispatch(setNodeExecutionStatus(res?.data?.get_task_instance_data[0]?.current_status));
+      setIsEdit(res?.data?.get_task_instance_data[0]?.current_status === MARK_SUCCESS)
       dispatch(
         updateNodeStatusObject({
           id: taskInstanceId,
