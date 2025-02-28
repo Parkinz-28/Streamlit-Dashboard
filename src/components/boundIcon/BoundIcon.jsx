@@ -49,7 +49,7 @@ function BoundIcon({ value, inputMetadata, hideTooltip, tooltipContainerId }) {
     let paramPath = aliaseData?.sourcePath || aliaseData?.name || aliaseData?.path;
 
     if (isSourceNodeDeleted(value)) {
-      nodeName = t("ControlPanel.DeletedSource");
+      nodeName = t("ControlPanel.SourceNotFound");
     } else if (isSourceParamDeleted(value)) {
       paramPath = t("ControlPanel.DeletedParameter");
     }

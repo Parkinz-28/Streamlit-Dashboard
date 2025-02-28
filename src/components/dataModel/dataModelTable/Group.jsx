@@ -25,7 +25,7 @@ function Group({ isOutputGroup, groupKey, groupDetails, displayFormulaDialogWind
   }, [groupDetails]);
 
   const isSourceDeleted = groupDetails?.displayName === DELETED_SOURCE;
-  const displayName = isSourceDeleted ? t("ControlPanel.DeletedSource") : groupDetails?.displayName;
+  const displayName = isSourceDeleted ? t("ControlPanel.SourceNotFound") : groupDetails?.displayName;
 
   // split the group's parameters into sets of 10 (or any number)
   // these sets will be rendered together, or skipped from rendering, based on how close the set is to the visible screen.
