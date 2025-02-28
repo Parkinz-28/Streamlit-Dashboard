@@ -414,8 +414,7 @@
     "SaveDraft": "Save draft?",
     "DiscardChanges": "Discard changes?",
     "Confirmation": "Confirmation",
-    "DeletedParameter": "Deleted Parameter",
-    "DeletedSource":"Deleted Source"
+    "DeletedParameter": "Deleted Parameter"
   },
   "GatorModel": {
     "NoTableData": "No table data",

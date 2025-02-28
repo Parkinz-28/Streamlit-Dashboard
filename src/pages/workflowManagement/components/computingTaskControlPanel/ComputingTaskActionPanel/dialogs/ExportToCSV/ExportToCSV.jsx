@@ -175,7 +175,7 @@ const ExportToCSV = (props) => {
 
   const getDisplayName = (name) => {
     const isSourceDeleted = name === DELETED_SOURCE;
-    return isSourceDeleted ? t("ControlPanel.DeletedSource") : name;
+    return isSourceDeleted ? t("ControlPanel.SourceNotFound") : name;
   }
   const getValesFromObject = (group) => {
     const values = Object.values(group)
