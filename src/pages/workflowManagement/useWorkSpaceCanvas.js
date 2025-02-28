@@ -286,6 +286,7 @@ const useWorkSpaceCanvas = () => {
         if (cancelled > 0 && isTaskUpgradeInProgress) {
           displayErrorSnackBar(t("SnackBar.NodeUpgradesCancelled"));
           dispatch(setIsTaskUpgradeInProgress(false));
+          getWorkspaceDetailsApi();
         } else if (queued > 0 || in_progress > 0) {
           dispatch(setIsTaskUpgradeInProgress(true));
           dispatch(setBatchUpgradeProgress(`${success ?? 0}/${total_count}`));

@@ -67,11 +67,7 @@ const useWorkspaceHeader = (props) => {
   const isPublished = useSelector((state) => state.workspaceStore.isPublished);
   const [studyShortNameIntegratorUpgrade,setStudyShortNameIntegratorUpgrade] = useState([]);   //defining study names from which the Integrator Upgrade is available
 
-  const [cancelRequest] = useMutation(CANCEL_BATCH_REQUEST,{
-    onCompleted:(res) => {
-      props.getWorkspaceDetailsApi();
-    }
-  });
+  const [cancelRequest] = useMutation(CANCEL_BATCH_REQUEST);
 
   const [addNewIntegrators] = useMutation(ADD_NEW_INTEGRATORS,{
     onCompleted:() => {
@@ -454,7 +450,8 @@ const useWorkspaceHeader = (props) => {
     isTaskUpgradeInProgress,
     bannerAction,
     batchUpgradeProgress,
-    studyShortNameIntegratorUpgrade
+    studyShortNameIntegratorUpgrade,
+
   };
 }
 export default useWorkspaceHeader;
