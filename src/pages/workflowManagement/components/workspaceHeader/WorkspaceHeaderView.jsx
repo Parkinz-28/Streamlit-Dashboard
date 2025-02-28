@@ -137,7 +137,7 @@ const styles = {
   }),
   versionDropRootList: css({
     marginRight:"8px",
-    maxWidth: 260,
+    maxWidth: 290,
     minWidth: 250,
     "& .HvBaseDropdown-rootDisabled": {
       marginBottom: 5
