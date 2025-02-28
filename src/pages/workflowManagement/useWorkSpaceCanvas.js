@@ -821,7 +821,9 @@ const useWorkSpaceCanvas = () => {
         removeAllSelection();
         requestAction(() => {
             sessionStorage.removeItem(CONTEXT_CLICKED_FLAG);
-            dispatch(resetSelectedNode());
+            if(node.id !== nodeDetails?.id){
+                dispatch(resetSelectedNode());
+            }
             dispatch(setSelectedNodeDetails(node));
             dispatch(setArresterError(false));
 
