@@ -16,9 +16,9 @@ import useCanvasLocked from '@customHooks/useCanvasLocked';
 const styles ={
   buttonsWrapper: css({
     display: "flex",
-    width: "98%",
+    width: "100%",
+    height: "100%",
     justifyContent: "center",
-    marginRight: "10px",
     alignItems: "center",
     flexFlow: "column",
   }),
@@ -30,7 +30,7 @@ const styles ={
     marginRight: 8,
   }),
   warningMsgStyle: css({
-    paddingTop: 20
+    paddingTop: 5
   }),
 };
 

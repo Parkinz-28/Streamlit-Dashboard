@@ -222,6 +222,15 @@ const styles = {
     "& .HvBaseDropdown-header": {
       border: "none",
       height: "31px",
+      borderLeft: `1px solid ${theme.colors.atmo4}`,
+    },
+  }),
+  inputDropDown: css({
+    width: 209,
+    "& .HvBaseDropdown-header": {
+      border: "none",
+      height: "31px",
+      width:"177px"
     },
   }),
   dropDownWithIcon: css({
