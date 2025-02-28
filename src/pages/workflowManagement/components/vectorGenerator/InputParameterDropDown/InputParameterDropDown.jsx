@@ -49,7 +49,7 @@ const InputParameterDropDown = (props) => {
   return (
     <HvDropdown
       placeholder="Select Parameter"
-      height={148}
+      maxHeight={"148px"}
       showSearch={true}
       singleSelectionToggle={false}
       hasTooltips
