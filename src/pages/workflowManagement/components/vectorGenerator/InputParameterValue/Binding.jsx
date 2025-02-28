@@ -22,7 +22,7 @@ const styles = {
   bindingIconStyles:css({
     minWidth: 30,
     height: "32px",
-    marginRight: "6px",
+    marginRight: "-2px",
     marginLeft: "-4px",
   }),
   publishedStyle:css({

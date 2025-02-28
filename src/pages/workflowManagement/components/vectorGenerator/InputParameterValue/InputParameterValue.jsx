@@ -177,8 +177,8 @@ const InputParameterValue = (props) => {
                 height: 32,
                 marginTop: 0,
                 width: 90,
-                background: `${isBinding ? theme.colors.neutral_20 : "" 
-                  }`,
+                border: "none",
+                background: theme.colors.neutral_20,
               }}
               
               value={displayValue === null ? EMPTY_VAL  : displayValue}
