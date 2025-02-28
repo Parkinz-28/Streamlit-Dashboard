@@ -6,7 +6,7 @@ import {
   HvOverflowTooltip,
 } from "@hitachivantara/uikit-react-core";
 import {
-  CONTROL_PANEL_ID,BOOLEAN
+  CONTROL_PANEL_ID, BOOLEAN
 } from "@core/constants";
 import { convertBindingValueToString, sourceNodeDetails } from "@core/utilities/misc";
 import { getAliasesData } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
@@ -101,7 +101,7 @@ function BindingCellRender({
     let outPut;
     const aliaseData = getAliasesData(item?.value, inputMetaDataDetails);
     outPut = convertBindingValueToString(aliaseData?.sourceValue);
-    if(typeof outPut===BOOLEAN){ return outPut.toString();}
+    if (typeof outPut === BOOLEAN) { return outPut.toString(); }
     return outPut;
   };
 
