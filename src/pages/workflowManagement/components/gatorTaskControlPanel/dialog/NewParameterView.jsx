@@ -115,11 +115,6 @@ const styles ={
     marginLeft: "10px"
     
   }),
-  themeContainer: css({
-   marginLeft:"25px",
-   marginRight:"25px"
-    
-  }),
   failIconStyle: css({
     color: theme.colors.brand
   }),
@@ -183,7 +178,7 @@ const NewParameterView = (props) => {
       </HvDialogTitle>
       
       <form onSubmit={handleSubmit(onSubmit)} mode="onBlur" >
-      <HvDialogContent className={classes.themeContainer}>
+      <HvDialogContent>
       <Controller
             name="name"
             control={control}

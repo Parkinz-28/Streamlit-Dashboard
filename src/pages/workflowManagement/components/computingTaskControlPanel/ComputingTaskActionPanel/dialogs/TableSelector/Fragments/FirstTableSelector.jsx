@@ -41,9 +41,6 @@ const styles = {
     border: `1px solid ${theme.colors.secondary}`,
     width: "117px"
   }),
-  IconStyle: css({
-    margin: "0px 5px",
-  }),
   displayFirstTable: css({
     display: "flex",
     flexDirection: "column",
@@ -267,7 +264,6 @@ const FirstTableSelector = (props) => {
               src={
                 ICONS.AUTOBIND
               }
-              className={styling.IconStyle}
             />
           }
         >

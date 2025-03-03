@@ -168,7 +168,7 @@ const styles = {
   }),
   currentSharingButtonStyles: css({
     position: "relative",
-    height: 34,
+    height: 32,
     display: 'flex',
     marginTop: 19,
     border: `1px solid ${theme.colors.secondary}`,
@@ -268,6 +268,12 @@ const styles = {
   },
   "& .HvPagination-pageInfo":{
     height: 35
+  },
+  "& .HvTypography-body":{
+    textAlign: "center"
+  },
+  "& .HvBaseDropdown-arrowContainer": {
+    top: -2
   }
   }),
   inputroot: css({
