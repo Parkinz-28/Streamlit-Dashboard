@@ -104,8 +104,8 @@ const OutdatedContextUpdate = (props) => {
   };
   return (
     <>
-      {!isPublished && isCanvasLocked  && !isViewerRole && 
-            <HvDialog
+      { isCanvasLocked && 
+         <HvDialog
             open={openOutdatedContextPopup}
             className={`${classes.dialogPopUp} ${!isEyeCanvasPublished && classes.closeButton}`}
             onClose={closeContextPopup}
@@ -298,7 +298,7 @@ const OutdatedContextUpdate = (props) => {
                 </>
               </HvDialogActions>
             ) : <></>}
-          </HvDialog>
+        </HvDialog>
       }
 
     </>
