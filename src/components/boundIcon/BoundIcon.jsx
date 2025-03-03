@@ -70,7 +70,7 @@ function BoundIcon({ value, inputMetadata, hideTooltip, tooltipContainerId }) {
             <HvTypography className={styling.tooltipStyle} dangerouslySetInnerHTML={{ __html: (replaceNulltoItalic(tooltipText())) }} />
           }
         >
-          <img style={{maxWidth:"none"}} alt="binded-value" src={icon} />
+          <img alt="binded-value" src={icon} />
         </HvTooltip>
   );
 
