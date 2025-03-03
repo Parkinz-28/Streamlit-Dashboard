@@ -644,6 +644,8 @@ export const workspaceSlice = createSlice({
     },
     resetNodeStatusObject: (state) => {
       state.nodeStatusObject = {};
+    },
+    resetNodeMetaStatus: (state) => {
       state.nodeMetaStatus = {};
     },
     setBatchUpgradeProgress:(state,action) => {
@@ -724,6 +726,7 @@ export const {
   setPossibleSources,
   updateNodeStatusObject,
   resetNodeStatusObject,
+  resetNodeMetaStatus,
   setIsTaskUpgradeInProgress,
   setOutdatePopup,
   isWorkSpaceOutdated,
