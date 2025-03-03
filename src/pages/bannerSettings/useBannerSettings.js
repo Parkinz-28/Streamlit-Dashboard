@@ -23,15 +23,15 @@ const useBannerSettings = () => {
     startTime: "startTime",
     endTime: "endTime",
     endDate: "endDate"
-  }
+  };
   const dispatch = useDispatch();
-  const Navigate = useNavigate();
+  const navigate = useNavigate();
   const { displaySuccessSnackBar, displayErrorSnackBar } = useSnackBarService();
   const { displayCannotSaveConfirmation } = useConfirmationService();
 
   const [getBannerDetails, { loading: loadingDetails }] = useLazyQuery(GET_BANNER, { fetchPolicy: 'no-cache' });
   const [getBannerType, { loading: loadingType }] = useLazyQuery(GET_BANNER_TYPE, { fetchPolicy: 'no-cache' });
-  const [updatedBanner, setUpdatedBanner] = useState({})
+  const [updatedBanner, setUpdatedBanner] = useState({});
   const [updatedTypes, setUpdatedTypes] = useState([]);
 
   const [bannerSetting] = useMutation(UPDATE_BANNER_SETTINGS);
@@ -39,20 +39,19 @@ const useBannerSettings = () => {
   const loading = loadingDetails && loadingType;
 
   const blocker = useBlocker(
-    ({currentLocation, nextLocation}) =>
+    ({ currentLocation, nextLocation }) =>
       isBannerDirty && currentLocation.pathname !== nextLocation.pathname
   );
 
   useEffect(() => {
     getBannerDetailsOutput();
-    function onKeyDownInput(event) {
+    const onKeyDownInput = (event) => {
       if (event.key === ENTER) {
         event.preventDefault();
       }
     };
-    document.addEventListener("keydown", onKeyDownInput)
-    return () => { document.removeEventListener("keydown", onKeyDownInput) };
-
+    document.addEventListener("keydown", onKeyDownInput);
+    return () => { document.removeEventListener("keydown", onKeyDownInput); };
   }, []);
 
   useEffect(() => {
@@ -68,107 +67,96 @@ const useBannerSettings = () => {
     if (blocker.state === "blocked") {
       displayCannotSaveConfirmation({
         titleId: t("ControlPanel.DiscardChanges"),
-        message: t("Global.DirtyWarningMsg"), onSubmitCallBackFn: handleDiscardConfirmation,
-        onCloseCallBackFn: () => { blocker.reset() }
-      })
+        message: t("Global.DirtyWarningMsg"),
+        onSubmitCallBackFn: handleDiscardConfirmation,
+        onCloseCallBackFn: () => { blocker.reset(); }
+      });
     }
   }, [blocker.state]);
 
   useEffect(() => {
     return () => {
-      // do clean up dispatches here
       dispatch(setBannerPageDirty(false));
-    } 
-  }, [])
+    };
+  }, []);
 
-  // function to check for dirty and display popup when user tries to refresh page
   const handleLeavePage = (e) => {
-    let confirmationMessage = t("VectorGeneratoreDirtyWarningMsg");
+    const confirmationMessage = t("VectorGeneratoreDirtyWarningMsg");
     e.returnValue = confirmationMessage;
     return confirmationMessage;
   };
 
-  const getBannerDetailsOutput = () => {
-    let object;
-    getBannerDetails().then((res) => {
-      const resp = res?.data?.banner[0]
-      const endDate = resp?.end_date ?? new Date(new Date().setDate(new Date().getDate() + 3));
-      const startDate = resp?.start_date ?? convertYYYMMDDFormat(new Date());
-      object = {
-        "bannerText": resp?.banner_text,
-        "bannerActivate": resp?.is_active,
-        "type": BANNER_VARIENT_MAP[resp?.banner_type] || resp?.banner_type.toLowerCase(),
-        "startDate": new Date(startDate),
-        "endDate": new Date(endDate),
-        "startTime": formatEndTime(resp?.start_time),
-        "endTime": formatEndTime(resp?.end_time)
+  const getBannerDetailsOutput = async () => {
+    const res = await getBannerDetails();
+    const resp = res?.data?.banner[0];
+    const endDate = resp?.end_date ?? new Date(new Date().setDate(new Date().getDate() + 3));
+    const startDate = resp?.start_date ?? convertYYYMMDDFormat(new Date());
+    const object = {
+      bannerText: resp?.banner_text,
+      bannerActivate: resp?.is_active,
+      type: BANNER_VARIENT_MAP[resp?.banner_type] || resp?.banner_type.toLowerCase(),
+      startDate: new Date(startDate),
+      endDate: new Date(endDate),
+      startTime: formatEndTime(resp?.start_time),
+      endTime: formatEndTime(resp?.end_time)
+    };
+    setUpdatedBanner(object);
+    setValue(controlerName.inputName, object.bannerText !== '', { shouldValidate: true });
+    setValue(controlerName.startTime, object.startTime, { shouldValidate: false });
+    setValue(controlerName.endTime, object.endTime, { shouldValidate: false });
+
+    const value = await getBannerType();
+    const respTypes = value?.data?.banner_type.map(data => {
+      const varient = BANNER_VARIENT_MAP[data.type] || data.type.toLowerCase();
+      return {
+        label: data?.type,
+        value: varient,
+        selected: varient === object?.type.toLowerCase()
       };
-      setUpdatedBanner(object);
-      setValue(controlerName.inputName, object.bannerText !== '', {
-        shouldValidate: true,
-      })
-      setValue(controlerName.startTime, object.startTime, {
-        shouldValidate: false,
-      })
-      setValue(controlerName.endTime, object.endTime, {
-        shouldValidate: false,
-      })
-      getBannerType().then((value) => {
-        const resp = value?.data?.banner_type.map(data => {
-          const varient = BANNER_VARIENT_MAP[data.type] || data.type.toLowerCase();
-          return {
-            "label": data?.type,
-            "value": varient,
-            "selected": varient == object?.type.toLowerCase()
-          }
-        });
-        setUpdatedTypes(resp);
-      });
-    })
-  }
-  /**
-   * validation msg 
-   */
-  let schemaDetails = {
+    });
+    setUpdatedTypes(respTypes);
+  };
+
+  const schemaDetails = {
     inputName: yup.string().required(t("BannerSettings.EnterBannerText")).max(280, t("BannerSettings.BannerTextMsg")).trim().test(t("BannerSettings.BannerText"), t("BannerSettings.EnterBannerText"), () => {
       return updatedBanner.bannerText !== "";
     }),
     startDate: yup.date().test(t("BannerSettings.CompareDate"), t("BannerSettings.StartDateErrorMsg"), (value) => {
-      value = value ?? updatedBanner.startDate
+      value = value ?? updatedBanner.startDate;
       const updatedStartDate = `${convertYYYMMDDFormat(value)}`;
       const updatedEndDate = `${convertYYYMMDDFormat(updatedBanner.endDate)}`;
       const startTime = `${convertTime(watch(controlerName.startTime))}`;
       const endTime = `${convertTime(watch(controlerName.endTime))}`;
       if (updatedStartDate <= updatedEndDate) {
         clearErrors(controlerName.endDate);
-      };
+      }
       if (startTime < endTime) {
         clearErrors(controlerName.startTime);
         clearErrors(controlerName.endTime);
-      };
+      }
       return updatedStartDate <= updatedEndDate;
-    }).test(t("BannerSettings.CompareDate"), t("BannerSettings.currentStartDate"),()=>{
+    }).test(t("BannerSettings.CompareDate"), t("BannerSettings.currentStartDate"), () => {
       const updatedStartTime = `${convertYYYMMDDFormat(updatedBanner?.startDate)}`;
-      const getCurrentDateTime = `${convertYYYMMDDFormat(new Date())}`
+      const getCurrentDateTime = `${convertYYYMMDDFormat(new Date())}`;
       return updatedStartTime >= getCurrentDateTime;
     }),
     endDate: yup.date().test(t("ComparesDate"), t("BannerSettings.EndDateErrorMsg"), (value) => {
-      value = value ?? updatedBanner.endDate
+      value = value ?? updatedBanner.endDate;
       const updatedStartDate = `${convertYYYMMDDFormat(watch(controlerName?.startDate) ?? updatedBanner.startDate)}`;
       const updatedEndDate = `${convertYYYMMDDFormat(value)}`;
       const startTime = `${convertYYYMMDDFormat(watch(controlerName?.startDate) ?? updatedBanner.startDate)}${convertTime(watch(controlerName.startTime))}`;
-      const endTime = `${convertYYYMMDDFormat(watch(controlerName?.endDate) ?? updatedBanner.endDate)}${convertTime(watch(controlerName.endTime))}`
+      const endTime = `${convertYYYMMDDFormat(watch(controlerName?.endDate) ?? updatedBanner.endDate)}${convertTime(watch(controlerName.endTime))}`;
       if (updatedStartDate <= updatedEndDate) {
         clearErrors(controlerName.startDate);
-      };
+      }
       if (startTime < endTime) {
         clearErrors(controlerName.startTime);
         clearErrors(controlerName.endTime);
-      };
+      }
       return updatedStartDate <= updatedEndDate;
-    }).test(t("CompDate"), t("BannerSettings.currentEndDate"),()=>{
+    }).test(t("CompDate"), t("BannerSettings.currentEndDate"), () => {
       const updatedEndTime = `${convertYYYMMDDFormat(watch(controlerName?.endDate) ?? updatedBanner?.endDate)}`;
-       const getCurrentDateTime = `${convertYYYMMDDFormat(new Date())}`
+      const getCurrentDateTime = `${convertYYYMMDDFormat(new Date())}`;
       return updatedEndTime >= getCurrentDateTime;
     }),
     startTime: yup.object().shape({
@@ -184,8 +172,7 @@ const useBannerSettings = () => {
       seconds: yup.number().required()
     }).test(t("BannerSettings.EndTimeTest"), t("BannerSettings.EndTimeValidationMsg"), (value) => {
       return isValidTime(updatedBanner.startTime, value);
-    }
-    )
+    })
   };
 
   const isValidTime = (startTime, endTime) => {
@@ -198,6 +185,7 @@ const useBannerSettings = () => {
     }
     return updatedEndTime > updatedStartTime;
   };
+
   const schema = yup.object().shape(schemaDetails);
   const {
     handleSubmit,
@@ -210,52 +198,40 @@ const useBannerSettings = () => {
     resolver: yupResolver(schema),
   });
 
-  /**
-   * function to submit banner setting page
-   */
-  const onSubmit = (e) => {
+  const onSubmit = async (e) => {
     if (!updatedBanner.bannerActivate) {
       e?.preventDefault();
     }
-    let getBannerResponse;
     dispatch(setBannerPageDirty(false));
-    const getType = Object.keys(BANNER_VARIENT_MAP).find(key => ((BANNER_VARIENT_MAP[key] === updatedBanner.type)));
+    const getType = Object.keys(BANNER_VARIENT_MAP).find(key => (BANNER_VARIENT_MAP[key] === updatedBanner.type));
 
-    getBannerResponse = bannerSetting({
-      variables: {
-        endDate: convertYYYMMDDFormat(updatedBanner.endDate),
-        startDate: convertYYYMMDDFormat(updatedBanner.startDate),
-        activeBanner: updatedBanner.bannerActivate,
-        bannerText: updatedBanner.bannerText,
-        endTime: `${updatedBanner?.endTime?.hours}:${updatedBanner?.endTime?.minutes}:${updatedBanner?.endTime?.seconds}`,
-        startTime: `${updatedBanner?.startTime?.hours}:${updatedBanner?.startTime?.minutes}:${updatedBanner?.startTime?.seconds}`,
-        type: getType || updatedBanner.type.charAt(0).toUpperCase() + updatedBanner.type.slice(1)
-      }
+    try {
+      await bannerSetting({
+        variables: {
+          endDate: convertYYYMMDDFormat(updatedBanner.endDate),
+          startDate: convertYYYMMDDFormat(updatedBanner.startDate),
+          activeBanner: updatedBanner.bannerActivate,
+          bannerText: updatedBanner.bannerText,
+          endTime: `${updatedBanner?.endTime?.hours}:${updatedBanner?.endTime?.minutes}:${updatedBanner?.endTime?.seconds}`,
+          startTime: `${updatedBanner?.startTime?.hours}:${updatedBanner?.startTime?.minutes}:${updatedBanner?.startTime?.seconds}`,
+          type: getType || updatedBanner.type.charAt(0).toUpperCase() + updatedBanner.type.slice(1)
+        }
+      });
+      navigate(`/${ROUTECONSTANT.PROJECT}`);
+      displaySuccessSnackBar(t("SnackBar.SettingsSaved"));
+    } catch (error) {
+      displayErrorSnackBar(t("SnackBar.ErrorMsgBanner"));
     }
-    );
-    getBannerResponse?.then(
-      (res) => {
-        Navigate(`/${ROUTECONSTANT.PROJECT}`);
-        displaySuccessSnackBar(t("SnackBar.SettingsSaved"));
-      }).catch((error) => {
-        displayErrorSnackBar(t("SnackBar.ErrorMsgBanner"));
-      })
   };
 
-  /**
-   *  function for type change 
-   */
   const handleTypeChange = (value) => {
     dispatch(setBannerPageDirty(true));
-    setUpdatedBanner(prevState => ({ ...prevState, ["type"]: BANNER_VARIENT_MAP[value] || value?.toLowerCase() }));
+    setUpdatedBanner(prevState => ({ ...prevState, type: BANNER_VARIENT_MAP[value] || value?.toLowerCase() }));
   };
 
-  /**
-   * toggle function for activate banner
-   */
   const handleSwitch = () => {
     dispatch(setBannerPageDirty(true));
-    setUpdatedBanner(prevState => ({ ...prevState, ["bannerActivate"]: !updatedBanner.bannerActivate }));
+    setUpdatedBanner(prevState => ({ ...prevState, bannerActivate: !updatedBanner.bannerActivate }));
     if (updatedBanner.bannerActivate === true) {
       clearErrors(controlerName.endDate);
       clearErrors(controlerName.startDate);
@@ -268,44 +244,47 @@ const useBannerSettings = () => {
   const bannerTextOnChange = (event) => {
     dispatch(setBannerPageDirty(true));
     const targetValue = event.target.value;
-    setUpdatedBanner(prevState => ({ ...prevState, ["bannerText"]: targetValue }));
+    setUpdatedBanner(prevState => ({ ...prevState, bannerText: targetValue }));
   };
 
-  /**
-   *function for date change 
-  */
   const datePickerChange = (date, name) => {
     dispatch(setBannerPageDirty(true));
     setUpdatedBanner(prevState => ({ ...prevState, [name]: new Date(date) }));
-    setValue(name, date, {
-      shouldValidate: true,
-    });
+    setValue(name, date, { shouldValidate: true });
   };
 
   const handleTimeChange = (time, name) => {
     dispatch(setBannerPageDirty(true));
-    setValue(name, time, {
-      shouldValidate: true,
-    });
+    setValue(name, time, { shouldValidate: true });
     setUpdatedBanner(prevState => ({ ...prevState, [name]: time }));
   };
 
   const inputBlur = (event, value) => {
     const targetValue = event?.target?.value;
-    setUpdatedBanner(prevState => ({ ...prevState, ["bannerText"]: targetValue }));
-    setValue(controlerName.inputName, value, {
-      shouldValidate: true,
-    });
+    setUpdatedBanner(prevState => ({ ...prevState, bannerText: targetValue }));
+    setValue(controlerName.inputName, value, { shouldValidate: true });
   };
 
   const handleDiscardConfirmation = () => {
     blocker.proceed();
-  }
+  };
 
   return {
-    updatedBanner, loading, updatedTypes, controlerName, handleTypeChange,
-    handleSwitch, handleTimeChange, inputBlur, onSubmit, handleSubmit, errors, bannerTextOnChange,
-    datePickerChange, control
-  }
-}
+    updatedBanner,
+    loading,
+    updatedTypes,
+    controlerName,
+    handleTypeChange,
+    handleSwitch,
+    handleTimeChange,
+    inputBlur,
+    onSubmit,
+    handleSubmit,
+    errors,
+    bannerTextOnChange,
+    datePickerChange,
+    control
+  };
+};
+
 export default useBannerSettings;

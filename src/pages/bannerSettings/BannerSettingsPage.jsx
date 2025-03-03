@@ -89,7 +89,7 @@ const BannerSettingsPage = (props) => {
       },
       "& .HvBaseInput-invalid": {
         "& .HvBaseInput-inputRoot": {
-         border: bannerActivate ? `1px solid ${theme.colors.negative}` : "unset",
+          border: bannerActivate ? `1px solid ${theme.colors.negative}` : "unset",
           "&:hover": {
             border: `1px solid ${theme.colors.negative}`,
           },
@@ -143,14 +143,14 @@ const BannerSettingsPage = (props) => {
       "& .HvBannerContent-message": {
         padding: "8px"
       },
-      "& .HvBannerActionContainer-iconContainer":{
+      "& .HvBannerActionContainer-iconContainer": {
         display: "none"
       }
     }),
     switchStyle: css({
       display: "flex",
       paddingBottom: "16px",
-      alignItems:"center",
+      alignItems: "center",
       "& .HvTypography-body": {
         padding: "7px 0px 7px 10px",
         lineHeight: "18px"
@@ -230,6 +230,9 @@ const BannerSettingsPage = (props) => {
     variantTestStyle: css({
       "& .HvTypography-body": {
         lineHeight: "21px !important"
+      },
+      "& .HvBannerContent-actionContainer": {
+        display: "none"
       }
     }),
     bannerContainer: css({
@@ -241,6 +244,27 @@ const BannerSettingsPage = (props) => {
   };
   const classes = styles;
 
+  const renderBannerContent = () => {
+    if (!bannerActivate) {
+      return (
+        <HvTypography id={"notActivated"} className={classes.notActivate}>
+          {t("BannerSettings.BannerNotActivated")}
+        </HvTypography>
+      );
+    }
+
+    return (
+      <HvBannerContent
+        id={"bannerContent"}
+        classes={{ root: classes.variantTestStyle }}
+        customIcon={updatedBanner.type === DEFAULT ? <Info /> : ""}
+        showIcon
+        content={bannerText}
+        variant={updatedBanner.type}
+      />
+    );
+  };
+
   return (
     <>
       {loading ? (
@@ -251,23 +275,27 @@ const BannerSettingsPage = (props) => {
             onSubmit={updatedBanner?.bannerActivate && handleSubmit(onSubmit)}
             mode="onBlur"
           >
-          <div id={"header-bar"} className={classes.headerBarContent}>
-            <HvTypography 
-              id={"active-banner"} 
-              variant="3xlTitle"
-              className={classes.tabTitle}
-            >
-              {t("Banner")}
-            </HvTypography> 
-            <HvButton
-              id={"Submit"}
-              type="submit"
-              onClick={updatedBanner?.bannerActivate === false && onSubmit}
-              variant="primary"
-            >
-              {t("Buttons.Save")}
-            </HvButton>
-          </div>  
+            <div id={"header-bar"} className={classes.headerBarContent}>
+              <HvTypography
+                id={"active-banner"}
+                variant="3xlTitle"
+                className={classes.tabTitle}
+              >
+                {t("Banner")}
+              </HvTypography>
+              <HvButton
+                id={"Submit"}
+                type="submit"
+                onClick={() => {
+                  if (updatedBanner?.bannerActivate === false) {
+                    return onSubmit();
+                  }
+                }}
+                variant="primary"
+              >
+                {t("Buttons.Save")}
+              </HvButton>
+            </div>
             <div id="studies-text" className={classes.bannerWindow}>
               <div className={classes.switchStyle}>
                 <HvSwitch
@@ -319,7 +347,7 @@ const BannerSettingsPage = (props) => {
                         id={"datePicker-first"}
                         label={t("BannerSettings.Start")}
                         className={`${classes.datePickerStyle} ${classes.startDateTimeStyle}`}
-                        calendarProps={{minimumDate: new Date()}}
+                        calendarProps={{ minimumDate: new Date(new Date().setHours(0, 0, 0, 0)) }}
                         endValue={updatedBanner.startDate}
                         disabled={!bannerActivate}
                         value={updatedBanner.startDate}
@@ -382,15 +410,7 @@ const BannerSettingsPage = (props) => {
               <div className={classes.previewStyle}>
                 <HvTypography id={"preview"} variant="label">{t("BannerSettings.Preview")}</HvTypography>
                 <div className={classes.bannerContentStyle}>
-                  {!bannerActivate ? <HvTypography id={"notActivated"} className={classes.notActivate}>{t("BannerSettings.BannerNotActivated")}</HvTypography> :
-                    <HvBannerContent
-                      id={"bannerContent"}
-                      classes={{ root: classes.variantTestStyle }}
-                      customIcon={updatedBanner.type === DEFAULT ? <Info /> : ""}
-                      showIcon
-                      content={bannerText}
-                      variant={updatedBanner.type}
-                    />}
+                  {renderBannerContent()}
                 </div>
               </div>
             </div>
