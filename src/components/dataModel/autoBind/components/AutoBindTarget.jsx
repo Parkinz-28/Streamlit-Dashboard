@@ -39,7 +39,7 @@ const AutoBindTarget = (props) => {
 
     return (<>
         <div className={classes.labelText}>
-            <HvTypography  className={classes.textItem} variant="highlight" id='source-label'>
+            <HvTypography  className={classes.textItem} variant="highlight" data-automation-tag ='target-label'>
                 {t("Global.Target")}
             </HvTypography>
         </div>

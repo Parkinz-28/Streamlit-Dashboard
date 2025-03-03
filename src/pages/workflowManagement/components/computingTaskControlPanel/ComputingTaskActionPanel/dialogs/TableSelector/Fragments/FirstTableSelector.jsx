@@ -274,7 +274,7 @@ const FirstTableSelector = (props) => {
         <>
           <div className={styling.displayItems}>
             <div className={styling.leftBase}>
-              <HvTypography id={`${item.displayName}-label`} className={styling.displayName}>
+              <HvTypography data-automation-tag = {"generalInputs-displayName"} className={styling.displayName}>
                 {item.displayName}
               </HvTypography>
             </div>
