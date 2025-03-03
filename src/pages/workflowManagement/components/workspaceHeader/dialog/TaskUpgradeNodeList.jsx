@@ -4,6 +4,7 @@ import {
   HvTypography,
   HvCheckBox,
   theme,
+  HvButton,
 } from "@hitachivantara/uikit-react-core";
 import { useTranslation } from "react-i18next";
 import { ICONS } from "@assets/icons/icons.js";
@@ -43,6 +44,10 @@ const TaskUpgradeNodeList = (props) => {
   const { t } = useTranslation();
   const styling = styles;
 
+  const openReleaseNotes = (url) => {
+    window.open(url,'_blank');
+  }
+
   const taskNodeIcon = (nodeType) => {
     switch (nodeType) {
       case AGGREGATOR[1]:
@@ -80,9 +85,9 @@ const TaskUpgradeNodeList = (props) => {
                   variant="label"
                   className={styling.releaseNoteStyle}
                 >
-                  <a href={task.release_notes} target="_blank">
+                  <HvButton variant="semantic" onClick={() => openReleaseNotes(task.release_notes)}>
                     {t("TaskUpgrade.ReleaseNote")}
-                  </a>
+                  </HvButton>
                 </HvTypography>
               )}
             </div>
