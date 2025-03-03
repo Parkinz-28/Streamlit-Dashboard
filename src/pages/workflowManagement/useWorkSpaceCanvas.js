@@ -1500,6 +1500,7 @@ const useWorkSpaceCanvas = () => {
         //deleting the node by context not multiselecting
         else if (contextNode && contextNode?.id && allSelectedNodes.length == 0) {
             deleteNodes(contextNode?.id);
+            setShowPaneContext(false);
         }
         setAllSelectedNodes([])
     };
@@ -1591,7 +1592,6 @@ const useWorkSpaceCanvas = () => {
                     }
                     else if(nodeId) {
                         displaySuccessSnackBar(t("SnackBar.taskDeleted"));
-                        setShowPaneContext(false);
                     }
                 })
                 .catch(() => {
