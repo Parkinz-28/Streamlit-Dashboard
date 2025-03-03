@@ -148,13 +148,16 @@ const useMinMaxDialog = (props) => {
    * @selectedInstances - it is array of selected task instance nodes
    */
   const onTaskInstanceChange = (selectedInstances, isUserChange = true) => {
-    setSelectedTaskInstances(selectedInstances);
+    // hv component allows user to select all the task instances even though some are disabled
+    // leading us to have to filter out the disabled task instances here. 
+    const filteredSelectedInstances = selectedInstances.filter(instance => !instance.isCircularRefNode && !instance.disabled);
+    setSelectedTaskInstances(filteredSelectedInstances);
     // if user changes the task instances then marking as dirty
     if (isUserChange) {
       setIsDirty(true);
     }
 
-    setValue("taskInstances", selectedInstances, { shouldValidate: true });
+    setValue("taskInstances", filteredSelectedInstances, { shouldValidate: true });
 
     //resetting error message for parameter list
     clearErrors('parameter');
