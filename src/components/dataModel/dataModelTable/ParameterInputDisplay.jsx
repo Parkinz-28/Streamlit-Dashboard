@@ -391,19 +391,21 @@ function ParameterInputDisplay(props) {
         containerId={CONTROL_PANEL_ID}
           title={<HvTypography>{inputMetaDataDetails?.formulas?.[parameterDetails?.displayName]?.formula}</HvTypography>}
         >
-          <HvButtonWrapper {...AccessData.inputPanelAccess} accessType={AccessType.enablement}
-            andAccess={currentExecutingStatus || isCanvasLocked}
-            variant="secondaryGhost"
-            className={
-                styling.formulabtn
-            }
-            onClick={() => props.displayFormulaDialogWindow()}
-          >
-            <img
-                alt="formulaIconInControlPanel"
-                src={ICONS.FORMULAICONEXECUTED}
-              />
-          </HvButtonWrapper>
+         <span>
+           <HvButtonWrapper {...AccessData.inputPanelAccess} accessType={AccessType.enablement}
+             andAccess={currentExecutingStatus || isCanvasLocked}
+             variant="secondaryGhost"
+             className={
+               styling.formulabtn
+             }
+             onClick={() => props.displayFormulaDialogWindow()}
+           >
+             <img
+               alt="formulaIconInControlPanel"
+               src={ICONS.FORMULAICONEXECUTED}
+             />
+           </HvButtonWrapper>
+         </span>
         </HvTooltip>
         <HvTypography
           variant="link"
