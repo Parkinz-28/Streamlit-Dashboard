@@ -94,7 +94,11 @@ function useNewCalculation() {
       dispatch(setWorkspaceUpdatedAt(newCalculationResponse.data?.fn_new_calculation[0]?.updated_at));
 
     } catch (error) {
-      displayErrorSnackBar(t("SnackBar.failedNewCalculateMessage"));
+      if (error.message) {
+        displayErrorSnackBar(error.message);
+      } else {
+        displayErrorSnackBar(t("SnackBar.failedNewCalculateMessage"));
+      }      
       throw new Error(error);
     }
   };
