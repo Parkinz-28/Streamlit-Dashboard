@@ -1,7 +1,7 @@
 import { SOURCE_NODE_UNDEFINED_MSG, PARAMETER, GUIUNIT, VALUE, GROUP, OBJECT, DROPDOWN, CHECKBOX, FLOAT, CSV, COMPLEX, STRING, ERRORS_MESSAGES, EMPTY_VAL, INF, NEGATIVE_INF, EMPTY_VALUE, MODEL_KEYS, TSEMODEL_KEYS, REQUIRED, PARAMETER_DIMENSION, BOOLEAN} from '../constants';
 import { convertVectorArrayToString, splitByChar, hasAnEntry, convertToBoolean } from './misc';
 import { trimSpecialchars, getVectorType } from './vectorValidation';
-import { floatRegex, NumberwithSeparator, COMPLEXNUMBERREGEX, ExponentialRegex, FileExtensionCheckRegex } from '@core/utilities/regex';
+import { floatRegex, COMPLEXNUMBERREGEX, ExponentialRegex, FileExtensionCheckRegex,floatNumberRegex } from '@core/utilities/regex';
 import { vectorType, messageKeys } from "../enums";
 
 
@@ -701,43 +701,12 @@ export const replaceNulltoItalic = (label) => {
 
 
 export const getParsedValues = (value) => {
-  if (value !== EMPTY_VALUE && value !== undefined && !isNaN(value)) {
-    const convertedNumber = parseFloat(value);
+  if (value !== EMPTY_VALUE && value !== undefined ) {
+    const convertedNumber = value.replace(floatNumberRegex, match=>parseFloat(match));
     value = convertedNumber;
-  }
-  else if (NumberwithSeparator.test(value)) {
-    if (value.includes(",") && value.includes(";")) {
-      const parts = value.split(";");
-      const parsedValues = parts.map(part => {
-        const subParts = part.split(",");
-        const parsedSubValues = subParts.map(subPart => {
-          const parsedNumValue = parseFloat(subPart)
-          return isNaN(parsedNumValue) ? "" : parsedNumValue;
-        })
-        return parsedSubValues.join(",")
-      })
-      value = parsedValues.join(';')
-    }
-    else if (value.includes(",")) {
-      const parts = value.split(",")
-      const parsedValues = parts.map(part => {
-        const parsedNumValue = parseFloat(part)
-        return isNaN(parsedNumValue) ? "" : parsedNumValue;
-      })
-      value = parsedValues.join(',')
-    }
-    else if (value.includes(";")) {
-      const parts = value.split(";")
-      const parsedValues = parts.map(part => {
-        const parsedNumValue = parseFloat(part)
-        return isNaN(parsedNumValue) ? "" : parsedNumValue;
-      })
-      value = parsedValues.join(";")
-    }
   }
   return value;
 }
-
 export const objectFilteringAndSorting = (obj) => {
   const result = {};
   for (const key in obj) {

@@ -69,7 +69,9 @@ const FormulasDialog = (props) => {
     setBindingItemData,
     clearAllClickHandler,
     updateVariableName,
+    updateFormulaExpInput,
     updateVariableVal,
+    updateVariable,
     bindingIconClickHandler,
     selectedParameterName,
     submitClickHandler,
@@ -486,6 +488,10 @@ const FormulasDialog = (props) => {
                           onChange={(e) => {
                             updateVariableVal(e?.target?.value.trim(), index);
                           }}
+                          onBlur={(e)=>{
+                            updateVariable(e?.target?.value.trim(), index)
+
+                          }}
                           disableClear
                           inputProps={{ autoComplete: "off" }}
                         ></HvInputWrapper>
@@ -571,6 +577,9 @@ const FormulasDialog = (props) => {
                   onChange={(e, name) =>
                     expressionNameOnChangeHandler(e, name, key)
                   }
+                  onBlur={(e) => {
+                    updateFormulaExpInput(e, key)
+                  }}
                   suggestionListCallback={(val) =>{
                     if(!hasAccessPermission) return []; 
                     return expressionSuggestion(val, key)
