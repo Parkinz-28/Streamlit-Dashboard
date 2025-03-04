@@ -29,6 +29,7 @@ import useCanvasLocked from "@customHooks/useCanvasLocked";
 import useReCalculate from "@customHooks/useReCalculate";
 import { requestAction } from "@core/utilities/blockableActions/blockableActionsService";
 import { setControlPanelDirty } from "../store/workspaceSlice";
+import useNodeIconSvg from "@customHooks/useNodeIconSvg";
 
 const useComputingTaskControlPanel = (props) => {
   const { t } = useTranslation();
@@ -99,7 +100,6 @@ const useComputingTaskControlPanel = (props) => {
   const [newCalculateButtonVisible, setNewCalculateButtonVisible] = useState(false);
   const [inputSearchText, setInputSearchText] = useState("");
   const [taskDescription, setTaskDescription] = useState("");
-  const [nodeIcons, setNodeIcons] = useState("");
 
   const taskDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.taskDetails);
   const isDecommissioned = useSelector((state) => state.workspaceStore.canvas.selectedNode.taskDetails?.is_decommisioned ?? false);
@@ -114,6 +114,7 @@ const useComputingTaskControlPanel = (props) => {
 
   const [arresterAliasName] = useLazyQuery(getArresterAliasNames, { fetchPolicy: 'no-cache' });
   const {initiateRecalculation} = useReCalculate(props?.updatedTime);
+  const taskIconName = useNodeIconSvg(taskId);
 
   const isAliasNameUnique = async () => {
       if (isArresterTask) {
@@ -197,7 +198,6 @@ const useComputingTaskControlPanel = (props) => {
       fetchPolicy: 'network-only'
     }).then((res) => {
        setTaskDescription(res?.data?.get_task_instance_data?.[0]?.task?.description)
-       setNodeIcons(res?.data?.get_task_instance_data?.[0]?.task?.node_icons)
        const updatedData = handlePanelResponseData(res?.data, null);
        setInputMetaData(Object.keys(updatedData?.in_metadata ?? {}).length ? updatedData?.in_metadata : initialInputMetaData);
        dispatch(setPossibleSources(res?.data?.possible_sources));
@@ -512,7 +512,6 @@ const useComputingTaskControlPanel = (props) => {
     label,
     taskInstanceId,
     isCanvasLocked,
-    nodeIcons,
     additionalConfigurationDetails,
     inputSearchText,
     setInputSearchText,
@@ -520,7 +519,8 @@ const useComputingTaskControlPanel = (props) => {
     initiateRecalculation,
     taskDescription,
     latestVersionAvailable,
-    isTaskUpgradeNotAllowed
+    isTaskUpgradeNotAllowed,
+    taskIconName
   };
 };
 

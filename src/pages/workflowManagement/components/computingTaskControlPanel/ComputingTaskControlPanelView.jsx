@@ -107,7 +107,6 @@ function ComputingTaskControlPanelView(props) {
     label,
     taskInstanceId,
     isCanvasLocked,
-    nodeIcons,
     additionalConfigurationDetails,
     inputSearchText,
     setInputSearchText,
@@ -115,7 +114,8 @@ function ComputingTaskControlPanelView(props) {
     initiateRecalculation,
     taskDescription,
     latestVersionAvailable,
-    isTaskUpgradeNotAllowed
+    isTaskUpgradeNotAllowed,
+    taskIconName
   } = useComputingTaskControlPanel(props);
 
   const isVectorGenerated =
@@ -627,7 +627,7 @@ function ComputingTaskControlPanelView(props) {
             <div className={classes.title}>
               <img
                 className={classes.nodeImage}
-                src={getNodeIcon(nodeIcons)}
+                src={getNodeIcon(taskIconName)}
                 alt="tasknode"
               />
               <HvTypography
