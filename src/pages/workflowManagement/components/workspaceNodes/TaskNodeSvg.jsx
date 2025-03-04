@@ -20,6 +20,7 @@ const TaskNodeSvg = (props) => {
 
   return finalTaskIconName ? (
     <img
+      draggable={false}
       alt="icon"
       src={ICONS[finalTaskIconName + nodeColorName]}
       className={props.className}

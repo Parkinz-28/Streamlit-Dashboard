@@ -131,7 +131,7 @@ const styles = {
       "& .HvBaseInput-inputRoot": {
         minWidth:"15px",
         flex: "1 1 auto",
-        height: 29,
+        height: 30,
         border: "none" // added override during vantara upgrade need to remove later
       },
     },
@@ -142,7 +142,7 @@ const styles = {
       },
     },
     "& .HvBaseInput-inputRoot:hover": {
-      height: "31px !important",
+      height: "30px !important",
       marginTop: "0px !important",
       width: 100,
     },
@@ -150,7 +150,6 @@ const styles = {
   modelInputStyle: css({
     minWidth: "15px",
     flex: "1 1 auto",
-    width: "100% !important",
     marginLeft: 0,
     marginRight:6,
     paddingBottom: 3,
