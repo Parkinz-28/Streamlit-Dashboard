@@ -114,21 +114,22 @@ const useDataProcessing = () => {
   const handlePanelResponseData =  (data, input) => {
     let isInstanceData = !!data?.get_task_instance_data?.[0];
     let responseData = data?.get_task_instance_data?.[0] ?? data?.fn_new_calculation?.[0] ?? data?.fn_discard_draft?.[0] ?? null;
-    if(responseData) {
+    if (responseData) {
       const resultObject = enableOrDisableParameters(responseData);
       const isArresterTask = !!data?.get_task_instance_data?.[0]?.additional_configuration?.arresterConfiguration;
       processResponseData(resultObject, isArresterTask, isInstanceData);
       dispatch(updateTaskDetails(resultObject));
     }
-    if(input != null){
-      responseData.in_data_model = input
+    if (input){
+      responseData.in_data_model = input;
     }
-    return responseData
+
+    return responseData;
   }
 
   return {
     handlePanelResponseData
-  }
+  };
 }
 
 export default useDataProcessing;

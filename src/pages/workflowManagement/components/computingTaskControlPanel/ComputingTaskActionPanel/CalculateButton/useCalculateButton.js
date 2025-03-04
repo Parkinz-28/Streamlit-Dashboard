@@ -3,35 +3,25 @@ import { useEffect, useState } from "react";
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
-import { useMsal } from "@azure/msal-react";
 import { useMutation } from "@apollo/client";
 import { taskExecutionStatus } from "@core/enums";
 import { EXPORT_TO_CSV, DOWNLOAD_ASSETS, TASK_HISTORY, EXPAND, HISTORY, ID } from "@core/constants";
-import useSnackBarService from "@core/utilities/useSnackBarService";
-import { getToken } from "@core/services/authService/authService";
-import { REQUEST_CANCELLATION, SAVE_DRAFT_NEW_CALCULATION } from "@core/services/dataService/workSpace/mutations";
-import { utilityServiceApiRequest } from "@core/services/authService/authConfig";
+import { REQUEST_CANCELLATION } from "@core/services/dataService/workSpace/mutations";
 import { setOpenTaskHistoryView, setHistoryTitle, openProjectHistoryDialog } from "@components/HistoryDialog/store/projectHistorySlice";
-import { setWorkspaceUpdatedAt } from "@pages/workflowManagement/workspaceManagementSlice";
-import { formulaEvaluationWrapperRequest } from "@core/services/executionService/formulaEvaluationRequest";
-import useDataProcessing from "@customHooks/useDataProcessing";
 import useCanvasLocked from "@customHooks/useCanvasLocked";
+import useNewCalculation from "@customHooks/useNewCalculation";
 
 const useCalculateButton = (props) => {
-  const { instance } = useMsal();
   const { t } = useTranslation();
   const dispatch = useDispatch();
-  const { displayErrorSnackBar } = useSnackBarService();
   const [searchParams, setSearchParams] = useSearchParams();
   const [updateWorkSpace] = useMutation(REQUEST_CANCELLATION);
-  const [NewCalculation] = useMutation(SAVE_DRAFT_NEW_CALCULATION);
   const [calculating, setCalculating] = useState(false);
   const [isDownloadDialogOpened, setIsDownloadDialogOpened] = useState(false);
   const [selectOption, setSelectOption] = useState("");
   const [isAssetDialogOpened, setIsAssetDialogOpened] = useState(false);
   const [calculateClicked, setCalculateClicked] = useState(false);
  
-  const updatedAt = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.workspaceUpdatedAt);
   const { isCanvasLocked } = useCanvasLocked();
   const currentWorkSpaceId = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.workSpaceId);
   const numberOfFiles = useSelector((state) => state.workspaceStore.canvas.selectedNode.Input?.numberOfFiles);
@@ -40,10 +30,10 @@ const useCalculateButton = (props) => {
   const taskInstanceId = searchParams?.get(ID);
   const expandParamLabel = searchParams?.get(EXPAND);
   const historyParamId = searchParams?.get(HISTORY);
-  const { handlePanelResponseData } = useDataProcessing();
   const nodeStatus = useSelector((state) => state.workspaceStore.nodeStatusObject?.[taskInstanceId]);
   const additionalConfigurationDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.additional_configuration);
   const isArresterTask = useSelector((state) => !!state.workspaceStore.canvas.selectedNode.additional_configuration?.arresterConfiguration);
+  const { initiateNewCalculation } = useNewCalculation();
 
   useEffect(() => {
     if (nodeStatus == taskExecutionStatus.Queued
@@ -91,32 +81,7 @@ const useCalculateButton = (props) => {
     setCalculateClicked(false);
     props.setNewCalculateButtonVisible(false);
     props.setIsLoading(true);
-    getToken(instance, utilityServiceApiRequest).then((data) => {
-      const token = data?.accessToken;
-      const payload = {
-        "workspaceId": parseInt(currentWorkSpaceId),
-        "taskInstanceId": parseInt(taskInstanceId)
-      }
-      formulaEvaluationWrapperRequest(token, payload)
-    });
-    NewCalculation({
-      variables: {
-        "workspace_id": currentWorkSpaceId,
-        "task_instance_id": taskInstanceId,
-        "client_updated_at": updatedAt
-      }
-    }, {
-      fetchPolicy: 'network-only'
-    }).then(res => {
-      props.setIsLoading(false);
-      if (res?.data?.fn_new_calculation[0]?.is_outdated) {
-        displayErrorSnackBar(t("SnackBar.failedNewCalculateMessage"));
-      } else {
-        dispatch(setWorkspaceUpdatedAt(res?.data?.fn_new_calculation[0]?.updated_at));
-        handlePanelResponseData(res?.data, null);
-      }
-    }).catch(error => {
-    });
+    initiateNewCalculation().then(() => props.setIsLoading(false));
   }
 
   const onDownloadClick = (item) => {

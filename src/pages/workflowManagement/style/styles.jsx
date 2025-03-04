@@ -93,6 +93,14 @@ const styles = {
       display: "none"
     }
   }),
+  cursorWait: css({
+    "& .react-flow__pane.selection":{
+        cursor: "progress"
+    },
+    "&  .react-flow__node": {
+        cursor: "progress"
+    }
+  }),  
 };
 
   export default styles;
