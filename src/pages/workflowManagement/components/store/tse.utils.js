@@ -175,8 +175,11 @@ const handleEnvTypeDropdownChange = (model,initValues, parameterKey, defaultValu
         const roomHall = model[INDOOR][`${selectedIndex}-${ROOM_HALL}`];
         let mainCircuit = roomHall[`${selectedIndex}-${MAIN_CIRCUIT}`];
         let envTypeValue = initValues[`${selectedIndex}-${INDOOR_ENV_TYPE}`][`${selectedIndex}-${INDOOR_ENV_TYPEDAT}`];
+        if (!envTypeValue) {
+            return; // Exit the function early if envTypeValue is not valid
+        }
         let room = mainCircuit[`${selectedIndex}-${ROOM_HALL_NAME}`][`${selectedIndex}-${ROOM_HALL_NAMEDAT}`];
-        if (selectedIndex) {
+        if (selectedIndex && !initValues[`${selectedIndex}-${ROOM_HALL_NAME}`][`${selectedIndex}-${ROOM_HALL_NAMEDAT}`]) {
             const prefixIndex = model[INDOOR]?.actions?.add?.groupDisplayPrefix;
             const halls = defaultValues.find((dv) => dv.env === envTypeValue)?.halls;
             const selectedHalls = getSelectedRoomNamesByEnvType(initValues,envTypeValue);
