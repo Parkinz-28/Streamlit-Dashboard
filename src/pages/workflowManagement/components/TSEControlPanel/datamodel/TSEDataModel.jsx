@@ -11,8 +11,9 @@ import Parameter from "@components/dataModel/dataModelTable/Parameter";
 import {
   addGroup, deleteGroup, addRule, removeRule
 } from "@pages/workflowManagement/components/store/workspaceSlice";
+import { useSearchParams } from "react-router-dom";
 import { getValueByPath } from "@pages/workflowManagement/components/store/store.utils";
-import { MODEL_KEYS, EMPTY_VALUE, OBJECT, DEFAULT_VALUE, TSEMODEL_KEYS, MARK_SUCCESS } from "@core/constants";
+import { MODEL_KEYS, EMPTY_VALUE, OBJECT, DEFAULT_VALUE, TSEMODEL_KEYS, MARK_SUCCESS, ID} from "@core/constants";
 import DeleteConfirmatioView from "@components/appBar/component/DeleteConfirmationModal/DeleteConfirmatioView";
 import { HvButtonWrapper } from "@core/controls/Wrappers";
 import { AccessData, AccessType } from "@core/controlAccessIds";
@@ -27,12 +28,18 @@ function TSEDataModel(props) {
   const dispatch = useDispatch();
   const InputGroups = useSelector((state) => state.workspaceStore.canvas.selectedNode?.Input?.Input_jsonb);
   const { isCanvasLocked } = useCanvasLocked();
+  const [searchParams] = useSearchParams();
+  const taskInstanceId = searchParams?.get(ID);
+  
   const nodeStatus = useSelector(
-    (state) => state.workspaceStore.canvas.selectedNode.nodeStatus
+    (state) => state.workspaceStore.nodeStatusObject?.[taskInstanceId]
   );
+
   const [deleteGroupData, setDeleteGroupData] = useState({index:-1,keyPath:'',reorderGroups:false});
   const [openDeleteConfirmationModal, setOpenDeleteConfirmationModal] = useState(false);
+
   const makeInActive = nodeStatus === MARK_SUCCESS;
+
   const filteredGroups = useMemo(() => {
     return applySearchOnGroups(InputGroups,searchText)
   }, [InputGroups, props.searchText]);

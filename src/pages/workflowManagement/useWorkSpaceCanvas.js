@@ -166,17 +166,18 @@ const useWorkSpaceCanvas = () => {
     const [copiedNodeDetails, setCopiedNodeDetails] = useState({});
     const [allSelectedNodes,setAllSelectedNodes] = useState([])
     const [singleNodeSelectionRubberband,setSingleNodeSelectionRubberband] = useState()
+    const [initialPosition, setInitialPosition] = useState(null);
+    const [multiNodePos, setMultiSelectPos] = useState(null);
+    const [updatedAt, setUpdatedAt] = useState("");
+    const [isOverride, setIsOverride] = useState(false);
+
     const Navigate = useNavigate();
     const openPopper = Boolean(anchorEl);
     const popperId = openPopper ? SIMPLE_POPPER : undefined;
     const { t } = useTranslation();
     const dispatch = useDispatch();
-    const [initialPosition, setInitialPosition] = useState(null);
-    const [multiNodePos, setMultiSelectPos] = useState(null);
     const isAggregatorPanelOpen = useSelector((store) => store.workSpaceSaveInfo.isAggregatorPanelOpen);
     const workSpaceUsedBy = useSelector((store) => store.workSpaceSaveInfo.workspaceUsedBy_UUID);
-    const [updatedAt, setUpdatedAt] = useState("");
-    const [isOverride, setIsOverride] = useState(false);
     const projectVisibility = useSelector((appStore) => appStore.predefinedTemplatesStore.selectedStudies);
     const openOutdatedContextPopup = useSelector((store) => store.workspaceStore.openOutdatedContextPopup);
     const isPanelOpen = useSelector(  (state) => state.workspaceStore.isPanelOpen);
@@ -184,7 +185,7 @@ const useWorkSpaceCanvas = () => {
     const nodeDetails = useSelector((state) => state?.workspaceStore?.canvas?.selectedNode?.nodeDetails)
     const additionalConfigurationDetails = useSelector((state) => state.workspaceStore?.canvas?.selectedNode?.nodeDetails?.data?.additional_configuration ?? {});
     const isTaskUpgradeInProgress = useSelector(store => store.workspaceStore.isTaskUpgradeInProgress);
-    const { initiateRecalculation } = useReCalculate(updatedAt);
+    const { initiateRecalculation, preparingForRecalculation } = useReCalculate(updatedAt);
     const isNonCalculatableTask = useSelector((state) => state.workspaceStore.canvas.selectedNode.additional_configuration?.isNonCalculatableTask ?? false);
 
     useSubscription(GET_DELETED_SOURCES_TASK,
@@ -286,6 +287,7 @@ const useWorkSpaceCanvas = () => {
         if (cancelled > 0 && isTaskUpgradeInProgress) {
           displayErrorSnackBar(t("SnackBar.NodeUpgradesCancelled"));
           dispatch(setIsTaskUpgradeInProgress(false));
+          getWorkspaceDetailsApi();
         } else if (queued > 0 || in_progress > 0) {
           dispatch(setIsTaskUpgradeInProgress(true));
           dispatch(setBatchUpgradeProgress(`${success ?? 0}/${total_count}`));
@@ -310,10 +312,10 @@ const useWorkSpaceCanvas = () => {
 
     useEffect(() => {
         if (shouldTriggerCalculation && !isNonCalculatableTask) {
-          onCalculate();
-          dispatch(resetCalculationTrigger());
+            onCalculate();
+            dispatch(resetCalculationTrigger());
         }
-    }, [shouldTriggerCalculation])
+    }, [shouldTriggerCalculation]);
 
     //management functions start
     useEffect(() => {
@@ -363,9 +365,11 @@ const useWorkSpaceCanvas = () => {
         };
     };
 
-    const [getTaskData] = useLazyQuery(GET_TASK_DETAILS, {
+    const [getTaskData, {loading: preparingForCalculation}] = useLazyQuery(GET_TASK_DETAILS, {
         fetchPolicy: "no-cache",
-      });
+    });
+
+    const preparingForAnyCalculation = preparingForRecalculation || preparingForCalculation;
 
     const getWorkspaceDetailsApi = () => {
         let version = "";
@@ -820,7 +824,9 @@ const useWorkSpaceCanvas = () => {
         removeAllSelection();
         requestAction(() => {
             sessionStorage.removeItem(CONTEXT_CLICKED_FLAG);
-            dispatch(resetSelectedNode());
+            if(node.id !== nodeDetails?.id){
+                dispatch(resetSelectedNode());
+            }
             dispatch(setSelectedNodeDetails(node));
             dispatch(setArresterError(false));
 
@@ -1497,6 +1503,7 @@ const useWorkSpaceCanvas = () => {
         //deleting the node by context not multiselecting
         else if (contextNode && contextNode?.id && allSelectedNodes.length == 0) {
             deleteNodes(contextNode?.id);
+            setShowPaneContext(false);
         }
         setAllSelectedNodes([])
     };
@@ -1588,7 +1595,6 @@ const useWorkSpaceCanvas = () => {
                     }
                     else if(nodeId) {
                         displaySuccessSnackBar(t("SnackBar.taskDeleted"));
-                        setShowPaneContext(false);
                     }
                 })
                 .catch(() => {
@@ -1737,7 +1743,8 @@ const useWorkSpaceCanvas = () => {
         onSelectionDragStart,
         onSelectionDragStop,
         updatedAt,
-        getWorkspaceDetailsApi
+        getWorkspaceDetailsApi,
+        preparingForAnyCalculation
     };
 };
 

@@ -258,7 +258,7 @@ const ProjectMemberDialog = (props) => {
         );
     };
 
-    const renderRoleRevoke = (role) => {
+    const renderRoleRevoke = (role,index) => {
       return (
         <div>
           {hasAccessPermissionRevokeMember && (
@@ -267,7 +267,7 @@ const ProjectMemberDialog = (props) => {
               icon
               onClick={() => onRemoveMemberClick(role)}
               className={classes.revokeButton}
-              id="revoke-member"
+              data-automation-tag = {"revoke-member"}
             >
               <CloseXS size="S"></CloseXS>
             </HvButton>
@@ -303,7 +303,7 @@ const ProjectMemberDialog = (props) => {
             </div>
             {renderRoleDesInput(role, index)}
             {renderRoleDropdown(role, index)}
-            { renderRoleRevoke(role) }
+            { renderRoleRevoke(role, index) }
         </div>
     );
 

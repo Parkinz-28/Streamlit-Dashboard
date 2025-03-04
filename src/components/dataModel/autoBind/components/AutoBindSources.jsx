@@ -217,7 +217,7 @@ const AutoBindSources = (props) => {
 
     return (<>
         <div className={classes.labelText}>
-            <HvTypography className={classes.textItem} variant="highlight" id='source-label'>
+            <HvTypography className={classes.textItem} variant="highlight" data-automation-tag='source-label'>
                 {t("Global.Sources")}  <HvTypography className={classes.infoText} variant='highlight'>{t("Autobind.InOrderOfPrecedency")}</HvTypography>
             </HvTypography>
         </div>

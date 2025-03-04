@@ -137,7 +137,7 @@ const styles = {
   }),
   versionDropRootList: css({
     marginRight:"8px",
-    maxWidth: 260,
+    width:"fit-content",
     minWidth: 250,
     "& .HvBaseDropdown-rootDisabled": {
       marginBottom: 5
@@ -145,11 +145,10 @@ const styles = {
   }),
   versionDropDownRoot: css({
     height: "32px",
-    maxWidth: 245
   }),
   versionDropDownLabel: css({
     float: "left",
-    margin: "4px 5px 5px 0"
+    margin: "5px 4px 4px 4px"
   }),
   versionIcons: css({
     float: "right",
@@ -338,7 +337,9 @@ const WorkspaceHeaderView = (props) => {
     isTaskUpgradeInProgress,
     bannerAction,
     batchUpgradeProgress,
-    studyShortNameIntegratorUpgrade
+    studyShortNameIntegratorUpgrade,
+    versionDropdownOpen,
+    setVersionDropdownOpen
   } = useWorkspaceHeader(props);
   const { t } = useTranslation();
   const isWorkSpaceContainsTaskOnly = workSpaceNodes?.filter(
@@ -608,6 +609,8 @@ const WorkspaceHeaderView = (props) => {
                 }}
                 singleSelectionToggle={false}
                 onChange={handleVersionChange}
+                expanded={versionDropdownOpen}
+                onToggle={()=> setVersionDropdownOpen(!versionDropdownOpen)}
                 values={allVersions?.map((data) => {
                   return {
                     label: (

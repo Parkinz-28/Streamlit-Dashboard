@@ -66,17 +66,16 @@ function ParametersActionRow({
   const { t } = useTranslation();
 
   /* select all parameter checkbox change */
-  const selectAllParamsCheckboxChange = (event) => {
+  const selectAllParamsCheckboxChange = () => {
     // even if the select all checkbox is now trying to be false,
     // in some cases the default params can never be un-selected (we cannot blindly un-select everything)
     const newSelectionMap = preventDefaultParameterDeselection ? { ...defaultParamsMap } : {};
 
     // if the select all checkbox is now marked as checked, then all parameters must be selected
-    if (event.target.checked) {
+    if(allParameterCheckboxState === false) {
       const allParameterKeys = parameterGroups.flatMap(grp => Object.keys(grp).filter(key => grp[key].type === PARAMETER));
       allParameterKeys.forEach(key => newSelectionMap[key] = true);
     }
-
     setSelectedParamsMap(newSelectionMap);
   }
 
@@ -87,21 +86,21 @@ function ParametersActionRow({
   // the current state of the select-all params checkbox (true / false / null)
   const allParameterCheckboxState = useMemo(() => {
     const allParameterKeys = parameterGroups.flatMap(grp => Object.keys(grp).filter(key => grp[key].type === PARAMETER));
-
+    const selectedKeys = Object.keys(selectedParamsMap);
     // if all parameters are in the selection map, return true (the select all checkbox is in checked state)
-    if (Object.keys(selectedParamsMap).length === allParameterKeys.length) {
+    if (selectedKeys.length === allParameterKeys.length) {
       return true
     }
 
     // if no parameters are selected, the select all should be un-checked state
-    if (Object.keys(selectedParamsMap).length === 0) {
+    if (selectedKeys.length === 0) {
       return false;
     }
 
     // if prevent default param deselection is true, then there will always be some params selected,
     // if only the default parameters are selected currently, then it means nothing extra is selected,
     // i.e. the select all checkbox is in un-selected state
-    if (preventDefaultParameterDeselection && Object.keys(selectedParamsMap).every(paramKey => defaultParamsMap[paramKey])) {
+    if (preventDefaultParameterDeselection && selectedKeys.every(paramKey => defaultParamsMap[paramKey])) {
       return false;
     }
     // if neither is true, the select all checkbox is in indeterminate state
@@ -133,14 +132,15 @@ function ParametersActionRow({
           {t("ControlPanel.Reset")}
         </HvButtonWrapper>)}
        { (!preventParameterSelection && <HvCheckBoxWrapper {...AccessData.selectParameters}
+          data-automation-tag = "selectAllParameters"
           accessType={AccessType.readOnly}
           label={t("Global.SelectAllLabel")}
           checked={!!allParameterCheckboxState}
           className={`${defaultAppStyles.parameterAllCheckbox}`}
           disabled={!parameterGroups.length || preventParameterSelection}
           indeterminate={allParameterCheckboxState === null}
-          onChange={(e) => {
-            selectAllParamsCheckboxChange(e);
+          onChange={() => {
+            selectAllParamsCheckboxChange();
           }}
         />)}
         <HvInput

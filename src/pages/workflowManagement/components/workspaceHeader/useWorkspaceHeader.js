@@ -9,7 +9,7 @@ import { SAVE_TEMPLATE, EXPORT_CANVAS, DELETE_VERSIONS, VERSION_HISTORY, OUTDATE
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { DELETE_VERSION, CANVAS_HISTORY, CANCEL_BATCH_REQUEST, GET_UPGRADED_INTEGRATOR, ADD_NEW_INTEGRATORS } from "@core/services/dataService/workSpace/mutations";
 import { UPDATE_TIME_SUBSCRIPTION } from "@core/services/dataService/workSpace/subscription";
-import { getPublishedButtonStatus, setSelectedNodeDetails, controlPanelClose, setOpenOutdatedContextPopup, setOutdatePopup, setIsTaskUpgradeInProgress, prepareWorkspaceForVersionChange, resetNodeStatusObject, resetNodeDeletedSourcesMap } from "../store/workspaceSlice";
+import { getPublishedButtonStatus, setSelectedNodeDetails, controlPanelClose, setOpenOutdatedContextPopup, setOutdatePopup, setIsTaskUpgradeInProgress, prepareWorkspaceForVersionChange, resetNodeStatusObject, resetNodeMetaStatus, resetNodeDeletedSourcesMap } from "../store/workspaceSlice";
 import { GET_LAST_CANVAS_SEEN, GETNODENAME } from "@core/services/dataService/workSpace/queries";
 import useConfirmationService from "@core/utilities/useConfirmationService";
 import { openProjectHistoryDialog, setOpenCanvasHistoryView, setCanvasData, setCanvasResponse, setCanvasInitialData, setCanvasLastSeen, setHistoryTitle } from "@components/HistoryDialog/store/projectHistorySlice";
@@ -37,6 +37,13 @@ const useWorkspaceHeader = (props) => {
   const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
   const [ getNodeDetails ] = useLazyQuery(GETNODENAME, { fetchPolicy: 'network-only' });
   const [openTaskUpgradeDialog, setOpenTaskUpgradeDialog] = useState(false);
+
+  // we keep the state for dropdown open / close only to force a re-render whenever the user selects a value from dropdown.
+  // hitachi library automatically commits the value chosen by user to the dropdown header, even though we use it like a controlled input.
+  // in our flow the the onChange function invokes the request action flow which may or may not result in actual change of state in future.
+  // but since hitachi library doesn't wait and immediately commits the dropdown header value, we need to force a re-render so that the component uses the current value state always
+  // this is only the reason we manage the state of the dropdown (even though we don't really want to do anything special with it), just to force a re-render.
+  const [versionDropdownOpen, setVersionDropdownOpen] = useState(false);
   const invalidTaskDuplicateNodes = useSelector(
     (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.invalidTaskDuplicateNodes
   );
@@ -60,18 +67,14 @@ const useWorkspaceHeader = (props) => {
   );
 
   const { openPublishDialog, workSpaceId, allVersions, majorVersion, isCurrentVersionPublished, showVersionPopup } = useSelector(getWorkSpaceSaveInfo);
-  const workSpaceDetail = allVersions?.filter(v => parseFloat(v.version_num) === parseFloat(majorVersion))[0];
+  const workSpaceDetail = allVersions?.filter(v => v.version_num === majorVersion)[0];
   const isWorkSpaceInitialized = CURRENTSTATUS in (workSpaceDetail ?? {});
   const workSpaceNodes = getCanvasDetails?.reactFlowInstance?.getNodes?.() ?? [];
   const workspaceOutdated = useSelector((store) => store.workspaceStore.workspaceOutdated);
   const isPublished = useSelector((state) => state.workspaceStore.isPublished);
   const [studyShortNameIntegratorUpgrade,setStudyShortNameIntegratorUpgrade] = useState([]);   //defining study names from which the Integrator Upgrade is available
 
-  const [cancelRequest] = useMutation(CANCEL_BATCH_REQUEST,{
-    onCompleted:(res) => {
-      props.getWorkspaceDetailsApi();
-    }
-  });
+  const [cancelRequest] = useMutation(CANCEL_BATCH_REQUEST);
 
   const [addNewIntegrators] = useMutation(ADD_NEW_INTEGRATORS,{
     onCompleted:() => {
@@ -242,7 +245,8 @@ const useWorkspaceHeader = (props) => {
 
       setTimeout(() => {
         dispatch(resetNodeDeletedSourcesMap());
-        dispatch(resetNodeStatusObject())
+        dispatch(resetNodeStatusObject());
+        dispatch(resetNodeMetaStatus());
         dispatch(setInvalidTaskDuplicateNodes([]));
         dispatch(setSelectedNodeDetails({}));
         dispatch(setSelectedDropdownVersion(selectedVersion?.version));
@@ -454,7 +458,10 @@ const useWorkspaceHeader = (props) => {
     isTaskUpgradeInProgress,
     bannerAction,
     batchUpgradeProgress,
-    studyShortNameIntegratorUpgrade
+    studyShortNameIntegratorUpgrade,
+    versionDropdownOpen,
+    setVersionDropdownOpen,
+
   };
 }
 export default useWorkspaceHeader;

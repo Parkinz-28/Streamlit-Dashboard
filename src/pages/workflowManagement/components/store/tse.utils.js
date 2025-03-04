@@ -175,8 +175,11 @@ const handleEnvTypeDropdownChange = (model,initValues, parameterKey, defaultValu
         const roomHall = model[INDOOR][`${selectedIndex}-${ROOM_HALL}`];
         let mainCircuit = roomHall[`${selectedIndex}-${MAIN_CIRCUIT}`];
         let envTypeValue = initValues[`${selectedIndex}-${INDOOR_ENV_TYPE}`][`${selectedIndex}-${INDOOR_ENV_TYPEDAT}`];
+        if (!envTypeValue) {
+            return; // Exit the function early if envTypeValue is not valid
+        }
         let room = mainCircuit[`${selectedIndex}-${ROOM_HALL_NAME}`][`${selectedIndex}-${ROOM_HALL_NAMEDAT}`];
-        if (selectedIndex) {
+        if (selectedIndex && !initValues[`${selectedIndex}-${ROOM_HALL_NAME}`][`${selectedIndex}-${ROOM_HALL_NAMEDAT}`]) {
             const prefixIndex = model[INDOOR]?.actions?.add?.groupDisplayPrefix;
             const halls = defaultValues.find((dv) => dv.env === envTypeValue)?.halls;
             const selectedHalls = getSelectedRoomNamesByEnvType(initValues,envTypeValue);
@@ -231,4 +234,14 @@ export const handleTSERules = (model,initValues, parameterKey, valueKey, default
     model = handleRoomNameChange(model,initValues, parameterKey, valueKey, defaultValues);
     model = handleCustomRoomNameChange(model,initValues, parameterKey);
     return {model,initValues};
+}
+
+export const updateRoomOptionsForAllIndoorEnvironmentParams = (model, initValues, defaultValues) => {
+    const { INDOOR, INDOOR_ENV_TYPE, ROOM_HALL } = TSEMODEL_KEYS;
+    Object.keys(model[INDOOR]).forEach((key)=>{
+        if (key.endsWith(ROOM_HALL)){
+            const index = key.split('.').map((part) => part.split('-')[0]).find((res) => !isNaN(Number(res)));
+            handleEnvTypeDropdownChange(model, initValues, `${index}-${INDOOR_ENV_TYPE}`, defaultValues?.indoor_equipment_station);
+        }
+    });
 }

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from 'react-router-dom';
@@ -24,6 +24,8 @@ const OutputSection = ({executionStatus, loadingInOut, loadingOut}) => {
   const { t } = useTranslation();
   const [searchParams] = useSearchParams();
   const dispatch = useDispatch();
+
+  const outputContentRef = useRef(null);
 
   const [outputUpdate, setOutputUpdate] = useState(false);
   const [isAssetDialogOpened, setIsAssetDialogOpened] = useState(false);
@@ -55,7 +57,7 @@ const OutputSection = ({executionStatus, loadingInOut, loadingOut}) => {
       executionStatus={executionStatus}
       handleOpenDownloadAsset={handleOpenDownloadAsset}
     />) :
-    (<OutputDataModelTable searchText={outputSearchText} />);
+    (<OutputDataModelTable searchText={outputSearchText} containerRef={outputContentRef} />);
 
   return (
     <>
@@ -111,7 +113,7 @@ const OutputSection = ({executionStatus, loadingInOut, loadingOut}) => {
             }
           </div>
         </div>
-        <div className={classes.inputContainer} id={CONTROL_PANEL_OUTPUT_CONTENT_ID}>
+        <div className={classes.inputContainer} id={CONTROL_PANEL_OUTPUT_CONTENT_ID} ref={outputContentRef}>
           {
           isOutputPanelLoading ?
             (

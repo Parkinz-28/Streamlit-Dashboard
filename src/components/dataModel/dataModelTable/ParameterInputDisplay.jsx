@@ -178,12 +178,13 @@ function ParameterInputDisplay(props) {
               ? styling.opacityClass
               : ""
               } ${!bindingButtonPermission ? styling.inputCursorIconStyle : ''}`}
-            startIcon={<img alt="" src={ICONS.BIND} 
-            onClick={() => {
-              handleBinidngBtnClick(parameterDetails);
-            }}
-            icon
-            />}         
+            startIcon={<img alt="" 
+              src={ICONS.BIND} 
+              onClick={() => {
+                handleBinidngBtnClick(parameterDetails);
+              }}
+            />}
+            icon        
             focusVisibleClassName={appStyles.bindingButtonShadowStyles}
           ></HvButtonWrapper>)
         )}
@@ -341,12 +342,11 @@ function ParameterInputDisplay(props) {
             cursor: currentExecutingStatus ?  'not-allowed' : ''
           }}
           variant="primaryGhost"
-          startIcon={ <img
-            alt=""
-            src={
-               ICONS.VECTORGENERATED
-            }              
-          />}
+          startIcon={ 
+            <img alt=""
+              src={ICONS.VECTORGENERATED}              
+            />
+          }
         ></HvButtonWrapper>
         <HvTooltip
           containerId={CONTROL_PANEL_ID}
@@ -391,19 +391,21 @@ function ParameterInputDisplay(props) {
         containerId={CONTROL_PANEL_ID}
           title={<HvTypography>{inputMetaDataDetails?.formulas?.[parameterDetails?.displayName]?.formula}</HvTypography>}
         >
-          <HvButtonWrapper {...AccessData.inputPanelAccess} accessType={AccessType.enablement}
-            andAccess={currentExecutingStatus || isCanvasLocked}
-            variant="secondaryGhost"
-            className={
-                styling.formulabtn
-            }
-            onClick={() => props.displayFormulaDialogWindow()}
-          >
-            <img
-                alt="formulaIconInControlPanel"
-                src={ICONS.FORMULAICONEXECUTED}
-              />
-          </HvButtonWrapper>
+         <span>
+           <HvButtonWrapper {...AccessData.inputPanelAccess} accessType={AccessType.enablement}
+             andAccess={currentExecutingStatus || isCanvasLocked}
+             variant="secondaryGhost"
+             className={
+               styling.formulabtn
+             }
+             onClick={() => props.displayFormulaDialogWindow()}
+           >
+             <img
+               alt="formulaIconInControlPanel"
+               src={ICONS.FORMULAICONEXECUTED}
+             />
+           </HvButtonWrapper>
+         </span>
         </HvTooltip>
         <HvTypography
           variant="link"

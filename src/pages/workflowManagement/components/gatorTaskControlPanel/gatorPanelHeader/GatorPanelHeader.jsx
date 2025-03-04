@@ -235,7 +235,7 @@ function GatorPanelHeader({
   );
 
   // invoke the query to get the modified status
-  useEffect(() => {getModifiedStatus()}, [readOnly || updateModifiedTag]);
+  useEffect(() => {getModifiedStatus()}, [readOnly, updateModifiedTag]);
 
   useEffect(() => {
     let triggeredBlocker;

@@ -21,7 +21,7 @@ const classes = {
     paddingTop:"10px"
   })
 }
-function OutputDataModelTable({ searchText }) {
+function OutputDataModelTable({ searchText, containerRef }) {
   const OutputGroups = useSelector((state) => state.workspaceStore.canvas.selectedNode.Output);
   const InputMetadata = useSelector((state) => state.workspaceStore.canvas.selectedNode.InputMetadata);
 
@@ -75,6 +75,7 @@ function OutputDataModelTable({ searchText }) {
               groupKey={groupKey}
               groupDetails={group}
               initOutputValue={outputValueDictonary}
+              containerRef={containerRef}
             />
           )}
       </>
@@ -91,6 +92,7 @@ function OutputDataModelTable({ searchText }) {
 }
 OutputDataModelTable.propTypes = {
   searchText: PropTypes.string,
+  containerRef: PropTypes.object
 };
 
 export default React.memo(OutputDataModelTable);

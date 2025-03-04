@@ -61,7 +61,6 @@ function CalculateButton(props) {
   const {
     handleCalculate,
     calculating,
-    executionStatus,
     isDownloadDialogOpened,
     onDownloadClick,
     closeDownload,
@@ -75,7 +74,7 @@ function CalculateButton(props) {
     isCanvasLocked,
     isArresterTask,
     additionalConfigurationDetails,
-    updatedNodeStatus
+    nodeStatus
   } = useCalculateButton(props);
 
   const styles = {
@@ -95,9 +94,9 @@ function CalculateButton(props) {
   
   const copiedNodeCurrentStatus = useSelector((store) => store.workSpaceSaveInfo.copiedNodeCurrentStatus)
   const classes = styles;
-  const getExecutionMessage = (executionStatus) => {
+  const getExecutionMessage = (nodeStatus) => {
     let message = "";
-    switch (executionStatus) {
+    switch (nodeStatus) {
       case taskExecutionStatus.Initiated:
         message = t("ControlPanel.Initiated");
         break;
@@ -123,7 +122,7 @@ function CalculateButton(props) {
   const exportToCSVRender = additionalConfigurationDetails?.exportsDisabled ? [] : [{
     label: t("ControlPanel.ExportToCSV"),
     name: EXPORT_TO_CSV,
-    disabled: executionStatus === taskExecutionStatus.Failed,
+    disabled: nodeStatus === taskExecutionStatus.Failed,
     icon: <DocCSV />,
   }];
 
@@ -136,7 +135,7 @@ function CalculateButton(props) {
       <div><img alt="" src={ICONS.HISTORY}></img></div>
     )
   },
-   ...(executionStatus === taskExecutionStatus.Success || executionStatus === taskExecutionStatus.Failed ? 
+   ...(nodeStatus === taskExecutionStatus.Success || nodeStatus === taskExecutionStatus.Failed ? 
   [
     {
       label: t("ControlPanel.DownloadAssets"),
@@ -149,9 +148,9 @@ function CalculateButton(props) {
   : [])
 ]
 
-  const checkedForDisable = (isArresterTask && (updatedNodeStatus === "" || updatedNodeStatus === taskExecutionStatus.NotSaved)) || props.hasFormulaErrors || calculateClicked;
-  const copyedCheck = checkedForDisable ||  (updatedNodeStatus === taskExecutionStatus.CopiedNotSaved && copiedNodeCurrentStatus === taskExecutionStatus.Uninitialized);
-  const executionStatusCheck = copyedCheck || updatedNodeStatus === taskExecutionStatus.Uninitialized || updatedNodeStatus === taskExecutionStatus.PreparationNeeded;
+  const checkedForDisable = (isArresterTask && (nodeStatus === "" || nodeStatus === taskExecutionStatus.NotSaved)) || props.hasFormulaErrors || calculateClicked;
+  const copyedCheck = checkedForDisable ||  (nodeStatus === taskExecutionStatus.CopiedNotSaved && copiedNodeCurrentStatus === taskExecutionStatus.Uninitialized);
+  const executionStatusCheck = copyedCheck || nodeStatus === taskExecutionStatus.Uninitialized || nodeStatus === taskExecutionStatus.PreparationNeeded;
   const checkAllStatus = executionStatusCheck || numberOfFiles === 0;
 
   return (
@@ -195,14 +194,14 @@ function CalculateButton(props) {
       )}
       {calculating && (
         <>
-          {executionStatus === taskExecutionStatus.Calculating && <Spinner theme={theme}/>}
+          {nodeStatus === taskExecutionStatus.Calculating && <Spinner theme={theme}/>}
           <HvButton
-            id={getExecutionMessage(executionStatus)}
+            id={getExecutionMessage(nodeStatus)}
             variant="semantic"
           >
-            {getExecutionMessage(executionStatus)}
+            {getExecutionMessage(nodeStatus)}
           </HvButton>
-          {executionStatus === taskExecutionStatus.Calculating && !isCanvasLocked && (
+          {nodeStatus === taskExecutionStatus.Calculating && !isCanvasLocked && (
             <HvButtonWrapper {...AccessData.cancelCalculation}
               id="cancelRunningCalculation"
               onClick={() => {

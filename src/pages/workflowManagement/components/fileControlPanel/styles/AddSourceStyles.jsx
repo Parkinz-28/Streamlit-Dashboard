@@ -2,12 +2,10 @@ import { css } from "@emotion/css";
  
 const styles = {
   addSourceButtonContainer: css({
-    position: "relative",
-    float: "left",
     width: "100%",
-    height: "calc(100% - 50px)",
+    height: "100%",
     display: "flex",
-    alignItems: "end",
+    alignItems: "center",
     justifyContent: "center"
   }),
   addSourceButtonContent: css({
@@ -19,7 +17,7 @@ const styles = {
   }),
   noParmeterImage: css({
     padding: "34px 39px",
-    marginBottom: "20px"  
+    marginBottom: "10px"  
   }),
   addSourcesButtonContent: css({
     display: "flex",

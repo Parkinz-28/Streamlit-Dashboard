@@ -384,9 +384,8 @@ const Parameter = (props) => {
         {parameterDetails?.value?.ui_type === DROPDOWN &&
           (!isGenralInputs &&
           !isArresterTask &&
-          !paramValueKey &&
-          parameterDetails?.value?.options.length > 1 ? (
-            <div className={`${styling.singleDropDown} ${!hasAccessPermission ? styling.cursorInput : ''}`}>
+          !paramValueKey ? (
+            <div className={`${styling.inputDropDown} ${!hasAccessPermission ? styling.cursorInput : ''}`}>
               <DropDownControl
                 groupKey={groupKey}
                 parameterKey={parameterKey}
@@ -397,6 +396,7 @@ const Parameter = (props) => {
                 readOnly={parameterDetails?.value?.isReadOnly || readOnly}
                 isEnabled={!parameterDetails?.value?.isEnabled}
                 parameterDetails={parameterDetails}
+                variableWidth={true}
               />
             </div>
           ) : (
@@ -445,6 +445,7 @@ const Parameter = (props) => {
                   dropDownOptions={parameterDetails["guiunit"]?.options}
                   readOnly={readOnly || guiunitOptions || (isGenralInputs && isArresterTask)}
                   parameterDetails={parameterDetails}
+                  variableWidth={true}
                 />
               </div>
             )}

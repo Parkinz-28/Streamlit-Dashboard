@@ -19,7 +19,7 @@ import { DocCSV, Down } from "@hitachivantara/uikit-react-icons";
 import { useTranslation } from "react-i18next";
 import FormControlLabel from "@mui/material/FormControlLabel";
 import useExportToCSV from "./useExportToCSV";
-import { EXCLUDE_FROM_EXPORT, PARAMETER} from "@core/constants";
+import { EXCLUDE_FROM_EXPORT, PARAMETER, DELETED_SOURCE } from "@core/constants";
 import { css } from "@emotion/css";
 
 const ExportToCSV = (props) => {
@@ -31,8 +31,8 @@ const ExportToCSV = (props) => {
         height: "600px",
       },
       "& .HvDialog-closeButton": {
-          display : "none" ,
-        },
+        display: "none",
+      },
     }),
     dialogAction: css({
       margin: "0 20px",
@@ -42,10 +42,10 @@ const ExportToCSV = (props) => {
       padding: "10px !important",
       borderTop: `10px solid ${theme.colors.atmo1}`,
       borderBottom: `10px solid ${theme.colors.atmo1}`,
-      margin:0
+      margin: 0
     }),
     dialogTitle: css({
-      maxHeight:"fit-content"
+      maxHeight: "fit-content"
     }),
     dialogSubTitle: css({
       padding: "0px 0 10px 0",
@@ -150,7 +150,7 @@ const ExportToCSV = (props) => {
       marginRight: 0,
     }),
   };
-  
+
   const {
     isSwitchClicked,
     handleSwitchClick,
@@ -173,6 +173,10 @@ const ExportToCSV = (props) => {
   const styling = styles;
   const { t } = useTranslation();
 
+  const getDisplayName = (name) => {
+    const isSourceDeleted = name === DELETED_SOURCE;
+    return isSourceDeleted ? t("ControlPanel.SourceNotFound") : name;
+  }
   const getValesFromObject = (group) => {
     const values = Object.values(group)
       .filter((e) => e.type === PARAMETER)
@@ -208,7 +212,7 @@ const ExportToCSV = (props) => {
           }
           classes={{ root: styling.accordionRoot }}
           defaultExpanded
-          id = {`group${id}`}
+          id={`group${id}`}
         >
           <AccordionSummary
             expandIcon={<Down />}
@@ -232,7 +236,7 @@ const ExportToCSV = (props) => {
                       />
                     }
                   />
-                  {group?.displayName}
+                  {getDisplayName(group?.displayName)}
                 </HvTypography>
               </HvGrid>
             </HvGrid>
@@ -272,7 +276,7 @@ const ExportToCSV = (props) => {
           className={styling.accordionHeader}
           classes={{ root: styling.accordionRoot }}
           defaultExpanded
-          id = {`${"group"}${id}`}
+          id={`${"group"}${id}`}
         >
           <AccordionSummary
             expandIcon={<Down />}
@@ -296,7 +300,7 @@ const ExportToCSV = (props) => {
                       />
                     }
                   />
-                  {group?.displayName}
+                  {getDisplayName(group?.displayName)}
                 </HvTypography>
               </HvGrid>
             </HvGrid>
@@ -328,71 +332,71 @@ const ExportToCSV = (props) => {
   };
 
   return (
-      <HvDialog
-        disableBackdropClick
-        id="downloadDialog"
-        open={props.openDialog}
-        className={styling.dialogPopUp}
-        onClose={onDownloadCloseClick}
-      >
-        <HvDialogTitle customIcon={<DocCSV />} className={styling.dialogTitle}>
-          {t("ControlPanel.ExportToCSV")}
-        </HvDialogTitle>
+    <HvDialog
+      disableBackdropClick
+      id="downloadDialog"
+      open={props.openDialog}
+      className={styling.dialogPopUp}
+      onClose={onDownloadCloseClick}
+    >
+      <HvDialogTitle customIcon={<DocCSV />} className={styling.dialogTitle}>
+        {t("ControlPanel.ExportToCSV")}
+      </HvDialogTitle>
 
-        <div className={styling.switchBtn} id="exportSwitch">
-          <HvSwitch
-            onClick={handleSwitchClick}
-            defaultChecked
-            isSwitchClicked={isSwitchClicked}
-            id = "exportInputParameter"
-          />
-          <span className={styling.switchText}>{t("Export.InputParameterText")}</span>
-        </div>
+      <div className={styling.switchBtn} id="exportSwitch">
+        <HvSwitch
+          onClick={handleSwitchClick}
+          defaultChecked
+          isSwitchClicked={isSwitchClicked}
+          id="exportInputParameter"
+        />
+        <span className={styling.switchText}>{t("Export.InputParameterText")}</span>
+      </div>
 
-        <HvDialogContent className={styling.dialogBorder} indentContent>
-          <HvTypography
-            variant="xxsTitle"
-            className={styling.typographyContainer}
+      <HvDialogContent className={styling.dialogBorder} indentContent>
+        <HvTypography
+          variant="xxsTitle"
+          className={styling.typographyContainer}
+        >
+          <div
+            className={
+              isSwitchClicked
+                ? styling.inputParamLabel
+                : styling.hideInputLabel
+            }
           >
-            <div
-              className={
-                isSwitchClicked
-                  ? styling.inputParamLabel
-                  : styling.hideInputLabel
-              }
-            >
-              {t("Export.InputParameterLabel")}
+            {t("Export.InputParameterLabel")}
+          </div>
+          {isSwitchClicked && (
+            <div className={styling.showCheckbox}>
+              {displaySelectAllCheckbox()}
             </div>
-            {isSwitchClicked && (
-              <div className={styling.showCheckbox}>
-                {displaySelectAllCheckbox()}
-              </div>
-            )}
-          </HvTypography>
-          {isError ? (
-            <HvWarningText isVisible={true}>
-              {t("Export.SELECTATLEASTONEPARAMETER")}
-            </HvWarningText>
-          ) : null}
-          {getInputAccordion()}
-          {!(additionalConfigurationDetails?.isOutputPanelHidden) ? (
+          )}
+        </HvTypography>
+        {isError ? (
+          <HvWarningText isVisible={true}>
+            {t("Export.SELECTATLEASTONEPARAMETER")}
+          </HvWarningText>
+        ) : null}
+        {getInputAccordion()}
+        {!(additionalConfigurationDetails?.isOutputPanelHidden) ? (
           <HvTypography variant="xxsTitle" className={styling.outputParamLabel}>
             {t("Export.OutputParameterLabel")}
           </HvTypography>) : null}
-          {!(additionalConfigurationDetails?.isOutputPanelHidden) && getOutputAccordion()} 
-        </HvDialogContent>
+        {!(additionalConfigurationDetails?.isOutputPanelHidden) && getOutputAccordion()}
+      </HvDialogContent>
 
-        <HvDialogActions className={styling.dialogAction}>
-          <HvButton id="cancel" variant="secondaryGhost" onClick={onDownloadCloseClick}>
-            {t("Buttons.Cancel")}
-          </HvButton>
-          <HvButton
-            id="Export"
-            variant="primary"
-            onClick={onExportClick}
-            startIcon={
-              checkboxChecked === false && Object.keys(outputObjectLength).length ===0 ? null 
-              : 
+      <HvDialogActions className={styling.dialogAction}>
+        <HvButton id="cancel" variant="secondaryGhost" onClick={onDownloadCloseClick}>
+          {t("Buttons.Cancel")}
+        </HvButton>
+        <HvButton
+          id="Export"
+          variant="primary"
+          onClick={onExportClick}
+          startIcon={
+            checkboxChecked === false && Object.keys(outputObjectLength).length === 0 ? null
+              :
               isLoading && (
                 <HvLoading
                   small
@@ -400,14 +404,14 @@ const ExportToCSV = (props) => {
                   style={{ padding: "0 2px 0 2px" }}
                 ></HvLoading>
               )
-            }
-          >
-            {checkboxChecked === false && Object.keys(outputObjectLength).length ===0 ? t("Buttons.Export")
-             : 
-             isLoading ? t("Buttons.Exporting") : t("Buttons.Export")}
-          </HvButton>
-        </HvDialogActions>
-      </HvDialog>
+          }
+        >
+          {checkboxChecked === false && Object.keys(outputObjectLength).length === 0 ? t("Buttons.Export")
+            :
+            isLoading ? t("Buttons.Exporting") : t("Buttons.Export")}
+        </HvButton>
+      </HvDialogActions>
+    </HvDialog>
   );
 };
 

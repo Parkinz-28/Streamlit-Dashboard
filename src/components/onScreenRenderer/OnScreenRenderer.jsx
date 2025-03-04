@@ -3,11 +3,10 @@ import React, { useRef, useDeferredValue } from 'react';
 import { theme } from '@hitachivantara/uikit-react-core';
 import PropTypes from 'prop-types';
 
-function OnScreenRenderer({ children, itemHeight, itemCount, buffer, rootElementId, rootElement, neverDestroy, identifiers }) {
+function OnScreenRenderer({ children, itemHeight, itemCount, buffer, rootElementRef, neverDestroy, identifiers }) {
 
   const ref = useRef(null);
-  const root = rootElement || document.querySelector(`#${rootElementId}`);
-  const isOnScreen = useOnScreen(ref, root, buffer);
+  const isOnScreen = useOnScreen(ref, rootElementRef, buffer);
 
   const hasEverBeenOnScreen = useRef(false);
   hasEverBeenOnScreen.current = hasEverBeenOnScreen.current || isOnScreen;
@@ -42,8 +41,7 @@ OnScreenRenderer.propTypes = {
   itemHeight: PropTypes.number,
   itemCount: PropTypes.number,
   buffer: PropTypes.number,
-  rootElementId: PropTypes.string,
-  rootElement: PropTypes.node,
+  rootElementRef: PropTypes.object,
   neverDestroy: PropTypes.bool,
   identifiers: PropTypes.string
 };

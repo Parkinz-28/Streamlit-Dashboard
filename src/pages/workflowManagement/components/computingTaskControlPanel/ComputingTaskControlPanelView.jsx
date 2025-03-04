@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useRef } from "react";
 import { useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useSelector } from "react-redux";
@@ -67,6 +67,7 @@ function ComputingTaskControlPanelView(props) {
     handlePanelClose,
     handleExpandPanel,
     loadingInOut,
+    formulaEvaluationLoading,
     checkIsValid,
     isVectorValidationRequired,
     setNewCalculateButtonVisible,
@@ -107,7 +108,6 @@ function ComputingTaskControlPanelView(props) {
     label,
     taskInstanceId,
     isCanvasLocked,
-    nodeIcons,
     additionalConfigurationDetails,
     inputSearchText,
     setInputSearchText,
@@ -115,7 +115,8 @@ function ComputingTaskControlPanelView(props) {
     initiateRecalculation,
     taskDescription,
     latestVersionAvailable,
-    isTaskUpgradeNotAllowed
+    isTaskUpgradeNotAllowed,
+    taskIconName
   } = useComputingTaskControlPanel(props);
 
   const isVectorGenerated =
@@ -142,6 +143,7 @@ function ComputingTaskControlPanelView(props) {
         !isCanvasLocked &&
         !isCurrentNodeSuccess &&
         !loadingInOut &&
+        !formulaEvaluationLoading &&
         !currentExecutingStatus(nodeStatus) &&
         !newCalculateButtonVisible;
   const isArresterNode = !additionalConfigurationDetails?.arresterConfiguration
@@ -379,6 +381,7 @@ function ComputingTaskControlPanelView(props) {
   const { urlProjectId } = useParams();
   const getPrivilegesData = useSelector((appSlice) => appSlice.appPrivileges);
   const checkEditWorkSpacePriv = checkPrivileges(getPrivilegesData, ROLE_PRIVILEGES.EDIT_WORKSPACE, urlProjectId !== undefined ? parseInt(urlProjectId) : 0);
+  const inputContentRef = useRef(null);
 
   const checkNodeStatus = (nodeStatus === taskExecutionStatus.Uninitialized ||
     nodeStatus === taskExecutionStatus.NotSaved ||
@@ -436,7 +439,7 @@ function ComputingTaskControlPanelView(props) {
   };
 
   const renderAutoGenerationButton = () => {
-    return ifRenderVectorGeneratorButton && !loadingInOut && !loadingOut ?
+    return ifRenderVectorGeneratorButton && !loadingInOut && !loadingOut && !formulaEvaluationLoading ?
       (
         <HvButtonWrapper {...AccessData.inputPanelAccess} accessType={AccessType.visibility} andAccess={currentExecutingStatus(nodeStatus)}
           onClick={() => {
@@ -467,7 +470,7 @@ function ComputingTaskControlPanelView(props) {
   };
 
   const renderFormulaButton = () => {
-    return !loadingInOut &&
+    return !loadingInOut && !formulaEvaluationLoading &&
       // Commenting showFormulaIcon Formula for automation testing
       // showFormulaIcon &&
       additionalConfigurationDetails?.isFormulasRequired &&
@@ -551,13 +554,14 @@ function ComputingTaskControlPanelView(props) {
             </HvGrid>
           </HvGrid>)}
           </div>
-          <div id={CONTROL_PANEL_INPUT_CONTENT_ID}
+          <div id={CONTROL_PANEL_INPUT_CONTENT_ID} ref={inputContentRef}
             className={classes.inputOutputContent}
           >
             {!loadingInOut && !isLoading ? (
               <DataModelTable
                 displayFormulaDialogWindow={displayFormulaDialogWindow}
                 searchText={inputSearchText}
+                containerRef={inputContentRef}
               />
             ) : (
               <HvLoading className={classes.loader} />
@@ -576,9 +580,10 @@ function ComputingTaskControlPanelView(props) {
   };
 
   const renderControlPanelContent = () => {
-    if(loadingInOut) {
+    if (loadingInOut || formulaEvaluationLoading) {
       return <HvLoading className={classes.loader} />
     }
+
     if ((!!additionalConfigurationDetails?.arresterConfiguration  || additionalConfigurationDetails?.isAddParameterButton) && !isLoading && checkNodeStatus ) {
       return (
         <MmntArresterInitialButton
@@ -624,7 +629,7 @@ function ComputingTaskControlPanelView(props) {
             <div className={classes.title}>
               <img
                 className={classes.nodeImage}
-                src={getNodeIcon(nodeIcons)}
+                src={getNodeIcon(taskIconName)}
                 alt="tasknode"
               />
               <HvTypography
@@ -667,7 +672,7 @@ function ComputingTaskControlPanelView(props) {
                 </div>
             <div className={classes.calculateAlign}>
                 <div className ={classes.leftPanelHeader} >
-                {!loadingInOut && !isLoading &&
+                {!loadingInOut && !isLoading && !formulaEvaluationLoading &&
                   (isInputsHasAnyValidationErrors ||
                     validateVectorGeneratorFlag ||
                     hasFormulaErrors(inputMetaDataDetails)) ? (
@@ -684,7 +689,7 @@ function ComputingTaskControlPanelView(props) {
                 <div className ={classes.leftPanelHeader} >
                 {checkEditWorkSpacePriv &&
                   !isCanvasLocked &&
-                  !loadingInOut && !isLoading &&
+                  !loadingInOut && !isLoading && !formulaEvaluationLoading &&
                   nodeStatus === DRAFT_NODE && !checkCalculatingStatus && (
                     <HvButtonWrapper {...AccessData.controlPanelDiscardDraftBtn}
                       id={"discard-draft-btn"}
@@ -708,7 +713,7 @@ function ComputingTaskControlPanelView(props) {
                   )}
                     {checkEditWorkSpacePriv &&
                   !isCanvasLocked &&
-                  !loadingInOut && !isLoading &&
+                  !loadingInOut && !isLoading && !formulaEvaluationLoading &&
                    !checkCalculatingStatus &&
                       isEditParameterBtnVisible && (
                         <HvButtonWrapper
@@ -735,7 +740,7 @@ function ComputingTaskControlPanelView(props) {
                   ""
                 )}
                 {
-                  !loadingInOut && !isLoading &&
+                  !loadingInOut && !isLoading && !formulaEvaluationLoading &&
                   isRecalculationButtonVisible && hasPanelAccess &&
                   <div className={classes.recalculationBadge}>
                     <Fail/>
@@ -749,7 +754,7 @@ function ComputingTaskControlPanelView(props) {
                   </div>
                 }
                 {!isCanvasLocked &&
-                  !loadingInOut && !isLoading &&
+                  !loadingInOut && !isLoading && !formulaEvaluationLoading &&
                   checkEditWorkSpacePriv && !checkCalculatingStatus && (
                     <SaveDraftView
                       setOutputToggle={setOutputToggle}
@@ -759,7 +764,7 @@ function ComputingTaskControlPanelView(props) {
                       checkIsValid={checkIsValid}
                     />
                   )}
-                {!loadingInOut && !isLoading && !isNonCalculatableTask && (
+                {!loadingInOut && !isLoading && !isNonCalculatableTask && !formulaEvaluationLoading && (
                   <CalculateButton
                     checkIsValid={checkIsValid}
                     modelData={modelData}

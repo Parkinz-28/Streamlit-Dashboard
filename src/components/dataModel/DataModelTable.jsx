@@ -21,7 +21,7 @@ const classes = {
     paddingTop:"10px"
   })
 }
-function DataModelTable({ displayFormulaDialogWindow, searchText }) {
+function DataModelTable({ displayFormulaDialogWindow, searchText, containerRef }) {
   const { t } = useTranslation();
 
   const InputGroups = useSelector((state) => state.workspaceStore.canvas.selectedNode?.Input?.Input_jsonb);
@@ -54,6 +54,7 @@ function DataModelTable({ displayFormulaDialogWindow, searchText }) {
                   groupKey={groupKey}
                   groupDetails={group}
                   displayFormulaDialogWindow={displayFormulaDialogWindow}
+                  containerRef={containerRef}
               />
               : null
           );
@@ -74,6 +75,7 @@ function DataModelTable({ displayFormulaDialogWindow, searchText }) {
 DataModelTable.propTypes = {
   displayFormulaDialogWindow: PropTypes.func,
   searchText: PropTypes.string,
+  containerRef: PropTypes.object
 };
 
 export default React.memo(DataModelTable);

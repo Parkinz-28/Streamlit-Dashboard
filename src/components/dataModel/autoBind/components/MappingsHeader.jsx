@@ -17,7 +17,7 @@ const MappingsHeader = ({ handleExpandChange, handleDropdownSelection, subMapsLo
   
   return (
     <AccordionSummary
-      expandIcon={<Down onClick={handleExpandChange} />}
+      expandIcon={<Down data-automation-tag = "panel-header-down-icon" onClick={handleExpandChange} />}
       tabIndex={-1}
       className={classes.accordionContainer}
       classes={{ root: classes.rootSummary }}

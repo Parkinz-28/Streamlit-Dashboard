@@ -14,7 +14,7 @@ import {
   getNavigationDetails,
   isCTLModulationParameter
 } from "./store.utils";
-import { deleteKeyFromPath, handleTSERules } from "./tse.utils";
+import { deleteKeyFromPath, handleTSERules, updateRoomOptionsForAllIndoorEnvironmentParams } from "./tse.utils";
 import { DEFAULTVECTORTABNAME, EMPTY_VAL, NULL_BINDING, MODEL_KEYS,FORMULA, EMPTY_VALUE, VARIABLES,
  PARAMETER_KEY_MAX,PARAMETER_KEY_MIN,PARAMETER_KEY_STEP,PARAMETER_KEY_Q,PARAMETER_KEY_P, CONTEXT_CLICKED_FLAG ,TSE_CONTROL_PANEL
  } from "@core/constants";
@@ -52,7 +52,6 @@ const getDefaultSelectedNode = () => ({
       LIPL: {},
     },
   },
-  nodeStatus: "",
   OutputToggle: false,
   PreviousOutput: {},
   OutputCopy: {},
@@ -240,6 +239,7 @@ export const workspaceSlice = createSlice({
       state.canvas.selectedNode.Input.initInputValues = generateLookUpJson(state.canvas.selectedNode.Input.Input_jsonb, state.canvas.selectedNode.Input.initInputValues);
       state.canvas.selectedNode.Input.IsInputDirty = true;
       state.canvas.selectedNode.panelNavigationData = getNavigationDetails(state.canvas.selectedNode.Input.Input_jsonb);
+      updateRoomOptionsForAllIndoorEnvironmentParams(state.canvas.selectedNode.Input.Input_jsonb, state.canvas.selectedNode.Input.initInputValues, state.canvas.selectedNode?.Input?.default_Value )
     },
     addRule: (state, action) => {
       const { rulePath, newRule } = action.payload;
@@ -545,9 +545,6 @@ export const workspaceSlice = createSlice({
         state.canvas.selectedNode.Input.initOutputValue = state.canvas.selectedNode.OutputCopy;
       }
     },
-    setNodeExecutionStatus: (state, action) => {
-      state.canvas.selectedNode.nodeStatus = action.payload;
-    },
     updateVectorDetailsInInput: (state, action) => {
       const { initValues, inputMetaData } = action.payload;
         state.canvas.selectedNode.Input.initInputValues = initValues;
@@ -647,6 +644,8 @@ export const workspaceSlice = createSlice({
     },
     resetNodeStatusObject: (state) => {
       state.nodeStatusObject = {};
+    },
+    resetNodeMetaStatus: (state) => {
       state.nodeMetaStatus = {};
     },
     setBatchUpgradeProgress:(state,action) => {
@@ -703,7 +702,6 @@ export const {
   updateSelectedNodeInputDetails,
   updateArresterTableData,
   updateToggleView,
-  setNodeExecutionStatus,
   updateVectorDetailsInInput,
   addingNodeToWorkspace,
   setInitialNodesData,
@@ -728,6 +726,7 @@ export const {
   setPossibleSources,
   updateNodeStatusObject,
   resetNodeStatusObject,
+  resetNodeMetaStatus,
   setIsTaskUpgradeInProgress,
   setOutdatePopup,
   isWorkSpaceOutdated,

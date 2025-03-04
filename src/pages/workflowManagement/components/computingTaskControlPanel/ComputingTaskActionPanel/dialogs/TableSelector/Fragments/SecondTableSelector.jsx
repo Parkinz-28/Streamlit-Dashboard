@@ -168,7 +168,7 @@ const styles = {
   }),
   currentSharingButtonStyles: css({
     position: "relative",
-    height: 34,
+    height: 32,
     display: 'flex',
     marginTop: 19,
     border: `1px solid ${theme.colors.secondary}`,
@@ -268,6 +268,12 @@ const styles = {
   },
   "& .HvPagination-pageInfo":{
     height: 35
+  },
+  "& .HvTypography-body":{
+    textAlign: "center"
+  },
+  "& .HvBaseDropdown-arrowContainer": {
+    top: -2
   }
   }),
   inputroot: css({
@@ -390,6 +396,7 @@ const SecondTableSelector = (props) => {
               <HvRadioWrapper {...AccessData.arresterTableAccess} accessType={AccessType.readOnly} andAccess = {isPublished}
                 name="arrest"
                 value={cellData.cell.row.original.index}
+                data-automation-tag = {"radio-btn-arrester"}
                 onChange={(e) => {
                   if(hasAccess){
                     setCheckedIndex(cellData.cell.row.original.index);
@@ -665,7 +672,6 @@ const SecondTableSelector = (props) => {
                     <HvTableRow {...row.getRowProps()}>
                       {row.cells.map((cell) => (
                         <HvTableCell
-                          id="radio-btn-arrester"
                           classes={{
                             body: classes.bodyTableCell,
                           }}

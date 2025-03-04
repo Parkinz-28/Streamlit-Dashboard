@@ -89,8 +89,7 @@ const styles ={
     "& .HvBannerContent-baseVariant": {
       height: "48px !important"
     },
-    "& .HvBannerActionContainer-actionContainer": {
-      height: "32px",
+    "& .HvBannerContent-actionContainer": {
       display: "none"
     },
     "& .HvMessageContainer-message": {

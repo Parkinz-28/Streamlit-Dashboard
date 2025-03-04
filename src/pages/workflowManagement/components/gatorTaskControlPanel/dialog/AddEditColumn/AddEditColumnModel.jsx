@@ -30,10 +30,6 @@ const styles = {
       lineHeight: "21px",
     },
   }),
-  themeContainer: css({
-    marginRight: "25px",
-   
-  }),
   name_Style: css({
     marginBottom: "20px",
     "& .HvBaseInput-root": {
@@ -92,7 +88,7 @@ const AddEditColumnModel = (props) => {
       <HvDialogTitle>
         {isEdit ? t("ControlPanel.EditColumn") : t("ControlPanel.NewColumn")}
       </HvDialogTitle>
-      <HvDialogContent className={classes.themeContainer}>
+      <HvDialogContent>
         <form onSubmit={handleSubmit(onCreateClickHandler)}>
           <Controller
             name="name"

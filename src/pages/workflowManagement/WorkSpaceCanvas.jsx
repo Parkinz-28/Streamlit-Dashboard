@@ -103,7 +103,8 @@ const WorkSpaceCanvas = (props) => {
         onSelectionDragStart,
         onSelectionDragStop,
         updatedAt,
-        getWorkspaceDetailsApi
+        getWorkspaceDetailsApi,
+        preparingForAnyCalculation
     } = useWorkSpaceCanvas(props);
     const classes = styles;
     const wrapperRef = useRef(null);
@@ -162,8 +163,9 @@ const WorkSpaceCanvas = (props) => {
                                         }`}
                                 >
                                     <ReactFlow
+                                        className={preparingForAnyCalculation && classes.cursorWait}
                                         onNodeClick={(event, node) => {
-                                            openControlPanelClick(event, node);
+                                            !preparingForAnyCalculation && openControlPanelClick(event, node);
                                         }}
                                         onPaneClick={onPaneClick}
                                         nodes={nodes}
@@ -184,7 +186,7 @@ const WorkSpaceCanvas = (props) => {
                                                 node?.data?.taskType !== AGGREGATOR[1] ||
                                                 node?.data?.taskType !== INTEGRATOR[1]
                                             ) {
-                                                if(!isCanvasLocked){
+                                                if(!isCanvasLocked && !preparingForAnyCalculation){
                                                   contextHandler(event, node);
                                                 }
                                             }

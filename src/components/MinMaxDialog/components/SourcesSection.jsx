@@ -30,12 +30,11 @@ const styling = {
     overflow: "hidden",
     whiteSpace: "nowrap",
     textOverflow: "ellipsis",
-    width: 'calc(100% - 14px)'
   }),
   stationDisplay: css({
     backgroundColor: theme.colors.atmo3,
     height: "16px",
-    width: "14px",
+    padding: "0 3px",
     textAlign:"center",
     border: `1px solid ${theme.colors.atmo3}`,
     borderRadius: 1,

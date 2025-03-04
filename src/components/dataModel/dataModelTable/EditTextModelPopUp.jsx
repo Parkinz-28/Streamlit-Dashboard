@@ -11,7 +11,8 @@ import {
 } from "@hitachivantara/uikit-react-core";
 import { css } from '@emotion/css';
 import { taskExecutionStatus } from "@core/enums";
-import { OUTPUT, COMPLEX, OBJECT, EMPTY_VAL } from "@core/constants";
+import { OUTPUT, COMPLEX, OBJECT, EMPTY_VAL, ID } from "@core/constants";
+import { useSearchParams } from 'react-router-dom';
 import { getParsedValues } from "@core/utilities/dataModelUtilities";
 import { updateControlPanelValues } from "@pages/workflowManagement/components/store/workspaceSlice";
 import { useDispatch, useSelector } from "react-redux";
@@ -69,11 +70,14 @@ const EditTextModelPopUp = (props) => {
   const styling = styles;
   const { t } = useTranslation();
   const dispatch = useDispatch();
+  const { isCanvasLocked } = useCanvasLocked();
+  const [searchParams] = useSearchParams();
+  const taskInstanceId = searchParams?.get(ID);
+
   const nodeStatus = useSelector(
-    (state) => state.workspaceStore.canvas.selectedNode.nodeStatus
+    (state) => state.workspaceStore.nodeStatusObject?.[taskInstanceId]
   );
 
-  const { isCanvasLocked } = useCanvasLocked();
   const isReadOnly =
     props?.parameterDetails?.value?.isReadOnly ||
     nodeStatus === taskExecutionStatus.Success ||
