@@ -79,7 +79,6 @@ const styles = {
   modelInputStyleOutdatedDataInt: css({
     width: 150,
     marginLeft: 0,
-    paddingBottom: 3,
     height: 30,
     paddingRight: 2,
     "& .HvBaseInput-inputBorderContainer": {
@@ -115,13 +114,11 @@ const styles = {
     minWidth: "15px",
     flex: "1 1 auto",
     height: 30,
-    paddingRight: 2,
     "& .HvBaseInput-inputBorderContainer": {
       display: "none",
       backgroundColor: "none",
     },
     "& .HvBaseInput-input": {
-      height: "6px",
       textAlign: "right",
       marginLeft: 5,
       marginRight: 5,

@@ -96,6 +96,7 @@ function Group({ isOutputGroup, groupKey, groupDetails, displayFormulaDialogWind
         <HvGrid container spacing={0}>
           <HvGrid item md={12} lg={12} xl={12}>
             <HvOverflowTooltip
+              className={styling.dataAccordionTitle}
               data={isSourceDeleted ? <i>{displayName}</i> : displayName} 
             />
           </HvGrid>
