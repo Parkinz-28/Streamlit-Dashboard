@@ -90,7 +90,10 @@ function FormulaCellRender({
           }}
         >
           {nodeType === taskNodeTypes.integrator ? "" : (
-            <img alt="formulaIcon" src={ICONS.FORMULAICON} />
+            <img
+              alt="FormulaIconExecuted" 
+              src={ICONS.FORMULAICONEXECUTED} 
+            />
           )}
         </HvTypography>
       </HvTooltip>

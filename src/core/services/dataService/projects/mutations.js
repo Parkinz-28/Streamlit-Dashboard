@@ -15,7 +15,7 @@ export const CREATE_PROJECT = gql`
 
 export const PIN_PROJECTS = gql`
   mutation PinProjectByUserId($projectid: Int!) {
-    fn_insert_pinned_project_by_userid(args: {project_id: $projectid}) {
+    fn_insert_pinned_project_by_userid(args: {p_project_id: $projectid}) {
       project_id
       user_id
     }

@@ -37,6 +37,13 @@ const useWorkspaceHeader = (props) => {
   const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
   const [ getNodeDetails ] = useLazyQuery(GETNODENAME, { fetchPolicy: 'network-only' });
   const [openTaskUpgradeDialog, setOpenTaskUpgradeDialog] = useState(false);
+
+  // we keep the state for dropdown open / close only to force a re-render whenever the user selects a value from dropdown.
+  // hitachi library automatically commits the value chosen by user to the dropdown header, even though we use it like a controlled input.
+  // in our flow the the onChange function invokes the request action flow which may or may not result in actual change of state in future.
+  // but since hitachi library doesn't wait and immediately commits the dropdown header value, we need to force a re-render so that the component uses the current value state always
+  // this is only the reason we manage the state of the dropdown (even though we don't really want to do anything special with it), just to force a re-render.
+  const [versionDropdownOpen, setVersionDropdownOpen] = useState(false);
   const invalidTaskDuplicateNodes = useSelector(
     (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.invalidTaskDuplicateNodes
   );
@@ -452,6 +459,8 @@ const useWorkspaceHeader = (props) => {
     bannerAction,
     batchUpgradeProgress,
     studyShortNameIntegratorUpgrade,
+    versionDropdownOpen,
+    setVersionDropdownOpen,
 
   };
 }

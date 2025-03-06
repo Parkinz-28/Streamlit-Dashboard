@@ -337,7 +337,9 @@ const WorkspaceHeaderView = (props) => {
     isTaskUpgradeInProgress,
     bannerAction,
     batchUpgradeProgress,
-    studyShortNameIntegratorUpgrade
+    studyShortNameIntegratorUpgrade,
+    versionDropdownOpen,
+    setVersionDropdownOpen
   } = useWorkspaceHeader(props);
   const { t } = useTranslation();
   const isWorkSpaceContainsTaskOnly = workSpaceNodes?.filter(
@@ -607,6 +609,8 @@ const WorkspaceHeaderView = (props) => {
                 }}
                 singleSelectionToggle={false}
                 onChange={handleVersionChange}
+                expanded={versionDropdownOpen}
+                onToggle={()=> setVersionDropdownOpen(!versionDropdownOpen)}
                 values={allVersions?.map((data) => {
                   return {
                     label: (

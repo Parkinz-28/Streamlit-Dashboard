@@ -29,6 +29,7 @@ import useCanvasLocked from "@customHooks/useCanvasLocked";
 import useReCalculate from "@customHooks/useReCalculate";
 import { requestAction } from "@core/utilities/blockableActions/blockableActionsService";
 import { setControlPanelDirty } from "../store/workspaceSlice";
+import useNodeIconSvg from "@customHooks/useNodeIconSvg";
 
 const useComputingTaskControlPanel = (props) => {
   const { t } = useTranslation();
@@ -87,6 +88,8 @@ const useComputingTaskControlPanel = (props) => {
   const [anchorEl, setAnchorEl] = useState(null);
   const [, setIsDiscard] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [formulaEvaluationLoading, setFormulaEvaluationLoading] = useState(nodeDetails?.data?.additional_configuration?.isFormulasRequired);
+  const formulaEvaluationLoadingRef = useRef(false);
   const [panelToggle, setPanelToggle] = useState(false);
   const [inputMetaData, setInputMetaData] = useState({});
   const [outputToggle, setOutputToggle] = useState(false);
@@ -99,7 +102,6 @@ const useComputingTaskControlPanel = (props) => {
   const [newCalculateButtonVisible, setNewCalculateButtonVisible] = useState(false);
   const [inputSearchText, setInputSearchText] = useState("");
   const [taskDescription, setTaskDescription] = useState("");
-  const [nodeIcons, setNodeIcons] = useState("");
 
   const taskDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.taskDetails);
   const isDecommissioned = useSelector((state) => state.workspaceStore.canvas.selectedNode.taskDetails?.is_decommisioned ?? false);
@@ -114,6 +116,7 @@ const useComputingTaskControlPanel = (props) => {
 
   const [arresterAliasName] = useLazyQuery(getArresterAliasNames, { fetchPolicy: 'no-cache' });
   const {initiateRecalculation} = useReCalculate(props?.updatedTime);
+  const taskIconName = useNodeIconSvg(taskId);
 
   const isAliasNameUnique = async () => {
       if (isArresterTask) {
@@ -174,7 +177,9 @@ const useComputingTaskControlPanel = (props) => {
   },[formulaButtonClicked]);
 
   useEffect(() => {
-    setModelData(JSON.parse(JSON.stringify(controlPanelData)));
+    if (controlPanelData) {
+      setModelData(JSON.parse(JSON.stringify(controlPanelData)));
+    }
   }, [currentStatus, controlPanelData]);
 
   useEffect(() => {
@@ -197,7 +202,6 @@ const useComputingTaskControlPanel = (props) => {
       fetchPolicy: 'network-only'
     }).then((res) => {
        setTaskDescription(res?.data?.get_task_instance_data?.[0]?.task?.description)
-       setNodeIcons(res?.data?.get_task_instance_data?.[0]?.task?.node_icons)
        const updatedData = handlePanelResponseData(res?.data, null);
        setInputMetaData(Object.keys(updatedData?.in_metadata ?? {}).length ? updatedData?.in_metadata : initialInputMetaData);
        dispatch(setPossibleSources(res?.data?.possible_sources));
@@ -217,9 +221,15 @@ const useComputingTaskControlPanel = (props) => {
    *
    */
   const getTaskDetailsInOut = async () => {
+    // don't want to invooke double API calls just because some useEffect ran multiple times
+    // the query library will take care of duplicate calls on its own, we need to ensure the utility service API call is not called twice
+    if (formulaEvaluationLoadingRef.current) { return; }
+
     setModelData(initialData);
     dispatch(resetSelectedNode());
     if(nodeDetails?.data?.additional_configuration?.isFormulasRequired){
+      setFormulaEvaluationLoading(true);
+      formulaEvaluationLoadingRef.current = true;
       await getToken(instance, utilityServiceApiRequest).then((data) => {
       const token = data?.accessToken;
       const payload = {
@@ -228,6 +238,8 @@ const useComputingTaskControlPanel = (props) => {
       }
       const res = formulaEvaluationWrapperRequest(token, payload);
       res.then(()=>{
+        setFormulaEvaluationLoading(false);
+        formulaEvaluationLoadingRef.current = false;
         getTaskData();
       })
     });
@@ -500,7 +512,7 @@ const useComputingTaskControlPanel = (props) => {
     setModelData,
     handleCloseCreepageVoltageSLD, handleCreepageVoltageSLD, creepageVoltageSLD, onDiscardDraftClick, handleVectorResults, modelData, anchorEl, open, panelToggle, 
     handlePanelClose, handleExpandPanel, handleClickInfoEnter, handleClickInfoLeave,
-    loadingInOut, loadingOut, checkIsValid,
+    loadingInOut, loadingOut, checkIsValid, formulaEvaluationLoading,
     isVectorValidationRequired, showHideVectorGenerator, handleShowHideVectorGenerator, inputMetaData, setInputMetaData, newCalculateButtonVisible,
     setNewCalculateButtonVisible, isLoading, setIsLoading, onAddParameterClick, openMinMaxDialog, closeMinMaxDialog,
     handleApiResponse, outputToggle, setOutputToggle, showFormulaDialog, setShowFormulaDialog, showArresterTable, handleArresterTableDialogPopup, handleFormulaDialogResults, displayFormulaDialogWindow, nodeStatus, onGenerateTableClick,handleArresterTableDialog,
@@ -512,7 +524,6 @@ const useComputingTaskControlPanel = (props) => {
     label,
     taskInstanceId,
     isCanvasLocked,
-    nodeIcons,
     additionalConfigurationDetails,
     inputSearchText,
     setInputSearchText,
@@ -520,7 +531,8 @@ const useComputingTaskControlPanel = (props) => {
     initiateRecalculation,
     taskDescription,
     latestVersionAvailable,
-    isTaskUpgradeNotAllowed
+    isTaskUpgradeNotAllowed,
+    taskIconName
   };
 };
 

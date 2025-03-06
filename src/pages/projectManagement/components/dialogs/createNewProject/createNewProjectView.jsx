@@ -19,14 +19,13 @@ import {
   HvTooltip
 } from "@hitachivantara/uikit-react-core";
 import { Controller } from "react-hook-form";
-import { Edit, Fail, Add, CloseXS, Tool } from "@hitachivantara/uikit-react-icons";
-import { Info } from "@hitachivantara/uikit-react-icons";
+import { Edit, Fail, Add, CloseXS, Tool, Info } from "@hitachivantara/uikit-react-icons";
 import { TagsView } from "@components";
 import useCreateNewProject from "./useCreateNewProject";
 import { defaultAppStyles } from "@core/themes/defaultAppStyles";
 import { SHOW_TAGS } from "@core/config";
 import PropTypes from "prop-types";
-import { STATION_NAME_SCHEMA, STATION_ENVIRONMENT_SCHEMA, STATION_CONFIGURATION_SCHEMA, STATION_ENVIRONMENT_ZERO, STATION_CONFIGURATION_ZERO, STUDY, PENDING_APPROVAL, PRIVATE, PUBLIC, DEFAULT } from "@core/constants";
+import { STATION_NAME_SCHEMA, STATION_ENVIRONMENT_SCHEMA, STATION_CONFIGURATION_SCHEMA, STATION_ENVIRONMENT_ZERO, STATION_CONFIGURATION_ZERO, STUDY, PENDING_APPROVAL, PRIVATE, PUBLIC, DEFAULT, INVALID, VALID } from "@core/constants";
 import { ICONS } from "@assets/icons/icons";
 import { AccessData } from "@core/controlAccessIds";
 
@@ -333,29 +332,20 @@ function CreateNewProject(props) {
     setValue,
     getValues,
     control,
-    parseStatusMessage,
-    parseStatus,
     handleSubmit,
     listOfTags,
     onAddTag,
     onDeleteTag,
     handleCancelDialog,
-    stations,
     addStation,
     countryList,
     environmentList,
     configurationList,
     setIsDirty,
     removeStation,
-    addStationName,
-    addStationCountry,
-    addStationEnvironment,
-    addStationConfiguration,
-    stationCount,
     studyData,
     studySelectionCheck,
     studyCount,
-    handleStationCheck,
     onKeyDownInput,
     handlePublicSwitch,
     isPublicProject,
@@ -372,7 +362,9 @@ function CreateNewProject(props) {
     getControlPermissionWithoutContextOutdated,
     isApprovalRequest,
     approveHandler,
-    rejectHandler
+    rejectHandler,
+    errors,
+    stationFields
   } = useCreateNewProject(props);
 
   const { t } = useTranslation();
@@ -457,10 +449,8 @@ function CreateNewProject(props) {
     );
   }
 
-  const renderStationName = (element, index, name) => {
-    const stationNameLabel =  STATION_NAME_SCHEMA + [index] === "stationName0"
-    ? t("Projects.StationName")
-    : null;
+  const renderStationName = (element, index, name, value) => {
+    const stationNameLabel =  index === 0 ? t("Projects.StationName") : null;
 
     return hasAccessPermissionStationNameData ?
       (
@@ -471,12 +461,12 @@ function CreateNewProject(props) {
           label={stationNameLabel}
           disableClear
           className={styling.inputDefaultStyle}
-          status={parseStatus(name)}
+          status={errors.stations?.[index]?.stationName ? INVALID : VALID}
           inputProps={{ autoComplete: "off" }}
-          statusMessage={parseStatusMessage(name)}
-          value={element?.stationName}
+          statusMessage={errors.stations?.[index]?.stationName?.message || ''}
+          value={value}
           onChange={(evt) => {
-            addStationName(evt, index);
+            setValue(name, evt.target.value);
           }}
           placeholder={t("Placeholders.DescriptionAreaPlaceHolder")}
           onBlur={(_, value) => {
@@ -496,7 +486,7 @@ function CreateNewProject(props) {
   };
 
   const displayStation = () => {
-    return stations.map((element, index) => {
+    return stationFields.map((element, index) => {
       const dropDownStationEnvironment =  STATION_ENVIRONMENT_SCHEMA + [index] === STATION_ENVIRONMENT_ZERO ? t("Projects.StationEnvironment") : null;
       const stationConfigurationName = STATION_CONFIGURATION_SCHEMA + [index] === STATION_CONFIGURATION_ZERO ? t("Projects.StationConfiguration") : null;
       const stationCountryLabel = "stationCountry" + [index] === "stationCountry0"
@@ -505,7 +495,7 @@ function CreateNewProject(props) {
       const selectedCountryName = props?.selectedProjectData?.project_stations[index]?.country_name;
 
       return (
-        <HvGrid container spacing={2} key={STATION_NAME_SCHEMA + [index]}>
+        <HvGrid container spacing={2} key={element.id}>
           <HvGrid
             item
             md={12}
@@ -521,38 +511,31 @@ function CreateNewProject(props) {
               </HvGrid>
             <HvGrid item md={3}>
                 <Controller
-                  name={"stationCountry" + [index]}
+                  name={`stations[${index}].stationCountry`}
                   control={control}
-                  render={({ field: { name } }) => (
+                  render={({ field: { name, value } }) => (
                       hasAccessPermissionStationCountryData ?  (
                           <HvDropdown 
                             height={200}
                             className={styling.stationGridStyle}
                             name={name}
                             label={stationCountryLabel}
-                            selectedValue={selectedCountryName}
                             id={"stationCountry" + [index]}
                             singleSelectionToggle={false}
-                            values={
-                              element?.stationCountry
-                                ? element?.stationCountry
-                                : countryList
-                            }
+                            values={countryList.map(country => ({...country, selected: country.label === value}))} //NOSONAR
                             onChange={(selection) => {
-                              const value = selection?.label;
-                              addStationCountry(selection?.label, index);
-                              setValue(name, value, { shouldValidate: true });
+                              setValue(name, selection?.label, { shouldValidate: true });
                               setIsDirty(true);
                             }}
                             classes={{
                               rootList: styling.dropDownList,
                             }}
-                            status={parseStatus(name)}
+                            status={errors.stations?.[index]?.stationCountry ? INVALID : VALID}
                             showSearch
                             hasTooltips={true}
                             // Set title dynamically based on selected value of dropdown
                             title={getValues()?.[`stationCountry${index}`]}
-                            statusMessage={parseStatusMessage(name)}
+                            statusMessage={errors.stations?.[index]?.stationCountry?.message || ''}
                             placeholder={t("Placeholders.DropdownDescriptionPlaceholder")}
                             onToggle={(e, open) => setToggle(open)}
                           />
@@ -562,19 +545,19 @@ function CreateNewProject(props) {
             </HvGrid>
             <HvGrid item md={3} className={styling.stationGridStyle}>
                 <Controller
-                  name={STATION_NAME_SCHEMA + [index]}
+                  name={`stations[${index}].stationName`}
                   control={control}
-                  render={({ field: { name } }) =>
-                    renderStationName(element, index, name)
+                  render={({ field: { name, value } }) =>
+                    renderStationName(element, index, name, value)
                   }
                 />
               <br />
             </HvGrid>
             <HvGrid item md={3}>
                 <Controller
-                  name={"stationEnvironment" + [index]}
+                  name={`stations[${index}].stationEnvironment`}
                   control={control}
-                  render={({ field: { name } }) => {
+                  render={({ field: { name, value } }) => {
                     const stationEnvironmentValue = props?.selectedProjectData?.project_stations[index]?.environment_name;
                     return hasAccessPermissionStationEnvData ?
                       (
@@ -583,24 +566,17 @@ function CreateNewProject(props) {
                           className={styling.dropDownEnvEditStyle}
                           name={name}
                           label={dropDownStationEnvironment}
-                          selectedValue={stationEnvironmentValue}
                           id={"stationEnvironment" + [index]}
                           hasTooltips={true}
                           singleSelectionToggle={false}
-                          values={
-                            element?.stationEnvironment
-                              ? element?.stationEnvironment
-                              : environmentList
-                          }
+                          values={environmentList.map(environment => ({...environment, selected: environment.label === value}))} //NOSONAR
                           onChange={(selection) => {
-                            const value = selection?.label;
-                            addStationEnvironment(selection?.label, index);
-                            setValue(name, value);
+                            setValue(name, selection?.label);
                             setIsDirty(true);
                           }}
-                          status={parseStatus(name)}
+                          status={errors.stations?.[index]?.stationEnvironment ? INVALID : VALID}
                           showSearch
-                          statusMessage={parseStatusMessage(name)}
+                          statusMessage={errors.stations?.[index]?.stationEnvironment?.message || ''}
                           placeholder={t("Placeholders.DropdownDescriptionPlaceholder")}
                           classes={{
                             rootList: styling.dropDownList,
@@ -612,9 +588,9 @@ function CreateNewProject(props) {
             </HvGrid>
             <HvGrid item md={3}  className={styling.stationGridStyle}>
                 <Controller
-                  name={STATION_CONFIGURATION_SCHEMA + [index]}
+                  name={`stations[${index}].stationConfiguration`}
                   control={control}
-                  render={({ field: { name } }) => {
+                  render={({ field: { name, value } }) => {
                     const stationConfValue = props?.selectedProjectData?.project_stations[index]?.configuration_name;
                     return hasAccessPermissionStationConfigData ? (
                       <HvDropdown
@@ -622,24 +598,17 @@ function CreateNewProject(props) {
                         className={(!isNewProject) ? styling.configurationEditStyle : styling.configurationStyle}
                         name={name}
                         label={stationConfigurationName}
-                        selectedValue={stationConfValue}
                         id={STATION_CONFIGURATION_SCHEMA + [index]}
                         hasTooltips={true}
                         singleSelectionToggle={false}
-                        values={
-                          element?.stationConfiguration
-                            ? element?.stationConfiguration
-                            : configurationList
-                        }
+                        values={configurationList.map(configuration => ({...configuration, selected: configuration.label === value}))} //NOSONAR
                         onChange={(selection) => {
-                          const value = selection?.label;
-                          addStationConfiguration(value, index);
-                          setValue(name, value, { shouldValidate: true });
+                          setValue(name, selection?.label, { shouldValidate: true });
                           setIsDirty(true);
                         }}
-                        status={parseStatus(name)}
+                        status={errors.stations?.[index]?.stationConfiguration ? INVALID : VALID}
                         showSearch
-                        statusMessage={parseStatusMessage(name)}
+                        statusMessage={errors.stations?.[index]?.stationConfiguration?.message || ''}
                         placeholder={t("Placeholders.DropdownDescriptionPlaceholder")}
                         classes={{
                           rootList: styling.dropDownList,
@@ -663,7 +632,7 @@ function CreateNewProject(props) {
                       removeStation(index);
                       setIsDirty(true);
                     }}
-                    disabled={!isNewProject && index !== stations.length - 1}
+                    disabled={!isNewProject && index !== stationFields.length - 1}
                   >
                     <CloseXS size="xs"></CloseXS>
                   </HvButton>
@@ -709,8 +678,8 @@ function CreateNewProject(props) {
               defaultValue={
                 props?.selectedProjectData?.short_name
               }
-              status={parseStatus(name)}
-              statusMessage={parseStatusMessage(name)}
+              status={errors.shortName ? INVALID : VALID}
+              statusMessage={errors.shortName?.message || ''}
               onBlur={(evt, value) =>
                 setValue(name, value, { shouldValidate: true })
               }
@@ -771,8 +740,8 @@ function CreateNewProject(props) {
                               defaultValue={
                                 props?.selectedProjectData?.project_name
                               }
-                              status={parseStatus(name)}
-                              statusMessage={parseStatusMessage(name)}
+                              status={errors.name ? INVALID : VALID}
+                              statusMessage={errors.name?.message || ''}
                               onBlur={(evt, value) =>
                                 setValue(name, value.trim(), {
                                   shouldValidate: true,
@@ -902,7 +871,7 @@ function CreateNewProject(props) {
               </HvButton>
             )
           }
-          {stationCount < 1 && (
+          {stationFields.length < 1 && (
             <HvPanel className={styling.errorStyle}>
               <Fail></Fail>
               <HvTypography>{t("Projects.MinStationRequiredMsg")}</HvTypography>
@@ -933,9 +902,6 @@ function CreateNewProject(props) {
             </HvButton>}
             <HvButton
               id="apply"
-              onClick={(e) => {
-                handleStationCheck();
-              }}
               variant="primary"
               type="submit"
               > 

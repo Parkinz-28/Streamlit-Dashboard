@@ -32,3 +32,4 @@ export const Origin_ReplaceRegex = new RegExp(/^input\-|^output\-/); //NOSONAR
 export const FileExtensionCheckRegex = new RegExp(/[^.]+$/); //NOSONAR
 export const NonNumericRegex = new RegExp(/\D/g); //NOSONAR
 export const WhiteSpaceRegex = new RegExp(/\s/g); //NOSONAR
+export const floatNumberRegex = new RegExp(/(\d*\.\d+)/g); //NOSONAR

@@ -421,7 +421,9 @@ const styles = {
     padding: '0',
   }),
   dataAccordionTable: css({
-    padding: "0"
+    padding: "0",
+    maxHeight: "300px",
+    overflowY: "auto"
   }),
   accordionRoot: css({
     borderLeft: 0,

@@ -4,7 +4,7 @@ import { useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useMsal } from "@azure/msal-react";
 import { useLazyQuery, useQuery } from "@apollo/client";
-
+import { getParsedValues } from "@core/utilities/dataModelUtilities";
 import {
   EMPTY_VAL,
   LIPL,
@@ -364,12 +364,21 @@ const useFormulasDialog = (props) => {
   const updateVariableName = (Name, index) => {
     dispatch(updateFormulaVariable({ Name, index, isEntryCompleted: false }));
   };
+  const updateFormulaExpInput = (e,key)=>{
+    const parsedValue = getParsedValues(e.target.value.trim());
+    setTempExpressions({ ...tempExpressions, [key]: { ...tempExpressions[key], formula:parsedValue } });
+  }
 
   const updateVariableVal = (Value, index) => {
     if (isNaN(Value)) return;
     if (AlphaSpecialChar.test(Value)) return;
     dispatch(updateVariableValue({ Value, index, bindingKey: false }));
   };
+  const updateVariable=(values,index)=>{
+    
+    dispatch(updateVariableValue({ Value:getParsedValues(values), index, bindingKey: false }));
+
+  }
 
   const bindingIconClickHandler = (e) => {
     let seletedParameterName = e?.name;
@@ -767,7 +776,9 @@ const useFormulasDialog = (props) => {
     setBindingItemData,
     clearAllClickHandler,
     updateVariableName,
+    updateFormulaExpInput,
     updateVariableVal,
+    updateVariable,
     bindingIconClickHandler,
     selectedParameterName,
     submitClickHandler,

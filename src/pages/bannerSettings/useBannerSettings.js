@@ -204,7 +204,7 @@ const useBannerSettings = () => {
     }
     dispatch(setBannerPageDirty(false));
     const getType = Object.keys(BANNER_VARIENT_MAP).find(key => (BANNER_VARIENT_MAP[key] === updatedBanner.type));
-
+    
     try {
       await bannerSetting({
         variables: {

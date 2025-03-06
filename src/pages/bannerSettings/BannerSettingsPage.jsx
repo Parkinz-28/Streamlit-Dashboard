@@ -286,9 +286,9 @@ const BannerSettingsPage = (props) => {
               <HvButton
                 id={"Submit"}
                 type="submit"
-                onClick={() => {
+                onClick={(e) => {
                   if (updatedBanner?.bannerActivate === false) {
-                    return onSubmit();
+                    return onSubmit(e);
                   }
                 }}
                 variant="primary"

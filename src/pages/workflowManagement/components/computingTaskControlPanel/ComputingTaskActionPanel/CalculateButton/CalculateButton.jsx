@@ -120,7 +120,7 @@ function CalculateButton(props) {
   };
 
   const exportToCSVRender = additionalConfigurationDetails?.exportsDisabled ? [] : [{
-    label: t("ControlPanel.ExportToCSV"),
+    label: t("ControlPanel.ExportExcel"),
     name: EXPORT_TO_CSV,
     disabled: nodeStatus === taskExecutionStatus.Failed,
     icon: <DocCSV />,
@@ -218,6 +218,7 @@ function CalculateButton(props) {
         <ExportToCSV
           openDialog={isDownloadDialogOpened}
           closeDialog={closeDownload}
+          studyId={props.studyId}
         />
       )}
       {isAssetDialogOpened && (
@@ -235,7 +236,8 @@ CalculateButton.propTypes = {
   hasFormulaErrors: PropTypes.bool,
   taskData: PropTypes.object,
   taskInitialData: PropTypes.object,
-  newCalculateButtonVisible: PropTypes.bool
+  newCalculateButtonVisible: PropTypes.bool,
+  studyId: PropTypes.number
 };
 
 export default React.memo(CalculateButton);

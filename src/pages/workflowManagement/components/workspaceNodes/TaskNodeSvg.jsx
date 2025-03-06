@@ -1,35 +1,28 @@
 import React from "react";
 import PropTypes from "prop-types";
 import { ICONS } from "@assets/icons/icons";
-import { useQuery } from "@apollo/client";
-import { GET_NODEICON_BY_STUDYID } from "@core/services/dataService/workSpace/queries.js";
-import {
-  taskNodeStates,
-  taskNodeTypes,
-  taskExecutionStatus,
-} from "@core/enums";
+import { taskNodeStates, taskNodeTypes, taskExecutionStatus } from "@core/enums";
 import { BLUE_ICON_PREFIX, WHITE_ICON_PREFIX } from "@core/constants";
 import { theme } from "@hitachivantara/uikit-react-core";
+import useNodeIconSvg from "@customHooks/useNodeIconSvg";
 
 const TaskNodeSvg = (props) => {
-  const { data } = useQuery(GET_NODEICON_BY_STUDYID, {
-    variables: { study_id: props?.selectedStudyId },
-  });
+  const taskIconName = useNodeIconSvg(props.taskId);
+  const finalTaskIconName = taskIconName || props?.nodeIcon;
+
   const color =
     props.nodeType === taskNodeTypes.intAggNode ? theme.colors.atmo1 :
       props.taskState === taskNodeStates.Executed
         ? theme.colors.atmo1 : props.taskState === taskExecutionStatus.Success || props.taskState === taskExecutionStatus.Failed
           ? theme.colors.atmo1 : theme.colors.secondary;
 
-          const nodeColorName = color === theme.colors.secondary ? WHITE_ICON_PREFIX : BLUE_ICON_PREFIX
-          const tasksDetails = data?.view_study_groups?.flatMap(group => group.tasks) ?? [];
-          const taskIconName = tasksDetails?.find((task) => task?.task_id === props?.taskId)?.node_icons || props?.nodeIcon;
-          
+  const nodeColorName = color === theme.colors.secondary ? WHITE_ICON_PREFIX : BLUE_ICON_PREFIX;
 
-  return taskIconName ? (
+  return finalTaskIconName ? (
     <img
+      draggable={false}
       alt="icon"
-      src={ICONS[taskIconName + nodeColorName]}
+      src={ICONS[finalTaskIconName + nodeColorName]}
       className={props.className}
     />
   ) : (
@@ -61,7 +54,6 @@ TaskNodeSvg.propTypes = {
   size: PropTypes.string,
   nodeType: PropTypes.string,
   taskState: PropTypes.string,
-  selectedStudyId: PropTypes.number,
   className: PropTypes.string,
   taskId: PropTypes.number,
   nodeIcon: PropTypes.string
