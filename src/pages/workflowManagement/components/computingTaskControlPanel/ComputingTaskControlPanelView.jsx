@@ -772,6 +772,7 @@ function ComputingTaskControlPanelView(props) {
                     setNewCalculateButtonVisible={setNewCalculateButtonVisible}
                     setIsLoading={setIsLoading}
                     hasFormulaErrors={hasFormulaErrors(inputMetaDataDetails)}
+                    studyId={props.studyId}
                   />
                 )}
                  {isNonCalculatableTask && (

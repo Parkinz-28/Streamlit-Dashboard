@@ -128,6 +128,7 @@ const WorkSpaceCanvas = (props) => {
                     <ComputingTaskControlPanelView
                         key={selectedNode?.id}
                         updatedTime = {updatedAt}
+                        studyId={studyId}
                     />
                 );
             default:

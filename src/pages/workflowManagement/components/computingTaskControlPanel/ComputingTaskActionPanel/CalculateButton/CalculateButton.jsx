@@ -218,6 +218,7 @@ function CalculateButton(props) {
         <ExportToCSV
           openDialog={isDownloadDialogOpened}
           closeDialog={closeDownload}
+          studyId={props.studyId}
         />
       )}
       {isAssetDialogOpened && (
