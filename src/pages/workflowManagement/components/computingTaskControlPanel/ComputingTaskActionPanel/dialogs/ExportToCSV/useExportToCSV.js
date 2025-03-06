@@ -280,7 +280,7 @@ const useExportToCSV = (props) => {
                 setIsLoading(false);
               }
             }).catch((error) => {
-              //setIsError(true);
+              setIsError(true);
               setIsLoading(false);
             });
         });
