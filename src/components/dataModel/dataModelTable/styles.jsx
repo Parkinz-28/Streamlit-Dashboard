@@ -71,6 +71,7 @@ const styles = {
   }),
   vectoriconStyle: css({
     height: "30px",
+    padding:"2px 1px 3px 6px",
     backgroundColor: theme.colors.neutral_20,
   }),
   formulabtn: css({
