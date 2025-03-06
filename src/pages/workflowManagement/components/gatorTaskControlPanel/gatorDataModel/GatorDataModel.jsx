@@ -80,7 +80,7 @@ function GatorDataModel(props) {
                   return (
                     <td key={cellKey}
                       className={styles.tableRow}
-                      id = {`gatorCell-${cellKey}`}>
+                      id={`cell_${paramIndex}_${index}`}>
                       <GatorTableCell 
                         key={`${column.key}.${param.key}`} 
                         cellKey={cellKey}
