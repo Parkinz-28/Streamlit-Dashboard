@@ -120,7 +120,7 @@ function CalculateButton(props) {
   };
 
   const exportToCSVRender = additionalConfigurationDetails?.exportsDisabled ? [] : [{
-    label: t("ControlPanel.ExportToCSV"),
+    label: t("ControlPanel.ExportExcel"),
     name: EXPORT_TO_CSV,
     disabled: nodeStatus === taskExecutionStatus.Failed,
     icon: <DocCSV />,
