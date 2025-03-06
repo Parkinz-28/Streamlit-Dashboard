@@ -870,7 +870,8 @@ function ComputingTaskControlPanelView(props) {
 }
 ComputingTaskControlPanelView.propTypes = {
   taskId : PropTypes.number,
-  updatedTime: PropTypes.string
+  updatedTime: PropTypes.string,
+  studyId: PropTypes.number
 };
 
 export default React.memo(ComputingTaskControlPanelView);

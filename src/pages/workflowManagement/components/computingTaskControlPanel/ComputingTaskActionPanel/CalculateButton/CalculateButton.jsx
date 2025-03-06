@@ -236,7 +236,8 @@ CalculateButton.propTypes = {
   hasFormulaErrors: PropTypes.bool,
   taskData: PropTypes.object,
   taskInitialData: PropTypes.object,
-  newCalculateButtonVisible: PropTypes.bool
+  newCalculateButtonVisible: PropTypes.bool,
+  studyId: PropTypes.number
 };
 
 export default React.memo(CalculateButton);
