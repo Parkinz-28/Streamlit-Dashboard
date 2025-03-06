@@ -18,12 +18,10 @@ import {
   ORIGINS,
   BINDING,
   ERROR_CIRCULAR_CONNECTION,
-  SITE
 } from "@core/constants";
 import { taskNodeTypes } from "@core/enums";
 import { convertBindingValueToString, getSourceParameterDetails } from "@core/utilities/misc";
 import { isDimensionsAllowed } from "@core/utilities/dataModelUtilities";
-import { getSortedNodesByStation } from "./databinding.utils";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import {
   GET_INTEGRATOR_DATA,
@@ -184,9 +182,7 @@ const useDataBinding = (props) => {
       fetchPolicy: 'network-only'
     }).then((res) => {
       if(res){     
-        // Sorting nodes by station name
-        const sortedNodes = getSortedNodesByStation(res.data.fn_get_workspace_binding_sources, SITE, targetNodeStation )
-        getNodeData(sortedNodes);
+        getNodeData(res?.data?.fn_get_workspace_binding_sources);
         setIsTaskLoading(false);
       }
     });

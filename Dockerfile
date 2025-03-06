@@ -1,5 +1,5 @@
 ARG ACRREG
-FROM $ACRREG/nginx/nginx-ubi:120
+FROM $ACRREG/ubi9/nginx-124:9.5-1741070412
 USER root
 COPY ./build /usr/share/nginx/html
 COPY ./nginx.conf /opt/app-root/etc/nginx.d/default.conf
