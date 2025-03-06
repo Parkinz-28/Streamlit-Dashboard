@@ -340,7 +340,7 @@ const ExportToCSV = (props) => {
       onClose={onDownloadCloseClick}
     >
       <HvDialogTitle customIcon={<DocCSV />} className={styling.dialogTitle}>
-        {t("ControlPanel.ExportToCSV")}
+        {t("ControlPanel.ExportExcel")}
       </HvDialogTitle>
 
       <div className={styling.switchBtn} id="exportSwitch">
