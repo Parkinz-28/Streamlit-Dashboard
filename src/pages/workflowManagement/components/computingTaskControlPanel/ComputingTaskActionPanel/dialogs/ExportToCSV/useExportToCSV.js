@@ -234,7 +234,7 @@ const useExportToCSV = (props) => {
       let inputParams = getAllCheckedParams(inputData);
       let inputParamFilter = [];
       let outputParamFilter = [];
-      if (inputParams.length !== 0) {
+      if (isSwitchClicked && inputParams.length !== 0) {
         inputParamFilter = inputParams.map((item) => item.path)
       }
       if (paramValues.length !== 0) {
