@@ -548,6 +548,15 @@ export const getValidationRuleErrors = (selectedNode, item, isVectorValidationRe
             }
           }
           break;
+        case 'Dimension':
+          if (hasAnEntry(item.value)) {
+            isVectorValidationRequired = errorRule?.condition?.DimensionType !== PARAMETER_DIMENSION.Scalar;
+            const InputCheckerrors = getInputCheckError(item, errorRule, isVectorValidationRequired, false);
+            if (InputCheckerrors.length > 0) {
+              errors = [...errors, ...InputCheckerrors]
+            }
+          }
+          break;
         case 'RangeCheck':
           if (hasAnEntry(item.value) && item.value !== EMPTY_VAL) {
             const inputStrings = item?.value?.toString().replace(';', ',').split(',');
