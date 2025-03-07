@@ -1,12 +1,12 @@
   import React, { useEffect } from "react";
   import PropTypes from "prop-types";
-  import { HvTypography, HvTooltip } from "@hitachivantara/uikit-react-core";
+  import { HvTypography, HvTooltip, HvTag,theme } from "@hitachivantara/uikit-react-core";
   import { MAX_TASK_NAME_LENGTH, NO_TAG, MARK_SUCCESS } from "@core/constants";
   import { integratorStatus } from "@core/enums";
   import { getNodeIcon } from "@pages/Utilities/getNodeIcon";
   import styles from "./styles";
 
-  const TaskControlIcon = ({Status, label, type, disabledTask, id, nodeIcon, workSpaceSliceInfo}) => {
+  const TaskControlIcon = ({Status, label, type, disabledTask, id, nodeIcon, workSpaceSliceInfo, version = null}) => {
     const classes = styles;
     const status = Status;
     const latestStatusStyle = `${ status === integratorStatus.Latest ? classes.greenNodeStyle : classes.transparentNodeStyle }`;
@@ -55,7 +55,7 @@
             }
           >
             <HvTypography className={classes.taskInputLabel}>
-              {label}
+              <span>{label}</span> {version &&  <HvTag className={classes.versionLabel} label={`v ${version}`} color={theme.colors.atmo3} />}
             </HvTypography>
           </HvTooltip>
         </div>
@@ -70,7 +70,8 @@
     disabledTask: PropTypes.bool,
     id: PropTypes.number,
     nodeIcon: PropTypes.string,
-    workSpaceSliceInfo: PropTypes.object
+    workSpaceSliceInfo: PropTypes.object,
+    version: PropTypes.string
   };
 
   export default React.memo(TaskControlIcon);

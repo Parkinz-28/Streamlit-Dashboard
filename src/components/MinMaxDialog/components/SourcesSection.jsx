@@ -13,14 +13,14 @@ import {
 } from "@hitachivantara/uikit-react-core";
 import { css } from '@emotion/css';
 import { GET_TASK_LIST } from "@core/services/dataService/workSpace/queries";
-import { INVALID, VALID, NO_TAG } from "@core/constants";
+import { INVALID, VALID } from "@core/constants";
 import PropTypes from 'prop-types';
+import TaskControlIcon from "@components/dataModel/dataBinding/TaskControlIcon";
 
 const styling = {
   dropDownContainer: css({
     paddingRight: "4px"
   }),
-
   loader: css({
     width: '100%',
     margin: '20px 0'
@@ -44,6 +44,10 @@ const styling = {
     margin: '0px',
     display: 'flex',
     alignItems: 'center'
+  }),
+  labelStyle: css({
+    margin: "6px 0px 0px 0px",
+    height: "30px"
   })
 };
 
@@ -63,8 +67,8 @@ function SourcesSection({
   const [taskTypeList, setTaskTypeList] = useState([]);
   // if the additional config defines only possible task type that can be used in setup, then we don't need to show the first dropdown for selecting task type
   const isTaskTypeDropdownNotRequired = useSelector((state) => state.workspaceStore.canvas.selectedNode.additional_configuration?.sourceNodeTypes?.length === 1);
-
   const currentWorkSpaceId = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.workSpaceId);
+  const workspaceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
   const selectedCanvasNodeTaskId = useSelector((state) => state.workspaceStore.canvas.selectedNode?.nodeDetails.data?.taskId);
   const selectedCanvasNodeTaskInstanceId = useSelector((state) => state.workspaceStore.canvas.selectedNode?.nodeDetails?.data?.id);
 
@@ -104,7 +108,10 @@ function SourcesSection({
         taskName: task.task_name,
         station: instance.station,
         disabled: instance?.is_circular_ref_node,
-        isCircularRefNode: instance?.is_circular_ref_node
+        isCircularRefNode: instance?.is_circular_ref_node,
+        tsversion: instance.version,
+        tsrevision: instance.revision,
+        status: instance.nodeStatus
       }))
     })).sort((a, b) => a.label.localeCompare(b.label));
 
@@ -135,23 +142,36 @@ function SourcesSection({
     return selectedTaskType?.taskInstances.map((taskInstance => {
       return {
         ...taskInstance,
-        selected: selectedTaskInstances.some((selectedTaskInstance => selectedTaskInstance.taskInstanceId === taskInstance.taskInstanceId)),
         label: (
-          <HvTooltip title={
-             <HvTypography>{taskInstance?.isCircularRefNode ? t("Global.CircularReferenceDetectedTaskInstance") : taskInstance.taskInstanceName } </HvTypography>
+          <HvTooltip
+            title={
+              <HvTypography>
+                {taskInstance?.isCircularRefNode
+                  ? t("Global.CircularReferenceDetectedTaskInstance")
+                  : taskInstance.taskInstanceName}{" "}
+              </HvTypography>
             }
           >
-            <div className={styling.taskIconLabelDiv}>
-              { taskInstance?.station !== undefined && taskInstance?.station !== NO_TAG && (
-                  <HvTypography className={styling.stationDisplay} variant="caption2"> {taskInstance?.station} </HvTypography>
-                )
-              }
-              <HvTypography className={styling.taskInputLabel}> {taskInstance.taskInstanceName} </HvTypography>
+            <div className={styling.labelStyle}>
+              <TaskControlIcon
+                Status={taskInstance.status}
+                label={taskInstance.taskInstanceName}
+                version={taskInstance.tsversion}
+                type={"task"}
+                disabledTask={false}
+                id={taskInstance.taskInstanceId}
+                nodeIcon={null}
+                workSpaceSliceInfo={workspaceInfo}
+              />
             </div>
           </HvTooltip>
         ),
-        id:taskInstance.taskInstanceId,
-      }
+        selected: selectedTaskInstances.some(
+          (selectedTaskInstance) =>
+            selectedTaskInstance.taskInstanceId === taskInstance.taskInstanceId
+        ),
+        id: taskInstance.taskInstanceId,
+      };
     })) || [];
   }
 

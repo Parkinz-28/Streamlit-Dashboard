@@ -68,7 +68,10 @@ export const clearInputFlatJson = (obj, model, metaData,  isVectorConversionRequ
         MODEL_KEYS.isEnabled in objectValues &&
         !objectValues?.isEnabled &&
         objectValues?.ui_type !== DROPDOWN && 
-        objectValues?.ui_type !== CHECKBOX
+        objectValues?.ui_type !== CHECKBOX && (!objectValues?.uneditableBinding || objectValues?.uneditableBinding === undefined) 
+        //This cleanup is removing the alias for Valve params IC2 ref and Angle IC2 ref, since they are disabled conditionally. But if the source value changes and we try to recalculate,since the alias were cleaned we are stuck with a blank text box.
+        //Assuming we keep uneditableBinding only for dynamic nodes like Valve/Index/MMnT, skipping this cleanup. If uneditableBinding is not 
+        // available the 'objectValues?.uneditableBinding === undefined' check will become true and make this condition run for other nodes. Now we retain the alias for Dynamic nodes in case it is disabled conditionally.
       ) {
         if (value?.isBinding && !value?.isVectorGenerated) {
           const aliasKey = extractAliasName(value?.value);
