@@ -135,6 +135,10 @@ const styles = {
     justifyContent: "center",
     background: theme.colors.neutral_20,
   }),
+  deletedSourceBackground: css({
+    backgroundColor: theme.colors.negative_20,
+    color: theme.colors.negative
+  }),
   disabledBindingBackground:css({
     background: theme.colors.atmo3,
     "& $bindingBtnStyle":{

@@ -34,6 +34,7 @@ import {
 import ArresterTable from "@pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/ArresterTable";
 import DataBindingView from "../dataBinding/DataBindingView";
 import useParameterInputDisplay from "./useParameterInputDisplay";
+import metaDataService from '@core/utilities/metaDataService';
 import EditDataBindingPopup from "../dataBinding/EditDataBindingPopup";
 import EditTextModelPopUp from "./EditTextModelPopUp";
 import PropTypes from "prop-types";
@@ -93,7 +94,7 @@ function ParameterInputDisplay(props) {
   const isexcutionSuccessorFailed = props.nodeStatus === taskExecutionStatus.Success || props.nodeStatus === taskExecutionStatus.Failed;
   const currentExecutingStatus = props.nodeStatus === taskExecutionStatus.Initiated || props.nodeStatus === taskExecutionStatus.Queued || props.nodeStatus === taskExecutionStatus.Calculating;
   const inputReadOnlyMode = currentExecutingStatus  ||  isCanvasLocked || isexcutionSuccessorFailed;
-
+  const { isSourceNodeDeleted, isSourceParamDeleted } = metaDataService(inputMetaDataDetails);
   const { getControlPermission } = useControlPermissionService();
   // method to handle navigation on binded node 
   const { validateAndNavigateToNode } = useHandleTaskNodeBindNavigation()
@@ -266,17 +267,15 @@ function ParameterInputDisplay(props) {
   }
 
   const renderBindingCells = () => {
+    const isDeleted = isSourceNodeDeleted(initInputKeys?.value) || isSourceParamDeleted(initInputKeys?.value);
     return (
       <div
-        className={`${[
-          (
-            parameterDetails?.errors?.length) === true
-            ? styling.rightBase
-            : styling.bindingBackground,
-        ]}
-        ${ !parameterDetails?.value?.isEnabled && styling.disabledBindingBackground}
-        `}
-      >
+      className={`${[
+        parameterDetails?.errors?.length? styling.rightBase: styling.bindingBackground,
+      ]}
+      ${!parameterDetails?.value?.isEnabled && styling.disabledBindingBackground}
+      ${isDeleted && styling.deletedSourceBackground}`}
+    >
         {
           <HvButton
             data-automation-tag={"binded-ampersand"}
@@ -317,7 +316,8 @@ function ParameterInputDisplay(props) {
           <HvTypography
             variant="link"
             className={`${(parameterDetails?.errors?.length) === true ? styling.inputLinkStyle : styling.bindingStyle} 
-                        ${parameterInputVal === EMPTY_VAL ? styling.fontItalicStyle : ""}`}
+                    ${parameterInputVal === EMPTY_VAL ? styling.fontItalicStyle : ""}
+                    ${isDeleted ? styling.deletedSourceBackground : ""}`}
           >
             <HvOverflowTooltip
               open={false}
