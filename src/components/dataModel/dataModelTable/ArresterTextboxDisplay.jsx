@@ -2,14 +2,14 @@ import { Arrester_Table_First_Step, GENERAL_INPUTS } from '@core/constants'
 import React, { useState } from 'react';
 import styles from './styles';
 import { useDispatch, useSelector } from 'react-redux';
-import { HvOverflowTooltip, HvTypography } from '@hitachivantara/uikit-react-core';
-import { ICONS } from '@assets/icons/icons';
+import { HvOverflowTooltip, HvTypography, theme } from '@hitachivantara/uikit-react-core';
 import { defaultAppStyles } from '@core/themes/defaultAppStyles';
 import { setData, setToggleTableArresterWindow, setInitArresterInputData } from '@pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice';
 import ArresterTable from '@pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/ArresterTable';
 import PropTypes from "prop-types";
 import { AccessData, AccessType } from '@core/controlAccessIds';
 import { HvButtonWrapper } from "@core/controls/Wrappers";
+import { Table } from '@hitachivantara/uikit-react-icons';
 
 const ArresterTextboxDisplay = (props) => {
   const {groupKey, parameterKey, readOnly} = props;
@@ -45,12 +45,13 @@ const ArresterTextboxDisplay = (props) => {
       {isArresterTask &&
         <HvButtonWrapper {...AccessData.inputPanelAccess} accessType={AccessType.enablement}
           id={parameterKey + "-blueHighlightButton1"}
-          variant="secondaryGhost" 
+          variant="primaryGhost" 
           focusVisibleClassName={appStyles.bindingButtonShadowStyles}
           className={`${ !readOnly
             ? styling.tableIconStyle : styling.readOnlyMode 
         }
           }`}
+          icon
           onClick={() => {
             handleArresterBtnClick(
                 Arrester_Table_First_Step
@@ -59,7 +60,7 @@ const ArresterTextboxDisplay = (props) => {
         >{
           groupKey === GENERAL_INPUTS &&
           isArresterTask && (
-            <img alt="" src={ICONS.BLUEARRESTERTABLE}></img>
+            <Table color={theme.colors.primary}/>
           )
         }</HvButtonWrapper>
     }

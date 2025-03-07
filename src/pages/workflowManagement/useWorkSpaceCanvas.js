@@ -1495,10 +1495,12 @@ const useWorkSpaceCanvas = () => {
         //if single node is selected to be deleted through multi select
         if (allSelectedNodes.length === 1) {
             deleteNodes(allSelectedNodes[0]);
+            setShowPaneContext(false);
         }
         //deleting multiple selecting nodes
         else if (allSelectedNodes.length > 1) {
             deleteNodes(allSelectedNodes);
+            setShowPaneContext(false);
         }
         //deleting the node by context not multiselecting
         else if (contextNode && contextNode?.id && allSelectedNodes.length == 0) {

@@ -5,9 +5,10 @@ import {
   HvOverflowTooltip,
   HvTooltip,
   HvTypography,
-  HvButton
+  HvButton,
+  theme
 } from "@hitachivantara/uikit-react-core";
-import { DropRightXS } from "@hitachivantara/uikit-react-icons";
+import { DropRightXS, Function, Table } from "@hitachivantara/uikit-react-icons";
 import { ICONS } from "@assets/icons/icons";
 import {
   ARROWDOWN,
@@ -33,6 +34,7 @@ import {
 import ArresterTable from "@pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/ArresterTable";
 import DataBindingView from "../dataBinding/DataBindingView";
 import useParameterInputDisplay from "./useParameterInputDisplay";
+import metaDataService from '@core/utilities/metaDataService';
 import EditDataBindingPopup from "../dataBinding/EditDataBindingPopup";
 import EditTextModelPopUp from "./EditTextModelPopUp";
 import PropTypes from "prop-types";
@@ -92,7 +94,7 @@ function ParameterInputDisplay(props) {
   const isexcutionSuccessorFailed = props.nodeStatus === taskExecutionStatus.Success || props.nodeStatus === taskExecutionStatus.Failed;
   const currentExecutingStatus = props.nodeStatus === taskExecutionStatus.Initiated || props.nodeStatus === taskExecutionStatus.Queued || props.nodeStatus === taskExecutionStatus.Calculating;
   const inputReadOnlyMode = currentExecutingStatus  ||  isCanvasLocked || isexcutionSuccessorFailed;
-
+  const { isSourceNodeDeleted, isSourceParamDeleted } = metaDataService(inputMetaDataDetails);
   const { getControlPermission } = useControlPermissionService();
   // method to handle navigation on binded node 
   const { validateAndNavigateToNode } = useHandleTaskNodeBindNavigation()
@@ -148,10 +150,11 @@ function ParameterInputDisplay(props) {
           <HvButtonWrapper {...AccessData.inputPanelAccess} accessType={AccessType.enablement}
             tabIndex={-1}
             id={props.parameterKey + "-button1"}
-            variant="secondaryGhost"
+            variant="primaryGhost"
             groupKey
             className={`${inputReadOnlyMode ? styling.readOnlyMode : styling.tableIconStyle}`}
             readOnly = {inputReadOnlyMode}
+            icon
             onClick={() => {
                 props?.groupKey === GENERAL_INPUTS
                 ? handleArresterBtnClick(
@@ -164,7 +167,10 @@ function ParameterInputDisplay(props) {
                 );
             }}
             focusVisibleClassName={appStyles.bindingButtonShadowStyles}
-          ><img alt="" src={ICONS.BLUEARRESTERTABLE} /></HvButtonWrapper>
+            startIcon={
+              <Table color={theme.colors.primary}/>
+            }
+          ></HvButtonWrapper>
           ) : (
           !parameterDetails?.value?.restrictBinding && (
           <HvButtonWrapper {...AccessData.inputPanelAccess} accessType={AccessType.enablement}
@@ -261,17 +267,15 @@ function ParameterInputDisplay(props) {
   }
 
   const renderBindingCells = () => {
+    const isDeleted = isSourceNodeDeleted(initInputKeys?.value) || isSourceParamDeleted(initInputKeys?.value);
     return (
       <div
-        className={`${[
-          (
-            parameterDetails?.errors?.length) === true
-            ? styling.rightBase
-            : styling.bindingBackground,
-        ]}
-        ${ !parameterDetails?.value?.isEnabled && styling.disabledBindingBackground}
-        `}
-      >
+      className={`${[
+        parameterDetails?.errors?.length? styling.rightBase: styling.bindingBackground,
+      ]}
+      ${!parameterDetails?.value?.isEnabled && styling.disabledBindingBackground}
+      ${isDeleted && styling.deletedSourceBackground}`}
+    >
         {
           <HvButton
             data-automation-tag={"binded-ampersand"}
@@ -312,7 +316,8 @@ function ParameterInputDisplay(props) {
           <HvTypography
             variant="link"
             className={`${(parameterDetails?.errors?.length) === true ? styling.inputLinkStyle : styling.bindingStyle} 
-                        ${parameterInputVal === EMPTY_VAL ? styling.fontItalicStyle : ""}`}
+                    ${parameterInputVal === EMPTY_VAL ? styling.fontItalicStyle : ""}
+                    ${isDeleted ? styling.deletedSourceBackground : ""}`}
           >
             <HvOverflowTooltip
               open={false}
@@ -394,16 +399,14 @@ function ParameterInputDisplay(props) {
          <span>
            <HvButtonWrapper {...AccessData.inputPanelAccess} accessType={AccessType.enablement}
              andAccess={currentExecutingStatus || isCanvasLocked}
-             variant="secondaryGhost"
+             variant="primaryGhost"
              className={
                styling.formulabtn
              }
              onClick={() => props.displayFormulaDialogWindow()}
+             icon
            >
-             <img
-               alt="formulaIconInControlPanel"
-               src={ICONS.FORMULAICONEXECUTED}
-             />
+             <Function color={theme.colors.primary}/>
            </HvButtonWrapper>
          </span>
         </HvTooltip>
