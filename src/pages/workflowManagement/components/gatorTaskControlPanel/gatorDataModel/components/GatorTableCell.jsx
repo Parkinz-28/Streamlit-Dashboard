@@ -94,7 +94,7 @@ const styles = {
     justifyContent: "right",
   }),
   neutralTextColor: css({
-    color: theme.colors.acce1
+    color: theme.colors.primary
   }),
   fontItalicStyle: css({
     fontWeight: "bold",
