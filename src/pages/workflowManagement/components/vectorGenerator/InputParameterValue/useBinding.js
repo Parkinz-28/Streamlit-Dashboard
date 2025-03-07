@@ -40,6 +40,7 @@ const useBinding = (props) => {
     const dispatch = useDispatch();
     const { resolve } = metaDataService(inputMetaData);
     const getNodes = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.reactFlowInstance?.getNodes);
+    const inputMetaDataDetails = useSelector((store) => store.workspaceStore.canvas.selectedNode?.InputMetadata);
     const onDataBindingIconClick = (evt, parameterName, index) => {
         resetBindingData();
         setDataBindingPopup(true)
@@ -70,11 +71,11 @@ const useBinding = (props) => {
             if (checkCircular === "false" || checkCircular === null) {
                 props.setIsFormDirty(true);
                 const parameterValues = vectorGeneratorSource[selectedParameterName]?.values;
-                removeBinding(parameterValues[selectedIndex],inputMetaData);
+                removeBinding(parameterValues[selectedIndex],inputMetaDataDetails);
                 let resolvedparamValues = resolve(parameterValues)
                 resolvedparamValues[selectedIndex] = sourceParamValue;
               
-                const bindingKey = addBindingToMetaData(inputMetaData, setInputMetaData, path, sourceNodeId, sourceParamValue, sourceParamUnitValue, selectedParameterName, "", origin, name)
+                const bindingKey = addBindingToMetaData(inputMetaDataDetails, setInputMetaData, path, sourceNodeId, sourceParamValue, sourceParamUnitValue, selectedParameterName, "", origin, name)
                 const selectedTaskArray = vectorGeneratorSource[selectedParameterName];
                 selectedTaskArray.values[selectedIndex] =  wrapAlias(bindingKey)
                 props.setVectorGeneratorSource((prevState) => {

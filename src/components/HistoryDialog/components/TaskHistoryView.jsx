@@ -117,15 +117,13 @@ const TaskHistoryView = (props) => {
         const renderAggregatorMessage = isWorkSpaceOrDuplicate ? t("TaskHistory.AggregatorInclude") : t("TaskHistory.GatorTaskCreated");
         return (   
             <div className={styling. TaskHistorySectionStyle}>
+                <div className={styling. taskHistoryContainerStyle}>
                 <HvTypography className={styling.TaskHistoryToolStyle} variant="vizTextDisabled">
                     <img alt="" src={nodeAddedIcon} />
                 </HvTypography>
                 {
                     !isUserDisplay && renderUserName(task)
                 }
-                <HvTypography className={isUserDisplay ? styling.timeStyleNoUser : styling.timeStyle} variant="vizTextDisabled">
-                    <TimeAgo className={`${styling.timeStamp} ${isUserDisplay && styling.timeNoUser}`} timestamp={taskDate} id="time-date" />
-                </HvTypography>
                 <HvDialogContent className={isUserDisplay ? styling. TaskHistoryTaskNameNoUser : styling. TaskHistoryTaskName}>
                     <HvTypography className={styling.taskCreated}>
                         {taskComponentName !== AGGREGATOR[1] ? isTaskInclude : renderAggregatorMessage}
@@ -136,6 +134,10 @@ const TaskHistoryView = (props) => {
                         </HvTypography> 
                     }
                 </HvDialogContent>
+                <HvTypography className={isUserDisplay ? styling.timeStyleNoUser : styling.timeStyle} variant="vizTextDisabled">
+                    <TimeAgo className={`${styling.timeStamp} ${isUserDisplay && styling.timeNoUser}`} timestamp={taskDate} id="time-date" />
+                </HvTypography>
+                </div>
             </div>
         );
     };

@@ -190,6 +190,11 @@
       textOverflow: "ellipsis",
       whiteSpace: "nowrap",
     }),
+    versionLabel: css({
+      fontSize: ".5rem",
+      borderRadius: 3,
+      margin: "0px 0px 0px 0px",
+    }),
     parameaterInputLabel: css({
       maxWidth: "300px",
       padding: "5px 0px 5px 4px",
