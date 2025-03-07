@@ -24,7 +24,7 @@ const useWorkspaceHeader = (props) => {
   const dispatch = useDispatch();
   const { t } = useTranslation();
   let navigate = useNavigate();
-  const { displayDefaultConfirmation } = useConfirmationService();
+  const { displayAlertConfirmation } = useConfirmationService();
   const [openSaveTemplatePopup, setOpenSaveTemplatePopup] = useState(false);
   const [openExportCanvasPopup, setOpenExportCanvasPopup] = useState(false);
   const [loader,setLoader] = useState(false);
@@ -217,10 +217,11 @@ const useWorkspaceHeader = (props) => {
 
   const showDelayedDeleteConfirmation = () => {
     // using set-timeout so that the previous dirty check cofirmation modal can close properly before this new one
-    setTimeout(() => displayDefaultConfirmation({
-      titleId: t("ControlPanel.Confirmation"),
+    setTimeout(() => displayAlertConfirmation({
+      titleId: t("ControlPanel.DeleteVersion"),
       message: t("WorkSpace.DeleteVersionConfirmationMessage"),
-      variant: confirmationVariant.Custom,
+      variant: confirmationVariant.Alert,
+      submitButtonText: "Global.Delete",
       onSubmitCallBackFn:() => { handleDeleteVersion() }
     }));
   }
