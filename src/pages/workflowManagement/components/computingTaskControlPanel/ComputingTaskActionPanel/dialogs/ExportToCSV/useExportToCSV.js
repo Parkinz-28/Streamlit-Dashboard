@@ -237,11 +237,11 @@ const useExportToCSV = (props) => {
       if (isSwitchClicked && inputParams.length !== 0) {
         inputParamFilter = inputParams.map((item) => item.path)
       }
-      if (paramValues.length !== 0) {
+      if (paramValues.length !== 0 && !additionalConfigurationDetails?.isOutputPanelHidden) {
         outputParamFilter = Object.values(paramValues).map((item) => item.path)
       }
       const updatedStageName = projectStage?.name;
-      if (paramValues.length === 0 && (isSwitchClicked && inputParams.length === 0)) {
+      if (outputParamFilter.length === 0 && inputParamFilter.length === 0) {
         setIsError(true);
         setIsLoading(false);
       } else {
