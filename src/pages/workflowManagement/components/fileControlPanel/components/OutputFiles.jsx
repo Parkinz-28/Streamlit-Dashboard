@@ -28,10 +28,13 @@ const OutputFiles = ({executionStatus, handleOpenDownloadAsset}) => {
   const nodeStatus = useSelector((state) => state.workspaceStore.nodeStatusObject?.[taskInstanceId]);
   const isSuccessStatus = isValidExecution && nodeStatus === taskExecutionStatus.Success;
   const matFiles = outDataModal?.out_files?.value;
-  const MultipleFiles = numberOfFiles === 0 || uniqueFileCount === 1 ? t('ControlPanel.SingleFile') :t('ControlPanel.MoreFileFiles');
-  const fileCount = numberOfFiles !== undefined ? numberOfFiles : uniqueFileCount;
-  const displayFileCount = numberOfFiles !== undefined || uniqueFileCount > 0 ? `(${fileCount} ${MultipleFiles})` : '';
-  const calculateGenerateAssetText = additionalConfigurationDetails?.isFileEstimationRequired && !(isNaN(numberOfFiles) && isNaN(uniqueFileCount)) ? `${t("ControlPanel.CalculateToGenerateAssets")} ${displayFileCount}` : t("ControlPanel.CalculateToGenerateAssets");
+  const multipleFiles = numberOfFiles === 0 || uniqueFileCount === 1 ? t('ControlPanel.SingleFile') : t('ControlPanel.MoreFileFiles');
+  const validUniqueFileCount = !isNaN(uniqueFileCount) ? uniqueFileCount : 0;
+  const fileCount = !isNaN(numberOfFiles) ? numberOfFiles : validUniqueFileCount;
+  let calculateGenerateAssetText = t("ControlPanel.CalculateToGenerateAssets");
+  if (additionalConfigurationDetails?.isFileEstimationRequired && fileCount > 0) {
+    calculateGenerateAssetText = `${t("ControlPanel.CalculateToGenerateAssets")} (${fileCount} ${multipleFiles})`;
+  }
   
   const renderSingleFolderOutput = (
     <div className={classes.folderOutputContent}>

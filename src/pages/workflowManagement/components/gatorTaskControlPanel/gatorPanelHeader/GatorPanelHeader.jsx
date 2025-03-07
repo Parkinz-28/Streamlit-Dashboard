@@ -56,6 +56,9 @@ const styles = {
   calculateAlign: css({
     gap:"16px",
     display: "flex",
+    "@media (max-width: 1400px)": {
+      gap: "6px",
+    },
   }),
   validationErrorStyle: css({
     padding: "8px",

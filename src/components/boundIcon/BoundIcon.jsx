@@ -64,6 +64,7 @@ function BoundIcon({ value, inputMetadata, hideTooltip, tooltipContainerId }) {
     hideTooltip 
       ? <img alt="binded-value" src={icon} />
       : <HvTooltip
+          placement='right'
           containerId={tooltipContainerId}
           className={styling.bindingBtnStyle}
           title={

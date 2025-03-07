@@ -4,7 +4,8 @@ import {
   HvTooltip,
   HvLabel,
   HvOverflowTooltip,
-  theme
+  theme,
+  HvGrid
 } from "@hitachivantara/uikit-react-core";
 import { HvButtonWrapper, HvInputWrapper } from '@core/controls/Wrappers';
 import { MIN_CHAR_INPUT_LIMIT_DMT, ARROWDOWN, ARROWUP, CONTROL_PANEL_ID } from "@core/constants";
@@ -79,7 +80,6 @@ const styles = {
   modelInputStyleOutdatedDataInt: css({
     width: 150,
     marginLeft: 0,
-    paddingBottom: 3,
     height: 30,
     paddingRight: 2,
     "& .HvBaseInput-inputBorderContainer": {
@@ -115,13 +115,11 @@ const styles = {
     minWidth: "15px",
     flex: "1 1 auto",
     height: 30,
-    paddingRight: 2,
     "& .HvBaseInput-inputBorderContainer": {
       display: "none",
       backgroundColor: "none",
     },
     "& .HvBaseInput-input": {
-      height: "6px",
       textAlign: "right",
       marginLeft: 5,
       marginRight: 5,
@@ -245,6 +243,9 @@ const styles = {
     minWidth: "45px",
     pointerEvents: "none",
   }),
+  fullWidth: css({
+    width: "100%"
+  })
 }
 
 function InputCellRender({
@@ -389,7 +390,7 @@ function InputCellRender({
             </HvTypography>
           )
         }
-      >
+      ><HvGrid className={classes.fullWidth}>
         <HvInputWrapper
           {...AccessData.inputPanelAccess}
           data-automation-tag={"input"}
@@ -410,7 +411,7 @@ function InputCellRender({
           }}
           readOnly={readOnly}
           onKeyDown={handleKeyDown}
-        />
+        /></HvGrid>
       </HvTooltip>
       <HvLabel
       id="parameterLabel"

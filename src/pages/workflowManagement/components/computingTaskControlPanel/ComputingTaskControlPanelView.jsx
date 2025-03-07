@@ -772,6 +772,7 @@ function ComputingTaskControlPanelView(props) {
                     setNewCalculateButtonVisible={setNewCalculateButtonVisible}
                     setIsLoading={setIsLoading}
                     hasFormulaErrors={hasFormulaErrors(inputMetaDataDetails)}
+                    studyId={props.studyId}
                   />
                 )}
                  {isNonCalculatableTask && (
@@ -869,7 +870,8 @@ function ComputingTaskControlPanelView(props) {
 }
 ComputingTaskControlPanelView.propTypes = {
   taskId : PropTypes.number,
-  updatedTime: PropTypes.string
+  updatedTime: PropTypes.string,
+  studyId: PropTypes.number
 };
 
 export default React.memo(ComputingTaskControlPanelView);

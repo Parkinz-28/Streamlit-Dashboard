@@ -56,7 +56,7 @@ export function createParameters(dataModel, output, taskName) {
   }
 }
 
-//This function to get the output data along with parameter path for Export to CSV 
+//This function to get the output data along with parameter path for Export to CSV
 export function createExportToCSV(dataModel, output, taskName) {
   for (const key in dataModel) {
     let path = '';
@@ -359,22 +359,22 @@ export const getInputCheckError = (item, errorRule, isVectorValidationRequired, 
         // If the value is empty or null binding, exit
         break;
       }
-    
+
       if (typeof item.value !== STRING || !item.value.includes(";")) {
         // If the value does not contain rows separated by semicolons, it's invalid
         errorFound = true;
         break;
       }
-    
+
       const rows = splitByChar(item.value, ";"); // Split input into rows
       const columnCount = rows[0]?.split(",").length; // Get the number of columns in the first row
-    
+
       // Check if the first row has exactly 2 columns and all rows have exactly 2 columns
       const isValidCSV = columnCount === 2 && rows.every(row => row.split(",").length === 2);
-    
+
       errorFound = !isValidCSV;
       break;
-    } 
+    }
     case BOOLEAN:
       if(typeof convertToBoolean(item?.value?.toString()?.toLowerCase()) !== "boolean") {
         errorFound = true;
@@ -440,6 +440,7 @@ export const getValidationRuleErrors = (selectedNode, item, isVectorValidationRe
   if (hasAnEntry(item.value)) {
     let valueType = getVectorType(item.value);
     const isScalar = (item, isTSENode) => {
+
       const InputTypeCheckError = getInputCheckError(item, { messageKey: messageKeys.InvalidInput }, false, isTSENode);
       if (InputTypeCheckError.length > 0 && !(item?.isBinding && item?.value === EMPTY_VAL)) {
         return false;
@@ -511,7 +512,7 @@ export const getValidationRuleErrors = (selectedNode, item, isVectorValidationRe
   const isRequiredValidationAvailable = item?.validation_rules?.some(rule => rule.type === REQUIRED);
   // We are adding below check for Dropdown implicitly because we will not be having validation_rules for Dropdown
   if (item?.ui_type === DROPDOWN && !isRequiredValidationAvailable && !hasAnEntry(item.value)) {
-    errors = [...errors, ERRORS_MESSAGES?.Required];     
+    errors = [...errors, ERRORS_MESSAGES?.Required];
   }
 
   if (item?.ui_type === DROPDOWN && hasAnEntry(item.value)) {
@@ -537,11 +538,20 @@ export const getValidationRuleErrors = (selectedNode, item, isVectorValidationRe
           }
           break;
         case 'InputCheck':
-          // TO-DO: The isAggregator flag is currently defaulting to false, which maybe incorrect. 
+          // TO-DO: The isAggregator flag is currently defaulting to false, which maybe incorrect.
           // A temporary workaround has been implemented: isAggregator is forced to true, and the value type is checked for CSV.
           // The underlying logic that determines the value of isAggregator needs to be investigated and corrected.
           if (hasAnEntry(item.value) && ((isAggregator && item.value_type === CSV) || isTSENode)) { // TO-DO: try remove this InputCheck case since its been implicit validation implemented in above code.
             const InputCheckerrors = getInputCheckError(item, errorRule, isVectorValidationRequired, isTSENode);
+            if (InputCheckerrors.length > 0) {
+              errors = [...errors, ...InputCheckerrors]
+            }
+          }
+          break;
+        case 'Dimension':
+          if (hasAnEntry(item.value)) {
+            isVectorValidationRequired = errorRule?.condition?.DimensionType !== PARAMETER_DIMENSION.Scalar;
+            const InputCheckerrors = getInputCheckError(item, errorRule, isVectorValidationRequired, false);
             if (InputCheckerrors.length > 0) {
               errors = [...errors, ...InputCheckerrors]
             }
@@ -685,8 +695,8 @@ export const setPropValue = (obj, path, value) => {
 }
 
 /**
- * 
- * @param {* } label 
+ *
+ * @param {* } label
  * @returns convert label in italic form and return
  */
 export const replaceNulltoItalic = (label) => {

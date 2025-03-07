@@ -2,8 +2,8 @@ import { useEffect, useState,useMemo } from "react";
 import { useSelector } from "react-redux";
 import { useMsal } from "@azure/msal-react";
 import { useSearchParams } from 'react-router-dom';
-import { EXCLUDE_FROM_EXPORT, PARAMETER, ORIGINS, ID } from "@core/constants";
-import { getExportToCSV } from "@core/services/executionService/exportToCsvRequest";
+import { EXCLUDE_FROM_EXPORT, PARAMETER, ORIGINS, ID, CONTENT_TYPE, DOWNLOAD_TEXT, HIDDEN_TEXT } from "@core/constants";
+import { getExportCanvasToCSV } from "@core/services/executionService/exportToCsvRequest";
 import { getToken } from "@core/services/authService/authService";
 import { utilityServiceApiRequest } from "@core/services/authService/authConfig";
 import { getTimeandDate } from "@core/utilities/dateFormatUtilities";
@@ -26,6 +26,11 @@ const useExportToCSV = (props) => {
     const [modelData,] = useState({input: inputJson, output: outputJson});
     const additionalConfigurationDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.additional_configuration);
     const inputMetadata = useSelector((state) => state.workspaceStore.canvas.selectedNode.InputMetadata);
+    const projectStage = useSelector((state) => state.workspaceStore?.selectedProject?.projectStage);
+    const projectName = useSelector(
+      (state) => state.workspaceStore.selectedProject?.projectName
+    );
+    const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
 
     const dataExport = (e, val) => {
         const modifiedObject = parameter?.map((group) => {
@@ -225,42 +230,61 @@ const useExportToCSV = (props) => {
       };
 
     const onExportClick = () => {
-        let paramValues = getAllCheckedParams(parameter);
-        let inputParams = getAllCheckedParams(inputData);
-        if(paramValues.length === 0 && (isSwitchClicked && inputParams.length === 0)){
-            setIsError(true);
-            setIsLoading(false);
-        }else{
-            let payload = {
-                "workspaceId": workspaceId,
-                "taskInstanceId": parseInt(taskInstanceId),
-                "fileName": label,
-                "inputParamInfo": isSwitchClicked ? inputParams : [],
-                "paramInfo": !(additionalConfigurationDetails?.isOutputPanelHidden) ? paramValues : []
+      let paramValues = getAllCheckedParams(parameter);
+      let inputParams = getAllCheckedParams(inputData);
+      let inputParamFilter = [];
+      let outputParamFilter = [];
+      if (inputParams.length !== 0) {
+        inputParamFilter = inputParams.map((item) => item.path)
+      }
+      if (paramValues.length !== 0) {
+        outputParamFilter = Object.values(paramValues).map((item) => item.path)
+      }
+      const updatedStageName = projectStage?.name;
+      if (paramValues.length === 0 && (isSwitchClicked && inputParams.length === 0)) {
+        setIsError(true);
+        setIsLoading(false);
+      } else {
+        let payload = {
+          workspaceId: workspaceId,
+          projectName: projectName,
+          projectPhase: updatedStageName,
+          studyId: props.studyId,
+          version: workSpaceSliceInfo?.majorVersion?.toString(),
+          "taskInstanceInfo": [
+            {
+              "taskInstanceId": parseInt(taskInstanceId),
+              "taskInstanceName": label,
+              "taskId": taskId,
+              "inputParamFilter": inputParamFilter,
+              "outputParamFilter": outputParamFilter
             }
-            setIsLoading(true);
-            getToken(instance, utilityServiceApiRequest).then((data) => {
-                let token = data?.accessToken;
-                getExportToCSV(token, payload)
-                .then((response) => {
-                    if(response?.data){
-                        const blob = new Blob([response.data], { type: "text/csv;charset=utf-16le" });
-                        const link = document.createElement("a");
-                        const url = URL.createObjectURL(blob);
-                        link.setAttribute("href", url);
-                        link.setAttribute("download", `${label}_${getTimeandDate()}.csv`);
-                        link.style.visibility = "hidden";
-                        document.body.appendChild(link);
-                        link.click();
-                        document.body.removeChild(link);
-                        setIsLoading(false);
-                    }
-                }).catch((error) => {
-                    setIsError(true);
-                    setIsLoading(false);
-                });
-            });
+          ],
+          "gatorTaskInstanceInfo": []
         }
+        setIsLoading(true);
+        getToken(instance, utilityServiceApiRequest).then((data) => {
+          let token = data?.accessToken;
+          getExportCanvasToCSV(token, payload)
+            .then((response) => {
+              if (response?.data) {
+                const blob = new Blob([response.data], { type: CONTENT_TYPE });
+                const link = document.createElement("a");
+                const url = URL.createObjectURL(blob);
+                link.setAttribute("href", url);
+                link.setAttribute(DOWNLOAD_TEXT, `${label}_${getTimeandDate()}.xlsx`);
+                link.style.visibility = HIDDEN_TEXT;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                setIsLoading(false);
+              }
+            }).catch((error) => {
+              setIsError(true);
+              setIsLoading(false);
+            });
+        });
+      }
     }
 
     const handleSwitchClick = () => {  

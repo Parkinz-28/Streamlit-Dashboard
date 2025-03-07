@@ -71,6 +71,7 @@ const styles = {
   }),
   vectoriconStyle: css({
     height: "30px",
+    padding:"2px 1px 3px 6px",
     backgroundColor: theme.colors.neutral_20,
   }),
   formulabtn: css({
@@ -129,10 +130,14 @@ const styles = {
     paddingRight:"22px",
     display: "flex",
     alignItems: "center",
-    width: 209,
+    width: "209px",
     height: 31,
     justifyContent: "center",
     background: theme.colors.neutral_20,
+  }),
+  deletedSourceBackground: css({
+    backgroundColor: theme.colors.negative_20,
+    color: theme.colors.negative
   }),
   disabledBindingBackground:css({
     background: theme.colors.atmo3,
@@ -168,6 +173,9 @@ const styles = {
       display: "flow-root",
       overflow: "hidden"
     },
+  }),  
+  dataAccordionTitle: css({
+    width: "100%"
   }),
   dropdownArresterStyle: css({
     maxWidth: 150,
@@ -229,8 +237,8 @@ const styles = {
     width: 209,
     "& .HvBaseDropdown-header": {
       border: "none",
+      borderLeft: `1px solid ${theme.colors.atmo4}`,
       height: "31px",
-      width:"177px"
     },
   }),
   dropDownWithIcon: css({
