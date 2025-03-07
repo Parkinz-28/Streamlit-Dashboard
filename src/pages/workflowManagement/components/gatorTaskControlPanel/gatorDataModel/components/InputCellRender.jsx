@@ -4,8 +4,7 @@ import {
   HvTooltip,
   HvLabel,
   HvOverflowTooltip,
-  theme,
-  HvGrid
+  theme
 } from "@hitachivantara/uikit-react-core";
 import { HvButtonWrapper, HvInputWrapper } from '@core/controls/Wrappers';
 import { MIN_CHAR_INPUT_LIMIT_DMT, ARROWDOWN, ARROWUP, CONTROL_PANEL_ID } from "@core/constants";
@@ -243,9 +242,6 @@ const styles = {
     minWidth: "45px",
     pointerEvents: "none",
   }),
-  fullWidth: css({
-    width: "100%"
-  })
 }
 
 function InputCellRender({
@@ -390,7 +386,7 @@ function InputCellRender({
             </HvTypography>
           )
         }
-      ><HvGrid className={classes.fullWidth}>
+      >
         <HvInputWrapper
           {...AccessData.inputPanelAccess}
           data-automation-tag={"input"}
@@ -411,7 +407,7 @@ function InputCellRender({
           }}
           readOnly={readOnly}
           onKeyDown={handleKeyDown}
-        /></HvGrid>
+        />
       </HvTooltip>
       <HvLabel
       id="parameterLabel"
