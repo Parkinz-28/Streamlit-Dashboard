@@ -27,9 +27,9 @@ export const updateAllParameterErrors = (NodeObj, isVectorValidationRequired, se
               // handling vector size validation.
               isVectorValidationRequired = paramObj[propertyKey]?.InputParameterDimensionType === '1D' || paramObj[propertyKey]?.InputParameterDimensionType === '2D' || isVectorValidationRequired;
               if (isVectorValidationRequired && !isVectorSizeErrorFound) {
-                const validatableObj = { ...paramObj[propertyKey], 
-                                    value: flatJsonInput[pkey][propertyKey], 
-                                    isBinding: propertyKey === VALUE && flatJsonInput[pkey]?.isBinding ? flatJsonInput[pkey]?.isBinding : false, 
+                const validatableObj = { ...paramObj[propertyKey],
+                                    value: flatJsonInput[pkey][propertyKey],
+                                    isBinding: propertyKey === VALUE && flatJsonInput[pkey]?.isBinding ? flatJsonInput[pkey]?.isBinding : false,
                                     isFormulaGenerated: (propertyKey === VALUE && flatJsonInput[pkey]?.isFormulaGenerated) ?? false };
                 isVectorSizeErrorFound = selectedNode?.isVectorValidationRequired && validateVectorSizeValidaion(validatableObj, selectedNode);
               }
@@ -261,8 +261,10 @@ const getValidatableObj = (selectedNode, parameterKey, propertyKey) => {
     validatableObj.value = resolve(inputParameterObject?.value);
   }
   if (validatableObj?.isFormulaGenerated && propertyKey === VALUE) {
-    validatableObj.value = parseFloat(selectedNode?.InputMetadata?.formulas[parameterKey]?.value);
+    const parsedValue = parseFloat(selectedNode?.InputMetadata?.formulas[parameterKey]?.value);
+    validatableObj.value = !isNaN(parsedValue) ? parsedValue : null;
   }
+
   return validatableObj;
 };
 
@@ -364,7 +366,7 @@ export const isSameObjects=(object1,object2)=>{
 }
 
 export const updateObjectValue = (object, newValue, path, inputMetaData, valueObject, updateObj) => {
-  const stack = path.split(".");  
+  const stack = path.split(".");
   const isEnabled = path?.toLowerCase()?.endsWith("isenabled");
   while (stack.length > 1) {
     let key = stack.shift();
@@ -488,7 +490,7 @@ export const generateLookUpJson = (inputJson,initValues) => {
     if (typeof group[key][pkey] === OBJECT && group[key][pkey]?.type === MODEL_KEYS.Property) {
       const initpropertyValue = getValue(initValues,key,pkey)
       const  propertyValue = initpropertyValue?.toString()?.length > 0 ? initpropertyValue : group[key][pkey]?.value;
-      
+
       if (outputJson.hasOwnProperty(key)) {
         outputJson[key] = { ...outputJson[key], [pkey]: propertyValue };
       } else {
@@ -585,14 +587,14 @@ export const isCTLModulationParameter = (parameterKey, initValues, selectedNode)
       let n = max?.length;
       noFiles = 0;
 
-      for (let i = 0; i < n; i++) { 
+      for (let i = 0; i < n; i++) {
         let mMax = Math.ceil(Math.round(max[i] / step * 1000) / 1000) * step;
         let mMin = Math.floor(Math.round(min[i] / step * 1000) / 1000) * step;
-        if (mMin <= mMax) { 
-            noFiles += (mMax - mMin) / step + 1; 
-        } 
+        if (mMin <= mMax) {
+            noFiles += (mMax - mMin) / step + 1;
+        }
     }
-    } 
+    }
 
     return Math.round(noFiles);
   };
@@ -612,7 +614,7 @@ export const isCTLModulationParameter = (parameterKey, initValues, selectedNode)
     if(Array.isArray(parameterKey)) {
       result = true
     } else {
-      result = 
+      result =
       parameterKey === PARAMETER_KEY_MAX ||
       parameterKey === PARAMETER_KEY_MIN ||
       parameterKey === PARAMETER_KEY_STEP ||
@@ -687,6 +689,6 @@ export const enableOrDisableParameters = (resultObject) => {
       }
     }
   );
-  } 
+  }
   return updateObject
 };
