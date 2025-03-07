@@ -274,8 +274,7 @@ export const addBindingToMetaData = (inputMetaData, setInputMetaData, path, node
     selectedParameter,
     name: name
   }
-  inputMetaData.aliases = { ...aliases, [newKey]: aliasesData };
-  setInputMetaData({ ...inputMetaData })
+  setInputMetaData({...inputMetaData, aliases: { ...inputMetaData.aliases, [newKey]: aliasesData }})
   return newKey
 }
 
