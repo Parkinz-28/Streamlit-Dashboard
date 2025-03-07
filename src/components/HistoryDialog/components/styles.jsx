@@ -78,7 +78,6 @@ export const styles = {
     justifyContent:"flex-end"
   }),
   timeStyleNoUser: css({
-    margin: "-13px 0px 0px 345px",
     display: "flex",
   }),
   toolStyle: css({
@@ -291,10 +290,14 @@ export const styles = {
     flexWrap: "wrap",
     margin: "0 0 -15px 0px",
   }),
+  taskHistoryContainerStyle: css({
+    display: "flex",
+    alignItems: "center",
+  }),
   TaskHistoryTaskNameNoUser: css({
     display: "flex",
     flexWrap: "wrap",
-    margin: "-15px 0px -15px 0px",
+    paddingBottom: "0px",
   }),
   addParamorTaskStyle: css({
     display: "flex",
@@ -391,10 +394,7 @@ export const styles = {
   }),
   contentStyle: css({
     marginLeft: "0px",
-    paddingRight: "0px",
-  }),
-  timeNoUser: css({
-    marginTop: "-10px",
+    paddingRight: "16px",
   }),
   
   tagStyle: css({
