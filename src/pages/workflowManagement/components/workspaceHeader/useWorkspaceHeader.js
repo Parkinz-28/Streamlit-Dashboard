@@ -28,7 +28,7 @@ const useWorkspaceHeader = (props) => {
   const [openSaveTemplatePopup, setOpenSaveTemplatePopup] = useState(false);
   const [openExportCanvasPopup, setOpenExportCanvasPopup] = useState(false);
   const [loader,setLoader] = useState(false);
-  const {isCanvasLocked, isViewerOrOutdated} = useCanvasLocked();
+  const {isCanvasLocked, isViewerOrOutdated, isCanvasLockedExceptPublish} = useCanvasLocked();
   const isEyeCanvasPublished = useSelector((store) => store.workspaceStore.isEyeCanvasPublished);
   const isContextOutdated = useSelector((store) => store.workspaceStore.isContextOutdated);
   const [searchParams, setSearchParams] = useSearchParams();
@@ -440,6 +440,7 @@ const useWorkspaceHeader = (props) => {
     onHomeClick,
     isCanvasLocked,
     isViewerOrOutdated,
+    isCanvasLockedExceptPublish,
     isContextOutdated,
     isPublished,
     workspaceOutdated,

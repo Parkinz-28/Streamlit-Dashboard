@@ -10,8 +10,9 @@ const useCanvasLocked = () => {
     const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole)
     const isCanvasLocked = isTaskUpgradeInProgress || workspaceOutdated || isContextOutdated || projectStatus === ARCHIVED || isPublished || isViewerRole;
     const isViewerOrOutdated = workspaceOutdated || isContextOutdated || isViewerRole;
+    const isCanvasLockedExceptPublish = isTaskUpgradeInProgress || workspaceOutdated || isContextOutdated || projectStatus === ARCHIVED || isViewerRole;
 
-    return { isCanvasLocked, isViewerOrOutdated};
+    return { isCanvasLocked, isViewerOrOutdated, isCanvasLockedExceptPublish};
 }
 
 export default useCanvasLocked;
