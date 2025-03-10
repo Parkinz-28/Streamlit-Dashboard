@@ -429,7 +429,7 @@ const TaskNode = (props) => {
             }
           }}
           placeholder={t("Placeholders.EnterLabel")}
-          onClick={(e) => onClickEvnt(e,props?.data?.id)}
+          onClick={(e) => onClickEvnt(e)}
           onChange={(e) => {
             setText(e.target.value.replace(/['"]/g, ""));
             adjustCanvasViewport(textareaRef, reactFlowInstance)

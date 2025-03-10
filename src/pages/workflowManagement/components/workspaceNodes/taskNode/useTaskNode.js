@@ -16,7 +16,6 @@ const useTaskNode = (props) => {
   const [initialText, setInitialText] = useState("");
   const [border, showBorder] = useState(false);
   const [text, setText] = useState(props?.data?.label);
-  const [currentNodeId,setCurrentNodeId]= useState("");
   const [checkRightClick, setCheckRightClick] = useState(false);
   const { t } = useTranslation();
   const textareaRef = useRef(null);
@@ -55,14 +54,10 @@ const useTaskNode = (props) => {
     let isIntegratorDuplicateNode = false;
     let getInitalNodes = workSpaceSliceInfo?.reactFlowInstance?.getNodes();
     let filteredTaskNodes = getInitalNodes?.filter(
-      (node) => node.type !== NODE_TEXT
+      (node) => node.type !== NODE_TEXT && node?.data?.id!==props?.data?.id
     );
     let isDuplicate = filteredTaskNodes?.filter((node) => {
-      if (node?.data?.id===currentNodeId) {
-        return ; // Exclude self node to prevent duplication when clicking the same node
-      } else { 
         return node?.data?.label?.trim().toLowerCase() === trimmedText.trim().toLowerCase();
-      }
     });
 
     //if duplicate text found revert value to initial value
@@ -117,7 +112,6 @@ const useTaskNode = (props) => {
 
   const onClickEvnt = (e,id) => {
     e.stopPropagation();
-    setCurrentNodeId(id);  // Set the current node ID on click
     if (props?.data?.setOpenContext) {
       props?.data?.setOpenContext(false);
     }
