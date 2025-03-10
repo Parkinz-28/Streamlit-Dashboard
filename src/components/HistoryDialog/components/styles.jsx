@@ -79,6 +79,7 @@ export const styles = {
   }),
   timeStyleNoUser: css({
     display: "flex",
+    margin: "0px 20px 0px 0px",
   }),
   toolStyle: css({
     display: "flex",
@@ -190,7 +191,7 @@ export const styles = {
     marginLeft: "8px",
   }),
   projectHistoryTimeStyle: css({
-    margin: "-37px 0px 4px 350px",
+    margin: "-37px 0px 4px 470px",
     display: "flex",
   }),
   projectHistoryToolStyle: css({
