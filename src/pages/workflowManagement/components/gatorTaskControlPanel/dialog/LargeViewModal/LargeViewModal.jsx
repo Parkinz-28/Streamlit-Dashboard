@@ -1,6 +1,5 @@
 import React from "react";
 import PropTypes from "prop-types";
-import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
 import {
   HvTypography,
@@ -8,18 +7,19 @@ import {
   HvDialogTitle,
   HvDialogContent,
   HvDialogActions,
+  theme,
 } from "@hitachivantara/uikit-react-core";
-import { taskNodeTypes } from "@core/enums";
 
-import { ARCHIVED, DRAFT_NODE, EMPTY_VAL } from "@core/constants";
+import { EMPTY_VAL } from "@core/constants";
 import { useDispatch, useSelector } from "react-redux";
 import { updatevalues } from "../../store/gatorSlice";
-import { resolveAlias } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
+import metaDataService from "@core/utilities/metaDataService";
 import { HvTextAreaWrapper, HvButtonWrapper } from "@core/controls/Wrappers";
 import { AccessData, AccessType } from "@core/controlAccessIds";
+import { css } from "@emotion/css";
 
-const useStyles = makeStyles((theme) => ({
-  dialogPopUp: {
+const styles = {
+  dialogPopUp: css({
     "& .HvDialog-paper": {
       width: "50%",
     },
@@ -36,52 +36,43 @@ const useStyles = makeStyles((theme) => ({
       },
       "& .HvBaseInput-inputRootMultiline": {
         "& .HvBaseInput-input": {
-          border: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
+          border: `1px solid ${theme.colors.atmo4}`,
           padding: "5px 6px",
         },
       },
     },
-  },
-  dialogAction: {
+  }),
+  dialogAction: css({
     justifyContent: "center",
     padding: "6px",
     "& .HvButton-ghostDisabled": {
-      color: theme.hv.palette.accent.acce1,
+      color: theme.colors.secondary,
       pointerEvents: "none",
     },
-  },
-  editTextAreaStyle: {
-    border: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
+  }),
+  editTextAreaStyle: css({
+    border: `1px solid ${theme.colors.atmo4}`,
     wordBreak: "break-all",
-  },
-  bindingFontStyle: {
+  }),
+  bindingFontStyle: css({
     fontStyle: "italic",
-  },
-}));
+  }),
+  dialogbox: css({
+    paddingTop:`4px !important`
+  })
+ 
+};
 const LargeViewModal = (props) => {
-  const styling = useStyles();
+  const styling = styles;
   const { t } = useTranslation();
   const dispatch = useDispatch();
-  const isViewerRole = useSelector(
-    (appSlice) => appSlice.appPrivileges.isViewerRole
-  );
-  const isPublished = useSelector((store) => store.workspaceStore.isPublished);
-  const isProjectArchived = useSelector((store) => store.workspaceStore.selectedProject?.projectStatus === ARCHIVED);
-  const isCanvasLocked = useSelector((store) => store.workspaceStore.isCanvasLocked);
-
-  const isReadOnly =
-    props.tabelStatus === DRAFT_NODE ||
-    isProjectArchived ||
-    isViewerRole || props.nodeType === taskNodeTypes.integrator ;
-    
-    const hasBinding = (item) => {
-      return item?.isBinding;
-  };
+  const inputMetaDataDetails = useSelector((state) => state.gatorStore.InputMetadata);
+  const { resolve } = metaDataService(inputMetaDataDetails);
+  const readOnly = props.readOnly;
+  const hasBinding = (item) => item?.isBinding;
   let gatorDataValues = useSelector((state) => state.gatorStore.gatorDataValues);
   const cellData = `${props?.saveGatorTableData?.column?.key}.${props?.saveGatorTableData?.param?.key}`;
-  let resolvedValue =  gatorDataValues !== null ? resolveAlias(gatorDataValues[cellData]?.value,
-  props.inputMetaDataDetails?.aliases,
-  true) : null;
+  let resolvedValue =  gatorDataValues !== null ? resolve(gatorDataValues[cellData]?.value, {addNullIfNoValue:true}) : null;
   let result;
 
 const displayDefaultValue = () => {
@@ -109,11 +100,11 @@ const displayDefaultValue = () => {
         }}
       >
         <HvDialogTitle>
-          <HvTypography variant="highlightText" component="h6">
+          <HvTypography variant="label" component="h6">
             {props?.saveGatorTableData?.param?.sourceDisplayName}
           </HvTypography>
         </HvDialogTitle>
-        <HvDialogContent>
+        <HvDialogContent className={styling.dialogbox}>
           <form
             id="dialog-form-gator-table"
             onSubmit={(evt) => {
@@ -131,24 +122,23 @@ const displayDefaultValue = () => {
             }}
           >
             <HvTextAreaWrapper {...AccessData.inputPanelAccess} accessType={AccessType.readOnly}
-              andAccess={isReadOnly || isPublished || isCanvasLocked}
+              andAccess={readOnly}
               name="body"
               defaultValue={displayDefaultValue}
               rows={6}
             />
           </form>
         </HvDialogContent>
-        { 
-        !isPublished && !isReadOnly && !isCanvasLocked? (
+        {!readOnly ? (
           <HvDialogActions className={styling.dialogAction}>
             <HvButtonWrapper {...AccessData.inputPanelAccess}
-              andAccess={isReadOnly || isPublished || isCanvasLocked}
+              andAccess={readOnly}
               className={styling.okBtnStyle}
               type="submit"
               form="dialog-form-gator-table"
-              category="ghost"
+              variant="secondaryGhost"
             >
-              {t("OK")}
+              {t("Buttons.OK")}
             </HvButtonWrapper>
           </HvDialogActions>
         ) : (
@@ -160,11 +150,12 @@ const displayDefaultValue = () => {
 };
 LargeViewModal.propTypes = {
   openLargeView: PropTypes.bool,
-  saveGatorTableData: PropTypes.object,
-  tabelStatus: PropTypes.string,
-  nodeType: PropTypes.string,
+  readOnly: PropTypes.bool,
   setOpenLargeView: PropTypes.func,
-  value: PropTypes.object
+  saveGatorTableData: PropTypes.shape({
+    param: PropTypes.object,
+    column: PropTypes.object
+  })
 };
 
 export default React.memo(LargeViewModal);

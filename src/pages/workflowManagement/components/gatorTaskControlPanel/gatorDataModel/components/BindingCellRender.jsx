@@ -1,0 +1,186 @@
+import React from "react";
+import { taskNodeTypes } from "@core/enums";
+import {
+  HvTypography,
+  HvLabel,
+  HvOverflowTooltip,
+} from "@hitachivantara/uikit-react-core";
+import {
+  CONTROL_PANEL_ID, BOOLEAN
+} from "@core/constants";
+import { convertBindingValueToString, sourceNodeDetails } from "@core/utilities/misc";
+import { getAliasesData } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
+import { useSearchParams } from 'react-router-dom';
+import { setSelectedNodeDetails } from "@pages/workflowManagement/components/store/workspaceSlice";
+import { useSelector, useDispatch } from 'react-redux';
+import EditDataBindingPopup from "@components/dataModel/dataBinding/EditDataBindingPopup";
+import { css } from '@emotion/css';
+import PropTypes from "prop-types";
+import BoundIcon from "@components/boundIcon/BoundIcon";
+import { requestAction } from "@core/utilities/blockableActions/blockableActionsService";
+
+const styles = {
+  tooltipStyle: css({
+    maxHeight: 220,
+    overflow: "auto !important",
+    maxWidth: 450,
+  }),
+  bindingStyleIntegrator: css({
+    width: "100%",
+    background: "none",
+    paddingTop: 0,
+    height: 32,
+    maxWidth: "none",
+  }),
+  overflowTool: css({
+    marginRight: 8,
+    marginLeft: 5,
+    lineHeight: "16px",
+    fontWeight: "bolder",
+  }),
+  guiunitTooltip: css({
+    textAlign: "center"
+  }),
+  bindingParam: css({
+    alignItems: "center",
+    fontWeight: 400,
+    display: "flex",
+    fontStyle: "normal",
+    width: "max-content",
+    minWidth: 57,
+    marginRight: "5px",
+    /*
+    The below number is calculated by assuming 0.6em as average character width * 4 characters.
+    4 characters is a good number to make most of the gui units to display in a nice way.
+    */
+    maxWidth: "2.4em",
+    justifyContent: "left",
+    overflow: "hidden",
+    textOverflow: "ellipsis",
+    boxSizing: "border-box",
+    whiteSpace: "nowrap",
+    flex: "auto",
+    alignSelf: "stretch",
+  }),
+}
+
+function BindingCellRender({
+  nodeType,
+  displayEdit,
+  param,
+  cellKey,
+  readOnly,
+  getBindingButtonStyle,
+  getBindingStyle,
+  getEmptyBoundedValueStyle,
+  handleBindingRightClick,
+  anchorEl,
+  setAnchorEl,
+  setOpenDataBindingDialog,
+  onDeleteBindingHandler
+ }) {
+
+  const classes = styles;
+  const dispatch = useDispatch();
+
+  const [, setSearchParams] = useSearchParams();
+
+  const data = useSelector((state) => state.gatorStore.gatorDataValues ? state.gatorStore.gatorDataValues[cellKey] : null);
+  const inputMetaDataDetails = useSelector((state) => state.gatorStore.InputMetadata);
+  const workSpaceNodes = useSelector((state) => state.workspaceStore.canvas.workSpace.Nodes);
+
+  const onEditBindingHandler = () => {
+    setOpenDataBindingDialog(true);
+  };
+
+  //get bounded values
+  const boundedValue = (item) => {
+    if (item?.isVectorGenerated) {
+        return item?.value;
+    }
+    let outPut;
+    const aliaseData = getAliasesData(item?.value, inputMetaDataDetails);
+    outPut = convertBindingValueToString(aliaseData?.sourceValue);
+    if (typeof outPut === BOOLEAN) { return outPut.toString(); }
+    return outPut;
+  };
+
+  const handleBindButtonNavigation = (selectedNodeData) => {
+    setSearchParams({
+        expand: selectedNodeData?.data?.label?.toLowerCase(),
+        id: selectedNodeData?.data?.id
+    });
+    dispatch(setSelectedNodeDetails(selectedNodeData));
+  };
+
+  const handleBindValueNavigation = (e, item) => {
+    const selectedNodeData = sourceNodeDetails(item, workSpaceNodes, inputMetaDataDetails);
+    requestAction(() => {
+      handleBindButtonNavigation(selectedNodeData)
+    })
+  };
+
+  return (
+    <>
+      {nodeType !== taskNodeTypes.integrator && (
+        <HvTypography
+          onClick={(e) => handleBindValueNavigation(e, data)}
+          className={getBindingButtonStyle()}
+          onContextMenu={(event) => {
+            if (!readOnly) {
+              handleBindingRightClick(event, data, cellKey, param);
+            }
+          }}
+        >
+          <BoundIcon value={data.value} inputMetadata={inputMetaDataDetails} tooltipContainerId={CONTROL_PANEL_ID} />
+        </HvTypography>
+      )}
+        <HvTypography
+          variant={nodeType !== taskNodeTypes.integrator && "link"}
+          className={`
+            ${getBindingStyle()}
+            ${getEmptyBoundedValueStyle(boundedValue(data))}
+            ${nodeType === taskNodeTypes.integrator && classes.bindingStyleIntegrator}
+          `}
+        >
+          <HvOverflowTooltip
+            tooltipsProps={{containerId:`${CONTROL_PANEL_ID}`}}
+            className={classes.overflowTool}
+            data={boundedValue(data)}
+          />
+          <HvLabel
+            className={classes.bindingParam}
+            label={
+              <HvOverflowTooltip data={param.guiunit} placement="top" className={classes.guiunitTooltip} />
+            }
+          ></HvLabel>
+        </HvTypography>
+
+      <EditDataBindingPopup
+          anchorEl={anchorEl}
+          displayEdit ={displayEdit}
+          setAnchorEl={setAnchorEl}
+          onEdit={onEditBindingHandler}
+          onDelete={onDeleteBindingHandler}
+      />
+    </>
+  )
+}
+
+export default React.memo(BindingCellRender)
+
+BindingCellRender.propTypes = {
+  nodeType: PropTypes.string,
+  param: PropTypes.object,
+  cellKey: PropTypes.string,
+  readOnly: PropTypes.bool,
+  getBindingButtonStyle: PropTypes.func,
+  getBindingStyle: PropTypes.func,
+  getEmptyBoundedValueStyle: PropTypes.func,
+  handleBindingRightClick: PropTypes.func,
+  anchorEl: PropTypes.object,
+  setAnchorEl: PropTypes.func,
+  setOpenDataBindingDialog: PropTypes.func,
+  onDeleteBindingHandler: PropTypes.func,
+  displayEdit: PropTypes.bool
+}

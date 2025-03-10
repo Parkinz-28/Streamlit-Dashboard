@@ -2,42 +2,23 @@ import React from "react";
 import {
     HvTypography, HvDialogContent
 } from "@hitachivantara/uikit-react-core";
-import { makeStyles } from "@mui/styles";
+import { styles } from './styles';
 import { useTranslation } from "react-i18next";
 import PropTypes from "prop-types";
 
-const useStyles = makeStyles((theme) => ({
-    projectNameStyle: {
-        margin: "0px 0px -18px 25px",
-        display: "flex",
-    },
-    stationNameStyle: {
-        margin: "0px 0px 0px 0px",
-        lineHeight: "21px"
-    },
-    stationContentStyle: {
-        margin: "0px 0px 0px 16px",
-        lineHeight: "21px"
-    },
-    stateStyle: {
-        margin: "1px 0px 0px 5px",
-        padding: "2px 4px 2px 4px",
-        backgroundColor: `${theme.hv.palette.atmosphere.atmo3}`
-    }
-}));
 
 const AddedStationHistoryView = (props) => {
-    const styling = useStyles();
+    const styling = styles;
     const { t } = useTranslation();
 
     return (
         <>
-            {props?.auditTracingData?.updated_values?.AddedStation?.map((station, index) => {
+            {props?.auditTracingData?.updated_values?.AddedStation?.map((station) => {
                 return (
                     <>
                         <HvDialogContent className={styling.projectNameStyle}>
                             <HvTypography className={styling.stationNameStyle}>
-                                {t("AddedStation")}
+                                {t("Projects.AddedStation")}
                             </HvTypography>
                             <HvTypography className={styling.stateStyle}>
                                 {station?.station_shortname}
@@ -45,7 +26,7 @@ const AddedStationHistoryView = (props) => {
                         </HvDialogContent>
                         <HvDialogContent className={styling.projectNameStyle}>
                             <HvTypography className={styling.stationContentStyle}>
-                                {t("StationCountryLabel")}
+                                {t("Projects.StationCountryLabel")}
                             </HvTypography>
                             <HvTypography className={styling.stateStyle}>
                                 {station?.country_name}
@@ -53,7 +34,7 @@ const AddedStationHistoryView = (props) => {
                         </HvDialogContent>
                         <HvDialogContent className={styling.projectNameStyle}>
                             <HvTypography className={styling.stationContentStyle}>
-                                {t("Site")}
+                                {t("Projects.Site")}
                             </HvTypography>
                             <HvTypography className={styling.stateStyle}>
                                 {station?.station_name}
@@ -61,7 +42,7 @@ const AddedStationHistoryView = (props) => {
                         </HvDialogContent>
                         <HvDialogContent className={styling.projectNameStyle}>
                             <HvTypography className={styling.stationContentStyle}>
-                                {t("Environment")}
+                                {t("Projects.Environment")}
                             </HvTypography>
                             <HvTypography className={styling.stateStyle}>
                                 {station?.environment_name}
@@ -69,7 +50,7 @@ const AddedStationHistoryView = (props) => {
                         </HvDialogContent>
                         <HvDialogContent className={styling.projectNameStyle}>
                             <HvTypography className={styling.stationContentStyle}>
-                                {t("Configuration")}
+                                {t("Global.Configuration")}
                             </HvTypography>
                             <HvTypography className={styling.stateStyle}>
                                 {station?.configuration_name}

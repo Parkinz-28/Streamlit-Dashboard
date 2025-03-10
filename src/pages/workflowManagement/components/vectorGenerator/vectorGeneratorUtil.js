@@ -1,4 +1,7 @@
-import { BOOLEAN, FLOAT, TEXTBOX, INVALID_NUMBER, VECTOR_VALUE_UNIQUE, INVALID_INPUT, PARAMETER, GROUP, DEFAULTVECTORTABNAME, ALIAS_START, ALIAS_END, EMPTY_VAL, STRING, OBJECT } from "@core/constants";
+import { BOOLEAN, FLOAT, TEXTBOX, INVALID_NUMBER, VECTOR_VALUE_UNIQUE, INVALID_INPUT, PARAMETER, GROUP, DEFAULTVECTORTABNAME, EMPTY_VAL, STRING, COMPLEX } from "@core/constants";
+import { extractAliasName, hasBinding } from "@core/utilities/metaDataUtilities";
+import metaDataService from "@core/utilities/metaDataService";
+import { COMPLEXNUMBERREGEX, WhiteSpaceRegex } from "@core/utilities/regex";
 
 export const isSourceNodeAvailable = (sourceNodeId, NodeObj) => {
   const result = NodeObj?.find((data) => {
@@ -178,7 +181,7 @@ export const getParameterErrorIfAny = (parameterValues) => {
   const anyBlanks = parameterValues?.find((param) => param === '');
   const isNotNumber = parameterValues?.filter((param) => !param.includes(EMPTY_VAL))
     .filter((param) => isNaN(param))
-    .filter((param) => !param.includes(ALIAS_START))
+    .filter((param) => !hasBinding(param))
 
   if (anyBlanks !== undefined)
     return INVALID_INPUT;
@@ -225,12 +228,12 @@ export const checkEmptyValidations = (inputArrya) => {
 }
 
 export const resolveTooltipAliases = (parameterName, inputMetaData) => {
-  const bindingKey = parameterName.replace("[[", "").replace("]]", "");
+  const bindingKey = extractAliasName(parameterName);
   return inputMetaData?.aliases?.[bindingKey]?.path
 }
 
 export const getAliasesData = (parameterName, inputMetaData) => {
-  const bindingKey = parameterName?.replace("[[", "").replace("]]", "");
+  const bindingKey = extractAliasName(parameterName);
   const path = inputMetaData?.aliases?.[bindingKey]?.path;
   const value = inputMetaData?.aliases?.[bindingKey]?.sourceValue;
   const sourceNodeId = inputMetaData?.aliases?.[bindingKey]?.sourceNodeId;
@@ -247,7 +250,7 @@ export const getAliasesData = (parameterName, inputMetaData) => {
 }
 
 export const getAliasesDataWithAlias = (parameterName, aliases) => {
-  const bindingKey = parameterName?.replace("[[", "").replace("]]", "");
+  const bindingKey = extractAliasName(parameterName);
   const path = aliases?.[bindingKey]?.path;
   const value = aliases?.[bindingKey]?.sourceValue;
   const sourceNodeId = aliases?.[bindingKey]?.sourceNodeId;
@@ -264,15 +267,14 @@ export const addBindingToMetaData = (inputMetaData, setInputMetaData, path, node
   const aliasesData = {
     sourceNodeId: parseInt(nodeId),
     path: path,
-    sourceValue: (targetValue === EMPTY_VAL || targetValue === null) ? "null" : parseFloat(targetValue),
+    sourceValue: (targetValue === EMPTY_VAL || targetValue === null) ? "null" : targetValue,
     origin: origin,
     sourceUnit: sourceParamUnitValue,
     bindingKey,
     selectedParameter,
     name: name
   }
-  inputMetaData.aliases = { ...aliases, [newKey]: aliasesData };
-  setInputMetaData({ ...inputMetaData })
+  setInputMetaData({...inputMetaData, aliases: { ...inputMetaData.aliases, [newKey]: aliasesData }})
   return newKey
 }
 
@@ -343,67 +345,14 @@ export const formatInputMetaData = (data) => {
 };
 
 export const extractAliasKey = (input) => {
-  if (input?.toString().includes(ALIAS_START)) {
-    return input.replace(ALIAS_START, "").replace(ALIAS_END, "");
+  if (hasBinding(input)) {
+    return extractAliasName(input);
   }
   return input;
-}
-
-export const resolveAliases = (parameterName, inputMetaData, indicator) => {
-  const bindingKey = extractAliasKey(parameterName);
-  return inputMetaData?.aliases?.[bindingKey]?.[indicator]
-}
-
-export const resolveAlias = (input, aliases, displayNull = false) => {
-
-  const isInputString = typeof (input) === STRING
-  const isInputincludesAliasStart = isInputString && input?.includes(ALIAS_START)
-
-    if (Array.isArray(input)) {
-    return input.map((value) => resolveAlias(value, aliases, displayNull))
-  }
-  if (isInputincludesAliasStart && input?.includes(',')) {
-        return input
-          .split(',')
-          .map((value) => resolveAlias(value, aliases, displayNull))
-          .join(',');
-      }
-    if (isInputincludesAliasStart) {
-      const bindingKey = extractAliasKey(input);
-      const inputValue = aliases?.[bindingKey]?.sourceValue;
-      if ((inputValue === '' || inputValue === null || inputValue === EMPTY_VAL) && displayNull) return EMPTY_VAL;
-      return inputValue === '' ? EMPTY_VAL : inputValue
-  }
-  if (typeof input === OBJECT) {
-    return EMPTY_VAL
-  }
-
-  return input;
-}
-
-export const resolveParamValues = (parameterValues, aliases) => {
-  if (parameterValues instanceof Array) {
-    return [...parameterValues.map((value) => {
-      if (value?.toString().includes(ALIAS_START)) {
-        return resolveAlias(value, aliases)
-      }
-      return value;
-    })]
-  }
-
-}
-
-export const resolveAllParamValues = (source, aliases) => {
-  Object.keys(source).forEach((key) => {
-    const parameterValues = source[key];
-    source[key] = resolveParamValues(parameterValues, aliases)
-  });
-
-  return { ...source };
 }
 
 export const deleteAlias = (aliasName, inputMetaData) => {
-  const aliasesKey = aliasName?.toString()?.replace(ALIAS_START, "")?.replace(ALIAS_END, "");
+  const aliasesKey = extractAliasName(aliasName);
   let aliasesCopy = JSON.parse(JSON.stringify(inputMetaData?.['aliases']));
   if (inputMetaData?.['aliases'].hasOwnProperty(aliasesKey)) {
     delete aliasesCopy?.[aliasesKey];
@@ -438,13 +387,14 @@ export const sortVectorObject = (source) => {
 }
 
 export const validateVectorGenerator = (initValues, inputMetaData) => {
+  const { resolve } = metaDataService(inputMetaData);
   const vectorgeneratorSource = JSON.parse(JSON.stringify({ ...inputMetaData?.vectorGeneratorSource?.[DEFAULTVECTORTABNAME] }) || {})
   let vectorGeneratorButtonFlag = false;
   Object.keys(vectorgeneratorSource).forEach((key, index) => {
     const parameter = vectorgeneratorSource[key]?.values;
     for (let i = 0; i < parameter?.length; i++) {
-      if (parameter[i]?.toString()?.includes('[[')) {
-        const value = resolveAlias(parameter[i], inputMetaData?.aliases);
+      if (hasBinding(parameter[i])) {
+        const value = resolve(parameter[i]);
         if (Array.isArray(value)) {
           vectorGeneratorButtonFlag = true;
         }
@@ -479,8 +429,8 @@ export const getModifiedMetaData = (newinitValues, metaData, vectorGeneratorSour
   if (Object.keys(matchedObject).length) {
     const data = { ...metaData.aliases };
     for (const key in matchedObject) {
-      if (matchedObject[key]["isBinding"] && matchedObject[key]["value"].includes("[[")) {
-        const aliasKey = matchedObject[key]["value"]?.replace("[[", "").replace("]]", "");
+      if (matchedObject[key]["isBinding"] && hasBinding(matchedObject[key]["value"])) {
+        const aliasKey = extractAliasName(matchedObject[key]["value"]);
         delete data[aliasKey];
       }
     }
@@ -492,4 +442,34 @@ export const getModifiedMetaData = (newinitValues, metaData, vectorGeneratorSour
   else {
     return metaData
   }
+}
+
+export function parseComplexNumber(complexStr) {
+    // Remove whitespace and match the complex number pattern
+  const trimmedInput = complexStr ? complexStr.toString().trim().replace(WhiteSpaceRegex,'') : '';
+  const match = trimmedInput.match(COMPLEXNUMBERREGEX);
+  if (match) {
+    return {
+      real: parseFloat(match[1]),
+      imaginary: parseFloat(match[3])
+    };
+  }
+  return null;
+}
+ 
+export function areComplexNumbersEqual(complex1, complex2) {
+  // Compare real and imaginary parts of two complex numbers
+  return complex1.real === complex2.real && complex1.imaginary === complex2.imaginary;
+}
+ 
+export function areValuesEqual(value1, value2, valueType) {
+  // Compare values based on their type (FLOAT or COMPLEX)
+  if (valueType === FLOAT) {
+    return parseFloat(value1.toString()) === parseFloat(value2.toString());
+  } else if (valueType === COMPLEX) {
+    const parsedValue1 = parseComplexNumber(value1.toString());
+    const parsedValue2 = parseComplexNumber(value2.toString());
+    return parsedValue1 && parsedValue2 && areComplexNumbersEqual(parsedValue1, parsedValue2);
+  }
+  return false;
 }

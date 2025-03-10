@@ -24,7 +24,6 @@ const useSelectStageDialog = (props) => {
   const projectInfo = useSelector(
     (state) => state.workspaceStore.selectedProject
   );
-  const roles = useSelector((appSlice) => appSlice.appPrivileges);
   const { data } = useQuery(GET_ALL_STAGES);
   const [getPublishedStudyData] = useLazyQuery(GET_PUBLISHED_STUDIES, {fetchPolicy: 'no-cache'});
   const [publishedStudyData, setPublishedStudyData] = useState('');
@@ -55,8 +54,8 @@ const useSelectStageDialog = (props) => {
   let schemaDetails = {
     stageListValues: yup
       .string()
-      .required(t('StageDropdownErrorMsg')),
-    stageNote: yup.string().max(1000, t('NoteTextMaxLength'))
+      .required(t('SelectStageDialog.StageDropdownErrorMsg')),
+    stageNote: yup.string().max(1000, t('SelectStageDialog.NoteTextMaxLength'))
   };
 
   const schema = yup.object().shape(schemaDetails);
@@ -89,7 +88,7 @@ const useSelectStageDialog = (props) => {
       }).then(res => {
         if(res?.data) {
           if(res?.data?.fn_update_project_stage[0]?.stage) {
-            displaySuccessSnackBar(t('StageUpdatedSuccessMsg'));
+            displaySuccessSnackBar(t('SnackBar.StageUpdatedSuccessMsg'));
 
             dispatch(
               loadProjectDetails({
@@ -106,12 +105,12 @@ const useSelectStageDialog = (props) => {
             );
             Navigate(`/${ROUTECONSTANT.ProjectLanding}/${projectInfo?.projectId}`);
           } else {
-            displayErrorSnackBar(t('StageUpdateFailedMsg'));
+            displayErrorSnackBar(t('SnackBar.StageUpdateFailedMsg'));
             props.setOpenStageWindow(false);
           }
         }
       }).catch((error) => {
-        displayErrorSnackBar(t('StageUpdateFailedMsg'));
+        displayErrorSnackBar(t('SnackBar.StageUpdateFailedMsg'));
         props.setOpenStageWindow(false);
       })
     }
@@ -142,13 +141,11 @@ const useSelectStageDialog = (props) => {
         setValue,
         errors,
         selectedDropdownValue,
-        setSelectedDropdownValue,
         handleSelection,
         control,
         parseStatus,
         parseStatusMessage,
         setIsDirty,
-        roles,
         publishedStudyData,
         setNoteValue
     }

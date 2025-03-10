@@ -11,112 +11,106 @@ import {
   HvCheckBox,
   HvWarningText
 } from "@hitachivantara/uikit-react-core";
-import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
 import { DocExcel } from "@hitachivantara/uikit-react-icons";
-import Divider from "@mui/material/Divider";
 
 import useExportCanvas from "./useExportCanvas";
 import { UNINITIALISED, AGGREGATOR } from "@core/constants";
+import { css } from "@emotion/css";
 
-const useStyles = makeStyles((theme) => ({
-  typographyContainer: {
+const styles ={
+  typographyContainer: css({
     display: "flex",
     justifyContent: "flex-end",
     alignItems: "center",
     paddingBottom: 8
-  },
-  nodeLabel: {
+  }),
+  nodeLabel: css({
     fontSize: "14px",
     fontWeight: 400,
     lineHeight: "20px",
     letterSpacing: "0.02em",
     display: "flex",
     justifyContent: "space-between",
-  },
-  showCheckbox: {
+  }),
+  showCheckbox: css({
     flex: 1,
     textAlign: "right",
-  },
-  dialogPopUp: {
+  }),
+  dialogPopUp: css({
     overflow: "hidden",
     "& .HvDialog-paper": {
       width: "600px",
       overflowY: "hidden",
     },
-  },
-  dialogAction: {
+    "& .HvDialog-closeButton": {
+      display : "none" ,
+    },
+  }),
+  dialogAction: ({
     padding: 16,
-  },
-  dialogTitle: {
+  }),
+  dialogTitle: css({
     paddingTop: 16,
-  },
-  loaderDisplay: {
+  }),
+  loaderDisplay: css({
     padding: "0 2px 0 2px"
-  },
-  containerStyle: {
-    flex: "none",
-    paddingBottom: 8,
-    paddingTop: 16
-  },
-  showCheck: {
-    textAlign: "right",
-    flex: 4
-  },
-  aggregatorContainerStyle: {
+  }),
+  containerStyle: css({
     flex: "none",
     paddingBottom: 8
-  },
-  mainContainer:{
+  }),
+  showCheck:css( {
+    textAlign: "right",
+    flex: 4
+  }),
+  aggregatorContainerStyle: css({
+    flex: "none",
+    paddingBottom: 8
+  }),
+  mainContainer:css({
     overflowY: "overlay"
-  },
-  onlyAggregatorContainer:{
+  }),
+  onlyAggregatorContainer:css({
     flex: "none",
     paddingBottom: 8,
     paddingTop: 16
-  },
-  showSingleCheckbox: {
+  }),
+  showSingleCheckbox: css({
     textAlign: "right",
     paddingRight: 35,
     flex: 1
-  },
-  aggregatorItem: {
+  }),
+  aggregatorItem: css({
     display: 'flex' 
-  },
-  loadingStyle: {
+  }),
+  loadingStyle: css({
     height: "250px"
-  },
-  selectSingleCheckbox: {
+  }),
+  selectSingleCheckbox: css({
     "& .HvBaseCheckbox-root:hover":{
       backgroundColor : "unset"
     }
-  }
-}));
+  }),
+};
 const ExportCanvas = (props) => {
   const {
     closeExportCanvas,
     handleCheckboxClick,
     isLoading,
     onExportClick,
-    isCheckAll,
-    handleSelectAll,
-    selectedItems,
+    handleNodeSelectAll,
+    selectedNodeItems,
     nodeDetails,
     showAlertMsg,
-    isIndeterminate,
     aggregatorCheckboxClick,
-    selectedAggreItems,
+    aggregatorItems,
     handleAggrgatorSelectAll,
-    isAggregatorCheckAll,
     handleSingleSelect,
-    isIndeterminateCheckAll,
-    isTransposeChecked,
     handleTransposeClick,
-    isAggregatorIndeterminate,
-    isAggregatorCheckboxClick,
-    workSpaceNodes
+    workSpaceNodes,
   } = useExportCanvas(props);
-  const styling = useStyles();
+  const styling = styles;
   const { t } = useTranslation();
   const isWorkSpaceContainsAggIntOnly = workSpaceNodes?.filter(
     (item) =>
@@ -124,6 +118,9 @@ const ExportCanvas = (props) => {
   ).length;
 
   const initialisedNodeCB = nodeDetails?.fn_get_saved_nodes_details?.map(item => item?.execution_status === UNINITIALISED).every(val => val === true);
+  const nodeItemslength = nodeDetails?.fn_get_saved_nodes_details?.filter(item => (!item?.task?.additional_configuration?.exportsDisabled && item?.execution_status != UNINITIALISED))?.length;  
+  const selectedAggregatorCount = aggregatorItems?.filter(item => item?.selectedItem)?.length;
+  const selectedTransposeCount = aggregatorItems?.filter(item => item?.selected)?.length;
   const displaySelectAllCheckbox = () => {
     return (
       <HvGrid
@@ -134,10 +131,10 @@ const ExportCanvas = (props) => {
         className={styling.selectAllCheckbox}
       >
         <HvCheckBox
-        indeterminate={isIndeterminate}
-          label={t("SelectAllLabel")}
-          checked={isCheckAll}
-          onChange={handleSelectAll}
+          indeterminate={selectedNodeItems?.length > 0 && selectedNodeItems?.length < nodeItemslength}
+          label={t("Global.SelectAllLabel")}
+          checked={selectedNodeItems?.length === nodeItemslength}
+          onChange={handleNodeSelectAll}
           disabled={initialisedNodeCB}
           id = "select-all-node"
         />
@@ -154,11 +151,11 @@ const ExportCanvas = (props) => {
         className={styling.selectAllCheckbox}
       >
         <HvCheckBox
-          label={t("Transpose")}
-          indeterminate={isIndeterminateCheckAll}
-          checked={isTransposeChecked}
+          label={t("Export.Transpose")}
+          indeterminate={selectedTransposeCount > 0 && selectedTransposeCount !== selectedAggregatorCount}
+          checked={selectedTransposeCount > 0 && selectedTransposeCount === selectedAggregatorCount}
           onChange={()=>handleTransposeClick()}
-          disabled={isAggregatorCheckboxClick}
+          disabled={selectedAggregatorCount === 0}
         />
       </HvGrid>
     )
@@ -190,16 +187,15 @@ const ExportCanvas = (props) => {
         className={styling.selectAllCheckbox}
       >
         <HvCheckBox
-        indeterminate={isAggregatorIndeterminate}
-          label={t("SelectAllLabel")}
-          checked={isAggregatorCheckAll}
+          indeterminate={selectedAggregatorCount > 0 && selectedAggregatorCount !== aggregatorItems?.length}
+          label={t("Global.SelectAllLabel")}
+          checked={selectedAggregatorCount === aggregatorItems?.length}
           onChange={handleAggrgatorSelectAll}
         />
       </HvGrid>
     );
   };
   return (
-    <>
       <HvDialog
         disableBackdropClick
         id="downloadCanvasDialog"
@@ -212,10 +208,9 @@ const ExportCanvas = (props) => {
           className={styling.dialogTitle}
           disabled={nodeDetails === undefined}
         >
-          <HvTypography variant="xxsTitle">{t("ExportCanvas")}</HvTypography>
+          {t("WorkSpace.ExportCanvas")}
         </HvDialogTitle>
-        <Divider />
-       { selectedAggreItems === undefined ? <HvLoading className={styling.loadingStyle} /> :
+       { aggregatorItems === undefined ? <HvLoading className={styling.loadingStyle} /> :
         <div className={styling.mainContainer}>
           {nodeDetails?.fn_get_saved_nodes_details.length === 0 || initialisedNodeCB === undefined ? '' :
             <HvDialogContent className={styling.containerStyle} disabled={nodeDetails?.fn_get_saved_nodes_details.length === 0}>
@@ -223,25 +218,26 @@ const ExportCanvas = (props) => {
                 variant="xxsTitle"
                 className={styling.typographyContainer}
               >
-                <div className={styling.nodeLabel}>{t("NodesTextLabel")}</div>
+                <div className={styling.nodeLabel}>{t("Export.NodesTextLabel")}</div>
                 <div className={styling.showCheckbox}>
                   {displaySelectAllCheckbox()}
                 </div>
               </HvTypography>
-              <>{showAlertMsg ? <HvWarningText isVisible={true}>{t("SelectAtLeastOneNode")}</HvWarningText> : null}</>
+              <>{showAlertMsg ? <HvWarningText isVisible={true}>{t("Export.SelectAtLeastOneNode")}</HvWarningText> : null}</>
               {nodeDetails?.fn_get_saved_nodes_details?.slice().sort((e1, e2) => e1?.node_name?.trim().localeCompare(e2?.node_name, "en", { numeric: true })).map((item) => {
+                const isCheckedAndDisabled = item?.execution_status === UNINITIALISED || item?.task?.additional_configuration?.exportsDisabled;
                 return (
                   <div>
                     <HvCheckBox
                       checked={
-                        item.execution_status === UNINITIALISED
+                        isCheckedAndDisabled
                           ? false
-                          : selectedItems?.map(i => i.taskInstanceId).includes(item?.task_instance_id)
+                          : selectedNodeItems?.map(i => i.taskInstanceId).includes(item?.task_instance_id)
                       }
                       value={item?.node_name}
                       onChange={(e) => handleCheckboxClick(e, item)}
                       label={item?.node_name}
-                      disabled={item?.execution_status === UNINITIALISED}
+                      disabled={isCheckedAndDisabled}
                       id={`selection-of-node-${item?.task_instance_id}`}
                     />
                   </div>
@@ -262,8 +258,9 @@ const ExportCanvas = (props) => {
                 {displayTransposeCheckbox()}
               </div>
             </HvTypography>
-            <>{showAlertMsg && nodeDetails?.fn_get_saved_nodes_details.length === 0 ? <HvWarningText isVisible={true}>{t("SelectAtLeastOneNode")}</HvWarningText> : null}</>
-            {selectedAggreItems !== undefined ? selectedAggreItems?.slice().sort((e1, e2) => e1?.aggregator_node_name?.trim().localeCompare(e2?.aggregator_node_name, "en", { numeric: true })).map((item) => {
+            <>
+            {showAlertMsg && nodeDetails?.fn_get_saved_nodes_details.length === 0 ? <HvWarningText isVisible={true}>{t("Export.SelectAtLeastOneNode")}</HvWarningText> : null}</>
+            {aggregatorItems !== undefined ? aggregatorItems?.slice().sort((e1, e2) => e1?.aggregator_node_name?.trim().localeCompare(e2?.aggregator_node_name, "en", { numeric: true })).map((item) => {
               return (
                 <div key={item.id} className={styling.aggregatorItem}>
                   <HvCheckBox
@@ -281,12 +278,12 @@ const ExportCanvas = (props) => {
           </HvDialogContent>}
         </div>}
         <HvDialogActions className={styling.dialogAction}>
-          <HvButton id="cancel" category="ghost" onClick={closeExportCanvas}>
-            {t("Cancel")}
+          <HvButton id="cancel" variant="secondaryGhost" onClick={closeExportCanvas}>
+            {t("Buttons.Cancel")}
           </HvButton>
           <HvButton
             id="Export"
-            category="primary"
+            variant="primary"
             onClick={onExportClick}
             startIcon={
               isLoading && (
@@ -298,11 +295,10 @@ const ExportCanvas = (props) => {
               )
             }
           >
-            {isLoading ? t("Exporting") : t("Export")}
+            {isLoading ? t("Buttons.Exporting") : t("Buttons.Export")}
           </HvButton>
         </HvDialogActions>
       </HvDialog>
-    </>
   );
 };
 

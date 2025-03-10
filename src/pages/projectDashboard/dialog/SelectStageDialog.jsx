@@ -10,19 +10,38 @@ import {
   HvButton,
   HvTextArea,
   HvDropdown,
+  theme
 } from "@hitachivantara/uikit-react-core";
 import { Next } from "@hitachivantara/uikit-react-icons";
-import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
 import useSelectStageDialog from "./useSelectStageDialog";
 import { Controller } from "react-hook-form";
 import { HvButtonWrapper } from "@core/controls/Wrappers";
 import { AccessData } from "@core/controlAccessIds";
 import useControlPermissionService from "@core/controls/useControlPermissionService";
+import { css } from "@emotion/css";
 
 const SelectStageDialog = (props) => {
-  const useStyles = makeStyles((theme) => ({
-    dialogPopUp: {
+  const {
+    handleCancelButton,
+    projectInfo,
+    allStagesData,
+    handleSubmit,
+    onSubmit,
+    setValue,
+    errors,
+    selectedDropdownValue,
+    handleSelection,
+    control,
+    parseStatus,
+    parseStatusMessage,
+    setIsDirty,
+    publishedStudyData,
+    setNoteValue
+  } = useSelectStageDialog(props);
+
+  const styles = {
+    dialogPopUp: css({
       "& .HvDialogActions-root": {
         padding: 16,
       },
@@ -41,35 +60,35 @@ const SelectStageDialog = (props) => {
         marginTop: -4,
         marginRight: -4,
       },
-    },
-    dialogTitle: {
+    }),
+    dialogTitle: css({
       "& .HvDialogTitle-textWithIcon": {
         marginLeft: 4,
       },
       padding: 16,
-    },
-    dialogTitleImg: {
+    }),
+    dialogTitleImg: css({
       width: 32,
       height: 32,
-    },
-    dialogContent: {
+    }),
+    dialogContent: css({
       display: "grid",
       gap: 8,
-    },
-    dialongContentBorder: {
-      borderTop: `1px solid ${theme.hv.palette.atmosphere.atmo2}`,
-    },
-    dialogActionsBorder: {
-      borderTop: `1px solid ${theme.hv.palette.atmosphere.atmo2}`,
-    },
-    gridContainer: {
+    }),
+    dialongContentBorder: css({
+      padding: "0 16px 16px !important"
+    }),
+    dialogActionsBorder: css({
+      borderTop: `1px solid ${theme.colors.atmo2}`,
+    }),
+    gridContainer: css({
       display: "block",
-    },
-    textFontStyle: {
+    }),
+    textFontStyle: css({
       marginLeft: 4,
       fontWeight: 100,
-    },
-    dropDownList: {
+    }),
+    dropDownList: css({
       "& .HvDropdownList-listContainer": {
         padding: 10,
       },
@@ -89,11 +108,14 @@ const SelectStageDialog = (props) => {
       "& .HvFocus-focusDisabled": {
         outline: "none",
       },
-    },
-    dropdownStyle: {
+      "& .HvOverflowTooltip-tooltipAnchor":{
+        width:"auto"
+      }
+    }),
+    dropdownStyle: css({
       width: "250px",
-    },
-    dropdownGridStyle: {
+    }),
+    dropdownGridStyle: css({
       width: "250px",
       "& .HvBaseDropdown-selection": {
         justifyContent: "center",
@@ -109,88 +131,70 @@ const SelectStageDialog = (props) => {
           (option) => option?.name === selectedDropdownValue
         )?.fore_color,
       },
-    },
-    itemsText: {
+    }),
+    itemsText: css({
       display: "flex",
       justifyContent: "space-between",
       paddingBottom: "20px",
-    },
-    itemsTextError: {
+    }),
+    itemsTextError: css({
       display: "flex",
       justifyContent: "space-between",
-    },
-    buttonDiv: {
+    }),
+    buttonDiv: css({
       width: "46%",
-    },
-    stageBtn: {
+    }),
+    stageBtn: css({
       width: "100%",
-    },
-    iconStyle: {
+    }),
+    iconStyle: css({
       marginTop: "20px",
-    },
-    labelText: {
+    }),
+    labelText: css({
       paddingBottom: "5px",
-    },
-    noteTextArea: {
+    }),
+    noteTextArea: css({
       marginTop: "10px",
-    },
-    publishedText: {
-      color: theme.hv.palette.atmosphere.atmo5,
-    },
-    FeedBgColor: {
+    }),
+    publishedText: css({
+      color: theme.colors.secondary_60,
+    }),
+    FeedBgColor: css({
       background: "red",
-    },
-    expertColor: {
+    }),
+    expertColor: css({
       backgroundColor: "blue",
-    },
-    rootMui: {
+    }),
+    rootMui: css({
       height: "30px",
-    },
-    inputMui: {
+    }),
+    inputMui: css({
       "&:focus": {
         backgroundColor: "transparent",
       },
-    },
-    selectMui: {
+    }),
+    selectMui: css({
       textAlign: "center",
-    },
-    labelRootMui: {
+    }),
+    labelRootMui: css({
       position: "relative",
       top: "8px",
-    },
-    listItems: {
+    }),
+    listItems: css({
       fontSize: "12px",
       fontWeight: 700,
       paddingTop: "5px",
-    },
-    publishedTags: {
+    }),
+    publishedTags: css({
       margin: '0 2px'
-    },
-    publishedVersionLabel: {
+    }),
+    publishedVersionLabel: css({
       fontSize: '12px',
       fontWeight: 400,
-      color: theme.hv.palette.accent.acce1
-    }
-  }));
-
-  const {
-    handleCancelButton,
-    projectInfo,
-    allStagesData,
-    handleSubmit,
-    onSubmit,
-    setValue,
-    errors,
-    selectedDropdownValue,
-    handleSelection,
-    control,
-    parseStatus,
-    parseStatusMessage,
-    setIsDirty,
-    publishedStudyData,
-    setNoteValue
-  } = useSelectStageDialog(props);
-  const classes = useStyles();
+      color: theme.colors.secondary
+    })
+  };
+  const classes = styles;
   const { t } = useTranslation();
   const { getControlPermissionWithoutContextOutdated }=useControlPermissionService();
   const hasAccessPermissionChangeStage = getControlPermissionWithoutContextOutdated(AccessData.changeStage.accessId);
@@ -201,7 +205,7 @@ const SelectStageDialog = (props) => {
         style={{
           background: backgroundColor,
           color: textColor,
-          height: "25px",
+          height: "30px",
           borderRadius: "3px",
         }}
         id='dropdown-stages'
@@ -237,7 +241,7 @@ const SelectStageDialog = (props) => {
       >
         <form onSubmit={handleSubmit(onSubmit)}>
           <HvDialogTitle id={"new-stage-text"} className={classes.dialogTitle}>
-            {t("ChangeStageLabel")}
+            {t("SelectStageDialog.ChangeStageLabel")}
           </HvDialogTitle>
 
           <HvDialogContent id='stage-dialog-content' className={classes.dialongContentBorder}>
@@ -251,12 +255,12 @@ const SelectStageDialog = (props) => {
             >
               <div className={classes.buttonDiv} id='button-div'>
                 <HvLabel
-                  label={t("PresentStageLabel")}
+                  label={t("SelectStageDialog.PresentStageLabel")}
                   className={classes.labelText}
                   id='present-stage'
                 />
                 <HvButtonWrapper {...AccessData.changeStage}
-                  category="ghost"
+                  variant="secondaryGhost"
                   className={classes.stageBtn}
                   style={{
                     background: projectInfo?.projectStage?.background_color,
@@ -288,7 +292,7 @@ const SelectStageDialog = (props) => {
                       id="dropdownStage"
                       aria-label="Single selection"
                       hasTooltips={true}
-                      label={t("NewStageLabel")}
+                      label={t("SelectStageDialog.NewStageLabel")}
                       values={suggestionData(allStagesData)}
                       value={selectedDropdownValue}
                       status={parseStatus(name)}
@@ -301,7 +305,7 @@ const SelectStageDialog = (props) => {
                       classes={{
                         rootList: classes.dropDownList,
                       }}
-                      placeholder={t("SelectStatePlaceholder")}
+                      placeholder={t("Placeholders.SelectStatePlaceholder")}
                       disabled={!hasAccessPermissionChangeStage}
                     />
                   )}
@@ -313,8 +317,8 @@ const SelectStageDialog = (props) => {
               control={control}
               render={({ field: { name } }) => (
                 <HvTextArea
-                  label={t("NoteLabel")}
-                  placeholder={t("NoteDescription")}
+                  label={t("Global.NoteLabel")}
+                  placeholder={t("Placeholders.NoteDescription")}
                   id={"selected-stage-note"}
                   status={parseStatus(name)}
                   rows={4}
@@ -332,33 +336,26 @@ const SelectStageDialog = (props) => {
             <HvTypography id='published-typography' className={classes.publishedText}>
               {publishedStudyData?.view_published_data?.length ? (
                 <>
-                  <HvLabel id="published-label" className={classes.publishedVersionLabel} label={t('PublishedStudiesLabel')} />
+                  <HvLabel id="published-label" className={classes.publishedVersionLabel} label={t('Projects.PublishedStudiesLabel')} />
                     {publishedStudyData?.view_published_data?.map((item,index) => (
                       <>
-                      <HvTag id="published-tag" className={classes.publishedTags} disabled label={`${item?.study_name} v${item?.version_num}`}/>
+                      <HvTag id="published-tag" className={classes.publishedTags} label={`${item?.study_name} v${item?.version_num}`}/>
                       </>
                     ))}
                 </>
               ) : (
-                t('NoPublishedStuiesLabel')
+                t('SelectStageDialog.NoPublishedStuiesLabel')
               )}
             </HvTypography>
           </HvDialogContent>
           <HvDialogActions className={classes.dialogActionsBorder}>
-            <HvButton
-              category="ghost"
-              id={"cancel-stage-btn"}
-              onClick={handleCancelButton}
-            >
-              {t("Cancel")}
-            </HvButton>
             <HvButton
               type="submit"
               id={"submit-btn-stage"}
               onClick={handleSubmit(onSubmit)}
               disabled={!hasAccessPermissionChangeStage}
             >
-              {t("SubmitBtnLabel")}
+              {t("Buttons.SubmitBtnLabel")}
             </HvButton>
           </HvDialogActions>
         </form>

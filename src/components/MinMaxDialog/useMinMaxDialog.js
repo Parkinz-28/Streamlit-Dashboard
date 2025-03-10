@@ -1,329 +1,190 @@
-import { useEffect, useState } from "react";
+import { useState, useCallback } from "react";
 import { useSelector } from "react-redux";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from 'react-router-dom';
 import { useMsal } from "@azure/msal-react";
-import { useLazyQuery } from "@apollo/client";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
 
-import { INVALID, VALID, NODE_TEXT, MINMAXTOLERANCES, GROUP, PARAMETER, AGGREGATOR, ID } from "@core/constants";
+import { ID, DROPDOWN, FLOAT } from "@core/constants";
 import { getToken } from "@core/services/authService/authService";
-import { GET_TASK_DETAILS_OUTPUT } from "@core/services/dataService/workSpace/queries";
 import postUpdateMinMaxToleranceRequest from "@core/services/executionService/updateMinMaxToleranceRequest";
 import { utilityServiceApiRequest } from "@core/services/authService/authConfig";
 import useConfirmationService from "@core/utilities/useConfirmationService";
+import useCanvasLocked from "@customHooks/useCanvasLocked";
+import { useQuery } from "@apollo/client";
+import { GET_MMNT_TASK_INSTANCE_METADATA } from "@core/services/dataService/workSpace/queries";
+import { Origin_ReplaceRegex } from '@core/utilities/regex';
+
 
 const useMinMaxDialog = (props) => {
   const { t } = useTranslation();
   const { instance } = useMsal();
   const [searchParams] = useSearchParams();
   const { displayDefaultConfirmation } = useConfirmationService();
-  const [task, setTask] = useState([]);
-  const [selectSubTask, setSelectSubTask] = useState([]);
-  const [openSubTask, setOpenSubTask] = useState(false);
-  const [taskSelected, setTaskSelected] = useState(false);
-  const [parameter, setParameter] = useState([]);
-  const [selectSubTaskChecked, setSelectSubTaskChecked] = useState([]);
-  const [isDirty, setIsDirty] = useState(false);
-  const [tagsFocus, setTagsFocus] = useState(false);
-  
-  const [getTaskDetailsOut, { loading }] = useLazyQuery(
-    GET_TASK_DETAILS_OUTPUT,
-    { fetchPolicy: "no-cache" }
-  );
 
-  const outdatedPopup = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.outdatedPopup);
+  const [selectedTaskType, setSelectedTaskType] = useState(null);
+  const [selectedTaskInstances, setSelectedTaskInstances] = useState([]);
+
+  const [isDirty, setIsDirty] = useState(false);
+
+  const { isCanvasLocked } = useCanvasLocked();
   const currentWorkSpaceId = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.workSpaceId);
-  const getNodes = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.reactFlowInstance?.getNodes);
-  const taskId = useSelector((state) => state.workspaceStore.canvas.selectedNode?.nodeDetails.data?.taskId);
-  const taskInstanceId = searchParams?.get(ID);
+
+  const selectedCanvasNodeTaskId = useSelector((state) => state.workspaceStore.canvas.selectedNode?.nodeDetails.data?.taskId);
+  const selectedCanvasNodeInstanceId = searchParams?.get(ID);
+
+  const additionalConfigurationDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.additional_configuration);
+
+  const defaultParamsList = additionalConfigurationDetails?.default_params?.[selectedTaskType?.label] || [];
+
+  // set the initally selected data
+  const [initallySelectedData, setInitallySelectedData] = useState(null);
 
   /**
    * Form Validation schema
    */
   let schemaDetails = {
-    taskField: yup.string().required(t("taskField")),
-    subTask: yup
+    taskField: yup.string().required(t("MinMaxDialog.taskField")),
+    taskInstances: yup
       .array()
-      .min(1, t("SelectSubTask"))
-      .required(t("SelectSubTask")),
+      .min(1, t("MinMaxDialog.SelectSubTask"))
+      .required(t("MinMaxDialog.SelectSubTask"))
+      .test('sub-task-instance-version-different', t("MinMaxDialog.taskInstanceVersionMismatchErrorMsg"), function (currentTaskInstances) {
+        // return false if different versions task instances are selected
+        return !currentTaskInstances.find((x) => x.mainTaskId !== currentTaskInstances[0].mainTaskId)
+      }),
     parameter: yup
       .array()
-      .min(1, t("ParameterWarningMsg"))
-      .required(t("ParameterWarningMsg")),
+      .min(1, t("MinMaxDialog.ParameterWarningMsg"))
+      .required(t("MinMaxDialog.ParameterWarningMsg"))
+      .test('non-unique-param-names-or-keys', t('MinMaxDialog.ParameterNonUniqueError'), function (currentParameters) {
+        if (!currentParameters?.length) { return true; }
+
+        // Extract transformed keys and displayNames
+        const keys = currentParameters.map((p) => p.key.replace(Origin_ReplaceRegex, ''));
+        const displayNames = currentParameters.map((p) => p.displayName);
+
+        // Check if either array contains duplicates
+        const hasUniqueKeys = new Set(keys).size === keys.length;
+        const hasUniqueDisplayNames = new Set(displayNames).size === displayNames.length;
+
+        return hasUniqueKeys && hasUniqueDisplayNames;
+      })
+      //This validation check if float type parameters are selected or not with additional configuration flag
+      .test('no-float-value-type-param-selected', t('MinMaxDialog.atleatOneFloatValueErrorMsg'), function (currentParameters) {
+        return !(additionalConfigurationDetails?.atleasetOneFloatParamRequired && currentParameters.filter(( param ) => param?.value?.value_type === FLOAT ).length === 0)
+      })
   };
 
   const schema = yup.object().shape(schemaDetails);
-
   const {
     handleSubmit,
     formState: { errors },
     control,
+    getValues,
     setValue,
+    resetField,
+    clearErrors
   } = useForm({
     resolver: yupResolver(schema),
   });
 
-  /**
-   * To Get checked parameters from object
-   *  @param {*} value
-   */
-  const getSelectedParameter = (object) => {
-    const checkedData = [];
-    object.forEach((group) => {
-      Object.values(group).forEach((parameter) => {
-        if (parameter.type === PARAMETER && parameter.checked) {
-          checkedData.push(parameter);
-        }
-      });
-    });
-    return checkedData;
-  };
-
-  useEffect(() => {
-    if (getNodes) {
-      getTaskExecution();
-    }
-  }, [getNodes]);
 
   /**
-   * To Process node data, filter the nodes to remove text node and MinMax node and to sort and remove duplicate
-   */
-  const getTaskExecution = () => {
-    const filteredData = getNodes()?.filter(
-      (v) =>
-        v.type !== NODE_TEXT &&
-        v.data.taskName !== MINMAXTOLERANCES &&
-        v.type !== AGGREGATOR[0]
-    );
-    const getValues = filteredData
-      .map((d) => ({
-        label: d.data.taskName,
-        id: d.data.id,
-        workspaceid: d.data.workspaceId,
-        taskid: d.data.taskId,
-        selected: false,
-      }))
-      .sort((a, b) => a.label.localeCompare(b.label));
-    let removeDuplicate = getValues.filter(
-      (obj, index, self) =>
-        self.findIndex((t) => t.label === obj.label) === index
-    );
-    setTask([...removeDuplicate]);
-  };
-
-  /**
-   * To handle Task Executable drop down change
-   */
-  const handleTaskChange = (e, item) => {
-    if (e?.selected) {
-      const selected = task.map((v) => {
-        if (v.id === e.id) {
-          return { ...v, selected: true };
-        } else {
-          return { ...v, selected: false };
-        }
-      });
-      setTask(selected);
-      setTaskSelected(true);
-      const filteredData = selected.filter((v) => v.selected);
-      const subTask =
-        filteredData.length > 0 &&
-        getNodes()
-          ?.filter((v) => v.data.taskName === filteredData[0].label)
-          .map((d) => ({
-            label: d.data.label,
-            id: d.data.id,
-            workspaceid: d.data.workspaceId,
-            taskid: d.data.taskId,
-            selected: false,
-          }))
-          .sort((a, b) => a.label.localeCompare(b.label));
-      setSelectSubTask(subTask);
-      setSelectSubTaskChecked([]);
-      getTaskDetailsOutput(filteredData);
-      setIsDirty(true);
-    } else {
-      setSelectSubTask([]);
-      setTaskSelected(false);
-      setSelectSubTaskChecked([]);
-    }
-  };
-
-  /**
-   * To open Task drop donw list on focus
-   */
-  const handleOpenDropDown = () => {
-    setOpenSubTask(true);
-  };
-
-  /**
-   * To Close Task drop donw list on blur
-   */
-  const handleCloseDropDown = () => {
-    setOpenSubTask(false);
-  };
-
-  /**
-   * To handle Task drop down change
-   */
-  const handleSubTaskChange = (val, id) => {
-    const selected = selectSubTask.map((v) => {
-      if (v.label === val && id === v?.id) {
-        return { ...v, selected: !v.selected };
-      } else {
-        return { ...v };
-      }
-    });
-    setSelectSubTask(selected);
-    const getFiltered = selected.filter((v) => v.selected);
-    setSelectSubTaskChecked(getFiltered);
-    setIsDirty(true);
-    setValue("subTask", getFiltered, { shouldValidate: true });
-    if(getFiltered?.length === 0 && !tagsFocus)
-      setOpenSubTask(false);
-  };
-
-  /**
-   * API call to get node output data
-   */
-  const getTaskDetailsOutput = (data) => {
-    getTaskDetailsOut(
-      {
-        variables: {
-          objects: {
-            workspace_id: data[0].workspaceid,
-            task_id: data[0].taskid,
-            task_instance_id: data[0].id,
-          },
-        },
+   * To get the saved data
+   * skip the query if props.isEditParameterMode is false, means modal is open for add parameter
+  */
+  const { loading } = useQuery(
+    GET_MMNT_TASK_INSTANCE_METADATA,
+    {
+      variables: {
+        workspace_id: currentWorkSpaceId,
+        task_instance_id: selectedCanvasNodeInstanceId
       },
-      {
-        fetchPolicy: "network-only",
+      fetchPolicy: "no-cache",
+      skip: !props.isEditParameterMode,
+      onCompleted: (res) => {
+        if (res?.get_mmnt_task_instance_metadata.length) {
+          //TO-DO: remove [0] once array removed
+          const initallySelectedDataObj = {
+            initiallySelectedTaskType: res?.get_mmnt_task_instance_metadata[0]?.tasktype,
+            initallySelectedTaskInstanceIds: res?.get_mmnt_task_instance_metadata[0]?.source_node_ids,
+            initallySelectedParameters: res?.get_mmnt_task_instance_metadata[0]?.param_names,
+          };
+          setInitallySelectedData(initallySelectedDataObj);;
+        } else {
+          setInitallySelectedData({});
+        }
       }
-    )
-      .then((res) => {
-        getParameterData(res);
-      })
-      .catch((err) => {});
-  };
+    }
+  );
 
   /**
-   * To Process API data
+   * To handle Task Type drop down change
    */
-  const getParameterData = (res) => {
-    if (res?.data?.get_task_instance_data?.length > 0) {
-      const data = res?.data?.get_task_instance_data[0]?.out_data_model;
-      const getProcessedData = processObjectToArray(data);
-      const filteredData = getFilteredData(getProcessedData);
-      setParameter(filteredData);
+  const handleTaskTypeChange = (taskType, isUserChange = true) => {
+    setSelectedTaskType(taskType);
+    // react hook form updates
+    setValue('taskField', taskType?.label || '', { shouldValidate: true });
+
+    // resetting error message for task instance dropdown
+    resetField('taskInstances');
+    setSelectedTaskInstances([]);
+
+    // this will exectute on task executable change by user
+    // when the task type changes, we will no longer use anything from initially selected data
+    // in the case of auto-selection of the task type without user intervention, form won't be marked dirty
+    if (isUserChange) {
+      // set empty to the initially selected task instance id's and parameters
+      setInitallySelectedData({});
+      setIsDirty(true);
     }
   };
 
   /**
-   * To Process API data from Object to Array
+   * To handle Task instance drop down change
+   * @selectedInstances - it is array of selected task instance nodes
    */
-  const processObjectToArray = (modelData) => {
-    if (modelData !== undefined && modelData !== null) {
-      let output = [];
-      Object.entries(modelData).forEach((item) => {
-        const [key, value] = item;
-        if (Object.keys(value).length) {
-          value.pathName = key;
-          output.push(value);
-        }
-      });
-      return output;
+  const onTaskInstanceChange = (selectedInstances, isUserChange = true) => {
+    // hv component allows user to select all the task instances even though some are disabled
+    // leading us to have to filter out the disabled task instances here. 
+    const filteredSelectedInstances = selectedInstances.filter(instance => !instance.isCircularRefNode && !instance.disabled);
+    setSelectedTaskInstances(filteredSelectedInstances);
+    // if user changes the task instances then marking as dirty
+    if (isUserChange) {
+      setIsDirty(true);
     }
-  };
 
-  /**
-   * To Filter data Based on Group
-   */
-  const getFilteredData = (data) => {
-    let output = data.filter((item) => {
-      return item.type === GROUP;
-    });
-    const modifiedObject = output.map((group) => {
-      const modifiedGroup = { ...group }; // create a copy of the group object
-      Object.keys(modifiedGroup).forEach((key) => {
-        if (modifiedGroup[key].type === PARAMETER) {
-          modifiedGroup[key].checked = false;
-          modifiedGroup[key].finalPath = modifiedGroup.pathName + "." + key;
-        }
-      });
-      return modifiedGroup;
-    });
-    output = modifiedObject.sort((a, b) => {
-      return a["order"] - b["order"];
-    });
-    return output;
-  };
+    setValue("taskInstances", filteredSelectedInstances, { shouldValidate: true });
 
-  /**
-   * To handle parameter checkBox change
-   */
-  const parametercheckedChange = (e) => {
-    const modifiedObject = parameter.map((group) => {
-      const modifiedGroup = { ...group };
-      Object.keys(modifiedGroup).forEach((key) => {
-        if (
-          modifiedGroup[key].type === PARAMETER &&
-          modifiedGroup[key].displayName === e.target.value
-        ) {
-          modifiedGroup[key].checked = !modifiedGroup[key].checked;
-        }
-      });
-      return modifiedGroup;
-    });
-    setParameter(modifiedObject);
-    const selectedParameter = getSelectedParameter(modifiedObject);
-    setValue("parameter", selectedParameter, { shouldValidate: true });
-    setIsDirty(true);
+    //resetting error message for parameter list
+    clearErrors('parameter');
+    // resetting parameter control
+    resetField("parameter");
   };
 
   /**
    * To Submit form data
    */
   const onSubmit = (e) => {
-    const selectedParameter = getSelectedParameter(parameter);
     const error = Object.keys(errors).length;
     if (error) {
       return;
-    } else if (taskSelected && selectSubTaskChecked.length > 0 && selectedParameter.length > 0){
-        handlePanel();
-        props.closeDialog();
-        setIsDirty(false);
-      }
-  };
-
-  /**
-   * Function to display error message
-   */
-  const parseStatus = (name) => {
-    return errors?.[name] ? INVALID : VALID;
-  };
-
-  /**
-   * Function to display error message
-   */
-  const parseStatusMessage = (name) => {
-    // Return the error message if it exists, or an empty string if there is no error.
-    if(errors?.[name]?.message) {
-      return errors?.[name]?.message;
-       } else { 
-        return "";
-      }
+    } else if (selectedTaskType && selectedTaskInstances.length > 0 && getValues('parameter')?.length) {
+      updateMMntParamterData();
+      props.closeDialog();
+      setIsDirty(false);
+    }
   };
 
   /**
    * Function to close Dialog on Dirty check
    */
   const onMinMaxCloseClick = () => {
-    if (isDirty && !outdatedPopup) {
-      displayDefaultConfirmation({ message: "OnCancelConfimationMessage", onSubmitCallBackFn:() => { onConfirmationClick();} })
+    if (isDirty && !isCanvasLocked) {
+      displayDefaultConfirmation({ message: "Global.OnCancelConfimationMessage", onSubmitCallBackFn:() => { onConfirmationClick();} })
     } else {
       props.closeDialog();
     }
@@ -337,79 +198,75 @@ const useMinMaxDialog = (props) => {
     props.closeDialog();
   };
 
-  /**
-   * * To get the selected parameter on control panel
-   */
-
-  let ValueArr = [];
-  const getSelectedData = (parameter) => {
-    parameter.map((group) => {
-      const modifiedGroup = { ...group };
-      Object.keys(modifiedGroup).forEach((key) => {
-        if (
-          modifiedGroup[key].type === PARAMETER &&
-          modifiedGroup[key].checked
-        ) {
-          const getAllValue = {
-            name: key,
-            displayName: modifiedGroup[key].displayName,
-            bindingPath: modifiedGroup[key].finalPath,
-            description: modifiedGroup[key].description,
-          };
-          ValueArr.push(getAllValue);
-        }
-      });
-    });
-    return ValueArr;
-  };
-
-  const selectedParameters = getSelectedData(parameter);
-
-  const payload = {
-    taskId: taskId,
-    workspaceId: currentWorkSpaceId,
-    taskInstanceId: taskInstanceId,
-    taskInfo: {
-      taskInstances: selectSubTask
-        .filter((item) => item.selected)
-        .map((d) => ({ name: d.label, sourceNodeId: d.id })),
-      parameters: selectedParameters,
-    },
-  };
-  const handlePanel = async () => {
+  /* Call API and update the selected parameter data */
+  const updateMMntParamterData = async () => {
+    const payload = {
+      taskId: selectedCanvasNodeTaskId,
+      workspaceId: currentWorkSpaceId,
+      taskInstanceId: selectedCanvasNodeInstanceId,
+      taskInfo: {
+        taskInstances: selectedTaskInstances.map((d) => ({ name: d.taskInstanceName, sourceNodeId: d.taskInstanceId })),
+        parameters: getSortedParameterList(getValues('parameter')).map(param => ({
+          key: param.key,
+          displayName: param.displayName,
+          bindingPath: param.finalPath,
+          description: param.description,
+          origin: param.origin,
+          valuetype: param.value.value_type,
+          uitype: param.value.ui_type,
+          options: param.value.ui_type === DROPDOWN ? param?.value?.options : null,
+        })),
+      },
+    };
     getToken(instance, utilityServiceApiRequest).then((data) => {
       const token = data?.accessToken;
       props.setIsLoading(true);
       postUpdateMinMaxToleranceRequest(token, payload).then((response) => {
+        props.setIsLoading(false);
         props.handleApiResponse(response);
+        props.setIsLoading(false);
       });
     });
   };
 
+  /* updated selected paramter data and run the validation*/
+  const updateSelectedParameterData = useCallback((data, shouldValidate = true) => {
+    setValue("parameter", data, { shouldValidate });
+  }, []);
+
+  const markFormDirty = useCallback(() => {
+    setIsDirty(true);
+  });
+
+  /* return sorted parameters using 3 order values */
+  const getSortedParameterList = (parameters) => {
+    return parameters.sort((a, b) => {
+      if (a.inputOutputGroupOrder !== b.inputOutputGroupOrder) {
+          return a.inputOutputGroupOrder - b.inputOutputGroupOrder;
+      } else if (a.groupOrder !== b.groupOrder) {
+          return a.groupOrder - b.groupOrder;
+      } else {
+          return a.order - b.order;
+      }
+    });
+  }
+
   return {
     onMinMaxCloseClick,
-    task,
-    handleTaskChange,
-    handleSubTaskChange,
-    selectSubTask,
-    parameter,
-    openSubTask,
-    handleCloseDropDown,
-    handleOpenDropDown,
-    selectSubTaskChecked,
+    selectedTaskType,
+    handleTaskTypeChange,
+    onTaskInstanceChange,
+    selectedTaskInstances,
     handleSubmit,
     onSubmit,
     control,
-    parseStatus,
-    parseStatusMessage,
-    setValue,
-    taskSelected,
-    parametercheckedChange,
-    loading,
+    errors,
     setIsDirty,
-    outdatedPopup,
-    tagsFocus,
-    setTagsFocus
+    updateSelectedParameterData,
+    defaultParamsList,
+    initallySelectedData,
+    loading,
+    markFormDirty
   };
 };
 

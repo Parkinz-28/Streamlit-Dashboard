@@ -49,6 +49,9 @@ mutation fn_save_draft($workspace_id: Int!, $task_instance_id: Int!, $updated_in
       in_metadata
       default_value
       is_vector_validation
+      upgrade_available{
+        latest_version
+       }
       additional_configuration
       task{
         task_id
@@ -77,6 +80,9 @@ export const SAVE_DRAFT_NEW_CALCULATION = gql`
     in_metadata
     default_value
     is_vector_validation
+    upgrade_available{
+    latest_version
+    }
     additional_configuration
     is_outdated
     updated_at
@@ -89,9 +95,9 @@ export const SAVE_DRAFT_NEW_CALCULATION = gql`
 }`
 
 export const DISCARD_DRAFT_CHANGES = gql`
-mutation DiscardDraft($workspace_id : Int!,$task_instance_id:Int!, $client_updated_at: String! )
+mutation DiscardDraft($workspace_id : Int!,$task_instance_id:Int!)
 {
-get_task_instance_data: fn_discard_draft(args:{workspaceid:$workspace_id,taskinstanceid:$task_instance_id, client_updated_at: $client_updated_at})
+get_task_instance_data: fn_discard_draft(args:{p_workspace_id:$workspace_id,p_task_instance_id:$task_instance_id})
 {
       workspace_id
       task_instance_id
@@ -107,6 +113,9 @@ get_task_instance_data: fn_discard_draft(args:{workspaceid:$workspace_id,taskins
       in_metadata
       default_value
       is_vector_validation
+      upgrade_available{
+       latest_version
+      }
       additional_configuration
       task{
         task_id
@@ -148,9 +157,9 @@ mutation Create_New_Study_Version ($projectid: Int!, $studyid: Int!, $option_cod
 }`
 
 export const COPY_DATA_MASTER_TO_LOCAL = gql`
-mutation CopyDataFromMasterToLocal($workspace_id: Int!, $study_id: Int!) {
-  fn_copy_from_master_local(args: {targetworkspaceid: $workspace_id, sourcestudyid: $study_id}) {
-    source_workspace_id,
+mutation CopyDataFromMasterToLocal($p_target_workspace_id: Int!, $p_source_study_id: _int4!) {
+  fn_copy_from_master_local_wrapper(args: {p_target_workspace_id: $p_target_workspace_id, p_source_study_id: $p_source_study_id}) {
+    source_workspace_id
     target_workspace_id
   }
 }
@@ -259,8 +268,8 @@ export const EDIT_TEMPLATE = gql`mutation EditPredefinedTemplate($studyId: Int!,
   }
 }`
 
-export const TASK_INSTANCE_HISTORY = gql`mutation TaskInstanceHistory($task_instance_id:Int!, $workspace_id:Int!) {
-  fn_get_task_instance_audit(args: {w_task_instance_id: $task_instance_id, w_workspace_id: $workspace_id}) {
+export const TASK_INSTANCE_HISTORY = gql`mutation TaskInstanceHistory($task_instance_id: Int!, $workspace_id: Int!) {
+  fn_get_task_instance_audit(args: {w_task_instance_id: $task_instance_id, w_workspace_id: $workspace_id}, order_by: {audit_id: desc}) {
     action
     audit_id
     attempt_number
@@ -272,7 +281,8 @@ export const TASK_INSTANCE_HISTORY = gql`mutation TaskInstanceHistory($task_inst
       family_name
       given_name
     }
-    metadata
+    metadata,
+    note
   }
 }`
 export const UPDATE_CONTEXT = gql`mutation Update_Workspace_Context ($workspaceid: Int!) {
@@ -323,6 +333,7 @@ export const AGG_INSTANCE_HISTORY = gql`
         given_name
       }
       metadata
+      note
     }
   }
 `;
@@ -344,21 +355,6 @@ export const CANVAS_HISTORY = gql `mutation GetCanvasHistory($workspaceid: Int!)
     }
   }
 }`
-
-export const GET_MAPPING_PARAMETERS_LIST = gql `
-query GetListMappingParameter($workspaceid: Int!, $target: jsonb!, $sources: jsonb!, $source_node_ids:  _int4,$p_target_node_id:Int!,$target_node_metadata: jsonb) {
-  fn_check_circular_reference(args: {new_source_node_id: $source_node_ids, target_node_id: $p_target_node_id, target_node_metadata: $target_node_metadata, workspaceid: $workspaceid}) {
-    workspace_id
-  }
-  fn_get_node_parameter_list_mapping(
-    args: {workspaceid: $workspaceid, sources_json: $sources, target: $target}
-  ) {
-    mappings
-    non_applied_mappings
-    target_task_instance_id
-    workspace_id
-  }
-}`;
 
 export const AUTO_SAVE_TEXT_NODE_TO_CANVAS = gql`
 mutation ManageNodeTextToCanvas($workspaceid:Int,$node_id : Int,$height:Int,$node_text:String,$position_x:String,$position_y:String,$width:Int,$fontsize:String)
@@ -411,5 +407,86 @@ mutation copyNodes($copied_nodes: jsonb, $workspaceid: Int) {
     workspace_id
   }
 }
-
 `
+export const RESET_AGGREGATOR_DATA = gql`
+ mutation resetAggregator($p_aggregator_instance_id: Int, $p_workspace_id: Int) {
+  fn_reset_aggregator(args: {p_aggregator_instance_id: $p_aggregator_instance_id, p_workspace_id: $p_workspace_id}) {
+    aggregator_instance_data
+    aggregator_instance_metadata
+    aggregator_instance_status
+    aggregator_table_id
+    additional_configuration
+    aggregator_data_model
+    gator_type
+    is_published_outdated
+    opened_workspace_id
+    opened_node_id
+    publish_release_notes
+    publish_ts
+    publish_type
+    published_workspace_id
+    pulled_status
+    pulled_workspace_version
+    station_id
+    station_name
+    station_short_name
+    study_id
+    study_name
+  }
+}
+`
+
+export const NODE_UPGRADE = gql`mutation TriggerUpgrades($payload_json: jsonb!, $workspaceid: Int!) {
+  fn_create_node_upgrade_request(args: {payload_json: $payload_json, workspaceid: $workspaceid}) {
+    workspace_upgrade_id
+  }
+}
+`
+
+export const UPDATE_GENERAL_SETTINGS = gql `mutation UpdateMultipleSettings($settings: [general_settings_insert_input!]!) {
+  insert_general_settings(
+    objects: $settings,
+    on_conflict: {
+      constraint: general_settings_setting_name_key, 
+      update_columns: [setting_value]
+    }
+  ) {
+    returning {
+      id
+      setting_name
+      setting_value
+    }
+  }
+}
+`
+export const CANCEL_BATCH_REQUEST = gql`mutation CancelBatchRequest($workspaceid: Int!) {
+  cancel_batch_upgrade_request(args: {workspaceid: $workspaceid}) {
+    workspace_upgrade_id
+  }
+}`;
+
+export const GET_UPGRADED_INTEGRATOR = gql `query GetUpgradedIntegrators($p_target_workspace_id: Int!) {
+  fn_get_missing_integator_studies(args: {p_target_workspace_id: $p_target_workspace_id}) {
+    source_study_id
+    source_study_name
+  }
+}`;
+
+
+export const WORKSPACE_INTEGRATORS_UPGRADE = gql `mutation IntegratorUpdate($p_source_study_id: Int!, $p_target_workspace_id: Int!) {
+  fn_upgrade_integrators(args: {p_source_study_id: $p_source_study_id, p_target_workspace_id: $p_target_workspace_id}) {
+    workspace_jsonb
+    workspace_id
+  }
+}`;
+
+export const ADD_NEW_INTEGRATORS = gql `mutation AddNewIntegrators($p_target_workspace_id: Int!, $p_source_study_id: _int4!) {
+   fn_add_integrators(args: {p_target_workspace_id: $p_target_workspace_id, p_source_study_id: $p_source_study_id}) {
+    workspace_id
+    workspace_jsonb
+  }
+  fn_copy_from_master_local_wrapper(args: {p_target_workspace_id: $p_target_workspace_id, p_source_study_id: $p_source_study_id}) {
+    source_workspace_id
+    target_workspace_id
+  }
+}`;

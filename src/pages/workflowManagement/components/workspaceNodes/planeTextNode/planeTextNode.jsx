@@ -1,11 +1,11 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
 import PropTypes from "prop-types";
-import { MID, SMALL, MAX_TEXT_LIMIT,ARCHIVED } from "@core/constants";
+import { MID, SMALL, MAX_TEXT_LIMIT } from "@core/constants";
 import usePlaneTextNode from "./usePlaneTextNode";
-import { useSelector } from "react-redux";
 import { AccessData } from '@core/controlAccessIds';
 import useControlPermissionService from "@core/controls/useControlPermissionService";
+import useCanvasLocked from "@customHooks/useCanvasLocked";
 
 const PlaneTextNode = (props) => {
 
@@ -22,11 +22,9 @@ const PlaneTextNode = (props) => {
 
   let textFontSize = props.data.fontSize
   let valueOfText = props.data.textValue
+  let openContext = props.data.setOpenContext
   const { getControlPermission } = useControlPermissionService();
-  const isProjectArchived = useSelector((state) => state.workspaceStore.selectedProject?.projectStatus === ARCHIVED);
-  const isPublished = useSelector((state) => state.workspaceStore.isPublished);
-  const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
-  const workspaceOutdated = useSelector((store) => store.workSpaceSaveInfo.workspaceOutdated);
+  const { isCanvasLocked } = useCanvasLocked();
   const hasAccessPermission = getControlPermission(AccessData.canvasAccess.accessId);
 
   const minWidthMap = {
@@ -64,7 +62,7 @@ const PlaneTextNode = (props) => {
     <React.Fragment>
       <textarea
         id="textArea"
-        placeholder={t("AddText")}
+        placeholder={t("Placeholders.AddText")}
         readOnly={
           editText
         }
@@ -74,6 +72,7 @@ const PlaneTextNode = (props) => {
         maxLength={MAX_TEXT_LIMIT}
         onChange={(e) => {
           const trimmedValue = e.target.value.trim();
+          openContext(false)
           if (trimmedValue === "") {
             e.target.value = "";
           }
@@ -82,9 +81,12 @@ const PlaneTextNode = (props) => {
         defaultValue={valueOfText ? props.data.textValue : ""}
         onBlur={() => onBlurTextNode()}
         onContextMenu={(e) => e.preventDefault()}
-        onDoubleClick={() => isProjectArchived || isPublished || isViewerRole || workspaceOutdated === ARCHIVED || !hasAccessPermission ? null : onDoubleClickText()}
+        onDoubleClick={() => isCanvasLocked || !hasAccessPermission ? null : onDoubleClickText()}
         onKeyDown={(event) => onKeyDownInput(event)}
-        onClick={(e) => e.preventDefault()}
+        onClick={(e) => {
+          e.preventDefault();
+          e.stopPropagation();
+        }}
       />
     </React.Fragment>
   );
@@ -95,9 +97,9 @@ PlaneTextNode.propTypes = {
   textValue: PropTypes.string,
   fontSize: PropTypes.string,
   textNodeHandler: PropTypes.func,
+  setOpenContext: PropTypes.func,
   data: PropTypes.shape({
-    isPublished: PropTypes.bool,
-    isProjectArchived: PropTypes.bool
+  isPublished: PropTypes.bool
   })
 };
 

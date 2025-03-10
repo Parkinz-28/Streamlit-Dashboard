@@ -1,89 +1,89 @@
 import React, { useState } from "react";
 import PropTypes from "prop-types";
-import { makeStyles, useTheme } from "@mui/styles";
 import { useTranslation } from "react-i18next";
 import { Add, CloseXS, Fail } from "@hitachivantara/uikit-react-icons";
 import {
   HvButton,
   HvEmptyState,
   HvTypography,
+  theme,
 } from "@hitachivantara/uikit-react-core";
 
 import InputParameterDropDown from "../InputParameterDropDown/InputParameterDropDown";
 import InputParameterValue from "../InputParameterValue/InputParameterValue";
-import { resolveAlias } from "../vectorGeneratorUtil";
 import {  FLOAT } from "@core/constants";
 import { ICONS } from "@assets/icons/icons";
 import { HvButtonWrapper } from "@core/controls/Wrappers";
 import { AccessData } from "@core/controlAccessIds";
+import { css } from "@emotion/css";
+import { hasBinding } from "@core/utilities/metaDataUtilities";
+import metaDataService from "@core/utilities/metaDataService";
 
-const useStyles = makeStyles((theme) => ({
-  parameterMainContainer: {
+const styles = {
+  parameterMainContainer: css({
     display: "flex",
     marginTop: "10px",
-  },
-  parameterHolder: {
+  }),
+  parameterHolder: css({
     width: "100",
     minWidth: "190px",
     marginRight: "10px",
     alignItems: "flex-start",
-  },
-  parameterValuesContainer: {
+  }),
+  parameterValuesContainer: css({
     width: "90%",
     display: "flex",
     flexWrap: "wrap",
-  },
-  addParameterBtn: {
+  }),
+  addParameterBtn: css({
     alignSelf: "auto",
     minWidth: "auto",
-  },
-  parameterClose: {
+  }),
+  parameterClose: css({
     display: "flex",
-    alignItems: "end",
+    alignItems: "flex-start",
     marginBottom: "5px",
-  },
-  hasErrorContainer: {
+  }),
+  hasErrorContainer: css({
     display: "flex",
     width: "fit-content",
-    height: "13px",
-  },
-  hasErrorStyle: {
-    marginTop: "3px",
+  }),
+  hasErrorStyle: css({
     "& .HvEmptyState-messageContainer": {
-      color: theme.hv.palette.accent.acce3,
+      color: theme.colors.brand,
       marginLeft: "5px",
+      maxWidth: "160px",
     },
-  },
-  parameterTitle: {
+  }),
+  parameterTitle: css({
     minWidth: "200px",
-  },
-  parameterSettings: {
+  }),
+  parameterSettings: css({
     marginBottom: "10px",
-  },
-  addBtnCss: {
+  }),
+  addBtnCss: css({
     marginLeft: "8px",
-  },
-  content: {
+  }),
+  content: css({
     minHeight: "55vh",
     overflow: "hidden",
-    backgroundColor: theme.hv.palette.atmosphere.atmo1,
+    backgroundColor: theme.colors.atmo1,
     marginLeft: "45%",
     paddingBottom: "8px",
     paddingTop: "120px",
-  },
-  textPadding: {
+  }),
+  textPadding: css({
     padding: "10px",
     marginTop:"20px"
-  },
-  imagePadding: {
+  }),
+  imagePadding: css({
     padding: "35px",
-  },
-}));
+  }),
+};
 
 const InputParametersContainer = (props) => {
-  const theme = useTheme();
   const { t } = useTranslation();
-  const classes = useStyles();
+  const classes = styles;
 
   const vectorGeneratorSource = props.vectorGeneratorSource;
   const formErrors = props.formErrors;
@@ -92,11 +92,13 @@ const InputParametersContainer = (props) => {
   const inputMetaData = props.inputMetaData;
   const setVectorGeneratorSource = props.setVectorGeneratorSource;
   const setInputMetaData = props.setInputMetaData;
-  const validateInput = props.validateInput;
   const onRemoveParameterInput = props.onRemoveParameterInput;
   const sourceParameterNames = Object.entries(vectorGeneratorSource).sort(([key1,value1],[key2,value2])=>value1?.order - value2?.order);
   const proptsInputParameterWithType = props.proptsInputParameterWithType;
-  const [isFocus , setIsFocus] = useState(false);
+
+  const [inFoucusParam, setInFoucusParam] = useState({}); 
+  const { resolve } = metaDataService(inputMetaData);
+
 
   const Parameters = sourceParameterNames.map(([parameterName,value], index) => {
     const isLastParameterIndex = sourceParameterNames.length - 1;
@@ -115,7 +117,7 @@ const InputParametersContainer = (props) => {
         : [];
       const displayInputValues = parameterValues?.map(
         (parameterValue, index) => {
-          const isBinding = parameterValue?.toString()?.includes("[[");
+          const isBinding = hasBinding(parameterValue);
           let paramterType = FLOAT;
           let parameterTypeObj = proptsInputParameterWithType.filter((item) => {
             return item.name === parameterName;
@@ -124,7 +126,7 @@ const InputParametersContainer = (props) => {
             paramterType = parameterTypeObj[0].type;
           }
           const displayValue = isBinding
-            ? resolveAlias(parameterValue, inputMetaData?.aliases)
+            ? resolve(parameterValue)
             : parameterValue;
           return (
             <>
@@ -141,24 +143,20 @@ const InputParametersContainer = (props) => {
                 vectorGeneratorSource={vectorGeneratorSource}
                 setVectorGeneratorSource={setVectorGeneratorSource}
                 setInputMetaData={setInputMetaData}
-                validateInput={validateInput}
                 deleteDataBinding={props.deleteDataBinding}
                 modelInput={props.modelInput}
                 modelData={props.modelData}
-                handleShowHideVectorGenerator={
-                  props.handleShowHideVectorGenerator
-                }
+                handleShowHideVectorGenerator={props.handleShowHideVectorGenerator}
                 onRemoveParameterInput={onRemoveParameterInput}
                 isFormDirty={props.isFormDirty}
                 updateAllInputsValidations={props.updateAllInputsValidations}
                 paramterType={paramterType}
                 setIsFormDirty={props.setIsFormDirty}
-                isViewerRole={props.isViewerRole}
                 executionStatusFlag={props.executionStatusFlag}
-                isProjectArchived= {props.isProjectArchived}
-                isFocus = {isFocus}
-                setIsFocus = {setIsFocus}
-                isPublished = {props.isPublished}
+                isCanvasLocked= {props.isCanvasLocked}
+                inFoucusParam = {inFoucusParam}
+                setInFoucusParam = {setInFoucusParam}
+                validateForm={props.validateForm}
               />
             </>
           );
@@ -171,57 +169,60 @@ const InputParametersContainer = (props) => {
       );
     };
 
+    // Count the number of current parameter errors, excluding the one in focus
+    const paramErrorCountExcludingFocus = Object.values(parameterValuseErrors?.[parameterName] ?? {}).filter(i => i !== inFoucusParam?.index).length;
+    // Check if the parameter name is not in focus
+    const isParameterOutOfFocus = parameterName !== inFoucusParam?.parameterName;
+    // Determine if the error should be displayed
+    const shouldDisplayError = isParameterOutOfFocus  || paramErrorCountExcludingFocus !== 0;
+
     return (
-      <>
-        <div className={classes.parameterMainContainer}>
+        <div key ={ parameterName + "parameterMainContainer" } className={classes.parameterMainContainer}>
           <div className={classes.parameterHolder}>
             <InputParameterDropDown
               parameterName={parameterName}
               values={values}
               isLastParameter={isLastParameter}
               onChange={props.onLastParameterChange}
-              isViewerRole={props.isViewerRole}
               executionStatusFlag={props.executionStatusFlag}
-              isProjectArchived= {props.isProjectArchived}
-              isPublished = {props.isPublished}
+              isCanvasLocked= {props.isCanvasLocked}
             />
+            <div className={classes.hasErrorContainer}>
+              {shouldDisplayError && formErrors[parameterName]?.length > 0 && (
+                <HvEmptyState
+                  className={classes.hasErrorStyle}
+                  message={formErrors[parameterName]}
+                  icon={<Fail color={theme.colors.brand} />}
+                />
+              )}
+            </div>
           </div>
           <div className={classes.parameterValuesContainer}>
             {getParameterValues(parameterName)}
-            {!props.isProjectArchived && !props.isViewerRole && !props.executionStatusFlag &&
+            {!props.isCanvasLocked && !props.executionStatusFlag &&
             <HvButton
               id={"addbtn" + parameterName}
-              category="ghost"
+              variant="secondaryGhost"
               startIcon={<Add className={classes.addBtnCss} />}
               className={classes.addParameterBtn}
               onClick={(evt) => props.onAddParameterInput(parameterName)}
             ></HvButton>}
           </div>
           <div className={classes.parameterClose}>
-            {!props.isProjectArchived && !props.isViewerRole && !props.executionStatusFlag &&
+            {!props.isCanvasLocked && !props.executionStatusFlag &&
             <HvButtonWrapper {...AccessData.removeVecParam}
               id = "remove-vec-parameter"
-              category="ghost"
+              variant="secondaryGhost"
               icon
               onClick={() => {
                 props.onRemoveParameter(parameterName);
               }}
             >
-              <CloseXS iconSize="S"></CloseXS>
+              <CloseXS size="S"></CloseXS>
             </HvButtonWrapper>
            }
           </div>
         </div>
-        {hasError && !isFocus && formErrors && formErrors[parameterName]?.length > 0 && (
-          <div className={classes.hasErrorContainer}>
-            <HvEmptyState
-              className={classes.hasErrorStyle}
-              message={formErrors[parameterName]}
-              icon={<Fail color={theme.hv.palette.accent.acce3} />}
-            />
-          </div>
-        )}
-      </>
     );
   });
   if(Parameters.length===0)
@@ -234,23 +235,23 @@ const InputParametersContainer = (props) => {
     <>
       <div>
         <HvTypography
-          variant="highlightText"
+          variant="label"
           className={classes.parameterTitle}
         >
-          {(props.executionStatusFlag || props.isProjectArchived || props.isViewerRole  ) && sourceParameterNames.length === 0 ?
+          {(props.executionStatusFlag || props.isCanvasLocked) && sourceParameterNames.length === 0 ?
           <div className={classes.content}>
             <img
               className={classes.imagePadding}
               src={ICONS.NOPARAMETERS}
-              alt={`${t("NoParametres")}`}
+              alt={`${t("ControlPanel.NoParametres")}`}
             />
             <HvTypography
               className={classes.textPadding}
               variant="disabledText"
             >
-              {t("NoParametres")}
+              {t("ControlPanel.NoParametres")}
             </HvTypography>
-          </div> : !props.showNoParameters && t("Parameter")}
+          </div> : !props.showNoParameters && t("ControlPanel.Parameter")}
         </HvTypography>
       </div>
       <div className={classes.parameterSettings}>{Parameters}</div>
@@ -259,17 +260,11 @@ const InputParametersContainer = (props) => {
 };
 InputParametersContainer.propTypes = {
   executionStatusFlag: PropTypes.bool,
-  isProjectArchived: PropTypes.bool,
-  isViewerRole: PropTypes.bool,
+  isCanvasLocked: PropTypes.bool,
   showNoParameters: PropTypes.bool,
   setParamError: PropTypes.func,
-  isPublished: PropTypes.bool,
-  formErrors: PropTypes.object
+  formErrors: PropTypes.object,
+  validateForm: PropTypes.func
 };
 
-InputParametersContainer.defaultProps = {
-  executionStatusFlag: false,
-  isProjectArchived: false,
-  isViewerRole: false,
-};
 export default React.memo(InputParametersContainer);

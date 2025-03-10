@@ -1,9 +1,7 @@
 import { createSlice } from "@reduxjs/toolkit";
 import { OUTDATED, CURRENT } from "@core/constants";
-import { projectStatus } from "@core/enums";
 
 const initialState = {
-  projectIconClick: false,
   isControlPanelChangesSaved: false,
   workSpaceId: "",
   reactFlowInstance: {},
@@ -28,23 +26,16 @@ const initialState = {
   isCurrentVersionPublished: false,
   isAggregatorPanelOpen: false,
   homeButtonClicked: false,
-  outdatedPopup: false,
-  outdatedPopupStatus: false,
   workspaceUpdatedAt: "",
   discardOnClick: false,
   onSaveDraftClick: false,
   workspaceUsedBy_UUID: {},
   workspaceChangesDoneBy: {},
-  workspaceOutdated: "",
   releaseNotes: "",
   outputStatus: "",
   updatePullClicked: false,
   openPublishDialog: false,
   integratorStatusNode: [],
-  isHomeButtonClicked:false,
-  isDashboardButtonClicked: false,
-  isPublishButtonClicked: false,
-  isStudyClicked: false,
   invalidTaskDuplicateNodes: [],
 };
 
@@ -55,24 +46,12 @@ export const workspaceManagementSlice = createSlice({
     setInvalidTaskDuplicateNodes: (state,action) => {
       state.invalidTaskDuplicateNodes = action.payload;
     },
-    setIsStudyClicked: (state,action) => {
-      state.isStudyClicked = action.payload;
-    },
-    setIsPublishButtonClicked: (state,action) => {
-      state.isPublishButtonClicked = action.payload;
-    },
-    setIsDashboardButtonClicked: (state,action) => {
-      state.isDashboardButtonClicked = action.payload;
-    },
     setWorkspaceUsedBy: (state,action) => {
       state.workspaceUsedBy_UUID = action.payload;
     },
     setWorkSpaceChangesDoneBy: (state,action) => {
        state.workspaceChangesDoneBy = action.payload
     }, 
-    setProjectIconClick: (state, action) => {
-      state.projectIconClick = action.payload;
-    },
     setControlPanelStatus: (state, action) => {
       state.isControlPanelChangesSaved = action.payload;
     },
@@ -144,20 +123,8 @@ export const workspaceManagementSlice = createSlice({
     setHomeButtonClicked: (state, action) => {
       state.homeButtonClicked = action.payload
     },
-    setOutdatePopup: (state,action) => {
-      state.outdatedPopup = action.payload
-    },
     setWorkspaceUpdatedAt: (state,action) => {
       state.workspaceUpdatedAt = action.payload;
-    },
-    setOutdatedPopupStatus: (state,action) => {
-      state.outdatedPopupStatus = action.payload;
-    },
-    disableAllButtonsInWorkSpace: (state,action) => {
-      state.workspaceOutdated = projectStatus.Archived.toUpperCase()
-    },
-    resetButtons: (state,action) => {
-      state.workspaceOutdated = ""
     },
     setonClickDiscardButton: (state,action) => {
       state.discardOnClick = action.payload;
@@ -178,22 +145,18 @@ export const workspaceManagementSlice = createSlice({
     integratorStatus:(state,action) =>{
       state.integratorStatusNode = action.payload;
     },
-    onHomeClicked:(state,action)=>{
-      state.isHomeButtonClicked = action.payload
-    }
+    cleanupWorkspaceManagementState: (state) => {
+      state.openPublishDialog = false;
+      state.workSpaceId = null;
+      state.allVersions = [];
+      state.invalidTaskDuplicateNodes = [];
+    },
   },
 });
 
 export const {
   invalidTaskDuplicateNodes,
   setInvalidTaskDuplicateNodes,
-  isStudyClicked,
-  setIsStudyClicked,
-  setIsPublishButtonClicked,
-  isPublishButtonClicked,
-  isDashboardButtonClicked,
-  setIsDashboardButtonClicked,
-  setProjectIconClick,
   setControlPanelStatus,
   setWorkspaceId,
   setCanvasInstance,
@@ -216,11 +179,7 @@ export const {
   setCopiedNodeCurrentStatus,
   removeDeletedVersion,
   setHomeButtonClicked,
-  setOutdatePopup,
   setWorkspaceUpdatedAt,
-  setOutdatedPopupStatus,
-  disableAllButtonsInWorkSpace,
-  resetButtons,
   setonClickDiscardButton,
   setonClickSaveDraftButton,
   setWorkspaceUsedBy,
@@ -230,7 +189,7 @@ export const {
   setPublishDialog,
   integratorStatus,
   setSelectedDropdownVersionWorkspace,
-  onHomeClicked
+  cleanupWorkspaceManagementState,
 } = workspaceManagementSlice.actions;
 
 export default workspaceManagementSlice.reducer;

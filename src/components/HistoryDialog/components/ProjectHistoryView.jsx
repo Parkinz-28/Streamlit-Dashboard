@@ -1,9 +1,8 @@
 import React from "react";
 import {
-    HvLoading, HvDialogContent, HvTypography
+    HvLoading, HvDialogContent, HvTypography,
 } from "@hitachivantara/uikit-react-core";
-import { HvTimeAgo } from '@hitachivantara/uikit-react-lab';
-import { makeStyles } from "@mui/styles";
+import { styles } from './styles';
 import { ICONS } from "@assets/icons/icons";
 import { Tool, Add } from "@hitachivantara/uikit-react-icons";
 import StageHistoryView from "./StageHistoryView";
@@ -22,72 +21,10 @@ import VisibilityHistoryView from "./VisibilityHistoryView";
 import ApprovalVisibilityHistoryView from "./ApprovalVisibilityHistoryView";
 import { useTranslation } from "react-i18next";
 import useHistoryDialog from "../useHistoryDialog";
-
-const useStyles = makeStyles((theme) => ({
-    dialogPopUp: {
-        overflow: "hidden",
-        "& .HvDialog-paper": {
-            width: "500px",
-            height: "80%"
-        }
-    },
-    dialogTitle: {
-        paddingTop: "20px",
-        marginBottom: "20px",
-        borderBottom: `2px solid ${theme.hv.palette.atmosphere.atmo3}`,
-    },
-    timeStyle: {
-        margin: "-37px 0px 4px 350px",
-        display: "flex"
-    },
-    toolStyle: {
-        display: "flex"
-    },
-    sectionStyle: {
-        margin: "10px 0px 0px 0px"
-    },
-    lastSeenStyle: {
-        marginTop: "10px"
-    },
-    borderStyle: {
-        display: "flex",
-        flexDirection: "row",
-        borderBottom: `2px solid ${theme.hv.palette.atmosphere.atmo3}`,
-    },
-    loader: {
-        width: 500,
-        height: 395,
-    },
-    toolIconStyle: {
-        margin: "-32px 0px 20px 44px",
-    },
-    timeStamp: {
-        fontSize: "10px",
-        color: theme.hv.palette.atmosphere.atmo5
-    },
-    deleteIcon: {
-        margin: "0px 0px 0px 0px"
-    },
-    emptyHistory: {
-        padding: "4px 20px 0px 20px",
-        lineHeight: "21px"
-    },
-    stateStyle: {
-        margin: "0px 0px 20px 45px",
-    },
-    memberLeftStyle: {
-        backgroundColor: `${theme.hv.palette.atmosphere.atmo3}`,
-        marginLeft: "5px"
-    },
-    memberIconStyle: {
-        width: "18px",
-        height: "22px" ,
-        marginLeft:"8px"
-    }
-}));
+import TimeAgo from "@components/timeAgo/TimeAgo";
 
 const ProjectHistoryView = (props) => {
-    const styling = useStyles();
+    const styling = styles;
     const { t } = useTranslation();
     const {
         auditResponse,
@@ -97,27 +34,29 @@ const ProjectHistoryView = (props) => {
         nullUndefinedCheck
     } = useHistoryDialog(props);
 
-    const renderAuditContent = (audit, auditDate, projectCreate, memberListUpdated) => {
+
+    const renderAuditContent = (audit, auditDate, projectCreate, memberListUpdated, index) => {
+
         const auditVisibility = audit?.updated_values?.visibility;
         return (
             <>
                 {audit?.updated_values && (Object.keys(audit?.updated_values).length !== 0 || audit?.note !== null) &&
-                    <>
-                        <div className={styling.sectionStyle}>
-                            <HvTypography className={styling.toolStyle} variant="vizTextDisabled">
-                            {audit.action === MEMBER_LEFT 
-                                ? <img alt="user-info" className={styling.memberIconStyle} src={ICONS.MEMBERS} /> 
-                                : (projectCreate ? <Add /> : <Tool />)}
+                    <div id={"audit-action-" + index}>
+                        <div id={"audit-action-" + index + "-author-name"} className={styling.projectHistorySectionStyle}>
+                            <HvTypography className={styling.projectHistoryToolStyle} variant="vizTextDisabled">
+                                {audit.action === MEMBER_LEFT
+                                    ? <img alt="user-info" className={styling.memberIconStyle} src={ICONS.MEMBERS} />
+                                    : (projectCreate ? <Add /> : <Tool />)}
                             </HvTypography>
                             <HvTypography className={styling.toolIconStyle} variant="vizTextDisabled">
                                 {audit.changed_by?.given_name}  {audit.changed_by?.family_name}
                             </HvTypography>
-                            <HvTypography className={styling.timeStyle} variant="vizTextDisabled" >
-                                <HvTimeAgo className={styling.timeStamp} timestamp={auditDate} id="lastactive-time" />
+                            <HvTypography className={styling.projectHistoryTimeStyle} variant="vizTextDisabled" >
+                                <TimeAgo className={styling.timeStamp} timestamp={auditDate} id={"audit-action-" + index + "-timestamp"} />
                             </HvTypography>
-                            {audit.action == MEMBER_LEFT && <HvTypography className={styling.stateStyle}>
-                                 { t("MemberLeft")}
-                            </HvTypography>}               
+                            {audit.action == MEMBER_LEFT && <HvTypography className={styling.projectHistoryStateStyle}>
+                                {t("Projects.MemberLeft")}
+                            </HvTypography>}
                         </div>
                         {nullUndefinedCheck(projectCreate, audit?.updated_values?.project_name?.old, audit?.updated_values?.project_name?.old) && (
                             <TitleHistoryView
@@ -139,18 +78,18 @@ const ProjectHistoryView = (props) => {
                                 auditTracingData={audit}
                             />
                         )}
-                        {nullUndefinedCheck(projectCreate, audit?.updated_values?.AddedStation , audit?.updated_values?.AddedStation) && (
+                        {nullUndefinedCheck(projectCreate, audit?.updated_values?.AddedStation, audit?.updated_values?.AddedStation) && (
                             <AddedStationHistoryView
                                 auditTracingData={audit}
                             />
                         )}
                         {!projectCreate && memberListUpdated && (audit?.updated_values?.AddedMembers !== null || audit?.updated_values?.DeletedMembers !== null) &&
-                         (audit?.updated_values?.AddedMembers !== undefined || audit?.updated_values?.DeletedMembers !== undefined) && (
-                            <AddedDeletedMemberHistoryView
-                                auditTracingData={audit}
-                            />
-                        )}
-                         {memberListUpdated && nullUndefinedCheck(projectCreate, audit?.updated_values?.UpdatedMembers, audit?.updated_values?.UpdatedMembers) && (
+                            (audit?.updated_values?.AddedMembers !== undefined || audit?.updated_values?.DeletedMembers !== undefined) && (
+                                <AddedDeletedMemberHistoryView
+                                    auditTracingData={audit}
+                                />
+                            )}
+                        {memberListUpdated && nullUndefinedCheck(projectCreate, audit?.updated_values?.UpdatedMembers, audit?.updated_values?.UpdatedMembers) && (
                             <UpdatedMemberHistoryView
                                 auditTracingData={audit}
                             />
@@ -189,57 +128,61 @@ const ProjectHistoryView = (props) => {
                             <CreatedHistoryView
                                 auditTracingData={audit}
                             />)}
-                    </>
+                    </div>
                 }
             </>
         )
     };
 
     return (
-        <>  
+        <>
             {auditResponse &&
                 <HvLoading className={styling.loader} />
             }
             {auditData?.length === 0 && !auditResponse &&
-                <HvTypography className={styling.emptyHistory}>{t("EmptyHistoryMsg")}</HvTypography>
+                <HvTypography className={styling.emptyHistory}>{t("Global.EmptyHistoryMsg")}</HvTypography>
             }
             {!auditResponse && auditInitialData > 0 &&
-                <HvDialogContent>
+                <HvDialogContent className={styling.contentStyle} indentContent>
                     {auditData?.filter(audit => auditLastSeen < audit?.audit_id)?.map((audit) => {
                         const auditDate = audit.updated_at + "+00:00";
                         const projectCreate = audit?.action?.includes(PROJECT_CREATED) || audit?.action?.includes(DUPLICATE_PROJECT_CREATED)
                         const memberListUpdated = audit?.action?.includes(MEMBERS_LIST_UPDATED)
                         return (
                             <>
-                               {renderAuditContent(audit, auditDate, projectCreate, memberListUpdated)}
+                                {renderAuditContent(audit, auditDate, projectCreate, memberListUpdated, auditData.length - auditData.indexOf(audit))}
                             </>
                         );
                     })}
-                    {auditData?.filter(audit => auditLastSeen < audit?.audit_id).length > 0 && (
-                        <img alt="" className={styling.lastSeenStyle} src={ICONS.LASTSEEN}></img>
-                    )}
+                    {
+                        auditData?.filter(audit => {
+                            const isUpdatedValuesNotEmpty = !!audit?.updated_values && Object.keys(audit?.updated_values).length > 0;
+                            return (auditLastSeen < audit?.audit_id) && isUpdatedValuesNotEmpty;
+                        }).length > 0 &&
+                        (<img alt="" className={styling.projectHistoryLastSeenStyle} src={ICONS.LASTSEEN}></img>)
+                    }
                     {auditData?.filter(audit => auditLastSeen >= audit?.audit_id)?.map((audit) => {
                         const auditDate = audit.updated_at + "+00:00";
                         const projectCreate = audit?.action?.includes(PROJECT_CREATED) || audit?.action?.includes(DUPLICATE_PROJECT_CREATED)
                         const memberListUpdated = audit?.action?.includes(MEMBERS_LIST_UPDATED)
                         return (
                             <>
-                                {renderAuditContent(audit, auditDate, projectCreate, memberListUpdated)}
+                                {renderAuditContent(audit, auditDate, projectCreate, memberListUpdated, auditData.length - auditData.indexOf(audit))}
                             </>
                         );
                     })}
                 </HvDialogContent>}
             {!auditResponse && auditInitialData === 0 &&
-                <HvDialogContent>
+                <HvDialogContent className={styling.contentStyle} indentContent>
                     {auditData?.map((audit) => {
                         const auditDate = audit.updated_at + "+00:00";
                         const projectCreate = audit?.action?.includes(PROJECT_CREATED) || audit?.action?.includes(DUPLICATE_PROJECT_CREATED)
                         const memberListUpdated = audit?.action?.includes(MEMBERS_LIST_UPDATED)
-                         return (
+                        return (
                             <>
-                            {renderAuditContent(audit, auditDate, projectCreate, memberListUpdated)}
+                                {renderAuditContent(audit, auditDate, projectCreate, memberListUpdated, auditData.length - auditData.indexOf(audit))}
                             </>
-                            );
+                        );
                     })}
                 </HvDialogContent>
             }
@@ -247,4 +190,4 @@ const ProjectHistoryView = (props) => {
     );
 };
 
-  export default React.memo(ProjectHistoryView);
+export default React.memo(ProjectHistoryView);

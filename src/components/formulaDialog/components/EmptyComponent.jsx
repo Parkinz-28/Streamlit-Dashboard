@@ -1,31 +1,30 @@
 import React from "react";
 import PropTypes from "prop-types";
 import { ICONS } from "@assets/icons/icons";
-import { HvGrid, HvTypography } from "@hitachivantara/uikit-react-core";
-import { makeStyles } from "@mui/styles";
+import { HvGrid, HvTypography, theme } from "@hitachivantara/uikit-react-core";
 import { useTranslation } from "react-i18next";
 import { EXPRESSION } from "@core/constants";
-
+import { css } from "@emotion/css";
 function EmptyComponent(props) {
   const { t } = useTranslation();
-  const useStyles = makeStyles((theme) => ({
-    textStyles: {
+  const styles = {
+    textStyles: css({
       textAlign: "center",
       textTransform: "uppercase",
       fontWeight: 700,
-      color: theme.hv.palette.atmosphere.atmo5,
+      color: theme.colors.secondary_60,
       fontSize: 10,
-    },
-    gridStyles: {
+    }),
+    gridStyles: css({
       display: "flex",
       justifyContent: "center",
       paddingBottom: 20,
-    },
-    containerStyles: {
+    }),
+    containerStyles: css({
       padding: 30,
-    },
-  }));
-  const classes = useStyles();
+    }),
+  };
+  const classes = styles;
 
   return (
     <HvGrid className={classes.containerStyles}>
@@ -40,7 +39,7 @@ function EmptyComponent(props) {
         ></img>
       </HvGrid>
       <HvTypography className={classes.textStyles}>
-        {props.variant === EXPRESSION ? t("NoExpressions") : t("NoVariable")}
+        {props.variant === EXPRESSION ? t("Formulas.NoExpressions") : t("Formulas.NoVariable")}
       </HvTypography>
     </HvGrid>
   );
@@ -48,10 +47,6 @@ function EmptyComponent(props) {
 
 EmptyComponent.propTypes = {
   variant: PropTypes.string,
-};
-
-EmptyComponent.defaultProps = {
-  variant: "",
 };
 
 export default React.memo(EmptyComponent);

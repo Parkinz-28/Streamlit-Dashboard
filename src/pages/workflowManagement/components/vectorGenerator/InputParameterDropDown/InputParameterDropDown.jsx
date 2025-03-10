@@ -1,11 +1,11 @@
 import React from "react";
 import PropTypes from "prop-types";
-import { makeStyles } from "@mui/styles";
 import { HvDropdown } from "@hitachivantara/uikit-react-core";
 import { sortParameterValues } from "../vectorGeneratorUtil";
+import { css } from "@emotion/css";
 
-const useStyles = makeStyles((theme) => ({
-  parameterDropDown: {
+const styles = {
+  parameterDropDown: css({
     width: 190,
     "& .HvBaseDropdown-selection": {
       height: "32px",
@@ -16,15 +16,15 @@ const useStyles = makeStyles((theme) => ({
     "& .HvBaseDropdown-rootDisabled": {
       margin: "0px 0px 2px 0px",
     },
-  },
-  centeredcontainer : {
+  }),
+  centeredcontainer : css({
     paddingTop:"8px",
     display: "flex",
     height: "100%",
     paddingLeft: "7px",
     border: "none",
-  },
-  dropRootList: {
+  }),
+  dropRootList: css({
     "& .HvDropdownList-listContainer": {
       padding: 5,
       minHeight: "50px",
@@ -33,73 +33,51 @@ const useStyles = makeStyles((theme) => ({
       position: "relative",
       overflowY: "scroll",
     },
-  },
-}));
+  }),
+};
 const InputParameterDropDown = (props) => {
-  const classes = useStyles();
+  const classes = styles;
   const parameterValues = sortParameterValues(props.values);
   const {
     isLastParameter,
-    isPublished,
-    isProjectArchived,
-    isViewerRole,
+    isCanvasLocked,
     executionStatusFlag,
     parameterName,
     onChange,
   } = props;
-  const shouldRenderDropdown =
-    isLastParameter &&
-    !isPublished &&
-    !isProjectArchived &&
-    !isViewerRole &&
-    !executionStatusFlag;
+
   return (
-    <>
-      {shouldRenderDropdown ? (
-        <HvDropdown
-          placeholder="Select Parameter"
-          height={148}
-          showSearch={true}
-          singleSelectionToggle={false}
-          hasTooltips
-          name={parameterName}
-          id={parameterName}
-          className={classes.parameterDropDown}
-          classes={{
-            rootList: classes.dropRootList,
-          }}
-          values={parameterValues}
-          value={parameterName}
-          disabled={
-            !isLastParameter ||
-            isViewerRole ||
-            executionStatusFlag ||
-            isProjectArchived
-          }
-          readOnly={!isLastParameter}
-          onChange={(selectedParameter) => {
-            onChange(selectedParameter);
-          }}
-        />
-      ) : (
-        <div className={classes.centeredcontainer}>{parameterName}</div>
-      )}
-    </>
+    <HvDropdown
+      placeholder="Select Parameter"
+      maxHeight={"148px"}
+      showSearch={true}
+      singleSelectionToggle={false}
+      hasTooltips
+      name={parameterName}
+      id={parameterName}
+      className={classes.parameterDropDown}
+      classes={{
+        rootList: classes.dropRootList,
+      }}
+      values={parameterValues}
+      value={parameterName}
+      disabled={
+        !isLastParameter ||
+        executionStatusFlag ||
+        isCanvasLocked
+      }
+      onChange={(selectedParameter) => {
+        onChange(selectedParameter);
+      }}
+    />
   );
 };
 
 InputParameterDropDown.propTypes = {
   executionStatusFlag: PropTypes.bool,
-  isProjectArchived: PropTypes.bool,
-  isViewerRole: PropTypes.bool,
-  isPublished: PropTypes.bool,
+  isCanvasLocked: PropTypes.bool,
   isLastParameter: PropTypes.bool,
 };
 
-InputParameterDropDown.defaultProps = {
-  executionStatusFlag: false,
-  isProjectArchived: false,
-  isViewerRole: false,
-};
 
 export default React.memo(InputParameterDropDown);

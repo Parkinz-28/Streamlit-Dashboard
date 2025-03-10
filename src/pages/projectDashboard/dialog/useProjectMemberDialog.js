@@ -18,7 +18,7 @@ import useConfirmationService from "@core/utilities/useConfirmationService";
 import { setIsMemberDialogDirty } from "@pages/projectManagement/projectManagementSlice";
 import { openRequestTojoinDialog } from "@pages/projectDashboard/dialog/RequestToJoin/store/requestToJoinSlice";
 import * as yup from "yup";
-import useStyles from "./styles";
+import styles from "./styles";
 
 const useProjectMemberDialog = (props) => {
   const { displayDefaultConfirmation } = useConfirmationService();
@@ -27,7 +27,7 @@ const useProjectMemberDialog = (props) => {
   const { instance } = useMsal();
   const dispatch = useDispatch();
   const { urlProjectId } = useParams();
-  const classes = useStyles();
+  const classes = styles;
 
   //css for desktop mode view.
   const viewFrameDesktop = {
@@ -72,7 +72,7 @@ const useProjectMemberDialog = (props) => {
   const [unapprovedMemberList, setUnapprovedMemberList] = useState([]);
   const [toShowUpdatedMemberToaster, setToShowUpdatedMemberToaster] = useState(false);
   const { displayErrorSnackBar, displaySuccessSnackBar } = useSnackBarService();
-  const [addProjectMember] = useMutation(ADD_PROJECT_MEMBER_ROLE)
+  const [addProjectMember, { loading }] = useMutation(ADD_PROJECT_MEMBER_ROLE)
   const [getProjectMemberRole] = useLazyQuery(GET_PROJECT_MEMBER_ROLE, { fetchPolicy: 'no-cache' });
 
   const isDirty = useSelector((state) => state?.projectDetailsSaveInfo?.isMemberDialogDirty);
@@ -86,25 +86,25 @@ const useProjectMemberDialog = (props) => {
   addedMemberRoleDetails.forEach((element) => {
     schemaDetails[PROJECTROLEDROPDOWN + element?.user_id] = yup
       .string()
-      .required(t("SelectProjectRole"))
-      .test('demoted-restrict-user-check', t("DemotedRestrictedUser"), function (value) {
+      .required(t("Projects.SelectProjectRole"))
+      .test('demoted-restrict-user-check', t("Projects.DemotedRestrictedUser"), function (value) {
         return !(element?.savyintRoles?.length === 1 && element?.savyintRoles?.includes(RESTRICTED) && value !== VIEWER);
       });
     schemaDetails[ROLEDESCRIPTIONVALUE + element?.user_id] = yup
       .string()
-      .max(50, t("RoleDescriptionErrorMsg"));
+      .max(50, t("Projects.RoleDescriptionErrorMsg"));
   });
 
   unapprovedMemberList.forEach((element) => {
     schemaDetails[PROJECTROLEDROPDOWN + element?.user_id] = yup
       .string()
-      .required(t("SelectProjectRole"))
-      .test('demoted-restrict-user-check', t("DemotedRestrictedUser"), function (value) {
+      .required(t("Projects.SelectProjectRole"))
+      .test('demoted-restrict-user-check', t("Projects.DemotedRestrictedUser"), function (value) {
         return !(element?.savyintRoles?.length === 1 && element?.savyintRoles?.includes(RESTRICTED) && value !== VIEWER);
       });
     schemaDetails[ROLEDESCRIPTIONVALUE + element?.user_id] = yup
       .string()
-      .max(50, t("RoleDescriptionErrorMsg"));
+      .max(50, t("Projects.RoleDescriptionErrorMsg"));
   });
 
 
@@ -145,7 +145,7 @@ const useProjectMemberDialog = (props) => {
       updateProjectMembers();
     }else {
       props?.closeMemberDialog();
-      displaySuccessSnackBar(t('ProjectRoleAdded'));
+      displaySuccessSnackBar(t('SnackBar.ProjectRoleAdded'));
     };
   };
 
@@ -211,7 +211,7 @@ const useProjectMemberDialog = (props) => {
       }
     }).then(res => {
       if(toShowUpdatedMemberToaster){
-        displaySuccessSnackBar(t('ProjectRoleAdded'));
+        displaySuccessSnackBar(t('SnackBar.ProjectRoleAdded'));
       };
       props?.closeMemberDialog();
       dispatch(setIsMemberDialogDirty(false))
@@ -220,7 +220,7 @@ const useProjectMemberDialog = (props) => {
         if(error?.message === ONE_OWNER_ERROR){
           setErrorMessage(error?.message);
         } else{
-          displayErrorSnackBar(t("FailedToSaveMembers"));
+          displayErrorSnackBar(t("SnackBar.FailedToSaveMembers"));
         };
       });
   }
@@ -306,7 +306,7 @@ const useProjectMemberDialog = (props) => {
       setAddedMemberRoleDetails(sortingResult);
       setIsLoading(false);
     }).catch(() => {
-      displayErrorSnackBar(t('FailedToGetMemberDetails'))
+      displayErrorSnackBar(t('SnackBar.FailedToGetMemberDetails'))
     })
   }
 
@@ -418,7 +418,7 @@ const useProjectMemberDialog = (props) => {
 
   const closeProjectMemberDialog = () => {
     if (isDirty) {
-      displayDefaultConfirmation({ message: "OnCancelConfimationMessage", onSubmitCallBackFn:() => { props?.closeMemberDialog();} })
+      displayDefaultConfirmation({ message: "Global.OnCancelConfimationMessage", onSubmitCallBackFn:() => { props?.closeMemberDialog();} })
     } else {
       props?.closeMemberDialog();
       reset();
@@ -484,6 +484,7 @@ const useProjectMemberDialog = (props) => {
     isArchivedProject,
     searchedMemberRoleDetails,
     unapprovedMemberList,
+    loading,
     //Exporting Functions
     getAccess,
     onAddMemberClick,

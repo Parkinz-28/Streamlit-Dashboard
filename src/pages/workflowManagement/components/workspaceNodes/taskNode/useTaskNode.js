@@ -1,10 +1,7 @@
 import { useEffect, useState,useRef } from "react";
-import { useSubscription } from "@apollo/client";
 import { useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from 'react-router-dom';
-
-import { GET_NODE_STATUS_ID } from "@core/services/dataService/workSpace/subscription.js";
 import { NODE_TEXT, ID, DOT } from "@core/constants";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import useAutoSave from "@pages/workflowManagement/useAutoSave";
@@ -32,16 +29,7 @@ const useTaskNode = (props) => {
   const selectedStudyId = useSelector(
     (appStore) => appStore.predefinedTemplatesStore.selectedStudyId
   );
-  const { data: statusData, loading: statusLoading } = useSubscription(
-    GET_NODE_STATUS_ID,
-    {
-      variables: {
-        workspace_id:
-          workSpaceSliceInfo.workSpaceId || parseInt(props.data.workspaceId),
-          task_instance_id: parseInt(props.id),
-      },
-    }
-  );
+
   const taskInstanceId = searchParams.get(ID);
 
   useEffect(() => {
@@ -75,18 +63,18 @@ const useTaskNode = (props) => {
     //if duplicate text found revert value to initial value
     if (isDuplicate.length > 0) {
       if (initialText.trim().toLowerCase() !== trimmedText.trim().toLowerCase()) {
-        displayErrorSnackBar(t("NameAlreadyTaken"))
+        displayErrorSnackBar(t("SnackBar.NameAlreadyTaken"))
         setText(initialText);
       }
     } else if (
       text?.trim()?.toLowerCase()?.includes(DOT)
     ) {
-      displayErrorSnackBar(t("DISALLOWEDNAME"))
+      displayErrorSnackBar(t("SnackBar.DISALLOWEDNAME"))
       setText(initialText);
     }
     //if text is empty revert it to previous value
     if (text.trim() === "") {
-      displayErrorSnackBar(t("NodeEmpty"))
+      displayErrorSnackBar(t("SnackBar.NodeEmpty"))
       setText(initialText);
     }
     //if name is unique and not empty then set node name
@@ -159,16 +147,11 @@ const useTaskNode = (props) => {
 
   return {
     findDuplicateORStationTaggingError,
-    statusData,
-    statusLoading,
     open,
     anchorEl,
     handleClickInfoLeave,
     handleClickInfoEnter,
     disabled,
-    setDisabled,
-    initialText,
-    setInitialText,
     border,
     showBorder,
     onBlurhandler,
@@ -182,7 +165,7 @@ const useTaskNode = (props) => {
     textareaRef,
     selectedStudyId,
     taskInstanceId,
-    getControlPermission
+    getControlPermission,
   };
 };
 

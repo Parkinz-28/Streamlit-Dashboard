@@ -1,9 +1,9 @@
 import { useMutation } from '@apollo/client';
-import { HvButton, HvDialog, HvDialogActions, HvDialogContent, HvDialogTitle, HvGrid, HvInput, HvSwitch, HvTextArea, HvTypography, HvLoading } from '@hitachivantara/uikit-react-core'
-import { makeStyles } from '@mui/styles';
+import { HvButton, HvDialog, HvDialogActions, HvDialogContent, HvDialogTitle, HvGrid, HvInput, HvSwitch, HvTextArea, HvTypography, HvLoading, theme } from '@hitachivantara/uikit-react-core'
+import { css } from '@emotion/css';
 import { ICONS } from '@assets/icons/icons';
 import PropTypes from "prop-types";
-import { DESCRIPTION, INVALID, NAME_SCHEMA, VALID, PENDING_PUBLIC, PUBLIC, PENDING_APPROVAL, PRIVATE, DEFAULT, APPROVED, PENDING, ARCHIVED } from '@core/constants';
+import { DESCRIPTION, INVALID, NAME_SCHEMA, VALID, PENDING_PUBLIC, PUBLIC, PENDING_APPROVAL, PRIVATE, DEFAULT, APPROVED, PENDING, ARCHIVED, REJECTED } from '@core/constants';
 import { SAVE_CANVAS_AS_TEMPLATE } from '@core/services/dataService/workSpace/mutations';
 import useSnackBarService from '@core/utilities/useSnackBarService';
 import { t } from 'i18next';
@@ -17,8 +17,8 @@ import { HvButtonWrapper} from '@core/controls/Wrappers';
 import { AccessData } from '@core/controlAccessIds';
 import useControlPermissionService from "@core/controls/useControlPermissionService";
 
-const useStyles = makeStyles((theme) => ({
-  dialogPopUp: {
+const styles = {
+  dialogPopUp: css({
     "& .HvDialogActions-root":{
       padding: 16
     },
@@ -33,86 +33,58 @@ const useStyles = makeStyles((theme) => ({
       minHeight: 400,
     },
     "& .HvDialog-closeButton": {
-      minWidth: "auto ",
-      marginTop: -4,
-      marginRight: -4,
+      display: "none", 
     },
-  },
-  dialogTitle:{
+  }),
+  dialogTitle:css({
     "& .HvDialogTitle-textWithIcon": {
       marginLeft: 4,
   },
     padding: 16
-  },
-  dialogTitleImg:{  
+  }),
+  dialogTitleImg:css({  
     width: 32,
     height: 32
-  },
-  dialogContent:{
+  }),
+  dialogContent:css({
     display:'grid', 
     gap: 8
-  },
-  textArea:{
+  }),
+  textArea:css({
     "& .HvBaseInput-input":{
-      border:`1px solid ${theme.hv.palette.atmosphere.atmo3}`,
       padding: 8,
     },
-    "& .HvBaseInput-input::placeholder":{
-      color: `${theme.hv.palette.atmosphere.atmo4}`,
-    },
-  },
-  dialongContentBorder:{
-    borderTop: `1px solid ${theme.hv.palette.atmosphere.atmo2}`
-  },
-  dialogActionsBorder:{
-    borderTop: `1px solid ${theme.hv.palette.atmosphere.atmo2}`
-  },
-  toggleStyle:{
+  }),
+  dialogActionsBorder:css({
+    borderTop: `1px solid ${theme.colors.atmo2}`
+  }),
+  toggleStyle:css({
     marginLeft: 4,
     display: "flex", 
     alignItems: "center",
     flexDirection: "row-reverse",
     justifyContent: "left"
-  },
-  toggleLable:{
+  }),
+  toggleLable:css({
     marginBottom: 0,
     marginLeft: 10,
     fontWeight: 100
-  },
-  inputStyle:{
+  }),
+  inputStyle:css({
     "& .HvBaseInput-input":{
-      borderRadius: 2,
-      border:`1px solid ${theme.hv.palette.atmosphere.atmo3}`,
       margin:0,
       padding:8,
-      "&:hover": {
-        border: `1px solid ${theme.hv.palette.base.base2}`,
-      }
     },
-    "& .HvBaseInput-input::placeholder":{
-      color: `${theme.hv.palette.atmosphere.atmo4}`,
-    },
-    "& .HvBaseInput-invalid":{
-      "& .HvBaseInput-inputRoot": {
-        border: `1px solid ${theme.hv.palette.semantic.sema4}`,
-        "&:hover": {
-            border: `1px solid ${theme.hv.palette.semantic.sema4}`,
-        }
-      },
-    },
-    "& .HvBaseInput-inputBorderContainer": {
-      display: "none",
-    },
-  },
-  gridContainer:{
+  }),
+  gridContainer:css({
     display: "block"
-  },
-  textFontStyle:{
+  }),
+  textFontStyle:css({
     marginLeft: 4, 
     fontWeight: 100
-  }
-}));
-const SaveTemplatePopup = (props) => {
+  })
+};
+const SaveTemplatePopup = ({...props}) => {
   const { userRolePermissions, getControlPermissionWithoutContextOutdated } =  useControlPermissionService();
   const hasAccessPermission = getControlPermissionWithoutContextOutdated(AccessData.saveTemplateDialog.accessId);
   const { isAdministrator, isSuperAdmin } = userRolePermissions;
@@ -133,15 +105,15 @@ const SaveTemplatePopup = (props) => {
   };
   const { displayDefaultConfirmation } = useConfirmationService();
   const [saveCanvasApi, {loading}] = useMutation(SAVE_CANVAS_AS_TEMPLATE);
-  const styling = useStyles();
+  const styling = styles;
   const [isFormDirty,setIsFormDirty] = useState(false);
   const [isPublicTemplate, setIsPublicTemplate] = useState(toggle);
  
   const workSpaceId = useSelector((store) => store?.workSpaceSaveInfo?.workSpaceId);
   const {register,handleSubmit, setValue, formState:{errors}} = useForm({
     defaultValues:{
-      name:"",
-      description:""
+      name: props?.name?.template_name,
+      description:props?.name?.template_desc
     }
   });
   const {displayErrorSnackBar,displaySuccessSnackBar} = useSnackBarService();
@@ -157,7 +129,7 @@ const SaveTemplatePopup = (props) => {
       }
     }).then(res => {
       if(res?.data){
-        displaySuccessSnackBar(t("SuccessfullySavedCanvasAsTemplate"));
+        displaySuccessSnackBar(t("SnackBar.SuccessfullySavedCanvasAsTemplate"));
         props?.onNewTemplatePopupClose();
       }
     })
@@ -168,7 +140,7 @@ const SaveTemplatePopup = (props) => {
 
   const handleCancelButton = () => {
     if(isFormDirty){
-      displayDefaultConfirmation({ message: "OnCancelConfimationMessage", onSubmitCallBackFn:() => { props?.onNewTemplatePopupClose ? props?.onNewTemplatePopupClose() :  props?.onClose() } })
+      displayDefaultConfirmation({ message: "Global.OnCancelConfimationMessage", onSubmitCallBackFn:() => { props?.onNewTemplatePopupClose ? props?.onNewTemplatePopupClose() :  props?.onClose() } })
     } else if (props?.enable) {
       props.onClose();
       props?.setEnable(false);
@@ -183,10 +155,10 @@ const SaveTemplatePopup = (props) => {
       return (<HvButton type='submit' onClick={props.onSubmit}>{<HvLoading color="white" small/>}</HvButton>);
     }
     else if(props?.enable){
-      return (<HvButton type='submit' id = {"create-save-template-btn"} onClick={props.onSubmit}>{t("Done")}</HvButton>);
+      return (<HvButton type='submit' id = {"create-save-template-btn"} onClick={props.onSubmit}>{t("Buttons.Done")}</HvButton>);
     }
     else{
-      return (<HvButtonWrapper {...AccessData.saveTemplateName} orAccess={isProjectArchived} type='submit' id = {"create-save-template-btn"} onClick={handleSubmit(onSubmit)}>{t("Create")}</HvButtonWrapper>)
+      return (<HvButtonWrapper {...AccessData.saveTemplateName} orAccess={isProjectArchived} type='submit' id = {"create-save-template-btn"} onClick={handleSubmit(onSubmit)}>{t("Buttons.Create")}</HvButtonWrapper>)
     }
   }
 
@@ -219,17 +191,28 @@ const SaveTemplatePopup = (props) => {
     }
   }
   
+  const approveHandler = () => {
+    handlePublicSwitch();
+    setApproveReject(false);
+  }
+
+  const rejectHandler = () => {
+    setIsFormDirty(true);
+    setApproveReject(false);
+    props?.setIsRequestApprove(REJECTED);
+  }
+
   const visibilityTemp = !isPublicTemplate ? PRIVATE : PUBLIC
-  const templateBannerMsg = `${t("ApproveRequestMsg")} ${visibilityTemp.toLowerCase()}.`
-  const requestMessage = `${t("RequestTemplateMsg")}.`
- 
+  const templateBannerMsg = `${t("SaveTemplatePopup.ApproveRequestMsg")} ${visibilityTemp.toLowerCase()}.`
+  const requestMessage = `${t("SaveTemplatePopup.RequestTemplateMsg")}.`
+
   return (
     <div>
       <HvDialog id={"save-template-dialog"} className={styling.dialogPopUp} open={props?.enable ?  props?.open : props?.open && (hasAccessPermission || isSuperAdmin || isProjectArchived)} onClose={handleCancelButton}>
         <HvDialogTitle id={"new-template-title"} className={styling.dialogTitle} customIcon={<img alt='' src={ props?.enable ? ICONS.TEMPLATE: ICONS.SAVETEMPLATE}  id={"new-template-title-icon"} className={styling.dialogTitleImg}></img>}>
-          {props?.enable ? t("EditTemplate") : t("NewTemplate")}
+          {props?.enable ? t("SaveTemplatePopup.EditTemplate") : t("SaveTemplatePopup.NewTemplate")}
         </HvDialogTitle>
-        <HvDialogContent className={styling.dialongContentBorder}>
+        <HvDialogContent>
           <HvGrid container spacing={0} className={styling.gridContainer}>
             <HvGrid item className={styling.dialogContent} md={12} lg={12} xl={12}>
               <HvInput
@@ -239,19 +222,19 @@ const SaveTemplatePopup = (props) => {
                 {...register(NAME_SCHEMA, {
                   required: {
                     value: true,
-                    message: t("EnterName")
+                    message: t("Placeholders.EnterName")
                   },
                   maxLength: {
                     value: 50,
-                    message: t("NameLimitErrMessageForNewTemplate")
+                    message: t("SaveTemplatePopup.NameLimitErrMessageForNewTemplate")
                   }
                 })}
                 required
                 status={errors?.name ? INVALID : VALID}
                 statusMessage={errors?.name ? errors?.name?.message : ""}
-                label={t("ResourceHeaderName")}
-                defaultValue={props.enable ? props?.name?.template_name : ""}
-                placeholder={t("EnterName")}
+                label={t("Global.ResourceHeaderName")}
+                defaultValue={props?.name?.template_name}
+                placeholder={t("Placeholders.EnterName")}
                 inputProps={{ autoComplete: "off" }}
                 onBlur={(e) => handleName(e)}
                 disableClear={true}
@@ -262,11 +245,11 @@ const SaveTemplatePopup = (props) => {
                 {...register(DESCRIPTION, {
                   required: {
                     value: true,
-                    message: t("EnterDescripton")
+                    message: t("SaveTemplatePopup.EnterDescripton")
                   },
                   maxLength: {
                     value: 300,
-                    message: t("DescriptionLimitErrMessageNewTemplate")
+                    message: t("SaveTemplatePopup.DescriptionLimitErrMessageNewTemplate")
                   }
                 })}
                 className={styling.textArea}
@@ -282,15 +265,15 @@ const SaveTemplatePopup = (props) => {
                 setIsFormDirty(true);
               }}
                 onChange={(e)=> handleDesc(e)}
-                placeholder={t("EnterDescripton")}
-                label={t("DescriptionAreaLabel")}
+                placeholder={t("SaveTemplatePopup.EnterDescripton")}
+                label={t("Global.DescriptionAreaLabel")}
                 rows={5}
               />
               <div>
               <HvSwitch 
               disabled={isApprovalRequest}
-              id={"public-template-switch"} label={t("PublicTemplate")} classes={{ root: styling.toggleStyle, label: styling.toggleLable }} onChange={handlePublicSwitch} checked={isPublicTemplate} />
-              <HvTypography variant='vizTextDisabled' id = {"public-template-msg"} className={styling.textFontStyle}>{t("PublicTemplateMessage")}</HvTypography>
+              id={"public-template-switch"} label={t("SaveTemplatePopup.PublicTemplate")} classes={{ root: styling.toggleStyle, label: styling.toggleLable }} onChange={handlePublicSwitch} checked={isPublicTemplate} />
+              <HvTypography variant='vizTextDisabled' id = {"public-template-msg"} className={styling.textFontStyle}>{t("SaveTemplatePopup.PublicTemplateMessage")}</HvTypography>
               </div>
             </HvGrid>
           </HvGrid>
@@ -300,10 +283,8 @@ const SaveTemplatePopup = (props) => {
           newStatus={requestMessage} 
           reuesterName={props?.name?.full_name} 
           reuesterEmail={props?.name?.email_id}
-          approveRequest={handlePublicSwitch}
-          setIsDirty={setIsFormDirty}
-          setApproveReject={setApproveReject}
-          setIsRequestApprove={props?.setIsRequestApprove}
+          approveHandler = {approveHandler}
+          rejectHandler = {rejectHandler}
        />}
         {isStandardApproved &&
          <RequestBanner
@@ -311,7 +292,7 @@ const SaveTemplatePopup = (props) => {
          variant={DEFAULT}
           />}
         <HvDialogActions className={styling.dialogActionsBorder}>
-          <HvButton category='ghost' id = {"cancel-save-template-btn"} onClick={handleCancelButton} disabled={loading}>{t("Cancel")}</HvButton>
+          <HvButton variant='secondaryGhost' id = {"cancel-save-template-btn"} onClick={handleCancelButton} disabled={loading}>{t("Buttons.Cancel")}</HvButton>
          {showCreateTemplateButton()}
         </HvDialogActions>
     </HvDialog>

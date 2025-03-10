@@ -1,6 +1,5 @@
 import React, { useEffect, useState, useMemo } from "react";
 import PropTypes from "prop-types";
-import { makeStyles } from "@mui/styles";
 import { useDispatch, useSelector } from "react-redux";
 import { t } from "i18next";
 import {
@@ -19,11 +18,12 @@ import {
   HvTooltip,
   HvLoading,
   HvWarningText,
+  theme,
 } from "@hitachivantara/uikit-react-core";
 
 import { ICONS } from "@assets/icons/icons";
-import { ENERGYFACTOR, ARRESTERTYPE } from "@core/constants";
-import { ORIGINAL, CELL, ENERGYCOL, AC_DC_ARRESTOR_GROUP_IDS, AC_ARRESTER_PARAMS, DC_ARRESTER_PARAMS } from "@core/constants.js"; 
+import { ENERGYFACTOR, ARRESTERTYPE , CUSTOM_PARAMS } from "@core/constants";
+import { ORIGINAL, CELL, ENERGYCOL } from "@core/constants.js"; 
 import { getParsedValues } from "@core/utilities/dataModelUtilities";
 import {
   setIsDirtyArresterTable,
@@ -32,22 +32,23 @@ import {
 import useArresterTable from "../useArresterTable";
 import { HvButtonWrapper, HvInputWrapper, HvRadioWrapper } from "@core/controls/Wrappers";
 import { AccessData, AccessType } from "@core/controlAccessIds";
-import { getActualValue } from "@core/services/executionService/ArresterUtils";
 import useControlPermissionService from "@core/controls/useControlPermissionService";
+import { css } from "@emotion/css";
+import metaDataService from "@core/utilities/metaDataService";
 
-const useStyles = makeStyles((theme) => ({
-  firstLayout: {
+const styles = {
+  firstLayout: css({
     display: "flex",
     flexDirection: "row",
     height: "auto",
-    border: `1px solid ${theme.hv.palette.atmosphere.atmo3}`,
+    border: `1px solid ${theme.colors.atmo3}`,
     borderRadius: 4,
     boxSizing: "border-box",
     justifyContent: "flex-start",
     flexWrap: "wrap",
     padding: 8,
-  },
-  titleStyle: {
+  }),
+  titleStyle: css({
     display: "flex",
     flexDirection: "row",
     alignItems: "center",
@@ -56,12 +57,12 @@ const useStyles = makeStyles((theme) => ({
     height: 32,
     justifyContent: "flex-end",
     marginTop: 10,
-  },
-  title: {
+  }),
+  title: css({
     width: 100.89,
     height: 18,
-  },
-  root: {
+  }),
+  root: css({
     display: "flex",
     flexWrap: "wrap",
     "&>span": {
@@ -70,10 +71,10 @@ const useStyles = makeStyles((theme) => ({
       margin: "12px",
       textAlign: "center",
       borderRadius: "4px",
-      background: theme.hv.palette.atmosphere.atmo1,
+      background: theme.colors.atmo1,
     },
-  },
-  inputStyle: {
+  }),
+  inputStyle: css({
     display: "flex",
     flexDirection: "column",
     alignItems: "flex-start",
@@ -82,7 +83,7 @@ const useStyles = makeStyles((theme) => ({
     height: 53,
     marginRight: 8,
     borderRadius: 2,
-    color: `${theme.hv.palette.accent.acce1}`,
+    color: theme.colors.secondary,
     "& .HvBaseInput-inputBorderContainer": {
       display: "none",
       backgroundColor: "none",
@@ -91,8 +92,8 @@ const useStyles = makeStyles((theme) => ({
       width: 'auto',
       marginRight: 8,
     }
-  },
-  input: {
+  }),
+  input: css({
     display: "flex",
     flexDirection: "row",
     alignItems: "center",
@@ -100,12 +101,11 @@ const useStyles = makeStyles((theme) => ({
     width: 'auto',
     height: 32,
     borderRadius: 2,
-    border: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
     textAlign: "right",
       marginLeft: 0,
       marginRight: 0
-  },
-  dropDown: {
+  }),
+  dropDown: css({
     display: "flex",
     marginRight: 8,
     flexDirection: "column",
@@ -114,7 +114,7 @@ const useStyles = makeStyles((theme) => ({
     width: 225,
     height: 53,
     "& .HvBaseInput-inputRoot":{
-      border: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
+      border: `1px solid ${theme.colors.atmo4}`,
     },
     "& .HvBaseInput-inputBorderContainer": {
       width: 'unset',
@@ -125,8 +125,8 @@ const useStyles = makeStyles((theme) => ({
     "&.HvBaseDropdown-anchor":{
       width: "unset"
     }
-  },
-  label: {
+  }),
+  label: css({
     display: "flex",
     flexDirection: "row",
     alignItems: "flex-start",
@@ -134,30 +134,30 @@ const useStyles = makeStyles((theme) => ({
     gap: 10,
     width: 190.5,
     height: 19,
-  },
-  loader: {
+  }),
+  loader: css({
     height: "100%",
-  },
-  rootHeaderTableRow: {
+  }),
+  rootHeaderTableRow: css({
     height: "32px !important"
-  },
-  rootTableHeaderAlign: {
+  }),
+  rootTableHeaderAlign: css({
     verticalAlign: "bottom",
     border: "0 !important",
     paddingLeft: 5,
     paddingBottom: 5,
     minWidth: 23,
     height: "20px !important",
-    background: theme.hv.palette.atmosphere.atmo3,
+    background: theme.colors.atmo3,
     "&:first-child": {
       width: 10,
     },
     "& .HvTableHeader-headerContent":{
       justifyContent: 'right',
     }
-  },
-  bodyTableCell: {
-    borderRight: `1px solid ${theme.hv.palette.atmosphere.atmo3}`,
+  }),
+  bodyTableCell: css({
+    borderRight: `1px solid ${theme.colors.atmo3}`,
     lineHeight: 0,
     padding: 0,
     textAlign: "right",
@@ -165,43 +165,43 @@ const useStyles = makeStyles((theme) => ({
       display: "flex",
       justifyContent: "center",
     },
-  },
-  currentSharingButtonStyles: {
+  }),
+  currentSharingButtonStyles: css({
     position: "relative",
-    height: 34,
+    height: 32,
     display: 'flex',
     marginTop: 19,
-    border: `1px solid ${theme.hv.palette.accent.acce1}`,
+    border: `1px solid ${theme.colors.secondary}`,
     "&:hover": {
-      border: `1px solid ${theme.hv.palette.accent.acce1}`,
+      border: `1px solid ${theme.colors.secondary}`,
     },
-  },
-  regenerateTable: {
+  }),
+  regenerateTable: css({
     display: "flex",
     flexDirection: "column",
     justifyContent: "center",
     alignItems: "center",
     padding: 0,
     height: 260,
-  },
-  generateTable: {
-    border: `1px solid ${theme.hv.palette.accent.acce2}`,
+  }),
+  generateTable: css({
+    border: `1px solid ${theme.colors.primary}`,
     borderRadius: 2,
-    color: `${theme.hv.palette.accent.acce2}`,
+    color: theme.colors.primary,
     "&:hover": {
-      border: `1px solid ${theme.hv.palette.accent.acce2}`,
+      border: `1px solid ${theme.colors.primary}`,
       borderRadius: 2,
-      backgroundColor: `${theme.hv.palette.accent.acce5}`,
+      backgroundColor: theme.colors.primarySubtle,
     },
-  },
-  iconStyle: {
+  }),
+  iconStyle: css({
     width: "40px",
     height: "50px",
     marginTop: "50px",
     marginBottom: "30px",
-  },
-  warningStyle: {
-    "& .HvTypography-normalText": {
+  }),
+  warningStyle: css({
+    "& .HvTypography-body": {
       fontSize: "11.25px",
     },
     "& .HvWarningText-topBorder": {
@@ -209,23 +209,23 @@ const useStyles = makeStyles((theme) => ({
       margin: 0,
       height: 25
     },
-  },
-  radioButton: {
+  }),
+  radioButton: css({
     display: "flex",
     justifyContent: "center",
-  },
-  urefMinStyles: {
+  }),
+  urefMinStyles: css({
     display: "flex",
     flexDirection: "row",
     paddingTop: 8,
     paddingBottom: 8,
-  },
-  urefMinLabel: {
+  }),
+  urefMinLabel: css({
     fontWeight: 600,
     fontSize: 12,
     paddingRight: "0.5rem",
-  },
-  cellData: {
+  }),
+  cellData: css({
     textOverflow: "ellipsis",
     overflow: "hidden",
     whiteSpace: "nowrap",
@@ -235,8 +235,8 @@ const useStyles = makeStyles((theme) => ({
     display: "grid",
     alignItems: "center",
     padding: "0px 5px",
-  },
-  validationError: {
+  }),
+  validationError: css({
     "& .HvWarningText-topBorder": {
       borderTop: 0,
       margin: 0,
@@ -245,22 +245,22 @@ const useStyles = makeStyles((theme) => ({
       position: "relative",
       top: 7,
     },
-  },
-  loaderStyle: {
+  }),
+  loaderStyle: css({
     height: '200px',
     alignItems: 'center',
     display: 'flex',
     justifyContent: 'center',
-  },
-  tableRadioButton: {
+  }),
+  tableRadioButton: css({
     height: "30px !important",
     padding: "0px 5px",
-  },
-  tablePaginationRoot: {
+  }),
+  tablePaginationRoot: css({
     marginTop: 0,
     marginBottom: 16,
   "&.HvPagination-root .HvPagination-pageSizeInputRoot":{
-    border: `1px solid ${theme.hv.palette.atmosphere.atom4}`,
+    border: `1px solid ${theme.colors.atmo4}`,
     height: 35
   },
   "& .HvPagination-pageNavigator":{
@@ -268,20 +268,26 @@ const useStyles = makeStyles((theme) => ({
   },
   "& .HvPagination-pageInfo":{
     height: 35
-  }
   },
-  inputroot: {
+  "& .HvTypography-body":{
+    textAlign: "center"
+  },
+  "& .HvBaseDropdown-arrowContainer": {
+    top: -2
+  }
+  }),
+  inputroot: css({
     "&.HvBaseInput-inputRoot":{
       width: 'auto'
     }
-  },
-  pagiRoot: {
+  }),
+  pagiRoot: css({
     "& .HvBaseInput-root":{
     "& .HvBaseInput-inputBorderContainer":{
       display: "none"
     }}
-  }, 
-  readonlyInput: {
+  }), 
+  readonlyInput: css({
     border: 'none',
     display: "flex",
     flexDirection: "row",
@@ -293,8 +299,8 @@ const useStyles = makeStyles((theme) => ({
       marginLeft: 0,
       width: "50%"
     },
-  },
-  readonlyInputStyle: {
+  }),
+  readonlyInputStyle: css({
     width: '11%',
     display: "flex",
     flexDirection: "column",
@@ -303,28 +309,28 @@ const useStyles = makeStyles((theme) => ({
     "& .HvBaseInput-inputRoot": {
       boxShadow: 'none'
     }
-  },
-  readonly: {
+  }),
+  readonly: css({
     width: '100%'
-  },
-  displayName: {
+  }),
+  displayName: css({
     fontWeight: 600,
-  },
-  tableContainer: {
+  }),
+  tableContainer: css({
     maxHeight: 360,
-    paddingBottom: 8,
-  },
-  tableBorder:{
-    borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo3}`,
-  },
-  arresterTypeInput: {
+    paddingBottom: 6,
+  }),
+  tableBorder:css({
+    borderLeft: `1px solid ${theme.colors.atmo3}`,
+  }),
+  arresterTypeInput: css({
     "& .HvBaseInput-inputRoot": {
       boxShadow: 'none'
     }
-  },
-}));
+  }),
+};
 const SecondTableSelector = (props) => {
-  const classes = useStyles();
+  const classes = styles;
   const dispatch = useDispatch();
   const {
     updateValueForCurrentSharingParam,
@@ -332,10 +338,10 @@ const SecondTableSelector = (props) => {
     isLoading,
     validationCheckCurrentParams,
     selectedNode,
-    isArchivedOrPublished,
     currentSharingParam,
     insertValueToggle,
-    generateArresterData
+    generateArresterData,
+    isCanvasLocked
   } = useArresterTable();
 
   const [data, setData] = useState();
@@ -344,15 +350,14 @@ const SecondTableSelector = (props) => {
   const [urefmin, setUrefmin] = useState();
   const [urefdcmin, setUrefdcmin] = useState();
   const [tableHeaderDisplayName,setTableHeaderDisplayName] = useState({});
-  const isPublished = useSelector((state) => state.workspaceStore.isPublished);
-  const tempInputMetaData = useSelector(
-    (state) => state.workspaceStore.canvas.selectedNode.InputMetadata
-); 
+  const isPublished = useSelector((state) => state.workspaceStore.isPublished); 
   let currentIndex = useSelector(
     (store) => store.arresterTableStore.selectedArresterTableRecord?.index
   );
   const { getControlPermissionWithoutContextOutdated } = useControlPermissionService();
-  const hasAccess = getControlPermissionWithoutContextOutdated(AccessData.arresterTableAccess.accessId)
+  const inputMetaData = useSelector((state) => state.workspaceStore.canvas.selectedNode.InputMetadata); 
+  const { resolve } = metaDataService(inputMetaData);
+  const hasAccess = getControlPermissionWithoutContextOutdated(AccessData.arresterTableAccess.accessId)  
   const getArresterTableData = generateArresterData?.Arrester_Table;
   let indexColumn = 0;
   let spliceHeader = [];
@@ -364,7 +369,7 @@ const SecondTableSelector = (props) => {
     ) {
       setData([...(generateArresterData?.Arrester_Table ?? [])]);
       setHeaderValues(Object.keys(generateArresterData.Arrester_Table[0]));
-      if (generateArresterData.hasOwnProperty(t("UREFMIN"))) {
+      if (generateArresterData.hasOwnProperty(t("Arrester.UREFMIN"))) {
         setUrefmin(generateArresterData?.Urefmin);
       } else {
         setUrefdcmin(generateArresterData?.Urefdcmin);
@@ -391,6 +396,7 @@ const SecondTableSelector = (props) => {
               <HvRadioWrapper {...AccessData.arresterTableAccess} accessType={AccessType.readOnly} andAccess = {isPublished}
                 name="arrest"
                 value={cellData.cell.row.original.index}
+                data-automation-tag = {"radio-btn-arrester"}
                 onChange={(e) => {
                   if(hasAccess){
                     setCheckedIndex(cellData.cell.row.original.index);
@@ -514,18 +520,7 @@ const SecondTableSelector = (props) => {
     </HvTableRow>
   );
 
-  const isAcDcFirstGroup = AC_DC_ARRESTOR_GROUP_IDS[0] === props?.groupId;
-  const isAcDcSecondGroup = AC_DC_ARRESTOR_GROUP_IDS[1] === props?.groupId;
-  let customParams = [];
-  if (isAcDcFirstGroup) {
-    customParams = AC_ARRESTER_PARAMS
-  }
-  else if (isAcDcSecondGroup) {
-    customParams = DC_ARRESTER_PARAMS
-  }
-  else {
-    customParams = []
-  }
+  let customParams = CUSTOM_PARAMS;
 
   const formatData = (cellRecord) => {
     let record =JSON.parse(JSON.stringify(cellRecord?.row?.values));
@@ -560,12 +555,12 @@ const SecondTableSelector = (props) => {
                   <HvInputWrapper {...AccessData.arresterTableAccess} accessType={AccessType.readOnly}
                     andAccess={ e.groupKey === ENERGYFACTOR || e.groupKey === ARRESTERTYPE || isPublished }
                     inputProps={{ autocomplete: "off" }}
-                    id="second-table-arrester"
+                    id={`${e.groupKey}-second-arrester`}
                     label={<HvTypography className={classes.displayName}>{e?.displayName}</HvTypography>}
-                    value={getActualValue(tempInputMetaData, e?.value?.value)}
+                    value={resolve(e?.value?.value)}
                     classes={{
                       label: `${classes.label}`,
-                      input: `${e.groupKey === ENERGYFACTOR || isArchivedOrPublished ||  props.isViewerRole ? classes.readonlyInput : classes.input}`,
+                      input: `${e.groupKey === ENERGYFACTOR || isCanvasLocked ? classes.readonlyInput : classes.input}`,
                     }}
                     className={`${e.groupKey === ENERGYFACTOR ? classes.readonly : classes.inputStyle}`}
                     disableClear={true}
@@ -577,7 +572,7 @@ const SecondTableSelector = (props) => {
                       );
                     }}
                     onBlur={(event) => {
-                      if (!isArchivedOrPublished && !props.isViewerRole && !(e.groupKey === ARRESTERTYPE || e.groupKey === ENERGYFACTOR)) {
+                      if (!isCanvasLocked && !(e.groupKey === ARRESTERTYPE || e.groupKey === ENERGYFACTOR)) {
                         let parsedValue = getParsedValues(event?.target?.value)
                         updateValueForCurrentSharingParam(
                           e.groupKey,
@@ -620,19 +615,19 @@ const SecondTableSelector = (props) => {
         <HvButtonWrapper {...AccessData.arresterTableAccess} accessType={AccessType.enablement} andAccess= {isPublished}
           id="current-sharing-btn"
           className={classes.currentSharingButtonStyles}
-          category="secondary"
+          variant="secondarySubtle"
           onClick={() => {
             props.handleCurrentSharing();
           }}
         >
-          {t("CurrentSharing")}
+          {t("Arrester.CurrentSharing")}
         </HvButtonWrapper>
       </div>
       <div className={classes.urefMinStyles}>
         {urefmin ? (
           <>
             <HvTypography className={classes.urefMinLabel}>
-              {t("UREFMIN")}
+              {t("Arrester.UREFMIN")}
             </HvTypography>
             <HvTypography>{urefmin?.value}</HvTypography>
           </>
@@ -640,7 +635,7 @@ const SecondTableSelector = (props) => {
           urefdcmin && (
             <>
               <HvTypography className={classes.urefMinLabel}>
-                {t("UREFDCMIN")}
+                {t("Arrester.UREFDCMIN")}
               </HvTypography>
               <HvTypography>{urefdcmin?.value}</HvTypography>
             </>
@@ -677,7 +672,6 @@ const SecondTableSelector = (props) => {
                     <HvTableRow {...row.getRowProps()}>
                       {row.cells.map((cell) => (
                         <HvTableCell
-                          id="radio-btn-arrester"
                           classes={{
                             body: classes.bodyTableCell,
                           }}
@@ -701,14 +695,14 @@ const SecondTableSelector = (props) => {
           <img alt="table-icon" src={ICONS.TABLE} className={classes.iconStyle} />
           <HvButtonWrapper {...AccessData.arresterTableAccess} accessType={AccessType.enablement}
             id="regenerateTableBtn"
-            category="secondary"
+            variant="primarySubtle"
             classes={{ secondary: classes.generateTable }}
             onClick={() => {
               setCheckedIndex(null);
               onGenerateClick();
             }}
           >
-            {t("RegenerateTable")}
+            {t("Arrester.RegenerateTable")}
           </HvButtonWrapper>
         </div>
       )}
@@ -721,13 +715,9 @@ const SecondTableSelector = (props) => {
   );
 };
 SecondTableSelector.propTypes = {
-  isViewerRole: PropTypes.bool,
   groupId: PropTypes.number,
   isLoading: PropTypes.bool,
   handleCurrentSharing: PropTypes.func
 };
 
-SecondTableSelector.defaultProps = {
-  isViewerRole: false
-}
 export default React.memo(SecondTableSelector);

@@ -1,22 +1,19 @@
 import React from "react";
 import { HvBannerContent } from "@hitachivantara/uikit-react-core";
 import { Info } from "@hitachivantara/uikit-react-icons";
-import { makeStyles } from "@mui/styles";
+import { css } from "@emotion/css";
 import PropTypes from "prop-types";
-import { DEFAULT } from "@core/constants";
 
-const useStyles = makeStyles(() => ({
-    bannerContent: {
-        "& .HvActionContainer-iconContainer": {
+const styles ={
+    bannerContent: css({
+        "& .HvBannerActionContainer-actionContainer": {
           display: "none"
         },
         "& .HvBannerContent-default": {
           height: "32px"
         },
         "& .HvBannerContent-action": {
-          flex: 'unset',
-          padding: "0px 0px 0px 8px",
-          marginRight: "unset"
+          display: "none",
         },
         "& .HvBannerContent-message": {
           padding: "0",
@@ -25,14 +22,15 @@ const useStyles = makeStyles(() => ({
         "& .HvMessageContainer-message":{
           marginRight: "unset"
         }
-      }
-}));
+      })
+};
 const RequestBanner = (props)=> { 
-    const styling = useStyles();
+    const styling = styles;
 
     return  ( 
     <div className={styling.bannerContent}>
     <HvBannerContent
+     id={"request-banner"}
      content={props?.status}
      customIcon={<Info />}
      open 
@@ -45,7 +43,4 @@ const RequestBanner = (props)=> {
     status: PropTypes.string
   }; 
 
-   RequestBanner.defaultProps = {
-    variant: DEFAULT
-  };
    export default React.memo(RequestBanner);

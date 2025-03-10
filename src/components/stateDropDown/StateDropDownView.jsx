@@ -1,26 +1,26 @@
 import React from "react";
-import { makeStyles } from "@mui/styles";
+import { css } from "@emotion/css";
 import { HvDropdown } from "@hitachivantara/uikit-react-core";
 import PropTypes from "prop-types";
 import { useTranslation } from "react-i18next";
 import StateIconView from "../StateIcon/StateIconView";
 
-const useStyles = makeStyles((theme) => ({
-  root: {
+const styles = {
+  root: css({
     lineHeight: "32px",
     display: "flex",
     alignItems: "center",
     gap: "8px",
     marginBottom: "5px",
-  },
-  icon: {
+  }),
+  icon: css({
     float: "left",
     width: "22px",
     height: "22px",
-  },
-}));
+  }),
+};
 function StateDropDownView(props) {
-  const classes = useStyles();
+  const classes = styles;
   const { t } = useTranslation();
   const getStateList = (state) => {
     return state?.map((data, index) => {
@@ -39,7 +39,7 @@ function StateDropDownView(props) {
   return (
     <HvDropdown
       name={props.name}
-      label={t("State")}
+      label={t("Projects.State")}
       required
       variableWidth={true}
       values={getStateList(props.stateValues)}

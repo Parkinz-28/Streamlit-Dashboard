@@ -3,8 +3,8 @@ import { useDispatch, useSelector } from "react-redux";
 import { useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useMsal } from "@azure/msal-react";
-import { projectStatus } from "@core/enums";
-import { DEFAULT_ALIAS, ALIAS_PREFIX, SOURCENODEID, GENERAL_INPUTS, EMPTY_VAL, ERRORS, OBJECT, VALUE, ALIAS_START, ALIAS_END, FLOAT, DCOV, TEXTBOX, ID } from "@core/constants.js";
+import { DEFAULT_ALIAS, ALIAS_PREFIX, SOURCENODEID, GENERAL_INPUTS, EMPTY_VAL, ERRORS, OBJECT, VALUE, FLOAT, DCOV, TEXTBOX, ID } from "@core/constants.js";
+import { taskExecutionStatus } from "@core/enums";
 import { convertBindingValueToString } from "@core/utilities/misc";
 import { getArresterData } from "@core/services/executionService/ArresterUtils";
 import { getToken } from "@core/services/authService/authService";
@@ -17,10 +17,8 @@ import {
   processObjectToArray,
 } from "@core/utilities/arresterTableUtilities";
 import { closeAutoBind, displayAutoBind } from '@components/dataModel/autoBind/store/autoBindSlice';
-import { resolveAlias, 
-  isSourceNodeAvailable, resolveAliases } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
-import { updateArresterTableData } from "@pages/workflowManagement/components/store/workspaceSlice";
-import { getAliasesData } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
+import { isSourceNodeAvailable, getAliasesData } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
+import { updateArresterTableData,setSelectedNodeDetails, updateNodeStatusObject } from "@pages/workflowManagement/components/store/workspaceSlice";
 import {
   addArresterTableRecord,
   setArresterErrorMessage,
@@ -43,6 +41,10 @@ import {
 } from "@pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
 import useConfirmationService from "@core/utilities/useConfirmationService";
 import useDisplayMessage from "@components/dataModel/autoBind/autobind.utils";
+import metaDataService from "@core/utilities/metaDataService";
+import { extractAliasName, hasBinding, wrapAlias } from "@core/utilities/metaDataUtilities";
+import useCanvasLocked from "@customHooks/useCanvasLocked";
+import { requestAction } from "@core/utilities/blockableActions/blockableActionsService";
 
 const useArresterTable = (props) => {
   const { t } = useTranslation();
@@ -55,31 +57,26 @@ const useArresterTable = (props) => {
   const [showCurrentSharing, setShowCurrentSharing] = useState(false);
   const [energyFactor, setEnergyFactor] = useState("");
   const [displayEdit, setDisplayEdit] = useState(true);
-  const [showArresterTable, setShowArresterTable] = useState(false);
   const [openDataBindingPopup, setOpenDataBindingPopup] = useState(false);
   const [unitValue, setUnitValue] = useState([]);
   const [sourceNodeName, setSourceNodeName] = useState("");
   const [sourceNodeId, setSourceNodeId] = useState("");
   const [bindingItemData, setBindingItemData] = useState(null);
   const [anchorEl, setAnchorEl] = useState(null);
-  const [boundedPath, setBoundedPath] = useState({});
   const [bindingItem, setBindingItem] = useState(null);
 
-  const workspaceOutdated = useSelector((store) => store.workSpaceSaveInfo.workspaceOutdated);
+  const { isCanvasLocked } = useCanvasLocked();
   const workSpaceId = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.workSpaceId);
   const getNodes = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.reactFlowInstance?.getNodes);
-  const isPublished = useSelector((state) => state.workspaceStore.isPublished);
-  const currentProjectStatus = useSelector((state) => state.workspaceStore.selectedProject.projectStatus);
   const selectedNode = useSelector((state) => state.workspaceStore.canvas.selectedNode);
-  const {label, taskId, studyResourceGroupId} = useSelector((state) => {
+  const {label, taskId} = useSelector((state) => {
     const nodeDetails = state.workspaceStore.canvas.selectedNode?.nodeDetails;
     return {
       label: nodeDetails.data?.label,
-      taskId: nodeDetails.data?.taskId,
-      studyResourceGroupId: nodeDetails?.data?.study_resource_group_id,
+      taskId: nodeDetails.data?.taskId
     };
   });
-  const isDirty = useSelector((store) => store.workspaceStore.canvas.selectedNode.Input.IsInputDirty)
+  const studyResourceGroupId = useSelector((store) => store.workspaceStore.canvas.selectedNode?.study_resource_group_id)
   const targetInputModel = useSelector((state) => state.workspaceStore?.canvas?.selectedNode?.Input?.Input_jsonb);
   const selectedArresterTableRecord = useSelector((store) => store.arresterTableStore.selectedArresterTableRecord);
   const isDirtyArresterTable = useSelector((store) => store.arresterTableStore.isDirtyArresterTable);
@@ -91,17 +88,15 @@ const useArresterTable = (props) => {
   const siplandliplMargins = useSelector((store) => store.arresterTableStore.controlPanelData?.input?.sipl_lipl_margins);
   const siplandliplAirClearance = useSelector((store) => store.arresterTableStore.controlPanelData?.input?.air_clearance);
   const initArresterInputData = useSelector((store) => store.arresterTableStore.initArresterInputData);
-  const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
   const insertValueToggle = useSelector((store) => store.arresterTableStore.insertValueToggle);
   const toggleTableArresterWindow = useSelector((store) => store.arresterTableStore.toggleTableArresterWindow);
   const generateArresterData = useSelector((store) => store.arresterTableStore.generateArresterData);
-  
+  const arresterTaskDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.additional_configuration?.arresterConfiguration)
   const taskInstanceId = searchParams?.get(ID);
-  const availableNodesForBinding = getNodes()?.filter((e) => e?.id !== taskInstanceId);
-  const isArchivedOrPublished = currentProjectStatus === projectStatus.Archived.toUpperCase() || workspaceOutdated === projectStatus.Archived.toUpperCase() || isPublished;
   let parameters = processObjectToArray(arrestInputJSON);
   let filter = [];
   let errorParamKey = [];
+  const { resolve } = metaDataService(tempInputMetaData);
 
   //This function is to check validation of each parameter in the First Table Arrester
   const checkValidationRules = (selectedNode, item, index) => {
@@ -119,14 +114,14 @@ const useArresterTable = (props) => {
   };
 
   const checkAllErrors = (selectedNode) => {
-    Object.entries(arrestInputJSON).forEach((paramObj) => {
+    Object?.entries(arrestInputJSON)?.forEach((paramObj) => {
       const [key, parameter] = paramObj;
       let errors = [];
       if (typeof parameter === OBJECT) {
         if (parameter.hasOwnProperty(VALUE)) {
           if (initArresterInputData[key].isBinding) {
             if (key != DCOV){
-              let resolvedValue = resolveAlias(initArresterInputData[key]?.value, tempInputMetaData.aliases);
+              let resolvedValue = resolve(initArresterInputData[key]?.value);
             errors = getValidationRuleErrors(selectedNode,{...parameter.value,value:resolvedValue});
          } } else {
             errors = getValidationRuleErrors(selectedNode,{...parameter?.value,value : initArresterInputData[key]?.value});
@@ -173,7 +168,7 @@ const useArresterTable = (props) => {
 
   //This function is to send the flattenJson to payload and get the response from api
   const onGenerateClick = () => {
-    let payload = flattenJSON(arrestInputJSON, tempInputMetaData?.aliases, initArresterInputData);
+    let payload = flattenJSON(arrestInputJSON, tempInputMetaData, initArresterInputData);
     if (errorParamKey.length === 0) {
       dispatch(setIsLoading(true));
       dispatch(setInsertValueButtonDisable(false));
@@ -192,7 +187,7 @@ const useArresterTable = (props) => {
       await dispatch(setGenerateArresterData(Arrester_Table?.data));
       dispatch(setToggleTableArresterWindow(true));
     } catch (error) {
-      displayErrorSnackBar(response?.data?.error)
+      displayErrorSnackBar(error?.message);
     }
   }
 
@@ -206,14 +201,15 @@ const useArresterTable = (props) => {
       dispatch(updateArresterTableData({initArresterInputData : initArresterInputData,general_inputs:arrestInputJSON, sipl_and_lipl_inputs:siplandliplinputs, sipl_lipl_margins: siplandliplMargins, air_clearance: siplandliplAirClearance, inputMetaData: tempInputMetaData, isDirty:isDirtyArresterTable}));
       dispatch(setToggleTableArresterWindow(false));
       dispatch(setIsDirtyArresterTable(false));
+      dispatch(updateNodeStatusObject({ id: taskInstanceId, status: taskExecutionStatus.New}))
       props.handleArresterTableDialogPopup();
     }
   };
 
   //Confirmation pop when form is dirty
   const onCloseClick = () => {
-    if (isDirtyArresterTable && !isArchivedOrPublished && !isViewerRole) {
-      displayDefaultConfirmation({ message: "OnCancelConfimationMessage", onSubmitCallBackFn:() => { onConfirmationClick();} })
+    if (isDirtyArresterTable && !isCanvasLocked) {
+      displayDefaultConfirmation({ message: "Global.OnCancelConfimationMessage", onSubmitCallBackFn:() => { onConfirmationClick();} })
     } else {
       dispatch(setToggleTableArresterWindow(false));
       props.handleArresterTableDialogPopup();
@@ -241,7 +237,7 @@ const useArresterTable = (props) => {
     setOpenDataBindingPopup(false);
     setButtonLoader(false);
     let allBindingKeys = Object.keys(tempInputMetaData?.aliases)
-    const editBindingKey =bindingItemData?.value?.isBinding === true ? bindingItemData?.value?.value?.split("[[").join("").split("]]").join("") : "";
+    const editBindingKey =bindingItemData?.value?.isBinding === true ? extractAliasName(bindingItemData?.value?.value) : "";
 
     let metaDataKey =
       Object.keys(tempInputMetaData?.aliases || {})?.length === 0
@@ -262,7 +258,7 @@ const useArresterTable = (props) => {
     }
 
     const newValue = {
-      "value": `[[${metaDataKey}]]`,
+      "value": wrapAlias(metaDataKey),
       "isBinding": true,
       "path": path
     }
@@ -297,25 +293,14 @@ const useArresterTable = (props) => {
     setUnitValue([]);
   };
 
-  const resolveBoundedPath = (item) => {
-    const aliaseData = getAliasesData(item,tempInputMetaData);
-    const result = getNodes()?.find(
-      (e) => e.data.id == aliaseData.sourceNodeId
-    );
-    return `${result?.data?.label}.${(aliaseData?.name)?aliaseData?.name:aliaseData?.path}(${aliaseData?.sourceValue ? aliaseData?.sourceValue : EMPTY_VAL
-      } ${aliaseData?.sourceUnit})`;
-  };
-
   const handleBindingRightClick = (evt, obj, item) => {
     evt.preventDefault();
     let nodes = getNodes();
-    let sourceNodeId = resolveAliases(obj[item?.groupKey]?.value,tempInputMetaData, SOURCENODEID);
+    let sourceNodeId = resolve(obj[item?.groupKey]?.value, { resolveKey : SOURCENODEID});
     let isSourceNodeUndefined = isSourceNodeAvailable(sourceNodeId, nodes);
     if (isSourceNodeUndefined) {
       setDisplayEdit(false);
     }
-    let path = GENERAL_INPUTS + item?.groupKey;
-    setBoundedPath(path);
     setAnchorEl(evt.target.parentElement);
     const aliaseData = getAliasesData(obj[item?.groupKey]?.value, tempInputMetaData);
     const result = nodes?.find((data) => {
@@ -344,9 +329,7 @@ const useArresterTable = (props) => {
         parameterKey: bindingItemData?.groupKey,
         valueKey: "value",
         updateKey: "value",
-        valueToBeDeleted: bindingItemData?.value?.value
-          ?.replace(ALIAS_START, "")
-          .replace(ALIAS_END, ""),
+        valueToBeDeleted: extractAliasName(bindingItemData?.value?.value),
       })
     );
     resetBindingData();
@@ -357,39 +340,38 @@ const useArresterTable = (props) => {
     setBindingItemData({});
     setSourceNodeName("");
     setSourceNodeId("");
-    setBoundedPath("");
     setUnitValue([]);
   };
 
   const handleBindingNavigation = (item) => {
     let nodes = getNodes();
-    let sourceNodeId = resolveAliases(item, tempInputMetaData, SOURCENODEID);
+    let sourceNodeId = resolve(item, {resolveKey:SOURCENODEID});
     let isSourceNodeUndefined = isSourceNodeAvailable(sourceNodeId, nodes);
     setBindingItem(item);
-    if ( isDirty || isDirtyArresterTable) {
-      if (isSourceNodeUndefined) {
-        displayErrorSnackBar(t("SourceIsMissingErrorMsg"));
-      }else{
-        displayDefaultConfirmation({ message: "NavigationWarningMsg", onSubmitCallBackFn:() => {  closingBindingPopup(item);} })
-      }
+    if (isSourceNodeUndefined) {
+      return displayErrorSnackBar(t("SnackBar.SourceIsMissingErrorMsg"));
+    }
+
+    if (isDirtyArresterTable) {
+      displayDefaultConfirmation({ message: "Global.NavigationWarningMsg", onSubmitCallBackFn:() => {  closingBindingPopup(item);} })
     } else {
-      if (isSourceNodeUndefined) {
-        displayErrorSnackBar(t("SourceIsMissingErrorMsg"));
-      }else{
-        closingBindingPopup(item);
-      }
+      closingBindingPopup(item);
     }
   };
+
   const closingBindingPopup = (item) => {
-    let bItem = item ? item : bindingItem;
-    const aliaseData = getAliasesData(bItem, tempInputMetaData);
-    const result = getNodes()?.find(
-      (e) => e.data.id == aliaseData.sourceNodeId
-    );
-    setSearchParams({ expand: result?.data?.label.toLowerCase(), id: result?.data?.id });
-    dispatch(resetGeneralData());
-    dispatch(setToggleTableArresterWindow(false));
-    props.handleArresterTableDialogPopup();
+    requestAction(() => {
+      let bItem = item ? item : bindingItem;
+      const aliaseData = getAliasesData(bItem, tempInputMetaData);
+      const result = getNodes()?.find(
+        (e) => e.data.id == aliaseData.sourceNodeId
+      );
+      setSearchParams({ expand: result?.data?.label.toLowerCase(), id: result?.data?.id });
+      dispatch(resetGeneralData());
+      dispatch(setToggleTableArresterWindow(false));
+      dispatch(setSelectedNodeDetails(result));
+      props.handleArresterTableDialogPopup();
+    });
   };
 
   const handleAutoBindResponse = (appliedMappings) => {
@@ -413,9 +395,9 @@ const useArresterTable = (props) => {
           const property = getValueByPath(targetInputModel, `${targetGroupKey}.${map.target_param_key}.${VALUE}`);
           if (property.ui_type === TEXTBOX) {
             const paramValue = initArresterInputData[map.target_param_key]?.value;
-            const isBinding = paramValue?.toString()?.includes(ALIAS_START);
+            const isBinding = hasBinding(paramValue);
             if (isBinding) {
-              const bindingKey = paramValue.replace(ALIAS_START, "").replace(ALIAS_END, "");
+              const bindingKey = extractAliasName(paramValue);
               dispatch(
                 removeBindingValueInTempData({
                   groupKey: 'general_inputs',
@@ -446,7 +428,7 @@ const useArresterTable = (props) => {
               : `V${newAliasNumber}`;
 
           const newValue = {
-            "value": `[[${metaDataKey}]]`,
+            "value": wrapAlias(metaDataKey),
             "isBinding": true,
             "path": map.target_group
           }
@@ -484,16 +466,13 @@ const useArresterTable = (props) => {
     setSourceNodeId,
     sourceNodeId,
     selectedNode,
-    isViewerRole,
     displayEdit,
     handleBindingNavigation,
     onDeleteBindingHandler,
     onEditBindingHandler,
     setAnchorEl,
     anchorEl,
-    boundedPath,
     handleBindingRightClick,
-    resolveBoundedPath,
     bindingItemData,
     setBindingItemData,
     sourceNodeName,
@@ -506,10 +485,7 @@ const useArresterTable = (props) => {
     openDataBindingPopup,
     parameters,
     updateValuetoJSON,
-    flattenJSON,
     onGenerateClick,
-    showArresterTable,
-    setShowArresterTable,
     updateValueForCurrentSharingParam,
     onCloseClick,
     handleCurrentSharing,
@@ -525,7 +501,6 @@ const useArresterTable = (props) => {
     workSpaceId,
     tempInputMetaData,
     validationCheckCurrentParams,
-    availableNodesForBinding,
     initArresterInputData,
     autoBindClickHandler,
     label,
@@ -534,7 +509,8 @@ const useArresterTable = (props) => {
     insertValueToggle,
     toggleTableArresterWindow,
     generateArresterData,
-    isPublished
+    isCanvasLocked,
+    arresterTaskDetails,
   };
 };
 export default useArresterTable;

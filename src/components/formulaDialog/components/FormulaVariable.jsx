@@ -5,13 +5,14 @@ import {
   HvOverflowTooltip,
   HvTooltip,
   HvTypography,
+  theme
 } from "@hitachivantara/uikit-react-core";
 import { Close, Fail } from "@hitachivantara/uikit-react-icons";
 import { ICONS } from "@assets/icons/icons";
-import { makeStyles, useTheme } from "@mui/styles";
+import { css } from "@emotion/css";
 import useFormulaVariable from "./useFormulaVariable";
 import DataBindingView from "@components/dataModel/dataBinding/DataBindingView";
-import { FLOAT, MIN_CHAR_INPUT_LIMIT_DMT, EMPTY_VAL, DRAFT_PUBLISH } from "@core/constants";
+import { FLOAT, MIN_CHAR_INPUT_LIMIT_DMT, EMPTY_VAL } from "@core/constants";
 import EditDataBindingPopup from "@components/dataModel/dataBinding/EditDataBindingPopup";
 import { HvInputWrapper, HvButtonWrapper } from "@core/controls/Wrappers";
 import { AccessData, AccessType } from "@core/controlAccessIds";
@@ -43,69 +44,67 @@ function FormulaVariable(props) {
     handleBindNavigation,
     isFormulaBinding,
     setIsFormulaBinding,
-    isPublished,
     setSourceNodeId,
     sourceNodeId,
   } = useFormulaVariable(props);
 
   const isNew = props.isNew;
-  const theme = useTheme();
-  const useStyles = makeStyles((theme) => ({
-    bindingButton: {
-      minWidth: 45,
+  const styles ={
+    bindingButton: css({
+      minWidth: 32,
       padding: 0,
       backgroundColor: !isNew ? `unset !important`: '',
-    },
-    hasErrorStyle: {
+    }),
+    hasErrorStyle: css({
       height: "20px",
       justifyContent: "flex-start",
       "& .HvEmptyState-messageContainer": {
-        color: theme.hv.palette.accent.acce3,
+        color: theme.colors.brand,
       },
-    },
-    bindedBtnStyle: {
+    }),
+    bindedBtnStyle: css({
       textDecoration: "none",
       display: "flex",
       height: 32,
-      color: theme.hv.palette.accent.acce1,
-      background: theme.hv.palette.semantic.sema7,
+      color: theme.colors.secondary,
+      background: theme.colors.neutral_20,
       flexWrap: "wrap",
       alignContent: "center",
       paddingLeft: 13,
       minWidth: 45,
       fontSize: "large",
-    },
-    bindedTextStyle: {
+    }),
+    bindedTextStyle: css({
+      height: "32px",
       textDecoration: "none",
       fontSize: "small",
       textAlign: "right",
-      background: theme.hv.palette.semantic.sema7,
+      background: theme.colors.neutral_20,
       padding: "8px 10px 0px 0px",
-      minWidth: 95,
+      minWidth: 100,
       marginRight: 2,
       fontStyle:
         bindedValue(props.variableDetails?.value) === EMPTY_VAL ||
         bindedValue(props.variableDetails?.value) === null
           ? "italic"
           : "",
-    },
-    variableNameStyles: {
+    }),
+    variableNameStyles: css({
       minWidth: 160,
-      marginRight: 2,
-    },
-    variableValueSectionStyles: {
-      border: isNew ? `1px solid ${theme.hv.palette.atmosphere.atmo3}` : "",
+      marginRight: 4,
+    }),
+    variableValueSectionStyles: css({
       minWidth: 140,
       display: "flex",
       marginRight: 2,
       "& .HvBaseInput-input": {
         textAlign: "right",
       },
-    },
-    variableValueStyles: {
-      width: 90,
-    },
-    inputDefaultStyles: {
+    }),
+    variableValueStyles: css({
+      width: "calc(100% - 32px)",
+    }),
+    inputDefaultStyles: css({
       "& .HvBaseInput-inputBorderContainer": {
         display: "none",
         backgroundColor: "none",
@@ -117,7 +116,7 @@ function FormulaVariable(props) {
       },
       "& .HvBaseInput-root": {
         "& .HvBaseInput-inputRoot": {
-          height: 29,
+          height: 32,
           marginTop: 1,
         },
       },
@@ -127,27 +126,32 @@ function FormulaVariable(props) {
           outline: "none",
         },
       },
-    },
-    overallSectionStyles: {
+    }),
+    overallSectionStyles: css({
       display: "flex",
       padding: "4px 0px",
       paddingRight: 8
-    },
-    borderStyles: {
-      border: `1px solid ${
-        props.variableDetails?.errors
-          ? theme.hv.palette.accent.acce3
-          : theme.hv.palette.atmosphere.atmo3
-      }`,
-    },
-  }));
-  const classes = useStyles();
-  const isReadOnly = props.tabelStatus === DRAFT_PUBLISH || isPublished;
+    }),
+    borderStyles: css({
+      "& .HvBaseInput-root": {
+        "& .HvBaseInput-inputRoot": {
+          border: `1px solid ${
+            props.variableDetails?.errors
+              ? theme.colors.brand
+              : ""
+          }`,
+        },
+      },
+      
+    }),
+  };
+  const classes = styles;
 
   return (
     <>
       <div className={classes.overallSectionStyles}>
         <HvInputWrapper {...AccessData.formaulaBindingAccess} accessType={AccessType.readOnly} andAccess={!isNew}
+          id={"variable-input-name-"+ props.variableDetails.order}
           disableClear={true}
           inputProps={{ autoComplete: "off" }}
           className={`${classes.inputDefaultStyles} ${classes.variableNameStyles} ${isNew ? classes.borderStyles : ""}`}
@@ -156,7 +160,7 @@ function FormulaVariable(props) {
           value={props.variableDetails?.name ?? ""}
         ></HvInputWrapper>
         {props.variableDetails?.isBinding ? (
-          <>
+          <div style={{display:"flex"}}>
             <HvTooltip
               className={classes.bindedBtnStyle}
               title={
@@ -197,20 +201,23 @@ function FormulaVariable(props) {
                 />
               </HvTypography>
             </HvTooltip>
-          </>
+          </div>
         ) : (
           <div className={classes.variableValueSectionStyles}>
             <HvButtonWrapper {...AccessData.formaulaBindingAccess} accessType={AccessType.enablement}
+              id={"variable-bind-"+ props.variableDetails.order}
               className={classes.bindingButton}
-              category="ghost"
+              variant="secondaryGhost"
+              icon
               startIcon={<img alt="bindingIcon" src={ICONS.BIND} />}
               onClick={() => { 
-                if(!isReadOnly && isNew)
+                if(isNew)
                 {bindingPopupVisibility(true)}
               }}
               tabIndex={-1}
             ></HvButtonWrapper>
             <HvInputWrapper {...AccessData.formaulaBindingAccess} accessType={AccessType.readOnly} andAccess={!isNew}
+              id={"variable-input-value-"+ props.variableDetails.order}
               disableClear={true}
               inputProps={{ autoComplete: "off" }}
               className={`${classes.inputDefaultStyles} ${classes.variableValueStyles}`}
@@ -224,7 +231,7 @@ function FormulaVariable(props) {
             icon
             aria-label="removeVariable"
             onClick={removeVariableCLickHandler}
-            id="removeVariable"
+            id={"variable-remove-"+props.variableDetails.order}
           >
             <Close />
           </HvButtonWrapper>
@@ -234,7 +241,7 @@ function FormulaVariable(props) {
         <HvEmptyState
           className={classes.hasErrorStyle}
           message={props.variableDetails?.errors}
-          icon={<Fail color={theme.hv.palette.accent.acce3} />}
+          icon={<Fail color={theme.colors.brand} />}
         />
       )}
       {openDataBindingDialog && (
@@ -274,13 +281,6 @@ FormulaVariable.propTypes = {
   variableDetails: PropTypes.object,
   isNew: PropTypes.bool,
   aliasesList: PropTypes.object
-};
-
-FormulaVariable.defaultProps = {
-  validateAllVariables: {},
-  variableDetails: {},
-  isNew: false,
-  aliasesList: {}
 };
 
 export default React.memo(FormulaVariable);

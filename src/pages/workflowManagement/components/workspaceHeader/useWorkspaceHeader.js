@@ -1,26 +1,22 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { useSelector, useDispatch } from 'react-redux';
-import {setWorkspaceId, setInvalidTaskDuplicateNodes, setIsStudyClicked, setIsPublishButtonClicked, removeDeletedVersion, setMajorVersion, setSelectedDropdownVersion, setShowVersionPopup, setPublishDialog } from "@pages/workflowManagement/workspaceManagementSlice";
+import {setInvalidTaskDuplicateNodes, removeDeletedVersion, setMajorVersion, setSelectedDropdownVersion, setShowVersionPopup, setPublishDialog, setUpdatePullClicked } from "@pages/workflowManagement/workspaceManagementSlice";
 import { useTranslation } from 'react-i18next';
-import { useNavigate, useParams } from "react-router-dom";
-import { useMutation, useSubscription, useLazyQuery } from "@apollo/client";
-
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { useMutation, useSubscription, useLazyQuery, useQuery } from "@apollo/client";
 import ROUTECONSTANT from "@core/routeConstants";
-import { DROPDOWN_VERSION, SAVE_TEMPLATE, EXPORT_CANVAS, DELETE_VERSIONS, VERSION_HISTORY, OUTDATED, ARCHIVED, ID, HISTORY, SELECTED_VERSION, NO_STORAGE_VERSION, NEW_VERSION, TASK_UPGRADE, CURRENTSTATUS } from "@core/constants";
+import { SAVE_TEMPLATE, EXPORT_CANVAS, DELETE_VERSIONS, VERSION_HISTORY, OUTDATED, ID, HISTORY, SELECTED_VERSION, NO_STORAGE_VERSION, NEW_VERSION, CURRENTSTATUS, NODE_UPGRADE } from "@core/constants";
 import useSnackBarService from "@core/utilities/useSnackBarService";
-import { displayTemplates } from '@components/predefinedTemplates/store/predefinedTemplatesSlice';
-import { DELETE_VERSION, CANVAS_HISTORY } from "@core/services/dataService/workSpace/mutations";
+import { DELETE_VERSION, CANVAS_HISTORY, CANCEL_BATCH_REQUEST, GET_UPGRADED_INTEGRATOR, ADD_NEW_INTEGRATORS } from "@core/services/dataService/workSpace/mutations";
 import { UPDATE_TIME_SUBSCRIPTION } from "@core/services/dataService/workSpace/subscription";
-import { getPublishedButtonStatus, updateIsPublished, setSelectedNodeDetails, controlPanelClose, setControlPanelDirty } from "../store/workspaceSlice";
-import { setAggregatorPanelDirty } from '@pages/workflowManagement/components/gatorTaskControlPanel/store/gatorSlice';
-import { CONTEXT_UPDATE_STATUS } from "@core/services/dataService/workSpace/subscription";
+import { getPublishedButtonStatus, setSelectedNodeDetails, controlPanelClose, setOpenOutdatedContextPopup, setOutdatePopup, setIsTaskUpgradeInProgress, prepareWorkspaceForVersionChange, resetNodeStatusObject, resetNodeMetaStatus, resetNodeDeletedSourcesMap } from "../store/workspaceSlice";
 import { GET_LAST_CANVAS_SEEN, GETNODENAME } from "@core/services/dataService/workSpace/queries";
-import { useSearchParams } from 'react-router-dom';
-import { setOpenTaskUpgradeDialog } from "./store/taskUpgradeSlice";
 import useConfirmationService from "@core/utilities/useConfirmationService";
 import { openProjectHistoryDialog, setOpenCanvasHistoryView, setCanvasData, setCanvasResponse, setCanvasInitialData, setCanvasLastSeen, setHistoryTitle } from "@components/HistoryDialog/store/projectHistorySlice";
 import { createSelector } from "@reduxjs/toolkit";
-import { taskExecutionStatus } from "@core/enums";
+import { taskExecutionStatus, confirmationVariant } from "@core/enums";
+import useCanvasLocked from "@customHooks/useCanvasLocked";
+import { requestAction } from "@core/utilities/blockableActions/blockableActionsService";
 
 const useWorkspaceHeader = (props) => {
   const [selectedStudyData, setSelectedStudyData] = useState([]);
@@ -28,28 +24,32 @@ const useWorkspaceHeader = (props) => {
   const dispatch = useDispatch();
   const { t } = useTranslation();
   let navigate = useNavigate();
-  const { displayDefaultConfirmation, displayOKDefaultConfirmation } = useConfirmationService();
+  const { displayAlertConfirmation } = useConfirmationService();
   const [openSaveTemplatePopup, setOpenSaveTemplatePopup] = useState(false);
   const [openExportCanvasPopup, setOpenExportCanvasPopup] = useState(false);
-  const saveDraftAggregator = useSelector((state) => state.workspaceStore.canvas?.selectedNode?.Input.isAggregatorPanelDirty);
-  const workSpaceNodes = useSelector((state) => state.workspaceStore.canvas.workSpace.Nodes);
-  const isAggregatorPanelDirty = useSelector((state) => state.gatorStore.IsAggreInputDirty);
   const [loader,setLoader] = useState(false);
-  const isCanvasLocked = useSelector((store) => store.workspaceStore.isCanvasLocked);
+  const {isCanvasLocked, isViewerOrOutdated} = useCanvasLocked();
   const isEyeCanvasPublished = useSelector((store) => store.workspaceStore.isEyeCanvasPublished);
-  const isProjectArchived = useSelector((state) => state.workspaceStore.selectedProject?.projectStatus === ARCHIVED);
-  const isWorkspaceOutdated = useSelector((store) => store.workspaceStore.isWorkspaceOutdated);
+  const isContextOutdated = useSelector((store) => store.workspaceStore.isContextOutdated);
   const [searchParams, setSearchParams] = useSearchParams();
   const [GetLastCanvasSeen] = useLazyQuery(GET_LAST_CANVAS_SEEN, { fetchPolicy: 'no-cache' })
   const [canvasHistory] = useMutation(CANVAS_HISTORY)
   const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
-  const updatedAt = useSelector((store) => store.workSpaceSaveInfo.workspaceUpdatedAt);
   const [ getNodeDetails ] = useLazyQuery(GETNODENAME, { fetchPolicy: 'network-only' });
- 
+  const [openTaskUpgradeDialog, setOpenTaskUpgradeDialog] = useState(false);
+
+  // we keep the state for dropdown open / close only to force a re-render whenever the user selects a value from dropdown.
+  // hitachi library automatically commits the value chosen by user to the dropdown header, even though we use it like a controlled input.
+  // in our flow the the onChange function invokes the request action flow which may or may not result in actual change of state in future.
+  // but since hitachi library doesn't wait and immediately commits the dropdown header value, we need to force a re-render so that the component uses the current value state always
+  // this is only the reason we manage the state of the dropdown (even though we don't really want to do anything special with it), just to force a re-render.
+  const [versionDropdownOpen, setVersionDropdownOpen] = useState(false);
   const invalidTaskDuplicateNodes = useSelector(
     (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.invalidTaskDuplicateNodes
   );
-  
+  const getCanvasDetails = useSelector(
+    (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo
+  );
   const [deleteVersion] = useMutation(DELETE_VERSION, {
     fetchPolicy: 'no-cache'
   });
@@ -67,8 +67,34 @@ const useWorkspaceHeader = (props) => {
   );
 
   const { openPublishDialog, workSpaceId, allVersions, majorVersion, isCurrentVersionPublished, showVersionPopup } = useSelector(getWorkSpaceSaveInfo);
-  const workSpaceDetail = allVersions?.filter(v => parseFloat(v.version_num) === parseFloat(majorVersion))[0];
+  const workSpaceDetail = allVersions?.filter(v => v.version_num === majorVersion)[0];
   const isWorkSpaceInitialized = CURRENTSTATUS in (workSpaceDetail ?? {});
+  const workSpaceNodes = getCanvasDetails?.reactFlowInstance?.getNodes?.() ?? [];
+  const workspaceOutdated = useSelector((store) => store.workspaceStore.workspaceOutdated);
+  const isPublished = useSelector((state) => state.workspaceStore.isPublished);
+  const [studyShortNameIntegratorUpgrade,setStudyShortNameIntegratorUpgrade] = useState([]);   //defining study names from which the Integrator Upgrade is available
+
+  const [cancelRequest] = useMutation(CANCEL_BATCH_REQUEST);
+
+  const [addNewIntegrators] = useMutation(ADD_NEW_INTEGRATORS,{
+    onCompleted:() => {
+      dispatch(setUpdatePullClicked(true));
+    },
+    onError: (err) => {
+      displayErrorSnackBar(t("SnackBar.IntegratorUpdateError"));
+    }
+  });
+
+  useQuery(GET_UPGRADED_INTEGRATOR, {
+    variables:{
+      p_target_workspace_id : workSpaceId
+    },
+    fetchPolicy: 'no-cache',
+    onCompleted: (result) => {
+      let data = result?.fn_get_missing_integator_studies;
+      setStudyShortNameIntegratorUpgrade(data);
+    }
+  });
 
   const { data: latestUpdatedWorkspaceTime } = useSubscription(
     UPDATE_TIME_SUBSCRIPTION,
@@ -79,34 +105,33 @@ const useWorkspaceHeader = (props) => {
     }
   );
 
-  const { data: contextOutdatedData} = useSubscription(
-    CONTEXT_UPDATE_STATUS,
-    {
-      variables: {
-        workspaceId: workSpaceId,
-      },
-    }
-  );
-
-  const isContextOutdated = contextOutdatedData?.workspace[0]?.is_context_outdated;
   const currWorkspaceIsEyeCanvas = allVersions?.find(item => item.workspace_id === workSpaceId)?.current_status === OUTDATED;
 
   const showTemplatePopup = useSelector(
     (appStore) => appStore.predefinedTemplatesStore.showTemplatePopup
   );
 
+  const isTaskUpgradeInProgress = useSelector(store => store.workspaceStore.isTaskUpgradeInProgress);
   const { displayErrorSnackBar, displaySuccessSnackBar } = useSnackBarService();
   const taskInstanceId = searchParams?.get(ID);
   const historyParamId = searchParams?.get(HISTORY);
+  const batchUpgradeProgress = useSelector(store => store.workspaceStore.batchUpgradeProgress);
 
   useEffect(() => {
-    props.selectedStudies?.project[0]?.selected_studies?.map((data) => {
-      props.selectedStudies?.study?.map((studyData, index) => {
-        if (data === studyData.study_id) {
-          setSelectedStudyData(oldValue => [...oldValue, studyData]);
-        }
-      })
-    });
+    if (!props.selectedStudies) return;
+
+    const { project, study } = props.selectedStudies;
+
+    // Ensure `project` and `study` exist and are arrays
+    if (Array.isArray(project) && Array.isArray(study)) {
+      const selectedStudyIds = project[0]?.selected_studies || [];
+      const uniqueSelectedStudies = study.filter((studyData) =>
+        selectedStudyIds.includes(studyData.study_id)
+      );
+
+      // Set only unique values to avoid duplicates
+      setSelectedStudyData(uniqueSelectedStudies);
+    }
   }, [props.selectedStudies]);
 
   useEffect(() => {
@@ -115,59 +140,17 @@ const useWorkspaceHeader = (props) => {
   } else {
     dispatch(getPublishedButtonStatus(false));
   }
-  }, [currWorkspaceIsEyeCanvas])
+  }, [currWorkspaceIsEyeCanvas]);
 
   const handleStudyTabsChange = (data) => {
-    dispatch(setInvalidTaskDuplicateNodes([]));
-    dispatch(updateIsPublished(false));
-
-    props.setShowPaneContext(false);
-    if (data?.study_id !== props.studyId && majorVersion.length === undefined) {
-      dispatch(displayTemplates(false));
+    if (props.studyId !== data.study_id) {
+      navigate(`/${ROUTECONSTANT.WORKSPACE}/${urlProjectId}/${data.short_name}`);
     }
-    if (data?.study_id !== props.studyId && majorVersion.length !== undefined) {
-      dispatch(displayTemplates(false));
-    }
-    if (props.isDirty === true) {
-      displayDefaultConfirmation({
-        message: "WorkspaceDirtyWarningMsg", onSubmitCallBackFn: () => {
-          dispatch(setIsStudyClicked(true));
-          if (data?.study_id !== props.studyId) {
-           handleChangeInStudy(data);
-            handleCommonConfirmation();
-          }
-       }
-     });
-    }
-    else {
-      if (props.studyId !== data.study_id) {
-        handleChangeInStudy(data);
-        }
-      }
-    
   };
-
-  const handleChangeInStudy = (data) => {
-    let index = data?.key
-    props.setOpenDrawer(false);
-    dispatch(controlPanelClose());
-    props.setStudy(data);
-    sessionStorage.setItem(SELECTED_VERSION, NO_STORAGE_VERSION);
-    props.setSelection(index)
-    props.setStudyId(data.study_id);
-    dispatch(setSelectedNodeDetails({}));
-    navigate(`/${ROUTECONSTANT.WORKSPACE}/${urlProjectId}/${data.short_name}/V${majorVersion}`);
-  }
-  //Below function is called on clicking Delete Version button 
-  const onClickDeleteVersion = () => {
-    displayOKDefaultConfirmation({ 
-      message: "DeleteVersionConfirmationMessage", 
-      onSubmitCallBackFn:() => { handleDeleteVersion() } 
-    });
-  }
 
   //Below function is calling delete version api and displaying snackbar message
   const handleDeleteVersion = (item) => {
+    handleCommonConfirmation();
     deleteVersion({
       variables: {
         "workspace_id": workSpaceId
@@ -177,139 +160,104 @@ const useWorkspaceHeader = (props) => {
         fetchPolicy: ''
       }).then((res) => {
         if (res?.data) {
+          
           if (res?.data?.fn_delete_unpublished_version[0]?.is_version_deleted) {
             dispatch(setInvalidTaskDuplicateNodes([]));
-            displaySuccessSnackBar(t("DeleteVersion_Successful"));
-            setSearchParams({});
-            handleCommonConfirmation()
+           
+            displaySuccessSnackBar(t("SnackBar.DeleteVersion_Successful"));
             dispatch(removeDeletedVersion());
             sessionStorage.setItem(SELECTED_VERSION, NO_STORAGE_VERSION); // clearing the session on delete version
           } else {
-            displayErrorSnackBar(t("DeleteVersion_Failed"));
+            displayErrorSnackBar(t("SnackBar.DeleteVersion_Failed"));
           }
         }
       }).catch((error) => {
-        displayErrorSnackBar(t("DeleteVersion_Failed"));
+        displayErrorSnackBar(t("SnackBar.DeleteVersion_Failed"));
       });
   }
 
-  const handleConfirmationPopUp = () => {
-    if(props.isDirty){
-      displayDefaultConfirmation({ message: "WorkspaceDirtyWarningMsg", onSubmitCallBackFn: () => {
-        setOpenExportCanvasPopup(true);
-        handleCommonConfirmation();
-        setSearchParams({});
-      }})
-    }
-    else
+  const handleExportCanvas = () => {
+    requestAction(() => {
       setOpenExportCanvasPopup(true);
+      handleCommonConfirmation();
+    });
   }
 
   const handleVersionCreation = () => {
-    props.setOpenDrawer(false)
-    props.setShowPaneContext(false);
-    if (props.isDirty) {
-      props.headerChangeHandler(DROPDOWN_VERSION, true);
-      displayDefaultConfirmation({ message: "WorkspaceDirtyWarningMsg", onSubmitCallBackFn: () => { handleConfirmationWindow()}});
-    } else {
+    requestAction(() => {
+      props.setOpenDrawer(false)
+      props.setShowPaneContext(false);
+      handleCommonConfirmation(); 
       dispatch(setShowVersionPopup(true));
-    }
+    });
   }
 
   const handleVersionHistory = () =>{
-    if(props.isDirty){
-      displayDefaultConfirmation({ message: "WorkspaceDirtyWarningMsg", onSubmitCallBackFn: () => { handleConfirmationWindowForHistory()}});
-    }
-    else{
-      handleConfirmationWindowForHistory();
-    }
-    
-  }
-  const handleDeleteVersionConfirmation =()=>{
-    setSearchParams({});
-    handleCommonConfirmation();
-    displayOKDefaultConfirmation({
-      message: "DeleteVersionConfirmationMessage",
-      onSubmitCallBackFn:() => { handleDeleteVersion() }
+    requestAction(() => {
+      dispatch(openProjectHistoryDialog(true));
+      dispatch(setOpenCanvasHistoryView(true));
+      setSearchParams({ history: "1" });
+      dispatch(setSelectedNodeDetails({}));
     });
   }
 
   const handleSaveTemplate = () =>{
-    if(props.isDirty){
-      displayDefaultConfirmation({ message: "WorkspaceDirtyWarningMsg", onSubmitCallBackFn: () => {
-        setOpenSaveTemplatePopup(true);
-        handleCommonConfirmation();
-        setSearchParams({});
-      }})
-    }
-    else
+    requestAction(() => {
       setOpenSaveTemplatePopup(true);
+      handleCommonConfirmation();
+    })
   }
 
-  const handleVersionDeletion = () =>{
-    if (props?.isDirty) {
-      displayOKDefaultConfirmation({
-        message: "WorkspaceDirtyWarningMsg",
-        onSubmitCallBackFn: () => handleDeleteVersionConfirmation()()
-      });
-    }
-    else {
-      displayOKDefaultConfirmation({
-        message: "DeleteVersionConfirmationMessage",
-        onSubmitCallBackFn: () => { handleDeleteVersion() }
-      });
-    }
-  }
-
-  const handleConfirmationWindow = () => {
-    handleCommonConfirmation(); 
-    dispatch(setShowVersionPopup(true));
-    setSearchParams({});
-  }
-
-  const handleConfirmationWindowForHistory = () => {
-    dispatch(openProjectHistoryDialog(true));
-    dispatch(setOpenCanvasHistoryView(true));
-    setSearchParams({ history: "1" });
-    dispatch(setSelectedNodeDetails({}));
-    dispatch(setAggregatorPanelDirty(false));
-    dispatch(setControlPanelDirty(false))
-  }
-
-
-  const handleVersionChange = (selectedVersion) => {
-    dispatch(setInvalidTaskDuplicateNodes([]));
-    props.setOpenDrawer(false)
-    if (selectedVersion === undefined || selectedVersion === null || majorVersion === selectedVersion?.version) {
-      return;
-    } else {
-      props.setShowPaneContext(false);
-      if (props.isDirty) {
-        props.headerChangeHandler(t("newVersion"), selectedVersion?.version);
-        displayDefaultConfirmation({
-          message: "WorkspaceDirtyWarningMsg", onSubmitCallBackFn: () => {
-            dispatch(setSelectedNodeDetails({}));
-            sessionStorage.setItem(SELECTED_VERSION, NO_STORAGE_VERSION);
-            dispatch(setSelectedDropdownVersion(selectedVersion?.version));
-            dispatch(setMajorVersion(selectedVersion?.version));
-            setSearchParams({});
-            handleCommonConfirmation();
-          }
-        });
-      } else {
-        handleConfirmationWindowVersionChange(selectedVersion)
-      }
-    }
+  const confirmDeleteVersion = () => {
+    requestAction(async () => {
+      handleCommonConfirmation(); 
+      showDelayedDeleteConfirmation();
+    });
   };
 
-  const handleConfirmationWindowVersionChange = (selectedVersion) => { 
-    dispatch(setSelectedNodeDetails({}));
-    sessionStorage.setItem(SELECTED_VERSION, NO_STORAGE_VERSION);
-    dispatch(setSelectedDropdownVersion(selectedVersion?.version));
-    dispatch(setMajorVersion(selectedVersion?.version));
-    setSearchParams({});
-    handleCommonConfirmation(); 
+  const showDelayedDeleteConfirmation = () => {
+    // using set-timeout so that the previous dirty check cofirmation modal can close properly before this new one
+    setTimeout(() => displayAlertConfirmation({
+      titleId: t("ControlPanel.DeleteVersion"),
+      message: t("WorkSpace.DeleteVersionConfirmationMessage"),
+      variant: confirmationVariant.Alert,
+      submitButtonText: "Global.Delete",
+      onSubmitCallBackFn:() => { handleDeleteVersion() }
+    }));
   }
+
+  const handleVersionChange = (selectedVersion) => {
+    if (selectedVersion === undefined || selectedVersion === null || majorVersion === selectedVersion?.version) {
+      return;
+    } 
+
+    requestAction(() => {
+      props.setOpenDrawer(false);
+      if (isTaskUpgradeInProgress) {
+        dispatch(setIsTaskUpgradeInProgress(false));
+      }
+      dispatch(controlPanelClose());
+      setSearchParams({});
+
+      /* using set-timeout here as the asynchronous dispatch calls are completing before the setSearchParams is set to empty object,
+         hence in useWorkSpaceCanvas, the searchParams are fetching the taskInstanceId from search params and opening the control panel 
+         Now, only once setSearchParams() completes the dispatches are called.
+      */
+
+      setTimeout(() => {
+        dispatch(resetNodeDeletedSourcesMap());
+        dispatch(resetNodeStatusObject());
+        dispatch(resetNodeMetaStatus());
+        dispatch(setInvalidTaskDuplicateNodes([]));
+        dispatch(setSelectedNodeDetails({}));
+        dispatch(setSelectedDropdownVersion(selectedVersion?.version));
+        dispatch(setMajorVersion(selectedVersion?.version));
+        dispatch(prepareWorkspaceForVersionChange());
+        sessionStorage.setItem(SELECTED_VERSION, NO_STORAGE_VERSION);
+      })
+    });
+  };
+
 
   const onCanvasMenuOptionClick = (selectedOption) => {
     switch (selectedOption?.name) {
@@ -323,14 +271,18 @@ const useWorkspaceHeader = (props) => {
         handleSaveTemplate();
         break;
       case DELETE_VERSIONS:
-        handleVersionDeletion();
+        confirmDeleteVersion();
         break;
       case EXPORT_CANVAS:
-        handleConfirmationPopUp();
+        handleExportCanvas();
         break;
-      case TASK_UPGRADE:
-        dispatch(setOpenTaskUpgradeDialog(true))
-        break
+      case NODE_UPGRADE:
+        requestAction(() => {
+          dispatch(controlPanelClose());
+          setSearchParams({});
+          setOpenTaskUpgradeDialog(true);
+        })
+        break;
       default: break;
     }
   }
@@ -346,6 +298,11 @@ const useWorkspaceHeader = (props) => {
   }
 
   const handlePublishDialog = async() => {
+    if (invalidTaskDuplicateNodes?.length > 0){
+      displayErrorSnackBar(t("SnackBar.DuplicateNodeErrorPublishMsg"));
+      return;
+    }
+
     let filteredNodes = [];
     await getNodeDetails({
       variables: { workspaceId: workSpaceId, projectId: urlProjectId },
@@ -359,53 +316,32 @@ const useWorkspaceHeader = (props) => {
       );
     });
     if (filteredNodes.length) {
-      displayErrorSnackBar(t("NodeIsCalculating"));
+      displayErrorSnackBar(t("SnackBar.NodeIsCalculating"));
       return;
     }
-    if(invalidTaskDuplicateNodes?.length > 0){
-      displayErrorSnackBar(t("DuplicateNodeErrorPublishMsg"));
-      return;
-    }
-    if(isAggregatorPanelDirty || props?.isDirty){
-      displayDefaultConfirmation({
-        message: "WorkspaceDirtyWarningMsg", onSubmitCallBackFn: () => {
-        dispatch(setIsPublishButtonClicked(true))
-        dispatch(setPublishDialog(!openPublishDialog));
-        handleCommonConfirmation();
-      }})
-    }else{
-      dispatch(setPublishDialog(!openPublishDialog));
-    }
-    props?.setOpenDrawer(false);
+
+    requestAction(() => {
+      handleCommonConfirmation();
+      props?.setOpenDrawer(false);
+      dispatch(setPublishDialog(true));
+    });
   }
+
+  const handleClosePublishDialog = useCallback(() => {
+    dispatch(setPublishDialog(false));
+  });
 
   const navigateToLandingPage = () => {
-    dispatch(setInvalidTaskDuplicateNodes([]));
-    if (majorVersion?.length !== 0 || majorVersion?.length !== undefined) {
-      dispatch(displayTemplates(false));
-    }
-    if (props?.isDirty) {
-      displayDefaultConfirmation({ message: "WorkspaceDirtyWarningMsg", onSubmitCallBackFn: () => { handleConfirmationWindowLandingPage()}});
-    } else {
-        navigate(`/${ROUTECONSTANT.ProjectLanding}/${urlProjectId}`);
-        sessionStorage.setItem(SELECTED_VERSION, NO_STORAGE_VERSION);
-        dispatch(setSelectedNodeDetails({}));
-        dispatch(setWorkspaceId(null));
-    }
+    navigate(`/${ROUTECONSTANT.ProjectLanding}/${urlProjectId}`);
   }
 
-  const handleConfirmationWindowLandingPage = () => {
-    handleCommonConfirmation(); 
-    navigate(`/${ROUTECONSTANT.ProjectLanding}/${urlProjectId}`);
-    sessionStorage.setItem(SELECTED_VERSION, NO_STORAGE_VERSION);
-    dispatch(setWorkspaceId(null));
+  const onHomeClick = () => {
+    navigate(`/${ROUTECONSTANT.PROJECT}`);
   }
 
   const handleCommonConfirmation =()=>{
+    setSearchParams({});
     dispatch(controlPanelClose()); 
-    dispatch(setSelectedNodeDetails({}));
-    dispatch(setAggregatorPanelDirty(false));    
-    dispatch(setControlPanelDirty(false));
   }
   
   const canvasVersionHistory = async() => {
@@ -440,7 +376,7 @@ const useWorkspaceHeader = (props) => {
           dispatch(setCanvasResponse(true))
           dispatch(openProjectHistoryDialog(true)); 
           dispatch(setOpenCanvasHistoryView(true));
-          dispatch(setHistoryTitle(t("VersionHistoryLabel")))
+          dispatch(setHistoryTitle(t("WorkSpace.VersionHistoryLabel")))
           await LastSeenData();
           await canvasVersionHistory();
         }finally{
@@ -451,6 +387,35 @@ const useWorkspaceHeader = (props) => {
     canvasResData();
   }, [historyParamId]);
 
+
+  const bannerAction = () => {
+    if (workspaceOutdated) {
+      dispatch(setOutdatePopup(true));
+    } else if (isContextOutdated) {
+      dispatch(setOpenOutdatedContextPopup(true));
+    } else if (isTaskUpgradeInProgress) {
+      cancelRequest({
+        variables: {
+          workspaceid: workSpaceId,
+        },
+      }).catch((err) => {
+        displayErrorSnackBar(t("SnackBar.NodeUpgradesFailed"));
+      });
+    } else if (studyShortNameIntegratorUpgrade?.length > 0) {
+      handleIntegratorUpdate();
+    }
+  }
+
+  function handleIntegratorUpdate(){
+    let studyIds =  studyShortNameIntegratorUpgrade.map(e => (e?.source_study_id)).join(',');
+    addNewIntegrators({
+      variables:{
+        p_target_workspace_id : workSpaceId,
+        p_source_study_id: '{'+studyIds+'}'
+      }
+    });
+  }
+
   return {
     invalidTaskDuplicateNodes,
     handleStudyTabsChange,
@@ -458,7 +423,6 @@ const useWorkspaceHeader = (props) => {
     studyShortName,
     handleVersionCreation,
     handleVersionChange,
-    onClickDeleteVersion,
     handleDeleteVersion,
     onCanvasMenuOptionClick,
     openSaveTemplatePopup,
@@ -467,18 +431,19 @@ const useWorkspaceHeader = (props) => {
     setOpenExportCanvasPopup,
     closeExporCanvasWindow,
     showTemplatePopup,
-    workSpaceNodes,
     openPublishDialog,
     handlePublishDialog,
+    handleClosePublishDialog,
     loader,
     setLoader,
     navigateToLandingPage,
+    onHomeClick,
     isCanvasLocked,
+    isViewerOrOutdated,
     isContextOutdated,
+    isPublished,
+    workspaceOutdated,
     isEyeCanvasPublished,
-    isProjectArchived,
-    isWorkspaceOutdated,
-    saveDraftAggregator,
     isViewerRole,
     currWorkspaceIsEyeCanvas,
     allVersions,
@@ -486,7 +451,18 @@ const useWorkspaceHeader = (props) => {
     isCurrentVersionPublished, 
     showVersionPopup,
     autoUpdateTime: latestUpdatedWorkspaceTime?.workspace[0]?.workspace_updated_at?.updated_at,
-    isWorkSpaceInitialized
+    isWorkSpaceInitialized,
+    isNodeUpgradeAvailable: latestUpdatedWorkspaceTime?.workspace[0]?.any_changes,
+    openTaskUpgradeDialog,
+    setOpenTaskUpgradeDialog,
+    workSpaceNodes, 
+    isTaskUpgradeInProgress,
+    bannerAction,
+    batchUpgradeProgress,
+    studyShortNameIntegratorUpgrade,
+    versionDropdownOpen,
+    setVersionDropdownOpen,
+
   };
 }
 export default useWorkspaceHeader;

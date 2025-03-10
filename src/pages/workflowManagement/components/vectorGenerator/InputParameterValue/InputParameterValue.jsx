@@ -1,55 +1,55 @@
 import React from "react";
 import PropTypes from "prop-types";
-import { makeStyles, useTheme } from "@mui/styles";
 import {
   HvInput,
   HvTooltip,
   HvTypography,
+  theme,
 } from "@hitachivantara/uikit-react-core";
 import { Close } from "@hitachivantara/uikit-react-icons";
 import { defaultAppStyles } from "@core/themes/defaultAppStyles";
 import { MAX_CHAR_CTRL_PANAL_INPUT, BLUR, EMPTY_VAL, EMPTY_VALUE } from "@core/constants";
 import Binding from "./Binding";
+import { css } from "@emotion/css";
 
-const useStyles = makeStyles((theme) => ({
-  inputRemoveIconStyle: {
+const styles = {
+  inputRemoveIconStyle: css({
     cursor: "pointer",
-    visibility: "hidden",
+    opacity: 0,
     "&:hover": {
-      visibility: "visible",
-      backgroundColor: theme.hv.palette.atmosphere.atmo3,
+      opacity: 1,
+      backgroundColor: theme.colors.atmo3,
     },
-  },
-  parameterInputStyle: {
+  }),
+  parameterInputStyle: css({
     width: 120,
-    marginRight: "5px",
+    marginRight: "8px",
     marginBottom: "5px",
     display: "flex",
     height: "34px",
-    border: `1px solid ${theme.hv.palette.atmosphere.atom4}`,
     borderRadius: "2px",
-  },
-  errorStyle: {
-    borderColor:  theme.hv.palette.accent.acce3    
-  },
-  bindingStyle: {
+  }),
+  errorStyle: css({
+    borderColor:  theme.colors.brand    
+  }),
+  bindingStyle: css({
     textDecoration: "none",
-    backgroundColor: theme.hv.palette.semantic.sema7,
-  },
-  bindingIconStyles: {
+    backgroundColor: theme.colors.neutral_20,
+  }),
+  bindingIconStyles: css({
     minWidth: 30,
     alignItems: "center",
     display: "flex",
     justifyContent: "center",
-    backgroundColor: theme.hv.palette.semantic.sema7,
+    backgroundColor: theme.colors.neutral_20,
     textDecoration: "none",
     height: "34px",
-  },
-  bindingIconButtonStyles: {
+  }),
+  bindingIconButtonStyles: css({
     paddingLeft: 15,
     minWidth: 30,
-  },
-  modelInputStyle: {
+  }),
+  modelInputStyle: css({
     marginLeft: 0,
     paddingBottom: 3,
     height: 34,
@@ -67,42 +67,36 @@ const useStyles = makeStyles((theme) => ({
       "& .HvBaseInput-inputRoot": {
         height: 32,
         marginTop: 0,
-        borderRight: `1px solid ${theme.hv.palette.atmosphere.atom4}`,
-        borderLeft: 'none',
-        borderRadius:"0px 2px 2px 0px",
         width: "50%",
-        borderTop: "none",
-        borderBottom:"none"
       },
     },
     "&:hover ": {
-      "& $inputRemoveIconStyle": {
-        visibility: "visible",
+      "& .HvInput-icon": {
+        opacity: 1,
       },
     },
-  },
-  modelInputFontStyle: {
+  }),
+  modelInputFontStyle: css({
     fontStyle: "italic"
-  },
-  invalidBindingCss:{
-    borderColor: theme.hv.palette.accent.acce3
-  },
-  vecReadOnly:{
+  }),
+  invalidBindingCss:css({
+    borderColor: theme.colors.brand
+  }),
+  vecReadOnly:css({
     border: "none",
     "& .HvBaseInput-root .HvBaseInput-inputRoot":{
       borderRight: "none",
-      backgroundColor:theme.hv.palette.accent.acce10,
+      backgroundColor:theme.colors.atmo2,
       paddingRight: "32px",
     },
-    backgroundColor:theme.hv.palette.accent.acce10,
+    backgroundColor:theme.colors.atmo2,
     height:32,   
-  }
-}));
+  })
+};
 
 const InputParameterValue = (props) => {
-  const theme = useTheme();
-  const classes = useStyles();
-  const appStyles = defaultAppStyles();
+  const classes = styles;
+  const appStyles = defaultAppStyles;
 
   const parameterValue = props.parameterValue;
   const displayValue = props.displayValue;
@@ -114,9 +108,8 @@ const InputParameterValue = (props) => {
   const vectorGeneratorSource = props.vectorGeneratorSource;
   const setVectorGeneratorSource = props.setVectorGeneratorSource;
   const setInputMetaData = props.setInputMetaData;
-  const validateInput = props.validateInput;
   const paramterType = props.paramterType;
-  const onRemoveParameterInput = props.onRemoveParameterInput;
+  const paramNameIndex = parameterName + index;
   
   let isLastInput =
     props.vectorGeneratorSource[props.parameterName]?.values?.length - 1 ===
@@ -124,13 +117,28 @@ const InputParameterValue = (props) => {
   let hasOnlyOneInput =
     props.vectorGeneratorSource[props.parameterName]?.values?.length === 1;
   const hasValue = displayValue?.toString()?.length > 0;
+
+  const handleOnFocus = () => {
+    props.setInFoucusParam({
+      parameterName: parameterName,
+      index: index,
+      paramNameIndex: paramNameIndex,
+    });
+  }
+
+  // Determine if the parameter is not in focus
+  const isParamNotInFocus = parameterName !== props.inFoucusParam?.parameterName || paramNameIndex !== props.inFoucusParam?.paramNameIndex;
+
+  // Determine if errors should be shown
+  const shouldShowErrors = isParamNotInFocus;
+
   return (
     
     <div className={`${classes.parameterInputStyle} ${isBinding && parameterName!==EMPTY_VAL && parameterValuseErrors?.[parameterName]?.includes(
       index
     ) ? classes.invalidBindingCss : parameterValuseErrors?.[parameterName]?.includes(
       index
-    )&& parameterName !==EMPTY_VAL  && !props.isFocus ? classes.errorStyle: EMPTY_VALUE} ${props.isPublished || props.isProjectArchived || props.executionStatusFlag || props.isViewerRole ? classes.vecReadOnly :""}` }
+    )&& parameterName !==EMPTY_VAL  && isParamNotInFocus ? classes.errorStyle: EMPTY_VALUE} ${ props.isCanvasLocked  || props.executionStatusFlag ? classes.vecReadOnly :""}` }
     >
       <Binding
         hasBinding={isBinding}
@@ -141,9 +149,7 @@ const InputParameterValue = (props) => {
         vectorGeneratorSource={vectorGeneratorSource}
         setVectorGeneratorSource={setVectorGeneratorSource}
         setInputMetaData={setInputMetaData}
-        validateInput={validateInput}
         modelInput={props.modelInput}
-        modelData={props.modelData}
         deleteDataBinding={props.deleteDataBinding}
         handleShowHideVectorGenerator={props.handleShowHideVectorGenerator}
         setIsFormDirty={props.setIsFormDirty}
@@ -151,8 +157,7 @@ const InputParameterValue = (props) => {
         updateAllInputsValidations={props.updateAllInputsValidations}
         paramterType={paramterType}
         executionStatusFlag={props.executionStatusFlag}
-        isProjectArchived= {props.isProjectArchived}
-        parameterValuseErrors = {props.parameterValuseErrors} 
+        isCanvasLocked= {props.isCanvasLocked}
       />
       <HvTooltip
         title={
@@ -172,58 +177,58 @@ const InputParameterValue = (props) => {
                 height: 32,
                 marginTop: 0,
                 width: 90,
-                background: `${isBinding ? theme.hv.palette.semantic.sema7 : "" 
-                  }`,
+                border: "none",
+                background: theme.colors.neutral_20,
               }}
               
               value={displayValue === null ? EMPTY_VAL  : displayValue}
               className={`${classes.modelInputStyle} ${displayValue === EMPTY_VAL && isBinding ? classes.modelInputFontStyle : ""}`}
               disableClear={true}
-              readOnly={isBinding || props.isViewerRole || props.executionStatusFlag || props.isProjectArchived}
-              endAdornment={!props.isViewerRole && !props.isProjectArchived && <div></div>}
+              readOnly={isBinding || props.executionStatusFlag || props.isCanvasLocked}
+              endAdornment={!props.isCanvasLocked && <div></div>}
               inputProps={{ autoComplete: "off" }}
             ></HvInput>
           ) : (
             <HvInput
               id="vector-input"
-              onFocus={()=> props.setIsFocus(true)}
-        
+              onFocus={()=> handleOnFocus()}
               autoFocus={isLastInput && !hasValue && parameterName !==EMPTY_VAL  }
               style={{
                 borderColor: parameterValuseErrors?.[parameterName]?.includes(
                   index
-                )&& parameterName !==EMPTY_VAL  && !props.isFocus
-                  ? theme.hv.palette.accent.acce3
+                )&& parameterName !==EMPTY_VAL  && shouldShowErrors
+                  ? theme.colors.brand
                   : "",
                 width: 90,
-                background: `${isBinding ? theme.hv.palette.semantic.sema7 : ""
+                background: `${isBinding ? theme.colors.neutral_20 : ""
                   }`,
                 borderLeftColor: parameterValuseErrors?.[parameterName]?.includes(
                   index
-                ) && parameterName !==EMPTY_VAL  && !props.isFocus
-                ? theme.hv.palette.accent.acce3
+                ) && parameterName !==EMPTY_VAL  && shouldShowErrors
+                ? theme.colors.brand
                 : "",
               }}
               value={displayValue}
               inputProps={{ autoComplete: "off" }}
               className={`${appStyles.inputDefaultStyle} ${classes.modelInputStyle} ${displayValue === EMPTY_VAL && isBinding ? classes.modelInputFontStyle : ""}`}
               disableClear={true}
-              readOnly={isBinding || props.isViewerRole || props.executionStatusFlag || props.isProjectArchived}
-              onChange={(evt) =>
-                props.onParameterInputValueChange(evt, parameterName, index)
+              readOnly={isBinding || props.executionStatusFlag || props.isCanvasLocked}
+              onChange={(evt) =>{
+                    props.onParameterInputValueChange(evt, parameterName, index)
+                }
               }
               onBlur={(evt) =>{
-                props.onParameterInputValueChange(
-                  evt,
-                  parameterName,
-                  index,
-                  BLUR,
-                );
-                props.setIsFocus(false);
+                    props.onParameterInputValueChange(
+                      evt,
+                      parameterName,
+                      index,
+                      BLUR,
+                    );
+                  props.setInFoucusParam({});
+                }
               }
-              }
-              endAdornment={(hasOnlyOneInput && !props.isViewerRole && !props.isProjectArchived)? <div></div>
-                : !props.isViewerRole && !props.isProjectArchived && !props.executionStatusFlag && (
+              endAdornment={(hasOnlyOneInput && !props.isCanvasLocked)? <div></div>
+                : !props.isCanvasLocked && !props.executionStatusFlag && (
                   <Close
                     id = {"input-parametor-close"}
                     className={`${classes.inputRemoveIconStyle}`}
@@ -240,17 +245,31 @@ const InputParameterValue = (props) => {
     </div>
   );
 };
+
 InputParameterValue.propTypes = {
   executionStatusFlag: PropTypes.bool,
-  isProjectArchived: PropTypes.bool,
-  isViewerRole: PropTypes.bool,
-  isFocus: PropTypes.isFocus,
+  isCanvasLocked: PropTypes.bool,
   parameterValuseErrors: PropTypes.parameterValuseErrors,
+  parameterName: PropTypes.string,
+  index: PropTypes.number,
+  parameterValue: PropTypes.string,
+  displayValue: PropTypes.string,
+  isBinding: PropTypes.bool,
+  inputMetaData: PropTypes.object,
+  onParameterInputValueChange: PropTypes.func,
+  vectorGeneratorSource: PropTypes.object,
+  setVectorGeneratorSource: PropTypes.func,
+  setInputMetaData: PropTypes.func,
+  deleteDataBinding: PropTypes.func,
+  modelInput: PropTypes.object,
+  handleShowHideVectorGenerator: PropTypes.func,
+  onRemoveParameterInput: PropTypes.func,
+  isFormDirty: PropTypes.bool,
+  updateAllInputsValidations: PropTypes.func,
+  paramterType: PropTypes.string,
+  setIsFormDirty: PropTypes.func,
+  setInFoucusParam: PropTypes.func,
+  inFoucusParam: PropTypes.object,
 };
 
-InputParameterValue.defaultProps = {
-  executionStatusFlag: false,
-  isProjectArchived: false,
-  isViewerRole: false,
-};
 export default React.memo(InputParameterValue);

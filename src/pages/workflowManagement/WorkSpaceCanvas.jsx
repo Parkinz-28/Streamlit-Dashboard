@@ -18,16 +18,17 @@ import {
     AGGREGATOR,
     INTEGRATOR,
     GRIDSTAR_APP_INSIGHTS, 
-    TSE_TASK_IDS,
-    ID
+    ID,
+    TSE_CONTROL_PANEL
 } from "@core/constants";
 import { useAppInsightsContext } from '@microsoft/applicationinsights-react-js';
 import { HvLoading } from "@hitachivantara/uikit-react-core";
-import useStyles from "./style/styles";
+import styles from "./style/styles";
 import OutdatedCanvasPopup from '@components/outdatedCanvasPopup/OutdatedCanvasPopup';
 import OutdatedContextUpdate from '@components/outdatedContextUpdate/OutdatedContextUpdate';
 import useControlPermissionService from '@core/controls/useControlPermissionService';
 import { AccessData } from '@core/controlAccessIds';
+import useCanvasLocked from '@customHooks/useCanvasLocked';
 
 const WorkSpaceCanvas = (props) => {
     const ableLock = false;
@@ -42,7 +43,7 @@ const WorkSpaceCanvas = (props) => {
 
     const {
         reactFlowWrapper,
-        addTextNode,
+        onPaneClick,
         nodes,
         edges,
         onEdgesChange,
@@ -52,7 +53,7 @@ const WorkSpaceCanvas = (props) => {
         edgeTypes,
         proOptions,
         addText,
-        setAddText,
+        onAddTextButtonClick,
         openDrawer,
         setOpenDrawer,
         handleOpenDrawer,
@@ -73,90 +74,61 @@ const WorkSpaceCanvas = (props) => {
         setFontSize,
         onPanMovement,
         openTextNode,
-        headerChangeHandler,
-        setStudy,
         setSelection,
-        setIndex,
         useCloseIfOutsideWindow,
         contextNode,
         paneContextHandler,
-        deleteNodeConfirmation,
-        setDeleteNodeConfirmation,
-        deletNodeConfirmation,
-        deleteNodeConfirmationClose,
-        handleConfirmationModal,
-        isDirty,
-        displayConfirmationPopup,
         setShowPaneContext,
-        setClicked,
-        setContextEvent,
         isAggregatorPanelOpen,
-        closAggregatorPanel,
-        reactFlowInstance,
         propsisProjectArchived,
         isPublished,
-        studyFlag,
-        setStudyFlag,
-        setStudyId,
         studyId,
         selectedStudies,
-        initialClickedData,
         searchParams,
         selectedNode,
         workspaceloading,
         onDiscardChangesAndRefreshClick,
-        displaySuccessSnackBar,
-        isAggregatorPanelDirty,
         taskNodeTypes,
-        isViewerRole,
         dropDownOpen,
         setDropDownOpen,
         setDropDownOpenHeader,
         dropDownOpenHeader,
         tagStationToNodes,
         openOutdatedContextPopup,
-        closeContextPopup,
         onSelectionContextMenu,
         allSelectedNodes,
         singleNodeSelectionRubberband,
-        isContextOutdated,
-        isWorkspaceOutdated,
         onNodeDragStop,
-        selectedNodeDetails,
-        redirectToHome,
         onNodeDragStart,
         onSelectionDragStart,
-        onSelectionDragStop
+        onSelectionDragStop,
+        updatedAt,
+        getWorkspaceDetailsApi,
+        preparingForAnyCalculation
     } = useWorkSpaceCanvas(props);
-
-    const classes = useStyles();
+    const classes = styles;
     const wrapperRef = useRef(null);
     useCloseIfOutsideWindow(wrapperRef);
     const panOnDrag = [1, 2];
-    const outdatedPopup = useSelector((store) => store.workSpaceSaveInfo.outdatedPopup);
-    const outdatedPopupStatus = useSelector((store) => store.workSpaceSaveInfo.outdatedPopupStatus);
+    const outdatedPopup = useSelector((store) => store.workspaceStore.outdatedPopup);
     const drawerButton = useSelector((store) => store.workSpaceSaveInfo.drawerButton);
-    const isCanvasLocked = useSelector(store => store.workspaceStore.isCanvasLocked);
+    const { isCanvasLocked } = useCanvasLocked();
     const { getControlPermission } = useControlPermissionService();
     const hasAccessPermission = getControlPermission(AccessData.canvasAccess.accessId);
 
     const displayControlPanel = () => {
         const expandDescription = searchParams.get(ID);
         switch (true) {
-            case TSE_TASK_IDS.includes(selectedNode?.data?.taskId): 
-            return (<TSEControlPanelView
-                    handleConfirmationModal={handleConfirmationModal}
-                />)
+            case selectedNode?.data?.additional_configuration?.ControlPanelType === TSE_CONTROL_PANEL: 
+                return <TSEControlPanelView />;
             case (selectedNode?.type === taskNodeTypes.aggregator || selectedNode?.type === taskNodeTypes.integrator) && expandDescription !== null:
-                return (
-                    <GatorTaskControlPanelView
-                        handleConfirmationModal={handleConfirmationModal}
-                    />
-                );
+                return <GatorTaskControlPanelView key={selectedNode?.id} />;
             case expandDescription !== null:
                 return (
                     <ComputingTaskControlPanelView
-                        handleConfirmationModal={handleConfirmationModal}
+                        key={selectedNode?.id}
+                        updatedTime = {updatedAt}
+                        studyId={studyId}
                     />
                 );
             default:
@@ -164,7 +136,7 @@ const WorkSpaceCanvas = (props) => {
         }
     };
     return (
-        <>
+        <ReactFlowProvider>
             {workspaceloading ? (
                 <HvLoading className={classes.loaderContainerPostion} />
             ) : (
@@ -172,46 +144,31 @@ const WorkSpaceCanvas = (props) => {
                     <div
                         className={classes.visible}
                         tabIndex={0}
-                        ref={reactFlowWrapper}
                     >
                             <WorkspaceHeaderView
-                                setClicked={setClicked}
                                 setShowPaneContext={setShowPaneContext}
-                                isDirty={isDirty || (isAggregatorPanelDirty && !outdatedPopup)}
-                                setIsDirty={() => { }}
-                                studyFlag={studyFlag}
-                                setStudyFlag={setStudyFlag}
-                                setStudy={setStudy}
-                                headerChangeHandler={headerChangeHandler}
-                                setStudyId={setStudyId}
                                 studyId={studyId}
                                 selectedStudies={selectedStudies}
                                 setOpenDrawer={setOpenDrawer}
                                 setSelection={setSelection}
-                                setIndex={setIndex}
                                 isProjectArchived={propsisProjectArchived}
-                                initialClickedData={initialClickedData}
-                                closAggregatorPanel={closAggregatorPanel}
-                                isAggregatorPanelOpen={isAggregatorPanelOpen}
                                 dropDownOpen={dropDownOpenHeader}
                                 setDropDownOpen={setDropDownOpenHeader}
-                                onHomeClick={redirectToHome}
+                                getWorkspaceDetailsApi={getWorkspaceDetailsApi}
                             />
-                        <ReactFlowProvider>
                             
-                        <div className={classes.wrapperStyle}>
+                        <div className={classes.wrapperStyle} ref={reactFlowWrapper}>
 
                                 <div
                                     className={`${classes.flowStyle} ${isAggregatorPanelOpen ? classes.aggregatorOpened : ""
                                         }`}
                                 >
                                     <ReactFlow
+                                        className={preparingForAnyCalculation && classes.cursorWait}
                                         onNodeClick={(event, node) => {
-                                            if((node?.data?.id !== selectedNodeDetails?.nodeDetails?.data?.id)){
-                                                openControlPanelClick(event, node);
-                                            }
+                                            !preparingForAnyCalculation && openControlPanelClick(event, node);
                                         }}
-                                        onPaneClick={addTextNode}
+                                        onPaneClick={onPaneClick}
                                         nodes={nodes}
                                         edges={edges}
                                         nodeTypes={nodeTypes}
@@ -226,14 +183,11 @@ const WorkSpaceCanvas = (props) => {
                                         onNodeDragStart={onNodeDragStart}
                                         onDrop={onDrop}
                                         onNodeContextMenu={(event, node) => {
-                                            if (isDirty || isAggregatorPanelDirty && !outdatedPopup) {
-                                                setContextEvent(event);
-                                            }
                                             if (
                                                 node?.data?.taskType !== AGGREGATOR[1] ||
                                                 node?.data?.taskType !== INTEGRATOR[1]
                                             ) {
-                                                if(!isViewerRole){
+                                                if(!isCanvasLocked && !preparingForAnyCalculation){
                                                   contextHandler(event, node);
                                                 }
                                             }
@@ -243,7 +197,7 @@ const WorkSpaceCanvas = (props) => {
                                         onNodeDoubleClick={(event, node) => openTextNode(event, node)}
                                         onPaneContextMenu={paneContextHandler}
                                         deleteKeyCode={null}
-                                        nodesDraggable={hasAccessPermission && !isPublished && !isCanvasLocked && !outdatedPopup}
+                                        nodesDraggable={hasAccessPermission && !isCanvasLocked && !isPanelOpen}
                                         snapToGrid={true}
                                         snapGrid={[20, 20]}
                                         panOnScroll={true}
@@ -264,22 +218,21 @@ const WorkSpaceCanvas = (props) => {
                                                     className={isPanelOpen ? classes.controlPosition : ""}
                                                     position={isPanelOpen ? "top-right" : "bottom-right"}
                                                 />
-                                                {hasAccessPermission && !propsisProjectArchived && !isPublished && !isViewerRole && !isWorkspaceOutdated && (
+                                                {hasAccessPermission && !propsisProjectArchived && !isPublished && !isCanvasLocked && (
                                                     <>
                                                     <Fab
                                                         onClick={handleOpenDrawer}
-                                                        className={classes.fabStyle}
+                                                        className={`${classes.fabStyle} ${openDrawer && classes.drawerOnClicked}`}
                                                         disabled = {drawerButton}
                                                         id = "open-node-drawer"
                                                     >
-                                                        <img alt='textIcon' src={openDrawer && ICONS.OPENSELECTIONAREA || ICONS.COMPUTINGTASK} draggable={false}/>
+                                                        <div><img alt='drawerIcon' src={openDrawer && ICONS.OPENSELECTIONAREA || ICONS.COMPUTINGTASK}  draggable={false}/></div>
                                                     </Fab>
                                                 <Fab
                                                     ref={wrapperRef}
                                                     disabled={addText}
                                                     onClick={() => {
-                                                        setAddText(!addText);
-                                                        displayConfirmationPopup();
+                                                        onAddTextButtonClick(!addText);
                                                     }}
                                                     id= "open-text-drawer"
                                                     className={classes.flowTxtBtnStyle}
@@ -296,7 +249,6 @@ const WorkSpaceCanvas = (props) => {
                                 {hasAccessPermission && openDrawer && (
                                     <WorkspaceDrawer
                                         reactFlowWrapper={reactFlowWrapper}
-                                        setClicked={setClicked}
                                         setOpenDrawer={setOpenDrawer}
                                         studyId={studyId}
                                         nodes={nodes}
@@ -305,10 +257,9 @@ const WorkSpaceCanvas = (props) => {
                                     />
                                 )}
                             </div>
-                        </ReactFlowProvider>
                         {isPanelOpen && displayControlPanel()}
                         {/* Node and Canvas context menu */}
-                        {!propsisProjectArchived && !isPublished && openContext && !isViewerRole && (
+                        {!isCanvasLocked && openContext && (
                             <ContextMenu
                                 position={position}
                                 openContext={openContext}
@@ -320,13 +271,7 @@ const WorkSpaceCanvas = (props) => {
                                 setAnchorEl={setAnchorEl}
                                 setFontSize={setFontSize}
                                 contextNode={contextNode}
-                                setDeleteNodeConfirmation={setDeleteNodeConfirmation}
-                                deleteNodeConfirmation={deleteNodeConfirmation}
-                                deletNodeConfirmation={deletNodeConfirmation}
-                                deleteNodeConfirmationClose={deleteNodeConfirmationClose}
                                 useCloseIfOutsideWindow={useCloseIfOutsideWindow}
-                                reactFlowInstance={reactFlowInstance}
-                                displaySuccessSnackBar={displaySuccessSnackBar}
                                 dropDownOpen={dropDownOpen}
                                 setDropDownOpen={setDropDownOpen}
                                 tagStationToNodes={tagStationToNodes}
@@ -337,22 +282,19 @@ const WorkSpaceCanvas = (props) => {
                     </div>
                 </div>
             )}
-            {outdatedPopup && outdatedPopupStatus &&
+            {outdatedPopup &&
                 <OutdatedCanvasPopup
-                    open={outdatedPopup && outdatedPopupStatus}
+                    open={outdatedPopup }
                     onDiscardClick = {onDiscardChangesAndRefreshClick}
                 />
             }
             
             {
-                openOutdatedContextPopup && isContextOutdated && (
-                    <OutdatedContextUpdate
-                    openOutdatedContextPopup={openOutdatedContextPopup}
-                    closeOutdatedContextPopup={closeContextPopup}
-                    />
+                openOutdatedContextPopup && (
+                    <OutdatedContextUpdate />
                 )
             }
-        </>
+        </ReactFlowProvider>
     );
 };
 
@@ -369,13 +311,6 @@ WorkSpaceCanvas.propTypes = {
     anchorEl: PropTypes.oneOfType([PropTypes.object, PropTypes.bool]),
     contextNode: PropTypes.object,
     paneContextHandler: PropTypes.func,
-    setDeleteNodeConfirmation: PropTypes.func,
-    deleteNodeConfirmation: PropTypes.bool,
-    deletNodeConfirmation: PropTypes.func,
-    deleteNodeConfirmationClose: PropTypes.func,
-};
-WorkSpaceCanvas.defaultProps = {
-    ableLock: true,
 };
 
 export default React.memo(WorkSpaceCanvas);

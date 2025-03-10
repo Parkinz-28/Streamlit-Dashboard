@@ -1,5 +1,4 @@
 import React, { useRef } from "react";
-import { makeStyles } from "@mui/styles";
 import {
   HvDropDownMenu,
   HvListContainer,
@@ -12,6 +11,7 @@ import {
   Delete,
   FontSize,
   Doc,
+  Play
 } from "@hitachivantara/uikit-react-icons";
 import Popper from "@mui/material/Popper";
 import { useTranslation } from "react-i18next";
@@ -31,10 +31,14 @@ import {
   NO_TAG,
   MULTI_SELECTION,
   DELETE_MULTIPLE_TASK,
-  COPY_NODES
+  COPY_NODES,
+  CALCULATE,
+  RECALCULATE,
 } from "@core/constants";
 import useControlPermissionService from "@core/controls/useControlPermissionService";
 import { AccessData } from "@core/controlAccessIds";
+import { css } from "@emotion/css";
+import { taskExecutionStatus } from "@core/enums";
 
 const ContextMenu = (props) => {
   const {
@@ -55,58 +59,74 @@ const ContextMenu = (props) => {
     setDropDownOpen,
     allSelectedNodes
   } = props;
+  const { t } = useTranslation();
   const { autoSaveCanvasTextNode } = useAutoSave();
+  const currentState = useSelector((state) => state.workspaceStore.nodeStatusObject);
 
-  const useStyles = makeStyles((theme) => ({
-    dropdown: {
-      "& .HvIconBase-s": {
-        display: "none",
-      },
-      "& .HvDropDownMenu-container": {
+  const calculateContextOptions = (id) => {
+    const isArresterNode = !!props.contextNode?.data?.additional_configuration?.arresterConfiguration
+    let status = currentState[id] ?? props.contextNode?.data?.current_status ?? props.contextNode?.data?.default_status
+    if (props?.contextNode?.data?.additional_configuration?.isNonCalculatableTask) return []
+    if (((status === taskExecutionStatus.Success || status === taskExecutionStatus.Failed)) && !isArresterNode  ) return [{ label: t("ControlPanel.Recalculate"), id: RECALCULATE, icon: <Play /> }]
+    if (status === taskExecutionStatus.New || status === taskExecutionStatus.Draft) return [{ label: t("Global.Calculate"), id: CALCULATE, icon: <Play /> }]
+    if (status === taskExecutionStatus.Initiated || status === taskExecutionStatus.Queued || status === taskExecutionStatus.Calculating) return [{ label: t("Global.Calculate"), id: CALCULATE, icon: <Play />, disabled: true }]
+    return []
+  }
+
+  const styles = {
+    dropdown: css({
+      "& .HvBaseDropdown-inputExtensionOpen": {
         visibility: "hidden",
-      }
-    },
-    disableRightClick:{
+      },
+    }),
+    disableRightClick:css({
       /* Added CSS to hide the right click option on canvas */
       "& .HvBaseDropdown-inputExtensionOpen":{
         height:'0px'
       },
       "& .HvBaseDropdown-anchor":{
        width:'0px'
-      }
-    },
-    baseContainer: {
+      },
+      "& .HvButton-root": {
+        visibility: "hidden",
+      },
+    }),
+    baseContainer: css({
       "& .HvPanel-root": {
         minWidth:"200px",
         borderRadius:"4px"
-      }
-    },
-    fontSizeSmall: {
+      },
+      "& .HvBaseDropdown-inputExtensionOpen": {
+        visibility: "hidden",
+      },    
+      zIndex: "1"
+    }),
+    fontSizeSmall: css({
         fontSize: "12px",
         lineHeight: "18px",
-    },
-    fontSizeMid: {
+    }),
+    fontSizeMid: css({
         fontSize: "18px",
         lineHeight: "26px",
         paddingTop:"7px"
-    },
-    fontSizeBig: {
+    }),
+    fontSizeBig: css({
         fontSize: "32px",
         lineHeight: "42px"
-    },
-    stationTagFont: {
+    }),
+    stationTagFont: css({
       fontFamily: "Open Sans",
       fontSize: "12px",
       fontWeight: "400",
       letterSpacing: " 0.36px",
       textAlign: "left",
       display: "flex"
-    },
-    stationTooltip:{
+    }),
+    stationTooltip:css({
       width:150, 
       overflow:"hidden"
-    },
-    contextSubmenuStyle:{
+    }),
+    contextSubmenuStyle:css({
       maxWidth: "300px",
       left: "25px",
       bottom: "20px",
@@ -117,23 +137,25 @@ const ContextMenu = (props) => {
       "& .HvListItem-root":{
         height:contextNode?.type === NODE_TASK ? "30px" : contextNode?.type === NODE_TEXT ? "40px" : "30px",
       }
-    },
+    }),
 
-    borderBottomList:{
+    borderBottomList:css({
       "& li:nth-child(1)": {
-        borderBottom: `1px solid ${theme.hv.palette.atmosphere.atmo3}`,
-      }
-    },
-    hidden: {
+        display:"flex",
+      },
+      "& li:nth-child(2)": {
+        display: (calculateContextOptions(props?.contextNode?.data?.id ?? -1)).length && "flex",
+      },
+    }),
+    hidden: css({
       display: "none"
-    },
-    textMargin:{
+    }),
+    textMargin:css({
       marginRight:"4px"
-    }
-  }));
+    })
+  };
 
-  const classes = useStyles();
-  const { t } = useTranslation();
+  const classes = styles;
   const wrapperRef = useRef(null);
   const element = document.getElementById("dropMenu");
 
@@ -146,9 +168,9 @@ const ContextMenu = (props) => {
   let nodeDataList = [];
   let sortedStations = []
   const fontSizes = [
-    { fontSize: BIG,text:t("Big") },
-    { fontSize: MID,text:t("Medium") },
-    { fontSize: SMALL,text:t("Small") }
+    { fontSize: BIG,text:t("ContextMenu.Big") },
+    { fontSize: MID,text:t("ContextMenu.Medium") },
+    { fontSize: SMALL,text:t("ContextMenu.Small") }
   ] 
 
   const noTagObject = {
@@ -173,23 +195,24 @@ const ContextMenu = (props) => {
   const isMultiSelection = contextNode && contextNode?.type === MULTI_SELECTION
   if (isTextNode) {  
     nodeDataList = [
-      { label: t("FontSize"), id: 2, showNavIcon: true, icon: <FontSize /> },
-      { label: t("Copy"), id: 1, icon: <Duplicate /> },
+      { label: t("ContextMenu.FontSize"), id: 2, showNavIcon: true, icon: <FontSize /> },
+      { label: t("ContextMenu.Copy"), id: 1, icon: <Duplicate /> },
       {
-        label: t("Delete"),
+        label: t("Global.Delete"),
         id: 3,
-        icon: <Delete color={["acce3", "acce1"]} />,
+        icon: <Delete color={["brand", "secondary"]} />,
       },
     ];
   } else if (isNodeTask) {
 
     nodeDataList = [
-      { label:t("StationTagging"), id: STATION_SELECTION, showNavIcon: true },
-      { label: t("Copy"), id: COPY_NODE, icon: <Duplicate /> },
+      ...(calculateContextOptions(props?.contextNode?.data?.id ?? -1)),
+      { label:t("ContextMenu.StationTagging"), id: STATION_SELECTION, showNavIcon: true },
+      { label: t("ContextMenu.Copy"), id: COPY_NODE, icon: <Duplicate /> },
       {
-        label: t("Delete"),
+        label: t("Global.Delete"),
         id: 6,
-        icon: <Delete color={["acce3", "acce1"]} />,
+        icon: <Delete color={["brand", "secondary"]} />,
       },
     ];
   }
@@ -199,12 +222,12 @@ const ContextMenu = (props) => {
 
   else if(isMultiSelection){
     nodeDataList = [
-      { label:t("StationTagging"), id: MULTI_SELECTION, showNavIcon: true},
-      { label: t("Copy"), id: COPY_NODES, icon: <Duplicate /> },
+      { label:t("ContextMenu.StationTagging"), id: MULTI_SELECTION, showNavIcon: true},
+      { label: t("ContextMenu.Copy"), id: COPY_NODES, icon: <Duplicate /> },
       {
-        label: t("Delete"),
+        label: t("Global.Delete"),
         id: DELETE_MULTIPLE_TASK,
-        icon: <Delete color={["acce3", "acce1"]} />,
+        icon: <Delete color={["brand", "secondary"]} />,
       },
     ];
   }
@@ -276,12 +299,16 @@ const ContextMenu = (props) => {
       <div
         className={classes.disableRightClick}
         ref={wrapperRef}
+        onContextMenu={(e) => {e.preventDefault();}}
+        role="menu"
+        aria-label="Context Menu"
+        aria-hidden={openContext ? "false" : "true"}
+        tabIndex={0}
         style={{
           left: `${position?.x - 20}px`,
           top: `${position?.y - 40}px`,
           position: "absolute",
           display:openContext ? "": "none"
-
         }}
       >
       {hasAccessPermission && dropDownOpen && <HvDropDownMenu
@@ -294,12 +321,12 @@ const ContextMenu = (props) => {
           keepOpened={true}
           classes={{ 
             baseContainer: classes.baseContainer,
-            root: rootClass 
+            menuList: rootClass 
           }}          
           dataList={nodeDataList}
           onContainerCreation={() => {}}
           onToggle={(e, s) => {
-            if (e?.target.id === "" && e?.target.tagName === t("Div")) {
+            if (e?.target.id === "" && e?.target.tagName === t("ContextMenu.Div")) {
               setDropDownOpen(false);
             }
             setAnchorEl(false);

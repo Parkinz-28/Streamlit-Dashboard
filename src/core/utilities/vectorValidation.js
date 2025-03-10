@@ -19,7 +19,7 @@ export function isVectorSizeValid(value,excludeScalars=true) {
       break;
     case vectorType.ONLYROWS:
       let currentRowLength = getLength(';', value);
-      if (totalRows === 0) {
+      if (totalRows <= 1) {
         totalRows = currentRowLength;
       } else if (shouldExcludeScalars(currentRowLength,excludeScalars) && checkRowSize(currentRowLength)) {
         return true;
@@ -27,7 +27,7 @@ export function isVectorSizeValid(value,excludeScalars=true) {
       break;
     case vectorType.ONLYCOLUMNS:
       let currentColLength = getLength(',', value);
-      if (totalColumns === 0) {
+      if (totalColumns <=1 ) {
         totalColumns = currentColLength;
       } else if (shouldExcludeScalars(currentColLength,excludeScalars) && checkColSize(currentColLength)) {
         return true
@@ -72,7 +72,6 @@ function isRowColumnSizeValid(input,excludeScalars) {
   });
   return isError;
 }
-
 export function resetRowsandColumns() {
   totalColumns = 0;
   totalRows = 0;
@@ -83,12 +82,12 @@ const getLength = (splitter, comparewith) => {
   return result?.length || 0;
 }
 const checkRowSize = (currentRowLength) => {
-  if (currentRowLength !== totalRows) {
+  if (currentRowLength !== totalRows ) { 
     return true;
   }
 }
 const checkColSize = (currentColLength) => {
-  if (currentColLength !== totalColumns) {
+  if (currentColLength !== totalColumns ) {
     return true;
   }
 }

@@ -5,39 +5,40 @@ import {
   HvDialogContent,
   HvDialogActions,
   HvButton,
+  theme
 } from "@hitachivantara/uikit-react-core";
 import { Save } from "@hitachivantara/uikit-react-icons";
 import { useTranslation } from "react-i18next";
-import { makeStyles } from "@mui/styles";
 
 import useDuplicateProjectDialog from "./useDuplicateProjectDialog";
+import { css } from '@emotion/css';
 
-const useStyles = makeStyles((theme) => ({
-  papperStyle: {
-    backgroundColor: theme.hv.palette.atmosphere.atmo6,
+const styles = {
+  papperStyle: css({
     "& .HvDialog-paper": {
       maxWidth: 429,
       maxHeight: 207,
+      borderRadius: 4
     },
-  },
-  dialogStyles: {
-    display: "flex",
-  },
-  clearDataStyles: {
-    backgroundColor: theme.hv.palette.atmosphere.atmo7,
-    color: theme.hv.palette.accent.acce1,
-  },
-  dialogContentStyles: {
+    "& .HvDialog-closeButton": {
+      display: "none"  
+    },
+  }),
+  clearDataStyles: css({
+    backgroundColor: theme.colors.atmo2,
+    color: theme.colors.secondary,
+  }),
+  dialogContentStyles: css({
     paddingLeft: 55,
     paddingRight: 55,
-  },
-}));
+  }),
+};
 
 const DuplicateProjectDialogView = (props) => {
   const { t } = useTranslation();
   const { handleClose, handleDuplicateProjectClick, isDisabled } =
     useDuplicateProjectDialog(props);
-  const classes = useStyles();
+  const classes = styles;
   return (
     <HvDialog
       open={props.confirmationMsg}
@@ -47,39 +48,36 @@ const DuplicateProjectDialogView = (props) => {
       className={classes.papperStyle}
       id="duplicateProject-dialog"
     >
-      <HvDialogTitle id="alert-dialog-title">
-        <div id="dialog-info" className={classes.dialogStyles}>
-          <Save />
-          {t("DuplicateConfirmationHeader")}
-        </div>
+      <HvDialogTitle id="alert-dialog-title" customIcon={<Save />}>
+        {t("Projects.DuplicateConfirmationHeader")}
       </HvDialogTitle>
-      <HvDialogContent className={classes.dialogContentStyles}>
-        {t("DuplicateConfirmationMsg")}
+      <HvDialogContent id="alert-dialog-message" className={classes.dialogContentStyles}>
+        {t("Projects.DuplicateConfirmationMsg")}
       </HvDialogContent>
       <HvDialogActions>
-        <HvButton id="cancel-dialog" onClick={handleClose} category="ghost">
-          {t("Cancel")}
+        <HvButton id="cancel-dialog" onClick={handleClose} variant="secondaryGhost">
+          {t("Buttons.Cancel")}
         </HvButton>
         <HvButton
-          disabled= {isDisabled}
+          disabled={isDisabled}
           onClick={() => {
             handleDuplicateProjectClick(false);
           }}
-          category="ghost"
+          variant="secondaryGhost"
           className={classes.clearDataStyles}
           id="clearData-button"
         >
-          {t("ClearData")}
+          {t("Projects.ClearData")}
         </HvButton>
         <HvButton
-          disabled= {isDisabled}
+          disabled={isDisabled}
           onClick={() => {
             handleDuplicateProjectClick(true);
           }}
           autoFocus
           id="keepData-button"
         >
-          {t("KeepData")}
+          {t("Projects.KeepData")}
         </HvButton>
       </HvDialogActions>
     </HvDialog>
@@ -87,7 +85,5 @@ const DuplicateProjectDialogView = (props) => {
 };
 
 DuplicateProjectDialogView.propTypes = {};
-
-DuplicateProjectDialogView.defaultProps = {};
 
 export default React.memo(DuplicateProjectDialogView);

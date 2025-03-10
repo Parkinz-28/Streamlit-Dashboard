@@ -1,4 +1,4 @@
-import { NULL_BINDING, ARCHIVED, FLOAT } from "@core/constants";
+import { NULL_BINDING, FLOAT } from "@core/constants";
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { postFormulaEvaluationRequest } from "@core/services/executionService/formulaEvaluationRequest";
@@ -25,9 +25,6 @@ const useFormulasWindow = (props) => {
 
   const gatorData = useSelector((state) => state.gatorStore?.gatorRenderData);
   const gatorDataValues = useSelector((state) => state.gatorStore?.gatorDataValues);
-  const isProjectArchived = useSelector((state) => state.workspaceStore.selectedProject?.projectStatus === ARCHIVED);
-  const isPublished = useSelector((state) => state.workspaceStore.isPublished);
-  const outdatedPopup = useSelector((store) => store.workSpaceSaveInfo.outdatedPopup);
   const [addClicked, setAddClicked] = useState(false);
 
   useEffect(() => {
@@ -66,7 +63,7 @@ const useFormulasWindow = (props) => {
 
   const cancelClickHandler = () => {
     if (isFormulaWindowDirty) {
-      displayDefaultConfirmation({ message: "DirtyWarningMsg", onSubmitCallBackFn:() => { closeFormulaDialog();} })
+      displayDefaultConfirmation({ message: "Global.DirtyWarningMsg", onSubmitCallBackFn:() => { closeFormulaDialog();} })
     } else {
       closeFormulaDialog();
     }
@@ -98,15 +95,11 @@ const useFormulasWindow = (props) => {
         errors: null,
       },
     ]);
-    resetParameterValues();
   };
 
   const addParameterClickHandler = () => {
-    const resettingAllExpressionValue = expressionList.map((expression) => {
-      return { ...expression, expressionValue: null, error: null }
-    })
     setExpressionList([
-      ...resettingAllExpressionValue,
+      ...expressionList,
       {
         id: (expressionList[expressionList?.length - 1]?.id || 0) + 1,
         expressionName: null,
@@ -131,17 +124,18 @@ const useFormulasWindow = (props) => {
   };
 
   const validateAllVariables = () => {
-    let errorsArray = [];
-    variablesList.forEach((variable, index) => {
-      const errorMessage = validateVariableName(variable?.name ?? "", index, variablesList, [], []);
-      errorsArray.push(errorMessage === "" ? null : errorMessage)
-    })
-    const updatedList = variablesList.map((variable, index) => {
-        return { ...variable, errors : errorsArray[index]}
-    });
-    setVariablesList([...updatedList]);
-    setSelectedIndex(-1);
-  }
+  let errorsArray = [];
+  variablesList.forEach((variable, index) => {
+    const errorMessage = validateVariableName(variable?.name ?? "", index, variablesList, [], []);
+    errorsArray.push(errorMessage === "" ? null : errorMessage);
+  });
+  const updatedList = variablesList.map((variable, index) => {
+    return { ...variable, errors: errorsArray[index] };
+  });
+  setVariablesList([...updatedList]);
+  setSelectedIndex(-1);
+  return errorsArray.every(error => error === null);
+};
 
   const checkNoError = (value) => {
     return value?.error === null || value?.error === NULL_BINDING
@@ -200,6 +194,11 @@ const useFormulasWindow = (props) => {
     return removingErrors;
   }
   const formulaEvaluation = (insertBtnClick) => {
+    const isValid = validateAllVariables();
+                           
+    if (!isValid) {
+      return;                                 // check validation errors
+    }
     const payload = {
       alias: returnAliasesData(aliasesList),
       variables: returnVariablesData(variablesList),
@@ -212,7 +211,6 @@ const useFormulasWindow = (props) => {
           .then((res) => {
             const keysToUpdate = [];
             let keyNameArray = []
-            validateAllVariables();
             let updatedList = updatedListData(res?.data?.success); 
             updatedList.forEach((value) => {
               keyNameArray.push(value?.expressionName?.split('.').pop())
@@ -255,20 +253,15 @@ const useFormulasWindow = (props) => {
     evaluateClickHandler,
     insetValuesClickHandler,
     dropDownOptions,
-    setDropDownOptions,
     showValidationIcons,
     resetIconDisplay,
     resetParameterValues,
     aliasesList,
     setAliasesList,
     validateAllVariables,
-    closeFormulaDialog,
     isFormulaWindowDirty,
-    isProjectArchived,
-    isPublished,
     selectedIndex,
     setSelectedIndex,
-    outdatedPopup,
     addClicked,
     setAddClicked
   };

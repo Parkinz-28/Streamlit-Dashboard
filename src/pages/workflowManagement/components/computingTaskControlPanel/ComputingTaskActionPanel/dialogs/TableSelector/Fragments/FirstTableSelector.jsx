@@ -1,20 +1,16 @@
 import React from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
-import { makeStyles } from "@mui/styles";
-import { Favorite, Info } from "@hitachivantara/uikit-react-icons";
 import {
   HvTypography,
   HvWarningText,
-  HvTooltip,
-  HvOverflowTooltip
+  HvOverflowTooltip,
+  theme
 } from "@hitachivantara/uikit-react-core";
 
 import {
   CONFIG_TYPE,
   NAME,
-  SYMMETRICAL_ASYMMETRICAL_ARRESTER,
-  DISABLED_ARRESTORS,
   EMPTY_VAL,
   BINDING_ICON_ARRESTER_GROUP_KEY,
   FLOAT,
@@ -22,38 +18,37 @@ import {
 } from "@core/constants";
 import { ICONS } from "@assets/icons/icons";
 import { defaultAppStyles } from "@core/themes/defaultAppStyles";
-import { replaceNulltoItalic, getParsedValues } from "@core/utilities/dataModelUtilities";
+import { getParsedValues } from "@core/utilities/dataModelUtilities";
 import DataBindingView from "@components/dataModel/dataBinding/DataBindingView";
 import EditDataBindingPopup from "@components/dataModel/dataBinding/EditDataBindingPopup";
-import { resolveAlias } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
+import metaDataService from "@core/utilities/metaDataService";
 import { setIsDirtyArresterTable } from "@pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
 import useArresterTable from "../useArresterTable";
 import PropTypes from "prop-types";
 import { HvButtonWrapper, HvInputWrapper, HvDropdownWrapper } from "@core/controls/Wrappers";
 import { AccessData, AccessType } from "@core/controlAccessIds";
 import useControlPermissionService from "@core/controls/useControlPermissionService";
+import { css } from "@emotion/css";
+import BoundIcon from "@components/boundIcon/BoundIcon";
 
-const useStyles = makeStyles((theme) => ({
-  autoBindContainer: {
+const styles = {
+  autoBindContainer: css({
     display: "flex",
     justifyContent: "end",
-  },
-  autoBindButton: {
+  }),
+  autoBindButton: css({
     margin: "5px 8px 0px 10px",
-    border: `1px solid ${theme.hv.palette.accent.acce1}`,
+    border: `1px solid ${theme.colors.secondary}`,
     width: "117px"
-  },
-  IconStyle: {
-    margin: "0px 5px",
-  },
-  displayFirstTable: {
+  }),
+  displayFirstTable: css({
     display: "flex",
     flexDirection: "column",
     width: "100%",
     height: 440,
     marginBottom: 10,
-  },
-  displayItems: {
+  }),
+  displayItems: css({
     display: "flex",
     flexDirection: "row",
     alignItems: "center",
@@ -65,46 +60,46 @@ const useStyles = makeStyles((theme) => ({
         visibility: "visible",
       },
     },
-  },
-  displayName: {
-    "& .HvTypography-normalText": {
+  }),
+  displayName: css({
+    "& .HvTypography-body": {
       marginLeft: 10,
     },
-  },
-  rightBase: {
+  }),
+  rightBase: css({
     width: "55%",
     height: 34,
-  },
-  rightBaseBorder: {
+  }),
+  rightBaseBorder: css({
     display: "flex",
     flexDirection: "row",
     alignItems: "center",
-    border: `1px solid ${theme.hv.palette.atmosphere.atmo3}`,
+    border: `1px solid ${theme.colors.atmo3}`,
     borderRadius: 2,
     "&[data-error='true']": {
-      border: `1px solid ${theme.hv.palette.semantic.sema4}`,
+      border: `1px solid ${theme.colors.negative}`,
     },
-  },
-  leftBase: {
+  }),
+  leftBase: css({
     display: "flex",
     flexDirection: "row",
     alignItems: "center",
     marginLeft: 3,
     width: 200,
     height: 32,
-  },
-  input: {
+  }),
+  input: css({
     display: "flex",
     flexDirection: "row",
     width: "100%",
     height: 33,
-  },
-  inputStyle: {
+  }),
+  inputStyle: css({
     width: "100%",
     justifyContent: "flex-end",
     marginLeft: 0,
     padding: "2px 7px",
-    color: `${theme.hv.palette.accent.acce1}`,
+    color: theme.colors.secondary,
     "& .HvBaseInput-inputRootFocused": {
       boxShadow: "none",
     },
@@ -120,50 +115,51 @@ const useStyles = makeStyles((theme) => ({
     "& .HvBaseInput-root": {
       "& .HvBaseInput-inputRoot": {
         height: 26,
+        border: "none", // override during upgrade need to remove after complete
       },
     },
-  },
-  displayOnHover: {
+  }),
+  displayOnHover: css({
     cursor: "pointer",
     visibility: "hidden",
     display: "flex",
     flexDirection: "row",
     alignItems: "center",
-  },
-  guiUnitStyle: {
+  }),
+  guiUnitStyle: css({
     padding: 2,
     height: 21,
     marginRight: 6,
-  },
-  dropDownStyle: {
+  }),
+  dropDownStyle: css({
     "& .HvBaseDropdown-header": {
       border: "none",
       height: "32px",
     },
-  },
-  singleDropDownStyle: {
+  }),
+  singleDropDownStyle: css({
     "& .HvBaseDropdown-header": {
       border: "none",
       height: "32px",
     },
-  },
-  valueWithoutUnitStyle: {
+  }),
+  valueWithoutUnitStyle: css({
     display: "flex",
     flexDirection: "row",
     width: "100%",
     height: 32,
-  },
-  warningStyle: {
-    marginLeft: 245,
+  }),
+  warningStyle: css({
+    marginLeft: "45%",
     "& .HvWarningText-topBorder": {
       borderTop: 0,
       margin: 0,
     },
-  },
-  opacityClass: {
+  }),
+  opacityClass: css({
     opacity: "0.5",
-  },
-  bindingBtnStyle: {
+  }),
+  bindingBtnStyle: css({
     textDecoration: "none",
     height: 33,
     width: 33,
@@ -174,39 +170,39 @@ const useStyles = makeStyles((theme) => ({
     flexWrap: "wrap",
     fontSize: "small",
     flex: "auto",
-    background: theme.hv.palette.semantic.sema7,
-  },
-  bindingTextStyles: {
+    background: theme.colors.neutral_20,
+  }),
+  bindingTextStyles: css({
     width: "100%",
-    background: theme.hv.palette.semantic.sema7,
+    background: theme.colors.neutral_20,
     height: "33px",
     textDecoration: "none",
     fontSize: "small",
-    textAlign: "right",
+    textAlign: "-webkit-right",
     paddingTop: "8px",
     paddingRight: "12px"
-  },
-  bindingFontStyle: {
+  }),
+  bindingFontStyle: css({
     fontWeight: "bold",
-    color: theme.hv.palette.atmosphere.atmo5,
-    textAlign: "right",
+    color: theme.colors.secondary_60,
+    textAlign: "-webkit-right",
     paddingRight: 15
-  },
-  bindingInput: {
+  }),
+  bindingInput: css({
     display: "flex",
     flexDirection: "row",
     width: "180px",
     height: 32,
-  },
-  disabledBinding: {
+  }),
+  disabledBinding: css({
     opacity: "0.4",
-  },
-}));
+  }),
+};
 
 const FirstTableSelector = (props) => {
   const { t } = useTranslation();
-  const appStyles = defaultAppStyles();
-  const styling = useStyles();
+  const appStyles = defaultAppStyles;
+  const styling = styles;
   const dispatch = useDispatch();
 
   const isPublished = useSelector((state) => state.workspaceStore.isPublished);
@@ -216,37 +212,48 @@ const FirstTableSelector = (props) => {
   const {  setSourceNodeId,
     sourceNodeId, displayEdit, parameters, updateValuetoJSON, openDataBindingPopup, bindingIconClickHandler, unitValue,
     setUnitValue, sourceNodeName, setSourceNodeName, bindingItemData,
-    setBindingItemData, isViewerRole,
-    setOpenDataBindingPopup, boundDataCallBack, resolveBoundedPath, handleBindingRightClick, anchorEl, label, taskId,
-    setAnchorEl, onEditBindingHandler, onDeleteBindingHandler, handleBindingNavigation, tempInputMetaData, initArresterInputData, autoBindClickHandler, isArchivedOrPublished } = useArresterTable(props);
+    setBindingItemData, setOpenDataBindingPopup, boundDataCallBack, handleBindingRightClick, anchorEl, label,
+    setAnchorEl, onEditBindingHandler, onDeleteBindingHandler, handleBindingNavigation, tempInputMetaData, initArresterInputData, autoBindClickHandler, isCanvasLocked, additionalConfiguration ,arresterTaskDetails } = useArresterTable(props);
   const isElligibleForBinding = (groupKey) => {
     return BINDING_ICON_ARRESTER_GROUP_KEY.includes(groupKey);
   };
-
+  const { resolve } = metaDataService(tempInputMetaData);
   const renderDisabledBinding = (item) => {
    return isElligibleForBinding(item?.groupKey) ? (
      <HvButtonWrapper {...AccessData.arresterTableAccess} accessType={AccessType.enablement} 
-       andAccess={DISABLED_ARRESTORS.includes(props?.taskID)}
-       category="ghost"
+       andAccess={arresterTaskDetails?.disableGeneralInputBinding}
+       variant="secondaryGhost"
        icon
        onClick={() => bindingIconClickHandler(item)}
        className={
-         DISABLED_ARRESTORS.includes(props?.taskID)
+        arresterTaskDetails?.disableGeneralInputBinding
            ? styling.disabledBinding
            : ""
        }
        focusVisibleClassName={appStyles.bindingButtonShadowStyles}
      >
-       {!isViewerRole && <img alt="" src={ICONS.BIND} />}
+       {!isCanvasLocked && <img alt="" src={ICONS.BIND} />}
      </HvButtonWrapper>
    ) : null;
   }
+
+  const displayLabel = (key) => {
+    const value = resolve(initArresterInputData?.[key]?.value);
+    const isNullValue = value === EMPTY_VAL || value === null;
+    const emptyValueStyle = isNullValue ? styling.bindingFontStyle : "";
+    return (<div className={styling.input}>
+      <HvTypography variant="link" className={`${styling.bindingTextStyles} ${emptyValueStyle}`}>
+        <HvOverflowTooltip data={isNullValue ? EMPTY_VAL : value} />
+      </HvTypography>
+    </div>)
+  }
+
     return (
     <div className={styling.displayFirstTable}>
       <div className={styling.autoBindContainer}>
         <HvButtonWrapper {...AccessData.arresterTableAccess} accessType={AccessType.enablement} andAccess={isPublished}
           id="autobind-btn"
-          variant="secondary"
+          variant="secondarySubtle"
           className={styling.autoBindButton}
           onClick={() => {
             autoBindClickHandler();
@@ -257,24 +264,19 @@ const FirstTableSelector = (props) => {
               src={
                 ICONS.AUTOBIND
               }
-              className={styling.IconStyle}
             />
           }
         >
-          {t("AutoBind")}
+          {t("ControlPanel.AutoBind")}
         </HvButtonWrapper>
       </div>
       {parameters && parameters?.map((item, index) => (
         <>
           <div className={styling.displayItems}>
             <div className={styling.leftBase}>
-              <HvTypography id={`${item.displayName}-label`} className={styling.displayName}>
+              <HvTypography data-automation-tag = {"generalInputs-displayName"} className={styling.displayName}>
                 {item.displayName}
               </HvTypography>
-              <div style={{ visibility: "hidden" }}>
-                <Favorite iconSize="S" style={{ margin: 2 }} />
-                <Info iconSize="S" style={{ margin: 2 }} />
-              </div>
             </div>
             <div className={styling.rightBase}>
               <div
@@ -284,7 +286,7 @@ const FirstTableSelector = (props) => {
                 }
               >
                 {item?.value?.ui_type === DROPDOWN && item.groupKey === CONFIG_TYPE &&
-                      SYMMETRICAL_ASYMMETRICAL_ARRESTER.includes(props?.taskID) ? (
+                      additionalConfiguration ? (
                 <div className={styling.valueWithoutUnitStyle}>
                   <HvInputWrapper {...AccessData.arresterTableAccess} accessType={AccessType.readOnly}
                     andAccess={(isPublished)|| item.groupKey === CONFIG_TYPE}
@@ -299,7 +301,7 @@ const FirstTableSelector = (props) => {
                 item?.value?.ui_type === DROPDOWN && (
                   <HvDropdownWrapper {...AccessData.arresterTableAccess} accessType={AccessType.readOnly}
                     andAccess={isPublished}
-                    id="arresterTypeId"
+                    id={`${item.groupKey}-label`}
                     className={styling.singleDropDownStyle}
                     singleSelectionToggle={false}
                     value={initArresterInputData?.[item?.groupKey]?.value}
@@ -329,42 +331,25 @@ const FirstTableSelector = (props) => {
                   isElligibleForBinding(item?.groupKey) && initArresterInputData?.[item?.groupKey]?.isBinding ?
 
                     (
-                      <HvTooltip
-                        className={`${styling.bindingBtnStyle}`}
-                        title={
-                          <HvTypography dangerouslySetInnerHTML={{ __html: (replaceNulltoItalic(resolveBoundedPath(initArresterInputData?.[item?.groupKey]?.value))) }} />
-                        }
+                      <HvTypography
+                        variant="link"
+                        className={styling.bindingBtnStyle}
+                        onContextMenu={(evt) => {
+                          hasAccessPermission && handleBindingRightClick(evt, initArresterInputData, item);
+                        }}
+                        onClick={() => {
+                          handleBindingNavigation(initArresterInputData?.[item?.groupKey]?.value);
+                        }}
                       >
-                        <HvTypography
-                          variant="link"
-                          onContextMenu={(evt) => {
-                            hasAccessPermission && handleBindingRightClick(evt, initArresterInputData, item);
-                          }}
-                          onClick={() => {
-                            handleBindingNavigation(initArresterInputData?.[item?.groupKey]?.value);
-                          }}
-                        >
-                          <img alt="binded-value" src={ICONS.AMPERSAND} />
-                        </HvTypography>
-                      </HvTooltip>
+                        <BoundIcon value={initArresterInputData?.[item?.groupKey]?.value} inputMetadata={tempInputMetaData} />
+                      </HvTypography>
                     )
                     : renderDisabledBinding (item)
                 }
                 {
                   isElligibleForBinding(item?.groupKey) && initArresterInputData?.[item?.groupKey]?.isBinding ?
                     (
-                      <div
-                        className={styling.input}
-                      >
-                        <HvTypography
-                          variant="link"
-                          className={`${styling.bindingTextStyles} ${resolveAlias(initArresterInputData?.[item?.groupKey]?.value, tempInputMetaData?.aliases) === EMPTY_VAL || resolveAlias(initArresterInputData?.[item.groupKey]?.value, tempInputMetaData?.aliases) === null ? styling.bindingFontStyle : ""}`}
-                        >
-                          <HvOverflowTooltip
-                            data={resolveAlias(initArresterInputData?.[item?.groupKey]?.value, tempInputMetaData?.aliases) === 'null' || resolveAlias(initArresterInputData?.[item?.groupKey]?.value, tempInputMetaData?.aliases) === null ? EMPTY_VAL : resolveAlias(initArresterInputData?.[item?.groupKey]?.value, tempInputMetaData?.aliases)}
-                          />
-                        </HvTypography>
-                      </div>
+                     displayLabel(item?.groupKey)
                     )
                     :
                     item?.value?.ui_type === "Textbox" &&
@@ -377,6 +362,7 @@ const FirstTableSelector = (props) => {
                         }
                       >
                         <HvInputWrapper {...AccessData.arresterTableAccess} accessType={AccessType.readOnly}
+                          id={`${item.groupKey}-inputbox`}
                           andAccess={isPublished || item?.groupKey === NAME}
                           type="text"
                           className={styling.inputStyle}
@@ -413,7 +399,7 @@ const FirstTableSelector = (props) => {
             </div>
           </div>
           <>
-            {!isArchivedOrPublished && !isViewerRole && item?.errors && item?.errors.length > 0 && (
+            {!isCanvasLocked && item?.errors && item?.errors.length > 0 && (
               <div
                 className={styling.warningStyle}
                 data-length={item?.errors[0].length}
@@ -441,7 +427,6 @@ const FirstTableSelector = (props) => {
           title={bindingItemData?.groupKey}
           isAggregator={false}
           taskLabel={label}
-          targetTaskId={taskId}
           boundDataCallBack={boundDataCallBack}
           aliasesData={tempInputMetaData}
           isFirstTableSelector={true}

@@ -5,12 +5,11 @@ import { useTranslation } from "react-i18next";
 import {
   CIRCULAR_CONNECTION,
   EMPTY_VAL,
-  ALIAS_END,
-  ALIAS_START,
   VALUE,
   EMPTY_VALUE,
   NAME_SCHEMA,
-  BEFORE_UNLOAD
+  BEFORE_UNLOAD,
+  CONTEXT_CLICKED_FLAG,
 } from "@core/constants";
 import { convertBindingValueToString } from "@core/utilities/misc";
 import useSnackBarService from "@core/utilities/useSnackBarService";
@@ -20,6 +19,8 @@ import {
 } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
 import { setAggregatorPanelDirty } from "@pages/workflowManagement/components/gatorTaskControlPanel/store/gatorSlice";
 import useConfirmationService from "@core/utilities/useConfirmationService";
+import { extractAliasName, wrapAlias } from "@core/utilities/metaDataUtilities";
+import { requestAction } from "@core/utilities/blockableActions/blockableActionsService";
 
 const useFormulaVariable = (props) => {
   const { displayDefaultConfirmation } = useConfirmationService();
@@ -36,7 +37,7 @@ const useFormulaVariable = (props) => {
   const [anchorEl, setAnchorEl] = useState(null);
   const [displayEdit, setDisplayEdit] = useState(true);
 
-  const {label, taskId, nodeId} = useSelector((state) => {
+  const {label} = useSelector((state) => {
     const nodeDetails = state.workspaceStore.canvas.selectedNode.nodeDetails;
     return {
       label: nodeDetails?.data?.label,
@@ -45,11 +46,7 @@ const useFormulaVariable = (props) => {
     };
   });
   const workSpaceNodes = useSelector((state) => state.workspaceStore.canvas.workSpace.Nodes);
-  const workSpaceId = useSelector((state) => state.workspaceStore.canvas.workSpace.workspaceId);
-  const isPublished = useSelector((state) => state.workspaceStore.isPublished);
-  const isAggregatorDirty = useSelector((state) => state.gatorStore?.IsAggreInputDirty);
 
-  const availableNodesForBinding = workSpaceNodes?.filter((e) => e?.id !== nodeId);
 
   useEffect(() => {
     if (props.isFormulaWindowDirty) {
@@ -62,7 +59,7 @@ const useFormulaVariable = (props) => {
 
   // function to check for dirty and display popup when user tries to refresh page
   const handleLeavePage = (e) => {
-  let confirmationMessage = t("WorkspaceDirtyWarningMsg");
+  let confirmationMessage = t("Global.WorkspaceDirtyWarningMsg");
   e.returnValue = confirmationMessage;
   return confirmationMessage;
   };
@@ -80,9 +77,8 @@ const useFormulaVariable = (props) => {
       }
       return variable;
     });
-    props.setVariablesList([...updatedList]);
+    props.setVariablesList([...updatedList]);    
     props.resetIconDisplay();
-    props.resetParameterValues();
   };
 
   const updateAliasesList = (aliasesData, deleteKey = false) => {
@@ -93,20 +89,14 @@ const useFormulaVariable = (props) => {
       });
     } else {
       const aliasesObject = props.aliasesList;
-      const aliasesKey = props.variableDetails?.value
-        ?.toString()
-        ?.replace(ALIAS_START, EMPTY_VALUE)
-        ?.replace(ALIAS_END, EMPTY_VALUE);
+      const aliasesKey = extractAliasName(props.variableDetails?.value);
       delete aliasesObject?.[aliasesKey];
       props.setAliasesList({ ...aliasesObject });
     }
   };
 
   const bindedObject = (value) => {
-    const updatedKey = value
-      ?.toString()
-      ?.replace(ALIAS_START, EMPTY_VALUE)
-      ?.replace(ALIAS_END, EMPTY_VALUE);
+    const updatedKey = extractAliasName(value);
     return props.aliasesList[updatedKey];
   };
 
@@ -155,7 +145,7 @@ const useFormulaVariable = (props) => {
     name
   ) => {
     if (isNaN(sourceParamValue) && (sourceParamValue !== EMPTY_VAL || sourceParamValue?.includes(",") || sourceParamValue?.includes(";"))) {
-      displayErrorSnackBar(t("BindingDataTypeErrorMsg"));
+      displayErrorSnackBar(t("SnackBar.BindingDataTypeErrorMsg"));
       setButtonLoader(false);
       return;
     }
@@ -176,7 +166,7 @@ const useFormulaVariable = (props) => {
         );
         updateAliasesList(newAliasesData, false);
         updateValue(
-          `${ALIAS_START}${newAliasesData.newKey}${ALIAS_END}`,
+          wrapAlias(newAliasesData.newKey),
           props.index,
           VALUE,
           true
@@ -244,17 +234,21 @@ const useFormulaVariable = (props) => {
     dispatch(setAggregatorPanelDirty(false));
   };
   const handleBindNavigation = () => {
+    sessionStorage.removeItem(CONTEXT_CLICKED_FLAG)
     const aliaseData = bindedObject(props.variableDetails?.value);
     let isSourceNodeUndefined = isSourceNodeAvailable(
       aliaseData?.sourceNodeId,
       workSpaceNodes
     );
-    if (isAggregatorDirty || props.isFormulaWindowDirty) {
-      displayDefaultConfirmation({ message: "NavigationWarningMsg", onSubmitCallBackFn:() => { closingFormulaPopup();} })
-    } else if (isSourceNodeUndefined) {
-      displayErrorSnackBar(t("SourceIsMissingErrorMsg"));
+    if (isSourceNodeUndefined) {
+     return displayErrorSnackBar(t("SnackBar.SourceIsMissingErrorMsg"));
+    }
+    if (props.isFormulaWindowDirty) {
+      displayDefaultConfirmation({ message: "Global.NavigationWarningMsg", onSubmitCallBackFn:() => { closingFormulaPopup();} })
     } else {
-      closingFormulaPopup();
+      requestAction(() => {
+        closingFormulaPopup();
+      });
     }
   };
 
@@ -270,9 +264,7 @@ const useFormulaVariable = (props) => {
     sourceNodeName,
     setSourceNodeName,
     bindingPopupVisibility,
-    label, taskId,
-    availableNodesForBinding,
-    workSpaceId,
+    label,
     boundDataCallBack,
     removeVariableCLickHandler,
     updateVariableName,
@@ -287,8 +279,7 @@ const useFormulaVariable = (props) => {
     displayEdit,
     handleBindNavigation,
     isFormulaBinding,
-    setIsFormulaBinding,
-    isPublished
+    setIsFormulaBinding
   };
 };
 

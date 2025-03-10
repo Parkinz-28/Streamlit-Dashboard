@@ -3,13 +3,15 @@ import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
 import { useSearchParams } from "react-router-dom";
 
-import { CIRCULAR_CONNECTION, EMPTY_VAL, SOURCENODEID, ID} from "@core/constants";
-import { convertBindingValueToString } from "@core/utilities/misc";
+import { CIRCULAR_CONNECTION, EMPTY_VAL, SOURCENODEID, CONTEXT_CLICKED_FLAG } from "@core/constants";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { getParameterByName } from "@core/utilities/dataModelUtilities";
-import { resolveParamValues, addBindingToMetaData, getAliasesData, resolveAliases, isSourceNodeAvailable } from '../vectorGeneratorUtil';
+import { addBindingToMetaData, getAliasesData, isSourceNodeAvailable } from '../vectorGeneratorUtil';
 import useConfirmationService from "@core/utilities/useConfirmationService";
 import { setSelectedNodeDetails } from "@pages/workflowManagement/components/store/workspaceSlice";
+import { wrapAlias, extractAliasName } from "@core/utilities/metaDataUtilities";
+import metaDataService from "@core/utilities/metaDataService";
+import { requestAction } from "@core/utilities/blockableActions/blockableActionsService";
 
 const useBinding = (props) => {
     const { displayDefaultConfirmation } = useConfirmationService();
@@ -24,13 +26,11 @@ const useBinding = (props) => {
     const [sourceNodeId, setSourceNodeId] = useState("");
     const [bindingItemData, setBindingItemData] = useState(null);
     const [anchorEl, setAnchorEl] = useState(null);
-    const [boundedPath, setBoundedPath] = useState({});
     const vectorGeneratorSource = props.vectorGeneratorSource;
     const inputMetaData = props.inputMetaData;
     const setInputMetaData = props.setInputMetaData;
-    const [searchParams, setSearchParams] = useSearchParams();
-    const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
-    const {label, taskId} = useSelector((state) => {
+    const [, setSearchParams] = useSearchParams(); //NOSONAR
+    const {label} = useSelector((state) => {
         const nodeDetails = state.workspaceStore.canvas.selectedNode?.nodeDetails;
         return {
           label: nodeDetails.data?.label,
@@ -38,11 +38,9 @@ const useBinding = (props) => {
         };
     });
     const dispatch = useDispatch();
-    const isDirty = useSelector((state) => state.workspaceStore.canvas?.selectedNode?.Input.IsInputDirty)
+    const { resolve } = metaDataService(inputMetaData);
     const getNodes = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.reactFlowInstance?.getNodes);
-    const currentWorkSpaceId = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.workSpaceId);
-    const taskInstanceId = searchParams?.get(ID);
-    const availableNodesForBinding = getNodes()?.filter((e) => e?.id !== taskInstanceId);
+    const inputMetaDataDetails = useSelector((store) => store.workspaceStore.canvas.selectedNode?.InputMetadata);
     const onDataBindingIconClick = (evt, parameterName, index) => {
         resetBindingData();
         setDataBindingPopup(true)
@@ -54,9 +52,16 @@ const useBinding = (props) => {
         displayErrorSnackBar(errorMessage)
     }
 
+    const removeBinding = (value, inputMetaData) => {
+        const aliasKey = extractAliasName(value);
+        if (inputMetaData?.aliases?.[aliasKey]) {
+            delete inputMetaData?.aliases[aliasKey];
+        }
+    }
+
     const boundDataCallBack = (path, sourceParamValue, sourceParamUnitValue, sourceNodeId,  origin, setButtonLoader, name = "") => {
-        if (isNaN(sourceParamValue) && sourceParamValue !== EMPTY_VAL) {
-            displayErrorToast(t("BindingDataTypeErrorMsg"));
+        if ((isNaN(sourceParamValue) && sourceParamValue !== EMPTY_VAL )&& (sourceParamValue?.includes(",") || sourceParamValue?.includes(";")))  {
+            displayErrorToast(t("SnackBar.BindingDataTypeErrorMsg"));
             setButtonLoader(false);
             return;
         }
@@ -65,12 +70,14 @@ const useBinding = (props) => {
             setButtonLoader(false);
             if (checkCircular === "false" || checkCircular === null) {
                 props.setIsFormDirty(true);
-                let resolvedparamValues = resolveParamValues(vectorGeneratorSource[selectedParameterName]?.values, inputMetaData?.aliases)
+                const parameterValues = vectorGeneratorSource[selectedParameterName]?.values;
+                removeBinding(parameterValues[selectedIndex],inputMetaDataDetails);
+                let resolvedparamValues = resolve(parameterValues)
                 resolvedparamValues[selectedIndex] = sourceParamValue;
               
-                const bindingKey = addBindingToMetaData(inputMetaData, setInputMetaData, path, sourceNodeId, sourceParamValue, sourceParamUnitValue, selectedParameterName, "", origin, name)
+                const bindingKey = addBindingToMetaData(inputMetaDataDetails, setInputMetaData, path, sourceNodeId, sourceParamValue, sourceParamUnitValue, selectedParameterName, "", origin, name)
                 const selectedTaskArray = vectorGeneratorSource[selectedParameterName];
-                selectedTaskArray.values[selectedIndex] = `[[${bindingKey}]]`
+                selectedTaskArray.values[selectedIndex] =  wrapAlias(bindingKey)
                 props.setVectorGeneratorSource((prevState) => {
                     return { ...prevState, [selectedParameterName]: selectedTaskArray }
                 })
@@ -83,9 +90,9 @@ const useBinding = (props) => {
     };
 
     const closingBindingPopup = (parameterValue) => {
-        const aliaseData = getAliasesData(parameterValue, props.inputMetaData);
+        const sourceNodeId = resolve(parameterValue, { resolveKey: SOURCENODEID })
         const result = getNodes()?.find((data) => {
-            return data?.id == aliaseData?.sourceNodeId;
+            return data?.id == sourceNodeId;
         });
         props.handleShowHideVectorGenerator(false)
         props.setIsFormDirty(false);
@@ -93,38 +100,27 @@ const useBinding = (props) => {
         setSearchParams({ expand: result?.data?.label.toLowerCase(), id: result?.data?.id });
     }
 
-    const boundedVectorValue = (parameterValue) => {
-        const aliaseData = getAliasesData(parameterValue, props.inputMetaData);
-        const result = getNodes()?.find((data) => {
-            return data?.id == aliaseData?.sourceNodeId;
-        });
-        const value = convertBindingValueToString(aliaseData?.sourceValue);
-        return `${result?.data?.label}.${(aliaseData?.name)?aliaseData?.name:aliaseData?.path}(${value} ${aliaseData?.sourceValue === EMPTY_VAL ? "" : aliaseData?.sourceUnit})`
-    }
-
     const handleBindNavigation = (e, parameterValue, index) => {
+        sessionStorage.removeItem(CONTEXT_CLICKED_FLAG)
         let nodes = getNodes();
-        let sourceNodeId = resolveAliases(parameterValue, props.inputMetaData, SOURCENODEID);
+        let sourceNodeId = resolve(parameterValue, { resolveKey: SOURCENODEID });
         let isSourceNodeUndefined = isSourceNodeAvailable(sourceNodeId, nodes);
-        if (props.isFormDirty||isDirty) {
-            if (isSourceNodeUndefined) {
-               displayErrorSnackBar(t("SourceIsMissingErrorMsg"));
-            }else{
-               displayDefaultConfirmation({ message: "WorkspaceDirtyWarningMsg", onSubmitCallBackFn: () => { closingBindingPopup(parameterValue); }});
-            }
+        if (isSourceNodeUndefined) {
+            return displayErrorSnackBar(t("SnackBar.SourceIsMissingErrorMsg"));
+         }
+        if (props.isFormDirty) {
+            displayDefaultConfirmation({ message: "Global.WorkspaceDirtyWarningMsg", onSubmitCallBackFn: () => { closingBindingPopup(parameterValue); }});
         } else {
-            if (isSourceNodeUndefined) {
-                displayErrorSnackBar(t("SourceIsMissingErrorMsg"));
-            }else{
+            requestAction(() => {
                 closingBindingPopup(parameterValue);
-            }
+            });
         }
     }
 
     const handleBindingRightClick = (e, parameterName, index, parameterValue) => {
         e.preventDefault();
         let nodes = getNodes();
-        let sourceNodeId = resolveAliases(parameterValue, props.inputMetaData, SOURCENODEID);
+        let sourceNodeId = resolve(parameterValue, { resolveKey: SOURCENODEID });
         let isSourceNodeUndefined = isSourceNodeAvailable(sourceNodeId, nodes);
         if (isSourceNodeUndefined) {
             setDisplayEdit(false);
@@ -145,7 +141,6 @@ const useBinding = (props) => {
         setBindingItemData({ ...parameter, value: parameterValues })
         setSourceNodeName(result?.data?.label)
         setSourceNodeId(result?.data?.id)
-        setBoundedPath(parameterValues?.path)
         setUnitValue([])
     }
 
@@ -163,7 +158,6 @@ const useBinding = (props) => {
         setBindingItemData({})
         setSourceNodeName('')
         setSourceNodeId('')
-        setBoundedPath('')
         setUnitValue([])
         setSourceNodeId("")
     }
@@ -187,17 +181,11 @@ const useBinding = (props) => {
         handleBindNavigation,
         handleBindingRightClick,
         selectedIndex,
-        boundedPath,
         onEditBindingHandler,
         onDeleteBindingHandler,
-        boundedVectorValue,
         displayErrorToast,
-        availableNodesForBinding,
         displayEdit,
-        isViewerRole,
-        currentWorkSpaceId,
         label,
-        taskId
     };
 }
 

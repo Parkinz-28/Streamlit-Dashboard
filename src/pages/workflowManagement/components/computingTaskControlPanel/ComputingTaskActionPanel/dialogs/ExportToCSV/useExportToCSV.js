@@ -1,19 +1,19 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState,useMemo } from "react";
 import { useSelector } from "react-redux";
 import { useMsal } from "@azure/msal-react";
 import { useSearchParams } from 'react-router-dom';
-import { EXCLUDE_FROM_EXPORT, PARAMETER, ORIGINS, ID } from "@core/constants";
-import { getExportToCSV } from "@core/services/executionService/exportToCsvRequest";
+import { EXCLUDE_FROM_EXPORT, PARAMETER, ORIGINS, ID, CONTENT_TYPE, DOWNLOAD_TEXT, HIDDEN_TEXT } from "@core/constants";
+import { getExportCanvasToCSV } from "@core/services/executionService/exportToCsvRequest";
 import { getToken } from "@core/services/authService/authService";
 import { utilityServiceApiRequest } from "@core/services/authService/authConfig";
 import { getTimeandDate } from "@core/utilities/dateFormatUtilities";
+import metaDataService from "@core/utilities/metaDataService";
 
 
 const useExportToCSV = (props) => {
     const { instance } = useMsal();
     const [searchParams] = useSearchParams();
 
-    const [isDownloadDialogOpened, setIsDownloadDialogOpened] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
     const [inputData, setInputData] = useState([]);
     const [isSwitchClicked, setIsSwitchClicked] = useState(true);
@@ -21,6 +21,16 @@ const useExportToCSV = (props) => {
     const [isCheckAll, setIsCheckAll] = useState(true);
     const [isError, setIsError] = useState(false);
     const [checkboxChecked, setCheckboxChecked] = useState(true);
+    const inputJson = useSelector((state) => state.workspaceStore.canvas.selectedNode.Input.Input_jsonb);
+    const outputJson = useSelector((state) => state.workspaceStore.canvas.selectedNode.Output);
+    const [modelData,] = useState({input: inputJson, output: outputJson});
+    const additionalConfigurationDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.additional_configuration);
+    const inputMetadata = useSelector((state) => state.workspaceStore.canvas.selectedNode.InputMetadata);
+    const projectStage = useSelector((state) => state.workspaceStore?.selectedProject?.projectStage);
+    const projectName = useSelector(
+      (state) => state.workspaceStore.selectedProject?.projectName
+    );
+    const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
 
     const dataExport = (e, val) => {
         const modifiedObject = parameter?.map((group) => {
@@ -30,7 +40,7 @@ const useExportToCSV = (props) => {
                 modifiedGroup[key].type === PARAMETER &&
                 modifiedGroup[key].displayName === e.target.value &&
                 modifiedGroup[key].path === val?.path &&
-                modifiedGroup[key].order === val?.order && 
+                modifiedGroup[key].order === val?.order &&
                 modifiedGroup[key].source === val?.source
               ) {
                 modifiedGroup[key].checked = !modifiedGroup[key].checked;
@@ -45,7 +55,7 @@ const useExportToCSV = (props) => {
             Object.keys(modifiedGroup).forEach((key) => {
               if (
                 modifiedGroup[key].type === PARAMETER &&
-                modifiedGroup[key].displayName === e.target.value && 
+                modifiedGroup[key].displayName === e.target.value &&
                 modifiedGroup[key].path === val.path &&
                 modifiedGroup[key].order === val?.order &&
                 modifiedGroup[key].source === val?.source
@@ -59,6 +69,17 @@ const useExportToCSV = (props) => {
           checkAllCheckboxChecked(modifiedInputObject, modifiedObject);
           setIsError(false);
     };
+
+    // Resolve node aliases by using the input meta data and output groups
+    const resolvedInputData = useMemo(() => {
+      const { resolve } = metaDataService(inputMetadata);
+      return resolve(inputData);
+    }, [inputData, inputMetadata]);
+
+    const resolvedOutputData = useMemo(() => {
+      const { resolve } = metaDataService(inputMetadata);
+      return resolve(parameter);
+    }, [parameter, inputMetadata]);
 
     const workspaceId = useSelector((store) => store.workSpaceSaveInfo.workSpaceId);
     const {taskId, label} = useSelector((store) => {
@@ -148,12 +169,12 @@ const useExportToCSV = (props) => {
     }
 
     useEffect(() => {
-        let inputDataJson = displayInputOutputData(props.modelData.input, ORIGINS.input)
-        let outputData = displayInputOutputData(props.modelData.output, ORIGINS.output)
+        let inputDataJson = displayInputOutputData({...modelData.input}, ORIGINS.input)
+        let outputData = displayInputOutputData({...modelData.output}, ORIGINS.output)
         setParameter(outputData);
         setInputData(inputDataJson);
-    }, [props.modelData.input, props.modelData.output]);
-
+    }, [modelData]);
+ 
     const onDownloadCloseClick = () => {
         props.closeDialog();
     }
@@ -175,12 +196,13 @@ const useExportToCSV = (props) => {
     let outputObjectLength = getAllCheckedParams(parameter);
 
     const processObjectToArray = (modelData) => {
-        if (modelData !== undefined && modelData !== null) {
+       let tempModelData = JSON.parse(JSON.stringify(modelData));
+        if (tempModelData !== undefined && tempModelData !== null) {
           let output = [];
-          Object.entries(modelData).forEach((item) => {
+          Object.entries(tempModelData).forEach((item) => {
             const [key, value] = item;
             if (Object.keys(value).length) {
-              value.checked = true;
+              value['checked'] = true;
               value.pathName = key;
               output.push(value);
             }
@@ -208,42 +230,61 @@ const useExportToCSV = (props) => {
       };
 
     const onExportClick = () => {
-        let paramValues = getAllCheckedParams(parameter);
-        let inputParams = getAllCheckedParams(inputData);
-        if(paramValues.length === 0 && (isSwitchClicked && inputParams.length === 0)){
-            setIsError(true);
-            setIsLoading(false);
-        }else{
-            let payload = {
-                "workspaceId": workspaceId,
-                "taskInstanceId": parseInt(taskInstanceId),
-                "fileName": label,
-                "inputParamInfo": isSwitchClicked ? inputParams : [],
-                "paramInfo": paramValues
+      let paramValues = getAllCheckedParams(parameter);
+      let inputParams = getAllCheckedParams(inputData);
+      let inputParamFilter = [];
+      let outputParamFilter = [];
+      if (isSwitchClicked && inputParams.length !== 0) {
+        inputParamFilter = inputParams.map((item) => item.path)
+      }
+      if (paramValues.length !== 0 && !additionalConfigurationDetails?.isOutputPanelHidden) {
+        outputParamFilter = Object.values(paramValues).map((item) => item.path)
+      }
+      const updatedStageName = projectStage?.name;
+      if (outputParamFilter.length === 0 && inputParamFilter.length === 0) {
+        setIsError(true);
+        setIsLoading(false);
+      } else {
+        let payload = {
+          workspaceId: workspaceId,
+          projectName: projectName,
+          projectPhase: updatedStageName,
+          studyId: props.studyId,
+          version: workSpaceSliceInfo?.majorVersion?.toString(),
+          "taskInstanceInfo": [
+            {
+              "taskInstanceId": parseInt(taskInstanceId),
+              "taskInstanceName": label,
+              "taskId": taskId,
+              "inputParamFilter": inputParamFilter,
+              "outputParamFilter": outputParamFilter
             }
-            setIsLoading(true);
-            getToken(instance, utilityServiceApiRequest).then((data) => {
-                let token = data?.accessToken;
-                getExportToCSV(token, payload)
-                .then((response) => {
-                    if(response?.data){
-                        const blob = new Blob([response.data], { type: "text/csv;charset=utf-16le" });
-                        const link = document.createElement("a");
-                        const url = URL.createObjectURL(blob);
-                        link.setAttribute("href", url);
-                        link.setAttribute("download", `${label}_${getTimeandDate()}.csv`);
-                        link.style.visibility = "hidden";
-                        document.body.appendChild(link);
-                        link.click();
-                        document.body.removeChild(link);
-                        setIsLoading(false);
-                    }
-                }).catch((error) => {
-                    setIsError(true);
-                    setIsLoading(false);
-                });
-            });
+          ],
+          "gatorTaskInstanceInfo": []
         }
+        setIsLoading(true);
+        getToken(instance, utilityServiceApiRequest).then((data) => {
+          let token = data?.accessToken;
+          getExportCanvasToCSV(token, payload)
+            .then((response) => {
+              if (response?.data) {
+                const blob = new Blob([response.data], { type: CONTENT_TYPE });
+                const link = document.createElement("a");
+                const url = URL.createObjectURL(blob);
+                link.setAttribute("href", url);
+                link.setAttribute(DOWNLOAD_TEXT, `${label}_${getTimeandDate()}.xlsx`);
+                link.style.visibility = HIDDEN_TEXT;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                setIsLoading(false);
+              }
+            }).catch((error) => {
+              setIsError(true);
+              setIsLoading(false);
+            });
+        });
+      }
     }
 
     const handleSwitchClick = () => {  
@@ -260,12 +301,8 @@ const useExportToCSV = (props) => {
       groupLevelOutputCheckbox,
       groupLevelInputCheckbox,
       handleSelectAll,
-      parameter,
       isSwitchClicked,
       handleSwitchClick,
-      inputData,
-      isDownloadDialogOpened,
-      setIsDownloadDialogOpened,
       onDownloadCloseClick,
       dataExport,
       onExportClick,
@@ -273,7 +310,10 @@ const useExportToCSV = (props) => {
       isError,
       checkboxChecked,
       outputObjectLength,
-      taskId
+      taskId,
+      additionalConfigurationDetails,
+      resolvedInputData,
+      resolvedOutputData
     };
 }
 

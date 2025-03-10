@@ -1,32 +1,28 @@
-import { AC_DC_ARRESTOR_GROUP_IDS, Arrester_Table_First_Step, GENERAL_INPUTS } from '@core/constants'
+import { Arrester_Table_First_Step, GENERAL_INPUTS } from '@core/constants'
 import React, { useState } from 'react';
-import useStyles from './styles';
+import styles from './styles';
 import { useDispatch, useSelector } from 'react-redux';
-import { useTranslation } from 'react-i18next';
-import { HvButton, HvOverflowTooltip, HvTypography } from '@hitachivantara/uikit-react-core';
-import { ICONS } from '@assets/icons/icons';
+import { HvOverflowTooltip, HvTypography, theme } from '@hitachivantara/uikit-react-core';
 import { defaultAppStyles } from '@core/themes/defaultAppStyles';
 import { setData, setToggleTableArresterWindow, setInitArresterInputData } from '@pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice';
 import ArresterTable from '@pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/ArresterTable';
-import { useSearchParams } from 'react-router-dom';
 import PropTypes from "prop-types";
+import { AccessData, AccessType } from '@core/controlAccessIds';
+import { HvButtonWrapper } from "@core/controls/Wrappers";
+import { Table } from '@hitachivantara/uikit-react-icons';
 
 const ArresterTextboxDisplay = (props) => {
   const {groupKey, parameterKey, readOnly} = props;
-  const {t} = useTranslation();
-  const appStyles = defaultAppStyles();
-  const styling = useStyles();
+  const appStyles = defaultAppStyles;
+  const styling = styles;
   const dispatch = useDispatch();
   const [openArrester,setOpenArrester] = useState();
-  
-  const studyResourceGroupId = useSelector((state) => state.workspaceStore.canvas.selectedNode?.nodeDetails?.data ?.study_resource_group_id);
-  const [searchParams, setSearchParams] = useSearchParams();
+  const isArresterTask = useSelector((state) => !!state.workspaceStore.canvas.selectedNode.additional_configuration?.arresterConfiguration); 
   const inputParamDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.Input.Input_jsonb);
   const inputMetaDataDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.InputMetadata);
   const initParameterData = useSelector((store) => store.workspaceStore.canvas.selectedNode.Input.initInputValues);
-
   const handleArresterBtnClick = (page) => {
-    if (page === t("Arrester_Table_First_Step")) {
+    if (page === Arrester_Table_First_Step) {
       dispatch(setInitArresterInputData(JSON.parse(JSON.stringify(initParameterData))));
       dispatch(setToggleTableArresterWindow(false));
     }
@@ -38,36 +34,35 @@ const ArresterTextboxDisplay = (props) => {
     setOpenArrester(false);
   };
 
-
   return (
     <div
       className={
-        !AC_DC_ARRESTOR_GROUP_IDS.includes(studyResourceGroupId)
-            ? styling.configTypeDropdownMCPCreep
-            : styling.textboxDropdownArrester
+        !isArresterTask
+          ? styling.configTypeDropdownMCPCreep
+          : styling.textboxDropdownArrester
       }
     >
-      {AC_DC_ARRESTOR_GROUP_IDS.includes(studyResourceGroupId) &&
-        <HvButton
+      {isArresterTask &&
+        <HvButtonWrapper {...AccessData.inputPanelAccess} accessType={AccessType.enablement}
           id={parameterKey + "-blueHighlightButton1"}
-          category="ghost" 
+          variant="primaryGhost" 
           focusVisibleClassName={appStyles.bindingButtonShadowStyles}
           className={`${ !readOnly
             ? styling.tableIconStyle : styling.readOnlyMode 
         }
           }`}
+          icon
           onClick={() => {
             handleArresterBtnClick(
                 Arrester_Table_First_Step
               )
           }}
-          startIcon={
-            groupKey === GENERAL_INPUTS &&
-            AC_DC_ARRESTOR_GROUP_IDS.includes(studyResourceGroupId) && (
-              <img alt="" src={ICONS.BLUEARRESTERTABLE}></img>
-            )
-          }
-        ></HvButton>
+        >{
+          groupKey === GENERAL_INPUTS &&
+          isArresterTask && (
+            <Table color={theme.colors.primary}/>
+          )
+        }</HvButtonWrapper>
     }
       <HvTypography
         id={parameterKey + "-dropdownArrester"}
@@ -82,8 +77,6 @@ const ArresterTextboxDisplay = (props) => {
       <ArresterTable
         showArresterTable={openArrester}
         handleArresterTableDialogPopup={handleArresterTableDialogPopup}
-        taskLabel={props?.taskLabel}
-        setSearchParams={setSearchParams}
       />
     )}
     </div>

@@ -6,44 +6,49 @@ import {
   HvDialogTitle,
   HvTypography,
   HvDialogContent,
+  theme,
 } from "@hitachivantara/uikit-react-core";
 import Divider from "@mui/material/Divider";
 import { Deploy } from "@hitachivantara/uikit-react-icons";
-import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
 import { Controller } from "react-hook-form";
 import usePublishDialog from "./usePublishDialog";
 import { HvTextAreaWrapper, HvSwitchWrapper, HvButtonWrapper } from '@core/controls/Wrappers';
 import { AccessData, AccessType } from '@core/controlAccessIds';
+import { css } from '@emotion/css';
 
-const useStyles = makeStyles((theme) => ({
-  dialogPopUp: {
+const styles = {
+  dialogPopUp: css({
     overflow: "hidden",
     "& .HvDialog-paper": {
       width: "700px",
     },
-  },
-  dialogActions: {
+  }),
+  closeButton: css({
+      "& .HvDialog-closeButton": {
+      display: "none",
+    },
+  }),
+  dialogActions: css({
     flex: "none !important",
     margin: "0 20px",
     padding: "20px 0",
     borderTop: "none",
-  },
-  dialogStyles: {
+  }),
+  dialogStyles: css({
     display: "flex",
     alignItems: "center",
     marginLeft: "-7px"
-  },
-  toggleStyle: {
+  }),
+  toggleStyle: css({
     display: "flex",
     alignItems: "center",
-    marginTop: "10px",
     paddingBottom: 12,
     "&.HvDialogContent-root": {
       paddingTop: 9,
     },
-  },
-  outputStatus:{
+  }),
+  outputStatus:css({
     display: "flex",
     alignItems: "center",
     marginTop: 10,
@@ -51,30 +56,18 @@ const useStyles = makeStyles((theme) => ({
     "&.HvDialogContent-root": {
       paddingTop: 9,
     },
-  },
-  outputStatusTextColor:{
-    color: theme.hv.palette.semantic.sema1,
+  }),
+  outputStatusTextColor:css({
+    color: theme.colors.positive,
     fontWeight: 600,
     fontSize: 10,
     textTransform: "uppercase"
-  },
-  outputToggle: {
+  }),
+  outputToggle: css({
     marginRight: "10px",
     display: "flex",
-  },
-  publishPreliminary: {
-    backgroundColor: theme.hv.palette.semantic.sema1,
-    "&:hover": {
-      backgroundColor: theme.hv.palette.semantic.sema1,
-    },
-    "&:active": {
-      backgroundColor: theme.hv.palette.semantic.sema1,
-    },
-    "&:focus": {
-      backgroundColor: theme.hv.palette.semantic.sema1,
-    },
-  },
-  textArea:{
+  }),
+  textArea:css({
     "& .HvBaseInput-inputRootFocused":{
       border:"none",
       outline:"none",
@@ -83,8 +76,8 @@ const useStyles = makeStyles((theme) => ({
     "& .HvBaseInput-readOnly .HvBaseInput-inputRootMultiline .HvBaseInput-input": {
       padding: 0
     }
-  }
-}));
+  })
+};
 
 const PublishDialogView = (props) => {
   const {
@@ -102,7 +95,7 @@ const PublishDialogView = (props) => {
     outputStatus,
     isEyeCanvasPublished
   } = usePublishDialog(props);
-  const styling = useStyles();
+  const styling = styles;
   const { t } = useTranslation();
 
   return (
@@ -110,7 +103,7 @@ const PublishDialogView = (props) => {
       disableBackdropClick
       id="publishDialog"
       open={props.openPublishDialog}
-      className={styling.dialogPopUp}
+      className={`${styling.dialogPopUp} ${!isPublished? styling.closeButton:""}`}
       onClose={onPublishCloseClick}
     >
       <form
@@ -118,27 +111,23 @@ const PublishDialogView = (props) => {
         mode="onBlur"
         autoComplete="off"
       >
-        <HvDialogTitle>
-          <div id={"publish-dialog"} className={styling.dialogStyles}>
-            <Deploy />
-            {!isPublished ? t("Publish") : t("Published")}
-          </div>
+        <HvDialogTitle className={styling.dialogStyles} customIcon ={<Deploy />}>
+          {!isPublished ? t("WorkSpace.Publish") : t("WorkSpace.Published")}
         </HvDialogTitle>
 
-        <Divider className={styling.divider}></Divider>
         <HvDialogContent>
           {!isPublished || (isEyeCanvasPublished === true) ?
             <div className={styling.toggleStyle}>
               <HvSwitchWrapper 
-                {...AccessData.resultSwitchToggel}
-                id={"result-switchToggel"}
+                accessId={AccessData.resultSwitchToggle.accessId}
+                id={"result-switchToggle"}
                 className={styling.outputToggle}
                 onChange={handleSwitch}
               />
-              <HvTypography id={"result-approved"}>{t("ResultApprove")}</HvTypography>
+              <HvTypography id={"result-approved"}>{t("WorkSpace.ResultApprove")}</HvTypography>
             </div> :
             <div className={styling.outputStatus}>
-              <HvTypography id={"output-status"} classes={{ root: styling.outputStatusTextColor }}>{t("Result") + " " + outputStatus}</HvTypography>
+              <HvTypography id={"output-status"} classes={{ root: styling.outputStatusTextColor }}>{t("Global.Result") + " " + outputStatus}</HvTypography>
             </div>
           }
           <Controller
@@ -147,17 +136,17 @@ const PublishDialogView = (props) => {
             render={({ field: { name } }) => (
               <HvTextAreaWrapper 
                 accessId= {AccessData.publishNotes.accessId} 
-                accessType = {AccessType.readOnly} 
-                andAccess= {isPublished && isEyeCanvasPublished !== true}
+                accessType= {AccessType.readOnly}
+                andAccess= {isPublished && !isEyeCanvasPublished}
                 hideCounter
                 blockMax
                 className={styling.textArea}
                 defaultValue={isEyeCanvasPublished === true ? '' : releasedNotes?.trim()}
                 onBlur={(e) => getReleaseNotes(e)}
-                label={t("ReleaseNotes")}
+                label={t("Global.ReleaseNotes")}
                 status={parseStatus(name)}
                 statusMessage={parseStatusMessage(name)}
-                placeholder={t("DescriptionAreaPlaceHolder")}
+                placeholder={t("Placeholders.DescriptionAreaPlaceHolder")}
                 rows={4}
                 id = "publish-notes"
               />
@@ -169,21 +158,21 @@ const PublishDialogView = (props) => {
           <HvDialogActions className={styling.dialogActions}>
             <HvButton
               id="cancel"
-              category="ghost"
+              variant="secondaryGhost"
               onClick={onPublishCloseClick}
             >
-              {t("Cancel")}
+              {t("Buttons.Cancel")}
             </HvButton>
-            <HvButtonWrapper {...AccessData.resultSwitchToggel}
+            <HvButtonWrapper    
+              accessId={AccessData.resultSwitchToggle.accessId}
               id="Submit"
               type="submit"
-              className={styling.publishPreliminary}
-              category="primary"
+              variant="positive"
             >
               <Deploy color={"atmo1"} />
               {!publishApproveToggle
-                ? t("PublishPreliminary")
-                : t("publishApproved")}
+                ? t("ControlPanel.PublishPreliminary")
+                : t("ControlPanel.publishApproved")}
             </HvButtonWrapper>
           </HvDialogActions>
           : ''

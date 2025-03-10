@@ -5,54 +5,62 @@ import {
   HvDatePicker,
   HvPanel,
   HvCheckBox,
-  HvStack
+  HvStack,
+  theme
 } from "@hitachivantara/uikit-react-core";
 import PropTypes from "prop-types";
 import { Close } from "@hitachivantara/uikit-react-icons";
-import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
 import {
   PROJECT_DATE,
   VISIBILITY
 } from "@core/constants";
 import useFilterDisplay from "./useFilterDisplay";
+import { css } from "@emotion/css";
 
 function FilterDisplayView(props) {
   const { t } = useTranslation();
-  const useStyles = makeStyles((theme) => ({
-    dropDownStyles: {
+  const styles = {
+    dropDownStyles: css({
       "& .HvBaseDropdown-header": {
         display: "flex",
-        border: `1px solid ${theme.hv.palette.accent.acce1}`,
+        border: `1px solid ${theme.colors.secondary}`,
+      },
+      "& .HvBaseDropdown-selection": {
+        padding: "0px 0px 0px 10px",
+      },
+      "& .HvTypography-body": {
+        color: theme.colors.secondary,
+      },
+      "& .HvBaseDropdown-arrowContainer":{
+        pointerEvents: "all",
+        position:"inherit",
+        top: 0,
+        right: 0,
+      },
+      paddingRight: "8px",
+    }),
+    dropDownTagStyles: css({
+      "& .HvBaseDropdown-header": {
+        display: "flex",
+        border: `1px solid ${theme.colors.secondary}`,
       },
       "& .HvBaseDropdown-selection": {
         padding: "0px 0px 0px 10px",
       },
       "& .HvTypography-placeholderText": {
-        color: theme.hv.palette.accent.acce1,
+        color: theme.colors.secondary,
       },
       paddingRight: "5px",
-    },
-    dropDownTagStyles: {
-      "& .HvBaseDropdown-header": {
-        display: "flex",
-        border: `1px solid ${theme.hv.palette.accent.acce1}`,
-      },
-      "& .HvBaseDropdown-selection": {
-        padding: "0px 0px 0px 10px",
-      },
-      "& .HvTypography-placeholderText": {
-        color: theme.hv.palette.accent.acce1,
-      },
-      paddingRight: "5px",
-    },
-    buttonsGroup: {
+    }),
+    buttonsGroup: css({
       display: "flex",
       gap: "10px",
       marginTop: "10px",
       justifyContent: "space-between",
-    },
-    datePicker: {
+      flexDirection: "row"
+    }),
+    datePicker: css({
       "& .HvBaseDropdown-selection": {
         padding: "0px 0px 0px 10px",
       },
@@ -88,28 +96,27 @@ function FilterDisplayView(props) {
       "& .HvComposedNavigation-navigationContainer": {
         padding: "0px 10px",
       },
-    },
-    tagList: {
+    }),
+    tagList: css({
       maxHeight: "250px",
       padding: "10px",
       width: "max-content",
-      position: "absolute",
-    },
-    contentGroup: {
+    }),
+    contentGroup: css({
       maxHeight: "170px",
       overflowY: "auto",
-    },
-    dateStyles: {
+    }),
+    dateStyles: css({
       backgroundColor: "white",
       padding: "10px",
-    },
-    visibilityButtonsGroup: {
+    }),
+    visibilityButtonsGroup: css({
       display: "flex",
       gap: "10px",
       marginTop: "20px",
-    },
-  }));
-  const containerStyles = useStyles();
+    }),
+  };
+  const containerStyles = styles;
   const {
     startDatePlaceHolder,
     endDatePlaceHolder,
@@ -135,7 +142,7 @@ function FilterDisplayView(props) {
           props?.data?.visibility?.length !== 0 &&
             props?.data?.visibility?.filter((val) => val?.selected === true).length > 0 && (
             <HvBaseDropdown
-              id={t("Visibility")}
+              id={t("Filters.Visibility")}
               placeholder={getPlaceholderData(props?.data?.visibility)}
               role="combobox"
               variableWidth
@@ -147,13 +154,14 @@ function FilterDisplayView(props) {
               }}
               className={containerStyles.dropDownStyles}
               adornment={
-                <Close iconSize="XS" onClick={() => onVisibilityCancelHandler()} />
+                <Close size="xs" onClick={() => onVisibilityCancelHandler()} />
               }
             >
               <HvPanel className={containerStyles.tagList}>
                 {visibilityData?.map((item) => (
                   <div key={item?.label}>
                     <HvCheckBox
+                      id={item?.label.toString().toLowerCase().replaceAll(" ", "-")}
                       key={item?.label}
                       label={item?.label}
                       checked={item?.selected}
@@ -163,11 +171,11 @@ function FilterDisplayView(props) {
                     /></div>))
                 }
                 <HvStack className={containerStyles.visibilityButtonsGroup}>
-                  <HvButton category="secondary" onClick={onVisibilityClearHandler}>
-                    {t("Clear")}
+                  <HvButton id="edit-filter-visibility-clear" variant="secondarySubtle" onClick={onVisibilityClearHandler}>
+                    {t("Buttons.Clear")}
                   </HvButton>
-                  <HvButton onClick={onVisibilityApplyHandler}>
-                    {t("ApplyFilter")}
+                  <HvButton id="edit-filter-visibility-apply" onClick={onVisibilityApplyHandler}>
+                    {t("Buttons.ApplyFilter")}
                   </HvButton>
                 </HvStack>
               </HvPanel>
@@ -180,7 +188,7 @@ function FilterDisplayView(props) {
           props.data.date.startDate !== null &&
           props.data.date.endDate !== null ? (
           <HvBaseDropdown
-            placeholder={`${t("DateFilter")} | ${formatData(
+            placeholder={`${t("Filters.DateFilter")} | ${formatData(
               props.data.date.startDate
             )} - ${formatData(props.data.date.endDate)}`}
             role="combobox"
@@ -193,39 +201,40 @@ function FilterDisplayView(props) {
             }}
             className={containerStyles.dropDownStyles}
             adornment={
-              <Close iconSize="XS" onClick={() => onDateCancelHandler()} />
+              <Close size="xs" onClick={() => onDateCancelHandler()} />
             }
           >
             <HvGrid className={containerStyles.dateStyles}>
               <HvDatePicker
                 rangeMode
                 className={containerStyles.datePicker}
-                placeholder={t("DatePlaceHolderText")}
-                statusMessage={t("DateStatusMessage")}
+                placeholder={t("Placeholders.DatePlaceHolderText")}
+                statusMessage={t("Filters.DateStatusMessage")}
                 startValue={startDatePlaceHolder}
                 endValue={endDatePlaceHolder}
                 onChange={dateChange}
                 status={dateError}
                 labels={{
-                  applyLabel: t("DateApplyLabel"),
-                  cancelLabel: t("DateCancelLabel"),
+                  applyLabel: t("Filters.DateApplyLabel"),
+                  cancelLabel: t("Filters.DateCancelLabel"),
                 }}
               />
               <HvGrid className={containerStyles.buttonsGroup}>
-                <HvButton category="secondary" onClick={onDateClearHandler}>
-                  {t("Clear")}
+                <HvButton id="edit-filter-date-clear" variant="secondarySubtle" onClick={onDateClearHandler}>
+                  {t("Buttons.Clear")}
                 </HvButton>
                 {startDatePlaceHolder && endDatePlaceHolder ? (
-                  <HvButton category="primary" onClick={onDateApplyHandler}>
-                    {t("ApplyFilter")}
+                  <HvButton id="edit-filter-date-apply" variant="primary" onClick={onDateApplyHandler}>
+                    {t("Buttons.ApplyFilter")}
                   </HvButton>
                 ) : (
                   <HvButton
-                    category="primary"
+                    id="edit-filter-date-apply"
+                    variant="primary"
                     disabled
                     onClick={onDateApplyHandler}
                   >
-                    {t("ApplyFilter")}
+                    {t("Buttons.ApplyFilter")}
                   </HvButton>
                 )}
               </HvGrid>

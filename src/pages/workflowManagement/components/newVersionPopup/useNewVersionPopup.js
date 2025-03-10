@@ -24,7 +24,6 @@ const useNewVersionPopup = (props) => {
   const [versionValue, setVersionValue] = useState(currentWorkspaceId);
   const [versionNotes, setVersionNotes] = useState("");
   const [selectedOption, setSelectedOption] = useState(COPY);
-  const isWorkspaceOutdated = useSelector((store) => store.workspaceStore.isWorkspaceOutdated);
  
   // Function to handle option selection in the popup
   const handleOptionSelection = (option) => {
@@ -53,11 +52,7 @@ const useNewVersionPopup = (props) => {
     setVersionValue(currentWorkspaceId)
   };
   const matchingWorkspace = workspaceAllVersionDetails.find(workspace => workspace.version_num === versionValue);
-  const closeAggregatorPanel = (isEmptyVersion) => {
-    if (isEmptyVersion) {
-      props.closAggregatorPanel();
-    }
-  }
+  
   // Create version based on parameter
   const handleCreateVersion = (isEmptyVersion) => {
     setSearchParams({});
@@ -74,9 +69,6 @@ const useNewVersionPopup = (props) => {
       dispatch(createBasedWorkspace())
       dispatch(setVersionNote(versionNotes)) 
     }
-    if (props.isAggregatorPanelOpen) {
-      closeAggregatorPanel(isEmptyVersion)
-    }
     dispatch(setVersionClose(true))
     handleClose();
   };
@@ -91,18 +83,14 @@ const useNewVersionPopup = (props) => {
 
   return {
     handleClose,
-    handleCreateVersion,
     showTemplatePopup,
     handleVersionChange,
     versionValue,
-    matchingWorkspace,
-    onCreateBlankClick,
     handleOptionSelection,
     handleCreateVersionAction,
     versionNotes, setVersionNotes,
     selectedOption, setSelectedOption,
     currentWorkspaceId,
-    isWorkspaceOutdated,
     charCount, setCharCount, workspaceAllVersionDetails, showVersionPopup
   };
 };

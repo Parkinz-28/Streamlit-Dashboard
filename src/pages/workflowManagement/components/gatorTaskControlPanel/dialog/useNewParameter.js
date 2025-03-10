@@ -12,36 +12,36 @@ const useNewParameter = (props) => {
   const dispatch = useDispatch();
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
-  const [dataType, setDataType] = useState(''); 
-  const [unit, setUnit] = useState(''); 
+  const [dataType, setDataType] = useState('');
+  const [unit, setUnit] = useState('');
   const [errors, setErrors] = useState({});
-  const [isVectorCheck, setVectorCheck] = useState(true);
+  const [isVector, setIsVector] = useState(true);
 
   const { gatorRows } = useSelector(
     (state) => {
-        const store = state.gatorStore;
-        return {
-            gatorRows: store.gatorRenderData?.parameters || []
-        }
+      const store = state.gatorStore;
+      return {
+        gatorRows: store.gatorRenderData?.parameters || []
+      }
     }
-);
+  );
 
-useEffect((e) => {
-  setValue(name, e?.label, { shouldValidate: true });
-}, []);
+  useEffect((e) => {
+    setValue(name, e?.label, { shouldValidate: true });
+  }, []);
 
   const schemaDetails = {
-    name: yup.string().test("row-existance-validation", t("NameExists"), function (value) {
-        const row = gatorRows?.find((ro) => ro.sourceDisplayName.toLowerCase() === value?.toLocaleLowerCase());
-        return row === undefined;
-      }).required(t("NameRequired")).trim(),
-    description: yup.string().required(t("DescriptionRequired")).max(300, t('DescriptionError')).trim(),
-    dataType: yup.string().required(t("DataTypeRequired")),
+    name: yup.string().test("row-existance-validation", t("ControlPanel.NameExists"), function (value) {
+      const row = gatorRows?.find((ro) => ro.sourceDisplayName.toLowerCase() === value?.toLocaleLowerCase());
+      return row === undefined;
+    }).required(t("ControlPanel.NameRequired")).trim(),
+    description: yup.string().required(t("Parameters.DescriptionRequired")).max(300, t('DescriptionError')).trim(),
+    dataType: yup.string().required(t("Parameters.DataTypeRequired")),
     unit: yup.string(),
   };
 
   const schema = yup.object().shape(schemaDetails);
-  
+
   const {
     handleSubmit,
     setValue,
@@ -52,16 +52,16 @@ useEffect((e) => {
   });
 
   const onSubmit = (data,event) => {
-  event.preventDefault();
-  props.setOpenNewParaView(false);
-  dispatch(createRow({ rowKey: null, rowName: data.name, rowDescription: data.description, rowDataType: data.dataType, rowUnit: data.unit }));
+    event.preventDefault();
+    props.setOpenNewParaView(false);
+    dispatch(createRow({ rowKey: null, rowName: data.name, rowDescription: data.description, rowDataType: data.dataType, rowUnit: data.unit, isVector: isVector }));
   };
- 
+
   const updateName = (event) => {
     const enteredParameterName = event.target.value;
     setName(enteredParameterName)
   }
-  
+
   const updateDescription = (event) =>{
     const enteredDescriptionVal = event.target.value;
     setDescription(enteredDescriptionVal)
@@ -74,34 +74,34 @@ useEffect((e) => {
       setUnit("");
     }
   };
-  
+
   const handleUnitChanges = (e) => {
-    const selectedUnit = e.label; 
+    const selectedUnit = e.label;
     setUnit(selectedUnit);
   };
 
- /**
+  /**
+    * Function to display error message
+    */
+  const parseStatus = (name) => {
+    return errors?.[name] ? INVALID : VALID;
+  };
+
+  /**
    * Function to display error message
    */
- const parseStatus = (name) => {
-  return errors?.[name] ? INVALID : VALID;
-};
+  const parseStatusMessage = (name) => {
+    // Return the error message if it exists, or an empty string if there is no error.
+    return errors?.[name]?.message || "";
+  };
 
-/**
- * Function to display error message
- */
-const parseStatusMessage = (name) => {
-  // Return the error message if it exists, or an empty string if there is no error.
-  return errors?.[name]?.message || "";
-};
-
-const onCheckClick = ()=>{
-  setVectorCheck(!isVectorCheck);
-}
+  const onCheckClick = ()=>{
+    setIsVector(!isVector);
+  }
 
   return {
-    dataType, 
-    unit, 
+    dataType,
+    unit,
     parseStatus,
     parseStatusMessage,
     onSubmit,
@@ -113,7 +113,7 @@ const onCheckClick = ()=>{
     handleSubmit,
     control,
     setValue,
-    isVectorCheck,
+    isVector,
     onCheckClick
   };
 };

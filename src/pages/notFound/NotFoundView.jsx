@@ -1,5 +1,4 @@
 import React, { useEffect } from "react";
-import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
 import { ICONS } from "@assets/icons/icons";
 import { useIsAuthenticated } from "@azure/msal-react";
@@ -9,43 +8,44 @@ import {
   HvGrid,
   HvTypography,
 } from "@hitachivantara/uikit-react-core";
+import { css } from "@emotion/css";
 
-const useStyles = makeStyles((theme) => ({
-  wrapper: {
+const styles = {
+  wrapper: css({
     height: "calc(50vh - 22px)",
     display: "flex",
     justifyContent: "center",
     alignItems: "flex-end",
-  },
-  gridStarLogo: {
+  }),
+  gridStarLogo: css({
     marginLeft: "210px",
-  },
-  notFoundWrapper: {
+  }),
+  notFoundWrapper: css({
     height: "calc(50vh - 22px)",
     display: "flex",
     justifyContent: "center",
     alignItems: "flex-start",
     paddingTop: "20px",
-  },
-  notFoundContent: {
+  }),
+  notFoundContent: css({
     width: "375px",
     marginLeft: "20px",
-  },
-  notFoundContentInner: {
+  }),
+  notFoundContentInner: css({
     width: "325px",
-  },
-  mainText: {
+  }),
+  mainText: css({
     margin: "10px 0 15px 20px",
     fontSize: "60px",
-  },
-}));
+  }),
+};
 
 function NotFoundView() {
-  const style = useStyles();
+  const style = styles;
   const { t } = useTranslation();
   const isAuthenticated = useIsAuthenticated();
   useEffect(() => {
-    document.title = t("404PAGENOTFOUND");
+    document.title = t("AuthScreen.404PAGENOTFOUND");
   });
   return (
     !window.pageIsSigningOut && ( // This is work around solution to hide 404 page during sign out due to match with * route
@@ -62,7 +62,7 @@ function NotFoundView() {
             variant="5xlTitle"
             className={style.mainText}
           >
-            {t("LogoLabel")}
+            {t("AuthScreen.LogoLabel")}
           </HvTypography>
         </HvGrid>
         <HvGrid container spacing={2} item className={style.notFoundWrapper}>
@@ -70,18 +70,18 @@ function NotFoundView() {
             <img src={ICONS.NORESULT} alt="" />
           </HvGrid>
           <HvGrid item className={style.notFoundContent}>
-            <HvTypography id="error404" variant="xlTitle">
-              {t("ERROR404")}
+            <HvTypography id="error404" variant="title1">
+              {t("AuthScreen.ERROR404")}
             </HvTypography>
             <HvTypography
               id="errorText"
               className={style.notFoundContentInner}
               variant="sTitle"
             >
-              {t("ERRORTEXT")}{" "}
+              {t("AuthScreen.ERRORTEXT")}{" "}
               {!isAuthenticated ? (
                 <span id="clickHere">
-                  {t("ClickHereLabel")} <a href="/">{t("LoginLabel")}</a>
+                  {t("AuthScreen.ClickHereLabel")} <a href="/">{t("AuthScreen.LoginLabel")}</a>
                 </span>
               ) : (
                 ""
@@ -101,6 +101,5 @@ function NotFoundView() {
 
 NotFoundView.propTypes = {};
 
-NotFoundView.defaultProps = {};
 
 export default React.memo(NotFoundView);

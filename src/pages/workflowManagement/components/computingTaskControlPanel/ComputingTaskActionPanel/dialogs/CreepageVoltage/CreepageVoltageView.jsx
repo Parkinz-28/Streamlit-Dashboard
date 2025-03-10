@@ -1,6 +1,5 @@
 import React from "react";
 import { useSelector } from "react-redux";
-import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
 import {
   HvDialog,
@@ -9,16 +8,16 @@ import {
   HvDialogActions,
   HvButton,
   HvLoading,
+  theme,
 } from "@hitachivantara/uikit-react-core";
 
 import { defaultAppStyles } from "@core/themes/defaultAppStyles";
 import SLDAsymWithLabels from "./SLDAsymWithLabels";
 import SLDSymWithLabels from "./SLDSymWithLabels";
-import { MCPCREEPAGE_ASYMMETRICAL_TASKIDS, MCPCREEPAGE_SYMMETRICAL_TASKIDS} from "@core/constants";
+import { css } from "@emotion/css";
 
-
-const useStyles = makeStyles((theme) => ({
-  dialogStyle: {
+const styles = {
+  dialogStyle: css({
     "& .HvDialog-paper": {
       width: "100%",
       maxHeight: "100%",
@@ -27,39 +26,47 @@ const useStyles = makeStyles((theme) => ({
     "& .HvDialog-closeButton": {
       minWidth: "auto",
     },
-  },
-  titleStyle: {
+  }),
+  titleStyle: css({
     height: 75,
-    borderBottom: `2px solid${theme.hv.palette.atmosphere.atmo4}`,
+    borderBottom: `2px solid${theme.colors.atmo4}`,
     marginBottom: 20,
-  },
-  contentStyle: {
+  }),
+  contentStyle: css({
     height: 401,
-  },
-  actionStyle: {
+  }),
+  actionStyle: css({
     height: 75,
     "& .HvDialogActions-root": {
       borderTop: "none",
     },
-  },
-  imgStyle: {
+  }),
+  imgStyle: css({
     cursor: "pointer",
-  },
-  content: {
-    backgroundColor: theme.hv.palette.atmosphere.atmo1,
+  }),
+  content: css({
+    backgroundColor: theme.colors.atmo1,
     height: "60vh",
-  },
-  imgBoxStyle: {
+  }),
+  imgBoxStyle: css({
     display: "flex",
     justifyContent: "center",
-  },
-}));
+  }),
+};
+
+const COMPONENT_MAPPING = {
+  SLDSymWithLabels: SLDSymWithLabels,
+  SLDAsymWithLabels: SLDAsymWithLabels,
+};
+
 const CreepageVoltageView = (props) => {
   const { t } = useTranslation();
-  const classes = useStyles();
-  const appStyles = defaultAppStyles();
+  const classes = styles;
+  const appStyles = defaultAppStyles;
 
-  const taskId = useSelector((state) => state.workspaceStore.canvas.selectedNode?.nodeDetails?.data?.taskId);
+  // Get the component name 
+  const componentName = useSelector((state) =>state.workspaceStore.canvas.selectedNode.additional_configuration?.imagePopup?.componentName);
+  const RenderedComponent = COMPONENT_MAPPING[componentName];
   
   return (
     <>
@@ -74,12 +81,11 @@ const CreepageVoltageView = (props) => {
         className={`${appStyles.dialogHeight} ${classes.dialogStyle}`}
       >
         <HvDialogTitle id="data-binding-title" className={classes.titleStyle}>
-          {`${t("creepageVoltageSLD")}`}
+          {`${t("ControlPanel.creepageVoltageSLD")}`}
         </HvDialogTitle>
         <HvDialogContent className={classes.contentStyle}>
           <div className={classes.imgBoxStyle}>
-            {MCPCREEPAGE_ASYMMETRICAL_TASKIDS.includes(taskId) ? 
-              (<SLDAsymWithLabels />) :  MCPCREEPAGE_SYMMETRICAL_TASKIDS.includes(taskId) ? (<SLDSymWithLabels />)
+            {RenderedComponent ? (<RenderedComponent />) 
              : (
               <HvLoading className={classes.content} />
             )}
@@ -91,10 +97,10 @@ const CreepageVoltageView = (props) => {
             onClick={() => {
               props.handleCloseCreepageVoltageSLD();
             }}
-            category="primary"
+            variant="primary"
             type="submit"
           >
-            {t("Close")}
+            {t("Global.Close")}
           </HvButton>
         </HvDialogActions>
       </HvDialog>

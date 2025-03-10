@@ -1,6 +1,7 @@
 import { createSlice } from "@reduxjs/toolkit";
-import { ALIAS_END, ALIAS_START, LIPL, SIPL, SIPLANDLIPLINITIALSTATE } from "@core/constants";
+import { LIPL, SIPL, SIPLANDLIPLINITIALSTATE } from "@core/constants";
 import { handleAutoBinding, validateAllVariables } from './formulas.utilities';
+import { extractAliasName } from "@core/utilities/metaDataUtilities";
 
 const defaultExpressions = {
   SIPL: SIPLANDLIPLINITIALSTATE,
@@ -18,7 +19,6 @@ const initialState = {
   expressionFormErrors: {},
   deletedVariable: "",
   dataLoader: false,
-  initialDraftStatus: false,
   displayIcon: false,
   aliases: {},
   isFormSubmitted:false
@@ -137,17 +137,16 @@ export const formulasSlice = createSlice({
       }
     },
     loadInitialValues: (state, action) => {
-      const { Variables, SIPL, LIPL, initialDraftStatus, aliases } = action.payload;
+      const { Variables, SIPL, LIPL, aliases } = action.payload;
       state.variables = [...Variables];
       state.expressions.LIPL = { ...LIPL };
       state.expressions.SIPL = { ...SIPL };
       state.dataLoader = true;
       state.aliases = aliases;
-      state.initialDraftStatus = initialDraftStatus;
       state.isFromulaFormDirty = false;
     },
     deleteFormulaBindingAlias: (state, action) => {
-      const aliasKey = action.payload.replace(ALIAS_START,"").replace(ALIAS_END,"");
+      const aliasKey = extractAliasName(action.payload);
       delete state.aliases[aliasKey];
     }
   },
@@ -172,7 +171,6 @@ export const {
   makeFormDirty,
   displayConfirmationPopup,
   updateExpressionNameError,
-  updateInitialDraftStatus,
   resetSiplLiplValues,
   updatedAutoBindingVariables,
   updateInitialAliases,

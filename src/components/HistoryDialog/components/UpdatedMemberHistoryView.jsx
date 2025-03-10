@@ -3,55 +3,15 @@ import {
     HvTypography, HvDialogContent,
     HvOverflowTooltip
 } from "@hitachivantara/uikit-react-core";
-import { makeStyles } from "@mui/styles";
+import { styles } from './styles';
 import { useTranslation } from "react-i18next";
 import { ICONS } from "@assets/icons/icons";
 import PropTypes from "prop-types";
 import { ROLE_DESC, PROJECT_ROLE } from "@core/constants"
 
-const useStyles = makeStyles((theme) => ({
-    resourceNameStyle: {
-        margin: "-2px 0px 0px 5px",
-        padding: "2px 4px 2px 4px",
-        backgroundColor: `${theme.hv.palette.atmosphere.atmo3}`
-    },
-    resourceStationStyle: {
-        margin: "1px 0px 0px 5px",
-        padding: "2px 4px 2px 4px",
-        backgroundColor: `${theme.hv.palette.atmosphere.atmo3}`
-    },
-    resourceOldNameStyle: {
-        margin: "-2px 0px 0px 5px",
-        backgroundColor: `${theme.hv.palette.atmosphere.atmo3}`,
-        padding: "2px 4px 2px 4px",
-        textDecoration: "line-through",
-        color: `${theme.hv.palette.atmosphere.atmo5}`
-    },
-    projectNameStyle: {
-        margin: "0px 0px -18px 25px",
-        display: "flex",
-        lineHeight: "21px"
-    },
-    stationNameStyle: {
-        margin: "-15px 0px -18px 25px",
-        display: "flex"
-    },
-    stationFieldStyle: {
-        margin: "0px 0px 0px 16px",
-        textWrap: "nowrap"
-    },
-    nextStyle: {
-        marginLeft: "5px",
-        width: "9px"
-    },
-    changeSnNameStyle: {
-        margin: "0px 0px 0px 0px",
-        lineHeight: "21px"
-    }
-}));
 
 const UpdatedMemberHistoryView = (props) => {
-    const styling = useStyles();
+    const styling = styles;
     const { t } = useTranslation();
 
     const renderRoleDescription = (member) => {
@@ -104,20 +64,20 @@ const UpdatedMemberHistoryView = (props) => {
         <>
             {Object.entries(groupedMembers).map(([user_name, members]) => (
                 <>
-                    <HvDialogContent className={styling.projectNameStyle}>
+                    <HvDialogContent className={styling.updatedMemberProjectNameStyle}>
                         <HvTypography className={styling.changeSnNameStyle}>
-                            {t("MemberModified")}
+                            {t("Projects.MemberModified")}
                         </HvTypography>
-                        <HvTypography className={styling.resourceStationStyle}>
+                        <HvTypography className={styling.stateStyle}>
                             {user_name}
                         </HvTypography>
                     </HvDialogContent>
                     {members.map((member) => (
-                        <HvDialogContent key={member?.user_id} className={styling.stationNameStyle}>
+                        <HvDialogContent key={member?.user_id} className={styling.updatedMemberStationNameStyle}>
                             {member?.attribute === ROLE_DESC ? (
                                 <>
                                     <HvTypography className={styling.stationFieldStyle}>
-                                        {t("RoleDescription")}
+                                        {t("Projects.RoleDescription")}
                                     </HvTypography>
                                     {renderRoleDescription(member)}
                                 </>
@@ -125,7 +85,7 @@ const UpdatedMemberHistoryView = (props) => {
                             {member?.attribute === PROJECT_ROLE ? (
                                 <>
                                     <HvTypography className={styling.stationFieldStyle}>
-                                        {t("ProjectAccessRole")}
+                                        {t("Projects.ProjectAccessRole")}
                                     </HvTypography>
                                     <HvTypography className={styling.resourceOldNameStyle}>
                                         {member?.old}

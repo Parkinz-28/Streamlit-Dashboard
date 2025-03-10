@@ -10,7 +10,6 @@ import { GET_PROJECT_DETAILS, GET_LAST_AUDIT_SEEN, GET_CANVAS_PUBLISH_DATA, GET_
 import { UPDATE_PROJECT_STATUS, AUDIT_TRACING , LEAVE_PROJECT } from "@core/services/dataService/projects/mutations";
 import { ARCHIVED, ACTIVE, UNARCHIVE, PROJECT_HISTORY, EXPAND , EXIT_PROJECT} from "@core/constants";
 import { projectConfigClickHandle, loadProjectDetails } from "@pages/workflowManagement/components/store/workspaceSlice";
-import { onHomeClicked } from "@pages/workflowManagement/workspaceManagementSlice";
 import useConfirmationService from "@core/utilities/useConfirmationService";
 import { setIsMemberDialogDirty } from "@pages/projectManagement/projectManagementSlice";
 import { openProjectHistoryDialog, setAuditData, setAuditResponse, setOpenProjectHistory, setAuditInitialData, setAuditLastSeen, setHistoryTitle } from "@components/HistoryDialog/store/projectHistorySlice";
@@ -27,7 +26,6 @@ const useProjectDashboard = () => {
   const [selectedStudies, setSelectedStudies] = useState();
   const [openEditProject, setOpenEditProject] = useState(false);
   const [selectedProjectData, setSelectedProjectData] = useState({});
-  const [currentProjectStatus, setCurrentProjectStatus] = useState(null);
   const [getAllProjectId] = useLazyQuery(GET_ALL_PROJECT_ID, { fetchPolicy: 'no-cache' });
   const [isDetailsUpdated, setIsDetailsUpdated] = useState(false);
   const [openStageWindow, setOpenStageWindow] = useState(false);
@@ -42,7 +40,6 @@ const useProjectDashboard = () => {
 
   const workSpaceId = useSelector((state) => state.workSpaceSaveInfo?.workSpaceId);
   const projectInfo = useSelector((state) => state.workspaceStore.selectedProject);
-  const roles = useSelector((appSlice) => appSlice.appPrivileges);
   const projectRole = useSelector((store) => store.permissionsStore.projectRole);
 
   const [auditTracing] = useMutation(AUDIT_TRACING);
@@ -90,7 +87,6 @@ const useProjectDashboard = () => {
               projectStage: res?.data?.project[0]?.project_stage
             })
           );
-          setCurrentProjectStatus(res?.data?.project[0]?.status);
           const selectedStudyData = [];
           res?.data?.project?.[0]?.selected_studies?.forEach(element => {
             for(let i = 0; i < res?.data?.study?.length; i++){
@@ -117,7 +113,7 @@ const useProjectDashboard = () => {
   const handleCreateProjectDialog = (openEditProject, successEditProject = false, showSnackbar = true) => {
     setOpenEditProject(openEditProject);
     if (successEditProject) {
-      showSnackbar && displaySuccessSnackBar(t("CreateProjectSuccesMessage"));
+      showSnackbar && displaySuccessSnackBar(t("SnackBar.CreateProjectSuccesMessage"));
       setIsDetailsUpdated(true);
     }
   };
@@ -135,7 +131,7 @@ const useProjectDashboard = () => {
       dispatch(setAuditResponse(true));
       dispatch(openProjectHistoryDialog(true));
       dispatch(setOpenProjectHistory(true));
-      dispatch(setHistoryTitle(t("ProjectHistoryLabel")))
+      dispatch(setHistoryTitle(t("Projects.ProjectHistoryLabel")))
       await LastSeenData();
       await auditDataTracing();
     }finally{
@@ -171,7 +167,7 @@ const useProjectDashboard = () => {
     }catch(error){};
   }
   const redirectToAllProject = () => {
-    dispatch(onHomeClicked(true));
+    Navigate(`/${ROUTECONSTANT.PROJECT}`);
   };
 
   const openPanel = (item) => {
@@ -181,10 +177,10 @@ const useProjectDashboard = () => {
       setSearchParams({ expand: item?.id.toLowerCase() });
     }
     if (item.id === EXIT_PROJECT) {
-      displayAlertConfirmation({titleId: "LeaveProject", message:"LeaveProjectMsg", submitButtonText: "Leave", onSubmitCallBackFn:() => { handleLeaveProject();} })
+      displayAlertConfirmation({titleId: "Projects.LeaveProject", message:"Projects.LeaveProjectMsg", submitButtonText: "Leave", onSubmitCallBackFn:() => { handleLeaveProject();} })
     }
     if (item.id === ARCHIVED) {
-      displayAlertConfirmation({titleId: "ArchiveConfirmationTitle", submitButtonText: "Archive", message: "ArchiveConfirmationMsg", onSubmitCallBackFn:() => { handleArchiveUpdate();} })
+      displayAlertConfirmation({titleId: "Projects.ArchiveConfirmationTitle", submitButtonText: "Projects.Archive", message: "Projects.ArchiveConfirmationMsg", onSubmitCallBackFn:() => { handleArchiveUpdate();} })
     } else {
       if (item.id === UNARCHIVE) {
         updateProjectStatus({
@@ -216,7 +212,7 @@ const useProjectDashboard = () => {
           projectId: urlProjectId
         }
       });
-      displaySuccessSnackBar(t("SuccessLeaveProjectMsg"));
+      displaySuccessSnackBar(t("SnackBar.SuccessLeaveProjectMsg"));
       Navigate(`/${ROUTECONSTANT.PROJECT}`)
     } catch (error) {
       displayErrorSnackBar(error?.graphQLErrors?.[0]?.message)
@@ -260,22 +256,17 @@ const useProjectDashboard = () => {
     projectInfo,
     openEditProject,
     handleCreateProjectDialog,
-    setOpenEditProject,
     handleProjectConfig,
     selectedProjectData,
     openPanel,
-    currentProjectStatus,
-    roles,
     openStageWindow,
     openStagePopUp,
     setOpenStageWindow,
     viewPublish,
     redirectToAllProject,
-    handleLeaveProject,  
     handleProjectMember,
     openProjectMemberWindow,
     closeMemberDialog,
-    urlProjectId,
     isProjectMember,
     projectRole
   };

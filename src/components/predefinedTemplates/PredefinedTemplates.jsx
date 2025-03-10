@@ -15,8 +15,9 @@ import {
   HvTooltip,
   HvTypography,
   HvWarningText,
+  theme
 } from "@hitachivantara/uikit-react-core";
-import { makeStyles, useTheme } from "@mui/styles";
+import { css } from "@emotion/css";
 import { t } from "i18next";
 import { ICONS } from "@assets/icons/icons";
 import { Delete, Edit , Info } from "@hitachivantara/uikit-react-icons";
@@ -25,11 +26,10 @@ import SaveTemplatePopup from "@components/saveTemplates/SaveTemplatePopup";
 import DeleteConfirmatioView from "@components/appBar/component/DeleteConfirmationModal/DeleteConfirmatioView";
 import HvDropDownMenuWrapper from "@core/controls/HvDropDownMenuWrapper";
 import { AccessData, AccessType } from "@core/controlAccessIds";
-import { PENDING_VISIBILITY, PENDING_PUBLIC, PRIVATE } from "@core/constants";
+import { PENDING_VISIBILITY, PENDING_PUBLIC, PRIVATE ,BlankCanvas} from "@core/constants";
 import useControlPermissionService from "@core/controls/useControlPermissionService";
 
 const PredefinedTemplatesPopup = (props) => {
-  const theme = useTheme();
   const {
     selectedTemplate,
     setSelectedTemplate,
@@ -64,10 +64,9 @@ const PredefinedTemplatesPopup = (props) => {
   } = usePredefinedTemplate();
 
 
-  const useStyles = makeStyles((theme) => ({
-    dialogPopUp: {
-      overflow: "hidden",
-      top: 100,
+  const styles = {
+    dialogPopUp: css({
+      top: 129,
       "& .HvDialog-paper": {
         width: "auto",
         maxHeight: "90%",
@@ -78,27 +77,27 @@ const PredefinedTemplatesPopup = (props) => {
         display: "none",
       },
       "& .HvDialog-background": {
-        top: 100
+        top: 129
       }
-    },
-    dialogTitle: {
+    }),
+    dialogTitle: css({
       "& .HvDialogTitle-textWithIcon":{
         marginLeft: 4,
       },
       padding: 16,
-      borderBottom: `1px solid ${theme.hv.palette.atmosphere.atmo2}`,
-    },
-    cardBackgroundColor: {
-      background: theme.hv.palette.atmosphere.atmo4,
-    },
-    cardStyle: {
+    }),
+    cardBackgroundColor: css({
+      background: theme.colors.atmo4,
+    }),
+    cardStyle: css({
       "& .HvCardContent-content:last-child":{
         padding: "24px 8px 8px 16px",
       },
       "& .HvCardHeader-root":{
         padding: 8,
       },
-      display :"grid",
+      minWidth: "260px",
+      display:"grid",
       height: "215px",
       alignContent:"space-between",
 
@@ -110,123 +109,114 @@ const PredefinedTemplatesPopup = (props) => {
       "&:hover": {
         cursor: "pointer",
       },
-    },
-    dialogContent: {
+    }),
+    dialogContent: css({
       display: "grid",
       overflowY: "auto",
-      height: 90,
+      paddingRight: 7,
+      margin: 0,
+      paddingTop:"10px !important ",
       "&.HvDialogContent-root": {
         padding: "16px",
       },
-    },
-    container: {
+    }),
+    container: css({
       gap: 16,
       display: 'grid',
       boxSizing: 'border-box',
-      "@media (min-width: 600px)":{
-        gridTemplateColumns: 'repeat(1, minmax(0, 1fr))',
-      },
-      "@media (min-width: 755px)":{
-        gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
-      },
-      "@media (min-width: 980px)":{
-        gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
-      },
-      "@media (min-width: 1180px)":{
-        gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
-      }, 
-    },
-    createBlankStyle: {
+    }),
+    createBlankStyle: css({
       marginRight: "10px",
-      border: `1px solid ${theme.hv.palette.accent.acce2}`,
+      border: `1px solid ${theme.colors.primary}`,
       borderRadius: 2,
-      color: `${theme.hv.palette.accent.acce2}`,
+      color: theme.colors.primary,
       "&:hover": {
-        border: `1px solid ${theme.hv.palette.accent.acce2}`,
+        border: `1px solid ${theme.colors.primary}`,
         borderRadius: 2,
       },
-    },
-    templateIconStyle: {
+    }),
+    templateIconStyle: css({
       marginTop:"20px",
       width: 80,
       transform: "translate(-50%, 10px)",
       top: "50%",
       left: "50%",
       position: "relative",
-    },
-    cardHeaderStyle: {
+    }),
+    cardHeaderStyle: css({
       display: "flex",
-    },
-    cardContentStyle: {
+    }),
+    cardContentStyle: css({
       width: "100%",
       position: "relative",
       display: "flex",
       alignItems: "end",
       justifyContent: "space-between",
-    },
-    loadingStyle: {
+    }),
+    loadingStyle: css({
       height: 180, 
       position: "relative"
-    },
-    infoIcon: {
+    }),
+    infoIcon: css({
       display: 'flex', 
       marginRight:"4px",
       alignItems:"flex-end"
-    },
-    contentStyle: {
+    }),
+    contentStyle: css({
       position: "relative",
       display: "flex",
       flexDirection: "column",
       paddingTop: 5,
       marginBottom: 6,
-    },
-    radioButtonStyle: {
+    }),
+    radioButtonStyle: css({
       position: "absolute",
-    },
-    actionBarContainer: {
-      borderTop: `1px solid ${theme.hv.palette.atmosphere.atmo2}`,
+    }),
+    actionBarContainer: css({
+      borderTop: `1px solid ${theme.colors.atmo2}`,
       padding: `${displayTemplateError ? "0px" : "16px"} 16px 16px 16px`,
-    },
-    footerContainer: {
+    }),
+    footerContainer: css({
       width: "100%",
       display: "flex",
       flexDirection: "column",
-    },
-    actionsContainer: {
+    }),
+    actionsContainer: css({
       display: "flex",
       justifyContent: "flex-end",
-    },
-    errorContainer: {
+    }),
+    errorContainer: css({
       width: "500px",
-    },
-    marginRight: {
+    }),
+    marginRight: css({
       marginRight: "10px"
-    },
-    templateName: {
+    }),
+    templateName: css({
       wordBreak: "break-word",
       justifyContent: 'space-between',
       flexGrow: 1,
-      marginBottom:"6px"
-    },
-    privateFlag: {
+      marginBottom:"6px",
+      width: "200px"
+    }),
+    privateFlag: css({
       position: "absolute",
       padding: "0px 10px",
       right: "8px",
       top: "8px",
       lineHeight: "18px",
-      backgroundColor: `${theme.hv.palette.atmosphere.atmo4}`
-    },
-    publicFlag: {
+      backgroundColor: theme.colors.atmo4
+    }),
+    publicFlag: css({
       position: "absolute",
       padding: "0px 10px",
       right: "8px",
       top: "8px",
       lineHeight: "18px",
-      backgroundColor: `${theme.hv.palette.semantic.sema7}`
-    },
-    closeButton:{
+      backgroundColor: theme.colors.neutral_20
+    }),
+    closeButton:css({
       overflow: "hidden",
-      top: 100,
+      top: 129,
       "& .HvDialog-paper": {
         width: "auto",
         maxHeight: "90%",
@@ -240,57 +230,58 @@ const PredefinedTemplatesPopup = (props) => {
         top: 12
       },
       "& .HvDialog-background": {
-        top: 108
+        top: 129
       },
-    },
-    root: {
+    }),
+    root: css({
       "& .HvPanel-root": {
       width: "131px"
       },
       deleteButton: {
-        color: `${theme.hv.palette.accent.acce3}`,
+        color: theme.colors.brand,
       },
-    },
-    partlyCompatible:{
-      color:`${theme.hv.palette.accent.acce11}`,
+    }),
+    partlyCompatible:css({
+      color: theme.colors.warning_120,
       fontfamily: "Open Sans",
       fontSize: "10px",
       lineHeight: "13.62px",
       fontWeight:"600",
-      alignSelf:"flex-end"
-    },
-    tooltipValue: {
+      alignSelf:"flex-end",
+      display: "block"
+    }),
+    tooltipValue: css({
       maxHeight: "250px",
       overflow: "auto",
       width:"390px"
-    },
-    warningtextStyle: {
+    }),
+    warningtextStyle: css({
       marginTop:"8px",
-      backgroundColor:`${theme.hv.palette.semantic.sema20}`,
+      backgroundColor: theme.colors.warning_20,
       padding:"5px 5px",
       display:"flex",
-    },
-    warningIcon:{
+    }),
+    warningIcon:css({
       marginRight:"15px"
-    },
-    tooltipStyle:{
+    }),
+    tooltipStyle:css({
       right:"200px",
-    },
-    cardContents:{
+    }),
+    cardContents:css({
       width: "100%",
-    }
-  }));
-  const classes = useStyles();
+    })
+  };
+  const classes = styles;
   const breakPointsArray = [
-    { minWidth: 1180, cols: 4, spacing: "md" },
-    { minWidth: 980, cols: 3, spacing: "md" },
+    { minWidth: 1350, cols: 4, spacing: "ld" },
+    { minWidth: 1050, cols: 3, spacing: "sm" },
     { minWidth: 755, cols: 2, spacing: "sm" },
     { minWidth: 600, cols: 1, spacing: "sm" },
   ];
   const nodeDataList = [
-    { label: t("Edit"), id: 0, icon: <Edit/> },
+    { label: t("Global.Edit"), id: 0, icon: <Edit/> },
     {
-      label: t("Delete"), id: 1, icon: <Delete color={["acce3", "acce1"]}/>,
+      label: t("Global.Delete"), id: 1, icon: <Delete color={["brand", "secondary"]}/>,
     },
   ];
   const { userRolePermissions } =  useControlPermissionService();
@@ -311,9 +302,9 @@ const PredefinedTemplatesPopup = (props) => {
         className={classes.dialogTitle}
         customIcon={<img alt="" src={ICONS.TEMPLATE}></img>}
       >
-        <HvTypography variant="xxsTitle" id="templates">{t("Templates")}</HvTypography>
+        {t("PreDefinedTemplates.Templates")}
       </HvDialogTitle>
-      <HvDialogContent className={classes.dialogContent}>
+      <HvDialogContent className={classes.dialogContent} indentContent>
         {loadingTemplates ? (
           <HvLoading className={classes.loadingStyle}></HvLoading>
         ) : (
@@ -326,12 +317,12 @@ const PredefinedTemplatesPopup = (props) => {
             {!loadingTemplates && (
               <HvCard
                 className={classes.cardStyle}
-                bgcolor={theme.hv.palette.atmosphere.atmo2}
-                selected={defaultClicked === t("BlankCanvas")}
+                bgcolor={theme.colors.atmo2}
+                selected={defaultClicked === BlankCanvas}
                 onClick={() => {
                   setDisplayTemplateError(false);
                   setSelectedTemplate(null);
-                  setDefaultClicked(t("BlankCanvas"));
+                  setDefaultClicked(t("PreDefinedTemplates.BlankCanvas"));
                 }}
               >
                 <HvCardHeader
@@ -341,9 +332,9 @@ const PredefinedTemplatesPopup = (props) => {
                       <HvRadio
                         id= "templateSelectionRadioBtn"
                         className={classes.radioButtonStyle}
-                        checked={defaultClicked === t("BlankCanvas")}
+                        checked={defaultClicked ===BlankCanvas}
                         onChange={() => {
-                          setDefaultClicked(t("BlankCanvas"));
+                          setDefaultClicked(t("PreDefinedTemplates.BlankCanvas"));
                           setDisplayTemplateError(false);
                         }}
                       ></HvRadio>
@@ -365,9 +356,9 @@ const PredefinedTemplatesPopup = (props) => {
                   >
                     <HvTypography
                       id={"blank-canvas-text"}
-                      variant="highlightText"
+                      variant="label"
                     >
-                      {t("BlankCanvas")}
+                      {t("PreDefinedTemplates.BlankCanvas")}
                     </HvTypography>
                   </div>
                 </HvCardContent>
@@ -382,8 +373,8 @@ const PredefinedTemplatesPopup = (props) => {
                   <>
                     <HvCard
                       className={classes.cardStyle}
-                      bgcolor={theme.hv.palette.atmosphere.atmo2}
-                      id={value.template_id}
+                      bgcolor={theme.colors.atmo2}
+                      id={"template_" + value.template_id}
                       selected={selectedTemplate === value.template_id}
                       key={value.template_id}
                       onClick={(e) => {
@@ -406,7 +397,7 @@ const PredefinedTemplatesPopup = (props) => {
                                   : classes.publicFlag
                               }`}
                             >
-                              <HvTypography>
+                              <HvTypography id={value.template_id + '_' + value.status.replaceAll(" ","_")}>
                                 {value.status}
                               </HvTypography>
                             </div>
@@ -433,17 +424,16 @@ const PredefinedTemplatesPopup = (props) => {
                        
                         <div className={classes.cardContentStyle}>
                           <HvTypography
-                          
-
-                            variant="highlightText"
+                            id={value.template_name.replaceAll(" ","_")}
+                            variant="label"
                             className={classes.templateName}
                           >
                              {!value?.is_compatible && (
                           <HvTypography
-                            variant="highlightText"
+                            variant="label"
                             className={classes.partlyCompatible}
                           >
-                            {t("PartialyCompatible")}
+                            {t("PreDefinedTemplates.PartialyCompatible")}
                           </HvTypography>
                         )}
                             {value.template_name}
@@ -464,7 +454,7 @@ const PredefinedTemplatesPopup = (props) => {
                                         src={ICONS.WARNING}
                                       />
                                       <HvTypography>
-                                        {t("CompatibleWarningText")}
+                                        {t("PreDefinedTemplates.CompatibleWarningText")}
                                       </HvTypography>
                                     </div>
                                   </div>
@@ -528,8 +518,8 @@ const PredefinedTemplatesPopup = (props) => {
       )}
       <DeleteConfirmatioView
         openDeleteConfirmationModal={enable}
-        headingMessage={t("ConfirmDelete")}
-        message={t("ConfirmDeleteMsg")}
+        headingMessage={t("WorkSpace.ConfirmDelete")}
+        message={t("WorkSpace.ConfirmDeleteMsg")}
         setOpenDeleteConfirmationModal={setEnable}
         onDelete={handleDelete}
         customIcon={<Info />}
@@ -541,21 +531,11 @@ const PredefinedTemplatesPopup = (props) => {
           <div className={classes.errorContainer}>
             {displayTemplateError && (
               <HvWarningText isVisible={true} disableBorder={true}>
-                {t("SelectTemplate")}
+                {t("PreDefinedTemplates.SelectTemplate")}
               </HvWarningText>
             )}
           </div>
           <div className={classes.actionsContainer}>
-            {canCancel && (
-              <HvButton
-                className={classes.marginRight}
-                id="cancel-version-btn"
-                category="ghost"
-                onClick={onCancelClick}
-              >
-                {t("Cancel")}
-              </HvButton>
-            )}
             <HvButton
               id="create-btn-template"
               onClick={onCreateClick}
@@ -565,7 +545,7 @@ const PredefinedTemplatesPopup = (props) => {
                 selectedTemplate === null
               }
             >
-              {t("Create")}
+              {t("Buttons.Create")}
             </HvButton>
           </div>
         </div>

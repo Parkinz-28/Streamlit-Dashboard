@@ -5,25 +5,23 @@ import {
   HvLoading,
   HvSimpleGrid,
   HvTypography,
-  HvAccordion
+  HvAccordion,
+  theme
 } from "@hitachivantara/uikit-react-core";
-import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
 import { Info } from "@hitachivantara/uikit-react-icons";
 import PropTypes from "prop-types";
 import useProjectGridView from "./useProjects";
 import InfiniteScroll from "react-infinite-scroll-component";
 import { ACTIVE, IS_EXPANDED_PINNED, IS_EXPANDED_ALL, IS_EXPANDED_ASSIGNED, IS_EXPANDED_ALL_ARCHIVED } from "@core/constants";
+import { css } from "@emotion/css";
 
 function Projects({
   searchDisplay,
   searchValue,
   displayFilters,
-  isPinnedClicked,
-  setIsPinnedClicked,
   allProjectsData,
   allProjectsLoading,
-  displayClearAll,
   allProjectsCalled,
   allProjectsRefetch,
   assignedToYouProjectsRefetch,
@@ -31,7 +29,8 @@ function Projects({
   assignedToYouProjectsCalled,
   assignedToYouProjectsLoading,
   allPinnedProjectsLoading,
-  allPinnedProjectsData
+  getSortingOptionFromLocalStorage,
+  selectProjectTypeOption
 }) {
   const { t } = useTranslation();
   const {  assignedToYouProjectsCount,
@@ -39,38 +38,37 @@ function Projects({
     sortedPinedProjects, filterStatus,
     expanded, allProjectsCount, fetchMore, projectCardDisplay, isBannerDetail } =
     useProjectGridView({
-      isPinnedClicked,
-      setIsPinnedClicked,
       allProjectsRefetch,
       assignedToYouProjectsRefetch,
       searchValue,
       allAssignedToYouProjectsData,
-      allPinnedProjectsData
+      getSortingOptionFromLocalStorage,
+      selectProjectTypeOption
     });
    const allSectionRef = useRef(null); 
    const scrollableDivElement = "scrollableDiv";
-  const useStyles = makeStyles((theme) => ({
-    loadingStyles: {
+  const styles = {
+    loadingStyles: css({
       padding: "10%",
-    },
-    containerStyle: {
-      padding: "10px 20px 0px 20px",
+    }),
+    containerStyle: css({
+      padding: "10px 20px 0px 20px !important",
       height: `calc(100vh - ${displayFilters || isBannerDetail?.is_active ? "170px" : "120px"}) `,
       overflowY: allProjectsLoading ? "hidden" : "scroll",
-    },
-    searchTextStyles: {
+    }),
+    searchTextStyles: css({
       margin: "0px 0px 15px 2px"
-    },
-    rulerStyles: {
+    }),
+    rulerStyles: css({
       margin: "0px 0px 0px 0px",
-      backgroundColor: theme.hv.palette.atmosphere.atmo4,
+      backgroundColor: theme.colors.atmo4,
       height: "1px",
       border: "none",
-    },
-    centerLoader: {
+    }),
+    centerLoader: css({
       height: "calc(100vh - 150px)",
-    },
-    accodionStyle: {
+    }),
+    accodionStyle: css({
       marginTop: 6,
       marginBottom: 12,
       "& .HvAccordion-label.focus-visible": {
@@ -89,9 +87,9 @@ function Projects({
         borderRadius: 2,
         background: 'none',
       }
-    },
-  }));
-  const pageStyles = useStyles();
+    }),
+  };
+  const pageStyles = styles;
   const breakPointsArray = [
     { minWidth: 1090, cols: 4, spacing: "md" },
     { minWidth: 980, cols: 3, spacing: "md" },
@@ -107,7 +105,7 @@ function Projects({
       return (
         <HvSimpleGrid breakpoints={breakPointsArray} spacing="sm">
           {projects?.map((e, index) => {
-            return projectCardDisplay(e, index, e?.member_project_role[0]?.project_role);
+            return projectCardDisplay(e, index, "allproject", expanded.expandedAll, e?.member_project_role[0]?.project_role);
           })}
         </HvSimpleGrid>)
     }
@@ -122,7 +120,7 @@ function Projects({
       return (
         <HvSimpleGrid breakpoints={breakPointsArray} spacing="sm">
           {projects?.map((project, index) => {
-            return projectCardDisplay(project, index, project.project_role);
+            return projectCardDisplay(project, index, "assignedtoyou", expanded.expandedAssigned, project.project_role);
           })}
         </HvSimpleGrid>)
     }
@@ -131,8 +129,9 @@ function Projects({
   const getAssignedToYouAccordion = (assignedToYouSortedProjects) => {
     return (
       <HvAccordion
+        id={"assignedProjects"}
         label={<HvTypography id="assigneToYou-Projects">
-          {t("AssignedToYou")}{assignedToYouSortedProjects?.length > 0 && `${" "}(${assignedToYouSortedProjects?.length})`}
+          {t("Projects.AssignedToYou")}{assignedToYouSortedProjects?.length > 0 && `${" "}(${assignedToYouSortedProjects?.length})`}
         </HvTypography>}
         headingLevel={3}
         className={pageStyles.accodionStyle}
@@ -149,8 +148,9 @@ function Projects({
   const getPinnedAccordion = (sortedPinedProjects) => {
     return (
       <HvAccordion
+        id={"pinnedProjects"}
         label={<HvTypography id="pinned-icon">
-          {t("Pinned")}{sortedPinedProjects?.length > 0 && `${" "}(${sortedPinedProjects?.length})`}
+          {t("Projects.Pinned")}{sortedPinedProjects?.length > 0 && `${" "}(${sortedPinedProjects?.length})`}
         </HvTypography>}
         headingLevel={3}
         className={pageStyles.accodionStyle}
@@ -159,7 +159,7 @@ function Projects({
       >
         <HvSimpleGrid breakpoints={breakPointsArray} spacing="sm">
           {sortedPinedProjects?.map((project, index) => {
-            return projectCardDisplay(project, index, project?.member_project_role[0]?.project_role);
+            return projectCardDisplay(project, index, "pinned", expanded.expandedPinned, project?.member_project_role ? project?.member_project_role[0]?.project_role : project.project_role);
           })}
         </HvSimpleGrid>
       </HvAccordion>
@@ -170,8 +170,9 @@ function Projects({
     return (
       <div ref={allSectionRef}>
         <HvAccordion
+          id={"allProjects"}
           label={<HvTypography id="allProject-count">
-            {t("All")}{allProjectsData?.search_projects.length > 0 && `${" "}(${allProjectsData?.search_projects.length})`}
+            {t("Global.All")}{allProjectsData?.search_projects.length > 0 && `${" "}(${allProjectsData?.search_projects.length})`}
           </HvTypography>}
           headingLevel={3}
           className={pageStyles.accodionStyle}
@@ -241,6 +242,7 @@ function Projects({
       </InfiniteScroll>
     )
   }
+
   return (
     <HvContainer className={pageStyles.containerStyle} id={scrollableDivElement}>
       {!searchDisplay && checkTheProjectsLength(sortedPinedProjects?.length) && filterStatus === ACTIVE && (
@@ -268,18 +270,18 @@ function Projects({
           <HvLoading className={pageStyles.centerLoader}></HvLoading>
         ) : allProjectsData?.search_projects.length === 0 ? (
             <>
-              <HvTypography className={pageStyles.searchTextStyles}>
-                {t("Results")}{`${" "}(${allProjectsData?.search_projects.length})`}
+              <HvTypography  id={"projects-result-count"} className={pageStyles.searchTextStyles}>
+                {t("Projects.Results")}{`${" "}(${allProjectsData?.search_projects.length})`}
               </HvTypography>
-              <HvEmptyState
-                title={`${t("YourSearch")} - "${searchValue}" - ${t("NotMatch")} `}
+              <HvEmptyState id={"no-results-message"}
+                title={t("Global.NoResultMessage")}
                 icon={<Info />}
               />
             </>
         ) : (
           <>
-            <HvTypography className={pageStyles.searchTextStyles}>
-              {t("Results")}{allProjectsData?.search_projects.length > 0 && `${" "}(${allProjectsData?.search_projects.length})`}
+            <HvTypography id={"results"} className={pageStyles.searchTextStyles}>
+              {t("Projects.Results")}{allProjectsData?.search_projects.length > 0 && `${" "}(${allProjectsData?.search_projects.length})`}
             </HvTypography>
             {getAllSearchAndFilterResult()}
           </>  
@@ -291,9 +293,6 @@ function Projects({
   );
 }
 Projects.propTypes = {
-  allPinnedProjectsData: PropTypes.shape({
-    get_pinned_projects:PropTypes.array
-  }),
   allPinnedProjectsLoading:PropTypes.bool,
   allAssignedToYouProjectsData: PropTypes.shape({
     get_assigned_to_you_projects:PropTypes.array
@@ -305,9 +304,9 @@ Projects.propTypes = {
   }),
   allProjectsRefetch: PropTypes.func,
   displayFilters:  PropTypes.bool,
-  assignedToYouProjectsRefetch: PropTypes.func
+  assignedToYouProjectsRefetch: PropTypes.func,
+  getSortingOptionFromLocalStorage: PropTypes.func,
+  selectProjectTypeOption: PropTypes.func
 };
-
-Projects.defaultProps = {};
 
 export default React.memo(Projects);

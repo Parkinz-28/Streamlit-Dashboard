@@ -11,21 +11,19 @@ import postDownloadAssetRequest from "@core/services/executionService/downloadAs
 import { utilityServiceApiRequest } from "@core/services/authService/authConfig";
 import { getToken } from "@core/services/authService/authService";
 import useSnackBarService from "@core/utilities/useSnackBarService";
+import { downloadSasUrl } from "@core/utilities/misc";
 
 const useDownloadAssetDialog = (props) => {
     const { instance } = useMsal();
     const { t } = useTranslation();
-    const { displayErrorSnackBar } = useSnackBarService();
+    const { displayErrorSnackBar, displaySuccessSnackBar } = useSnackBarService();
     const [searchParams] = useSearchParams();
-    const [isAssetDialogOpened, setIsAssetDialogOpened] = useState(false);
     const [assetList, setAssetList] = useState([]);
-    const [asset, setAsset] = useState(null);
     const [selectedAssets, setSelectedAssets] = useState([]);
     const [isLoading, setIsLoading] = useState(false);
-    
+    const [isListLoading, setIsListLoading] = useState(false);
     const workspaceId = useSelector((store) => store.workSpaceSaveInfo.workSpaceId);
     const label = useSelector((state) => state.workspaceStore.canvas.selectedNode?.nodeDetails.data?.label);
-
     const taskInstanceId = searchParams?.get(ID);
 
     const payload = {
@@ -37,38 +35,51 @@ const useDownloadAssetDialog = (props) => {
 
     useEffect(() => {
         getToken(instance, utilityServiceApiRequest).then((data) => {
+            setIsListLoading(true);
             const token = data?.accessToken;
             postAssetListRequest(token, payload)
                 .then((res) => {
-                    setAssetList(res?.data?.blobFiles);
+                    const assets = res?.data?.blobFiles;
+                    setAssetList(assets);
+                    setSelectedAssets(assets);
+                    setIsListLoading(false);
                 })
         });
     }, [workspaceId, taskInstanceId, props.fileNames, instance]);
 
     const fileExport = (e, asset) => {
-        if (e.target.checked) {
-            setSelectedAssets([...selectedAssets, asset]);
-        }
-        else {
-            setSelectedAssets(selectedAssets.filter((a) => a !== asset));
-        }
-    }
+        const updatedSelectedAssets = e.target.checked
+            ? [...selectedAssets, asset]
+            : selectedAssets.filter((a) => a !== asset);
+    
+        setSelectedAssets(updatedSelectedAssets);
+    };
+    const handleSelectAll = () => {
+        const updatedSelectedAssets = selectedAssets.length > 0 ? [] : assetList;
+        setSelectedAssets(updatedSelectedAssets);
+    };
 
-    const onDownloadClick = () => {
+    const onDownloadClick = (e) => {
         getToken(instance, utilityServiceApiRequest).then((data) => {
             const token = data?.accessToken;
-            const payloadCopy = {
-                workspaceId: payload?.workspaceId,
-                taskInstanceId: payload?.taskInstanceId,
-                nodeName: payload?.nodeName,
-                fileNames: payload?.fileNames?.map(file => file?.fileName)
-            }
-            postDownloadAssetRequest(token, payloadCopy)
+            postDownloadAssetRequest(token, payload)
                 .then((res) => {
-                    const fileName = payloadCopy?.fileNames;
+                    const { isBackgroundRequest, fileDownloadUrl } = res || {};
+                    if (!isBackgroundRequest && fileDownloadUrl) {
+                        e.preventDefault(); // Prevent default anchor behavior
+                        e.stopPropagation(); // Prevent event bubbling
+                        downloadSasUrl(fileDownloadUrl);
+                        setIsLoading(false);
+                        return
+                    } else if (isBackgroundRequest) {
+                        displaySuccessSnackBar(t("SnackBar.DownloadRequestProcessing"));
+                        onDownloadCloseClick();
+                        return;
+                    }
+                    const fileName = payload?.fileNames;
                     if (res) {
                         if (fileName.length === 1) {
-                            FileDownload(res.data, fileName);
+                            FileDownload(res.data, fileName[0]?.name);
                             setIsLoading(false);
                         }
                         else {
@@ -78,7 +89,7 @@ const useDownloadAssetDialog = (props) => {
                     }
                 })
                 .catch((error) => {
-                    displayErrorSnackBar(t("DownloadingFailed"))
+                    displayErrorSnackBar(t("SnackBar.DownloadingFailed"))
                     setIsLoading(false);
                 });
         });
@@ -90,7 +101,7 @@ const useDownloadAssetDialog = (props) => {
 
 
     return {
-        onDownloadCloseClick, isAssetDialogOpened, setIsAssetDialogOpened, onDownloadClick, assetList, setAssetList, asset, setAsset, selectedAssets, setSelectedAssets, fileExport, isLoading, setIsLoading
+        onDownloadCloseClick, onDownloadClick, assetList, selectedAssets, fileExport, isLoading, setIsLoading,isListLoading, handleSelectAll
     };
 }
 

@@ -1,137 +1,122 @@
 import React from 'react';
 import { HvTypography } from "@hitachivantara/uikit-react-core";
-import { makeStyles } from "@mui/styles";
-import { Add } from "@hitachivantara/uikit-react-icons";
 import { ICONS } from "@assets/icons/icons";
 import { useTranslation } from 'react-i18next';
 import PropTypes from "prop-types";
 import MmntArresterButtonComp from './MmntArresterButtonComp';
 import {
-  MMT_TASKID
+  INDEX_MATCH
 } from "@core/constants";
 import { useSelector } from "react-redux";
-import { projectStatus } from "@core/enums";
-import { arresterTaskIdExists } from "@core/utilities/arresterTableUtilities";
 import useControlPermissionService from '@core/controls/useControlPermissionService';
 import { AccessData } from '@core/controlAccessIds';
+import { css } from '@emotion/css';
+import useCanvasLocked from '@customHooks/useCanvasLocked';
 
-const useStyles = makeStyles((theme) => ({
-  buttonsWrapper: {
+const styles ={
+  buttonsWrapper: css({
     display: "flex",
-    width: "98%",
+    width: "100%",
+    height: "100%",
     justifyContent: "center",
-    marginRight: "10px",
     alignItems: "center",
     flexFlow: "column",
-  },
-  buttonsHeight: {
+  }),
+  buttonsHeight: css({
     height: "89%",
-  },
-  buttonsCenter: {
-    height: "50%",
-  },
-  tableIcon: {
+  }),
+  tableIcon: css({
     marginLeft: 8,
     marginRight: 8,
-  },
-  buttonsGroup: {
-    backgroundColor: `${theme.hv.palette.atmosphere.atmo2}`,
-    marginBottom: "10px",
-  },
-  generateTable: {
-    border: `1px solid ${theme.hv.palette.accent.acce2}`,
-    borderRadius: 2,
-    color: `${theme.hv.palette.accent.acce2}`,
-    "&:hover": {
-      border: `1px solid ${theme.hv.palette.accent.acce2}`,
-      borderRadius: 2,
-    },
-  },
-}));
+  }),
+  warningMsgStyle: css({
+    paddingTop: 5
+  }),
+};
 
 const MmntArresterInitialButton = ({
     panelToggle,
     modelData,
-    disableMMntAddParameterBtn,
     onAddParameterClick,
     onGenerateTableClick,
   }) => {
     const { t } = useTranslation();
-    const { taskId, studyResourceGroupId } = useSelector((state) => {
-      const nodeDetails = state.workspaceStore.canvas.selectedNode?.nodeDetails;
-      return {
-        taskId: nodeDetails.data?.taskId,
-        studyResourceGroupId: nodeDetails?.data?.study_resource_group_id
-      };
-    });
-  
+    const { isCanvasLocked } = useCanvasLocked();
     const { getControlPermission }=useControlPermissionService();
-    const isPublished = useSelector((state) => state.workspaceStore.isPublished);
-    const hasAccess = getControlPermission(AccessData.arresterTableAccess.accessId) && !isPublished;
+    const hasAccess = getControlPermission(AccessData.arresterTableAccess.accessId) && !isCanvasLocked;
+    const additionalConfiguration = useSelector((state) => state?.workspaceStore?.canvas?.selectedNode?.additional_configuration);
 
+    const classes = styles;
+    const isAddParameterButtonVisible = additionalConfiguration?.isAddParameterButton || modelData.input === null;
+    const isGenerateTableButtonVisible = !!additionalConfiguration?.arresterConfiguration;
 
-    const currentProjectStatus = useSelector((state) => state.workspaceStore.selectedProject.projectStatus);
-    const workspaceOutdated = useSelector((store) => store.workSpaceSaveInfo.workspaceOutdated);
-  
-    const classes = useStyles();
-    const isAddParameterButtonVisible = MMT_TASKID.includes(taskId) || modelData.input === null;
-    const isGenerateTableButtonVisible = arresterTaskIdExists(studyResourceGroupId);
-    const isProjectArchived = currentProjectStatus === projectStatus.Archived.toUpperCase() || workspaceOutdated === projectStatus.Archived.toUpperCase() || isPublished;
-  
-    const tableIconAlt = isProjectArchived ? t("ArchivedTableIconAlt") : t("ActiveTableIconAlt");
-    const tableIconSrc = isProjectArchived || !hasAccess ? ICONS.TABLE : ICONS.BLUEARRESTERTABLE;
-  
-    const buttonProps = isAddParameterButtonVisible
-      ? {
+    const tableIconAlt = isCanvasLocked ? t("ArchivedTableIconAlt") : t("ActiveTableIconAlt");
+    const tableIconSrc = isCanvasLocked || !hasAccess ? ICONS.TABLE : ICONS.BLUEARRESTERTABLE;
+    const indexMatchType = additionalConfiguration?.ControlPanelType === INDEX_MATCH;
+    const noPossibleSources = useSelector((state) =>  state.workspaceStore?.canvas?.selectedNode?.possibleSources?.length === 0) && isAddParameterButtonVisible ;
+    const isDisabled = !hasAccess || noPossibleSources;
+
+    let buttonProps;
+      switch (true) {
+        case isAddParameterButtonVisible:
+          buttonProps = {
           id: "MMnT-add-parameter",
-          category: "ghost",
+          category: "primarySubtle",
           onClick: onAddParameterClick,
-          startIcon: <Add />,
-          iconSrc: ICONS.ATTHERATE,
+          iconSrc: isDisabled ? ICONS.MMnTCONTROL_PANEL_DISABLED_ICON : ICONS.MMnTCONTROL_PANEL_ICON,
           iconAlt: t("AddParameterIconAlt"),
-          className: classes.buttonsGroup,
-          label: t("AddParameters"),
-          disabled: !hasAccess || disableMMntAddParameterBtn,
-        }
-      : isGenerateTableButtonVisible
-      ? {
+          label: t("Buttons.AddParameters"),
+          disabled: isDisabled
+        };
+         break;
+        case isGenerateTableButtonVisible:
+          buttonProps = {
           id: "generate-table-btn",
-          category: "secondary",
+          category: "primarySubtle",
           disabled: !hasAccess,
           onClick: onGenerateTableClick,
-          iconSrc: ICONS.TABLE,
+          iconSrc: tableIconSrc,
           iconAlt: t("GenerateTableIconAlt"),
-          className: classes.generateTable,
           startIcon: (
-            <span className={classes.tableIcon}>
-              <img
-                alt={tableIconAlt}
-                src={tableIconSrc}
-              />
-            </span>
+            <img className={classes.tableIcon}
+              alt={tableIconAlt}
+              src={tableIconSrc}
+            />
           ),
-          label: t("GenerateTable")
-        }
-      : null;
-  
+          label: t("Buttons.GenerateTable")
+        };
+         break;
+        case indexMatchType :
+          buttonProps = {
+          id: "Index-Match-parameter",
+          category:"primarySubtle",
+          onClick: onAddParameterClick,
+          iconSrc: isDisabled ? ICONS.NOPARAMETERS : ICONS.NO_PARAMETER_BLUE,
+          iconAlt: t("AddParameterIconAlt"),
+          label: t("Buttons.AddParameters"),
+          disabled: isDisabled,
+        };
+          break;
+        default:
+          buttonProps = null;
+      }
     return (
-      <div className={`${classes.buttonsWrapper} ${panelToggle ? classes.buttonsHeight : classes.buttonsCenter}`}>
+      <div className={`${classes.buttonsWrapper} ${panelToggle && classes.buttonsHeight}`}>
         {buttonProps && <MmntArresterButtonComp {...buttonProps} />}
-        { hasAccess && disableMMntAddParameterBtn && (
-          <HvTypography variant="placeholderText">
-            {t("NoTaskAvailableOnCanvas")}
+        { noPossibleSources && (
+          <HvTypography className={classes.warningMsgStyle} variant="placeholderText">
+            {t("Global.SourcesErrorMsg")}
           </HvTypography>
         )}
       </div>
     );
   };
-  
+
   MmntArresterInitialButton.propTypes = {
     panelToggle: PropTypes.bool.isRequired,
     modelData: PropTypes.object,
-    disableMMntAddParameterBtn: PropTypes.bool,
     onAddParameterClick: PropTypes.func.isRequired,
-    onGenerateTableClick: PropTypes.func.isRequired,
+    onGenerateTableClick: PropTypes.func.isRequired
   };
-  
+
   export default MmntArresterInitialButton;

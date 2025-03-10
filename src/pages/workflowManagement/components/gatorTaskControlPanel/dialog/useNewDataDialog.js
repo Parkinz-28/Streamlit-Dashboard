@@ -1,5 +1,5 @@
 import { useDispatch, useSelector } from 'react-redux';
-import { setShowVersionPopup , setSelectedDropdownVersionWorkspace} from "@pages/workflowManagement/workspaceManagementSlice";
+import { setSelectedDropdownVersionWorkspace} from "@pages/workflowManagement/workspaceManagementSlice";
 import { createBasedWorkspace } from '@components/predefinedTemplates/store/predefinedTemplatesSlice';
 import { setSelectedNodeDetails, controlPanelClose } from '../../store/workspaceSlice';
 
@@ -10,17 +10,12 @@ const useNewDataDialog = (props) => {
   const handleClose = () => {
     props.setOpenNewDataView(false);
     dispatch(controlPanelClose());
-    props.setDisplayPanel(false);
     props.setPanelToggle(false);
-  }
-
-  const handleVersionCreation = () => {
-    dispatch(setShowVersionPopup(true));
-    props.setOpenNewDataView(false);
   }
 
   const handleOverrideVersion = () => {
     props.getUpdatedDataForIntegrator();
+    handleClose();
   }
 
     // Create version based on current
@@ -32,7 +27,6 @@ const useNewDataDialog = (props) => {
     };
 
   return {
-    handleVersionCreation,
     handleOverrideVersion,
     handleCreateVersion
   };

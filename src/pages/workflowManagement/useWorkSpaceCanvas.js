@@ -18,16 +18,13 @@ import {
     NODE_TASK,
     PAN,
     MAX_TEXT_LIMIT,
-    DROPDOWN_VERSION,
     STUDY_MCP,
     AGGREGATOR,
     INTEGRATOR,
     TEXT_NODE_FONT_SIZE,
-    STUDY,
     NEXT_NODEID,
     EXPAND,
     ID,
-    MMT_TASKID,
     STATION_SELECTION,
     COPY_NODE,
     DEFAULT_STATION,
@@ -37,40 +34,34 @@ import {
     SELECTED_VERSION,
     NO_STORAGE_VERSION,
     COPY_NODES,
-    ACTIVE
+    ACTIVE,
+    CALCULATE,
+    CONTEXT_CLICKED_FLAG,
+    STRING,
+    RECALCULATE,
 } from "@core/constants";
 import {
-    setProjectIconClick,
     setCanvasInstance,
-    setShowVersionPopup,
     setSelectedDropdownVersion,
     setMajorVersion,
     setWorkspaceId,
     setAllVersions,
     setWorkspaceUpdatedAt,
-    setOutdatePopup,
-    setOutdatedPopupStatus,
-    resetButtons,
     setWorkSpaceChangesDoneBy,
     setReleaseNotesAndOutputStatus,
     setUpdatePullClicked,
-    onHomeClicked,
-    setIsStudyClicked,
-    setIsPublishButtonClicked,
-    setIsDashboardButtonClicked,
-    setInvalidTaskDuplicateNodes
+    setInvalidTaskDuplicateNodes,
+    cleanupWorkspaceManagementState,
 } from "@pages/workflowManagement/workspaceManagementSlice";
 import ROUTECONSTANT from "@core/routeConstants";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 
 import { GET_PROJECT_SELECTED_STUDIES, GET_PROJECT_NAME, GET_WORKSPACE_DETAIL, GET_ALL_PROJECT_ID }
     from "@core/services/dataService/workSpace/queries.js";
-import { UPDATE_TIME_SUBSCRIPTION, CONTEXT_UPDATE_STATUS, GET_EDGES } from "@core/services/dataService/workSpace/subscription";
+import { UPDATE_TIME_SUBSCRIPTION, CONTEXT_UPDATE_STATUS, GET_EDGES, TASK_UPGRADE_PROGRESS, GET_NODE_STATUS_ID, GET_DELETED_SOURCES_TASK } from "@core/services/dataService/workSpace/subscription";
 import { displayTemplates, loadSelectedStudies, resetTemplates, updateSelectedStudyId, cancelTemplate } from "@components/predefinedTemplates/store/predefinedTemplatesSlice.js";
-import { setSelectedNodeDetails, setWorkSpaceData, setControlPanelDirty, addingNodeToWorkspace, setInitialNodesData, removingNodeInWorkspace, confirmtionModalPopup, updateIsPublished, updateNavigationNodeDetails, setselectedNodeId, setArresterError, callSaveDraft, loadProjectDetails, setStationData, lockCanvasOutdated, setOpenOutdatedContextPopup, getStatusOfPublishBtnOnCanvasLoad, controlPanelOpen, controlPanelClose } from "./components/store/workspaceSlice";
-import { setAggregatorPanelDirty, setGatorRenderData, setGatorValuesData } from '@pages/workflowManagement/components/gatorTaskControlPanel/store/gatorSlice';
+import { setSelectedNodeDetails, setWorkSpaceData, addingNodeToWorkspace, setInitialNodesData, updateIsPublished, setselectedNodeId, setArresterError, loadProjectDetails, setStationData, setOpenOutdatedContextPopup, controlPanelOpen, controlPanelClose, resetSelectedNode, setPossibleSources, initiateCalculation, resetCalculationTrigger, resetNodeStatusObject, setOutdatePopup, setIsTaskUpgradeInProgress, setBatchUpgradeProgress, setIsContextOutdated, updateNodeStatusObject, updateNodeMetaStatus, updateNodeDeletedSourcesMap, resetNodeDeletedSourcesMap, cleanupWorkspaceState, prepareWorkspaceForVersionChange } from "./components/store/workspaceSlice";
 
-import { arresterTaskIdExists } from "@core/utilities/arresterTableUtilities";
 import { GET_USER_ROLE_PRIVILEGES } from "@core/services/dataService/role/queries";
 import { getToken } from "@core/services/authService/authService";
 import { utilityServiceApiRequest } from "@core/services/authService/authConfig";
@@ -79,6 +70,14 @@ import useConfirmationService from "@core/utilities/useConfirmationService";
 import useAutoSave from "./useAutoSave";
 import { removeAllSelection } from "./components/store/store.utils";
 import CustomEdge from "./components/workspaceEdges/customEdge";
+import useDataProcessing from "@customHooks/useDataProcessing";
+import { GET_TASK_DETAILS } from "@core/services/dataService/workSpace/queries";
+import useCalculate from "@customHooks/useCalculate";
+import { formulaEvaluationWrapperRequest } from "@core/services/executionService/formulaEvaluationRequest";
+import useReCalculate from "@customHooks/useReCalculate";
+import useCanvasLocked from "@customHooks/useCanvasLocked";
+import { requestAction } from "@core/utilities/blockableActions/blockableActionsService";
+
 const nodeTypes = {
     text: planeTextNode,
     task: TaskNode,
@@ -92,17 +91,16 @@ const edgeTypes = {
 const useWorkSpaceCanvas = () => {
     const { instance } = useMsal();
     //mangement usestates start
-    const { displayAlertConfirmation, displayDefaultConfirmation, closeConfirmationPopUp } = useConfirmationService();
+    const { handlePanelResponseData } = useDataProcessing();
+    const { displayAlertConfirmation } = useConfirmationService();
     const { urlProjectId, studyShortName, versionNumber } = useParams();
     const workSpaceSliceInfo = useSelector(
         (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo
     );
-    const workspaceOutdated = useSelector((store) => store.workSpaceSaveInfo.workspaceOutdated);
+    const { isCanvasLocked } = useCanvasLocked();
     const [selectedNode, setNode] = useState(null);
     const [multiSelectedNode,setMultiSelectedNode] = useState([])
-    const [studyFlag, setStudyFlag] = useState(false);
-    const [currentProjectStatus, setCurrentProjectStatus] = useState(null);
-    const propsisProjectArchived = currentProjectStatus?.toUpperCase() === projectStatus.Archived.toUpperCase() || workspaceOutdated?.toUpperCase() === projectStatus.Archived.toUpperCase();  //TODO: update with currentProjectStatus === projectStatus.ARCHIVED
+    const currentProjectStatus = useSelector(store => store.workspaceStore.selectedProject);
     const [studyId, setStudyId] = useState(null);
     const [getWorkspaceData, { loading: workspaceloading }] = useMutation(GET_WORKSPACE_DETAIL, {fetchPolicy: 'no-cache', refetchQueries: [{query: GET_USER_ROLE_PRIVILEGES}]});
     const [getProjectStatus] = useLazyQuery(GET_PROJECT_NAME, { fetchPolicy: 'no-cache' })
@@ -120,12 +118,11 @@ const useWorkSpaceCanvas = () => {
     const isPublishClicked = workSpaceSliceInfo.isPublished;
     const isUpdatePullClicked = workSpaceSliceInfo.updatePullClicked;
     const [selectedStudies, setSelectedStudies] = useState();
-    const outdatedPopup = useSelector((store) => store.workSpaceSaveInfo.outdatedPopup);
     const [dropDownOpen,setDropDownOpen] = useState(false);
     const [dropDownOpenHeader,setDropDownOpenHeader] = useState(false);
     const { autoSaveDroppedNodeDetails, autoSaveRepositionNode, autoSaveCanvasTextNode, autoSaveCanvasStationTagging, autoSaveCopiedNodes, reloadOnApiFail } = useAutoSave();
 
-    const [getSelectedStudiesLazy, { refetch }] = useLazyQuery(GET_PROJECT_SELECTED_STUDIES, { fetchPolicy: 'network-only' });
+    const [getSelectedStudiesLazy] = useLazyQuery(GET_PROJECT_SELECTED_STUDIES, { fetchPolicy: 'network-only' });
     let initialWorkspaceState = {
         "workspaceId": null,
         "workspace_jsonb": {
@@ -143,8 +140,8 @@ const useWorkSpaceCanvas = () => {
     //mangement usestates end
 
     const { displaySuccessSnackBar, displayErrorSnackBar } = useSnackBarService();
+    const { onCalculate } = useCalculate();
     const reactFlowWrapper = useRef(null);
-    const [study, setStudy] = useState();
     const [nodes, setNodes, onNodesChange] = useNodesState(
         currentWorkspace.nodes
     );
@@ -154,8 +151,6 @@ const useWorkSpaceCanvas = () => {
     const [reactFlowInstance, setReactFlowInstance] = useState(null);
     const [addText, setAddText] = useState(false);
     const [openDrawer, setOpenDrawer] = useState(false);
-    const isDirty = useSelector((state) => state.workspaceStore.canvas?.selectedNode?.Input.IsInputDirty);
-    const isAggregatorPanelDirty = useSelector((state) => state.gatorStore.IsAggreInputDirty);
     const [nodeText, setNodeText] = useState("");
     const [textNodeId, setTextNodeId] = useState("");
     const [fontSize, setFontSize] = useState("");
@@ -163,51 +158,78 @@ const useWorkSpaceCanvas = () => {
     const [openContext, setOpenContext] = useState(false);
     const [anchorEl, setAnchorEl] = useState(null);
     const [selection, setSelection] = useState(0);
-    const [index, setIndex] = useState(0);
     const [taskNodeText, setTaskNodeText] = useState("");
     const [taskNodeId, setTaskNodeId] = useState("");
     const [contextNode, setcontextNode] = useState();
     const [nextNodeId, setnextNodeId] = useState();
-    const [studyOrStageLabel, setStudyOrStageLabel] = useState();
     const [showPaneContext, setShowPaneContext] = useState(false);
     const [copiedNodeDetails, setCopiedNodeDetails] = useState({});
-    const [versionValue, setVersionValue] = useState();
     const [allSelectedNodes,setAllSelectedNodes] = useState([])
     const [singleNodeSelectionRubberband,setSingleNodeSelectionRubberband] = useState()
+    const [initialPosition, setInitialPosition] = useState(null);
+    const [multiNodePos, setMultiSelectPos] = useState(null);
+    const [updatedAt, setUpdatedAt] = useState("");
+    const [isOverride, setIsOverride] = useState(false);
+
     const Navigate = useNavigate();
     const openPopper = Boolean(anchorEl);
     const popperId = openPopper ? SIMPLE_POPPER : undefined;
     const { t } = useTranslation();
     const dispatch = useDispatch();
-    const [initialPosition, setInitialPosition] = useState(null);
-    const [multiNodePos, setMultiSelectPos] = useState(null);
-    const [contextEvent, setContextEvent] = useState();
-    const [isSelectedNode, setIsSelectedNode] = useState("");
     const isAggregatorPanelOpen = useSelector((store) => store.workSpaceSaveInfo.isAggregatorPanelOpen);
-    const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
-    const initialClickedData = {
-        isDrawerClicked: false,
-        isTextLabelClicked: false,
-        isStageClicked: false,
-        isNodeClicked: false,
-        isNodeRightClicked: false,
-        isIntregtorClick: false,
-        isAggregatorPanel: false,
-    };
-    const [clicked, setClicked] = useState(initialClickedData);
-    const [selectedInegratorBtnData, setSelectedInegratorBtnData] = useState({});
-    const navigationNode = useSelector((state) => state.workspaceStore.setNavigationNode);
     const workSpaceUsedBy = useSelector((store) => store.workSpaceSaveInfo.workspaceUsedBy_UUID);
-    const selectedNodeDetails = useSelector((store) => store.workspaceStore.canvas.selectedNode);
-    const [updatedAt, setUpdatedAt] = useState("");
-    const [isOverride, setIsOverride] = useState(false);
     const projectVisibility = useSelector((appStore) => appStore.predefinedTemplatesStore.selectedStudies);
-    const stationData = useSelector((store) => store.workspaceStore.stationData);
     const openOutdatedContextPopup = useSelector((store) => store.workspaceStore.openOutdatedContextPopup);
-    const isWorkspaceOutdated = useSelector((store) => store.workspaceStore.isWorkspaceOutdated);
     const isPanelOpen = useSelector(  (state) => state.workspaceStore.isPanelOpen);
+    const shouldTriggerCalculation = useSelector((state) => state.workspaceStore.shouldTriggerCalculation);
+    const nodeDetails = useSelector((state) => state?.workspaceStore?.canvas?.selectedNode?.nodeDetails)
+    const additionalConfigurationDetails = useSelector((state) => state.workspaceStore?.canvas?.selectedNode?.nodeDetails?.data?.additional_configuration ?? {});
+    const isTaskUpgradeInProgress = useSelector(store => store.workspaceStore.isTaskUpgradeInProgress);
+    const { initiateRecalculation, preparingForRecalculation } = useReCalculate(updatedAt);
+    const isNonCalculatableTask = useSelector((state) => state.workspaceStore.canvas.selectedNode.additional_configuration?.isNonCalculatableTask ?? false);
 
-    const checkToDisplayConfMessage = isAggregatorPanelDirty  ? "AggregatorDirtyWarningMsg" : "DirtyWarningMsg"
+    useSubscription(GET_DELETED_SOURCES_TASK,
+        {
+            variables: {
+                workspace_id: currentWorkspace?.workspaceId || workSpaceSliceInfo.workSpaceId,
+            },
+            onData: (res) => {
+                const deletedSources = res?.data?.data?.deleted_sources;
+                dispatch(resetNodeDeletedSourcesMap());
+                deletedSources?.forEach((source) => {
+                    dispatch(updateNodeDeletedSourcesMap(source));
+                });
+            }
+        }
+    );
+
+    useSubscription(
+        GET_NODE_STATUS_ID,
+        {
+          variables: {
+            workspace_id: currentWorkspace?.workspaceId || workSpaceSliceInfo.workSpaceId,
+          },
+          ignoreResults:true,
+          onData: (res) => {
+            const responseObject = res?.data?.data?.task_instance_execution;
+            responseObject?.forEach((node) => {
+              dispatch(
+                updateNodeStatusObject({
+                  id: node.task_instance_id,
+                  status: node.latest_execution?.execution_status
+                })
+              );
+              dispatch(
+                updateNodeMetaStatus({
+                  id: node.task_instance_id,
+                  invalid: node.task_instance.invalid,
+                  isRecalculationNeeded: node.task_instance.is_recalculation_needed
+                })
+              );
+            });
+          }
+        }
+      );
 
     useSubscription(
         UPDATE_TIME_SUBSCRIPTION,
@@ -216,14 +238,12 @@ const useWorkSpaceCanvas = () => {
             workspace_id:
               currentWorkspace?.workspaceId || workSpaceSliceInfo.workSpaceId,
           },
-          onSubscriptionData: (result) => {
-              if(result?.subscriptionData?.data?.workspace[0]?.updated_at !== updatedAt && result?.subscriptionData?.data?.workspace[0]?.updated_by !== workSpaceUsedBy?.user_id){
-                  dispatch(setWorkSpaceChangesDoneBy({...result?.subscriptionData?.data?.workspace[0]?.updated_by_user , lastupdated_at: result?.subscriptionData?.data?.workspace[0]?.workspace_updated_at?.updated_at} ));
+          onData: (result) => {
+              if(result?.data?.data?.workspace[0]?.updated_at !== updatedAt && result?.data?.data?.workspace[0]?.updated_by !== workSpaceUsedBy?.user_id){
+                  dispatch(setWorkSpaceChangesDoneBy({...result?.data?.data?.workspace[0]?.updated_by_user , lastupdated_at: result?.data?.data?.workspace[0]?.workspace_updated_at?.updated_at} ));
                   dispatch(setOutdatePopup(true));
-                  dispatch(setOutdatedPopupStatus(true));
-                  dispatch(lockCanvasOutdated(true));
               }
-              dispatch(setInvalidTaskDuplicateNodes(result?.subscriptionData?.data?.workspace[0]?.invalid_task_nodes));
+              dispatch(setInvalidTaskDuplicateNodes(result?.data?.data?.workspace[0]?.invalid_task_nodes));
           }
         }
       );
@@ -241,33 +261,61 @@ const useWorkSpaceCanvas = () => {
           }
     });
 
-    const { data: contextOutdatedData} = useSubscription(CONTEXT_UPDATE_STATUS,
+    useSubscription(CONTEXT_UPDATE_STATUS,
         {
             variables: {
             workspaceId: workSpaceSliceInfo?.workSpaceId,
             },
+            onData:(result) => {
+                const isContextOutdated = result.data.data?.workspace[0]?.is_context_outdated;
+                if(isContextOutdated) {
+                    dispatch(setOpenOutdatedContextPopup(true));
+                }
+            }
         }
     );
 
-    const isContextOutdated = contextOutdatedData?.workspace[0]?.is_context_outdated;
+    useSubscription(TASK_UPGRADE_PROGRESS, {
+      variables: {
+        workspaceId: workSpaceSliceInfo?.workSpaceId,
+      },
+      onData: (res) => {
+        let progress = res.data.data.fn_batch_upgrade_progress[0].progress;
+        const { cancelled, queued, success, total_count, in_progress } =
+          progress;
+
+        if (cancelled > 0 && isTaskUpgradeInProgress) {
+          displayErrorSnackBar(t("SnackBar.NodeUpgradesCancelled"));
+          dispatch(setIsTaskUpgradeInProgress(false));
+          getWorkspaceDetailsApi();
+        } else if (queued > 0 || in_progress > 0) {
+          dispatch(setIsTaskUpgradeInProgress(true));
+          dispatch(setBatchUpgradeProgress(`${success ?? 0}/${total_count}`));
+        } else if ((success === total_count) && isTaskUpgradeInProgress) {
+              dispatch(setBatchUpgradeProgress(""));
+            displaySuccessSnackBar(t("WorkSpace.NodeUpgradeSuccessfull"));
+            dispatch(setIsTaskUpgradeInProgress(false));
+            getWorkspaceDetailsApi();
+        }
+      },
+    });
     const historyParamId = searchParams?.get(HISTORY);
     const expandParamLabel = searchParams?.get(EXPAND);
     const taskInstanceId = searchParams?.get(ID);
 
-    useEffect(() => {
-        if(taskInstanceId === null){
-            dispatch(setSelectedNodeDetails({}));
-        };
-    }, [searchParams]);
+    const hideAndResetCPData = () => {
+        setSearchParams({});
+        dispatch(resetSelectedNode());
+        dispatch(controlPanelClose());
+        handleNodeSelection(null);
+    }
 
     useEffect(() => {
-        if(isContextOutdated) {
-            dispatch(setOpenOutdatedContextPopup(true));
-            dispatch(lockCanvasOutdated(true));
-        } else {
-            dispatch(lockCanvasOutdated(false));
+        if (shouldTriggerCalculation && !isNonCalculatableTask) {
+            onCalculate();
+            dispatch(resetCalculationTrigger());
         }
-      },[isContextOutdated])
+    }, [shouldTriggerCalculation]);
 
     //management functions start
     useEffect(() => {
@@ -314,9 +362,14 @@ const useWorkSpaceCanvas = () => {
         const sourceStudyId = data?.find((item) => taskInstanceId === item?.data?.id);
         if (sourceStudyId) {
             dispatch(setSelectedNodeDetails(sourceStudyId));
-            setSelectedInegratorBtnData(sourceStudyId?.data);
         };
     };
+
+    const [getTaskData, {loading: preparingForCalculation}] = useLazyQuery(GET_TASK_DETAILS, {
+        fetchPolicy: "no-cache",
+    });
+
+    const preparingForAnyCalculation = preparingForRecalculation || preparingForCalculation;
 
     const getWorkspaceDetailsApi = () => {
         let version = "";
@@ -413,25 +466,31 @@ const useWorkSpaceCanvas = () => {
                     });
                 } else {
                     dispatch(setWorkspaceId(res?.data?.get_specific_or_latest_workspace_version[0]?.workspace_id))
-                    if (currentProjectStatus && currentProjectStatus?.toUpperCase() !== projectStatus.Archived.toUpperCase()) {
+                    if (currentProjectStatus?.projectStatus && currentProjectStatus?.projectStatus?.toUpperCase() !== projectStatus.Archived.toUpperCase()) {
                         dispatch(displayTemplates(false))
                     };
                 }
                 if (res?.data?.allversions?.length === 0) {
-                    dispatch(displayTemplates(currentProjectStatus === ACTIVE));
+                    dispatch(
+                      displayTemplates(
+                        currentProjectStatus?.projectStatus === ACTIVE
+                      )
+                    );
                     dispatch(cancelTemplate(false));
                     dispatch(setMajorVersion(1));
-                    dispatch(setAllVersions([{ version_num: '1', display_name: '1' }]));
-                }
-                else if (res?.data?.allversions?.length > 0) {
-                    dispatch(setAllVersions(res?.data?.allversions));
+                    dispatch(prepareWorkspaceForVersionChange());
+                    dispatch(
+                      setAllVersions([{ version_num: "1", display_name: "1" }])
+                    );
+                } else if (res?.data?.allversions?.length > 0) {
+                  dispatch(setAllVersions(res?.data?.allversions));
                 }
                 dispatch(setSelectedDropdownVersion(""));
                 {
                     let searchParamExpand = '';
                     if(expandParamLabel){
                         searchParamExpand = `expand=${expandParamLabel}&id=${taskInstanceId}`
-                        if(selectedNodeDetails?.nodeDetails?.id === undefined){
+                        if(nodeDetails?.id === undefined){
                             expandWithNoSelectedNode(res?.data?.get_specific_or_latest_workspace_version[0]?.workspace_jsonb?.nodes);
                         }
                     }
@@ -439,25 +498,25 @@ const useWorkSpaceCanvas = () => {
                         const hasExistingParam = searchParamExpand === '' ? '' : `${searchParamExpand}&`
                         searchParamExpand = `${hasExistingParam}history=${historyParamId}`
                     }
-                    
+
                     res?.data?.get_specific_or_latest_workspace_version[0]?.version_num && res?.data?.get_specific_or_latest_workspace_version[0]?.version_num !== undefined
                         ? Navigate(`/${ROUTECONSTANT.WORKSPACE}/${urlProjectId}/${studyShortName}/V${res?.data?.get_specific_or_latest_workspace_version[0]?.version_num}/?${searchParamExpand}`)
                         : Navigate(`/${ROUTECONSTANT.WORKSPACE}/${urlProjectId}/${studyShortName}/V${workSpaceSliceInfo.majorVersion}/${searchParamExpand}`)
                 }
                 dispatch(setOutdatePopup(false));
-                dispatch(setOutdatedPopupStatus(false));
-                dispatch(resetButtons());
-                dispatch(getStatusOfPublishBtnOnCanvasLoad(res?.data?.get_specific_or_latest_workspace_version[0]?.is_context_outdated))
+                dispatch(setIsContextOutdated(res?.data?.get_specific_or_latest_workspace_version[0]?.is_context_outdated))
                 if (isUpdatePullClicked) {
                     dispatch(setUpdatePullClicked(false));
                 }
+                dispatch(resetNodeStatusObject())
+                res?.data?.get_specific_or_latest_workspace_version[0]?.workspace_jsonb?.nodes.forEach(node => {
+                    dispatch(updateNodeStatusObject({ id: node.id, status: node?.data?.execution_status }));
+                });
             });
     }
 
     const onDiscardChangesAndRefreshClick = () => {
         dispatch(setOutdatePopup(false));
-        dispatch(setOutdatedPopupStatus(false));
-        dispatch(resetButtons());
         window.location.reload();
     };
 
@@ -467,7 +526,7 @@ const useWorkSpaceCanvas = () => {
         if (urlProjectId && studyId) {
             getWorkspaceDetailsApi();
         }
-    }, [studyId, studyFlag, studyShortName, workSpaceSliceInfo.majorVersion, isPublishClicked, workSpaceSliceInfo.overRideFlag, selectedStudies, isUpdatePullClicked, currentProjectStatus]);
+    }, [studyId, studyShortName, workSpaceSliceInfo.majorVersion, isPublishClicked, workSpaceSliceInfo.overRideFlag, selectedStudies, isUpdatePullClicked, currentProjectStatus?.projectStatus]);
 
     useEffect(() => {
         getProjectStatus({
@@ -492,7 +551,6 @@ const useWorkSpaceCanvas = () => {
                       projectStage: res?.data?.project[0]?.project_stage
                     })
                   );
-                    setCurrentProjectStatus(res?.data?.project[0]?.status);
                 }
             }).catch(error => {
 
@@ -516,22 +574,23 @@ const useWorkSpaceCanvas = () => {
                     let workspace = {};
                     workspace.workspaceId = res.data.fn_create_new_study_version[0].workspace_id;
                     sessionStorage.setItem(SELECTED_VERSION, res.data.fn_create_new_study_version[0]?.version_num);
-                    dispatch(setMajorVersion(res.data.fn_create_new_study_version[0]?.version_num));
-                    dispatch(setWorkspaceId(res.data.fn_create_new_study_version[0].workspace_id));
-                    setCurrentWorkspace(workspace);
-                    dispatch(resetTemplates());
+                      dispatch(
+                        setMajorVersion(
+                          res.data.fn_create_new_study_version[0]?.version_num
+                        )
+                      );
+                      dispatch(
+                        setWorkspaceId(
+                          res.data.fn_create_new_study_version[0].workspace_id
+                        )
+                      );
+                      setCurrentWorkspace(workspace);
+                      dispatch(resetTemplates());
+                      dispatch(prepareWorkspaceForVersionChange());
                 }).catch(error => {
                     dispatch(resetTemplates());
                 });
         }
-    }
-    //props.setStudyId
-    const handleStudyChange = (id) => {
-        setStudyId(id);
-        dispatch(updateSelectedStudyId(id));
-        refetch({
-            project_id: urlProjectId
-        });
     }
 
     //props.nodeSelection
@@ -540,40 +599,6 @@ const useWorkSpaceCanvas = () => {
         setNode(newNode);
     }
     //management functions end
-
-    useEffect(() => {
-        if (!outdatedPopup) {
-            if (isDirty || isAggregatorPanelDirty) {
-                window.addEventListener("beforeunload", handleLeavePage);
-            }
-
-            return () => {
-                window.removeEventListener("beforeunload", handleLeavePage);
-            };
-        }
-    }, [isDirty, isPanelOpen, outdatedPopup, isAggregatorPanelDirty]);
-
-    // function to check for dirty and display popup when user tries to refresh page
-    const handleLeavePage = (e) => {
-        let confirmationMessage = t("WorkspaceDirtyWarningMsg");
-        e.returnValue = confirmationMessage;
-        return confirmationMessage;
-    };
-
-    useEffect(() => {
-        if (
-            workSpaceSliceInfo.projectIconClick &&
-            workSpaceSliceInfo.isControlPanelChangesSaved &&
-            !outdatedPopup
-        ) {
-
-            displayDefaultConfirmation({ message: "UnSavedCanvas", onSubmitCallBackFn: () => { handleSaveConfirmation(); }, onCloseCallBackFn: () => { confirmationDialogClose(); } });
-
-        }
-    }, [
-        workSpaceSliceInfo.projectIconClick
-    ]);
-
 
     const validProjectIDs = projectId?.project?.map(e => (e?.project_id?.toString()));
     useEffect(() => {
@@ -619,7 +644,7 @@ const useWorkSpaceCanvas = () => {
             currentWorkspace?.workspace_jsonb?.nodes?.length > 0 &&
             taskInstanceId
         ) {
-            setSearchParams({});
+            hideAndResetCPData()
         }
         if (
             selectedNodeData != undefined &&
@@ -640,25 +665,6 @@ const useWorkSpaceCanvas = () => {
         currentWorkspace,
         taskInstanceId
     ]);
-    /**
-     * function to set modal and panel to true when isDirty is true
-     */
-    const setConfirmationModalTrue = () => {
-        handleConfirmationModal();
-        handleOpenPanel();
-    };
-
-    useEffect(() => {
-        if (clicked.isDrawerClicked || clicked.isNodeClicked) {
-          setConfirmationModalTrue();
-        }
-    }, [clicked.isDrawerClicked,clicked.isNodeClicked]);
-
-    useEffect(() => {
-        if (!isDirty) {
-            dispatch(setControlPanelDirty(false));
-        }
-    }, [isDirty]);
 
     useEffect(() => {
         if (reactFlowInstance && currentWorkspace.workspace_jsonb) {
@@ -669,7 +675,6 @@ const useWorkSpaceCanvas = () => {
             batch(() => {
                 dispatch(setCanvasInstance(reactFlowInstance));
                 dispatch(setInitialNodesData(currentWorkspace?.workspace_jsonb?.nodes))
-                dispatch(confirmtionModalPopup(setConfirmationModalTrue));
             });
 
             setnextNodeId(allTaskNodes.nextNodeId);
@@ -682,7 +687,7 @@ const useWorkSpaceCanvas = () => {
                     reactFlowInstance,
                     setTaskNodeText,
                     setTaskNodeId,
-                    isProjectArchived: propsisProjectArchived,
+                    isProjectArchived: isCanvasLocked,
                     isPublished: isPublished,
                     setOpenContext,
                     setAnchorEl,
@@ -721,7 +726,8 @@ const useWorkSpaceCanvas = () => {
                             textValue: nodeText,
                             textNodeHandler,
                             reactFlowInstance,
-                            fontSize
+                            fontSize,
+                            setOpenContext
                         },
                     };
                 })
@@ -762,150 +768,102 @@ const useWorkSpaceCanvas = () => {
             sessionStorage.setItem(SELECTED_VERSION, NO_STORAGE_VERSION);
         }
     }, []);
-    const resetDefaults = () => {
-        setClicked((prevState) => ({
-            ...initialClickedData,
-        }));
-    };
 
-    const addTextNode = useCallback((event) => {
-        removeAllSelection()
+    const onPaneClick = useCallback((event) => {
+      removeAllSelection();
+
+      requestAction(() => {
         event.preventDefault();
-        if (isDirty || isAggregatorPanelDirty) {
-            setConfirmationModalTrue();
-        } else {
-            dispatch(controlPanelClose());
-            setSearchParams({});
-            dispatch(setSelectedNodeDetails({}));
-            let nodeId = nextNodeId?.toString();
 
-            // check if the dropped element is valid
-            let fontSize = SMALL
-            let textValue = ""
-            const position = reactFlowInstance.screenToFlowPosition({
-                x: event.clientX,
-                y: event.clientY,
-            });
+        hideAndResetCPData();
+        let nodeId = nextNodeId?.toString();
 
-            if (addText) {
-                const newNode = {
-                    id: nodeId,
-                    type: taskNodeTypes.text,
-                    position,
-                    width: 300,
-                    height: 28,
-                    data: {
-                        textValue: "",
-                        textNodeHandler,
-                        reactFlowInstance,
-                        fontSize: SMALL,
-                        setFontSize
-                    },
-                };
-                reactFlowInstance.addNodes(newNode);
-                dispatch(addingNodeToWorkspace(newNode));
-                setNodeText("");
-                setFontSize("");
-                setnextNodeId(nextNodeId + 1);
-                setAddText(false);
-                autoSaveCanvasTextNode(nodeId, position?.x , position?.y,textValue,fontSize);
-            }
-            setTextNodeId(nodeId);
+        // check if the dropped element is valid
+        let fontSize = SMALL
+        let textValue = ""
+        const position = reactFlowInstance.screenToFlowPosition({
+            x: event.clientX,
+            y: event.clientY,
+        });
+
+        if (addText) {
+            const newNode = {
+                id: nodeId,
+                type: taskNodeTypes.text,
+                position,
+                width: 300,
+                height: 28,
+                data: {
+                    textValue: "",
+                    textNodeHandler,
+                    reactFlowInstance,
+                    fontSize: SMALL,
+                    setFontSize
+                },
+            };
+            reactFlowInstance.addNodes(newNode);
+            dispatch(addingNodeToWorkspace(newNode));
+            setNodeText("");
+            setFontSize("");
+            setnextNodeId(nextNodeId + 1);
+            setAddText(false);
+            autoSaveCanvasTextNode(nodeId, position?.x , position?.y,textValue,fontSize);
         }
-    }, [isDirty, isAggregatorPanelDirty, nextNodeId, addText]);
+        setTextNodeId(nodeId);
+      })
+    }, [nextNodeId, addText]);
 
     const handleOpenDrawer = () => {
-        if (isDirty || isAggregatorPanelDirty) {
-            setClicked((prevState) => ({
-                ...initialClickedData,
-                isDrawerClicked: true,
-            }));
-        } else {
+        requestAction(() => {
             setOpenDrawer(true);
-            dispatch(controlPanelClose());
-            setSearchParams({});
-            handleNodeSelection(null);
-            dispatch(setSelectedNodeDetails({}));
-        }
+            hideAndResetCPData();
+        });
     };
 
-    const checkIfPanelIsDirty = (node) => {
-        return isDirty === true
-            || isAggregatorPanelDirty === true
-            && isSelectedNode != node.id
-    }
-
-    const checkTypeOfNode = (node) => {
-        return node.type !== taskNodeTypes.text
-         && node.type !== taskNodeTypes.aggregator
-    }
-
     const openControlPanelClick = useCallback((event, node) => {
-        event?.stopPropagation();
-        if (!isDirty && !isAggregatorPanelDirty) {
+        removeAllSelection();
+        requestAction(() => {
+            sessionStorage.removeItem(CONTEXT_CLICKED_FLAG);
+            if(node.id !== nodeDetails?.id){
+                dispatch(resetSelectedNode());
+            }
             dispatch(setSelectedNodeDetails(node));
             dispatch(setArresterError(false));
-        };
-        if (checkIfPanelIsDirty(node) && taskInstanceId) {
-            setClicked((prevState) => ({
-                ...initialClickedData,
-                isNodeClicked: true,
-            }));
-            if (node) {
-                const selectedNode = nodes.find((i) => node.id === i.id);
-                dispatch(updateNavigationNodeDetails(selectedNode));
-            }
-        } else {
-            if (checkTypeOfNode(node)) {
-                if (node?.id) {
-                    setIsSelectedNode(node.id);
-                }
+
+            if (node.type !== taskNodeTypes.text && node.type !== taskNodeTypes.aggregator) {
                 setSearchParams({ expand: node?.data?.label.toLowerCase(), id: node?.data?.id });
                 handleNodeSelection(node);
+                setOpenDrawer(false);
             }
+
             if (node?.type === taskNodeTypes?.text) {
                 event.preventDefault();
                 event.stopPropagation();
                 dispatch(controlPanelClose());
                 return;
-            } else if (
-                node?.type === taskNodeTypes?.aggregator
-            ) {
+            }
+
+            if (node?.type === taskNodeTypes?.aggregator) {
                 handleOpenPanel();
-                if (node?.id) {
-                    setIsSelectedNode(node.id);
-                }
                 setSearchParams({ expand: node?.data?.label.toLowerCase(), id: node?.data?.id });
                 handleNodeSelection(node);
-                dispatch(setGatorRenderData([]));
-                dispatch(setGatorValuesData([]));
                 setOpenDrawer(false);
                 return;
-            } else if (node?.type === taskNodeTypes?.integrator) {
+            }
+
+            if (node?.type === taskNodeTypes?.integrator) {
                 event.preventDefault();
                 event.stopPropagation();
                 setOpenDrawer(false);
                 return;
-            } else {
-                event.preventDefault();
-                setOpenDrawer(false);
             }
-        }
-        removeAllSelection()
-    }, [isDirty, isAggregatorPanelDirty, taskInstanceId, nodes]);
+
+            event.preventDefault();
+        });
+    }, [taskInstanceId, nodes]);
 
     const proOptions = {
         hideAttribution: true,
-    };
-
-    const handlePanelMovement = () => {
-        if (isPanelOpen && !isDirty || !isAggregatorPanelDirty) {
-            dispatch(controlPanelClose());
-            dispatch(setSelectedNodeDetails({}));
-        }
-        if (workSpaceSliceInfo.isControlPanelChangesSaved === false) {
-            setSearchParams({});
-        }
     };
 
     const onNodeDragStart = useCallback((event, node) => {
@@ -919,7 +877,7 @@ const useWorkSpaceCanvas = () => {
         const dragThreshold = 5;
         const distance = Math.sqrt(Math.pow(x - initialPosition.x, 2) + Math.pow(y - initialPosition.y, 2));
         if(distance > dragThreshold) {
-            const payload = [{node_id: node?.id, x: node?.position?.x, y: node?.position?.y}] 
+            const payload = [{node_id: node?.id, x: node?.position?.x, y: node?.position?.y}]
             autoSaveRepositionNode(payload);
         }
 
@@ -929,7 +887,7 @@ const useWorkSpaceCanvas = () => {
     const  onSelectionDragStart = useCallback((e, node) => {
         setMultiSelectPos({x: node[0]?.position?.x, y: node[0]?.position?.y});
     }, [reactFlowInstance]);
-    
+
    const onSelectionDragStop = useCallback((e, node) => {
     let payload = [];
     if(!multiNodePos) return;
@@ -951,26 +909,34 @@ const useWorkSpaceCanvas = () => {
     }, []);
 
 
-    const onNodeDrag = useCallback(
-        (event, node) => {
-            if (isDirty || isAggregatorPanelDirty) {
-                displayDefaultConfirmation({ message: checkToDisplayConfMessage, onSubmitCallBackFn: () => { handleSaveConfirmation(); }});
-            } else {
-                event.preventDefault();
-                setOpenContext(false);
-                setAnchorEl(null);
-                handlePanelMovement();
-            }
-        },
-        [workSpaceSliceInfo.isControlPanelChangesSaved, reactFlowInstance, isDirty, isAggregatorPanelDirty]
-    );
+    const onNodeDrag = useCallback((event) => {
+        requestAction(() => {
+            event.preventDefault();
+            setOpenContext(false);
+            setAnchorEl(null);
+        });
+    }, [workSpaceSliceInfo.isControlPanelChangesSaved, reactFlowInstance]);
+
     const onDrop = (event) => {
         event.preventDefault();
+        //This on drop function is being invoked whenever any HTML element is dropped on the canvas, but we only care about react flow items being dropped here
+        if (!event?.dataTransfer?.getData("application/reactflow")) {
+          return;
+        }
         let counter = 0;
         let newNode = {};
         let nodeLabelNumber = [];
         let allNodesLabelNumber = [];
         let lastNumber = 0;
+        const dragData = JSON.parse(event.dataTransfer.getData("application/reactflow"));
+        const isNotVaildStudy = dragData?.study_id && dragData.study_id !== studyId;
+
+         // Check if the drag operation originated from a in different window in different Study
+         // Check  the drag && drop operation if studies is plublished  in different windows
+         if (isNotVaildStudy || isCanvasLocked) {
+           return; // Prevent drop if the study are different in different window and published studies
+         }
+
 
         //This function for getting the last number of the label and push it into the array
         const getNumberFromLabel = (label, array) => {
@@ -1024,10 +990,10 @@ const useWorkSpaceCanvas = () => {
               }
             }
           });
-      
+
           let maxValOFNode = Math.max.apply(Math, nodeLabelNumber); // getting max value for the specifc node type
           let maxValOfAllNodes = Math.max.apply(Math, allNodesLabelNumber); // getting max value for the all node types
-      
+
           nodes.forEach((nodeData) => {
             //here i am comparing if the new label is not already present in the canvas and check if there task name are same
             if (nodeData.type === taskNodeTypes.task &&
@@ -1037,7 +1003,7 @@ const useWorkSpaceCanvas = () => {
               counter = maxValOFNode + 1;
             }
           });
-      
+
           nodes.forEach((nodeData) => {
             //here i am comparing if the new label is not already present in the canvas and check if there task name are not same
             // this condition is because if someone try to change the label of AC cable tp MCT or any other node label, label can be same but task name will be different so it will take the
@@ -1049,8 +1015,6 @@ const useWorkSpaceCanvas = () => {
               counter = maxValOfAllNodes + 1;
             }
           });
-
-        let defaultStationSiteName = stationData?.filter((data)=>data?.station_shortname === DEFAULT_STATION)[0]?.station_name
 
         newNode = {
             id: nodeId,
@@ -1067,15 +1031,10 @@ const useWorkSpaceCanvas = () => {
                 label: `${data?.task_name} ${counter === 0 ? "" : counter}`.trim(),
                 id: nodeId,
                 taskId: data?.task_id,
-                description: data?.description,
                 taskName: data?.task_name,
-                study_resource_group_id: data?.study_resource_group_id,
-                study_id: data?.source_study_id,
-                taskType: data?.task_type,
-                version: data?.version,
-                workspaceId: currentWorkspace.workspaceId,
+                additional_configuration: data?.additional_configuration,
                 station:DEFAULT_STATION,
-                station_name:defaultStationSiteName,
+                default_status: data?.default_status
             },
         };
 
@@ -1118,40 +1077,39 @@ const useWorkSpaceCanvas = () => {
     };
 
     //on opening context menu previous states will be saved to the state
-    
-    const contextHandler = (e, node) => {
-        setcontextNode(node);
-        setDropDownOpen(true)
-        setDropDownOpenHeader(false)
-        setSingleNodeSelectionRubberband([])
-        dispatch(setselectedNodeId(node.id));
-        setAllSelectedNodes([])
-        setAnchorEl(null)
-        if (node.type === NODE_TEXT) {
-            e.preventDefault();
-            setPosition({ x: e.clientX, y: e.clientY });
-            setOpenContext(true);
-            setAnchorEl(null);
-            setTextNodeId(node.id);
-            setFontSize(node.data.fontSize);
-            setNodeText(node.data.textValue);
-            setPosition({ x: e.clientX, y: e.clientY });
-        }
 
-        if (node.type === NODE_TASK) {
-            if (isDirty || isAggregatorPanelDirty) {
-                setConfirmationModalTrue();
-                setClicked((prevState) => ({
-                    ...initialClickedData,
-                    isNodeRightClicked: true,
-                }));
-            } else {
-                setPositionAndOpenContextMenu(e, node);
-            }
-        }
-        if(node.type === taskNodeTypes.aggregator){
+    const contextHandler = (e, node) => {
+        if (node.type === taskNodeTypes.aggregator){
             setOpenContext(false)
         }
+
+        requestAction(() => {
+            setcontextNode(node);
+            setDropDownOpen(true)
+            setDropDownOpenHeader(false)
+            setSingleNodeSelectionRubberband([])
+            dispatch(setselectedNodeId(node.id));
+            setAllSelectedNodes([])
+            setAnchorEl(null);
+            hideAndResetCPData();
+
+            if (node.type === NODE_TEXT) {
+                e.preventDefault();
+                setPosition({ x: e.clientX, y: e.clientY });
+                setOpenContext(true);
+                setAnchorEl(null);
+                setTextNodeId(node.id);
+                setFontSize(node.data.fontSize);
+                setNodeText(node.data.textValue);
+                setPosition({ x: e.clientX, y: e.clientY });
+                dispatch(setSelectedNodeDetails({}));
+            }
+
+            if (node.type === NODE_TASK) {
+                dispatch(setSelectedNodeDetails(node));
+                setPositionAndOpenContextMenu(e, node);
+            }
+        });
     };
 
     //pan context or canvas context menu
@@ -1256,8 +1214,8 @@ const useWorkSpaceCanvas = () => {
 
         // Destructure only the necessary data fields
         const {
-            taskId, taskName, study_resource_group_id, description, workspaceId,
-            default_status, version, current_status, station
+            taskId, taskName,  workspaceId,
+            default_status,  current_status, station ,additional_configuration
         } = copiedNode.data;
 
         const newNode = {
@@ -1272,14 +1230,11 @@ const useWorkSpaceCanvas = () => {
                 label: newNodeLabel?.replace(/\s+/g, ' ').trim(),
                 taskId,
                 taskName,
-                study_resource_group_id,
-                description,
+                additional_configuration,
                 workspaceId,
                 copiedFrom:copiedNode.id,
                 default_status,
-                version,
-                current_status: (MMT_TASKID?.includes(taskId) || arresterTaskIdExists(study_resource_group_id)) &&
-                    (current_status === taskExecutionStatus.Uninitialized || !current_status)
+                current_status: (current_status === taskExecutionStatus.Uninitialized || !current_status)
                     ? current_status
                     : taskExecutionStatus.New,
                 station,
@@ -1328,7 +1283,7 @@ const useWorkSpaceCanvas = () => {
             setShowPaneContext(false);
             autoSaveCanvasTextNode(nodeId, position?.x , position?.y, copiedNodeDetails.data.textValue, copiedNodeDetails.data.fontSize);
     };
-    
+
 
     let checkSourceNodeIsPresent = () => {
         const getAlledges = reactFlowInstance?.getEdges()
@@ -1381,13 +1336,58 @@ const useWorkSpaceCanvas = () => {
 
             setOpenContext(false);
             setAnchorEl(false);
-            setSearchParams({});
+            hideAndResetCPData();
             setMultiSelectedNode([]);
-            dispatch(controlPanelClose());
+
             reactFlowWrapper.current.focus();
     };
 
+    const getTaskDetails = () => {
+      getTaskData({
+        variables: {
+          workspace_id: currentWorkspaceId,
+          task_instance_id: nodeDetails?.id,
+          task_id: nodeDetails?.data?.taskId,
+        },
+      })
+        .then(async (res) => {
+          await handlePanelResponseData(res?.data, null);
+          dispatch(setPossibleSources(res?.data?.possible_sources));
+          dispatch(initiateCalculation({ aliasError: false, triggerCalculate: true, setSearchParams: setSearchParams }));
+        })
+        .catch((err) => {});
+    };
+
+    const getTaskDetailsInOut = async () => {
+      dispatch(resetSelectedNode());
+      if (additionalConfigurationDetails?.isFormulasRequired) {
+        await getToken(instance, utilityServiceApiRequest).then((data) => {
+          const token = data?.accessToken;
+          const payload = {
+            workspaceId: parseInt(currentWorkspaceId),
+            taskInstanceId: parseInt(nodeDetails?.id),
+          };
+          const res = formulaEvaluationWrapperRequest(token, payload);
+          res.then(() => {
+            getTaskDetails();
+          });
+        });
+      } else {
+        getTaskDetails();
+      }
+    };
+
     const handleDropdownClick = (event, item) => {
+        if (item.id === CALCULATE) {
+            getTaskDetailsInOut();
+            setAnchorEl(null);
+            setOpenContext(false);
+        }
+        if (item.id === RECALCULATE) {
+            initiateRecalculation()
+            setAnchorEl(null);
+            setOpenContext(false);
+        }
         if (item.id === 2) {
             setAnchorEl(anchorEl ? null : event.currentTarget);
         }
@@ -1407,7 +1407,7 @@ const useWorkSpaceCanvas = () => {
             );
 
             const alertOptions = {
-                submitButtonText: "Delete",
+                submitButtonText: "Global.Delete",
                 onSubmitCallBackFn: () => {
                     deletNodeConfirmation();
                     setOpenContext(false);
@@ -1418,17 +1418,16 @@ const useWorkSpaceCanvas = () => {
             if (foundEdges.length > 0) {
                 displayAlertConfirmation({
                     ...alertOptions,
-                    titleId: "deleteDependentNodeTitle",
-                    message: "deleteDependentNodeMessage",
+                    titleId: "WorkSpace.deleteDependentNodeTitle",
+                    message: "WorkSpace.deleteDependentNodeMessage",
                 });
             } else {
                 displayAlertConfirmation({
                     ...alertOptions,
-                    titleId: "DeleteNodeTitle",
-                    message: "DeleteNodeWarning",
+                    titleId: "WorkSpace.DeleteNodeTitle",
+                    message: "WorkSpace.DeleteNodeWarning",
                 });
             }
-
             reactFlowWrapper.current.focus();
         }
 
@@ -1469,17 +1468,17 @@ const useWorkSpaceCanvas = () => {
                 // Source node present with dependency
                 displayAlertConfirmation({
                     ...alertOptions,
-                    titleId: "multiDeleteTitle",
-                    submitButtonText: "Delete",
-                    message: "multiDeleteteMessage",
+                    titleId: "WorkSpace.multiDeleteTitle",
+                    submitButtonText: "Global.Delete",
+                    message: "WorkSpace.multiDeleteteMessage",
                 });
             } else {
                 // No source node detected, no dependency
                 displayAlertConfirmation({
                     ...alertOptions,
-                    titleId: "multiDeleteNoEdgesTitle",
-                    submitButtonText: "Delete",
-                    message: "multiDeleteNoEdgesMessage",
+                    titleId: "WorkSpace.multiDeleteNoEdgesTitle",
+                    submitButtonText: "Global.Delete",
+                    message: "WorkSpace.multiDeleteNoEdgesMessage",
                 });
             }
         }
@@ -1496,18 +1495,21 @@ const useWorkSpaceCanvas = () => {
         //if single node is selected to be deleted through multi select
         if (allSelectedNodes.length === 1) {
             deleteNodes(allSelectedNodes[0]);
+            setShowPaneContext(false);
         }
         //deleting multiple selecting nodes
         else if (allSelectedNodes.length > 1) {
             deleteNodes(allSelectedNodes);
+            setShowPaneContext(false);
         }
         //deleting the node by context not multiselecting
         else if (contextNode && contextNode?.id && allSelectedNodes.length == 0) {
             deleteNodes(contextNode?.id);
+            setShowPaneContext(false);
         }
         setAllSelectedNodes([])
     };
-    
+
     //to detect movement in the pan or canvas
     const onPanMovement = useCallback(() => {
         setOpenContext(false);
@@ -1537,7 +1539,7 @@ const useWorkSpaceCanvas = () => {
     //taks node text handler function
     const textNodeHandler = (e, data) => {
         if (
-            !isViewerRole && !propsisProjectArchived &&
+            !isCanvasLocked &&
             !(isPublished && studyShortName === STUDY_MCP)
         ) {
             let val = e.target.value.length;
@@ -1545,120 +1547,6 @@ const useWorkSpaceCanvas = () => {
                 setNodeText(e.target.value.trim());
             }
         }
-    };
-    
-    const headerChangeHandler = (label, val = "") => {
-       setStudyOrStageLabel(label);
-        if (val !== "") {
-            setVersionValue(val);
-            sessionStorage.setItem(SELECTED_VERSION, val) 
-        }
-    };
-
-    // handle Save confirmation Dialog  and save the workspace details
-    const handleSaveConfirmation = () => {
-        if (isDirty || isAggregatorPanelDirty) {
-            sessionStorage.setItem(SELECTED_VERSION, NO_STORAGE_VERSION);
-            closeConfirmationPopUp();
-            dispatch(controlPanelClose());
-            if (openDrawer === false && clicked.isDrawerClicked) {
-                setOpenDrawer(true);
-                dispatch(setSelectedNodeDetails({}));
-                resetDefaults();
-            } else if (openContext === false && clicked.isNodeRightClicked) {
-                const selectedNode = nodes.find((e) => e.selected === true);
-                setPositionAndOpenContextMenu(contextEvent, selectedNode);
-                resetDefaults();
-            } else if (clicked.isTextLabelClicked) {
-                setAddText(true);
-                resetDefaults();
-            } else if (clicked.isNodeClicked) {
-                if (navigationNode?.type === taskNodeTypes.text) {
-                    setSearchParams({});
-                } 
-                else {
-                    if (navigationNode && navigationNode?.id) {
-                        setIsSelectedNode(navigationNode.id);
-                    }
-                    setSearchParams({
-                        expand: navigationNode?.data?.label?.toLowerCase(), id: navigationNode?.id
-                    });
-                    dispatch(setSelectedNodeDetails(navigationNode));
-                    handleOpenPanel();                   
-                    dispatch(updateNavigationNodeDetails({}));
-                    dispatch(setControlPanelDirty(false));
-                    dispatch(setAggregatorPanelDirty(false));
-                    openControlPanelClick(navigationNode)
-                }
-                resetDefaults();
-            } else if (isAggregatorPanelOpen === false && clicked.isAggregatorPanel) {
-                setSearchParams({
-                    expand: navigationNode?.data?.label?.toLowerCase(), id: navigationNode?.id
-                });
-                resetDefaults();
-                dispatch(updateNavigationNodeDetails({}));
-            } else if (workSpaceSliceInfo.isStudyClicked) {
-                setOpenDrawer(false);
-            } else if (DROPDOWN_VERSION === studyOrStageLabel) {
-                dispatch(setShowVersionPopup(versionValue));
-                dispatch(controlPanelClose());
-                setVersionValue();
-            } else if (studyOrStageLabel === t("newVersion")) {
-                dispatch(setSelectedDropdownVersion(versionValue));
-                dispatch(setMajorVersion(versionValue));
-                dispatch(controlPanelClose());
-                setVersionValue();
-            } else if (Object.keys(navigationNode).length > 0) {
-                setSearchParams({
-                    expand: navigationNode?.data?.label?.toLowerCase(), id: navigationNode?.id
-                });
-                dispatch(setSelectedNodeDetails(navigationNode));
-                dispatch(updateNavigationNodeDetails({}));
-            } else if(workSpaceSliceInfo.isDashboardButtonClicked) {
-                Navigate(`/${ROUTECONSTANT.ProjectLanding}/${urlProjectId}`);
-                resetDefaults();
-            } else if(workSpaceSliceInfo.projectIconClick){
-                Navigate(`/${ROUTECONSTANT.PROJECT}`)
-            }
-        } else {
-            setSearchParams({});
-            dispatch(controlPanelClose());
-            if (studyOrStageLabel === STUDY) {
-                setSelection(index);
-                handleStudyChange(study.study_id);
-                Navigate(
-                    `/${ROUTECONSTANT.WORKSPACE}/${urlProjectId}/${study?.short_name}/V${workSpaceSliceInfo?.majorVersion}`
-                );
-            }
-            if (DROPDOWN_VERSION === studyOrStageLabel) {
-                dispatch(setShowVersionPopup(versionValue));
-                dispatch(controlPanelClose());
-            }
-            if (studyOrStageLabel === t("newVersion")) {
-                dispatch(setSelectedDropdownVersion(versionValue));
-                dispatch(setMajorVersion(versionValue));
-                dispatch(controlPanelClose());
-            }
-        }
-        if (workSpaceSliceInfo.projectIconClick) {
-            Navigate(`/${ROUTECONSTANT.PROJECT}`);
-        }
-        dispatch(setProjectIconClick(false));
-        dispatch(setAggregatorPanelDirty(false));
-        dispatch(setControlPanelDirty(false));
-        setSearchParams({});
-        dispatch(setSelectedNodeDetails({}));
-    };
-    // handle cancel confirmation Dialog Close and refetch the workspace details
-    const confirmationDialogClose = () => {
-        if (workSpaceSliceInfo.projectIconClick) {
-            dispatch(setProjectIconClick(false));
-        }
-        dispatch(setIsDashboardButtonClicked(false));
-        dispatch(setIsPublishButtonClicked(false));
-        dispatch(setIsStudyClicked(false));
-        setStudyOrStageLabel("");
-        resetDefaults();
     };
 
     function useCloseIfOutsideWindow(ref) {
@@ -1675,7 +1563,7 @@ const useWorkSpaceCanvas = () => {
                     setAddText(false);
                 }
                 if (ref.current && !ref.current.contains(event.target) && !NodeType) {
-                    let className = typeof event?.target?.className === 'string' ? event.target.className.split(" ") : [];
+                    let className = typeof event?.target?.className === STRING ? event.target.className.split(" ") : [];
                     let filteredClasses = className.filter((data) => data === TEXT_NODE_FONT_SIZE);
 
                     if (filteredClasses.length === 0) {
@@ -1689,41 +1577,6 @@ const useWorkSpaceCanvas = () => {
             };
         }, [ref, addText, contextNode, setAddText, setAnchorEl]);
     }
-    
-    useEffect(() => {
-        if ((studyOrStageLabel === t("newVersion") || clicked.isTextLabelClicked || workSpaceSliceInfo.isDashboardButtonClicked)) {
-            handleConfirmationModal()
-        }
-    }, [studyOrStageLabel, clicked.isTextLabelClicked, workSpaceSliceInfo.isDashboardButtonClicked]);
-    /**
-     * function to set confirmation modal to true
-     */
-    const handleConfirmationModal = () => {
-       displayDefaultConfirmation({ message: checkToDisplayConfMessage, onSubmitCallBackFn: () => { handleSaveConfirmation(); }, onCloseCallBackFn: () => { confirmationDialogClose(); } });
-       resetDefaults();
-    };
-
-    /**
-     * function to set confirmation modal to true when click of drawer
-     */
-    const displayConfirmationPopup = useCallback(() => {
-        if (isDirty || isAggregatorPanelDirty ) {
-            setClicked((prevState) => ({
-                ...initialClickedData,
-                isTextLabelClicked: !clicked.isTextLabelClicked,
-            }));
-        }
-    }, [isDirty, isAggregatorPanelDirty]);
-
-    const closAggregatorPanel = useCallback((value = false) => {
-        if (isDirty || isAggregatorPanelDirty) {
-            setConfirmationModalTrue();
-        } else {
-            setSearchParams({});
-            dispatch(controlPanelClose());
-        }
-    }, [isDirty, isAggregatorPanelDirty]);
-
 
     const deleteDependentNode = (nodeId,isTextNode) => {
         let nodeIdArrayToString = nodeId.join(',');
@@ -1737,17 +1590,17 @@ const useWorkSpaceCanvas = () => {
             deleteNodeRequest(token, payload)
                 .then(() => {
                     if(isTextNode){
-                        displaySuccessSnackBar(t("TextDeleted"));
+                        displaySuccessSnackBar(t("SnackBar.TextDeleted"));
                     }
                     else if (Array.isArray(nodeId[0]) && nodeId[0]?.length > 1) {
-                        displaySuccessSnackBar(t("tasksDeleted"));
+                        displaySuccessSnackBar(t("SnackBar.tasksDeleted"));
                     }
                     else if(nodeId) {
-                        displaySuccessSnackBar(t("taskDeleted"));
+                        displaySuccessSnackBar(t("SnackBar.taskDeleted"));
                     }
                 })
                 .catch(() => {
-                    displayErrorSnackBar(t("WorkspaceFailedMsg"));
+                    displayErrorSnackBar(t("SnackBar.WorkspaceFailedMsg"));
                     reloadOnApiFail();
                 });
         });
@@ -1785,10 +1638,6 @@ const useWorkSpaceCanvas = () => {
         }
     }
 
-    const closeContextPopup = () => {
-        dispatch(setOpenOutdatedContextPopup(false));
-      }
-
     const onSelectionContextMenu = (e, nodes) => {
         setSingleNodeSelectionRubberband([])
         setMultiSelectedNode(nodes)
@@ -1816,13 +1665,26 @@ const useWorkSpaceCanvas = () => {
         }
     }
 
-    const redirectToHome = () => {
-        dispatch(onHomeClicked(true));
-      };
+    const onAddTextButtonClick = useCallback(() => {
+        requestAction(() => {
+            setAddText(true);
+            hideAndResetCPData();
+        });
+    }, []);
+
+    useEffect(() => {
+      return () => {
+          // do clean up dispatches here
+          dispatch(cleanupWorkspaceManagementState());
+          dispatch(cleanupWorkspaceState());
+          dispatch(displayTemplates(false));
+          sessionStorage.removeItem(SELECTED_VERSION);
+      }
+    }, []);
 
     return {
         reactFlowWrapper,
-        addTextNode,
+        onPaneClick,
         nodes,
         edges,
         onNodesChange,
@@ -1832,14 +1694,13 @@ const useWorkSpaceCanvas = () => {
         edgeTypes,
         proOptions,
         addText,
-        setAddText,
+        onAddTextButtonClick,
         openDrawer,
         setOpenDrawer,
         handleOpenDrawer,
         onDragOver,
         onDrop,
         isPanelOpen,
-        handleOpenPanel,
         openControlPanelClick,
         contextHandler,
         position,
@@ -1854,65 +1715,38 @@ const useWorkSpaceCanvas = () => {
         onNodeDrag,
         onPanMovement,
         openTextNode,
-        textNodeHandler,
-        headerChangeHandler,
-        setStudy,
         selection,
         setSelection,
-        setIndex,
         useCloseIfOutsideWindow,
         paneContextHandler,
         contextNode,
-        copyNode,
-        handleConfirmationModal,
-        isDirty,
-        displayConfirmationPopup,
         setShowPaneContext,
-        setClicked,
-        setContextEvent,
-        initialClickedData,
-        selectedInegratorBtnData,
         isAggregatorPanelOpen,
-        studyShortName,
-        closAggregatorPanel,
-        displaySuccessSnackBar,
-        propsisProjectArchived,
+        isCanvasLocked,
         isPublished,
-        studyFlag,
-        setStudyFlag,
-        setStudyId,
         studyId,
         selectedStudies,
-        setSearchParams,
-        currentWorkspace,
         searchParams,
         selectedNode,
-        reactFlowInstance,
         workspaceloading,
         onDiscardChangesAndRefreshClick,
-        isAggregatorPanelDirty,
         taskNodeTypes,
-        isViewerRole,
         dropDownOpen,
         setDropDownOpen,
         setDropDownOpenHeader,
         dropDownOpenHeader,
         tagStationToNodes,
-        closeContextPopup,
         openOutdatedContextPopup,
         onSelectionContextMenu,
         allSelectedNodes,
         singleNodeSelectionRubberband,
-        addText,
-        isContextOutdated,
-        isWorkspaceOutdated,
-        selectedNodeDetails,
-        redirectToHome,
         onNodeDragStop,
         onNodeDragStart,
         onSelectionDragStart,
         onSelectionDragStop,
-        
+        updatedAt,
+        getWorkspaceDetailsApi,
+        preparingForAnyCalculation
     };
 };
 

@@ -1,7 +1,6 @@
-import React, { useEffect, useState } from "react";
+import React, { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import PropTypes from "prop-types";
-import { makeStyles } from "@mui/styles";
 import { Add } from "@hitachivantara/uikit-react-icons";
 import {
   HvDialog,
@@ -11,6 +10,7 @@ import {
   HvGrid,
   HvTypography,
   HvWarningText,
+  theme,
 } from "@hitachivantara/uikit-react-core";
 
 import { ICONS } from "@assets/icons/icons";
@@ -22,40 +22,41 @@ import InputParametersContainer from "./InputParametersContainer/InputParameters
 import VectorGeneratorActions from "./VectorGeneratorActions/VectorGeneratorActions";
 import { HvButtonWrapper } from "@core/controls/Wrappers";
 import { AccessType, AccessData } from "@core/controlAccessIds";
+import { css } from "@emotion/css";
 
-const useStyles = makeStyles((theme) => ({
-  parameterMainContainer: {
+const styles = {
+  parameterMainContainer: css({
     display: "flex",
     marginTop: "10px",
-  },
-  parameterHolder: {
+  }),
+  parameterHolder: css({
     width: "100",
     minWidth: "190px",
     marginRight: "10px",
     alignItems: "flex-start",
-  },
-  parameterPreviewValuesContainer: {
+  }),
+  parameterPreviewValuesContainer: css({
     width: "90%",
     flexWrap: "wrap",
     wordWrap: "break-word",
     maxWidth: "650px",
-  },
-  addParameterBtn: {
+  }),
+  addParameterBtn: css({
     alignSelf: "auto",
     minWidth: "auto",
-  },
-  addParameterButtonCentered: {
+  }),
+  addParameterButtonCentered: css({
     top: "30px",
     bottom: "5px",
     marginTop: "20px",
-  },
-  titlesContainer: {
+  }),
+  titlesContainer: css({
     display: "flex",
-  },
-  parameterTitle: {
+  }),
+  parameterTitle: css({
     minWidth: "200px",
-  },
-  dialogStyle: {
+  }),
+  dialogStyle: css({
     "& .HvDialog-paper": {
       width: "100%",
       maxHeight: "100%",
@@ -64,61 +65,60 @@ const useStyles = makeStyles((theme) => ({
     "& .HvDialog-closeButton": {
       minWidth: "auto",
     },
-  },
-  parentGridStyle: {
+  }),
+  parentGridStyle: css({
     display: "flex",
-  },
-  noParam: {
+  }),
+  noParam: css({
     marginTop: "20px"
-  },
-  titleStyle: {
-    borderBottom: `1px solid${theme.hv.palette.atmosphere.atmo4}`,
-    padding: 16,
-  },
-  contentStyle: {
-    minHeight: 272,
-    maxHeight: 300,
+  }),
+  contentStyle: css({
+    minHeight: 450,
+    maxHeight: 500,
+    padding: "0px 16px 0px 16px",
+  }),
+  contentStyleNoParam: css({
     padding: "0px 16px 0px 16px",
     marginTop: 16,
-  },
-  contentStyleNoParam: {
-    padding: "0px 16px 0px 16px",
-    marginTop: 16,
-  },
-  actionStyle: {
+  }),
+  actionStyle: css({
     padding: 16,
-    borderTop: `1px solid${theme.hv.palette.atmosphere.atmo4}`,
-  },
-  titleInfo: {
+    borderTop: `1px solid${theme.colors.atmo4}`,
+  }),
+  titleInfo: css({
     fontSize: "13px",
-  },
-  pTextStyle: {
+  }),
+  pTextStyle:css( {
     width: "100%",
     margin: "0px",
-  },
-  warningStyle: {
+  }),
+  warningStyle: css({
     "& .HvWarningText-topBorder": {
       borderTop: "0px",
       marginTop: "5px",
     },
-  },
-  parameterButtonContainer: {
+  }),
+  parameterButtonContainer: css({
     padding: "0px 16px 16px 16px"
-  },
-  parameterButtonCenteredContainer: {
+  }),
+  parameterButtonCenteredContainer: css({
+    height: "250px",
     textAlign: "center",
     marginTop: "50px",
     marginBottom: "70px",
-  },
-  contentStylePreview: {
-    marginTop: "16px",
+    display: "flex",
+    flexDirection: "column",
+    justifyContent: "center",
+    alignItems: "center"
+  }),
+  contentStylePreview: css({
     padding: 16
-  },
-}));
+  }),
+};
 
 const VectorGeneratorView = (props) => {
   const { t } = useTranslation();
-  const classes = useStyles();
+  const classes = styles;
   const [, setParamError] = useState(false)
   
   const {
@@ -139,7 +139,6 @@ const VectorGeneratorView = (props) => {
     formErrors,
     parameterValuseErrors,
     setVectorGeneratorSource,
-    validateInput,
     hasAnyNulls,
     deleteDataBinding,
     isFormDirty,
@@ -147,11 +146,10 @@ const VectorGeneratorView = (props) => {
     updateAllInputsValidations,
     proptsInputParameterWithType,
     modelInput,
-    isViewerRole,
     executionStatusFlag,
-    executionStatusFailed,
     isPublished,
-    isArchivedOrPublished
+    isCanvasLocked,
+    validateForm,
   } = useVectorGenerator(props);
 
   const hasAnyParameters = Object.entries(vectorGeneratorSource).length > 0;
@@ -160,27 +158,18 @@ const VectorGeneratorView = (props) => {
     vectorGeneratorSource
   );
   const isParam = Object.keys(vectorGeneratorSource).includes("null");
-  const shouldRenderHvDialogActions = (
-    !isPublished &&
-    !isViewerRole &&
-    !executionStatusFailed &&
-    !executionStatusFlag &&
-    !isArchivedOrPublished
-  );
-  const isAccessable = isViewerRole || !executionStatusFlag || isArchivedOrPublished;
+  const shouldRenderHvDialogActions = (!executionStatusFlag && !isCanvasLocked);
+  const isAccessable = !executionStatusFlag || isCanvasLocked;
+  const addParameterButtonRef = useRef(null); // Created a reference for the AddParameter button
 
-  useEffect(() => {
-    const id = ADDPARAMSEC;
-    const element = document.getElementById(id);
-    element?.scrollIntoView();
-  }, [lastParameterValues]);
+
   
   let vectorDetails = (
     <div>
-      <i className={classes.titleInfo}>{t("noPrameterSelected")}</i>
+      <i className={classes.titleInfo}>{t("ControlPanel.noPrameterSelected")}</i>
       <br></br>
       <br></br>
-      <i className={classes.titleInfo}>{t("clickEdit")}</i>
+      <i className={classes.titleInfo}>{t("ControlPanel.clickEdit")}</i>
     </div>
   );
 
@@ -222,70 +211,71 @@ const VectorGeneratorView = (props) => {
         <HvDialogTitle
           id="data-binding-title"
           customIcon={<img alt="" src={ICONS.VECTORGENERATOR} />}
-          className={classes.titleStyle}
         >
-          {`${t("VectorGenerator")}`}
+          {`${t("ControlPanel.VectorGenerator")}`}
         </HvDialogTitle>
         {!isPreviewMode ? (
           <HvDialogContent className={hasAnyParameters ? classes.contentStyle : classes.contentStyleNoParam}>
-            <>
-              <InputParametersContainer
-                vectorGeneratorSource={vectorGeneratorSource}
-                formErrors={formErrors}
-                lastParameterValues={lastParameterValues}
-                parameterValuseErrors={parameterValuseErrors}
-                inputMetaData={props.inputMetaData}
-                onParameterInputValueChange={onParameterInputValueChange}
-                onLastParameterChange={onLastParameterChange}
-                onAddParameterInput={onAddParameterInput}
-                onRemoveParameterInput={onRemoveParameterInput}
-                onRemoveParameter={onRemoveParameter}
-                validateInput={validateInput}
-                setVectorGeneratorSource={setVectorGeneratorSource}
-                setInputMetaData={props.setInputMetaData}
-                deleteDataBinding={deleteDataBinding}
-                modelInput={modelInput}
-                modelData={props.modelData}
-                handleShowHideVectorGenerator={props.handleShowHideVectorGenerator}
-                isFormDirty={isFormDirty}
-                setIsFormDirty={setIsFormDirty}
-                updateAllInputsValidations={updateAllInputsValidations}
-                proptsInputParameterWithType={proptsInputParameterWithType}
-                isViewerRole={isViewerRole}
-                executionStatusFlag={executionStatusFlag || executionStatusFailed}
-                isProjectArchived={isArchivedOrPublished}
-                setParamError={setParamError}
-                showNoParameters={!hasAnyParameters}
-                isPublished = {isPublished}
-              />
-              { !isPublished && !isArchivedOrPublished && !isViewerRole && hasAnyParameters && isAccessable && !executionStatusFailed && <HvButtonWrapper
-                accessId ={AccessData.addParamSec.accessId} 
-                accessType={AccessType.enablement} 
-                andAccess = {isParam}
-                id={ADDPARAMSEC }
-                category="ghost"
+          <>
+            <InputParametersContainer
+              vectorGeneratorSource={vectorGeneratorSource}
+              formErrors={formErrors}
+              lastParameterValues={lastParameterValues}
+              parameterValuseErrors={parameterValuseErrors}
+              inputMetaData={props.inputMetaData}
+              onParameterInputValueChange={onParameterInputValueChange}
+              onLastParameterChange={onLastParameterChange}
+              onAddParameterInput={onAddParameterInput}
+              onRemoveParameterInput={onRemoveParameterInput}
+              onRemoveParameter={onRemoveParameter}
+              setVectorGeneratorSource={setVectorGeneratorSource}
+              setInputMetaData={props.setInputMetaData}
+              deleteDataBinding={deleteDataBinding}
+              modelInput={modelInput}
+              modelData={props.modelData}
+              handleShowHideVectorGenerator={props.handleShowHideVectorGenerator}
+              isFormDirty={isFormDirty}
+              setIsFormDirty={setIsFormDirty}
+              updateAllInputsValidations={updateAllInputsValidations}
+              proptsInputParameterWithType={proptsInputParameterWithType}
+              executionStatusFlag={executionStatusFlag}
+              isCanvasLocked={isCanvasLocked}
+              setParamError={setParamError}
+              showNoParameters={!hasAnyParameters}
+              validateForm={validateForm}
+            />
+            <div ref={addParameterButtonRef}>
+              {hasAnyParameters && isAccessable && <HvButtonWrapper
+                accessId={AccessData.addParamSec.accessId}
+                accessType={AccessType.enablement}
+                andAccess={isParam}
+                id={ADDPARAMSEC}
+                variant="secondaryGhost"
                 startIcon={<Add />}
                 className={!hasAnyParameters ? classes.addParameterButtonCentered : classes.addParameterBtn}
-                onClick={() => {
-                  onAddParameter()
+                onClick={async () => {
+                  onAddParameter();
+                  await new Promise((resolve) => setTimeout(resolve, 0));
+                  addParameterButtonRef.current.scrollIntoView({ behavior: "smooth" });
                 }}
               >
-                {t("AddParameter")}
+                {t("Buttons.AddParameter")}
               </HvButtonWrapper>}
-            </>
+            </div>
+          </>
           </HvDialogContent>
         ) : (
           <HvDialogContent className={classes.contentStylePreview}>
             <HvGrid container spacing={2}>
               <HvGrid item md={12} className={classes.parentGridStyle}>
                 <HvTypography
-                  variant="highlightText"
+                  variant="label"
                   className={classes.parameterTitle}
                 >
-                  {t("Parameter")}
+                  {t("ControlPanel.Parameter")}
                 </HvTypography>
-                <HvTypography variant="highlightText">
-                  {t("Vector")}
+                <HvTypography variant="label">
+                  {t("ControlPanel.Vector")}
                 </HvTypography>
               </HvGrid>
               <HvGrid item>
@@ -299,25 +289,25 @@ const VectorGeneratorView = (props) => {
             </HvGrid>
           </HvDialogContent>
         )}
-        {isArchivedOrPublished || executionStatusFlag || isViewerRole || !isPreviewMode && checkEnabledOptions(lastParameterValues) && (
+        {isCanvasLocked || executionStatusFlag || !isPreviewMode && checkEnabledOptions(lastParameterValues) && (
           <div className={!hasAnyParameters ? classes.parameterButtonCenteredContainer : classes.parameterButtonContainer}>
             {!hasAnyParameters && (<div className={classes.noParam}><img
-              src={ICONS.NOPARAMETERS}
-              alt={`${t("NoParametres")}`}
+                src={ICONS.NOPARAMETERS}
+                alt={`${t("ControlPanel.NoParametres")}`}
             /></div>)}
             {!isPreviewMode  && !isPublished && !hasAnyParameters && <HvButtonWrapper
               accessId = { AccessData.addParamSec.accessId}
               accessType={AccessType.enablement} 
               andAccess = {isParam}
               id="AddParamFirst"
-              category="ghost"
+              variant="secondaryGhost"
               startIcon={<Add />}
               className={!hasAnyParameters ? classes.addParameterButtonCentered : classes.addParameterBtn}
               onClick={() => {
-                onAddParameter()
-              }}         
+                onAddParameter();
+              }}   
             >          
-              {t("AddParameter")}
+              {t("Buttons.AddParameter")}
             </HvButtonWrapper>}
           </div>
         )}
@@ -329,9 +319,8 @@ const VectorGeneratorView = (props) => {
             onPreviewClick={onPreviewClick}
             onCloseVectorGenerator={onCloseVectorGenerator}
             onOKClick={onOKClick}
-            isViewerRole={isViewerRole}
             executionStatusFlag={executionStatusFlag}
-            isProjectArchived={isArchivedOrPublished}
+            isCanvasLocked={isCanvasLocked}
           />
         </HvDialogActions>}
       </HvDialog>

@@ -1,5 +1,4 @@
-import { AC_DC_ARRESTOR_GROUP_IDS, NODES, PROPS, currentSharingParamkeys } from "@core/constants";
-import { resolveAlias } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
+import { NODES, PROPS, currentSharingParamkeys, VALUE  } from "@core/constants";
 import { pythonUtilityApiRequest } from "@core/services/authService/authConfig";
 import { useMsal } from "@azure/msal-react";
 import { useDispatch, useSelector } from "react-redux";
@@ -8,25 +7,23 @@ import { getToken } from "@core/services/authService/authService";
 import { getArresterData } from "@core/services/executionService/ArresterUtils";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { useState } from "react";
-
-
-
-
+import metaDataService from "./metaDataService";
 
 //This function is to flatten the object
-export const flattenJSON = (modelData,inputMetaDataAliases, initArresterData , isError) => {
+export const flattenJSON = (modelData,inputMetaData, initArresterData , isError) => {
+  const { resolve } = metaDataService(inputMetaData);
   let res = {};
   Object.entries(modelData).forEach(element => {
     const [key, value] = element;
     if (typeof value === 'object') {
-      if (value.hasOwnProperty('value')) {
+      if (value.hasOwnProperty(VALUE)) {
         if (value?.errors && value?.errors.length > 0) {
           isError = true;
           return;
         }
         if (value?.value?.value_type === 'float') {
           if(initArresterData[key]?.isBinding){
-            res[key] = { "value": Number(resolveAlias(initArresterData[key]?.value, inputMetaDataAliases))};
+            res[key] = { "value": Number(resolve(initArresterData[key]?.value))};
           } else {
             res[key] = { "value": Number.parseFloat(initArresterData[key]?.value) };
           }
@@ -75,9 +72,6 @@ export const processObjectToArray = (modelData) => {
   }
 };
 
-export const arresterTaskIdExists = (groupId) => {
-  return AC_DC_ARRESTOR_GROUP_IDS.includes(groupId)
-}
 
 export const orderSelectedObject = (object) => {
   if(typeof object === 'string' && object !== null && object !== undefined){
@@ -100,8 +94,8 @@ const useGenerateArresterData = (props) =>{
  const { displayErrorSnackBar } = useSnackBarService();
  const [loading, setLoading] = useState(false);
 
- const generateArresterData = (general_inputs, inputMetaDataAliases, sipl_and_lipl_inputs) => {
-  let payload = flattenJSON(general_inputs, inputMetaDataAliases?.aliases, initArresterData);
+ const generateArresterData = (general_inputs, inputMetaData, sipl_and_lipl_inputs) => {
+  let payload = flattenJSON(general_inputs, inputMetaData, initArresterData);
   if(payload?.Uc?.value?.toString() === "NaN"){
     payload.Uc.value = 0;
   }
@@ -122,7 +116,7 @@ const useGenerateArresterData = (props) =>{
         dispatch(setCurrentSharingParams(currentSharingFilterData));
 
         dispatch(
-          setInitialGeneralData({general_inputs: general_inputs, sipl_and_lipl_inputs: sipl_and_lipl_inputs, currentSharingParam: currentSharingFilterData, selectedArresterTableRecord: initArresterData?.Arrester_Table, inputMetaData: inputMetaDataAliases, initInputData: JSON.parse(JSON.stringify(initArresterData))
+          setInitialGeneralData({general_inputs: general_inputs, sipl_and_lipl_inputs: sipl_and_lipl_inputs, currentSharingParam: currentSharingFilterData, selectedArresterTableRecord: initArresterData?.Arrester_Table, inputMetaData: inputMetaData, initInputData: JSON.parse(JSON.stringify(initArresterData))
         }));
         dispatch(setGenerateArresterData(arresterTable));
         dispatch(setToggleTableArresterWindow(true));

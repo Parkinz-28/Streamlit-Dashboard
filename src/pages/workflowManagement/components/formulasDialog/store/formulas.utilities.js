@@ -1,5 +1,6 @@
 import { validateVariableName } from "@core/utilities/formulaDialogUtilitis";
-import { ALIAS_START, ALIAS_END, SIPL, LIPL, EMPTY_VALUE } from "@core/constants";
+import { SIPL, LIPL, EMPTY_VALUE } from "@core/constants";
+import { extractAliasName, wrapAlias } from "@core/utilities/metaDataUtilities";
 
 export const handleAutoBinding = (state, action, suggestedName) => {
     const { Name, index } = action.payload;
@@ -20,7 +21,7 @@ export const handleAutoBinding = (state, action, suggestedName) => {
                 selectedParameter: suggestedName
             }
         }
-        state.variables[index].value = `${ALIAS_START}${aliasKey}${ALIAS_END}`;
+        state.variables[index].value =  wrapAlias(aliasKey);
         state.variables[index].isBinding = true;
         state.expressions[SIPL].value = null;
         state.expressions[LIPL].value = null;
@@ -39,7 +40,7 @@ const getNewAlias = (aliases) => {
 }
 
 const removeBinding = (state, aliasName) => {
-    const name = aliasName.replace(ALIAS_START, '').replace(ALIAS_END, '');
+    const name = extractAliasName(aliasName);
     delete state.aliases[name];
 }
 

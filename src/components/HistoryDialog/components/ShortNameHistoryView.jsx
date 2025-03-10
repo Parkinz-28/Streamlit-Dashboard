@@ -2,49 +2,21 @@ import React from "react";
 import {
   HvTypography, HvDialogContent
 } from "@hitachivantara/uikit-react-core";
-import { makeStyles } from "@mui/styles";
+import { styles } from './styles';
 import { useTranslation } from "react-i18next";
 import { ICONS } from "@assets/icons/icons";
 import PropTypes from "prop-types";
 
-const useStyles = makeStyles((theme) => ({
-  projectNameStyle: {
-    margin: "0px 0px -18px 25px",
-    display: "flex",
-    flexWrap: "wrap",
-    lineHeight: "21px"
-  },
-  resourceNameStyle: {
-    marginRight: "5px",
-    lineHeight: "21px"
-},
-  oldTitleStyle: {
-    textDecoration: "line-through",
-    backgroundColor: `${theme.hv.palette.atmosphere.atmo3}`,
-    marginLeft: "5px",
-    padding: "2px 4px 2px 4px",
-    color: `${theme.hv.palette.atmosphere.atmo5}`
-  },
-  newTitleStyle: {
-    backgroundColor: `${theme.hv.palette.atmosphere.atmo3}`,
-    marginLeft: "5px",
-    padding: "2px 4px 2px 4px"
-  },
-  nextStyle: {
-    marginLeft: "5px",
-    width: "9px"
-  }
-}));
 
 const ShortNameHistoryView = (props) => {
-  const styling = useStyles();
+  const styling = styles;
   const { t } = useTranslation();
   return (
-      <HvDialogContent className={styling.projectNameStyle}>
-        <HvTypography className={styling.resourceNameStyle}>
-          {t("ShortTitleName")}
+      <HvDialogContent className={styling.shortNameHistoryProjectNameStyle}>
+        <HvTypography className={styling.shortNameHistoryResourceNameStyle}>
+          {t("Projects.ShortTitleName")}
         </HvTypography>
-        <HvTypography className={styling.oldTitleStyle}>
+        <HvTypography className={styling.shortNameHistoryOldTitleStyle}>
           {props?.auditTracingData?.updated_values?.short_name?.old}
         </HvTypography>
         <img alt='' className={styling.nextStyle} src={ICONS.NEXT} />

@@ -15,7 +15,7 @@ export const GET_PROJECT_SELECTED_STUDIES = gql`
     selected_studies
     visibility
   }
-  study(order_by: {short_name: desc}) {
+  study(order_by: {order_ui: asc}) {
     short_name
     study_id
     name
@@ -24,21 +24,33 @@ export const GET_PROJECT_SELECTED_STUDIES = gql`
 `;
 
 export const GET_RESOURCE_BY_STUDYID = gql`
-query GetAllTaskGroups($study_id: Int!) {
-  view_study_groups(where: {study_id: {_eq: $study_id}}) {
+query GetStudyResourceGroups($study_id: Int!) {
+  view_study_groups(where: {_or: [{study_id: {_eq: $study_id}}, {study_id: {_is_null: true}}]}) {
     study_resource_group_id
     name
-    tasks:task_list(order_by: {task_name: asc}, where: {is_decommisioned: {_eq: false}}) {
+    tasks: task_list(
+      order_by: {task_name: asc},
+      where: {
+        is_decommisioned: {_eq: false},
+        _or: [
+          { study_id: { _is_null: true } },  # Include tasks where study_id is NULL
+          { study_id: { _eq: $study_id } }  # Include tasks where study_id matches the provided study_id
+        ]
+      }
+    ) {
       task_type
       description
       task_id
       task_name
       study_resource_group_id
       task_name
+      study_id
       version
       filter_type
       node_icons
       default_status
+      revision
+      additional_configuration
       __typename
     }
     __typename
@@ -50,8 +62,19 @@ query GetAllTaskGroups($study_id: Int!) {
 
 export const GET_NODEICON_BY_STUDYID = gql`
 query GetAllTaskNodeIcon($study_id: Int!) {
-  view_study_groups(where: {study_id: {_eq: $study_id}}) {
-    tasks(order_by: {task_name: asc}, where: {is_decommisioned: {_eq: false}}) {
+  view_study_groups(where: {_or: [{study_id: {_eq: $study_id}}, {study_id: {_is_null: true}}]}) {
+    study_resource_group_id
+    name
+    tasks: task_list(
+      order_by: {task_name: asc},
+      where: {
+        is_decommisioned: {_eq: false},
+        _or: [
+          { study_id: { _is_null: true } },  # Include tasks where study_id is NULL
+          { study_id: { _eq: $study_id } }  # Include tasks where study_id matches the provided study_id
+        ]
+      }
+    ) {
       task_id
       task_name
       study_resource_group_id
@@ -74,7 +97,7 @@ export const GET_WORKSPACE_DETAIL = gql`
         short_name
         project_stations{
           station_name
-          station_shortname        
+          station_shortname
         }
       }
       version_num,
@@ -94,11 +117,12 @@ export const GET_WORKSPACE_DETAIL = gql`
     }
 }`
 
-export const GET_TASK_DETAILS = gql`query GetTaskInstanceData(
-     $objects: get_task_instance_data_args!)
+export const GET_TASK_DETAILS = gql`query GetTaskInstanceData($workspace_id: Int!, $task_instance_id: Int!,$task_id:Int!) {
+  get_task_instance_data(args: {workspace_id: $workspace_id,task_instance_id: $task_instance_id, task_id: $task_id})
     {
-     get_task_instance_data(args: $objects)
-    {
+      upgrade_available{
+      latest_version
+      }
       workspace_id
       task_instance_id
       task_id
@@ -115,15 +139,38 @@ export const GET_TASK_DETAILS = gql`query GetTaskInstanceData(
       is_vector_validation
       additional_configuration
     task{
+      task_name
       task_id
       ts_version:version
       gs_version:revision
+      is_decommisioned
+      description
+      node_icons
+      study_resource_group_id
+    }
+    task_instance{
+      is_recalculation_needed
+      node{
+        sourcenodeids
+      }
     }
   }
-  }`
+  possible_sources: fn_get_sources(args: {workspace_id: $workspace_id, task_id: $task_id, task_instance_id: $task_instance_id}) {
+    task_instance_id
+    is_circular_ref_node
+    node{
+      label
+      station
+    }
+  }
+  deleted_sources: fn_get_deleted_source_node(args: {p_workspace_id: $workspace_id, p_task_instance_id: $task_instance_id}) {
+    source_node_ids
+    target_node_id
+  }
+}`
 
-export const GET_EDIT_TASK_DETAILS = gql`query GetParameterList($source_taskid: Int!, $source_taskinstanceid: Int!, $workSpaceId: Int!, $value_type: String!, $option_code: String!, $target_node_id: Int!, $target_node_metadata: jsonb,$source_node_ids: _int4 ) {
-    fn_check_circular_reference(args: {new_source_node_id: $source_node_ids, target_node_id: $target_node_id, target_node_metadata: $target_node_metadata, workspaceid: $workSpaceId}) {
+export const GET_EDIT_TASK_DETAILS = gql`query GetParameterList($source_taskid: Int!, $source_taskinstanceid: Int!, $workSpaceId: Int!, $value_type: String!, $option_code: String!, $target_node_id: Int!, $source_node_ids: _int4 ) {
+    fn_check_circular_reference(args: {new_source_node_id: $source_node_ids, target_node_id: $target_node_id, workspaceid: $workSpaceId}) {
     workspace_id
   }
   fn_get_param_list_for_data_binding(args: {source_taskid: $source_taskid, source_taskinstanceid: $source_taskinstanceid, workspaceid: $workSpaceId, option_code: $option_code}, where: {value_type: {_eq: $value_type}}, order_by: {origin: asc}) {
@@ -159,9 +206,16 @@ export const GET_TASK_DETAILS_OUTPUT = gql`query GetTaskInstanceData(
      current_status
     prev_execution_out_jsonb
     prev_execution_status
+    additional_configuration
+    task_instance{
+      is_recalculation_needed
+    }
     out_data_model
      in_metadata
      is_vector_validation
+     upgrade_available{
+      latest_version
+      }
      task{
       task_id
       ts_version:version
@@ -229,7 +283,7 @@ query GetIntegratorColumnList($aggregatorTaskInstanceId: Int, $workspaceId: Int!
             cell_key
             column_source_display_name
             value_type
-        }  
+        }
 }`
 
 export const PREDEFINED_LIPL_SIPL_LIST = gql`
@@ -251,7 +305,7 @@ query IsLocalDataOutdated($workspace_id: Int!) {
 export const GET_PREDEFINED_VARIABLES = gql`query GetPredefineVariables($workspaceid:Int!,$taskinstanceid: Int) {
   predefined_variables: fn_get_predefined_variables_auto_binding(args:
     {workspaceid:$workspaceid,taskinstanceid: $taskinstanceid},distinct_on:variable) {
-      variable     
+      variable
       Predefined_variable_record:Predefined_variable_records{
        task_id
        origin
@@ -296,11 +350,14 @@ export const GETNODENAME = gql`query GetSavedNodesDetails($workspaceId: Int!, $p
     node_name
     execution_status
     task_id
+    task {
+      additional_configuration
+    }
   }
   project:view_project(where: {project_id: {_eq: $projectId}}) {
     project_name
   }
-}` 
+}`
 
 export const GET_AGGREGATOR_NODE = gql`query GetAggregatorNodeList($workspaceid: Int!) {
   fn_get_aggregator_node_details(args: {workspaceid: $workspaceid}) {
@@ -322,6 +379,9 @@ export const WORKSPACE_BINDING_SOURCES = gql`query get_workspace_binding_sources
     task_id
     table_id
     aggregator_instance_id
+    task {
+      node_icons
+    }
   }
 }`
 
@@ -344,23 +404,24 @@ export const GET_AUTOBIND_SOURCES = gql`query GetAutoBindSources($p_workspace_id
     source_node_id
     source_current_status
     columns
+    groups
   }
 }`
 
 export const GET_AGGREGATOR_DATA = gql`
-query get_aggregator_table_instance_data($workspaceid: Int!, $aggregatorinstanceid: Int, $aggregatortableid: Int!, $p_station_name: String!) {
+query get_aggregator_table_instance_data($workspaceid: Int!, $aggregatorinstanceid: Int, $aggregatortableid: Int!, $p_station_name: String) {
   get_aggregator_table_instance_data(args: {aggregatorinstanceid: $aggregatorinstanceid, workspaceid: $workspaceid, aggregatortableid: $aggregatortableid, p_station_name: $p_station_name}) {
     gator_type
     gator_type
     aggregator_table_id
     aggregator_data_model
-    
+
     station_id
     station_name
     station_short_name
     study_id
     study_name
-    
+
     aggregator_data_model
     aggregator_instance_data
     aggregator_instance_metadata
@@ -369,7 +430,7 @@ query get_aggregator_table_instance_data($workspaceid: Int!, $aggregatorinstance
     publish_ts
     publish_release_notes
     publish_type
-    
+
     pulled_workspace_version
     pulled_status
     additional_configuration
@@ -380,7 +441,11 @@ query get_aggregator_table_instance_data($workspaceid: Int!, $aggregatorinstance
       version_num
     }
   }
-}`
+  upgrade_table_agg : view_aggregator_node_upgrade(where: {workspace_id: {_eq: $workspaceid}, aggregator_table_id: {_eq: $aggregatortableid}}) {
+    latest_version
+  }
+}
+`
 
 export const GET_ALL_STAGES = gql`
 query GetProjectStages {
@@ -404,7 +469,7 @@ query PublishedStudies($projectId: Int!) {
 
 export const GET_PARAMETER_DATA_TYPE = gql`
 query GetUnitParameterListWithUnit {
-  UnitParameterList:fn_get_unit_parameter_list {  
+  UnitParameterList:fn_get_unit_parameter_list {
     unit
   }
   DataType:parameter_data_type{
@@ -455,4 +520,71 @@ query GetLastAuditSeenCanvas($workspaceId: Int!) {
   workspace_audit_seen(where: {workspace_id: {_eq: $workspaceId}}) {
     last_audit_id_seen
   }
-}`
+}`;
+
+export const GET_TASK_LIST = gql`query GetWorkspaceTasks($p_workspace_id: Int!, $p_task_id: Int!, $p_task_instance_id: Int!) {
+  get_workspace_tasks(args: { p_workspace_id: $p_workspace_id, p_task_id: $p_task_id, p_task_instance_id: $p_task_instance_id }) {
+    workspace_id
+    task_name
+    tasks
+  }
+}`;
+
+export const GET_SOURCE_NODE_IDS = gql`query GetSelectedSourceIds($workspace_id: Int!, $task_instance_id: Int!) {
+  view_node_data(where: {workspace_id: {_eq: $workspace_id}, task_instance_id: {_eq: $task_instance_id}}) {
+    sourcenodeids
+  }
+}`;
+
+export const GET_NODE_SELECTOR_BINDING_OPTIONS = gql`query fn_get_node_selector_binding_options($p_workspace_id: Int!,$p_option_code: String!, $p_target_task_instance_id: Int!, $p_node_selector_filter: String!){
+  nodeOptions: fn_get_node_selector_binding_options(args: {p_workspace_id: $p_workspace_id,p_option_code: $p_option_code p_target_task_instance_id: $p_target_task_instance_id, p_node_selector_filter: $p_node_selector_filter}){
+    node_id
+    node_label
+    node_status
+    node_type
+    station_name
+    param_for_data_binding
+    is_circular_ref_node
+  }
+}`;
+
+export const GET_MAPPING_PARAMETERS_LIST = gql `
+query GetListMappingParameter($workspaceid: Int!, $target: jsonb!, $sources: jsonb!, $source_node_ids: _int4, $p_target_node_id: Int!, $submap_id: Int) {
+  fn_check_circular_reference(args: {new_source_node_id: $source_node_ids, target_node_id: $p_target_node_id, workspaceid: $workspaceid}) {
+    workspace_id
+  }
+  fn_get_node_parameter_list_mapping(args: {workspaceid: $workspaceid, sources_json: $sources, target: $target, param_submapid: $submap_id}) {
+    mappings
+    non_applied_mappings
+    target_task_instance_id
+    workspace_id
+  }
+}`;
+
+export const GET_SUBMAPS_LIST = gql `
+query GetAutobindSubmapList($workspaceId: Int!, $sourcesJson: jsonb!, $targetJson: jsonb!) {
+  fn_get_autobind_submap_list(args: {
+    in_workspace_id: $workspaceId,
+    in_sources_json: $sourcesJson,
+    in_target_json: $targetJson}
+  ) {
+    default_submap_id
+    submaps
+  }
+}`;
+
+export const GET_MMNT_TASK_INSTANCE_METADATA = gql`query GetMmntTaskInstanceMetadata($workspace_id: Int!, $task_instance_id: Int!) {
+  get_mmnt_task_instance_metadata(args: {p_workspace_id: $workspace_id, p_task_instance_id: $task_instance_id}) {
+    source_node_ids
+    param_names
+    tasktype
+  }
+}`;
+
+export const NODE_UPGRADE_DATA = gql`query GetNodeUpgradeData($workspaceId: Int!) {
+  fn_get_node_upgrades(args: {p_workspace_id: $workspaceId}) {
+    New:new_tables
+    Discontinued:discontinue_tables
+    Upgrades:upgrades
+  }
+}`;

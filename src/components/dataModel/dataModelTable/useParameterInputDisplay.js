@@ -1,46 +1,35 @@
 import { useState, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
   AGGREGATOR,
-  ALIAS_END,
-  ALIAS_START,
-  ARCHIVED,
   ARROWDOWN,
   ARROWUP,
-  CIRCULAR_CONNECTION,
   EMPTY_VAL,
   FLOAT,
   OBJECT,
-  STRING,
   EMPTY_VALUE,
   Arrester_Table_First_Step,
   Arrester_Table_Second_Step,
-  INTEGRATOR
+  CONTROL_PANEL_INPUT_CONTENT_ID
 } from "@core/constants";
-import { convertBindingValueToString, returnStringValue } from "@core/utilities/misc";
+import { returnStringValue, sourceNodeDetails } from "@core/utilities/misc";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import useGenerateArresterData from "@core/utilities/arresterTableUtilities";
-import { isDimensionsAllowed, getMetaDataKey } from "@core/utilities/dataModelUtilities";
+import { isDimensionsAllowed } from "@core/utilities/dataModelUtilities";
 import { setData, setToggleTableArresterWindow, setInitArresterInputData } from "@pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
-import { getAliasesData, resolveAliases } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
 import {
   removeBindingValueInControlPanel,
   updatedBindingValueInControlPanel,
-  setAggregatorPanelDirty,
-  updateNavigationNodeDetails,
-  setSelectedNodeDetails,
-  showVectorGenerator,
-  setControlPanelDirty
+  showVectorGenerator
 } from "@pages/workflowManagement/components/store/workspaceSlice";
-import { createSelector } from "@reduxjs/toolkit";
-import useConfirmationService from "@core/utilities/useConfirmationService";
+import metaDataService from "@core/utilities/metaDataService";
+import { extractAliasName } from "@core/utilities/metaDataUtilities";
+import useCanvasLocked from "@customHooks/useCanvasLocked";
+import useSelectorRef from "@core/utilities/useSelectorRef";
 
 const useParameterInputDisplay = (props) => {
   const { groupKey, parameterKey, parameterDetails, initInputKeys } = props;
-  const {  displayDefaultConfirmation } = useConfirmationService();
-
   const [parameterInputVal, setParameterInputVal] = useState("");
   // States for dataBinding
   const [displayEdit, setDisplayEdit] = useState(true);
@@ -54,78 +43,41 @@ const useParameterInputDisplay = (props) => {
   // State for editModel
   const [showTextModel, setShowTextModel] = useState(false);
   const workSpaceNodes = useSelector((state) => state.workspaceStore.canvas.workSpace.Nodes);//need to remove
+  const isArresterTask = useSelector((state) => !!state.workspaceStore.canvas.selectedNode.additional_configuration?.arresterConfiguration); 
   
-  const getNodeInput = createSelector((state) => state.workspaceStore.canvas.selectedNode.Input , (nodeInput) => ({
-      general_inputs: nodeInput.Input_jsonb["general_inputs"],
-      sipl_and_lipl_inputs: nodeInput.Input_jsonb["sipl_and_lipl_inputs"],
-      inputParamDetails: nodeInput.Input_jsonb,
-      initParamObject: nodeInput.initInputValues,
-      isDirty: nodeInput.IsInputDirty,
-    })
-  );
-  const {general_inputs, sipl_and_lipl_inputs, inputParamDetails, initParamObject, isDirty} =  useSelector(getNodeInput);
-    
-  const getNodeDetails = createSelector(
-    (state)=> state.workspaceStore.canvas.selectedNode?.nodeDetails,
-    (nodeDetails) => ({
-      label: nodeDetails?.data?.label,
-      taskType: nodeDetails?.data?.taskType,
-      taskId: nodeDetails?.data?.taskId,
-      currentStatus: nodeDetails?.data?.current_status,
-      studyResourceGroupId: nodeDetails?.data?.study_resource_group_id,
-    })
-  );
+  // these are NOT your normal selectors!! It's a custom hook that keeps the latest value in a ref and prevents re-render of the component when value in store changes
+  // the reason we can do this for these variables is because they are only being used in callback functions, and do not directly impact anything that's being rendered in UI
+  const general_inputsRef = useSelectorRef((state) => state.workspaceStore.canvas.selectedNode.Input.Input_jsonb["general_inputs"]);
+  const sipl_and_lipl_inputsRef = useSelectorRef((state) => state.workspaceStore.canvas.selectedNode.Input.Input_jsonb["sipl_and_lipl_inputs"]);
+  const inputParamDetailsRef = useSelectorRef((state) => state.workspaceStore.canvas.selectedNode.Input.Input_jsonb);
+  const initParamObjectRef = useSelectorRef((state) => state.workspaceStore.canvas.selectedNode.Input.initInputValues);
 
-  const {label, taskType, taskId, currentStatus, studyResourceGroupId} = useSelector(getNodeDetails)
+  const label = useSelector((state) => state.workspaceStore.canvas.selectedNode?.nodeDetails?.data?.label);
+  const taskType = useSelector((state) => state.workspaceStore.canvas.selectedNode?.nodeDetails?.data?.taskType);
+  const currentStatus = useSelector((state) => state.workspaceStore.canvas.selectedNode?.nodeDetails?.data?.current_status);
   
-  const getSelectedNode = createSelector((state) => state.workspaceStore.canvas.selectedNode,(selectedNode)=>({
-      inputMetaDataDetails: selectedNode.InputMetadata,
-      additional_configuration: selectedNode.additional_configuration,
-      panelNavigationData: selectedNode.panelNavigationData
-    })
-  );
+  const inputMetaDataDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.InputMetadata);
+  const additional_configuration = useSelector((state) => state.workspaceStore.canvas.selectedNode.additional_configuration);
+  const panelNavigationData = useSelector((state) => state.workspaceStore.canvas.selectedNode.panelNavigationData);
 
-  const {inputMetaDataDetails, additional_configuration, panelNavigationData} = useSelector(getSelectedNode);
+  const { resolve, setupNodeBindingData } = metaDataService(inputMetaDataDetails);
 
-  const isProjectArchived = useSelector((state) => state.workspaceStore.selectedProject?.projectStatus === ARCHIVED);
-  const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
-
-  const getWorkSpaceSaveInfo = createSelector(
-    (state) => state.workSpaceSaveInfo,
-    (workSpaceSaveInfo) => ({
-      workspaceOutdated: workSpaceSaveInfo.workspaceOutdated,
-      outdatedPopup: workSpaceSaveInfo.outdatedPopup,
-    })
-  );
-
-  const { workspaceOutdated, outdatedPopup} = useSelector(getWorkSpaceSaveInfo);
-
-  const getWorkSpaceStore = createSelector(
-    (state) => state.workspaceStore,
-    (workSpaceStore) => ({
-      isPublished: workSpaceStore.isPublished,
-      confirmtionModalPopup: workSpaceStore.confirmtionModalPopup,
-      isCanvasLocked: workSpaceStore.isCanvasLocked,
-    })
-  );
-
-  const {isPublished, confirmtionModalPopup, isCanvasLocked} = useSelector(getWorkSpaceStore);
+  const { isCanvasLocked }= useCanvasLocked();
 
   const dispatch = useDispatch();
-  const [, setSearchParams] = useSearchParams();
   const { t } = useTranslation();
   const isAggregatorPanel = taskType === AGGREGATOR[0];
   const {loading, generateArresterData} = useGenerateArresterData();
   const { displayErrorSnackBar } = useSnackBarService();
   let isVectorValidationRequired = isDimensionsAllowed(additional_configuration);
-
   useEffect(() => {
+    const resolvedValue = resolve(initInputKeys?.value,{addNullIfNoValue:true})
     setParameterInputVal(
       typeof initInputKeys === OBJECT
-        ? returnStringValue(initInputKeys?.value)
+        ? returnStringValue(resolvedValue)
         : EMPTY_VALUE
     );
-  }, [initInputKeys]);
+  }, [initInputKeys ,inputMetaDataDetails]);
 
   const hasBinding = (item) => {
     return (
@@ -136,73 +88,49 @@ const useParameterInputDisplay = (props) => {
   };
 
   const boundDataCallBack = (
-    boundpath,
+    sourceParameterPath,
     sourceParamValue,
     sourceParamUnitValue,
     sourceNodeId,
-    origin,
+    sourceParamterOrigin,
     setButtonLoader,
-    name
+    sourceParameterName
   ) => {
     if (!isVectorValidationRequired) {
       isVectorValidationRequired = parameterDetails?.value?.InputParameterDimensionType === '1D' ||  parameterDetails?.value?.InputParameterDimensionType === '2D'
     }
     if (isNaN(sourceParamValue) && (sourceParamValue !== EMPTY_VAL || sourceParamValue?.includes(",") || sourceParamValue?.includes(";")) && !isVectorValidationRequired && parameterDetails?.value?.value_type === FLOAT) {
-      displayErrorSnackBar(t("BindingDataTypeErrorMsg"));
+      displayErrorSnackBar(t("SnackBar.BindingDataTypeErrorMsg"));
       setButtonLoader(false);
       return;
     }
-
-    setTimeout(() => {
-      const checkCircular = sessionStorage.getItem(CIRCULAR_CONNECTION);
-      let allBindingKeys = Object.keys(inputMetaDataDetails?.aliases)
-      const editBindingKey = bindingItemData?.value?.value?.split("[[").join("").split("]]").join("")
-
-      let metaDataKey = getMetaDataKey(inputMetaDataDetails);
-
-      if (allBindingKeys && editBindingKey) {
-        allBindingKeys.forEach((data) => {
-          if (data === editBindingKey) {
-            metaDataKey = data
-          }
-        })
-      }
-
-      const aliasesData = {
-        sourceNodeId: parseInt(sourceNodeId),
-        path: boundpath,
-        sourceValue:
-          sourceParamValue === EMPTY_VAL || sourceParamValue === null
-            ? null
-            : ((sourceParamValue.includes(",") || sourceParamValue.includes(";")) || isNaN(sourceParamValue))
-            ? sourceParamValue
-            : parseFloat(sourceParamValue),
-        origin: origin,
-        sourceUnit: sourceParamUnitValue,
-        valueType: parameterDetails?.value?.value_type,
-        name: name
-      };
-
-      const newValue = {
-        value: `[[${metaDataKey}]]`
-      };
-
+    // function call to create or set up the data which is required for node binding
+    const nodeData = {
+      sourceParamValue,
+      sourceParamUnitValue,
+      sourceNodeId,
+      sourceParamterOrigin,
+      sourceParameterPath,
+      sourceParameterName,
+      inputMetaDataDetails,
+      bindingItemValue: bindingItemData?.value?.value,
+      targetParameterDetails: parameterDetails
+    };
+    const { metaDataKey, aliasesData } = setupNodeBindingData(nodeData)
+    setTimeout(() => { // not sure why this setTimeout being use here
       setButtonLoader(false);
-      if (checkCircular === "false" || checkCircular === null) {
         dispatch(
           updatedBindingValueInControlPanel({
             groupKey: groupKey,
             parameterKey: parameterKey,
             valueKey: "value",
             updateKey: "value",
-            value: newValue,
             metaDataKey: metaDataKey,
             aliasesData: aliasesData,
           })
         );
         setOpenDataBindingDialog(false);
         setUnitValue([]);
-      }
     }, 10);
   };
 
@@ -211,13 +139,6 @@ const useParameterInputDisplay = (props) => {
   };
 
   const handleBinidngBtnClick = (parameter) => {
-    if (
-      parameter?.value !== null &&
-      parameter?.value !== undefined &&
-      !(parameter?.value?.value_type === FLOAT || parameter?.value?.value_type === STRING)
-    ) {
-      displayErrorSnackBar(t("BindingDataTypeErrorMsg"));
-    } else {
       setBindingItemData({});
       setSourceNodeName("");
       setSourceNodeId("");
@@ -229,21 +150,12 @@ const useParameterInputDisplay = (props) => {
           { id: index, label: val, selected: selectedUnitVal === val && true },
         ]);
       });
-    }
-  };
-
-  const sourceNodeDetails = (item) => {
-    const aliaseData = getAliasesData(item?.value, inputMetaDataDetails);
-    const result = workSpaceNodes?.find((data) => {
-      return data?.id == aliaseData?.sourceNodeId;
-    });
-    return result;
   };
 
   const handleBindingRightClick = (event, item,paramDetails) => {
     event.preventDefault();
     const selectedUnitVal = item?.guiunit;
-    let result = sourceNodeDetails(item);
+    let result = sourceNodeDetails(item, workSpaceNodes, inputMetaDataDetails);
     setSourceNodeName(result?.data?.label);
     setSourceNodeId(result?.data?.id);
 
@@ -268,68 +180,23 @@ const useParameterInputDisplay = (props) => {
     setOpenDataBindingDialog(true);
   };
 
-  const boundedValue = (item) => {
-    if (item?.isVectorGenerated) {
-      return item?.value;
-    }
-    let outPut;
-    const aliaseData = getAliasesData(item?.value, inputMetaDataDetails);
-    outPut = convertBindingValueToString(aliaseData?.sourceValue);
-    return outPut;
-  };
-
   const onDeleteBindingHandler = () => {
-    if (taskType === AGGREGATOR[1]) {
-      dispatch(setAggregatorPanelDirty(true));
-    }
     dispatch(
       removeBindingValueInControlPanel({
         groupKey: groupKey,
         parameterKey: parameterKey,
         valueKey: "value",
         updateKey: "value",
-        valueToBeDeleted: bindingItemData?.value?.value
-          ?.replace(ALIAS_START, "")
-          .replace(ALIAS_END  , ""),
+        valueToBeDeleted:   extractAliasName(bindingItemData?.value?.value),
       })
     );
     setUnitValue([]);
   };
 
-  // Common function for navigation logic
-  const handleBindedNodeNavigation = (selectedNodeData) => {
-    setSearchParams({
-        expand: selectedNodeData?.data?.label?.toLowerCase(),
-        id: selectedNodeData?.data?.id
-    });
-    dispatch(setSelectedNodeDetails(selectedNodeData));
-    dispatch(setAggregatorPanelDirty(false));
-    dispatch(setControlPanelDirty(false));
-  };
-
-  // Handle binding navigation
-  const handleBindNavigation = (e, item) => {
-    const selectedNodeData = sourceNodeDetails(item);
-
-    if (selectedNodeData === undefined) {
-        displayErrorSnackBar(t("SourceIsMissingErrorMsg"));
-        return;
-    }
-
-    if (isDirty) {
-        displayDefaultConfirmation({
-            message: "AggregatorDirtyWarningMsg",
-            onSubmitCallBackFn: () => handleBindedNodeNavigation(selectedNodeData)
-        });
-    } else {
-        handleBindedNodeNavigation(selectedNodeData);
-    }
-  };
-
   //control panel navigation
   const keyDownHandler = (event, parameterKey) => {
     const isBoundedTextBox = (paramKey) =>{
-      return  initParamObject[paramKey].isBinding || initParamObject[paramKey].isVectorGenerated  || initParamObject[paramKey].isFormulaGenerated 
+      return  initParamObjectRef.current[paramKey].isBinding || initParamObjectRef.current[paramKey].isVectorGenerated  || initParamObjectRef.current[paramKey].isFormulaGenerated 
     }
     const getNextElement = (currentPosition) => {
       let nextSequenceNo = 1;
@@ -339,37 +206,34 @@ const useParameterInputDisplay = (props) => {
         nextSequenceNo = currentPosition.sequenceNo - 1
 
       const nextPosition = panelNavigationData.find((parameter) => parameter.sequenceNo === nextSequenceNo);
-      if (nextPosition) {
-        let elementId = nextPosition ? nextPosition.textKey + '-input1-input' : '';
-        let element = document.getElementById(elementId);
-        if (element?.readOnly || element?.disabled || isBoundedTextBox(nextPosition.textKey)) {
-          getNextElement(nextPosition)
-        }
-        else {
-          if (element !== null) {
-            setTimeout(function () { element.focus(); element.select(); }, 100);
-          }
-        }
+      if (!nextPosition) { return; }
+
+      const elementId = nextPosition ? nextPosition.textKey + '-input1-input' : '';
+      const element = document.getElementById(elementId);
+
+      if (element?.readOnly || element?.disabled || isBoundedTextBox(nextPosition.textKey)) {
+        return getNextElement(nextPosition)
       }
+
+      // if we found the element, focus on that element
+      if (element !== null) {
+        return element.focus();
+      }
+
+      // if element was not found, it could be that that particular parameter has not been rendered due to conditoinal on-screen rendering
+      // in this case, we would first need to scroll to the placeholder div that's rendered instead of that parmeter component
+      const allPlaceholderDivs = document.getElementById(CONTROL_PANEL_INPUT_CONTENT_ID).querySelectorAll('[data-identifiers]');
+      const placeholderDiv = Array.from(allPlaceholderDivs).filter(div => div.dataset.identifiers?.split(',').includes(nextPosition.textKey))[0];
+      if (!placeholderDiv) { return; } // if we can't find such a placeholder, just return now
+      // else we focus on the div that is the placeholder for this input
+      placeholderDiv.focus();
+      // then give it time to render the parameters, and then continue to recursion to find the next element to focus on.
+      setTimeout(() => {
+        return getNextElement(currentPosition);
+      }, 100);
     }
     const currentPosition = panelNavigationData.find((parameter)=> parameter.textKey === parameterKey );
     getNextElement(currentPosition);
-  };
-
-  //get the completed bounded path
-  const boundedPathValue = (item) => {
-    const result = sourceNodeDetails(item);
-    const aliaseData = getAliasesData(item?.value, inputMetaDataDetails);
-    const value = convertBindingValueToString(aliaseData?.sourceValue);
-    if(aliaseData?.origin === INTEGRATOR[0]) {
-      if(aliaseData?.sourcePath) {
-        return `${result?.data?.label}.${aliaseData?.sourcePath}(${value} ${aliaseData?.sourceValue === null ? "" : aliaseData?.sourceUnit})`
-      } else {
-        return `${result?.data?.label}.${aliaseData?.name}(${value} ${aliaseData?.sourceValue === null ? "" : aliaseData?.sourceUnit})`
-      }
-    } else {
-      return `${result?.data?.label}.${(aliaseData?.name)?aliaseData?.name:aliaseData?.path}(${value} ${aliaseData?.sourceValue === null ? "" : aliaseData?.sourceUnit})`
-    } 
   };
 
   const handleArresterTableDialogPopup = () => {
@@ -377,32 +241,26 @@ const useParameterInputDisplay = (props) => {
   };
 
   const handleArresterBtnClick = (page) => {
-    dispatch(setInitArresterInputData(JSON.parse(JSON.stringify(initParamObject))));
+    dispatch(setInitArresterInputData(JSON.parse(JSON.stringify(initParamObjectRef.current))));
     if (page === Arrester_Table_First_Step) {
       dispatch(setToggleTableArresterWindow(false));
     } else if (page === Arrester_Table_Second_Step) {
       if (
-        initParamObject?.Uc?.value !== EMPTY_VALUE &&
-        (initParamObject?.Uc?.isBinding &&
-          (resolveAliases(initParamObject?.Uc?.value,inputMetaDataDetails,"sourceValue") !== null) 
-          && (resolveAliases(initParamObject?.Uc?.value,inputMetaDataDetails,"sourceValue") !== EMPTY_VALUE))
+        initParamObjectRef.current?.Uc?.value !== EMPTY_VALUE &&
+        (!initParamObjectRef.current?.Uc?.isBinding || 
+        (initParamObjectRef.current?.Uc?.isBinding &&
+          (resolve(initParamObjectRef.current?.Uc?.value) !== null) 
+          && (resolve(initParamObjectRef.current?.Uc?.value) !== EMPTY_VALUE)))
       ) {
         generateArresterData(
-          general_inputs,
+          general_inputsRef.current,
           inputMetaDataDetails,
-          sipl_and_lipl_inputs
-        );
-        dispatch(setToggleTableArresterWindow(true));
-      }else if(initParamObject?.Uc?.value !== EMPTY_VALUE && !initParamObject?.Uc?.isBinding){
-        generateArresterData(
-          general_inputs,
-          inputMetaDataDetails,
-          sipl_and_lipl_inputs
+          sipl_and_lipl_inputsRef.current
         );
         dispatch(setToggleTableArresterWindow(true));
       }
     }
-    dispatch(setData({ input: inputParamDetails, inputMetadata: inputMetaDataDetails?.aliases }));
+    dispatch(setData({ input: inputParamDetailsRef.current, inputMetadata: inputMetaDataDetails?.aliases }));
     setOpenArrester(true);
   };
 
@@ -432,33 +290,23 @@ const useParameterInputDisplay = (props) => {
     bindingItemData,
     setBindingItemData,
     isAggregatorPanel,
-    boundedValue,
     onDeleteBindingHandler,
     showTextModel,
     setShowTextModel,
     workSpaceNodes,
     sourceNodeName,
     setSourceNodeName,
-    handleBindNavigation,
     keyDownHandler,
-    boundedPathValue,
     handleArresterBtnClick,
     openArrester,
     handleArresterTableDialogPopup,
     loading,
-    isProjectArchived,
     inputMetaDataDetails,
-    isPublished,
-    workspaceOutdated,
-    initParamObject,
     initInputKeys,
     isCanvasLocked,
     label,
-    taskId,
     currentStatus,
-    studyResourceGroupId,
-    isViewerRole,
-    outdatedPopup
+    isArresterTask
   };
 };
 export default useParameterInputDisplay;

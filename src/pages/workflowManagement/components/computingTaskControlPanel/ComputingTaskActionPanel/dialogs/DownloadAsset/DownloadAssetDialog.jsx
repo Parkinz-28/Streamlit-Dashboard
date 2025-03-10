@@ -6,49 +6,46 @@ import {
   HvDialogTitle,
   HvTypography,
   HvDialogContent,
+  theme,
+  HvGrid,
+  HvCheckBox,
+  HvLoading,
 } from "@hitachivantara/uikit-react-core";
-import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
 
 import useDownloadAssetDialog from "./useDownloadAssetDialog";
+import { css } from '@emotion/css';
 
-const useStyles = makeStyles((theme) => ({
-  dialogPopUp: {
+const styles = {
+  dialogPopUp: css({
     overflow: "hidden",
     "& .HvDialog-paper": {
       width: "600px",
       height: "600px",
     },
-  },
-  dialogActions: {
+    "& .HvDialog-closeButton": {
+      display : "none" ,
+    },
+  }),
+  dialogActions: css({
     flex: "none !important",
     margin: "0 20px",
     padding: "20px 0",
-  },
-  dialogBorder: {
+  }),
+  dialogBorder: css({
     padding: "10px !important",
-    borderTop: `10px solid ${theme.hv.palette.atmosphere.atmo1}`,
-    borderBottom: `10px solid ${theme.hv.palette.atmosphere.atmo1}`,
-    minHeight: "202px",
-  },
-  dialogTitle: {
+    marginLeft: "10px"
+  }),
+  dialogTitle: css({
     flex: "none !important",
     paddingTop: "20px",
-  },
-  dialogSubTitle: {
+  }),
+  dialogSubTitle: css({
     padding: "0px 0 10px 0",
-    margin: "0px 20px 0px 20px",
-    borderBottom: `3px solid ${theme.hv.palette.atmosphere.atmo2}`,
-  },
-  checkBox: {
-    marginLeft: "10px",
-    marginRight: "10px",
-    width: "20px",
-    height: "20px",
-    display: "inlineBlock",
-    verticalAlign: "middle",
-  },
-}));
+    margin: "-10px 30px 0px 17px",
+    borderBottom: `3px solid ${theme.colors.atmo2}`,
+  }),
+};
 
 const DownloadAssetDialog = (props) => {
   const {
@@ -59,12 +56,13 @@ const DownloadAssetDialog = (props) => {
     selectedAssets,
     isLoading,
     setIsLoading,
+    isListLoading,
+    handleSelectAll
   } = useDownloadAssetDialog(props);
-  const styling = useStyles();
+  const styling = styles;
   const { t } = useTranslation();
 
   return (
-    <>
       <HvDialog
         disableBackdropClick
         id="assetDialog"
@@ -73,53 +71,77 @@ const DownloadAssetDialog = (props) => {
         onClose={isLoading ? null : onDownloadCloseClick}
       >
         <HvDialogTitle className={styling.dialogTitle}>
-          <HvTypography id="DownloadAssetsBtn" variant="xxsTitle">{t("DownloadAssets")}</HvTypography>
+          {t("ControlPanel.DownloadAssets")}
         </HvDialogTitle>
         <HvTypography className={styling.dialogSubTitle}>
-          {t("DownloadAssetsSubTitle")}
+          {t("ControlPanel.DownloadAssetsSubTitle")}
         </HvTypography>
 
-        <HvDialogContent className={styling.dialogBorder}>
-          {assetList.map((asset, index) => (
-            <div key={index}>
-              <input
-                type="checkbox"
-                className={styling.checkBox}
-                checked={selectedAssets.includes(asset)}
-                onChange={(e) => fileExport(e, asset)}
-                disabled={isLoading}
-              />
-              <span>{asset?.fileName}</span>
-            </div>
-          ))}
+        <HvDialogContent className={styling.dialogBorder} indentContent>
+          {isListLoading ? (
+            <HvGrid container alignItems={"center"} height={"100%"} width={"100%"} justifyContent={"center"} >
+              <HvLoading />
+            </HvGrid>
+          ) : (
+            <>
+              <HvGrid container alignItems={"center"} justifyContent={"space-between"} >
+                <HvGrid item>
+                  <HvTypography>Assets Files</HvTypography>
+                </HvGrid>
+                <HvGrid item>
+                  <HvCheckBox
+                    label={t("Global.SelectAllLabel")}
+                    indeterminate={
+                      selectedAssets.length > 0 &&
+                      selectedAssets.length < assetList.length
+                    }
+                    checked={
+                      selectedAssets.length === assetList.length &&
+                      assetList.length > 0
+                    }
+                    disabled={isLoading}
+                    onChange={handleSelectAll}
+                  />
+                </HvGrid>
+              </HvGrid>
+              {assetList.map((asset) => (
+                <HvGrid key={asset.name}>
+                  <HvCheckBox
+                    label={asset?.name}
+                    checked={selectedAssets.includes(asset)}
+                    onChange={(e) => fileExport(e, asset)}
+                    disabled={isLoading}
+                  />
+                </HvGrid>
+              ))}
+            </>
+          )}
         </HvDialogContent>
 
         <HvDialogActions className={styling.dialogActions}>
           <HvButton
             id="cancel"
-            category="ghost"
+            variant="secondaryGhost"
             disabled={isLoading}
             onClick={onDownloadCloseClick}
           >
-            {t("Cancel")}
+            {t("Buttons.Cancel")}
           </HvButton>
           <HvButton
             id="download"
-            category="primary"
+            variant="primary"
             disabled={isLoading || selectedAssets.length == 0}
-            onClick={() => {
+            onClick={(e) => {
               if (!isLoading && selectedAssets.length > 0) {
                 setIsLoading(true);
-                onDownloadClick(selectedAssets[0]);
+                onDownloadClick(e);
               }
             }}
           >
-            {isLoading ? t("DownloadingFiles") : t("Download")}
+            {isLoading ? t("Buttons.DownloadingFiles") : t("Buttons.Download")}
           </HvButton>
         </HvDialogActions>
       </HvDialog>
-
-    </>
   );
 };
 

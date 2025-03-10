@@ -1,23 +1,24 @@
 import { useTranslation } from "react-i18next";
 import PropTypes from "prop-types";
-import { makeStyles } from "@mui/styles";
 import {
   HvButton,
   HvStack,
-  HvCheckBox
+  HvCheckBox,
 } from "@hitachivantara/uikit-react-core";
 import useVisibilityPoppers from "./useVisibilityPoppers";
+import { css } from "@emotion/css";
 
-const useStyles = makeStyles((theme) => ({
-  buttonsGroup: {
+const styles = {
+  buttonsGroup: css({
     display: "flex",
     gap: "10px",
     marginTop: "20px",
-  },
-  dateTitle: {
+    flexDirection: "row",
+  }),
+  dateTitle: css({
     marginBottom: "10px",
-  },
-  datePicker: {
+  }),
+  datePicker: css({
     "& .HvBaseDropdown-selection": {
       padding: "0px 0px 0px 10px",
     },
@@ -53,8 +54,8 @@ const useStyles = makeStyles((theme) => ({
     "& .HvComposedNavigation-navigationContainer": {
       padding: "0px 10px",
     },
-  },
-}));
+  }),
+};
 const VisibilityPoppersView = ({
   setShowContextMenu,
   applyFilterData,
@@ -64,7 +65,7 @@ const VisibilityPoppersView = ({
   setFilterGroupOpen
 }) => {
   const { t } = useTranslation();
-  const pageStyles = useStyles();
+  const pageStyles = styles;
   const {
     applyVisibilityHandler,
     visibilityClearFilter,
@@ -81,6 +82,7 @@ const VisibilityPoppersView = ({
       <div>{selectedVisibilityData?.map((item) => (
         <div key={item?.label}>
           <HvCheckBox
+            id={item?.label.toString().toLowerCase().replaceAll(" ", "-")}
             key={item?.label}
             label={item?.label}
             checked={item?.selected}
@@ -90,11 +92,12 @@ const VisibilityPoppersView = ({
           /></div>))
       }</div>
       <HvStack className={pageStyles.buttonsGroup}>
-        <HvButton category="secondary" onClick={visibilityClearFilter}>
-          {t("Clear")}
+        <HvButton id="filter-visibility-clear" variant="secondarySubtle" onClick={visibilityClearFilter}>
+          {t("Buttons.Clear")}
         </HvButton>
         <HvButton
-          category="primary"
+          id="filter-visibility-apply"
+          variant="primary"
           onClick={() =>
             applyVisibilityHandler(
               setShowContextMenu,
@@ -104,7 +107,7 @@ const VisibilityPoppersView = ({
             )
           }
         >
-          {t("ApplyFilter")}
+          {t("Buttons.ApplyFilter")}
         </HvButton>
       </HvStack>
     </>

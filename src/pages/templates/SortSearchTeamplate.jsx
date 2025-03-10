@@ -2,56 +2,54 @@ import React from 'react';
 import {
     HvInput,
     HvContainer,
-    HvDropdown
+    HvDropdown,
+    theme
 } from "@hitachivantara/uikit-react-core";
-import { makeStyles } from "@mui/styles";
 import { t } from 'i18next';
 import { defaultAppStyles } from "@core/themes/defaultAppStyles";
 import PropTypes from 'prop-types';
 import RequestBanner from '@components/requestBanner/RequestBanner';
 import { DEFAULT } from '@core/constants';
+import { css } from '@emotion/css';
 
 const SortSearchTemplate = ({ handleSearchChange, handleDropDownChange, selectedSortOption, search }) => {
 
-    const useStyles = makeStyles((theme) => ({
-        mainCointainer: {
-            padding: "10px",
+    const styles = {
+        mainCointainer: css({
+            padding: "10px !important",
             display: "flex",
             justifyContent: "space-between"
-        },
-        main: {
-            width: "16%"
-        },
-        buttonMargin: {
+        }),
+        buttonMargin: css({
             margin: "0px 10px 0px 0px",
-            width: "210px",
+            width: "auto",
             height: "32px"
-        },
-        settingInfoStyle:{
+        }),
+        settingInfoStyle:css({
             padding: "0px 8px",
             display: "flex",
             height: "32px",
             maxWidth: "412px",
             marginRight: "16px",
-            backgroundColor: theme.hv.palette.semantic.sema7,
-          },
-          infoMsgStyle: {
+            backgroundColor: theme.colors.neutral_20,
+          }),
+          infoMsgStyle: css({
             padding: "6px 0px",
             lineHeight: "21px"
-          },
-          infoSortDropDownStyle: {
-            display: "flex"
-          }
-    }));
+          }),
+          infoSortDropDownStyle: css({
+            display: "flex",
+            gap:"16px"
+          })
+    };
 
-    const classes = useStyles()
-    const appStyles = defaultAppStyles();
+    const classes = styles;
+    const appStyles = defaultAppStyles;
 
     return (
         <HvContainer className={classes.mainCointainer}>
             <HvInput
-                className={classes.main}
-                placeholder={t("SearchTemplates")}
+                placeholder={t("Placeholders.SearchTemplates")}
                 type="search"
                 onChange={(e,value) => handleSearchChange(value)}
                 value={search}
@@ -59,8 +57,8 @@ const SortSearchTemplate = ({ handleSearchChange, handleDropDownChange, selected
                 inputProps={{autoComplete:"off"}}
             />
             <div className={classes.infoSortDropDownStyle}>
-            <RequestBanner 
-                status = {t("TemplateMangementInfoMsg")}
+            <RequestBanner
+                status = {t("SortSearchTemplate.TemplateMangementInfoMsg")}
                 variant={DEFAULT}
             />
             <HvDropdown
@@ -74,6 +72,7 @@ const SortSearchTemplate = ({ handleSearchChange, handleDropDownChange, selected
                 })
                 )}
                 onChange={(selectedOption) => handleDropDownChange(selectedOption)}
+                variableWidth
             />
             </div>
         </HvContainer>

@@ -1,6 +1,8 @@
-import { ALIAS_START, EMPTY_VALUE, EMPTY_VAL, OBJECT, FORMULA_SPLITTING_SYMBOL, MCT_TASKID, TSEMODEL_KEYS } from "../constants";
+import { EMPTY_VALUE, EMPTY_VAL, OBJECT, FORMULA_SPLITTING_SYMBOL, TSEMODEL_KEYS, FORMULA } from "../constants";
 import { orderSelectedObject } from "./arresterTableUtilities";
 import { appRoles } from "@core/enums";
+import { hasBinding } from "./metaDataUtilities";
+import { getAliasesData } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
 
 export function createEnum(values) {
   const enumObject = {};
@@ -29,8 +31,12 @@ export const getRolesByTitleCase = (string) => {
 }
 
 export const convertVectorToArray = (value) => {
+  // Remove trailing semicolon if there are no rows following it
+  if (value.endsWith(';')) {
+    value = value.slice(0, -1);
+  }
   let array = value.split(';').map(item => {
-    return item && item.split(',').map(i => { return (i.includes("i") || i.includes("Inf") || i.includes(ALIAS_START)) ? i.toString() : parseFloat(i) })
+    return item?.split(',').map(i => { return (i.includes("i") || i.includes("Inf") || hasBinding(i)) ? i.toString() : parseFloat(i) })
   }).filter(item => { return item });
   return array.length == 1 ? array[0] : array;
 }
@@ -122,13 +128,15 @@ export const convert2DArrayToString = (input) => {
 };
 
 export const convertBindingValueToString = (resolvedValue) => {
-  return resolvedValue?.toString().length > 0
-  ? typeof resolvedValue === OBJECT &&
-    resolvedValue?.some(Array.isArray)
-    ? convert2DArrayToString(resolvedValue)
-    : resolvedValue?.toString()
-  : EMPTY_VAL;
-}
+  if (resolvedValue?.toString().length === 0 || resolvedValue === null) return EMPTY_VAL;
+  if (Array.isArray(resolvedValue)) {
+    return resolvedValue.some(Array.isArray)
+      ? convert2DArrayToString(resolvedValue)
+      : resolvedValue?.toString();
+  }
+  if (typeof resolvedValue === OBJECT) return resolvedValue;
+  return resolvedValue;
+};
 
 export const handleOutputValues = (input) => {
   if (Array.isArray(input)){
@@ -216,11 +224,7 @@ export const getSourceParameterDetails = (data, selectedTaskDetails, valueType) 
     const bidningStrValue = convertBindingValueToString(d.value);
     return {
       label:
-        selectedTaskDetails?.taskId === MCT_TASKID
-          ? `${displayName} (${bidningStrValue} ${
-              d.guiunit ? d.guiunit : ""
-            })`
-          : `${displayName} (${
+           `${displayName} (${
               d.value?.toString().length > 0
                 ? typeof d.value === OBJECT && !Array.isArray(d.value)
                   ? JSON.stringify(d.value)
@@ -240,4 +244,71 @@ export const getSourceParameterDetails = (data, selectedTaskDetails, valueType) 
       path: d.param_key,
     };
   });
+};
+
+export const downloadSasUrl = (res, e) => {
+  const sasUrl = res;
+  const link = document.createElement("a");
+  link.href = sasUrl;
+  link.download = "";
+
+  //appending link to currentTarget and downloading
+  if (e) {
+    e.target.appendChild(link);
+    link.click();
+    e.target.removeChild(link);
+  } else {
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  }
+};
+
+export const sourceNodeDetails = (item, nodes, inputMetaDataDetails) => {
+  const aliaseData = getAliasesData(typeof item === 'string' ? item : item?.value, inputMetaDataDetails);
+  const result = nodes?.find((data) => {
+    return data?.id == aliaseData?.sourceNodeId;
+  });
+  return result;
+};
+
+export const convertToBoolean = (value) => {
+  const lowerCaseValue = value?.toString().toLowerCase();
+  if (lowerCaseValue === "true") {
+    return true;
+  } else if (lowerCaseValue === "false") {
+    return false;
+  }
+  return value;
+}
+
+export const consolidateAliasData = (data) => {
+  return Object.entries(data).reduce(
+    (prev, curr) => ({
+      ...prev,
+      [curr[0]]:
+        curr[1]?.sourceValue === EMPTY_VALUE || curr[1]?.sourceValue === EMPTY_VAL
+          ? EMPTY_VAL
+          : curr[1]?.sourceValue,
+    }),
+    {}
+  );
+};
+
+export const consolidateVariableData = (data) => {
+  return data.reduce(
+    (prev, curr) => ({
+      ...prev,
+      [curr?.name]: curr?.value,
+    }),
+    {}
+  );
+}
+
+export const consolidateExpressionData = (data) => {
+  return Object.entries(data).reduce((prev, curr) => {
+    if (FORMULA in curr[1] && curr[1]?.formula !== null) {
+      return { ...prev, [curr[0]]: curr[1] };
+    } else return { ...prev };
+  }, {});
 };

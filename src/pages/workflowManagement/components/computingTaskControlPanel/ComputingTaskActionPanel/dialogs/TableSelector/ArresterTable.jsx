@@ -2,14 +2,13 @@ import React from "react";
 import { useDispatch } from "react-redux";
 import { Table, Previous } from "@hitachivantara/uikit-react-icons";
 import {
-  HvButton,
   HvDialog,
   HvDialogActions,
   HvDialogContent,
   HvDialogTitle,
   HvLoading,
+  theme
 } from "@hitachivantara/uikit-react-core";
-import { makeStyles } from "@mui/styles";
 import FirstTableSelector from "./Fragments/FirstTableSelector";
 import SecondTableSelector from "./Fragments/SecondTableSelector";
 import useArresterTable from "./useArresterTable";
@@ -18,18 +17,19 @@ import { setToggleTableArresterWindow } from "./store/arresterTableSlice";
 import { t } from "i18next";
 import { HvButtonWrapper } from "@core/controls/Wrappers";
 import { AccessData, AccessType } from "@core/controlAccessIds";
+import { css } from "@emotion/css";
 
-const useStyles = makeStyles((theme) => ({
-  editButton: {
-    border: `1px solid ${theme.hv.palette.accent.acce1}`,
+const styles = {
+  editButton: css({
+    border: `1px solid ${theme.colors.secondary}`,
     position: "absolute",
     top: 16,
     left: 15,
     "&:hover": {
-      border: `1px solid ${theme.hv.palette.accent.acce1}`,
+      border: `1px solid ${theme.colors.secondary}`,
     },
-  },
-  firstDialogPopUp: {
+  }),
+  firstDialogPopUp: css({
     overflow: "hidden",
     "& .HvDialog-paper": {
       width: "100%",
@@ -37,12 +37,11 @@ const useStyles = makeStyles((theme) => ({
       minWidth: "40%",
     },
     "& .HvDialog-closeButton": {
-      minWidth: 30,
-      marginTop: -4,
-      marginRight: -4
+       minWidth: 30,
+       marginRight: -4
     },
-  },
-  secondDialogPopUp: {
+  }),
+  secondDialogPopUp: css({
     overflow: "hidden",
     "& .HvDialog-paper": {
       width: "100%",
@@ -55,25 +54,23 @@ const useStyles = makeStyles((theme) => ({
       marginTop: -4,
       marginRight: -4
     },
-  },
-  dialogTitle: {
-    padding: "16px 16px",
-    borderBottom: `1px solid ${theme.hv.palette.atmosphere.atmo2}`,
+  }),
+  dialogTitle: css({
     "& .HvDialogTitle-textWithIcon":{
       marginLeft: 4,
     }
-  },
-  dialogAction: {
+  }),
+  dialogAction: css({
     position: "relative",
     padding: 16,  
-    borderTop: `1px solid ${theme.hv.palette.atmosphere.atmo2}`,
-  },
-  dialogContent: {
+    borderTop: `1px solid ${theme.colors.atmo2}`,
+  }),
+  dialogContent: css({
     width: "auto",
     padding: "0px 16px 0px 16px",
-    marginTop: 16
-  },
-  inputStyle: {
+    marginLeft: 0,
+  }),
+  inputStyle: css({
     marginTop: 10,
     width: 150,
     marginLeft: 0,
@@ -95,15 +92,15 @@ const useStyles = makeStyles((theme) => ({
         height: 30,
       },
     },
-  },
-  buttonStyle:{
+  }),
+  buttonStyle:css({
     marginLeft: '8px !important',
     padding: '7px 16px'
-  }
-}));
+  })
+};
 
 const ArresterTable = (props) => {
-  const styling = useStyles();
+  const styling = styles;
   const dispatch = useDispatch();
   const {
     handleCloseCurrentSharing,
@@ -112,21 +109,17 @@ const ArresterTable = (props) => {
     onGenerateClick,
     onCloseClick,
     setEnergyFactor,
-    energyFactor,
     onInsertValuesClick,
     isLoading,
     checkAllErrors,
     taskId,
     selectedArresterTableRecord,
-    isViewerRole,
     selectedNode,
-    workSpaceId,
-    label,
     studyResourceGroupId,
     currentSharingParam,
     insertValueToggle,
     toggleTableArresterWindow,
-    isPublished
+    isCanvasLocked        
   } = useArresterTable(props);
 
   return (
@@ -142,26 +135,18 @@ const ArresterTable = (props) => {
         }
       >
         <HvDialogTitle className={styling.dialogTitle} customIcon={<Table />} variant="xxsTitle" >
-          {!toggleTableArresterWindow ? t("GeneralInputs") : t("ARRESTERTABLE") }
+          {!toggleTableArresterWindow ? t("Arrester.GeneralInputs") : t("ControlPanel.ARRESTERTABLE") }
         </HvDialogTitle>
-        <HvDialogContent className={styling.dialogContent}>
+        <HvDialogContent indentContent className={styling.dialogContent}>
           {!toggleTableArresterWindow ? (
             <FirstTableSelector 
-             taskLabel={label}
-             handleArresterTableDialogPopup={props.handleArresterTableDialogPopup} 
-             setModelData={props.setModelData} 
-             modelData={props.modelData} 
-             setInputMetaData={props.setInputMetaData} 
-             inputMetaData={props.inputMetaData} 
-             workspaceId={workSpaceId} 
+             handleArresterTableDialogPopup={props.handleArresterTableDialogPopup}
              taskID={taskId} />
           ) : (
             <SecondTableSelector
               handleCurrentSharing={handleCurrentSharing}
-              energyFact={energyFactor}
               isLoading={props?.isLoading}
               groupId={studyResourceGroupId}
-              isViewerRole={isViewerRole}
             />
           )}
           {showCurrentSharing && (
@@ -176,23 +161,20 @@ const ArresterTable = (props) => {
         </HvDialogContent>
         <HvDialogActions className={styling.dialogAction}>
           {toggleTableArresterWindow && (
-            <HvButtonWrapper {...AccessData.arresterTableAccess} accessType={AccessType.enablement} andAccess={isPublished} 
+            <HvButtonWrapper {...AccessData.arresterTableAccess} accessType={AccessType.enablement} andAccess={isCanvasLocked} 
               id="edit-arrester-table-btn"
-              category="secondary"
+              variant="secondarySubtle"
               className={styling.editButton}
               startIcon={<Previous />}
               onClick={() => {
                 dispatch(setToggleTableArresterWindow(false));
               }}
             >
-              {t("Edit")}
+              {t("Buttons.Edit")}
             </HvButtonWrapper>
           )}
-          <HvButton className={styling.buttonStyle} id="cancel-btn-arrester" category="ghost" onClick={() => onCloseClick()} disabled={isLoading}>
-            Cancel
-          </HvButton>
           {!toggleTableArresterWindow ? (
-            <HvButtonWrapper {...AccessData.arresterTableAccess} accessType={AccessType.enablement} andAccess ={isPublished}
+            <HvButtonWrapper {...AccessData.arresterTableAccess} accessType={AccessType.enablement} andAccess ={isCanvasLocked}
               onClick={() => {
                 checkAllErrors(selectedNode);
                 onGenerateClick();
@@ -200,16 +182,16 @@ const ArresterTable = (props) => {
               id="table-btn-arrester"
               startIcon={ isLoading && <HvLoading small color="white" style={{padding:'0 2px 0 2px'}}></HvLoading>}
             >
-              {t("GenerateTable")}
+              {t("Buttons.GenerateTable")}
             </HvButtonWrapper>
           ) : (
             <HvButtonWrapper {...AccessData.arresterTableAccess} 
               accessType={AccessType.enablement} 
-              andAccess ={insertValueToggle || isPublished || selectedArresterTableRecord === null}
+              andAccess ={insertValueToggle || isCanvasLocked || selectedArresterTableRecord === null}
               className={styling.buttonStyle} 
               id="insert-value-btn" 
               onClick={() => onInsertValuesClick()}>
-              {t("InsertValues")}
+              {t("Buttons.InsertValues")}
             </HvButtonWrapper>
           )}
         </HvDialogActions>

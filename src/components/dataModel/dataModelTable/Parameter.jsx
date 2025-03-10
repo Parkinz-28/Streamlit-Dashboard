@@ -3,44 +3,45 @@ import {
   HvTooltip,
   HvTypography,
 } from "@hitachivantara/uikit-react-core";
-import React from "react";
+import React, { useRef } from "react";
 import PropTypes from "prop-types";
 import { useDispatch, useSelector } from "react-redux";
 import { Caution } from "@hitachivantara/uikit-react-icons";
 import { ICONS } from "@assets/icons/icons";
-import useStyles from "./styles";
+import styles from "./styles";
 import { updateControlPanelValues, setControlPanelDirty } from "@pages/workflowManagement/components/store/workspaceSlice";
 import {
-  AC_DC_ARRESTOR_GROUP_IDS,
   CONFIG_TYPE,
   DAT,
   DROPDOWN,
-  MCP_CREEPAGE_GROUP_ID,
-  MMT_TASKID,
-  OBJECT,
   MAX_CHAR_CTRL_PANAL_INPUT,
-  ARCHIVED,
   MODEL_KEYS,
   GUIUNIT,
   VALUE,
-  GENERAL_INPUTS
+  GENERAL_INPUTS,
+  NODESELECTOR,
+  ID,
+  CONTROL_PANEL_ID
 } from "@core/constants";
 import { InputAdornment } from "@mui/material";
 import { useTranslation } from "react-i18next";
-import { orderSelectedObject } from "@core/utilities/arresterTableUtilities";
 import ParameterInputDisplay from "./ParameterInputDisplay";
 import CheckBoxControl from "./CheckBoxControl";
 import DropDownControl from "./DropDownControl";
-import { readOnlyExecutionStatus, publishType } from "@core/enums";
+import { readOnlyExecutionStatus } from "@core/enums";
 import { getParsedValues } from "@core/utilities/dataModelUtilities";
 import ArresterTextboxDisplay from "./ArresterTextboxDisplay";
 import { AccessData, AccessType } from "@core/controlAccessIds";
 import { HvInputWrapper } from "@core/controls/Wrappers";
 import useControlPermissionService from "@core/controls/useControlPermissionService";
+import TaskSelectorDropdown from "./TaskSelectorDropdown";
+import useCanvasLocked from "@customHooks/useCanvasLocked";
+import { useSearchParams } from "react-router-dom";
+import { useReferencedUnmountAction } from "@customHooks/useReferencedUnmountAction";
 
 const ParameterTooltip = ({ title, children }) => (
-  <HvTooltip title={<HvTypography>{title}</HvTypography>} placement="top-start">
-    {children}
+      <HvTooltip containerId={CONTROL_PANEL_ID} title={<HvTypography data-automation-tag={"paramter-displayName-tooltip"} >{title}</HvTypography>} placement="top-start">
+        {children}
   </HvTooltip>
 );
 
@@ -48,7 +49,7 @@ const ParameterCheckBoxControl = ({
   parameterDetails,
   groupKey,
   parameterKey,
-  checkBoxDisplay,
+  checkBoxPropertyKey,
   defaultValue,
   currentExecutingStatus,
   isEnabled,
@@ -69,11 +70,12 @@ const ParameterCheckBoxControl = ({
     <CheckBoxControl
       groupKey={groupKey}
       parameterKey={parameterKey}
-      checkBoxDisplay={checkBoxDisplay}
+      checkBoxPropertyKey={checkBoxPropertyKey}
       defaultValue={defaultValue}
       currentExecutingStatus={currentExecutingStatus}
       checkBoxEnable={!isEnabled}
       readOnly={readOnly}
+      parameterDetails={parameterDetails}
     />
   </div>
 )};
@@ -87,8 +89,8 @@ const ParameterDropDownControl = ({
   dropDownOptions,
   readOnly,
   isEnabled,
-  initInputValues,
   styling,
+  parameterDetails,
 }) => (
   <div className={styling.dropDownControlClass}>
     <DropDownControl
@@ -100,12 +102,36 @@ const ParameterDropDownControl = ({
       dropDownOptions={dropDownOptions}
       readOnly={readOnly}
       isEnabled={isEnabled}
-      initInputValues={initInputValues}
+      variableWidth={true}
+      parameterDetails={parameterDetails}
     />
   </div>
 );
 
+ParameterDropDownControl.propTypes = {
+  groupKey: PropTypes.string,
+  parameterKey: PropTypes.string,
+  valueKey: PropTypes.string,
+  keyPath: PropTypes.string,
+  selectedDropDownValue: PropTypes.object,
+  dropDownOptions: PropTypes.array,
+  readOnly: PropTypes.bool,
+  isEnabled: PropTypes.bool,
+  styling: PropTypes.object,
+  parameterDetails: PropTypes.object
+}
 
+ParameterCheckBoxControl.propTypes = {
+  parameterDetails:PropTypes.object,
+  groupKey: PropTypes.string ,
+  parameterKey: PropTypes.string,
+  checkBoxPropertyKey: PropTypes.string,
+  defaultValue: PropTypes.string,
+  currentExecutingStatus: PropTypes.string,
+  isEnabled: PropTypes.bool,
+  readOnly: PropTypes.bool,
+  styling: PropTypes.object
+}
 
 const ParameterToleranceInput = ({
   id,
@@ -114,35 +140,55 @@ const ParameterToleranceInput = ({
   readOnly,
   onBlur,
   styling,
-  isPublished,
   onChange
-}) => (
-  <HvTooltip
-    title={
-      defaultValue?.length > MAX_CHAR_CTRL_PANAL_INPUT ? (
-        <HvTypography>{defaultValue}</HvTypography>
-      ) : (
-        ""
-      )
+}) => {
+  const hasUnDispatchedChangesRef = useRef(false);
+  const inputValueRef = useRef(defaultValue);
+
+  // make sure that before component unmounts, that it's latest changes are sent to redux store
+  // this is needed if element has focus and user scrolls a lot, thus destroying this component.
+  useReferencedUnmountAction(() => {
+    if (hasUnDispatchedChangesRef.current) {
+      onBlur(inputValueRef.current);
     }
-  >
-    <HvInputWrapper {...AccessData.inputPanelAccess} accessType={AccessType.readOnly} andAccess = {isPublished || readOnly}
-      id={id}
-      inputProps={{ autoComplete: "off" }}
-      className={styling?.inputMinBoxContainer}
-      defaultValue={defaultValue}
-      disableClear={true}
-      placeholder={placeholder}
-      onBlur={onBlur}
-      onChange={onChange}
-      endAdornment={
-        <InputAdornment className={styling?.percentageIcon}>
-          %
-        </InputAdornment>
+  });
+
+  return (
+    <HvTooltip
+      title={
+        defaultValue?.length > MAX_CHAR_CTRL_PANAL_INPUT ? (
+          <HvTypography>{defaultValue}</HvTypography>
+        ) : (
+          ""
+        )
       }
-    />
-  </HvTooltip>
-);
+      containerId={CONTROL_PANEL_ID}
+    >
+      <HvInputWrapper {...AccessData.inputPanelAccess} accessType={AccessType.readOnly} andAccess = {readOnly}
+        id={id}
+        inputProps={{ autoComplete: "off" }}
+        className={styling?.inputMinBoxContainer}
+        defaultValue={defaultValue}
+        disableClear={true}
+        placeholder={placeholder}
+        onBlur={(e) => {
+          hasUnDispatchedChangesRef.current = false;
+          onBlur(e.target.value);
+        }}
+        onChange={(e) => {
+          hasUnDispatchedChangesRef.current = true;
+          inputValueRef.current = e.target.value;
+          onChange(e);
+        }}
+        endAdornment={
+          <InputAdornment className={styling?.percentageIcon}>
+            %
+          </InputAdornment>
+        }
+      />
+    </HvTooltip>
+  );
+};
 
 const Parameter = (props) => {
   const {
@@ -153,37 +199,23 @@ const Parameter = (props) => {
     keyPath,
   } = props;
 
-  const styling = useStyles(props.parentPaddingLeft);
+  const styling = styles; //useStyles(props.parentPaddingLeft); NEED TO FIND ALTERNATIVE FOR THIS AS THIS IS NOT FUNCTION ANY MORE
 
   const { getControlPermission } = useControlPermissionService();
   const hasAccessPermission = getControlPermission(AccessData.inputPanelAccess.accessId);
+  const unitColumnNotRequired =  useSelector((state) => state.workspaceStore.canvas.selectedNode.additional_configuration?.unitColumnNotRequiredForInputs ?? false);
+  const [searchParams] = useSearchParams();
+  const taskInstanceId = searchParams?.get(ID);
 
-  const studyResourceGroupId = useSelector(
-    (state) =>
-      state.workspaceStore.canvas.selectedNode?.nodeDetails?.data
-        ?.study_resource_group_id
-  );
-  const taskId = useSelector(
-    (state) => state.workspaceStore.canvas.selectedNode?.nodeDetails?.data?.taskId
-  );
-  const selectedTaskNodeDetails = useSelector(
-    (state) => state.workspaceStore.canvas.selectedNode.nodeDetails
-  );
-  const initInputValues = useSelector(
-    (state) => state.workspaceStore.canvas.selectedNode.Input.initInputValues
-  );
-  const isViewerRole = useSelector(
-    (appSlice) => appSlice.appPrivileges.isViewerRole
+  const initInputValues = useSelector((state) => state.workspaceStore.canvas.selectedNode.Input.initInputValues?.[parameterKey]);
+
+  const isArresterTask = useSelector(
+    (state) => !!state.workspaceStore.canvas.selectedNode.additional_configuration?.arresterConfiguration 
   );
 
-  let inputValue = initInputValues[parameterKey]?.value;
-  if (parameterDetails?.value?.value_type === OBJECT) {
-    inputValue = orderSelectedObject(initInputValues[parameterKey]?.value);
-  }
-
-  let checkBoxDisplay = `${parameterKey}cb`;
+  let checkBoxPropertyKey = `${parameterKey}cb`;
   if (parameterDetails[parameterKey] !== undefined) {
-    checkBoxDisplay = parameterKey;
+    checkBoxPropertyKey = parameterKey;
   }
 
   const datDisplay = Object.keys(parameterDetails)
@@ -191,16 +223,12 @@ const Parameter = (props) => {
       e.endsWith(DAT)
         ? e.endsWith(DAT)
         : parameterDetails[e]?.ui_type === DROPDOWN &&
-          !AC_DC_ARRESTOR_GROUP_IDS.includes(studyResourceGroupId) &&
-          !MCP_CREEPAGE_GROUP_ID?.includes(studyResourceGroupId) &&
           e === parameterKey
         ? e
         : ""
     )
     .pop();
-  const workspaceOutdated = useSelector(
-    (store) => store.workSpaceSaveInfo.workspaceOutdated
-  );
+    const { isCanvasLocked } = useCanvasLocked();
 
   const dispatch = useDispatch();
   const { t } = useTranslation();
@@ -210,7 +238,7 @@ const Parameter = (props) => {
       <div>
         <div className={styling.headerStyles}>
           <Caution />
-          <HvTypography variant="xsTitle">{t("DataValidation")}</HvTypography>
+          <HvTypography variant="title3">{t("ControlPanel.DataValidation")}</HvTypography>
         </div>
         {errorMessages.map((e) => (
           <div className={styling.bodyStyles}>
@@ -225,48 +253,28 @@ const Parameter = (props) => {
     );
   };
 
-  const nodeStatus = useSelector(
-    (state) => state.workspaceStore.canvas.selectedNode.nodeStatus
-  );
-
+  const nodeStatus = useSelector((state) => state.workspaceStore.nodeStatusObject?.[taskInstanceId]);
   const currentExecutingStatus = Object.values(readOnlyExecutionStatus).includes(
     nodeStatus
   );
-  const statuses = [publishType.Preliminary, publishType.Approved];
-  const isPreliminaryApproved = statuses.includes(
-    selectedTaskNodeDetails?.data?.current_status
-  );
-  const isProjectArchived = useSelector(
-    (state) =>
-      state.workspaceStore.selectedProject?.projectStatus === ARCHIVED
-  );
-  const isPublished = useSelector((state) => state.workspaceStore.isPublished);
 
-  const readOnly =
-    isViewerRole ||
-    isPreliminaryApproved ||
-    workspaceOutdated === ARCHIVED ||
-    currentExecutingStatus ||
-    isProjectArchived ||
-    isPublished;
+  const readOnly = isCanvasLocked || currentExecutingStatus;
 
   const isFirstGreaterThanSecond = (firstValue, secondValue) => {
     return firstValue > secondValue;
   };
 
   const isGenralInputs = groupKey === GENERAL_INPUTS.toUpperCase();
-  const isAcDcGroupIds = AC_DC_ARRESTOR_GROUP_IDS.includes(studyResourceGroupId);
   const guiunitOptions = isFirstGreaterThanSecond(
     2,
     parameterDetails[GUIUNIT]?.options?.length
   );
   const dropdownClass =
-    isGenralInputs && isAcDcGroupIds
+    isGenralInputs && isArresterTask
       ? styling.dropdownArresterProperty
       : styling.dropdownProperty;
   const parameterOption = guiunitOptions ? styling.displayArrow : "";
   const paramValueKey = parameterDetails?.valueKey === CONFIG_TYPE;
-  const isMcpCreepageNode = MCP_CREEPAGE_GROUP_ID?.includes(studyResourceGroupId);
   const guiunitValue = !(GUIUNIT in parameterDetails) && !(VALUE in parameterDetails);
   const guiunitDropdown =
     GUIUNIT in parameterDetails && parameterDetails[parameterKey]?.ui_type === DROPDOWN;
@@ -291,37 +299,37 @@ const Parameter = (props) => {
         }
         key={parameterKey}
       >
-        <div className={` ${styling.parameterDisplayName} ${!hasAccessPermission ? styling.cursorInput : ''} `}>
+        <div data-automation-tag="parameter-display-name" className={` ${styling.parameterDisplayName} ${!hasAccessPermission ? styling.cursorInput : ''} `}>
           <ParameterTooltip title={parameterDetails?.description}>
-            <HvTypography id={`${parameterKey}${"_"}${t("INPUT")}`}>
+            <HvTypography id={`${parameterKey}${"_"}${t("Parameters.INPUT")}`}>
               {parameterDetails?.displayName}
             </HvTypography>
           </ParameterTooltip>
         </div>
 
-        {parameterDetails[checkBoxDisplay]?.ui_type === "Checkbox" &&
-          Object.keys(initInputValues).length !== 0 && (
+        {parameterDetails[checkBoxPropertyKey]?.ui_type === "Checkbox" &&
+          (
             <ParameterCheckBoxControl
               parameterDetails={parameterDetails}
               groupKey={groupKey}
               parameterKey={parameterKey}
-              checkBoxDisplay={checkBoxDisplay}
-              defaultValue={initInputValues[parameterKey][checkBoxDisplay]}
+              checkBoxPropertyKey={checkBoxPropertyKey}
+              defaultValue={initInputValues}
               currentExecutingStatus={currentExecutingStatus}
-              isEnabled={parameterDetails[checkBoxDisplay]?.isEnabled}
+              isEnabled={parameterDetails[checkBoxPropertyKey]?.isEnabled}
               readOnly={readOnly}
               styling={styling}
             />
           )}
 
         {parameterDetails?.value?.ui_type === "Checkbox" &&
-          Object.keys(initInputValues).length !== 0 && (
+          (
             <ParameterCheckBoxControl
               parameterDetails={parameterDetails}
               groupKey={groupKey}
               parameterKey={parameterKey}
-              checkBoxDisplay={"value"}
-              defaultValue={initInputValues[parameterKey]["value"]}
+              checkBoxPropertyKey={"value"}
+              defaultValue={initInputValues}
               currentExecutingStatus={currentExecutingStatus}
               isEnabled={parameterDetails["value"]?.isEnabled}
               readOnly={readOnly}
@@ -329,51 +337,66 @@ const Parameter = (props) => {
             />
           )}
 
-        {datDisplay && Object.keys(initInputValues).length !== 0 && (
+        {datDisplay && (
           <ParameterDropDownControl
             groupKey={groupKey}
             parameterKey={parameterKey}
             valueKey={datDisplay}
             keyPath={keyPath}
-            selectedDropDownValue={initInputValues[parameterKey][datDisplay]}
+            selectedDropDownValue={initInputValues}
             dropDownOptions={parameterDetails[datDisplay]?.options}
             readOnly={parameterDetails[datDisplay]?.isReadOnly || readOnly}
             isEnabled={!parameterDetails[datDisplay]?.isEnabled}
-            initInputValues={initInputValues}
             styling={{ dropDownControlClass }}
+            parameterDetails={parameterDetails}
           />
         )}
 
         {parameterDetails?.value?.ui_type === "Textbox" &&
-          Object.keys(initInputValues).length !== 0 && (
+          (
             <ParameterInputDisplay
               groupKey={groupKey}
               parameterKey={parameterKey}
               keyPath={keyPath}
-              defaultValue={inputValue}
               parameterDetails={parameterDetails}
               nodeStatus={nodeStatus}
               displayFormulaDialogWindow={props.displayFormulaDialogWindow}
-              executionStatus={props.executionStatus}
-              initInputKeys={initInputValues[parameterKey]}
+              initInputKeys={initInputValues}
             />
           )}
 
+
+{/* task selector ui type which is used for the task nodes which has only one default paramter */}
+        {parameterDetails?.value?.ui_type === NODESELECTOR &&
+          (
+            <TaskSelectorDropdown
+              groupKey={groupKey}
+              parameterKey={parameterKey}
+              parameterDetails={parameterDetails}
+              nodeSelectorFilter={parameterDetails?.value?.nodeSelectorFilter}
+              initInputKeys={initInputValues}
+              isEnabled={parameterDetails.value?.isEnabled}
+              readOnly={readOnly}
+            />
+          )
+        }
+
         {parameterDetails?.value?.ui_type === DROPDOWN &&
           (!isGenralInputs &&
-          !isAcDcGroupIds &&
-          !paramValueKey &&
-          !isMcpCreepageNode ? (
-            <div className={`${styling.singleDropDown} ${!hasAccessPermission ? styling.cursorInput : ''}`}>
+          !isArresterTask &&
+          !paramValueKey ? (
+            <div className={`${styling.inputDropDown} ${!hasAccessPermission ? styling.cursorInput : ''}`}>
               <DropDownControl
                 groupKey={groupKey}
                 parameterKey={parameterKey}
                 valueKey={MODEL_KEYS.value}
                 keyPath={keyPath}
-                selectedDropDownValue={initInputValues[parameterKey]?.value}
+                selectedDropDownValue={initInputValues}
                 dropDownOptions={parameterDetails?.value?.options}
                 readOnly={parameterDetails?.value?.isReadOnly || readOnly}
                 isEnabled={!parameterDetails?.value?.isEnabled}
+                parameterDetails={parameterDetails}
+                variableWidth={true}
               />
             </div>
           ) : (
@@ -383,13 +406,14 @@ const Parameter = (props) => {
               readOnly={readOnly}
             />
           ))}
-
-        {"guiunit" in parameterDetails ? (
+      {(parameterDetails?.value?.ui_type !== "NodeSelector") && (!unitColumnNotRequired &&
+        ("guiunit" in parameterDetails ? (
           <div>
             {false ? (
               <div className={styling.textboxUnit}>
                 {!outputToggle ? (
                   <HvTooltip
+                    containerId={CONTROL_PANEL_ID}
                     title={<HvTypography>{parameterDetails?.guiunit?.value}</HvTypography>}
                   >
                     <HvTypography
@@ -417,31 +441,30 @@ const Parameter = (props) => {
                   parameterKey={parameterKey}
                   valueKey={"guiunit"}
                   keyPath={keyPath}
-                  selectedDropDownValue={initInputValues[parameterKey]?.guiunit}
+                  selectedDropDownValue={initInputValues}
                   dropDownOptions={parameterDetails["guiunit"]?.options}
-                  readOnly={readOnly || guiunitOptions || (isGenralInputs && isAcDcGroupIds)}
+                  readOnly={readOnly || guiunitOptions || (isGenralInputs && isArresterTask)}
+                  parameterDetails={parameterDetails}
+                  variableWidth={true}
                 />
               </div>
             )}
           </div>
-        ) : !MMT_TASKID?.includes(taskId) ? (
-          <div className={` ${styling.emptyDropdown} ${!hasAccessPermission ? styling.cursorInput : ''} `}></div>
         ) : (
-          ""
-        )}
-
+          <div className={` ${styling.emptyDropdown} ${!hasAccessPermission ? styling.cursorInput : ''} `}></div>
+        )   
+      ))}
         {"tolPctMax" in parameterDetails && (
           <div className={styling.inputPropertyMinMax}>
             <ParameterToleranceInput
               id={`${parameterKey}-min`}
-              defaultValue={initInputValues[parameterKey]?.tolPctMin}
+              defaultValue={initInputValues?.tolPctMin}
               placeholder={parameterDetails?.tolPctMin?.placeholder_text}
               readOnly={readOnly}
-              isPublished = {isPublished }
               onChange={() => dispatch(setControlPanelDirty(true))}
-              onBlur={(e) => {
+              onBlur={(newValue) => {
                 if (!readOnly) {
-                  const parsedValue = getParsedValues(e?.target?.value);
+                  const parsedValue = getParsedValues(newValue);
                   dispatch(
                     updateControlPanelValues({
                       groupKey: groupKey,
@@ -449,7 +472,6 @@ const Parameter = (props) => {
                       valueKey: "tolPctMin",
                       updateKey: "value",
                       value: parsedValue,
-                      eventType: e?.type,
                     })
                   );
                 }
@@ -459,13 +481,13 @@ const Parameter = (props) => {
 
             <ParameterToleranceInput
               id={`${parameterKey}-max`}
-              defaultValue={initInputValues[parameterKey]?.tolPctMax}
+              defaultValue={initInputValues?.tolPctMax}
               placeholder={parameterDetails?.tolPctMax?.placeholder_text}
               readOnly={readOnly}
               onChange={() => dispatch(setControlPanelDirty(true))}
-              onBlur={(e) => {
+              onBlur={(newValue) => {
                 if (!readOnly) {
-                  const parsedValue = getParsedValues(e?.target?.value);
+                  const parsedValue = getParsedValues(newValue);
                   dispatch(
                     updateControlPanelValues({
                       groupKey: groupKey,
@@ -473,20 +495,18 @@ const Parameter = (props) => {
                       valueKey: "tolPctMax",
                       updateKey: "value",
                       value: parsedValue,
-                      eventType: e?.type,
                     })
                   );
                 }
               }}
               styling={styling}
-              isPublished={isPublished}
             />
           </div>
         )}
 
         {hasAccessPermission && (<div className={styling.warningIcon}>
           {parameterDetails?.errors?.length ? (
-            <HvTooltip title={getToolTip(parameterDetails?.errors)}>
+            <HvTooltip title={getToolTip(parameterDetails?.errors)} containerId={CONTROL_PANEL_ID}>
               <img id={`warning_${parameterKey}`} alt="warning-icon" src={ICONS.WARNINGTRIANGLE} />
             </HvTooltip>
           ) : (
@@ -497,7 +517,7 @@ const Parameter = (props) => {
     );
   };
 
-  return parameterDetails && Object.keys(initInputValues).length !== 0 && renderParameterGrid();
+  return parameterDetails && renderParameterGrid();
 };
 
 Parameter.propTypes = {

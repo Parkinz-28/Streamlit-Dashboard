@@ -1,62 +1,100 @@
+
 import React from "react";
-import { Routes, Route, Navigate } from "react-router-dom";
+import { Navigate } from "react-router-dom";
 import ROUTECONSTANT from "@core/routeConstants";
 
 import {
   ProjectManagement,
-  WorkSpaceCanvas,
   NotFound,
   NoAccess,
   ProjectDashboard,
   Templates,
-  BannerDashboardPage
+  StudyManagement,
+  SettingsDashboard
 } from "../pages";
-import PropTypes from "prop-types";
+import WorkSpaceCanvasWrapper from "../pages/workflowManagement/WorkSpaceCanvasWrapper";
+import ProtectedRoute from "@components/protectedRoute/ProtectedRoute";
+import { ROUTE_GUARD_TYPES } from "@components/protectedRoute/routeGuardTypes";
 
-const AppRoutes = (props) => (
-  <Routes>
-    <Route
-      exact
-      path={`/`}
-      element={
-        props.isNotAuthorised ? (
-          <NoAccess />
-        ) : (
+export const appRoutes = () => {
+  return [
+    {
+      path: "/",
+      element: (
+        <ProtectedRoute routeGuardType={ROUTE_GUARD_TYPES.BASIC_AUTHORIZATION} isBasePath={true}>
           <Navigate to={`/${ROUTECONSTANT.PROJECT}`} />
-        )
-      }
-    />
-    <Route
-      path={`/${ROUTECONSTANT.PROJECT}`}
-      element={props.isNotAuthorised ? <NoAccess /> : <ProjectManagement />}
-    />
-    <Route
-      path={`/${ROUTECONSTANT.ARCHIVEDPROJECTS}`}
-      element={props.isNotAuthorised ? <NoAccess /> : <ProjectManagement />}
-    />
-    <Route
-      path={`/${ROUTECONSTANT.WORKSPACE}/:urlProjectId/:studyShortName/:versionNumber?`}
-      element={props.isNotAuthorised ? <NoAccess /> : <WorkSpaceCanvas />}
-    />
-    <Route
-      path={`/${ROUTECONSTANT.ProjectLanding}/:urlProjectId`}
-      element={props.isNotAuthorised ? <NoAccess /> : <ProjectDashboard />}
-    />
-    <Route
-      path={`/${ROUTECONSTANT.BannerSettings}`}
-      element={props.isBannerRole && props.loadMainPage ? <BannerDashboardPage /> :  <NoAccess /> }
-    />
-    <Route exact path="*" element={<NotFound />} />
-    <Route exact path={`/${ROUTECONSTANT.NOTFOUND}`} element={<NotFound />} />
-    <Route exact path={`/${ROUTECONSTANT.NOACCESS}`} element={<NoAccess />} />
-    <Route path={`/${ROUTECONSTANT.TEMPLATEPAGE}`} element={props.isNotAuthorised ? <NoAccess /> : <Templates/>} />
-  </Routes>
-);
+        </ProtectedRoute>
+      )
+    },
+    {
+      path: `/${ROUTECONSTANT.PROJECT}`,
+      element: (
+        <ProtectedRoute routeGuardType={ROUTE_GUARD_TYPES.BASIC_AUTHORIZATION}>
+          <ProjectManagement />
+        </ProtectedRoute>
+      )
+    },
+    {
+      path: `/${ROUTECONSTANT.ARCHIVEDPROJECTS}`,
+      element: (
+        <ProtectedRoute routeGuardType={ROUTE_GUARD_TYPES.BASIC_AUTHORIZATION}>
+          <ProjectManagement />
+        </ProtectedRoute>
+      )
+    },
+    {
+      path: `/${ROUTECONSTANT.WORKSPACE}/:urlProjectId/:studyShortName/:versionNumber?`,
+      element: (
+        <ProtectedRoute routeGuardType={ROUTE_GUARD_TYPES.BASIC_AUTHORIZATION}>
+          <WorkSpaceCanvasWrapper />
+        </ProtectedRoute>
+      )
+    },
+    {
+      path: `/${ROUTECONSTANT.ProjectLanding}/:urlProjectId`,
+      element: (
+        <ProtectedRoute routeGuardType={ROUTE_GUARD_TYPES.BASIC_AUTHORIZATION}>
+          <ProjectDashboard />
+        </ProtectedRoute>
+      )
+    },
+    {
+      path: `/${ROUTECONSTANT.GridStarSettings}/:tab?`,
+      element: (
+        <ProtectedRoute routeGuardType={ROUTE_GUARD_TYPES.SUPER_ADMIN}>
+          <SettingsDashboard />
+        </ProtectedRoute>
+      )
+    },
+    {
+      path: "*",
+      element: <NotFound />,
+    },
+    {
+      path: `/${ROUTECONSTANT.NOTFOUND}`,
+      element: <NotFound />,
+    },
+    {
+      path: `/${ROUTECONSTANT.NOACCESS}`,
+      element: <NoAccess />,
+    },
+    {
+      path: `/${ROUTECONSTANT.TEMPLATEPAGE}`,
+      element: (
+        <ProtectedRoute routeGuardType={ROUTE_GUARD_TYPES.BASIC_AUTHORIZATION}>
+          <Templates />
+        </ProtectedRoute>
+      )
+    },
+    {
+      path: `/${ROUTECONSTANT.STUDYMANAGEMENTPAGE}`, 
+      element: (
+        <ProtectedRoute routeGuardType={ROUTE_GUARD_TYPES.SUPER_ADMIN}>
+          <StudyManagement />
+        </ProtectedRoute>
+      )
+    }
+  ];
+}
 
-AppRoutes.propTypes = {
-  isNotAuthorised: PropTypes.bool,
-  isBannerRole: PropTypes.bool,
-  loadMainPage: PropTypes.bool
-};
-
-export default React.memo(AppRoutes);
+export default React.memo(appRoutes);

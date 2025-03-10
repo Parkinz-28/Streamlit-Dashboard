@@ -10,7 +10,7 @@ import useConfirmationService from "@core/utilities/useConfirmationService";
 import { REQUEST_TO_JOIN_PROJECT } from "@core/services/dataService/projects/mutations";
 import { closeRequestTojoinDialog } from "@pages/projectDashboard/dialog/RequestToJoin/store/requestToJoinSlice";
 import * as yup from "yup";
-import useStyles from "../styles";
+import styles from "../styles";
 
 const formFieldNames = {
     ROLE_DESCRIPTION: "roleDescription",
@@ -25,7 +25,7 @@ const initialDetails = {
 };
 
 const useRequestToJoinProject = () => {
-    const classes = useStyles();
+    const classes = styles;
     const { t } = useTranslation();
     const dispatch = useDispatch();
     const { displayErrorSnackBar, displaySuccessSnackBar } = useSnackBarService();
@@ -33,17 +33,17 @@ const useRequestToJoinProject = () => {
     
     //This schema's to check the validity of each fields
     let schemaDetails = {
-        [formFieldNames.PROJECT_ROLE]: yup.string().required(t("SelectProjectRole")),
-        [formFieldNames.ROLE_DESCRIPTION]: yup.string().max(50, t("RoleDescriptionErrorMsg")),
-        [formFieldNames.NOTE_FOR_OWNER]: yup.string().max(500, t("NoteDescriptionErrorMsg"))
+        [formFieldNames.PROJECT_ROLE]: yup.string().required(t("Projects.SelectProjectRole")),
+        [formFieldNames.ROLE_DESCRIPTION]: yup.string().max(50, t("Projects.RoleDescriptionErrorMsg")),
+        [formFieldNames.NOTE_FOR_OWNER]: yup.string().max(500, t("RequestToJoin.NoteDescriptionErrorMsg"))
     };
     const schema = yup.object().shape(schemaDetails);
     const { handleSubmit, formState: { errors }, reset, control, setValue } = useForm({ resolver: yupResolver(schema) });
 
     const roles = {
-        viewerRole: t("Viewer"),
-        editorRole: t("Editor"),
-        ownerRole: t("Owner")
+        viewerRole: t("Projects.Viewer"),
+        editorRole: t("Projects.Editor"),
+        ownerRole: t("Projects.Owner")
     };
 
     //css for desktop mode view.
@@ -146,9 +146,9 @@ const useRequestToJoinProject = () => {
             }
         }).then(() => {
             closeDialog();
-            displaySuccessSnackBar(t('RequestSent'));
+            displaySuccessSnackBar(t('SnackBar.RequestSent'));
         }).catch(() => {
-            displayErrorSnackBar(t('RequestFailed'));
+            displayErrorSnackBar(t('SnackBar.RequestFailed'));
         });
     };
 

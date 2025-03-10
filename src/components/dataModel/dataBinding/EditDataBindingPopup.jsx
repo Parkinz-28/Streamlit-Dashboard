@@ -1,43 +1,40 @@
 import React from "react";
-import { HvListItem } from "@hitachivantara/uikit-react-core";
-import MenuItem from "@mui/material/MenuItem";
-import { makeStyles, useTheme } from "@mui/styles";
+import {
+  HvListContainer,
+  HvListItem,
+  HvPanel,
+  theme,
+} from "@hitachivantara/uikit-react-core";
 import Popper from "@mui/material/Popper";
-import Paper from "@mui/material/Paper";
 import ClickAwayListener from "@mui/material/ClickAwayListener";
-import MenuList from "@mui/material/MenuList";
 import { Edit, Delete } from "@hitachivantara/uikit-react-icons";
 
 import { DELETE, EDIT, ESCAPE } from "@core/constants";
 import PropTypes from "prop-types";
+import { css } from "@emotion/css";
 
 const EditDataBindingPopup = (props) => {
-  const theme = useTheme();
   const open = Boolean(props.anchorEl);
 
-  const useStyles = makeStyles((theme) => ({
-    row1: {
-      padding: 0,
-    },
-    row2: {
-      padding: 0,
-      "& .HvListItem-withStartAdornment": {
-        color: theme.hv.palette.accent.acce3,
-      },
-    },
-    fontStyle: {
+  const styles = {
+    row2: css({
+      color: theme.colors.brand,
+    }),
+    fontStyle: css({
       fontSize: "small",
-    },
-    editPaper: {
-      width: "100px",
+    }),
+    editPaper: css({
+      padding: 10,
+      borderRadius: 4,
       boxShadow: "0 2px 12px rgb(65 65 65 / 30%)",
-    },
-    popperProfile: {
+      minWidth: "max-content"
+    }),
+    popperProfile: css({
       zIndex: 1300,
-    },
-  }));
+    }),
+  };
 
-  const classes = useStyles();
+  const classes = styles;
 
   // Close the edit/delete popup
   const handleClose = () => {
@@ -72,44 +69,46 @@ const EditDataBindingPopup = (props) => {
       onKeyDown={(e) => {
         keydownHandler(e);
       }}
+      disablePortal={props.disablePortal}
     >
-      <Paper className={classes.editPaper} placement="bottomStart">
+      <HvPanel className={classes.editPaper} placement="bottomStart" id={"edit-paper"}>
         <ClickAwayListener onClickAway={handleClose} mouseEvent="onMouseDown">
-          <MenuList autoFocusItem={open} id="account-menuList">
-          {props.displayEdit &&
-            <MenuItem className={classes.row1} onClick={editButtonHandler}>
-              <HvListItem startAdornment={<Edit />}>{EDIT}</HvListItem>
-            </MenuItem>}
-            <MenuItem className={classes.row2} onClick={deleteButtonHandler}>
+          <HvListContainer autoFocusItem={open} id="account-menuList">
+            {props.displayEdit && (
               <HvListItem
-                startAdornment={
-                  <Delete
-                    color={[
-                      theme.hv.palette.accent.acce3,
-                      theme.hv.palette.accent.acce1,
-                    ]}
-                  />
-                }
+                selectable
+                id={"edit-btn"}
+                onClick={editButtonHandler}
+                startAdornment={<Edit />}
               >
-                {DELETE}
+                {EDIT}
               </HvListItem>
-            </MenuItem>
-          </MenuList>
+            )}
+            <HvListItem
+              className={classes.row2}
+              selectable
+              id={"delete-btn"}
+              onClick={deleteButtonHandler}
+              startAdornment={
+                <Delete color={[theme.colors.brand, theme.colors.secondary]} />
+              }
+            >
+              {DELETE}
+            </HvListItem>
+          </HvListContainer>
         </ClickAwayListener>
-      </Paper>
+      </HvPanel>
     </Popper>
   );
 };
 
 EditDataBindingPopup.propTypes = {
   anchorEl: PropTypes.bool,
-  setAnchorEl: PropTypes.bool,
-  onEdit: PropTypes.bool,
+  setAnchorEl: PropTypes.func,
+  onEdit: PropTypes.func,
   onDelete: PropTypes.func,
-  displayEdit: PropTypes.bool
-}
+  displayEdit: PropTypes.bool,
+  disablePortal: PropTypes.bool,
+};
 
-EditDataBindingPopup.defaultProps = {
-  displayEdit: true
-}
 export default React.memo(EditDataBindingPopup);

@@ -36,7 +36,7 @@ const RequestToJoinProject = (props) => {
         closeJoinProjectDialogHandler 
     } = useRequestToJoinProject(props);
 
-    const appStyles = defaultAppStyles();
+    const appStyles = defaultAppStyles;
 
     //To render role description input field.
     const renderRoleDesInput = () => {
@@ -50,7 +50,7 @@ const RequestToJoinProject = (props) => {
                         name={name}
                         status={parseStatus(name)}
                         statusMessage={parseStatusMessage(name)}
-                        placeholder={t("EnterMemberDescripton")}
+                        placeholder={t("Placeholders.EnterMemberDescripton")}
                         onBlur={(event) => roleDescriptionChangeHandler(event)}
                         className={`${appStyles.inputDefaultStyle} ${containerCss.input}`}
                     />
@@ -96,7 +96,7 @@ const RequestToJoinProject = (props) => {
                         rows={5}
                         status={parseStatus(name)}
                         statusMessage={parseStatusMessage(name)}
-                        placeholder={t("NoteDescription")}
+                        placeholder={t("Placeholders.NoteDescription")}
                         onBlur={(event) => noteDescriptionChangeHandler(event)}
                         className={`${appStyles.inputDefaultStyle} ${classes.joinProjectTextarea}`}
                     />
@@ -111,17 +111,17 @@ const RequestToJoinProject = (props) => {
             <HvDialogActions className={classes.actionStyle} id= "requested-dialog-action">
                 <HvButton
                     id="cancel"
-                    category="ghost"
+                    variant="secondaryGhost"
                     onClick={closeJoinProjectDialogHandler}
                 >
-                    {t("Cancel")}
+                    {t("Buttons.Cancel")}
                 </HvButton>
                 <HvButton
                     id="submit-btn"
                     type="submit"
-                    category="primary"
+                    variant="primary"
                 >
-                    {t("SendRequest")}
+                    {t("Buttons.SendRequest")}
                 </HvButton>
             </HvDialogActions>
         );
@@ -129,16 +129,16 @@ const RequestToJoinProject = (props) => {
 
     return (
         <HvDialog id = "request-to-join-popup" open={isOpenRequestToJoinDialog} onClose={closeJoinProjectDialogHandler} className={classes.joinProjectDialogPopUp}>
-            <HvDialogTitle id="join-project-title" className={classes.dialogTitle}>{t("RequestToJoin")}</HvDialogTitle>
+            <HvDialogTitle id="join-project-title" className={classes.dialogTitle}>{t("Projects.RequestToJoin")}</HvDialogTitle>
             <form onSubmit={handleSubmit(onSubmitHandler)} autoComplete="off">
-                <HvDialogContent className={classes.contentScrollStyle}>
+            <HvDialogContent indentContent className={classes.requestContentScrollStyle}>
                     <div className={containerCss.container}>
                         <div className={classes.joinProjectField}>
                             <HvTypography
                                 className={classes.columnTextFont}
                                 id={"request-role-desctiption"}
                             >
-                                {t("RoleDesc")}
+                                {t("RequestToJoin.RoleDesc")}
                             </HvTypography>
                             {renderRoleDesInput()}
                         </div>
@@ -147,7 +147,7 @@ const RequestToJoinProject = (props) => {
                                 className={classes.columnTextFont}
                                 id={"project-role-selection"}
                             >
-                                {t("ProjectMemberRole")}
+                                {t("Projects.ProjectMemberRole")}
                             </HvTypography>
                             {renderRoleDropdown()}
                         </div>
@@ -158,7 +158,7 @@ const RequestToJoinProject = (props) => {
                                 className={classes.columnTextFont}
                                 id={"request-note-to-projectOwner"}
                             >
-                                {t("NoteToProjectOwner")}
+                                {t("RequestToJoin.NoteToProjectOwner")}
                             </HvTypography>
                             {renderNoteTextArea()}
                         </div>

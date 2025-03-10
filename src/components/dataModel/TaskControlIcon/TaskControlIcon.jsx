@@ -1,158 +1,146 @@
 import React from 'react';
 import { ICONS } from "@assets/icons/icons";
-import { makeStyles } from "@mui/styles";
-import { useTranslation } from "react-i18next";
+import { css } from "@emotion/css";
 import PropTypes from "prop-types";
-import { HvTooltip, HvTypography } from "@hitachivantara/uikit-react-core";
+import { HvOverflowTooltip, HvTooltip, HvTypography, theme } from "@hitachivantara/uikit-react-core";
 import { integratorStatus, taskNodeTypes } from "@core/enums";
-import { MAX_TASK_NAME_LENGTH , NO_TAG } from "@core/constants";
+import { NO_TAG,   MARK_SUCCESS } from "@core/constants";
+import { useTranslation } from "react-i18next";
 
 const TaskControlIcon = ({ Status, label, type, disabledTask, id ,station}) => {
-    const useStyles = makeStyles((theme) => ({
-        outdatedStyle: {
-            borderLeft: `3px solid ${theme.hv.palette.semantic.sema3}`,
+    const { t } = useTranslation();
+    const styles = {
+        // latestStatus
+        greenNodeStyle: css({
+            borderLeft: `3px solid ${theme.colors.positive}`,
             display: "flex",
             height: "20px",
             margin: "6px 4px"
-        },
-        latestStatus: {
-            borderLeft: `3px solid ${theme.hv.palette.semantic.sema1}`,
-            display: "flex",
-            height: "20px",
-            margin: "6px 4px"
-        },
-        stationDisplay: {
-            backgroundColor: `${theme.hv.palette.atmosphere.atmo3}`,
+        }),
+        stationDisplay: css({
+            backgroundColor: theme.colors.atmo3,
             height: "16px",
             width: "16px",
             lineHeight: "12px",
             fontSize: "8px",
             textAlign:"center",
-            border: `1px solid ${theme.hv.palette.atmosphere.atmo3}`,
+            border: `1px solid ${theme.colors.atmo3}`,
             borderRadius: 1,
-            marginTop: "9px",
+            marginTop: "2px",
             marginLeft: "2px",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-        },
-        NotAvailableStyle: {
-            borderLeft: `3px solid ${theme.hv.palette.accent.acce1}`,
+        }),
+        // NotAvailableStatus
+        darkGreyStyle: css({
+            borderLeft: `3px solid ${theme.colors.secondary}`,
             display: "flex",
             height: "20px",
             margin: "6px 4px"
-        },
-        notExecutedNode: {
+        }),
+        // notExecutedNodeStatus
+        transparentNodeStyle: css({
             paddingLeft: 3,
             display: "flex",
             height: "20px",
-            borderLeft: `3px solid ${theme.hv.palette.atmosphere.atmo2}`,
-            margin: "6px 0 0 3px"
-        },
-        excutedNode: {
+            borderLeft: `3px solid ${theme.colors.atmo2}`,
+            margin: "0px 0 0 3px"
+        }),
+        // excutedNodeStatus
+        blueNodeStyle: css({
             paddingLeft: 3,
             display: "flex",
             height: "20px",
-            borderLeft: `3px solid ${theme.hv.palette.accent.acce2}`,
-            margin: "6px 0 0 3px"
-        },
-        disablingText: {
+            borderLeft: `3px solid ${theme.colors.primary}`,
+            margin: "2px 0 0 3px"
+        }),
+        disablingText: css({
             opacity: 0.4,
-        },
-        allInputIcon: {
+        }),
+        allInputIcon: css({
             width: "30px",
             height:'30px',
-        },
-        tooltipValue: {
+            minWidth:"30px",
+            minHeight:"30px"
+        }),
+        tooltipValue: css({
             maxHeight: "250px",
             overflow: "auto",
-        },
-        taskInputLabel: {
-            padding: "10px 0px 5px 5px",
-            textOverflow: "ellipsis",
-            whiteSpace: "nowrap"
-        },
-        taskInputLabelEllipsis: {
-            padding: "10px 0px 5px 5px",
-            textOverflow: "ellipsis",
-            whiteSpace: "nowrap",
-            width:'280px',
-            overflow:'hidden'
-        },
-        inputIcon: {
-            marginTop: '1px',
-            height: "20px"
-        },
-        lContainer:{
-            borderLeft: `3px solid ${theme.hv.palette.atmosphere.atmo4}`,
+        }),
+        taskInputLabel: css({
+            maxWidth:'280px',
+            paddingLeft: "6px"
+        }),
+        inputIcon: css({
+            height: "28px"
+        }),
+        lContainer:css({
+            borderLeft: `3px solid ${theme.colors.atmo4}`,
             height: "20px",
             margin: "6px 0px 0px 0px",
             paddingLeft: "5px",
             display: "flex",
             marginBottom: "5px"
-        },
-        lContainer1:{
-                borderLeft: `3px solid ${theme.hv.palette.accent.acce2}`,
+        }),
+        lContainer1:css({
+                borderLeft: `3px solid ${theme.colors.primary}`,
                 height: "20px",
                 margin: "6px 0px 0px 0px",
                 paddingLeft: "5px",
                 display: "flex",
                 marginBottom: "5px"
-        },
-        parentBox:{
-           display: 'flex'
-        }
-    }));
-    const classes = useStyles();
-    const { t } = useTranslation();
+        }),
+        parentBox:css({
+           display: 'flex',
+           alignItems: "center"
+        })
+    };
+    const classes = styles;
     const status = Status !== undefined ? Status : '';
-    const nodeExcutionStyle = `${(status === integratorStatus.Outdated ||
-        status === integratorStatus.Available)
-        ? classes.outdatedStyle
-        : status === integratorStatus.Latest
-            ? classes.latestStatus
-            : status === integratorStatus.NotAvailable
-                ? classes.NotAvailableStyle
-                : classes.notExecutedNode}`;
-
+    const latestStatusStyle = `${status === integratorStatus.Latest ? classes.greenNodeStyle : classes.transparentNodeStyle}`;
+    const nodeExcutionStyle = `${(status === integratorStatus.Outdated || status === integratorStatus.Available || status === integratorStatus.NotAvailable) ?
+        classes.darkGreyStyle :
+        latestStatusStyle}`;
+    const isDisabled = disabledTask ? classes.disablingText : ""
     return (
-        <div className={classes.parentBox}>
-            <span
-                className={`${Status === t("Success")
-                        ? classes.excutedNode
-                        : nodeExcutionStyle
-                    } ${disabledTask ? classes.disablingText : ""}`}
-            > </span>
-                <span className={classes.inputIcon}>
-                    {
-                        <img
-                            alt=""
-                            src={
-                                type === taskNodeTypes.integrator
-                                    ? ICONS.INTEGRATERNODES
-                                    : ICONS.COMPUTINGTASK
-                            }
-                            className={classes.allInputIcon}
-                        />
-                    }
-                </span>
-                <span>
-                    {station !== NO_TAG  && station !== undefined && <HvTypography className= {classes.stationDisplay}>  {station}</HvTypography>}     
-                </span>
-                <HvTooltip
-                    title={
-                        label?.length >= MAX_TASK_NAME_LENGTH && (
-                            <div className={classes.tooltipValue}>
-                                <HvTypography>{label}</HvTypography>
-                            </div>
-                        )
-                    }
-                >
-                    <HvTypography className={label?.length >= MAX_TASK_NAME_LENGTH ? classes.taskInputLabelEllipsis : classes.taskInputLabel}>
-                        {label}
-                    </HvTypography>
-                </HvTooltip>
-        </div>
+
+        <HvTooltip title={disabledTask ? t("Global.CircularReferenceDetectedTaskInstance") : ''}>
+            <div className={classes.parentBox}>
+                <span
+                    className={`${Status === MARK_SUCCESS
+                            ? classes.blueNodeStyle
+                            : nodeExcutionStyle
+                        } ${isDisabled}`}
+                > </span>
+                    <span className={`${classes.inputIcon} ${isDisabled}`}>
+                        {
+                            <img
+                                alt=""
+                                src={
+                                    type === taskNodeTypes.integrator
+                                        ? ICONS.INTEGRATERNODES
+                                        : ICONS.COMPUTINGTASK
+                                }
+                                className={classes.allInputIcon}
+                            />
+                        }
+                    </span>
+                    <span className={isDisabled}>
+                        {station !== null && station !== NO_TAG  && station !== undefined && <HvTypography className= {classes.stationDisplay}>  {station}</HvTypography>}     
+                    </span>
+                    {!disabledTask ? (
+                        <HvOverflowTooltip
+                        data={label}
+                        className={`${classes.taskInputLabel} taskNameLabel`}
+                        ></HvOverflowTooltip>
+                    ) : (
+                        <HvTypography className={`${classes.taskInputLabel} ${isDisabled}`}>
+                            {label}
+                        </HvTypography>
+                    )}
+            </div>
+        </HvTooltip>
     );
 };
 

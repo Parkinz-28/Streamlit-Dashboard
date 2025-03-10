@@ -1,36 +1,35 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
-import { HvButton, HvTypography } from "@hitachivantara/uikit-react-core";
+import { HvButton, HvTypography, theme } from "@hitachivantara/uikit-react-core";
 import { ICONS } from "@assets/icons/icons";
-import { makeStyles } from "@mui/styles";
 import PropTypes from "prop-types";
-import { REJECTED } from "@core/constants";
+import { css } from "@emotion/css";
 
-const useStyles = makeStyles((theme) => ({
-    pendingApprovalContainer: {
+const styles = {
+    pendingApprovalContainer: css({
         display: "flex",
         width: "calc(100% - 30px)",
         padding: "10px", 
         margin: "10px 15px", 
-        backgroundColor: theme.hv.palette.accent.acce10
-      },
-      pendingApprovalMessageContainer: {
+        backgroundColor: theme.colors.atmo2
+      }),
+      pendingApprovalMessageContainer: css({
         display: "flex", 
         justifyContent: "center", 
         alignItems: "center"
-      },
-      approvalUserName: {
+      }),
+      approvalUserName: css({
         margin: "0 5px 0 8px",
         "& a": {
-          color: theme.hv.palette.accent.acce2,
+          color: theme.colors.primary,
           fontWeight: "bold",
           textDecoration: "none"
         }
-      },
-      approvalNameAndText: {
+      }),
+      approvalNameAndText: css({
         display: "flex"
-      },
-      approvalButtonSection: {
+      }),
+      approvalButtonSection: css({
         fontSize: "12px",
         fontWeight: "600",
         marginLeft: "auto",
@@ -38,26 +37,26 @@ const useStyles = makeStyles((theme) => ({
           padding: "0 10px 0 0"
         },
         display: "flex"
-      },
-      approveButton: {
-        color: theme.hv.palette.semantic.sema1, 
-        border: `1px solid ${theme.hv.palette.semantic.sema1}`
-      },
-      rejectButton: {
-        color: theme.hv.palette.semantic.sema4, 
-        border: `1px solid ${theme.hv.palette.semantic.sema4}`, 
+      }),
+      approveButton: css({
+        color: theme.colors.positive, 
+        border: `1px solid ${theme.colors.positive}`
+      }),
+      rejectButton: css({
+        color: theme.colors.negative, 
+        border: `1px solid ${theme.colors.negative}`, 
         marginLeft: "5px"
-      },
-}));
+      }),
+};
 
 const ApproveReject = (props) => {
     const { t } = useTranslation();
-    const styling = useStyles();
+    const styling = styles;
     return (
       <div className={styling.pendingApprovalContainer}>
         <HvTypography className={styling.pendingApprovalMessageContainer}>
           <img alt="user-info" src={ICONS.INFO} />
-          <div className={styling.approvalNameAndText}>
+          <div id={"approval_name_and_text"} className={styling.approvalNameAndText}>
           <span className={styling.approvalUserName}>
             <a href={`mailto:${props?.reuesterEmail}`}>{props?.reuesterName}</a>
             <span>{`${" "}${props?.newStatus}`}</span>
@@ -65,22 +64,17 @@ const ApproveReject = (props) => {
           </div>
         </HvTypography>
         <div className={styling.approvalButtonSection}>
-          <HvButton category="ghost" id="visibility-approve-btn" className={styling.approveButton}
-            onClick={() => {
-              props?.approveRequest();
-              props?.setApproveReject(false);
-            }}>
+          <HvButton variant="secondaryGhost" id="visibility-approve-btn" className={styling.approveButton}
+            onClick={() => props?.approveHandler()}
+            >
             <img alt="user-info" src={ICONS.TICK_ICON_NOCIRCLE} />
-            {t("Approve")}
+            {t("Buttons.Approve")}
           </HvButton>
-          <HvButton category="ghost" id="visibility-reject-btn" className={styling.rejectButton}
-            onClick={() => {
-              props?.setIsDirty(true);
-              props?.setApproveReject(false);
-              props?.setIsRequestApprove(REJECTED);
-            }}>
+          <HvButton variant="secondaryGhost" id="visibility-reject-btn" className={styling.rejectButton}
+            onClick={() => props?.rejectHandler()}
+              >
             <img alt="user-info" src={ICONS.CROSS_ICON_NOCIRCLE} />
-            {t("Reject")}
+            {t("Buttons.Reject")}
           </HvButton>
         </div>
       </div>
@@ -88,13 +82,11 @@ const ApproveReject = (props) => {
 };
 
 ApproveReject.propTypes = {
-  setIsDirty: PropTypes.bool,
-  setApproveReject: PropTypes.bool,
   reuesterEmail: PropTypes.string,
   reuesterName: PropTypes.string,
   newStatus: PropTypes.string,
-  approveRequest: PropTypes.function,
-  setIsRequestApprove: PropTypes.string
+  approveHandler: PropTypes.function,
+  rejectHandler: PropTypes.function
 };
 
 export default React.memo(ApproveReject);

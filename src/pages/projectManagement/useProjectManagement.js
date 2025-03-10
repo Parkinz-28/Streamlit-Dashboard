@@ -3,16 +3,16 @@ import { useTranslation } from "react-i18next";
 import { projectListDisplayType } from "@core/enums";
 import ROUTECONSTANT from "@core/routeConstants";
 import { useNavigate, useLocation } from 'react-router-dom';
-import { ARCHIVED_PROJECTS, ROLE_PRIVILEGES, SORTING_PREFERENCE, EMPTY_VALUE, ACTIVE, ARCHIVED } from "@core/constants";
+import { ARCHIVED_PROJECTS, SORTING_PREFERENCE, ACTIVE, ARCHIVED,PROJECTS } from "@core/constants";
 import { GET_PINNED_PROJECTS, GET_ASSIGNED_TO_YOU_PROJECTS, GET_ALL_PROJECTS } from "@core/services/dataService/projects/queries";
 import { useLazyQuery } from "@apollo/client";
 import { useMsal } from "@azure/msal-react";
 import { useDispatch, useSelector } from "react-redux";
 import { visibilityLableArray, dateFormating } from "@core/utilities/dateFormatUtilities";
 import { RemoveDOMElement } from "@core/utilities/regex";
-import { setProjectIconClick } from "@pages/workflowManagement/workspaceManagementSlice";
 import { setFilterStatus } from "@pages/projectManagement/projectManagementSlice";
 import useSnackBarService from "@core/utilities/useSnackBarService";
+import { setPinnedProjects } from "./projectManagementSlice";
 
 
 const useProjectManagement = () => {
@@ -24,20 +24,13 @@ const useProjectManagement = () => {
   }
   const { displaySuccessSnackBar } = useSnackBarService();
   const filterStatus = useSelector((state) => state?.projectDetailsSaveInfo?.filterStatus)
-  const isHomeButtonClicked = useSelector((state) => state?.workSpaceSaveInfo?.projectIconClick)
-  const [projectDisplayType, setProjectDisplayType] = useState(projectListDisplayType?.Grid);
-  const [listOfProjects, setListOfProjects] = useState([]);
+  const [projectDisplayType] = useState(projectListDisplayType?.Grid);
   const [searchValue, setSearchValue] = useState("")
   const [openCreateProjectDialog, setOpenCreateProjectDialog] = useState(false);
   const [displayFilters, setDisplayFilters] = useState(false)
   const { t } = useTranslation();
   const [searchDisplay, setSearchDisplay] = useState(false);
-  const [projectRoles, setProjectRoles] = useState("");
-  const [applicationRoles, setApplicationRoles] = useState("")
-  const roles = useSelector((appSlice) => appSlice?.appPrivileges);
   const [applyFilterData, setApplyFilterData] = useState(initialFilterState)
-  const verifyingPrivileges = applicationRoles !== EMPTY_VALUE ? applicationRoles[0]?.privileges?.includes(ROLE_PRIVILEGES.EDIT_PROJECT) : null
-  const [isPinnedClicked, setIsPinnedClicked] = useState(false);
   let filterStatusDetails = (filterStatus === ACTIVE || filterStatus === "")  ? `{${ACTIVE}}` : `{${ARCHIVED}}`;
   const filterStartDateDetails = (Object.keys(applyFilterData.date).length === 0 || applyFilterData.date.startDate === null) ? null : dateFormating(applyFilterData.date.startDate)
   const filterEndDateDetails = (Object.keys(applyFilterData.date).length === 0 || applyFilterData.date.endDate === null) ? null : dateFormating(applyFilterData.date.endDate)
@@ -45,7 +38,7 @@ const useProjectManagement = () => {
   const displayClearAll =  (filterStartDateDetails !== null || filterEndDateDetails !== null ||  applyFilterData?.visibility?.length > 0);
   const [displayNewProjectButton, setDisplayNewProjectButton] = useState(true);
   const getSortingOptionFromLocalStorage = () => {
-    return localStorage.getItem(SORTING_PREFERENCE) || t("Recent");
+    return localStorage.getItem(SORTING_PREFERENCE) || t("Global.Recent");
   };
   const [getAllProjects, { data: allProjectsData, loading: allProjectsLoading, refetch: allProjectsRefetch, called: allProjectsCalled }] = useLazyQuery(GET_ALL_PROJECTS,
     { fetchPolicy: "no-cache" }
@@ -54,10 +47,15 @@ const useProjectManagement = () => {
   const [getAssignedToYouProjectsData, { data: allAssignedToYouProjectsData, loading: assignedToYouProjectsLoading, refetch: assignedToYouProjectsRefetch, called: assignedToYouProjectsCalled }] = useLazyQuery(GET_ASSIGNED_TO_YOU_PROJECTS,
     { fetchPolicy: "no-cache" }
   );
-  const [getPinnedProjectsData, { data: allPinnedProjectsData, loading: allPinnedProjectsLoading, refetch: pinnedProjectsRefetch}] = useLazyQuery(GET_PINNED_PROJECTS,
-    { fetchPolicy: "no-cache" }
+  const [getPinnedProjectsData, { loading: allPinnedProjectsLoading }] = useLazyQuery(GET_PINNED_PROJECTS,
+    {
+      onCompleted: (res) => {
+        dispatch(setPinnedProjects(res?.get_pinned_projects))
+      },
+      fetchPolicy: "no-cache"
+    }
   );
-  
+
   useEffect(() => {
     if (filterStatus === ACTIVE) {
       getPinnedProjects({ orderBy: getSortingOptionFromLocalStorage() });
@@ -73,33 +71,22 @@ const useProjectManagement = () => {
           userid: instance.getActiveAccount()?.idTokenClaims?.oid,
           orderby: orderBy || null,
         },
-      },
-      {
         fetchPolicy: 'network-only',
-      });
+      }
+    );
   }
 
   const Navigate = useNavigate();
   const location = useLocation();
   let param = location.pathname.split('/');
-  const selectedParam = param[1] === ROUTECONSTANT.PROJECT ? t("Projects") : ARCHIVED_PROJECTS;
+  const selectedParam = param[1] === ROUTECONSTANT.PROJECT ? t("Projects.Projects") : ARCHIVED_PROJECTS;
   const [selectProjectTypeOption, setProjectTypeSelectOption] = useState(selectedParam);
+  
+  // use this as onMount
   useEffect(() => {
-    if (isHomeButtonClicked) {
-      resetFilters();
-      dispatch(setProjectIconClick(false));
-      setProjectTypeSelectOption(selectedParam);
-    }
-  }, [isHomeButtonClicked])
-
-  useEffect(() => {
-    if (roles?.application.length > 0) {
-      setApplicationRoles(roles?.application)
-    }
-    if (roles?.projects.length > 0) {
-      setProjectRoles(roles?.projects)
-    }
-  },[roles])
+    resetFilters();
+    setProjectTypeSelectOption(selectedParam);
+  }, [])
 
   useEffect(() => {
     const hasValue = Object.keys(applyFilterData.date).length > 0 || applyFilterData?.visibility?.length > 0 || searchValue?.length > 0;
@@ -108,15 +95,7 @@ const useProjectManagement = () => {
   }, [applyFilterData]);
 
   useEffect(() => {
-    if (filterStatus === ACTIVE) {
-      pinnedProjectsRefetch();
-      assignedToYouProjectsRefetch();
-    }
-    allProjectsRefetch();
-  }, [isPinnedClicked])
-
-  useEffect(() => {
-    const status =   selectProjectTypeOption === t("Projects") ?  ACTIVE : ARCHIVED
+    const status =   selectProjectTypeOption === t("Projects.Projects") ?  ACTIVE : ARCHIVED
     filterStatusDetails = `{${status}}`;
     dispatch(setFilterStatus(status));
     resetFilters();
@@ -129,7 +108,7 @@ const useProjectManagement = () => {
     setSearchValue("");
     setSearchDisplay(false);
   };
-  
+
   const getAssignedToYouProjects = ({ orderBy }) => {
     getAssignedToYouProjectsData(
       {
@@ -138,10 +117,9 @@ const useProjectManagement = () => {
           userid: instance.getActiveAccount()?.idTokenClaims?.oid,
           orderby: orderBy || null,
         },
-      },
-      {
         fetchPolicy: 'network-only',
-      });
+      }
+    );
   }
   const getProjects = (options = {}) => {
     const {
@@ -165,17 +143,10 @@ const useProjectManagement = () => {
           filter_offset: null,
           user_id: instance.getActiveAccount()?.idTokenClaims?.oid
         },
-      },
-      {
         fetchPolicy: 'network-only',
       }
     )
   }
-
-
-  const onProjectDisplayTypeChange = (displayType) => {
-    setProjectDisplayType(displayType);
-  };
 
   /**
    * show study dialog and set snackbar
@@ -183,7 +154,7 @@ const useProjectManagement = () => {
   const handleCreateProjectDialog = (open, successEditProject = false) => {
     setOpenCreateProjectDialog(open);
     if (successEditProject) {
-      displaySuccessSnackBar(t("CreateProjectSuccesMessage"))
+      displaySuccessSnackBar(t("SnackBar.CreateProjectSuccesMessage"))
     }
   };
 
@@ -222,9 +193,9 @@ const useProjectManagement = () => {
 
   const handleProjectTypeChange = (item) => {
     if (selectProjectTypeOption !== item?.label) {
-      setSortingOptionInLocalStorage(t("Recent"));
+      setSortingOptionInLocalStorage(t("Global.Recent"));
       setProjectTypeSelectOption(item?.label);
-      if (item?.label === t("Projects")) {
+      if (item?.label === t("Projects.Projects")) {
         setDisplayNewProjectButton(true)
         Navigate(`/${ROUTECONSTANT.PROJECT}`)
       } else if (item?.label === ARCHIVED_PROJECTS) {
@@ -237,8 +208,10 @@ const useProjectManagement = () => {
   useEffect(() => {
     const currentPage = param[1];
     if (currentPage === ROUTECONSTANT.ARCHIVEDPROJECTS) {
+      setProjectTypeSelectOption(ARCHIVED_PROJECTS);
       setDisplayNewProjectButton(false);
     } else if (currentPage === ROUTECONSTANT.PROJECT) {
+      setProjectTypeSelectOption(PROJECTS);
       setDisplayNewProjectButton(true);
     }
   }, [param, selectProjectTypeOption]);
@@ -248,7 +221,6 @@ const useProjectManagement = () => {
       setSortingOptionInLocalStorage(item?.label);
     }
     updateFilterStatusDetails();
-    getPinnedProjects({ orderBy: item.label });
     getAssignedToYouProjects({ orderBy: item.label });
     getProjects({ shortname: searchValue, projectname: searchValue, itemLabel: item.label })
   }
@@ -258,15 +230,14 @@ const useProjectManagement = () => {
   };
 
   const updateFilterStatusDetails = () => {
-    if (selectProjectTypeOption === t("Projects")) {
+    if (selectProjectTypeOption === t("Projects.Projects")) {
       filterStatusDetails = `{${ACTIVE}}`;
     } else if (selectProjectTypeOption === ARCHIVED_PROJECTS) {
       filterStatusDetails = `{${ARCHIVED}}`;
     }
   };
-  
+
   return {
-    allPinnedProjectsData,
     allPinnedProjectsLoading,
     allAssignedToYouProjectsData,
     assignedToYouProjectsCalled,
@@ -276,10 +247,7 @@ const useProjectManagement = () => {
     handleProjectTypeChange,
     selectProjectTypeOption,
     projectDisplayType,
-    listOfProjects,
-    setListOfProjects,
     openCreateProjectDialog,
-    onProjectDisplayTypeChange,
     handleCreateProjectDialog,
     openFilterComponent,
     displayFilters,
@@ -290,18 +258,11 @@ const useProjectManagement = () => {
     applyFilterData,
     setApplyFilterData,
     searchValue,
-    projectRoles,
-    applicationRoles,
     allProjectsLoading,
     displayClearAll,
-    isPinnedClicked,
-    setIsPinnedClicked,
-    verifyingPrivileges,
     allProjectsCalled,
     allProjectsRefetch,
     handleChange,
-    filterStatusDetails,
-    roles,
     displayNewProjectButton
   };
 };

@@ -1,5 +1,4 @@
 import React from "react";
-import { makeStyles, useTheme } from "@mui/styles";
 import { useTranslation } from "react-i18next";
 import {
   HvDialog,
@@ -10,14 +9,16 @@ import {
   HvTypography,
   HvButton,
   HvLoading,
+  theme,
 } from "@hitachivantara/uikit-react-core";
 
 import { defaultAppStyles } from "@core/themes/defaultAppStyles";
 import useCurrentSharing from "./useCurrentSharing";
 import { ICONS } from "@assets/icons/icons";
+import { css } from "@emotion/css";
 
-const useStyles = makeStyles((theme) => ({
-  dialogStyle: {
+const styles = {
+  dialogStyle: css({
     "& .HvDialog-paper": {
       width: "100%",
       maxHeight: "100%",
@@ -28,13 +29,14 @@ const useStyles = makeStyles((theme) => ({
       minWidth: "auto",
       top: 16,
       right: 16,
+      marginTop: "-4px"
     },
-  },
-  parentGridStyle: {
+  }),
+  parentGridStyle: css({
     display: "flex",
-  },
-  titleStyle: {
-    borderBottom: `1px solid${theme.hv.palette.atmosphere.atmo4}`,
+  }),
+  titleStyle: css({
+    borderBottom: `1px solid${theme.colors.atmo4}`,
     "&.HvDialogTitle-root": {
       padding: 16,
     },
@@ -42,118 +44,119 @@ const useStyles = makeStyles((theme) => ({
       paddingTop: 4,
       paddingBottom: 4,
     },
-  },
-  contentStyle: {
+  }),
+  contentStyle: css({
     height: 401,
     "&.HvDialogContent-root": {
       padding: "0px 16px 0px 16px",
       marginTop: 16,
     },
-  },
-  actionStyle: {
+  }),
+  actionStyle: css({
     height: 64,
     "&.HvDialogActions-root": {
-      borderTop: `1px solid${theme.hv.palette.atmosphere.atmo4}`,
+      borderTop: `1px solid${theme.colors.atmo4}`,
       padding: 16,
       marginTop: 16,
     },
-  },
-  actionStyleDisplay: {
+  }),
+  actionStyleDisplay: css({
     height: 64,
     "&.HvDialogActions-root": {
-      borderTop: `1px solid${theme.hv.palette.atmosphere.atmo4}`,
+      borderTop: `1px solid${theme.colors.atmo4}`,
       padding: 16,
     },
-  },
-  flexContainer: {
+  }),
+  flexContainer: css({
     display: "flex",
     flexDirection: "column",
     alignItems: "stretch",
     width: "100%",
-    borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo3}`,
-  },
-  flexContainerdiv: {
+    borderLeft: `1px solid ${theme.colors.atmo3}`,
+  }),
+  flexContainerdiv: css({
     display: "flex",
     flexDirection: "row",
-  },
-  cellContent: {
+  }),
+  cellContent: css({
     display: "flex",
-    borderRight: `1px solid ${theme.hv.palette.atmosphere.atmo3}`,
-    borderBottom: `1px solid ${theme.hv.palette.atmosphere.atmo3}`,
+    borderRight: `1px solid ${theme.colors.atmo3}`,
+    borderBottom: `1px solid ${theme.colors.atmo3}`,
     fontSize: "13px",
     textAlign: "center",
     alignItems: "center",
-    color: theme.hv.palette.accent.secondary_80,
+    color: theme.colors.secondary_80,
     width: "100%",
     paddingTop: "3px",
     paddingBottom: "3px",
     wordWrap: "break-word",
     justifyContent: "center",
-  },
-  textStyles: {
+  }),
+  textStyles: css({
     fontSize: "15px",
-    padding: 16,
-  },
-  errorDiv: {
+    margin: "10px 15px",
+    display: "block"
+  }),
+  errorDiv: css({
     padding: "4px 0px 16px 16px",
-  },
-  errorMsg: {
-    backgroundColor: theme.hv.palette.semantic.sema9,
+  }),
+  errorMsg: css({
+    backgroundColor: theme.colors.negative_20,
     width: "100%",
     display: "flex",
     paddingLeft: 10,
     alignItems: "center",
-  },
-  errorTextStyles: {
-    color: theme.hv.palette.accent.acce1,
+  }),
+  errorTextStyles: css({
+    color: theme.colors.secondary,
     fontSize: "12px",
     lineHeight: "18px",
     letterSpacing: "0.36px",
     padding: "17px 16px 17px 10px",
-  },
-  textStylesCurrentS: {
+  }),
+  textStylesCurrentS: css({
     fontSize: "10px",
     lineHeight: "14px",
     letterSpacing: "0.36px",
     paddingBottom: 4,
-  },
-  dialogBorder: {
-    borderTop: `1px solid ${theme.hv.palette.atmosphere.atmo2}`,
+  }),
+  dialogBorder: css({
+    borderTop: `1px solid ${theme.colors.atmo2}`,
     padding: 0,
     marginTop: 16,
-  },
-  cellFirstStyle: {
+  }),
+  cellFirstStyle: css({
     paddingTop: "3px",
     paddingBottom: "3px",
     width: "18%",
-    backgroundColor: theme.hv.palette.atmosphere.atmo2,
-  },
-  cellThirdStyle: {
+    backgroundColor: theme.colors.atmo2,
+  }),
+  cellThirdStyle: css({
     paddingTop: "3px",
     paddingBottom: "3px",
     justifyContent: "left",
     textAlign: "left",
     paddingLeft: "180px",
     flexGrow: 9,
-    backgroundColor: theme.hv.palette.atmosphere.atmo2,
-    color: theme.hv.palette.accent.secondary,
+    backgroundColor: theme.colors.atmo2,
+    color: theme.colors.secondary,
     fontWeight: "600",
-  },
-  fontStyleCss: {
-    color: theme.hv.palette.accent.secondary,
+  }),
+  fontStyleCss: css({
+    color: theme.colors.secondary,
     fontWeight: "600",
-  },
-  currentName: {
+  }),
+  currentName: css({
     paddingTop: "8px !important",
-  },
-  variantStyle: {
+  }),
+  variantStyle: css({
     lineHeight: 31,
-  },
-  dialogBorderStyle: {
+  }),
+  dialogBorderStyle: css({
     padding: "0px !important",
     width: "100% !important",
-  },
-}));
+  }),
+};
 
 const CurrentSharingView = (props) => {
   const {
@@ -164,9 +167,8 @@ const CurrentSharingView = (props) => {
     handleOnCloseClick,
   } = useCurrentSharing(props);
   const { t } = useTranslation();
-  const classes = useStyles();
-  const theme = useTheme();
-  const appStyles = defaultAppStyles();
+  const classes = styles;
+  const appStyles = defaultAppStyles;
   let DisplaytableValues = [
     [
       "Current per column",
@@ -211,9 +213,8 @@ const CurrentSharingView = (props) => {
         id="data-binding-title"
         className={classes.titleStyle}
         classes={{ xxsTitle: classes.variantStyle }}
-        variant="xxsTitle"
       >
-        {`${t("CurrentSharing")}`}
+        {`${t("Arrester.CurrentSharing")}`}    
       </HvDialogTitle>
       <HvDialogContent className={classes.contentStyle}>
         <HvGrid container spacing={2}>
@@ -240,7 +241,7 @@ const CurrentSharingView = (props) => {
                         <div
                           className={`${classes.cellContent} ${classes.fontStyleCss}`}
                           style={{
-                            backgroundColor: theme.hv.palette.atmosphere.atmo2,
+                            backgroundColor: theme.colors.atmo2,
                           }}
                         >
                           {e}
@@ -263,10 +264,10 @@ const CurrentSharingView = (props) => {
           </HvGrid>
           <HvGrid item className={classes.currentName}>
             <HvTypography className={classes.textStylesCurrentS}>
-              {t("CurrentSubTitle")}
+              {t("Arrester.CurrentSubTitle")}
             </HvTypography>
             <HvTypography className={classes.textStylesCurrentS}>
-              {t("CurrentSubTitleTwo")}
+              {t("Arrester.CurrentSubTitleTwo")}
             </HvTypography>
           </HvGrid>
           {(props.defualtEnergyFactor != energyFactor ||
@@ -282,14 +283,14 @@ const CurrentSharingView = (props) => {
                     ></HvDialogTitle>
                     <HvTypography
                       className={classes.textStyles}
-                      variant="highlightText"
+                      variant="label"
                     >
                       {energyFactor ? (
-                        t("SuggestedEnergyText") +
+                        t("Arrester.SuggestedEnergyText") +
                         " " +
                         `${energyFactor}` +
                         ", " +
-                        t("SuggestedEnergyTextTwo")
+                        t("Arrester.SuggestedEnergyTextTwo")
                       ) : (
                         <HvLoading />
                       )}
@@ -323,12 +324,12 @@ const CurrentSharingView = (props) => {
                 <HvButton
                   disabled={energyFactor ? false : true}
                   id="cancel"
-                  category="ghost"
+                  variant="secondaryGhost"
                   onClick={(e) => {
                     props.handleCloseCurrentSharing();
                   }}
                 >
-                  {t("NoKeepCurrentValue")}
+                  {t("Arrester.NoKeepCurrentValue")}
                 </HvButton>
                 <HvButton
                   disabled={energyFactor ? false : true}
@@ -336,10 +337,10 @@ const CurrentSharingView = (props) => {
                   onClick={(e) => {
                     onYesClick();
                   }}
-                  category="primary"
+                  variant="primary"
                   type="submit"
                 >
-                  {t("YesChangeValue")}
+                  {t("Arrester.YesChangeValue")}
                 </HvButton>
               </>
             )}

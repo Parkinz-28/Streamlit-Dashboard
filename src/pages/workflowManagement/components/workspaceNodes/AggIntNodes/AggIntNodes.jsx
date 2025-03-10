@@ -1,49 +1,58 @@
 import React from "react";
+import { useTranslation } from "react-i18next";
 import PropTypes from "prop-types";
 import { Handle } from "reactflow";
-import { makeStyles } from "@mui/styles";
 import AggNodeSvg from "./AggNodeSvg";
 import IntNodeSvg from "./IntNodeSvg";
 import useAggIntNodes from "./useAggIntNodes";
 import { integratorStatus } from "@core/enums";
 import { AGGREGATOR, INTEGRATOR } from "@core/constants";
+import { css } from "@emotion/css";
+import { theme } from "@hitachivantara/uikit-react-core";
+import NodeBadge from "../NodeBadge";
+import BadgeMessageItem from "../BadgeMessageItem";
 
 
 const AggIntNodes = (props) => {
+  const { t } = useTranslation();
   const { statusData, gatorId } = useAggIntNodes(props);
+  const invalidGator = statusData?.get_aggregator_table_instance_data[0]?.invalid_gator;
+  const pulledStatus = statusData?.get_aggregator_table_instance_data[0]?.pulled_status;
 
-
-  const useStyles = makeStyles((theme) => ({
-    notExecutedStyle: {
+  const styles = {
+    notExecutedStyle: css({
       position:"relative",
       width: "60px",
+      height: "60px",
       lineHeight: 0,
       fontSize: "6px",
       textAlign: "center",
-      backgroundColor: `${theme.hv.palette.accent.acce1}`,
+      backgroundColor: theme.colors.secondary,
       borderRadius: "10%",
       "&:hover": {
-        backgroundColor: `${theme.hv.palette.accent.acce1}`,
+        backgroundColor: theme.colors.secondary,
       },
       "& $labelWrapper": {
         marginTop: "4px",
       },
-    },
-    iconWrapper: {
-      width: "35px",
-      verticalAlign: "middle",
-    },
-    rightHandleWrapper: {
-      width: "10px",
-      height: "10px",
-      right: "-7px",
-    },
-    leftHandleWrapper: {
-      width: "7px",
-      height: "14px",
-      borderRadius: "inherit",
-    },
-    labelWrapper: {
+    }),
+    iconWrapper: css({
+      width: "62px",
+      height: "60px",
+      position:"relative",
+      padding: "6px"
+    }),
+    rightHandleWrapper: css({
+      width: "10px !important",
+      height: "10px !important",
+      right: "-7px !important",
+    }),
+    leftHandleWrapper: css({
+      width: "7px !important",
+      height: "14px !important",
+      borderRadius: "inherit !important",
+    }),
+    labelWrapper: css({
       position: "absolute",
       width: "190%",
       top: "62px",
@@ -59,118 +68,105 @@ const AggIntNodes = (props) => {
       fontFamily: "unset",
       overflow: "hidden",
       height: "110%"
-    },
-    selectedNotExecutedNode: {
+    }),
+    selectedNotExecutedNode: css({
       boxShadow: `rgba(0, 0, 0, 0.16) 0px 1px 4px, rgb(65, 65, 65,0.5) 0px 0px 0px 5px`,
       "& $labelWrapper": {
         marginTop: "4px",
       },
-    },
-    selectedExecutedNode:{
+    }),
+    selectedExecutedNode:css({
       boxShadow: `rgba(60, 132, 13, 1) 0px 1px 4px, rgba(60, 132, 13, 0.45) 0px 0px 0px 5px`,
       "& $labelWrapper": {
         marginTop: "4px",
       },
-    },
-    outdatedSelectedNode:{
-      boxShadow: `rgb(253 186 6) 0px 2px 4px, rgb(241 185 37 / 48%) 0px 0px 0px 5px`,
+    }),
+    outdatedSelectedNode:css({
+      boxShadow: `rgba(0, 0, 0, 0.16) 0px 1px 4px, rgb(65, 65, 65, 0.5) 0px 0px 0px 5px;`,
       "& $labelWrapper": {
         marginTop: "4px",
       },
-    },
-    inputBorder: {
-      border: `1px solid${theme.hv.palette.atmosphere.atmo5}`,
-    },
-    borderNone: {
+    }),
+    inputBorder: css({
+      border: `1px solid${theme.colors.secondary_60}`,
+    }),
+    borderNone: css({
       border: "none",
-    },
+    }),
   
-    nodeWrapper: {
+    nodeWrapper: css({
       position: "relative",
-    },
-    activeStatus: {
-      backgroundColor: theme.hv.palette.semantic.sema1,
+    }),
+    activeStatus: css({
+      backgroundColor: theme.colors.positive,
       "&:hover": {
-        backgroundColor: theme.hv.palette.semantic.hover.sema1,
+        backgroundColor: theme.colors.positive,
       },
-    },
-    outdatedStyle: {
-      backgroundColor: theme.hv.palette.semantic.sema3,
+    }),
+    notActiveStatus: css({
+      backgroundColor: theme.colors.warning,
       "&:hover": {
-        backgroundColor: theme.hv.palette.semantic.hover.sema3,
+        backgroundColor: theme.colors.warning,
       },
-    },
-    notActiveStatus: {
-      backgroundColor: theme.hv.palette.semantic.sema3,
-      "&:hover": {
-        backgroundColor: theme.hv.palette.semantic.hover.sema3,
-      },
-    },
+    }),
 
-    tagStyle:{
+    tagStyle:css({
       top: "42px",  
       position: "absolute",
-      borderRadius: "2px",
+      borderRadius: "4px",
       minWidth: "16px",
       height: "16px",
       textAlign: "center",
       fontSize: "10px",
       left: "2px"
-    },
+    }),
 
-    commonTagStyleAggrigator:{
-      color: `${theme.hv.palette.atmosphere.atom1}`,
+    commonTagStyleAggrigator:css({
+      color: theme.colors.atmo1,
       backgroundColor: "rgba(252,252,252,0.2)"
-    },
+    }),
 
-    commonTagStyleIntegrator:{
-      color: `${statusData?.get_aggregator_table_instance_data[0]?.pulled_status === integratorStatus.Available ? theme.hv.palette.accent.acce1 :theme.hv.palette.atmosphere.atom1}`,
-      backgroundColor: `${statusData?.get_aggregator_table_instance_data[0]?.pulled_status === integratorStatus.Available ? "rgba(62,62,62,0.1)" : "rgba(252,252,252,0.2)"}`
-    },
+    commonTagStyleIntegrator:css({
+      color: theme.colors.atmo1,
+      backgroundColor: "rgba(252,252,252,0.2)"
+    }),
     
-    stationTagTextstyle:{
+    stationTagTextstyle:css({
       position:"relative",  
-      lineHeight:`${statusData && statusData?.get_aggregator_table_instance_data[0]?.invalid_gator !== null ? "13px" : "16px"}`
-    },
-    invalidNode:{
-      border: `2px solid ${theme.hv.palette.semantic.sema4}`,
-    }
-  }));
+      lineHeight:`${statusData && invalidGator !== null ? "13px" : "16px"}`
+    }),
+    invalidNode:css({
+      border: `2px solid ${theme.colors.negative}`,
+    })
+  };
 
-  const classes = useStyles();
+  const classes = styles;
   const isSelected = props?.data?.id === gatorId;
   const checkClassesIfPublished = props?.data?.isPublished ? classes.selectedExecutedNode : classes.selectedNotExecutedNode;
 
-  const checkPulledStatusApplyClass = (statusData) => {
+  const checkPulledStatusApplyClass = () => {
     const isSelected = props?.data?.id === gatorId;
     if (isSelected) {
-      if (statusData?.get_aggregator_table_instance_data[0]?.pulled_status === integratorStatus.Outdated || statusData?.get_aggregator_table_instance_data[0]?.pulled_status === integratorStatus.Available) {
+      if (pulledStatus === integratorStatus.Outdated || pulledStatus === integratorStatus.Available) {
         return classes.outdatedSelectedNode
+      } else if (pulledStatus === integratorStatus.Latest ||
+        (pulledStatus !== integratorStatus.NotAvailable)) {
+        return classes.selectedExecutedNode;
       } else {
-        if (statusData?.get_aggregator_table_instance_data[0]?.pulled_status === integratorStatus.Latest ||
-          (props?.data?.isPublished && statusData?.get_aggregator_table_instance_data[0]?.pulled_status !== integratorStatus.NotAvailable)) {
-          return classes.selectedExecutedNode;
-        } else {
-          return classes.selectedNotExecutedNode
-        }
+        return classes.selectedNotExecutedNode
       }
     } else {
       return '';
     }
   };
 
-  const getNodeColor = (pulledStatus, isPublished) => {
+  const getNodeColor = (pulledStatus) => {
     let nodeColor = classes.notExecutedStyle;
     if( pulledStatus === undefined || pulledStatus === integratorStatus.NotAvailable ){
       return nodeColor;
     }
-    if (
-      pulledStatus === integratorStatus.Outdated ||
-      pulledStatus === integratorStatus.Available 
-    ) {
-      nodeColor = classes.outdatedStyle;
-    } else if (
-      pulledStatus === integratorStatus.Latest || isPublished 
+    if(
+      pulledStatus === integratorStatus.Latest
     ) {
       nodeColor = classes.activeStatus;
     } else {
@@ -178,10 +174,9 @@ const AggIntNodes = (props) => {
     }
     return nodeColor;
   };
-
   return (
     <>
-      <>
+      <div id={`${props.data.label}-node-wrapper`}>
         {props?.type === AGGREGATOR[0] && (
           <>
             <div
@@ -206,9 +201,11 @@ const AggIntNodes = (props) => {
                 position="left"
                 onClick={(e) => e.stopPropagation()}
               />
-              <div className={`${classes.commonTagStyleAggrigator} ${classes.tagStyle} ${statusData && statusData?.get_aggregator_table_instance_data[0]?.invalid_gator !== null ? classes.invalidNode : ''}`}>
-                <span className={classes.stationTagTextstyle}>{props?.data?.station}</span>
-              </div>
+              {props?.data?.station &&
+                <div data-automation-tag={"station-tag"} 
+                  className={`${classes.commonTagStyleAggrigator} ${classes.tagStyle} ${statusData && invalidGator !== null ? classes.invalidNode : ''}`}>
+                  <span className={classes.stationTagTextstyle}>{props?.data?.station}</span>
+                </div>}
             </div>
           </>
         )}
@@ -216,13 +213,19 @@ const AggIntNodes = (props) => {
         
           <>
             <div
-              className={`${classes.notExecutedStyle} ${classes.nodeWrapper} ${ getNodeColor(statusData?.get_aggregator_table_instance_data[0]?.pulled_status, props?.data?.isPublished)
+              className={`${classes.notExecutedStyle} ${classes.nodeWrapper} ${ getNodeColor(pulledStatus)
               }
               ${
-                checkPulledStatusApplyClass(statusData)
+                checkPulledStatusApplyClass()
               }`
             }
             >
+              {
+                (pulledStatus === integratorStatus.Outdated || pulledStatus === integratorStatus.Available) &&
+                <NodeBadge data-automation-tag={"badge"} badgeColor={theme.colors.warning}>
+                  <BadgeMessageItem headingColor={theme.colors.warning_120} heading={t("Global.NewDataAvailable")} text={t("WorkSpace.PublishedNewData")} />
+                </NodeBadge>
+              }
               <IntNodeSvg
                 nodeType={props?.type}
                 className={classes.iconWrapper}
@@ -233,25 +236,29 @@ const AggIntNodes = (props) => {
                 position="right"
                 onClick={(e) => e.stopPropagation()}
               />
-              <div className={`${classes.commonTagStyleIntegrator} ${classes.tagStyle} ${statusData && statusData?.get_aggregator_table_instance_data[0]?.invalid_gator !== null ? classes.invalidNode : ''}`}>
-                <span className={classes.stationTagTextstyle}>{props?.data?.station}</span>
-              </div>
+              {props?.data?.station &&
+                <div data-automation-tag={"station-tag"} className={`${classes.commonTagStyleIntegrator} ${classes.tagStyle} ${statusData && invalidGator !== null ? classes.invalidNode : ''}`}>
+                  <span className={classes.stationTagTextstyle}>{props?.data?.station}</span>
+                </div>}
             </div>
           </>
         )}
         <textarea
+          data-automation-tag="node-label"
           className={`${classes.labelWrapper} ${classes.borderNone}`}
           value={props.data.label}
           disabled={true}
         />
-      </>
+      </div>
     </>
   );
 };
 AggIntNodes.propTypes = {
   data: PropTypes.shape({
     isPublished: PropTypes.bool,
-    id: PropTypes.string
+    id: PropTypes.string,
+    station: PropTypes.string,
+    label: PropTypes.string
   }),
   type: PropTypes.string
 };

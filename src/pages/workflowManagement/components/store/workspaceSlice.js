@@ -6,119 +6,106 @@ import {
   updateAllParameterErrors,
   setModelPathValue,
   handleErrors,
-  updateBindingErrors,
   updateErrorsWhileDeletion,
   isSame,
   loopingOverRules,
   getValueByPath,
   generateLookUpJson,
-  getNavigationDetails, 
+  getNavigationDetails,
   isCTLModulationParameter
 } from "./store.utils";
-import { deleteKeyFromPath, handleTSERules } from "./tse.utils";
-import { DEFAULTVECTORTABNAME, EMPTY_VAL, NULL_BINDING, EventType, MODEL_KEYS, TSE_TASK_IDS, FORMULA, EMPTY_VALUE, VALUE, VARIABLES, ARCHIVED,
-  CTL_HARMONICS_TASKID, PARAMETER_KEY_MAX,PARAMETER_KEY_MIN,PARAMETER_KEY_STEP,PARAMETER_KEY_Q,PARAMETER_KEY_P
+import { deleteKeyFromPath, handleTSERules, updateRoomOptionsForAllIndoorEnvironmentParams } from "./tse.utils";
+import { DEFAULTVECTORTABNAME, EMPTY_VAL, NULL_BINDING, MODEL_KEYS,FORMULA, EMPTY_VALUE, VARIABLES,
+ PARAMETER_KEY_MAX,PARAMETER_KEY_MIN,PARAMETER_KEY_STEP,PARAMETER_KEY_Q,PARAMETER_KEY_P, CONTEXT_CLICKED_FLAG ,TSE_CONTROL_PANEL
  } from "@core/constants";
 import { convertBindingValueToString } from "@core/utilities/misc";
 import { isDimensionsAllowed } from "@core/utilities/dataModelUtilities";
+import { wrapAlias } from "@core/utilities/metaDataUtilities";
+import { taskExecutionStatus } from "@core/enums";
 
 const ctlOperatingPoint = [PARAMETER_KEY_MAX,PARAMETER_KEY_MIN,PARAMETER_KEY_STEP,PARAMETER_KEY_Q,PARAMETER_KEY_P];
 const getOperatingPoint = (parameterKey)=>{
   if(ctlOperatingPoint.includes(parameterKey)) return parameterKey;
   return null;
 }
+
+// Common function to reset selectedNode state
+const getDefaultSelectedNode = () => ({
+  latestVersionAvailable: "",
+  Input: {
+    IsInputDirty: false,
+    Input_jsonb: {},
+    default_Value: {},
+    initInputValues: {},
+    initOutputValue: {},
+    isInputsHasAnyValidationErrors: false,
+  },
+  Output: {},
+  InputMetadata: {
+    aliases: {},
+    vectorGeneratorSource: {
+      [DEFAULTVECTORTABNAME]: {},
+    },
+    formulas: {
+      variables: [],
+      SIPL: {},
+      LIPL: {},
+    },
+  },
+  OutputToggle: false,
+  PreviousOutput: {},
+  OutputCopy: {},
+  additional_configuration: {},
+  taskDetails: {},
+  isVectorValidationRequired: false,
+});
+
+const getDefaultWorkspace = () => ({
+  Nodes: [],
+  Edges: [],
+  stageName: null,
+  study_id: null,
+  workspaceId: null,
+  viewport: {},
+  nextNodeId: 1,
+});
+
 const initialState = {
   IsBannerSettingDirty: false,
   OperatingPoint: null,
   shouldTriggerCalculation: false,
   selectedProject: null,
-  selectedStudy: null,
-  selectedDropDownVersion: "",
-  showVersionPopup: false,
   majorVersion: null,
-  stages: [],
-  selectedVersion: null,
-  versionClose: false,
   workspaceId: null,
   isPublished: false,
-  getNextNodeId: "",
-  isCanvasDirty: true,
-  confirmtionModalPopup: null,
   stationData:[],
   canvas: {
-    workSpace: {
-      Nodes: [],
-      Edges: [],
-      stageName: null,
-      study_id: null,
-      workspaceId: null,
-      viewport: {},
-      nextNodeId: 1,
-    },
+    workSpace: getDefaultWorkspace(),
     selectedTextNode: null,
-    selectedNode: {
-      triggerSaveControlPanel: false,
-      nodeDetails: {},
-      Input: {
-        IsInputDirty: false,
-        isAggregatorPanelDirty: false,
-        isInputsHasAnyValidationErrors: false,
-        Input_jsonb: {},
-        default_Value: {},
-        numberOfFiles: 0
-      },
-      Output: {},
-      InputMetadata: {
-        vectorGeneratorSource: {
-          [DEFAULTVECTORTABNAME]: {},
-        },
-        formulas: {
-          variables: [],
-          SIPL: {},
-          LIPL: {},
-        },
-      },
-      nodeStatus: "",
-      OutputToggle: false,
-      PreviousOutput: {},
-      OutputCopy: {},
-      panelNavigationData:[]
-    },
+    selectedNode: getDefaultSelectedNode(),
     textNode: {
       fontSize: "",
       textValue: "",
     },
   },
-  copiedNodeId: null,
-  copiedTextId: null,
-  initialClickedData: {
-    isDrawerClicked: false,
-    isTextLabelClicked: false,
-    isStageClicked: false,
-    isNodeClicked: false,
-    isStudyClicked: false,
-    isNodeRightClicked: false,
-    isIntregtorClick: false,
-    isAggregatorPanel: false,
-  },
-  contextPosition: {},
-  nodeContextStatus: false,
-  paneContextStatus: false,
-  setNavigationNode: {},
-  setAggrigatorPannelState:null,
   selectedNodeId:"",
   nodeDeleted:false,
   arresterError: false,
   showVectorGenerator: false,
-  saveDraftStatus: false,
   isProjectConfigClicked: false,
   currentProjectStatus: '',
-  isCanvasLocked: false,
   openOutdatedContextPopup: false,
   isEyeCanvasPublished: false,
   assetList: [],
-  isWorkspaceOutdated: false,
-  isPanelOpen: false
+  isContextOutdated: false,     //For canvas obselete
+  isPanelOpen: false,
+  nodeStatusObject: {},
+  outdatedPopup: false,
+  workspaceOutdated: false,
+  isTaskUpgradeInProgress: false,
+  batchUpgradeProgress: '',
+  nodeMetaStatus: {},        //Storing isRecalculationNeeded, invalid for each task instance id,
+  nodeDeletedSourcesMap: {}    //Storing deletedSources id for each task instance id,
 };
 
 PropTypes.checkPropTypes(
@@ -137,7 +124,7 @@ export const workspaceSlice = createSlice({
     },
     resetAutoSaveDraft: (state) => {
       state.canvas.selectedNode.triggerSaveControlPanel = false
-    },	
+    },
     loadProjectDetails: (state, action) => {
       const {
         projectId,
@@ -187,23 +174,31 @@ export const workspaceSlice = createSlice({
                 SIPL: {},
                 LIPL: {},
               },
+              sources: [],
+              nodeAliases: {}
             };
       //Currently handling this in UI but incase if it doesn't work need to use the below code.
       // const shouldDisable = state.selectedProject?.projectStatus === "ARCHIVED"; // TODO: check isProjectArchieved || Executing || Queued ....
       // if (shouldDisable) {
       //   newInputPayload = DisableAllParameters(action.payload.in_data_model);
       // }
-      if( CTL_HARMONICS_TASKID.includes((state.canvas.selectedNode?.nodeDetails?.data?.taskId))) {
+      if (action.payload.additional_configuration?.isFileEstimationRequired && newInputPayload?.operating_points) {
         state.OperatingPoint = ctlOperatingPoint[0]
       }
+      state.nodeStatusObject[action.payload.task_instance_id] = action.payload.current_status;
+      state.canvas.selectedNode.recalculationNeeded = action.payload.task_instance?.is_recalculation_needed
       state.canvas.selectedNode.Input.initInputValues = action.payload.in_jsonb;
-      state.canvas.selectedNode.Input.initOutputValue = action.payload.out_jsonb
+      state.canvas.selectedNode.Input.initOutputValue = action.payload.out_jsonb;
+      state.canvas.selectedNode.taskDetails = action.payload.task;
+      state.canvas.selectedNode.isVectorValidationRequired = action.payload?.is_vector_validation ?? false;
+      state.canvas.selectedNode.showOutputToggle = (action.payload?.prev_execution_status === taskExecutionStatus.Success && (action.payload?.current_status === taskExecutionStatus.New || action.payload?.current_status === taskExecutionStatus.Draft || action.payload?.current_status === taskExecutionStatus.Cancelled));
       state.canvas.selectedNode.Input.isInputsHasAnyValidationErrors = false;
       state.canvas.selectedNode.Input.Input_jsonb = newInputPayload;
       state.canvas.selectedNode.panelNavigationData = getNavigationDetails(newInputPayload);
       state.canvas.selectedNode.Input.IsInputDirty = false;
       state.canvas.selectedNode.Output = action.payload.out_data_model;
       state.canvas.selectedNode.OutputCopy = action.payload.out_data_model;
+      state.canvas.selectedNode.study_resource_group_id = action.payload.task.study_resource_group_id;
       state.canvas.selectedNode.PreviousOutput =
         action.payload.prev_execution_out_jsonb;
       state.canvas.selectedNode.OutputToggle = false;
@@ -212,31 +207,13 @@ export const workspaceSlice = createSlice({
         action.payload.additional_configuration;
       state.canvas.selectedNode.Input.default_Value =
         action.payload.default_value ||  {};
-      if (
-        state?.canvas?.selectedNode?.InputMetadata?.aliases &&  Object.keys(state?.canvas?.selectedNode?.InputMetadata?.aliases).length 
-        && state?.selectedProject?.projectStatus !== ARCHIVED
-      ) {
-        const isVectorValidationRequired = isDimensionsAllowed(state.canvas.selectedNode.additional_configuration);
-        const hasAnyError = updateBindingErrors(
-          state.canvas.selectedNode.Input.Input_jsonb,
-          isVectorValidationRequired,
-          state.canvas.selectedNode,
-          state.canvas.workSpace.Nodes,
-          state.canvas.selectedNode.Input.initInputValues
-        );
-        state.canvas.selectedNode.Input.isInputsHasAnyValidationErrors =
-          hasAnyError;
-          state.arresterError = hasAnyError;
-      }
+      state.canvas.selectedNode.latestVersionAvailable = action.payload.upgrade_available?.latest_version ?? "";
     },
     setArresterError: (state, action) => {
       state.arresterError = action.payload;
     },
     setControlPanelDirty: (state, action) => {
       state.canvas.selectedNode.Input.IsInputDirty = action.payload;
-    },
-    setAggregatorPanelDirty: (state, action) => {
-      state.canvas.selectedNode.Input.isAggregatorPanelDirty = action.payload;
     },
     setBannerPageDirty: (state, action) => {
       state.IsBannerSettingDirty = action.payload;
@@ -262,6 +239,7 @@ export const workspaceSlice = createSlice({
       state.canvas.selectedNode.Input.initInputValues = generateLookUpJson(state.canvas.selectedNode.Input.Input_jsonb, state.canvas.selectedNode.Input.initInputValues);
       state.canvas.selectedNode.Input.IsInputDirty = true;
       state.canvas.selectedNode.panelNavigationData = getNavigationDetails(state.canvas.selectedNode.Input.Input_jsonb);
+      updateRoomOptionsForAllIndoorEnvironmentParams(state.canvas.selectedNode.Input.Input_jsonb, state.canvas.selectedNode.Input.initInputValues, state.canvas.selectedNode?.Input?.default_Value )
     },
     addRule: (state, action) => {
       const { rulePath, newRule } = action.payload;
@@ -278,40 +256,31 @@ export const workspaceSlice = createSlice({
         })
     },
     updateControlPanelValues: (state, action) => {
-      const { parameterKey, valueKey, value, eventType} =
-        action.payload;  
+      const { parameterKey, valueKey, value } =
+        action.payload;
       const selectedNode = state.canvas.selectedNode;
       const inputValues = selectedNode.Input.initInputValues;
-      const parameterPath = inputValues?.[parameterKey]?.path;  
+      const parameterPath = inputValues?.[parameterKey]?.path;
       const paramObject = getValueByPath(selectedNode.Input.Input_jsonb, parameterPath);
       let initParamObject = inputValues?.[parameterKey];
       const inputString = Array.isArray(initParamObject[valueKey]) ? convertBindingValueToString(initParamObject[valueKey]) : initParamObject[valueKey]
-      
       if (!isSame(inputString, value)) {
         state.canvas.selectedNode.Input.IsInputDirty = true;
         initParamObject[valueKey] = value;
         state.OperatingPoint = getOperatingPoint(parameterKey);
       }
 
-      const taskId = selectedNode.nodeDetails?.data?.taskId;
 
-      if( CTL_HARMONICS_TASKID.includes(taskId)) {
+      if( action.payload?.isFileEstimationRequired) {
         const getFileNumbers = isCTLModulationParameter(parameterKey, inputValues, selectedNode);
         state.canvas.selectedNode.Input.numberOfFiles = getFileNumbers
       }
-      if(TSE_TASK_IDS.includes(taskId)){
+      if(selectedNode?.additional_configuration?.ControlPanelType === TSE_CONTROL_PANEL){
         const {model,initValues} = handleTSERules(selectedNode.Input.Input_jsonb, inputValues, parameterKey, valueKey,selectedNode?.Input?.default_Value);
         selectedNode.Input.Input_jsonb=model;
         selectedNode.Input.initInputValues=initValues;
       }
-      if ((paramObject[valueKey]?.validation_rules && (eventType === EventType.Blur || eventType === EventType.onChange)) || (eventType === EventType.Submit)) {
-        handleErrors(
-          paramObject,
-          valueKey,
-          state.canvas.selectedNode,
-          parameterKey, initParamObject
-        );
-      }
+      handleErrors(state.canvas.selectedNode, parameterKey);
       if (paramObject[valueKey]?.rules?.length) {
         loopingOverRules(paramObject[valueKey]?.rules, selectedNode.Input.Input_jsonb, selectedNode?.InputMetadata, inputValues)
       }
@@ -344,20 +313,20 @@ export const workspaceSlice = createSlice({
         "air_clearance",
         air_clearance
       );
-      state.canvas.selectedNode.Input.initInputValues = JSON.parse(JSON.stringify(initArresterInputData));     
+      state.canvas.selectedNode.Input.initInputValues = JSON.parse(JSON.stringify(initArresterInputData));
       state.canvas.selectedNode.Input.Input_jsonb = setModelPathValue(
         state.canvas.selectedNode.Input.Input_jsonb,
         "inserted_values.Arrester_Table.isArresterTable",
         true
       );
-      delete state.canvas.selectedNode.Input.Input_jsonb['inserted_values']['Arrester_Table']['errors']  
+      delete state.canvas.selectedNode.Input.Input_jsonb['inserted_values']['Arrester_Table']['errors']
       const hasAnyError = updateErrorsWhileDeletion(
         state.canvas.selectedNode.Input.Input_jsonb['inserted_values']['Arrester_Table']['errors']
       );
       state.canvas.selectedNode.Input.isInputsHasAnyValidationErrors =
-        hasAnyError; 
+        hasAnyError;
       state.canvas.selectedNode.Input.IsInputDirty = isDirty;
-      state.canvas.selectedNode.InputMetadata.aliases = inputMetaData?.aliases    
+      state.canvas.selectedNode.InputMetadata.aliases = inputMetaData?.aliases
     },
     updatedBindingValueInControlPanel: (state, action) => {
       const {
@@ -365,7 +334,6 @@ export const workspaceSlice = createSlice({
         parameterKey,
         valueKey,
         updateKey,
-        value,
         metaDataKey,
         aliasesData,
       } = action.payload;
@@ -375,25 +343,17 @@ export const workspaceSlice = createSlice({
         ];
       let initParamObject = state.canvas.selectedNode?.Input?.initInputValues[parameterKey];
       state.OperatingPoint = getOperatingPoint(parameterKey);
-      initParamObject[updateKey] = value.value;
+      initParamObject[updateKey] =  wrapAlias(metaDataKey);
       initParamObject["isBinding"] = true;
       initParamObject["isVectorGenerated"] = false;
       initParamObject["isFormulaGenerated"] = false;
       state.canvas.selectedNode.InputMetadata.aliases[metaDataKey] =
         aliasesData;
       state.canvas.selectedNode.Input.IsInputDirty = true;
-      const paramObject =
-        state.canvas.selectedNode.Input.Input_jsonb[groupKey][parameterKey];
         if (keyObject?.rules?.length) {
           loopingOverRules(keyObject?.rules, state.canvas.selectedNode.Input.Input_jsonb, state?.canvas?.selectedNode?.InputMetadata, state.canvas.selectedNode?.Input?.initInputValues)
         }
-      handleErrors(
-        paramObject,
-        valueKey,
-        state.canvas.selectedNode,
-        parameterKey,
-        initParamObject
-      );
+      handleErrors(state.canvas.selectedNode, parameterKey, state.canvas.workSpace.Nodes);
       const hasAnyError = updateErrorsWhileDeletion(
         state.canvas.selectedNode.Input.Input_jsonb,
       );
@@ -425,7 +385,11 @@ export const workspaceSlice = createSlice({
         state.canvas.selectedNode.Input.Input_jsonb,
       );
       state.canvas.selectedNode.Input.isInputsHasAnyValidationErrors =
-        hasAnyError;    
+        hasAnyError;
+    },
+    validateBindingValueInControlPanel: (state, action) => {
+      const { parameterKey } = action.payload;
+      handleErrors( state.canvas.selectedNode, parameterKey, state.canvas.workSpace.Nodes);
     },
     processAutoBindings: (state, action) => {
       const { bindingsToBeProcessed, bindingsToBeRemoved } = action.payload;
@@ -499,7 +463,7 @@ export const workspaceSlice = createSlice({
           if (paramObject?.value?.rules?.length) {
             loopingOverRules(paramObject?.value?.rules, state.canvas.selectedNode.Input.Input_jsonb, state.canvas.selectedNode.InputMetadata, state.canvas.selectedNode?.Input?.initInputValues);
           }
-          handleErrors(paramObject, VALUE, state.canvas.selectedNode, key, initValues[key]);
+          handleErrors(state.canvas.selectedNode, key);
         } else {
           if (key !== VARIABLES && initValues[key][MODEL_KEYS.isFormulaGenerated]) {
             initValues[key][MODEL_KEYS.isFormulaGenerated] = false;
@@ -517,34 +481,8 @@ export const workspaceSlice = createSlice({
       state.canvas.selectedNode.Input.isInputsHasAnyValidationErrors =
         hasAnyError;
     },
-    resetSelectedNode: (state, action) => {
-      state.canvas.selectedNode = {
-        ...state.canvas.selectedNode,
-        Input: {
-          IsInputDirty: false,
-          Input_jsonb: {},
-          default_Value: {},
-          initInputValues: {},
-          initOutputValue:{},
-          isInputsHasAnyValidationErrors: false,
-        },
-        Output: {},
-        InputMetadata: {
-          aliases: {},
-          vectorGeneratorSource: {
-            [DEFAULTVECTORTABNAME]: {},
-          },
-          formulas: {
-            variables: [],
-            SIPL: {},
-            LIPL: {},
-          },
-        },
-        nodeStatus: "",
-        OutputToggle: false,
-        PreviousOutput: {},
-        OutputCopy: {},
-      };
+    resetSelectedNode: (state) => {
+      Object.assign(state.canvas.selectedNode, getDefaultSelectedNode());
     },
     setWorkSpaceData: (state, action) => {
       const {
@@ -567,7 +505,7 @@ export const workspaceSlice = createSlice({
       };
     },
     initiateCalculation: (state, action) => {
-      const { aliasError, triggerCalculate} = action.payload;
+      const { aliasError, triggerCalculate, setSearchParams } = action.payload;
       state.canvas.selectedNode.OutputToggle = false;
       const isVectorValidationRequired = isDimensionsAllowed(state.canvas.selectedNode.additional_configuration);
       let hasAnyError = updateAllParameterErrors(
@@ -582,6 +520,14 @@ export const workspaceSlice = createSlice({
         hasAnyError;
       if (!hasAnyError) {
         state.shouldTriggerCalculation = triggerCalculate;
+        if(triggerCalculate) {
+          state.canvas.selectedNode.showOutputToggle = false
+        }
+      }
+      if (hasAnyError && !!setSearchParams) {
+        let nodeDetails = state.canvas.selectedNode.nodeDetails
+        sessionStorage.setItem(CONTEXT_CLICKED_FLAG, true)
+        setSearchParams({ expand: nodeDetails?.data?.label.toLowerCase(), id: nodeDetails?.data?.id})
       }
     },
     resetCalculationTrigger: (state, action) => {
@@ -598,10 +544,6 @@ export const workspaceSlice = createSlice({
       } else {
         state.canvas.selectedNode.Input.initOutputValue = state.canvas.selectedNode.OutputCopy;
       }
-    },
-    setNodeExecutionStatus: (state, action) => {
-      state.canvas.selectedNode.nodeStatus = action.payload;
-      state.canvas.selectedNode.Input.IsInputDirty = false;
     },
     updateVectorDetailsInInput: (state, action) => {
       const { initValues, inputMetaData } = action.payload;
@@ -620,9 +562,6 @@ export const workspaceSlice = createSlice({
     setInitialNodesData: (state, action) => {
       state.canvas.workSpace.Nodes = action.payload;
     },
-    confirmtionModalPopup: (state, action) => {
-      state.confirmtionModalPopup = action.payload;
-    },
     updateIsPublished: (state, action) => {
       state.isPublished = action.payload;
     },
@@ -632,20 +571,11 @@ export const workspaceSlice = createSlice({
       state.canvas.selectedNode.Input.isInputsHasAnyValidationErrors =
         hasAnyError;
     },
-    updateNavigationNodeDetails: (state, action) => {
-      state.setNavigationNode = action.payload;
-    },
-    setAggrigatorPannelState: (state, action) => {
-      state.setAggrigatorPannelState = action.payload;
-    },
     setselectedNodeId:(state,action)=>{
       state.selectedNodeId=action.payload;
     },
     setnodeDeleted:(state,action)=>{
       state.nodeDeleted=action.payload;
-    },
-    callSaveDraft: (state, action) => {
-      state.saveDraftStatus= !state.saveDraftStatus;
     },
     projectConfigClickHandle: (state, action) => {
       state.isProjectConfigClicked = action.payload;
@@ -656,10 +586,7 @@ export const workspaceSlice = createSlice({
     setStationData: (state, action) => {
       state.stationData = action.payload
     },
-    lockCanvasOutdated: (state, action) => {
-      state.isCanvasLocked = action.payload
-    },
-    setOpenOutdatedContextPopup: (state, action) => {
+    setOpenOutdatedContextPopup: (state, action) => {              //managing canvas obsolete pop-up
       state.openOutdatedContextPopup = action.payload
     },
     getPublishedButtonStatus: (state, action) => {
@@ -668,8 +595,8 @@ export const workspaceSlice = createSlice({
     setAssetList: (state, action) => {
       state.assetList = action.payload
     },
-    getStatusOfPublishBtnOnCanvasLoad: (state, action) => {
-      state.isWorkspaceOutdated = action.payload
+    setIsContextOutdated: (state, action) => {        //setting if canvas is obsolete
+      state.isContextOutdated = action.payload;
     },
     getFileEstimationOnCtrlPanelLoad: (state) => {
       const paramKey = Object.keys(state?.canvas?.selectedNode?.Input?.Input_jsonb?.operating_points);
@@ -684,6 +611,68 @@ export const workspaceSlice = createSlice({
     },
     controlPanelClose: (state) => {
       state.isPanelOpen = false;
+    },
+    setPossibleSources: (state, action) => {
+      state.canvas.selectedNode.possibleSources = action.payload;
+    },
+    setOutdatePopup: (state,action) => {                      //managing canvas outdatd pop-up
+      state.outdatedPopup = action.payload;
+    },
+    isWorkSpaceOutdated: (state,action) => {            //setting if canvas is outdated
+      state.workspaceOutdated = true;
+    },
+    setIsTaskUpgradeInProgress: (state,action) => {               //setting if task upgrade is in progress
+      state.isTaskUpgradeInProgress = action.payload;
+    },
+    updateNodeStatusObject: (state, action) => {
+      const { id, status } = action.payload;
+      state.nodeStatusObject[id] = status;
+    },
+    updateNodeMetaStatus: (state, action) => {
+      const { id, invalid, isRecalculationNeeded } = action.payload;
+      state.nodeMetaStatus[id] = {
+        invalid,
+        isRecalculationNeeded,
+      };
+    },
+    resetNodeDeletedSourcesMap: (state) => {
+      state.nodeDeletedSourcesMap = {};
+    },
+    updateNodeDeletedSourcesMap: (state, action) => {
+      const { target_node_id: id, source_node_ids } = action.payload;
+      state.nodeDeletedSourcesMap[id] = source_node_ids;
+    },
+    resetNodeStatusObject: (state) => {
+      state.nodeStatusObject = {};
+    },
+    resetNodeMetaStatus: (state) => {
+      state.nodeMetaStatus = {};
+    },
+    setBatchUpgradeProgress:(state,action) => {
+      state.batchUpgradeProgress = action.payload;
+    },
+    cleanupWorkspaceState: (state) => {
+      state.isTaskUpgradeInProgress = false;
+      state.workspaceOutdated = false;
+      state.batchUpgradeProgress = '';
+      state.isPanelOpen = false;
+      state.isPublished = false;
+      state.nodeStatusObject = {};
+      state.nodeMetaStatus = {};
+      state.canvas.selectedNode = getDefaultSelectedNode(); // This resets the selectedNode state and task related data
+      state.canvas.workSpace = getDefaultWorkspace();
+      state.nodeDeletedSourcesMap = {};
+    },
+    prepareWorkspaceForVersionChange:(state) => {
+      state.isTaskUpgradeInProgress = false;
+      state.batchUpgradeProgress = '';
+      state.isPanelOpen = false;
+      state.isPublished = false;
+      state.nodeStatusObject = {};
+      state.nodeMetaStatus = {};
+      state.canvas.selectedNode = getDefaultSelectedNode();
+      state.nodeDeletedSourcesMap = {};
+      state.workspaceOutdated = false;
     }
   },
 });
@@ -699,10 +688,10 @@ export const {
   setSelectedNodeDetails,
   updateTaskDetails,
   setControlPanelDirty,
-  setAggregatorPanelDirty,
   setBannerPageDirty,
   updateControlPanelValues,
   updatedBindingValueInControlPanel,
+  validateBindingValueInControlPanel,
   updateFormulaVariablesInControlPanel,
   resetSelectedNode,
   setWorkSpaceData,
@@ -713,33 +702,40 @@ export const {
   updateSelectedNodeInputDetails,
   updateArresterTableData,
   updateToggleView,
-  setNodeExecutionStatus,
   updateVectorDetailsInInput,
   addingNodeToWorkspace,
   setInitialNodesData,
-  confirmtionModalPopup,
   removingNodeInWorkspace,
   updateIsPublished,
-  setAggrigatorPannelState,
   checkErrorOnSaveDraft,
-  updateNavigationNodeDetails,
   setselectedNodeId,
   setnodeDeleted,
   setArresterError,
   addRule,
   removeRule,
-  callSaveDraft,
   projectConfigClickHandle,
   getCurrentProjectStatus,
   setStationData,
-  lockCanvasOutdated,
   setOpenOutdatedContextPopup,
   getPublishedButtonStatus,
   setAssetList,
-  getStatusOfPublishBtnOnCanvasLoad,
+  setIsContextOutdated,
   getFileEstimationOnCtrlPanelLoad,
   controlPanelOpen,
-  controlPanelClose
+  controlPanelClose,
+  setPossibleSources,
+  updateNodeStatusObject,
+  resetNodeStatusObject,
+  resetNodeMetaStatus,
+  setIsTaskUpgradeInProgress,
+  setOutdatePopup,
+  isWorkSpaceOutdated,
+  setBatchUpgradeProgress,
+  updateNodeMetaStatus,
+  cleanupWorkspaceState,
+  prepareWorkspaceForVersionChange,
+  updateNodeDeletedSourcesMap,
+  resetNodeDeletedSourcesMap
 } = workspaceSlice.actions;
 
 export default workspaceSlice.reducer;

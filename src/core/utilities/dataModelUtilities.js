@@ -1,13 +1,18 @@
-import { SOURCE_NODE_UNDEFINED_MSG, PARAMETER, GUIUNIT, VALUE, GROUP, OBJECT, DROPDOWN, CHECKBOX, FLOAT, COMPLEX, STRING, ERRORS_MESSAGES, EMPTY_VAL, INF, NEGATIVE_INF, EMPTY_VALUE, MODEL_KEYS, TSEMODEL_KEYS, REQUIRED } from '../constants';
-import { convertVectorArrayToString, splitByChar, hasAnEntry } from './misc';
+import { SOURCE_NODE_UNDEFINED_MSG, PARAMETER, GUIUNIT, VALUE, GROUP, OBJECT, DROPDOWN, CHECKBOX, FLOAT, CSV, COMPLEX, STRING, ERRORS_MESSAGES, EMPTY_VAL, INF, NEGATIVE_INF, EMPTY_VALUE, MODEL_KEYS, TSEMODEL_KEYS, REQUIRED, PARAMETER_DIMENSION, BOOLEAN} from '../constants';
+import { convertVectorArrayToString, splitByChar, hasAnEntry, convertToBoolean } from './misc';
 import { trimSpecialchars, getVectorType } from './vectorValidation';
-import { floatRegex, NumberwithSeparator, COMPLEXNUMBERREGEX, ExponentialRegex } from '@core/utilities/regex';
+import { floatRegex, COMPLEXNUMBERREGEX, ExponentialRegex, FileExtensionCheckRegex,floatNumberRegex } from '@core/utilities/regex';
 import { vectorType, messageKeys } from "../enums";
 
 
 export const isDimensionsAllowed = (additional_configuration) => {
-  return additional_configuration?.InputParameterDimensionType === '1D' || additional_configuration?.InputParameterDimensionType === '2D';
+  return additional_configuration?.InputParameterDimensionType === PARAMETER_DIMENSION.OneDimension || additional_configuration?.InputParameterDimensionType === PARAMETER_DIMENSION.TwoDimension;
 }
+
+// This Function is for adding spaces after comma in the tooltip.
+export const addSpaceAfterCommas = (str) => {
+  return str.replace(/,/g, ', ');
+};
 
 export function createParameters(dataModel, output, taskName) {
 
@@ -51,7 +56,7 @@ export function createParameters(dataModel, output, taskName) {
   }
 }
 
-//This function to get the output data along with parameter path for Export to CSV 
+//This function to get the output data along with parameter path for Export to CSV
 export function createExportToCSV(dataModel, output, taskName) {
   for (const key in dataModel) {
     let path = '';
@@ -294,6 +299,34 @@ export const getRequiredError = (valueObj, errorRule) => {
   return [];
 }
 
+/**
+ * To check the limit of minimum or maximum length
+ */
+export const getMinMaxLengthError = (valueObj, errorRule) => {
+  const value = valueObj.value;
+  if(value?.length > errorRule?.condition?.maxLimit){
+    return [ERRORS_MESSAGES[errorRule.messageKey][1].replace('[MAX]', errorRule?.condition?.maxLimit)];
+  };
+  if(value?.length < errorRule?.condition?.minLimit){
+    return [ERRORS_MESSAGES[errorRule.messageKey][0].replace('[MIN]', errorRule?.condition?.minLimit)];
+  };
+  return [];
+};
+
+/**
+ * To check the file name extension, if user added extension in the entered filename
+ */
+ export const checkFileExtension = (valueObj, errorRule) => {
+  const value = valueObj?.value?.toString();
+  if(value.split(".").length > 1) {
+    const extension = value?.match(FileExtensionCheckRegex)[0];
+    if(extension && !errorRule?.condition?.allowedExtensions?.includes(`.${extension}`)) {
+      return [ERRORS_MESSAGES[errorRule.messageKey]?.replace('[EXTENSIONS]', errorRule?.condition?.allowedExtensions)];
+    };
+  }
+  return [];
+};
+
 export const getInputCheckError = (item, errorRule, isVectorValidationRequired, isTSENode) => {
   let errorFound = false;
   switch (item.value_type) {
@@ -319,6 +352,32 @@ export const getInputCheckError = (item, errorRule, isVectorValidationRequired, 
         * Bug ids #28117 & #28134
         */
         errorFound = !isVectorHasAllValidEntries(item, false, isVectorValidationRequired);
+      }
+      break;
+    case CSV: {
+      if (!item.value || (item.isBinding && item.value === EMPTY_VAL)) {
+        // If the value is empty or null binding, exit
+        break;
+      }
+
+      if (typeof item.value !== STRING || !item.value.includes(";")) {
+        // If the value does not contain rows separated by semicolons, it's invalid
+        errorFound = true;
+        break;
+      }
+
+      const rows = splitByChar(item.value, ";"); // Split input into rows
+      const columnCount = rows[0]?.split(",").length; // Get the number of columns in the first row
+
+      // Check if the first row has exactly 2 columns and all rows have exactly 2 columns
+      const isValidCSV = columnCount === 2 && rows.every(row => row.split(",").length === 2);
+
+      errorFound = !isValidCSV;
+      break;
+    }
+    case BOOLEAN:
+      if(typeof convertToBoolean(item?.value?.toString()?.toLowerCase()) !== "boolean") {
+        errorFound = true;
       }
       break;
   }
@@ -376,11 +435,12 @@ export const getValidationRuleErrors = (selectedNode, item, isVectorValidationRe
   }
   //implicit validation of user entry based on additional_configuration
   if(!isVectorValidationRequired){
-    isVectorValidationRequired = item?.InputParameterDimensionType === '1D' || item?.InputParameterDimensionType === '2D'
+    isVectorValidationRequired =  selectedNode?.additional_configuration?.InputParameterDimensionType === PARAMETER_DIMENSION.OneDimension ||  selectedNode?.additional_configuration?.InputParameterDimensionType === PARAMETER_DIMENSION.TwoDimension
   }
   if (hasAnEntry(item.value)) {
     let valueType = getVectorType(item.value);
     const isScalar = (item, isTSENode) => {
+
       const InputTypeCheckError = getInputCheckError(item, { messageKey: messageKeys.InvalidInput }, false, isTSENode);
       if (InputTypeCheckError.length > 0 && !(item?.isBinding && item?.value === EMPTY_VAL)) {
         return false;
@@ -408,6 +468,9 @@ export const getValidationRuleErrors = (selectedNode, item, isVectorValidationRe
     let dimensionType = selectedNode?.additional_configuration?.InputParameterDimensionType;
     if (item?.InputParameterDimensionType !== undefined) {
       dimensionType = item?.InputParameterDimensionType;
+      if (dimensionType === PARAMETER_DIMENSION.OneDimension || dimensionType === PARAMETER_DIMENSION.TwoDimension) {
+        isVectorValidationRequired = true;
+      }
     }
     switch (dimensionType) {
       case 'Scalar':
@@ -417,7 +480,7 @@ export const getValidationRuleErrors = (selectedNode, item, isVectorValidationRe
         }
         break;
       case '1D':
-        if (hasAnEntry(item.value) && item.value !== EMPTY_VAL) {
+        if (hasAnEntry(item.value)) {
           const isScalarValue = isScalar(item, isTSENode)
           let is1Dimension = is1D(item.value);
           if (!(isScalarValue || is1Dimension)) {
@@ -426,7 +489,7 @@ export const getValidationRuleErrors = (selectedNode, item, isVectorValidationRe
         }
         break;
       case '2D':
-        if (hasAnEntry(item.value) && item.value !== EMPTY_VAL) {
+        if (hasAnEntry(item.value)) {
           const isScalarValue = isScalar(item, isTSENode)
           let is1Dimension = is1D(item.value);
           let is2Dimension = is2D(item.value);
@@ -446,6 +509,23 @@ export const getValidationRuleErrors = (selectedNode, item, isVectorValidationRe
     }
   }
 
+  const isRequiredValidationAvailable = item?.validation_rules?.some(rule => rule.type === REQUIRED);
+  // We are adding below check for Dropdown implicitly because we will not be having validation_rules for Dropdown
+  if (item?.ui_type === DROPDOWN && !isRequiredValidationAvailable && !hasAnEntry(item.value)) {
+    errors = [...errors, ERRORS_MESSAGES?.Required];
+  }
+
+  if (item?.ui_type === DROPDOWN && hasAnEntry(item.value)) {
+    if (Array.isArray(item.options) && !item.options.find(option => typeof option === OBJECT ? option.value === item.value : option === item.value)) {
+        errors = [...errors, ERRORS_MESSAGES?.InvalidInput];
+    }
+  }
+
+  // We are adding below check for Checkbox implicitly because we will not be having validation_rules for Checkbox
+  if (item?.ui_type === CHECKBOX && !isRequiredValidationAvailable && ((item.value ?? EMPTY_VALUE).toString().length === 0 || item.value === EMPTY_VAL)) {
+    errors = [...errors, ERRORS_MESSAGES?.Required];
+  }
+
   if (item.validation_rules && item.validation_rules.length) {
     for (let errorRule of item.validation_rules) {
       switch (errorRule.type) {
@@ -458,8 +538,20 @@ export const getValidationRuleErrors = (selectedNode, item, isVectorValidationRe
           }
           break;
         case 'InputCheck':
-          if (isAggregator) { // TODO: try remove this InputCheck case since its been implicit validation implemented in above code.
+          // TO-DO: The isAggregator flag is currently defaulting to false, which maybe incorrect.
+          // A temporary workaround has been implemented: isAggregator is forced to true, and the value type is checked for CSV.
+          // The underlying logic that determines the value of isAggregator needs to be investigated and corrected.
+          if (hasAnEntry(item.value) && ((isAggregator && item.value_type === CSV) || isTSENode)) { // TO-DO: try remove this InputCheck case since its been implicit validation implemented in above code.
             const InputCheckerrors = getInputCheckError(item, errorRule, isVectorValidationRequired, isTSENode);
+            if (InputCheckerrors.length > 0) {
+              errors = [...errors, ...InputCheckerrors]
+            }
+          }
+          break;
+        case 'Dimension':
+          if (hasAnEntry(item.value)) {
+            isVectorValidationRequired = errorRule?.condition?.DimensionType !== PARAMETER_DIMENSION.Scalar;
+            const InputCheckerrors = getInputCheckError(item, errorRule, isVectorValidationRequired, false);
             if (InputCheckerrors.length > 0) {
               errors = [...errors, ...InputCheckerrors]
             }
@@ -483,6 +575,22 @@ export const getValidationRuleErrors = (selectedNode, item, isVectorValidationRe
             if (NumberCheckerrors.length > 0) {
               errors = [...errors, ...NumberCheckerrors]
             }
+          }
+          break;
+        case 'LengthCheck':
+          if (errorRule?.condition?.minLimit || errorRule?.condition?.maxLimit) {
+            const minimumLengthError = getMinMaxLengthError(item, errorRule);
+            if (minimumLengthError.length > 0) {
+              errors = [...errors, ...minimumLengthError];
+            };
+          };
+          break;
+        case 'FileExtensionCheck':
+          if(errorRule?.condition?.allowedExtensions) {
+            const extensionCheckError = checkFileExtension(item, errorRule);
+            if (extensionCheckError.length > 0) {
+              errors = [...errors, ...extensionCheckError];
+            };
           }
           break;
       }
@@ -525,41 +633,7 @@ const validateRangeCheck = (errors, value, tolPCTMax, tolPctMin, errorRule) => {
   return errors;
 };
 
-const getErrors = (errors, errorRule, value, tolPCTMax, tolPctMin) => {
-  switch (errorRule.type) {
-    case "Required":
-      errors = validateRequired(errors, value, tolPCTMax, tolPctMin, errorRule);
-      break;
-    case "InputCheck":
-      errors = validateInputCheck(errors, value, tolPCTMax, tolPctMin, errorRule);
-      break;
-    case "RangeCheck":
-      errors = validateRangeCheck(errors, value, tolPCTMax, tolPctMin, errorRule);
-      break;
-  }
-  return errors;
-};
 
-export const getValidationRuleErrorsForMMT = (value, tolPCTMax, tolPctMin) => {
-  let value_validationRules = value[MODEL_KEYS.ValidationRules];
-  let tolPCTMax_validationRules = tolPCTMax[MODEL_KEYS.ValidationRules];
-  let errors = [];
-  if (value_validationRules) {
-    for (let errorRule of value_validationRules) {
-      errors = getErrors(errors, errorRule, value, tolPCTMax, tolPctMin);
-    }
-  }
-  else if(tolPCTMax_validationRules) {
-    for (let errorRule of tolPCTMax_validationRules) {
-      errors = getErrors(errors, errorRule, value, tolPCTMax, tolPctMin);
-    }
-   
-  }
-  errors = errors.filter((value, index) => {
-    return errors.indexOf(value) === index;
-  });
-  return errors;
-}
 
 const extractPropertyFromObject = (obj, path) => {
   for (let i = 0, path = path?.split('.'), len = path?.length; i < len; i++) {
@@ -621,8 +695,8 @@ export const setPropValue = (obj, path, value) => {
 }
 
 /**
- * 
- * @param {* } label 
+ *
+ * @param {* } label
  * @returns convert label in italic form and return
  */
 export const replaceNulltoItalic = (label) => {
@@ -637,43 +711,12 @@ export const replaceNulltoItalic = (label) => {
 
 
 export const getParsedValues = (value) => {
-  if (value !== EMPTY_VALUE && value !== undefined && !isNaN(value)) {
-    const convertedNumber = parseFloat(value);
+  if (value !== EMPTY_VALUE && value !== undefined ) {
+    const convertedNumber = value.replace(floatNumberRegex, match=>parseFloat(match));
     value = convertedNumber;
-  }
-  else if (NumberwithSeparator.test(value)) {
-    if (value.includes(",") && value.includes(";")) {
-      const parts = value.split(";");
-      const parsedValues = parts.map(part => {
-        const subParts = part.split(",");
-        const parsedSubValues = subParts.map(subPart => {
-          const parsedNumValue = parseFloat(subPart)
-          return isNaN(parsedNumValue) ? "" : parsedNumValue;
-        })
-        return parsedSubValues.join(",")
-      })
-      value = parsedValues.join(';')
-    }
-    else if (value.includes(",")) {
-      const parts = value.split(",")
-      const parsedValues = parts.map(part => {
-        const parsedNumValue = parseFloat(part)
-        return isNaN(parsedNumValue) ? "" : parsedNumValue;
-      })
-      value = parsedValues.join(',')
-    }
-    else if (value.includes(";")) {
-      const parts = value.split(";")
-      const parsedValues = parts.map(part => {
-        const parsedNumValue = parseFloat(part)
-        return isNaN(parsedNumValue) ? "" : parsedNumValue;
-      })
-      value = parsedValues.join(";")
-    }
   }
   return value;
 }
-
 export const objectFilteringAndSorting = (obj) => {
   const result = {};
   for (const key in obj) {

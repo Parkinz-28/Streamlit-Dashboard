@@ -8,6 +8,7 @@ import { t } from 'i18next';
 import { Info } from '@hitachivantara/uikit-react-icons';
 import TemplateHeader from './TemplateHeader';
 import SortSearchTemplate from './SortSearchTeamplate';
+import { HvGrid } from '@hitachivantara/uikit-react-core';
 
 function TemplateMainPage() {
   const {
@@ -18,14 +19,9 @@ function TemplateMainPage() {
     editTemplatePopup,
     setEditTemplatePopup,
     handleClose,
-    displayTemplateError,
-    setDisplayTemplateError,
-    canCancel,
-    onCancelClick,
     handleClick,
     previousValueID,
     handleToggle,
-    disabled,
     onSubmit,
     showData,
     setInputChanged,
@@ -35,19 +31,19 @@ function TemplateMainPage() {
     enable,
     setEnable,
     handleDelete,
-    setSelectedTemplate,
     handleSearchChange,
     search,
-    handleSortChange,
     handleDropDownChange,
     selectedSortOption,
     containerRef,
-    setIsRequestApprove
+    setIsRequestApprove,
+    loadingdata
   } = useTemplateMain();
 
   const styles = {
     flexContainer: {
       display: 'flex',
+      height: "calc(100% - 64px)"
     },
     contentContainer: {
       display: 'flex',
@@ -59,18 +55,18 @@ function TemplateMainPage() {
   return (
     <>
       <TemplateHeader />
-      <div style={styles.flexContainer}>
+      <HvGrid style={styles.flexContainer}>
 
         <TemplateNavigation
           navValue={navValue}
           onChangeStudies={onChangeStudies}
           templatesNames={allStudies}
+          loadingdata={loadingdata}
         />
 
-        <div style={styles.contentContainer}>
+        <HvGrid style={styles.contentContainer}>
           <SortSearchTemplate
             handleSearchChange={handleSearchChange}
-            handleSortChange={handleSortChange}
             handleDropDownChange={handleDropDownChange}
             selectedSortOption={selectedSortOption}
             search={search}
@@ -79,20 +75,14 @@ function TemplateMainPage() {
           <TemplateCard
             editTemplatePopup={editTemplatePopup}
             templateData={allTemplates}
-            handleClose={handleClose}
-            displayTemplateError={displayTemplateError}
-            setDisplayTemplateError={setDisplayTemplateError}
-            canCancel={canCancel}
-            onCancelClick={onCancelClick}
             handleClick={handleClick}
             previousValueID={previousValueID}
             handleToggle={handleToggle}
-            disabled={disabled}
-            setSelectedTemplate={setSelectedTemplate}
             search={search}
             containerRef={containerRef}
+            loadingdata={loadingdata}
           />
-        </div>
+        </HvGrid>
 
         {editTemplatePopup && (
           <SaveTemplatePopup
@@ -112,8 +102,8 @@ function TemplateMainPage() {
 
         <DeleteConfirmatioView
           openDeleteConfirmationModal={enable}
-          headingMessage={t('ConfirmDelete')}
-          message={t('ConfirmDeleteMsg')}
+          headingMessage={t('WorkSpace.ConfirmDelete')}
+          message={t('WorkSpace.ConfirmDeleteMsg')}
           setOpenDeleteConfirmationModal={setEnable}
           onDelete={handleDelete}
           customIcon={<Info />}
@@ -121,7 +111,7 @@ function TemplateMainPage() {
           onCancelButtonClick={() => handleClose()}
         />
 
-      </div>
+      </HvGrid>
     </>
   );
 }

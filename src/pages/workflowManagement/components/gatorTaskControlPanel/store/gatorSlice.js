@@ -1,36 +1,71 @@
-import { createSlice } from "@reduxjs/toolkit";
+import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import {
-    handleErrors,
-    updateErrorsWhileDeletion,
-    getUpdatedAliases
+  handleErrors,
+  updateErrorsWhileDeletion,
+  getUpdatedAliases
 } from "./gator.utils";
+import { extractAliasName, hasBinding } from "@core/utilities/metaDataUtilities";
+import {PARAMETER_DIMENSION } from "@core/constants";
 
 const initialState = {
-    gatorRenderData: null,
-    gatorDataValues: null,
-    InputMetadata: {
-        aliases: {},
-        formulas: {
-            variables: [],
-            parameters: [],
-        }
-    },
-    IsAggreInputDirty: false,
-    isInputsHasAnyValidationErrors: false,
-    gatorPulledWorkspaceVersion: 0,
-    releaseNotes: "",
-    releaseStatus: "",
-    addEditColumn:{
-        isEdit:false,
-        open:false,
-        columnName:"",
-        description: "",
-    },
-    isAddOrDeleteCol: false,
-    autoScrollBar: "",
-    additionalConfData: null
+  gatorRenderData: null,
+  gatorDataValues: null,
+  InputMetadata: {
+    aliases: {},
+    formulas: {
+      variables: [],
+      parameters: [],
+    }
+  },
+  IsAggreInputDirty: false,
+  isInputsHasAnyValidationErrors: false,
+  gatorPulledWorkspaceVersion: 0,
+  releaseNotes: "",
+  releaseStatus: "",
+  addEditColumn:{
+    isEdit:false,
+    open:false,
+    columnName:"",
+    description: "",
+  },
+  isAddOrDeleteCol: false,
+  autoScrollBar: "",
+  additionalConfData: null,
+  latestVersionAvailable: ""
 };
 
+// helper fn to avoid code duplication
+// used by two reducers (one that first checks if binding exists already or not)
+const removeBindingValue = (state, groupKey, bindingKey) => {
+  state.gatorDataValues[groupKey].value = "";
+  state.gatorDataValues[groupKey]["isBinding"] = false;
+  state.gatorDataValues[groupKey]["isFormulaGenerated"] = false;
+  delete state.InputMetadata.aliases[bindingKey];
+  state.IsAggreInputDirty = true;
+  delete state.gatorDataValues[groupKey]["errors"];
+};
+
+export const saveGatorData = createAsyncThunk(
+  'gatorStore/saveGatorData',
+  async (saveRequestWrapper, { getState, dispatch }) => {
+    const state = getState().gatorStore;
+    const isInputsHasAnyValidationErrors = state.isInputsHasAnyValidationErrors;
+    const gatorDataValues = state.gatorDataValues;
+    const InputMetadata = state.InputMetadata;
+    const gatorRenderData = state.gatorRenderData;
+
+    // don't do anything if there are validation errors as this must not be saved
+    if (isInputsHasAnyValidationErrors) { return; }
+
+    // the wrapper function must return promise
+    await saveRequestWrapper({ gatorDataValues, InputMetadata, gatorRenderData });
+
+    // after save we mark the form as not dirty
+    // TO-DO: This is not fool-proof as what if user made some more changes while the save was happening?
+    dispatch(setAggregatorPanelDirty(false));
+    dispatch(setIsAddOrDeleteCol(false));
+  }
+);
 
 export const gatorSlice = createSlice({
   name: "gatorStore",
@@ -49,16 +84,19 @@ export const gatorSlice = createSlice({
       state.InputMetadata = action.payload;
     },
     updatevalues: (state, action) => {
-      const { value, param, column } = action.payload;
+      const { value, param, column, skipValidation } = action.payload;
       let groupKey = `${column.key}.${param.key}`;
       state.gatorDataValues[groupKey].value = value;
       if (value !== "") {
         state.IsAggreInputDirty = true;
       }
       let errors = handleErrors(false, value, param, false, null, state.additionalConfData);
-      if (errors) {
+      // if skipValidation is true, don't add new errors for this cell
+      // (i.e. skipValidation is set to true while the user is still typing, so we give them time to type everything they want before showing any errors)
+      if (errors && !skipValidation) {
         state.gatorDataValues[groupKey]["errors"] = errors;
       }
+      // even if skipValidation is true, we can remove errors from the cell if new input is now valid
       if (!errors && state.gatorDataValues[groupKey]["errors"]) {
         delete state.gatorDataValues[groupKey]["errors"];
       }
@@ -66,42 +104,57 @@ export const gatorSlice = createSlice({
       state.isInputsHasAnyValidationErrors = hasAnyError;
     },
     updatedBindingValuesinAggIntTable: (state, action) => {
-      const {
-        isVectorValidationRequired,
-        groupKey,
-        param,
-        value,
-        metaDataKey,
-        aliasesData,
-      } = action.payload;
+      // expects an array of of new bindings
+      // this way (instead of handling a single binding at a time) we can handle the the multi-binding updates efficiently
+      // without the components needing to re-render after each binding in a list is applied
+      const bindings = action.payload;
 
-      state.gatorDataValues[groupKey].value = value.value;
-      state.gatorDataValues[groupKey]["isBinding"] = true;
-      state.gatorDataValues[groupKey]["isFormulaGenerated"] = false;
-      state.InputMetadata.aliases[metaDataKey] = aliasesData;
-      state.IsAggreInputDirty = true;
-      let errors = handleErrors(
-        isVectorValidationRequired,
-        value,
-        param,
-        true,
-        aliasesData.sourceValue
-      );
-      if (errors) {
-        state.gatorDataValues[groupKey]["errors"] = errors;
-      } else {
-        delete state.gatorDataValues[groupKey]["errors"];
-        const hasAnyError = updateErrorsWhileDeletion(state.gatorDataValues);
-        state.isInputsHasAnyValidationErrors = hasAnyError;
-      }
+      // iteratate over each given binding and update the store appropriately
+      bindings.forEach((binding) => {
+        const {
+          isVectorValidationRequired,
+          groupKey,
+          param,
+          value,
+          metaDataKey,
+          aliasesData,
+        } = binding;
+
+        // check if a previously applied binding exists at this cell
+        // if so, we must first delete that old binding properly
+        // TO-DO: do we even need this check? It seems like all the relevant values in state will be overwritten properly anyway
+        const currentValue = state.gatorDataValues[groupKey].value;
+        const doesBindingAlreadyExist = hasBinding(currentValue);
+        if (doesBindingAlreadyExist) {
+          const currentBindingKey = extractAliasName(currentValue);
+          removeBindingValue(state, groupKey, currentBindingKey);
+        }
+
+        // apply the new binding
+        state.gatorDataValues[groupKey].value = value.value;
+        state.gatorDataValues[groupKey]["isBinding"] = true;
+        state.gatorDataValues[groupKey]["isFormulaGenerated"] = false;
+        state.InputMetadata.aliases[metaDataKey] = aliasesData;
+        state.IsAggreInputDirty = true;
+        let errors = handleErrors(
+          isVectorValidationRequired,
+          value,
+          param,
+          true,
+          aliasesData.sourceValue
+        );
+        if (errors) {
+          state.gatorDataValues[groupKey]["errors"] = errors;
+        } else {
+          delete state.gatorDataValues[groupKey]["errors"];
+          const hasAnyError = updateErrorsWhileDeletion(state.gatorDataValues);
+          state.isInputsHasAnyValidationErrors = hasAnyError;
+        }
+      });
     },
     removeBindingValueInControlPanel: (state, action) => {
       const { groupKey, valueToBeDeleted } = action.payload;
-      state.gatorDataValues[groupKey].value = "";
-      state.gatorDataValues[groupKey]["isBinding"] = false;
-      state.gatorDataValues[groupKey]["isFormulaGenerated"] = false;
-      delete state.InputMetadata.aliases[valueToBeDeleted];
-      state.IsAggreInputDirty = true;
+      removeBindingValue(state, groupKey, valueToBeDeleted);
     },
     updateFormulaValuesInControlPanel: (state, action) => {
       const {
@@ -109,7 +162,7 @@ export const gatorSlice = createSlice({
         aliasesList,
         keysToUpdate,
         variablesList,
-        expressionList        
+        expressionList
       } = action.payload;
 
       let updatedAliasesData = getUpdatedAliases(state.gatorDataValues, keysToUpdate, aliasesList);
@@ -130,6 +183,9 @@ export const gatorSlice = createSlice({
       state.gatorPulledWorkspaceVersion = version;
       state.releaseNotes = releaseNotes;
       state.releaseStatus = releaseStatus;
+    },
+    setIsLatestVersionAvailable: (state,action) => {
+      state.latestVersionAvailable = action.payload
     },
     openAddEditColumn: (state, action) => {
       const { sourceName, description } = action.payload;
@@ -246,11 +302,11 @@ export const gatorSlice = createSlice({
           delete state?.gatorDataValues[key];
         }
       }
-      
+
       //remove respective formulas expression on deleting the columns
       const updatedExpressionList = state?.InputMetadata?.formulas?.parameters?.filter((parameter) => parameter.expressionPath.split(".")[0] !== columnKey);
       state.InputMetadata.formulas.parameters = [...updatedExpressionList];
-      
+
       // remove binding data from inputmetadata json
       checkIsBinding?.forEach((key) => {
         if (state?.InputMetadata?.aliases.hasOwnProperty(key)) {
@@ -259,6 +315,8 @@ export const gatorSlice = createSlice({
       });
       state.IsAggreInputDirty = true;
       state.isAddOrDeleteCol = true;
+      const hasAnyError = updateErrorsWhileDeletion(state?.gatorDataValues);
+      state.isInputsHasAnyValidationErrors = hasAnyError;
     },
     setIsAddOrDeleteCol: (state, action) => {
       state.isAddOrDeleteCol = action.payload;
@@ -268,7 +326,8 @@ export const gatorSlice = createSlice({
     },
     ///////////////////Adding Row changes////////////////
     createRow: (state, action) => {
-      const { rowKey, rowName, rowDescription, rowDataType, rowUnit } = action.payload;
+     
+      const { rowKey, rowName, rowDescription, rowDataType, rowUnit, isVector } = action.payload;
       if (rowKey === null) {
         const length = state.gatorRenderData.parameters.length;
         const val = state.gatorRenderData.parameters[length - 1]?.key;
@@ -286,9 +345,10 @@ export const gatorSlice = createSlice({
           guiunit: rowUnit,
           key: newParameterRowName,
           sourceDescription: rowDescription,
-          sourceDisplayName: rowName,
+          sourceDisplayName: rowName,        
           targetDescription: rowDescription,
           targetDisplayName: rowName,
+
           validation_rules: [
             {
               condition: { type: dataTypeFormat },
@@ -297,6 +357,7 @@ export const gatorSlice = createSlice({
             },
           ],
           value_type: dataTypeFormat,
+          InputParameterDimensionType: isVector ? PARAMETER_DIMENSION.TwoDimension : PARAMETER_DIMENSION.Scalar,
         });
         state.gatorRenderData.columns.forEach((column) => {
           const { key } = column;
@@ -339,11 +400,11 @@ export const gatorSlice = createSlice({
           delete state?.gatorDataValues[key];
         }
       }
-      
+
       //remove respective formulas expression on deleting the rows
       const updatedExpressionList = state?.InputMetadata?.formulas?.parameters?.filter((parameter) => parameter.expressionPath.split(".")[1] !== rowKey);
       state.InputMetadata.formulas.parameters = [...updatedExpressionList];
-      
+
       // remove binding data from inputmetadata json
       checkIsBinding?.forEach((key) => {
         if (state?.InputMetadata?.aliases.hasOwnProperty(key)) {
@@ -352,31 +413,35 @@ export const gatorSlice = createSlice({
       });
       state.IsAggreInputDirty = true;
       state.isAddOrDeleteCol = true;
+      const hasAnyError = updateErrorsWhileDeletion(state?.gatorDataValues);
+      state.isInputsHasAnyValidationErrors = hasAnyError;
     }
   },
 });
 
 export const {
-    setAdditionalConfData,
-    setGatorRenderData,
-    setGatorValuesData,
-    updatevalues,
-    updatedBindingValuesinAggIntTable,
-    removeBindingValueInControlPanel,
-    setAggregatorPanelDirty,
-    setAggregatorMetaData,
-    resetAggregatorErrors,
-    setReleaseNotesAndVersion,
-    updateFormulaValuesInControlPanel,
-    openAddEditColumn,
-    closeAddEditColumn,
-    createColumn,
-    editColumn,
-    deleteColumn,
-    setIsAddOrDeleteCol,
-    setAutoScrollBar,
-    createRow,
-    deleteRow
+  setAdditionalConfData,
+  setGatorRenderData,
+  setGatorValuesData,
+  updatevalues,
+  updatedBindingValuesinAggIntTable,
+  removeBindingValueIfExists,
+  removeBindingValueInControlPanel,
+  setAggregatorPanelDirty,
+  setAggregatorMetaData,
+  resetAggregatorErrors,
+  setReleaseNotesAndVersion,
+  updateFormulaValuesInControlPanel,
+  openAddEditColumn,
+  closeAddEditColumn,
+  createColumn,
+  editColumn,
+  deleteColumn,
+  setIsAddOrDeleteCol,
+  setAutoScrollBar,
+  createRow,
+  deleteRow,
+  setIsLatestVersionAvailable
 } = gatorSlice.actions;
 
 

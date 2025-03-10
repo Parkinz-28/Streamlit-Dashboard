@@ -1,5 +1,4 @@
 import React from "react";
-import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
 import { ICONS } from "@assets/icons/icons";
 import { useIsAuthenticated } from "@azure/msal-react";
@@ -10,15 +9,17 @@ import {
   HvContainer,
   HvGrid,
   HvTypography,
+  theme,
 } from "@hitachivantara/uikit-react-core";
+import { css } from "@emotion/css";
 
-const useStyles = makeStyles((theme) => ({
-  imageSpecs: {
+const styles = {
+  imageSpecs: css({
     width: "100%",
     objectFit: "contain",
     objectPosition: "center",
-  },
-  containerStyle: {
+  }),
+  containerStyle: css({
     "@media (min-width: 400px)":{
       width: "1100px",
       overflow: "auto",
@@ -39,8 +40,8 @@ const useStyles = makeStyles((theme) => ({
     "& .css-aoy8jw-MuiContainer-root": {
       maxWidth: "none",
     },
-  },
-  gridStyle: {
+  }),
+  gridStyle: css({
     width: "-webkit-fill-available",
     height: "100%",
     padding: "0%",
@@ -48,78 +49,78 @@ const useStyles = makeStyles((theme) => ({
     "& .css-aoy8jw-MuiContainer-root": {
       maxWidth: "none",
     },
-  },
-  erroMsgStyle: {
+  }),
+  erroMsgStyle: css({
     display: 'grid',
     placeItems: 'center',
     fontSize: '20px',
     lineHeight: '30px',
-    color: theme.hv.palette.atmosphere.atmo8,
+    color: theme.colors.secondary_60,
     paddingTop: 20,
     "@media (min-width: 1920px)":{
       paddingTop: 20
       },
-  },
-  accesStyle: {
+  }),
+  accesStyle: css({
     display: 'grid',
     placeItems: 'center',
     fontSize: '42px',
     lineHeight: '63px',
     fontWeight: 600,
-    color: theme.hv.palette.atmosphere.atmo8,
+    color: theme.colors.secondary_60,
     paddingTop: 20,
     "@media (min-width: 1920px)":{
       paddingTop: 20
       },
-  },
-  mainContaner: {
+  }),
+  mainContaner: css({
     paddingTop: '0px !important',
     display: 'grid',
     placeItems: 'center'
-  },
-  banStyle: {
+  }),
+  banStyle: css({
     height: 615,
     filter: "grayscale(1)"
-  },
-  accessButton: {
+  }),
+  accessButton: css({
     paddingTop: 20,
     display: 'grid',
     placeItems: 'center',
     "@media (min-width: 1920px)":{
       paddingTop: 20
       },
-  },
-  frameGridStyle: {
+  }),
+  frameGridStyle: css({
     display: 'grid',
     placeItems: 'center'
-  },
-  rameGridLogo:{
+  }),
+  rameGridLogo:css({
     paddingLeft: '85px',
     "@media (min-width: 1920px)":{
       paddingLeft: '65px',
        paddingTop: '10px',
      },
-  },
-  banContanerStyle:{
+  }),
+  banContanerStyle:css({
     paddingBottom: 90,
     paddingLeft:50,
-  },
-  RequestBtn:{
+  }),
+  RequestBtn:css({
     padding: "7px 16px"
-  },
-  shapeBanStyle:{
+  }),
+  shapeBanStyle:css({
     display: 'grid',
     placeItems: 'center',
   "@media (min-width: 1920px)":{
     width: "55vh",
     paddingTop: '31%',
     },
-  }
-}));
+  })
+};
 
 function NoAccessView() {
   const { handleLogoutApp, onHome } = useNoAccess();
-  const style = useStyles();
+  const style = styles;
   const { t } = useTranslation();
   const isAuthenticated = useIsAuthenticated();
 
@@ -155,14 +156,14 @@ function NoAccessView() {
                 alt=""
               />
               <HvTypography id="ERROR401" className={style.erroMsgStyle}>
-                {t('ERROR401')}
+                {t('AuthScreen.ERROR401')}
               </HvTypography>
               <HvTypography id="AccessDeniedText" className={style.accesStyle}>
-                {t('AccessDeniedText')}
+                {t('AuthScreen.AccessDeniedText')}
               </HvTypography>
               <div id="RequestAccessMain" className={style.accessButton}>
                 <HvButton id="RequestBtn" className={style.RequestBtn} onClick={onHome}>
-                  <span id="RequestAccess">{t("RequestAccess")}</span>
+                  <span id="RequestAccess">{t("AuthScreen.RequestAccess")}</span>
                 </HvButton>
               </div>
             </div>
@@ -181,6 +182,5 @@ function NoAccessView() {
 
 NoAccessView.propTypes = {};
 
-NoAccessView.defaultProps = {};
 
 export default React.memo(NoAccessView);

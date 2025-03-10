@@ -1,34 +1,27 @@
 import gql from "graphql-tag";
 
 export const GET_NODE_STATUS_ID = gql`
-  subscription GetTaskInstanceExecutionStatus(
-    $workspace_id: Int!
-    $task_instance_id: Int!
-  ) {
-    task_instance_execution(
-      where: {
-        _and: {
-          task_instance_id: { _eq: $task_instance_id }
-          workspace_id: { _eq: $workspace_id }
-        }
-      }
-      limit: 1
-      order_by: { attempt_num: desc }
-    ) {
-      execution_status
-      task_instance_id
+  subscription GetTaskInstanceExecutionStatus($workspace_id: Int!) {
+  task_instance_execution:view_node_data(where: {workspace_id: {_eq: $workspace_id}}) {
+    workspace_id
+    task_instance_id
+    task_instance {
+      is_recalculation_needed
       invalid {
         task_instance_id
-
         workspace_id
         type
       }
     }
+    latest_execution {
+      execution_status
+    }
   }
+}
 `;
 
 export const GET_INTEGRATOR_SUBSCRIPTION_DATA = gql`
-subscription get_aggregator_table_instance_data($workspaceid: Int!, $aggregatorinstanceid: Int, $aggregatortableid: Int!, $p_station_name: String!, $node_id: Int) {
+subscription get_aggregator_table_instance_data($workspaceid: Int!, $aggregatorinstanceid: Int, $aggregatortableid: Int!, $p_station_name: String, $node_id: Int) {
   get_aggregator_table_instance_data(
     args: {aggregatorinstanceid: $aggregatorinstanceid, workspaceid: $workspaceid, aggregatortableid: $aggregatortableid, p_station_name: $p_station_name, p_node_id:$node_id}
   ) {
@@ -45,6 +38,7 @@ subscription get_aggregator_table_instance_data($workspaceid: Int!, $aggregatori
   workspace: all_workspace_data(where: {workspace_id: {_eq: $workspace_id}}) {
     updated_at
     updated_by
+    any_changes
     updated_by_user{
       email_id
       family_name
@@ -91,4 +85,18 @@ subscription GetWorkspaceEdges($workspace_id: Int!) {
     edges: workspace_jsonb(path: "edges")
   }
 }
-`
+`;
+
+export const TASK_UPGRADE_PROGRESS = gql `subscription TaskUpgradeProgress($workspaceId: Int!) {
+  fn_batch_upgrade_progress(args: {workspaceid: $workspaceId}) {
+    progress
+    workspace_upgrade_id
+  }
+}`;
+
+export const GET_DELETED_SOURCES_TASK = gql `subscription GetDeletedSources($workspace_id: Int!) {
+  deleted_sources: fn_get_deleted_source_node(args: {p_workspace_id: $workspace_id}) {
+    source_node_ids,
+    target_node_id
+  }
+}`;

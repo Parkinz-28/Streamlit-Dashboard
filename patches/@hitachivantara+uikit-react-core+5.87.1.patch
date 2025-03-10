@@ -1,0 +1,13 @@
+diff --git a/node_modules/@hitachivantara/uikit-react-core/dist/esm/BaseInput/BaseInput.js b/node_modules/@hitachivantara/uikit-react-core/dist/esm/BaseInput/BaseInput.js
+index 93990d0..01b3ecd 100644
+--- a/node_modules/@hitachivantara/uikit-react-core/dist/esm/BaseInput/BaseInput.js
++++ b/node_modules/@hitachivantara/uikit-react-core/dist/esm/BaseInput/BaseInput.js
+@@ -73,7 +73,7 @@ const HvBaseInput = forwardRef(function HvBaseInput2(props, ref) {
+     id
+   );
+   return /* @__PURE__ */ jsxs(Fragment, { children: [
+-    /* @__PURE__ */ jsx(Global, { styles: baseInputStyles }),
++    // /* @__PURE__ */ jsx(Global, { styles: baseInputStyles }),
+     /* @__PURE__ */ jsxs(
+       "div",
+       {

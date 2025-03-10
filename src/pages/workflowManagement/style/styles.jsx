@@ -1,84 +1,106 @@
-import { makeStyles } from "@mui/styles";
+import { css } from "@emotion/css";
+import { theme } from "@hitachivantara/uikit-react-core";
 
-const useStyles = makeStyles((theme) => ({
-  mainWrapper: {
+const styles = {
+  mainWrapper: css({
       height: "calc(100vh - 50px)",
       overflow:'hidden'
-  },
-  loaderContainerPostion: {
+  }),
+  loaderContainerPostion: css({
       position: "fixed",
       top: "50%",
       left: "50%",
-  },
-  fabStyle: {
+  }),
+  fabStyle: css({
       float: "right",
       marginRight: "10px",
       marginTop: "15px",
       marginBottom: "5px",
-      background: theme.hv.palette.atmosphere.atmo1,
+      background: theme.colors.atmo1,
       boxShadow: `0px 2px 12px rgba(65, 65, 65, 0.12)`,
-  },
-
-  fabIntegtorStyle: {
+  }),
+  drawerIcon:css({
+    float: "right",
+      marginRight: "10px",
+      marginTop: "15px",
+      marginBottom: "5px",
+      background: theme.colors.atmo1,
+      boxShadow: `0px 2px 12px rgba(65, 65, 65, 0.12)`,
+  }),
+  drawerOnClicked:css({
+    backgroundColor: theme.colors.neutral_20,
+    "&:hover":{
+        background:theme.colors.neutral_20,
+    }
+  }),
+  fabIntegtorStyle: css({
       float: "right",
       marginRight: "50px",
       marginTop: "15px",
       marginBottom: "5px",
-      background: theme.hv.palette.atmosphere.atmo1,
+      background: theme.colors.atmo1,
       boxShadow: `0px 2px 12px rgba(65, 65, 65, 0.12)`,
-  },
+  }),
 
-  flowTxtBtnStyle: {
+  flowTxtBtnStyle: css({
       float: "right",
       marginRight: "10px",
       marginTop: "28px",
       marginBottom: "5px",
       width: "36px",
       height: "36px",
-      background: theme.hv.palette.atmosphere.atmo1,
+      background: theme.colors.atmo1,
       boxShadow: `0px 2px 12px rgba(65, 65, 65, 0.12)`,
-  },
-  gridStyle: {
+  }),
+  gridStyle: css({
       height: "100%",
-  },
-  wrapperStyle: {
+  }),
+  wrapperStyle: css({
       width: "100%",
       display: "flex",
       flexDirection: "row",
       flexGrow: 1,
       userSelect: "none",
       msUserSelect: "none",
-  },
-  flowStyle: {
+  }),
+  flowStyle: css({
       flexGrow: 1,
-      height: "100%",
+      height: "97%",
       width: "100%",
-  },
-  controlPosition: {
+  }),
+  controlPosition: css({
       bottom: 300,
       top: "auto !important",
-  },
-  visible: {
+  }),
+  visible: css({
       height: "100%",
       display: "flex",
       flexDirection: "column",
       "&:focus-visible": {
           outline: "none",
       },
-  },
-  aggregatorOpened: {
+  }),
+  aggregatorOpened: css({
       right: 500,
       position: "absolute",
       height: "calc(100% - 55px)",
-  },
-  variantTestStyle: {
-    "& .HvTypography-normalText": {
+  }),
+  variantTestStyle: css({
+    "& .HvTypography-body": {
       lineHeight: "21px !important"
     },
     "& .HvActionContainer-closeAction":{
       display: "none"
     }
-  },
-}));
+  }),
+  cursorWait: css({
+    "& .react-flow__pane.selection":{
+        cursor: "progress"
+    },
+    "&  .react-flow__node": {
+        cursor: "progress"
+    }
+  }),  
+};
 
-  export default useStyles;
+  export default styles;

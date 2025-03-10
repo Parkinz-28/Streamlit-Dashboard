@@ -17,8 +17,7 @@ import {
   OBJECT,
   ORIGINS,
   BINDING,
-  MMT_TASKID,
-  ERROR_CIRCULAR_CONNECTION
+  ERROR_CIRCULAR_CONNECTION,
 } from "@core/constants";
 import { taskNodeTypes } from "@core/enums";
 import { convertBindingValueToString, getSourceParameterDetails } from "@core/utilities/misc";
@@ -68,7 +67,8 @@ const useDataBinding = (props) => {
   const [selectedTaskId, setSelectedTaskId] = useState(props?.sourceNodeId ? props?.sourceNodeId : "");
   const [isEditBinding, setIsEditBinding] = useState(props?.bindingItemData?.value?.isBinding ? 1 : null);
   const { displayErrorSnackBar } = useSnackBarService();
-  const selectedNodeData = useSelector((state) => state.workspaceStore.canvas.selectedNode?.nodeDetails.data);
+  const selectedNodeData = useSelector((state) => state.workspaceStore.canvas.selectedNode);
+
 
   const getWorkSpaceStoreData = createSelector((state)=> state.workspaceStore.canvas.selectedNode, (selectedNodeData)=> ({
     inputMetaDataDetails: selectedNodeData.InputMetadata,
@@ -100,34 +100,51 @@ const useDataBinding = (props) => {
       }
     );
 
-  const isMMTNode = MMT_TASKID?.includes(taskId);
   let isVectorValidationRequired = isDimensionsAllowed(additional_configuration);
 
   
   const getNodeData = (nodes) => {
-    const selectedData = suggestedVariablesSource.find((sv) => sv?.path === props?.title);
-    const nodesDetails = props?.formulaBinding && suggestedVariables?.includes(props?.title) || selectedData?.path === props?.title ? getFormulaData(nodes) : nodes
-    nodesDetails?.forEach((arr) => {
-      if (
-        (arr.type === TASK.toLowerCase() || arr.node_type === TASK.toLowerCase() ||
-          arr.node_type === taskNodeTypes.integrator) && parseInt(selectedNodeData?.id) !== arr?.node_id
-      ) {
-        suggestions.push({
-          type: arr?.node_type || arr?.type,
-          id: arr?.node_id?.toString() || arr?.id,
-          label: arr?.node_label || arr?.data?.label,
-          taskId: arr?.task_id || arr?.data?.taskId,
-          status: arr?.node_status,
-          station: arr?.station_name || arr?.data?.station,
-          tableId: arr?.table_id,
-          selected: selectedTaskId === arr.node_id,
-          aggregatorInstanceId: arr?.aggregator_instance_id,
-         });
-         
-         setSuggestionList(suggestions);
-         
-       }
-    });
+    if (!nodes) return;
+  
+    const selectedData = suggestedVariablesSource.find(
+      (sv) => sv?.path === props?.title
+    );
+  
+    const isFormulaBinding =
+      props?.formulaBinding &&
+      (suggestedVariables?.includes(props?.title) ||
+      selectedData?.path === props?.title);
+  
+    const nodesDetails = isFormulaBinding ? getFormulaData(nodes) : nodes;
+  
+    const filteredSuggestions = nodesDetails
+      ?.filter((arr) => {
+        const isTaskNode =
+          arr.type === TASK.toLowerCase() ||
+          arr.node_type === TASK.toLowerCase() ||
+          arr.node_type === taskNodeTypes.integrator;
+  
+        const isNotSelectedNode =
+          parseInt(selectedNodeData?.nodeDetails?.data?.id) !== arr?.node_id;
+  
+        return isTaskNode && isNotSelectedNode;
+      })
+      ?.map((arr) => ({
+        type: arr?.node_type || arr?.type,
+        id: arr?.node_id?.toString() || arr?.id,
+        label: arr?.node_label || arr?.data?.label,
+        taskId: arr?.task_id || arr?.data?.taskId,
+        status: arr?.node_status,
+        station: arr?.station_name || arr?.data?.station,
+        tableId: arr?.table_id,
+        selected: selectedTaskId === arr.node_id,
+        aggregatorInstanceId: arr?.aggregator_instance_id,
+        node_icon: arr?.task?.node_icons
+      }));
+  
+    if (filteredSuggestions?.length) {
+      setSuggestionList(filteredSuggestions);
+    }
   };
   /* 
   fillter node for formula Dialog
@@ -142,8 +159,8 @@ const useDataBinding = (props) => {
   };
   // Form validation
   const schema = yup.object().shape({
-    task: yup.string().required(t("TaskMsg")),
-    parameter: yup.string().required(t("ParamMsg")),
+    task: yup.string().required(t("DataBinding.TaskMsg")),
+    parameter: yup.string().required(t("DataBinding.ParamMsg")),
   });
   
   const targetNodeStation = workSpaceSliceInfo?.reactFlowInstance?.getNode(targetNodeId)?.data?.station
@@ -164,7 +181,7 @@ const useDataBinding = (props) => {
     {
       fetchPolicy: 'network-only'
     }).then((res) => {
-      if(res){
+      if(res){     
         getNodeData(res?.data?.fn_get_workspace_binding_sources);
         setIsTaskLoading(false);
       }
@@ -224,7 +241,7 @@ const useDataBinding = (props) => {
           const editParamValue = `${aliasesData?.path
             ?.split(".")
             .pop()} (${sourceVal} ${
-            !(isMMTNode || sourceVal === null) ? aliasesData?.sourceUnit : ""
+            (sourceVal === null) ? "" : aliasesData?.sourceUnit
           })`;
           const operatorValue =
             props?.bindingItemData?.value?.unit_conversion?.operator ||
@@ -254,21 +271,10 @@ const useDataBinding = (props) => {
           setOrigin(origin);
           setParamValue(editParamValue);
           setValue(BIND_PARAM, editParamValue);
-          setValue(t("TargetUnitOperatorValue"), operatorValue);
+          setValue(t("DataBinding.TargetUnitOperatorValue"), operatorValue);
           setIsEditBinding(null);
           setIsTaskLoading(false);
   }
-
-
-  const allNodeIds = suggestionList.map((node) => {
-    return node.id;
-  })
-  const allNodes = useSelector((store) => store.workspaceStore.canvas.workSpace.Nodes);
-  const filteredNodes = allNodes.filter((node) => {
-    if (allNodeIds.includes(node.id)) {
-      return node;
-    }
-  })
 
   const getIntegratorNodeData = (arr, taskValue) => {
       getIntegratorDetails(
@@ -291,10 +297,10 @@ const useDataBinding = (props) => {
         let result = [];
         result = data?.map((d, index) => {
           return {
-            label: `${d.column_source_display_name}.${d?.param_target_display_name?d?.param_target_display_name : d?.param_source_display_name} (${convertBindingValueToString(
+            label: `${d.column_source_display_name}.${d?.param_target_display_name ?? d?.param_source_display_name} (${convertBindingValueToString(
               d.value
             )} ${d?.guiunit ? d?.guiunit : ""})`,
-            value: `${d.column_source_display_name}.${d?.param_target_display_name?d?.param_target_display_name : d?.param_source_display_name} (${
+            value: `${d.column_source_display_name}.${d?.param_target_display_name ?? d?.param_source_display_name} (${
               typeof d.value === OBJECT && !Array.isArray(d.value)
                 ? JSON.stringify(d.value)
                 : convertBindingValueToString(d.value)
@@ -349,7 +355,6 @@ const useDataBinding = (props) => {
                 value_type: props.valueType,
                 option_code: BINDING,
                 target_node_id: parseFloat(targetNodeId),
-                target_node_metadata: inputMetaDataDetails,
                 source_node_ids: "{"+parseFloat(selectedTaskDetails?.id)+"}"
               },
             },
@@ -376,7 +381,7 @@ const useDataBinding = (props) => {
                 }
               }
               if (res?.error?.message === ERROR_CIRCULAR_CONNECTION) {
-                displayErrorSnackBar(t("CircularReferenceDetected"));
+                displayErrorSnackBar(t("SnackBar.CircularReferenceDetected"));
               }
             })
             .catch(() => {
@@ -395,8 +400,9 @@ const useDataBinding = (props) => {
   }, [selectedTaskId, taskValue,!suggestionList.length]);
 
   const setIntegratorParamData = () => {
+    let paramName = output[paramId].param_target_display_name ?? output[paramId].param_source_display_name;
     setPath(output[paramId].cell_key);
-    setSourceName(output[paramId]?.column_source_display_name +"."+ output[paramId].param_target_display_name)
+    setSourceName(output[paramId]?.column_source_display_name +"."+ paramName);
     setValue(BIND_VALUE, output[paramId].value);
     const targetValue = convertBindingValueToString(output[paramId].value);
     const GuiUnit = `${
@@ -499,10 +505,10 @@ const useDataBinding = (props) => {
     if (props?.formulaBinding) {
       props.setIsFormulaBinding(false);
     }
-    props.setOpenDataBindingDialog(false);
-    props.setUnitValue([]);
-    props.setBindingItemData({});
-    props.setSourceNodeName("");
+    props?.setOpenDataBindingDialog(false);
+    props?.setUnitValue([]);
+    props?.setBindingItemData({});
+    props?.setSourceNodeName("");
     props?.setSourceNodeId("");
   };
 
@@ -571,7 +577,6 @@ const useDataBinding = (props) => {
     parseStatus,
     onSubmit,
     control,
-    setValue,
     targetValue,
     sourceTargetUnit,
     taskValue,
@@ -586,14 +591,13 @@ const useDataBinding = (props) => {
     setSourceTargetUnit,
     setSuggestionList,
     targetNodeStation,
-    filteredNodes,
     workSpaceSliceInfo,
     handleTaskDropdownToggle,
     isTaskDropdownOpen,
     isParameterDropdownOpen,
     toggleCheck,
     buttonLoader,
-    isMMTNode
+    selectedNodeData
   };
 };
 export default useDataBinding;

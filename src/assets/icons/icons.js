@@ -1,4 +1,3 @@
-import Logo from "./GridstarLogo.svg";
 import NoStudiesImage from "./noStudies.svg";
 import LoginPageImage from "./GridStarLanding.svg";
 import NoGroupsImage from "./noGroups.png";
@@ -105,6 +104,7 @@ import TseDrawerNodes from "./TseDrawerNodes.svg";
 import RowAddGator from "./RowAddGator.svg";
 import AddColumn from "./AddColumn.svg";
 import AutoBind from "./AutoBind.svg";
+import AutoBindDisabled from "./AutoBindDisabled.svg";
 import UpArrow from "./UpArrow.svg";
 import DownArrow from "./DownArrow.svg";
 import RightArrow from "./RightArrow.svg";
@@ -142,10 +142,52 @@ import Users from "./Users.svg";
 import RejectButtonIcon from "./RejectButtonIcon.svg";
 import ApproveButtonIcon from "./ApproveButtonIcon.svg";
 import Ampersand from "./Ampersand.svg";
+import AmpersandRed from "./AmpersandRed.svg";
 import Play from "./Play.svg";
 import TickIconGreen from "./TickIconGreen.svg";
 import CloseIconRed from "./CloseIconRed.svg";
 import People from "./People.svg";
+import Upgrade from "./Upgrade.svg";
+import Dot from "./Dot.svg";
+import Feedback from "./Feedback.svg";
+import Announce from "./Announce.svg";
+import MergerNodeIcon from "./MergerNodeIcon.svg";
+import NoParameterBlue from "./NoParameterBlue.svg";
+import NoParameterBlack from "./NoParameterBlack.svg";
+import DocBlack from "./DocBlack.svg";
+import CollectorCustom from "./CollectorCustom.svg";
+import CollectorCustomWhite from "./CollectorCustomWhite.svg";
+import CollectorCustomBlue from "./CollectorCustomBlue.svg";
+import MegerCustom from "./MergerCustom.svg";
+import MergerCustomWhite from "./MergerCustomWhite.svg";
+import MergerCustomBlue from "./MergerCustomBlue.svg";
+import MmtV3Icon from "./MmtV3Icon.svg";
+import MmtV3WhiteIcon from "./MmtV3WhiteIcon.svg";
+import MmntV3IconBlue from "./MmntV3BlueIcon.svg";
+import Reset from "./Reset.svg";
+import parameterSmallIcon from "./ParameterSmallIcon.svg";
+import parameterLargeIcon from "./ParameterLargeIcon.svg";
+import MatHatIcon from "./MatHatIcon.svg";
+import MatHatIconWhite from "./MatHatIconWhite.svg";
+import MatHatIconBlue from "./MatHatIconBlue.svg";
+import Welcome from "./envSpecific/welcome/Welcome_.svg";
+import WelcomeDev from "./envSpecific/welcome/Welcome_Dev.svg";
+import WelcomeQA from "./envSpecific/welcome/Welcome_QA.svg";
+import WelcomeAPI from "./envSpecific/welcome/Welcome_API.svg";
+import WelcomeCSAC from "./envSpecific/welcome/Welcome_CSAC.svg" ;
+import WelcomePG from "./envSpecific/welcome/Welcome_PG.svg" ;
+import WelcomePROD from "./envSpecific/welcome/Welcome_Prod.svg" ;
+import WelcomeSIT from "./envSpecific/welcome/Welcome_SIT.svg" ;
+import WelcomeUAT from "./envSpecific/welcome/Welcome_UAT.svg" ;
+import MMnTControlPanelIcon from "./MMnTExecutionPanelIcon.svg" ;
+import MMnTControlPanelDisabledIcon from "./MMnTExecutionPanelDisabledIcon.svg";
+import TimeIcon from "./TimeIcon.svg";
+import NoBorderAggregatorNode from "./NoBorderAggregatorNode.svg";
+import NoBorderAggregatorNodeDisabled from "./NoBorderAggregatorNodeDisabled.svg";
+import NoBorderComputingTask from "./NoBorderComputingTask.svg";
+import Wrench from "./Wrench.svg";
+import Folder from "./Folder.svg"
+import StudyManagementFrontPageIcon from "./StudyManagementFrontPageIcon.svg"
 
 export const ICONS = {
   NOPARAMETERS: NoParameters,
@@ -154,7 +196,6 @@ export const ICONS = {
   COMPUTINGTASK: ComputingTask,
   WORKFLOW: WorkFlow,
   DATAMODEL: DataModel,
-  LOGO: Logo,
   NOSTUDIESIMAGE: NoStudiesImage,
   LOGINPAGEIMAGE: LoginPageImage,
   NOGROUPIMAGE: NoGroupsImage,
@@ -234,6 +275,8 @@ export const ICONS = {
   TEMPLATEICON: NodeType,
   TEMPLATE: Template,
   SAVETEMPLATE: SaveTemplate,
+  UPGRADE: Upgrade,
+  DOT: Dot,
   INFO: Info,
   BLANKTEMPLATE: BlankTemplate,
   OPENSELECTIONAREA: OpenSelectionarea,
@@ -251,10 +294,11 @@ export const ICONS = {
   VECTORMENU: VectorMenu,
   TSEICONBLUE:StudyIconBlue,
   TSEICONWHITE:TSEIconWhite,
-  TSEDRAWERNODES: TseDrawerNodes,
+  TSEICON: TseDrawerNodes,
   ROWADDGATOR: RowAddGator,
-  ADDCOLUMN : AddColumn , 
+  ADDCOLUMN : AddColumn ,
   AUTOBIND: AutoBind,
+  AUTOBINDDISABLED: AutoBindDisabled,
   UPARROW: UpArrow,
   DOWNARROW: DownArrow,
   LINE: Line,
@@ -290,10 +334,50 @@ export const ICONS = {
   TASK_UPGRAD: TaskUpgrads,
   USERS: Users,
   AMPERSAND: Ampersand,
+  AMPERSAND_RED: AmpersandRed,
   PLAY: Play,
   CROSS_ICON: RejectButtonIcon,
   TICK_ICON: ApproveButtonIcon,
   TICK_ICON_NOCIRCLE: TickIconGreen,
   CROSS_ICON_NOCIRCLE: CloseIconRed,
-  PEOPLE_ICON: People
+  PEOPLE_ICON: People,
+  FEEDBACK: Feedback,
+  ANNOUNCE: Announce,
+  MERGER_NODE_ICON: MergerNodeIcon,
+  NO_PARAMETER_BLUE: NoParameterBlue,
+  NO_PARAMETER_BLACK: NoParameterBlack,
+  DOC_BLACK: DocBlack,
+  COLLECTORCUSTOM: CollectorCustom,
+  COLLECTORCUSTOMWHITE: CollectorCustomWhite,
+  COLLECTORCUSTOMBLUE: CollectorCustomBlue,
+  MERGERCUSTOM: MegerCustom,
+  MERGERCUSTOMWHITE: MergerCustomWhite,
+  MERGERCUSTOMBLUE: MergerCustomBlue,
+  MMNTICON: MmtV3Icon,
+  MMNTICONBLUE: MmntV3IconBlue,
+  MMNTICONWHITE: MmtV3WhiteIcon,
+  RESET_TO_DEFUALT: Reset,
+  PARAMETER_SMALL_ICON: parameterSmallIcon,
+  PARAMETER_LARGE_ICON: parameterLargeIcon,
+  MATHATICON: MatHatIcon,
+  MATHATICONWHITE: MatHatIconWhite,
+  MATHATICONBLUE: MatHatIconBlue ,
+  WELCOME: Welcome ,
+  WELCOMEDEV: WelcomeDev,
+  WELCOMEQA: WelcomeQA ,
+  WELCOMEAPI : WelcomeAPI ,
+  WELCOMECSAC : WelcomeCSAC ,
+  WELCOMEPG : WelcomePG  ,
+  WELCOMEPROD : WelcomePROD ,
+  WELCOMESIT : WelcomeSIT ,
+  WELCOMEUAT : WelcomeUAT ,
+  MMnTCONTROL_PANEL_ICON : MMnTControlPanelIcon,
+  MMnTCONTROL_PANEL_DISABLED_ICON : MMnTControlPanelDisabledIcon,
+  TIMEICON: TimeIcon,
+  NOBORDERAGGREGATORNODE: NoBorderAggregatorNode,
+  NOBORDERAGGREGATORNODEDISABLED: NoBorderAggregatorNodeDisabled,
+  NOBORDERCOMPUTINGTASK: NoBorderComputingTask,
+  WRENCH: Wrench,
+  FOLDER: Folder,
+  STUDYMANAGEMENT_FRONTPAGEICON :StudyManagementFrontPageIcon
 };

@@ -1,14 +1,10 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useSelector } from 'react-redux';
-import { useQuery } from "@apollo/client";
-import {
- GET_ALL_STUDIES_IN_PROJECT
-} from "@core/services/dataService/projects/queries";
 import { DISPLAY_PROJECTS_MAX } from "@core/config";
 import ProjectCard from './projectCard/ProjectCard';
-import { IS_EXPANDED } from "@core/constants";
+import { IS_EXPANDED, PROJECTS } from "@core/constants";
 
-const useProjects = ({ isPinnedClicked, setIsPinnedClicked, allProjectsRefetch, assignedToYouProjectsRefetch, searchValue, allAssignedToYouProjectsData, allPinnedProjectsData }) => {
+const useProjects = ({ allProjectsRefetch, assignedToYouProjectsRefetch, searchValue, allAssignedToYouProjectsData, getSortingOptionFromLocalStorage, selectProjectTypeOption }) => {
   const initialExpanded = {
     'expandedPinned': true,
     'expandedAll': true,
@@ -23,23 +19,36 @@ const useProjects = ({ isPinnedClicked, setIsPinnedClicked, allProjectsRefetch, 
   const [assignedToYouProjectsCount, setAssignedToYouProjectsCount] = useState(DISPLAY_PROJECTS_MAX);
   const isBannerDetail = useSelector((appSlice) => appSlice.appPrivileges.isBannerDetail);
   const filterStatus = useSelector((state) => state?.projectDetailsSaveInfo?.filterStatus)
-  
+  const pinnedProjects = useSelector((state) => state?.projectDetailsSaveInfo?.pinnedProjects);
+  const pinnedProjectsList = useMemo(() => Object.values(pinnedProjects), [pinnedProjects])
+
   useEffect(() => {
     setAllProjectsCount(DISPLAY_PROJECTS_MAX);
     setAssignedToYouProjectsCount(DISPLAY_PROJECTS_MAX);
   },[filterStatus, searchValue]);
 
 
-  const sortProjects = (projects_info) => {
-    let sortedInfo = projects_info &&
-    [...projects_info].sort(
-      (a, b) => new Date(b?.project?.updated_at) - new Date(a?.project?.updated_at)
-    );
-    return sortedInfo;
+  const sortProjectsByDate = (projects) => {
+    if (projects) {
+      let sortedInfo = projects.sort(
+        (a, b) => new Date(b?.updated_at) - new Date(a?.updated_at)
+      );
+      return sortedInfo;
+    }
   }
-  let sortedPinedProjects = sortProjects(allPinnedProjectsData?.get_pinned_projects);
-  let assignedToYouSortedProjects = sortProjects(allAssignedToYouProjectsData?.get_assigned_to_you_projects);
 
+  const sortProjectsByName = (projects) => {
+    if (projects) {
+      let sortedInfo = projects.sort(
+          (a, b) => a?.project_name.toLowerCase().localeCompare(b?.project_name.toLowerCase())
+        );
+      return sortedInfo;
+    }
+  }
+
+
+  let sortedPinedProjects = (getSortingOptionFromLocalStorage() === "Recent") ? sortProjectsByDate(pinnedProjectsList) : sortProjectsByName(pinnedProjectsList)
+  let assignedToYouSortedProjects = allAssignedToYouProjectsData?.get_assigned_to_you_projects;
   const fetchMore = () => {
     setAllProjectsCount(prev => prev + DISPLAY_PROJECTS_MAX)
   }
@@ -48,10 +57,8 @@ const useProjects = ({ isPinnedClicked, setIsPinnedClicked, allProjectsRefetch, 
     setAssignedToYouProjectsCount(prev => prev + DISPLAY_PROJECTS_MAX)
   }
 
-  const { data: studiesData } = useQuery(GET_ALL_STUDIES_IN_PROJECT);
-
-  const projectCardDisplay = (projectCardData, index, projectRole = "") => {
-    return <ProjectCard assignedToYouProjectsRefetch={assignedToYouProjectsRefetch} data={projectCardData} isPinnedClicked={isPinnedClicked} setIsPinnedClicked={setIsPinnedClicked} allProjectsRefetch={allProjectsRefetch} studiesData={studiesData} key= {index} projectRole={projectRole}/>
+  const projectCardDisplay = (projectCardData, index, display_section, isParentAccordionExpanded, projectRole = "") => {
+    return <ProjectCard assignedToYouProjectsRefetch={assignedToYouProjectsRefetch} data={projectCardData} allProjectsRefetch={allProjectsRefetch} key= {index} projectRole={projectRole} display_section = {display_section} index ={index} onProjectArchiveOrUnarchive={onProjectArchiveOrUnarchive} isParentAccordionExpanded={isParentAccordionExpanded}/>
   }
 
   const handleExpandChange = (expandedItem) => {
@@ -68,6 +75,18 @@ const useProjects = ({ isPinnedClicked, setIsPinnedClicked, allProjectsRefetch, 
   const checkTheProjectsLength = (projectsLength) => {
     return(projectsLength !== undefined && projectsLength > 0)
   }
+
+  /**
+   * Refetching assignedProject list and allProjects list on project Archive or Unarchive
+   */
+  const onProjectArchiveOrUnarchive = () => {
+    if (selectProjectTypeOption === PROJECTS) {
+      assignedToYouProjectsRefetch()
+      allProjectsRefetch()
+    } else {
+      allProjectsRefetch();
+    }
+  }
   
   return {
     assignedToYouProjectsCount,
@@ -78,7 +97,6 @@ const useProjects = ({ isPinnedClicked, setIsPinnedClicked, allProjectsRefetch, 
     sortedPinedProjects,
     filterStatus,
     expanded,
-    getIsExpandedOptionsFromLocalStorage,
     allProjectsCount,
     fetchMore,
     projectCardDisplay,

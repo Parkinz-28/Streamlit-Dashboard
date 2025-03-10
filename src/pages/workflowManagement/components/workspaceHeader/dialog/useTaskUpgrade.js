@@ -1,42 +1,142 @@
 import { useState } from "react";
-import { setOpenTaskUpgradeDialog } from "../store/taskUpgradeSlice";
 import { useDispatch, useSelector } from "react-redux";
-const useTaskUpgrade = ()=>{
-    const dispatch = useDispatch();
-    
-  const openTaskUpgradeDialog = useSelector((appStore) => appStore.taskUpgradeStore.openTaskUpgradeDialog);
-    const [selectAllTaskChkBox, setSelectAllTaskChkBox] = useState(false)
-    const [tasks, setTasks] = useState([{id: 1, name: "MCT v2.1", time: "52 minutes ago", instances: 23, checked: false},
-        {id: 2, name: "MCT v3.0", time: "Yesterday at 8:33 PM", instances: 23, checked: false},
-        {id: 3, name: "Precalculation v2.1", time: "05/07/2024 3:24 PM", instances: 23, checked: false},
-        {id: 4, name: "AC Cable Data v1.3", time: "16/07/2024 1:24 AM", instances: 23, checked: false},
-        {id: 5, name: "Other Cool Task v2.1", time: "10/01/2022 minutes ago", instances: 23, checked: false},
-    ]);
+import { useMutation, useQuery } from "@apollo/client";
+import { NODE_UPGRADE_DATA } from "@core/services/dataService/workSpace/queries";
+import { NODE_UPGRADE } from "@core/services/dataService/workSpace/mutations";
+import { AGGREGATOR, TASK, TASK_UPGRADE_TYPE } from "@core/constants";
+import useSnackBarService from "@core/utilities/useSnackBarService";
+import { useTranslation } from "react-i18next";
+import { setIsTaskUpgradeInProgress, setBatchUpgradeProgress } from "../../store/workspaceSlice";
 
-    const count = tasks.filter((task)=> task.checked === true)?.length || 0;
+const useTaskUpgrade = (props) => {
+  const dispatch = useDispatch();
+  const workspaceId = useSelector((store) => store.workSpaceSaveInfo?.workSpaceId);
+  const [nodeUpgrade] = useMutation(NODE_UPGRADE,{fetchPolicy:'no-cache'});
+  const [tasks, setTasks] = useState({});
+  const [errorMessage,setErrorMessage] = useState(false);
+  const { displayErrorSnackBar } = useSnackBarService();
+  const { t } = useTranslation();
 
-    const handleCloseTaskUpgrade = ()=>{
-        dispatch(setOpenTaskUpgradeDialog(false));
-    };
+  const totalTaskLength = Object.values(tasks).reduce((acc,val) => {
+    return acc + val?.length;
+  },0);
 
-    const handleUpgradeBtnClick = ()=>{
-    };
+  const checkedItemsCount =  Object.values(tasks).reduce((acc,val) => {
+    return acc + val?.filter(item => item.checked).length;
+  },0);
 
-    const handleSelectAllCheckBoxs = (value)=>{
-        const selectAllCheckBoxs = tasks.map((item)=>{ 
-            return({...item , checked : value})
-         });
-         setTasks(selectAllCheckBoxs); 
+  useQuery(NODE_UPGRADE_DATA,{
+    variables:{
+      workspaceId : workspaceId
+    },
+    fetchPolicy: 'no-cache',
+    onCompleted:(result) => {
+      let data = result?.fn_get_node_upgrades[0];
+      let newData = {};
+      for (let key in data) {
+        if (data[key] !== null && typeof data[key] !== 'string') {
+          newData[key] = data[key]?.map((item) => {
+            let updatedItem = { ...item };
+            updatedItem.checked = false;
+            return updatedItem;
+          });
+        }
+      }
+      setTasks(newData);
     }
-    const handleAllCheck = (event)=>{
-        handleSelectAllCheckBoxs(event.target.checked);
-        setSelectAllTaskChkBox(event.target.checked);
-    };
+  });
 
-    return {
-        count, tasks, handleCloseTaskUpgrade, handleUpgradeBtnClick, handleAllCheck, 
-        selectAllTaskChkBox, setSelectAllTaskChkBox, setTasks, openTaskUpgradeDialog
+  const handleCloseTaskUpgrade = () => {
+    props.setOpenTaskUpgradeDialog(false);
+  };
+
+  const handleUpgradeBtnClick = () => {
+    if (checkedItemsCount === 0) {
+      setErrorMessage(true);
+      return;
     }
+    const payload = [];
+    Object.entries(tasks).forEach(([key,value]) => {
+      if(key === TASK_UPGRADE_TYPE[0] || key === TASK_UPGRADE_TYPE[1]){
+        let checkedValue = value?.filter((item) => item?.checked).map((data) => data.id);
+        checkedValue?.length !== 0 && payload.push({
+          changeType: key === TASK_UPGRADE_TYPE[1] ? TASK_UPGRADE_TYPE[2] : key,
+          nodeType: AGGREGATOR[0],
+          latestIds:checkedValue
+        });
+      }else{
+        let taskCheckedValue = value
+          ?.filter((item) => item?.checked && item.id && item.type === TASK)
+          .map((data) => data.id);
+        let aggCheckedValue = value
+          ?.filter(
+            (item) => item?.checked && item.id && item.type === AGGREGATOR[1]
+          )
+          .map((data) => data.id);
+        if (taskCheckedValue?.length !== 0) {
+          payload.push({
+            changeType: TASK_UPGRADE_TYPE[3],
+            nodeType: TASK,
+            latestIds: taskCheckedValue,
+          });
+        }
+        if (aggCheckedValue?.length !== 0) {
+          payload.push({
+            changeType: TASK_UPGRADE_TYPE[3],
+            nodeType: AGGREGATOR[0],
+            latestIds: aggCheckedValue,
+          });
+        }
+    }
+    });
+    nodeUpgrade({
+      variables:{
+        payload_json: payload,
+        workspaceid: workspaceId
+      }
+    }).then( res => {
+      dispatch(setIsTaskUpgradeInProgress(true));
+      dispatch(setBatchUpgradeProgress(`...`));
+    }).catch((err)=> {
+      if(err){
+        displayErrorSnackBar(t("SnackBar.NodeUpgradesFailed"));
+      }
+    })
+    handleCloseTaskUpgrade();
+  };
+
+  const handleSelectAllCheckBoxs = (value) => {
+    let updatedObj = {...tasks};
+    Object.keys(tasks).forEach((key) => {
+      let updatedValue = updatedObj[key]?.map((item) => ({...item,checked:value}));
+      updatedObj[key] = [...updatedValue];
+    });
+    setTasks(updatedObj);
+  };
+  const handleAllCheck = (event) => {
+    if (event.target.checked && errorMessage) {
+      setErrorMessage(false);
+    }
+    handleSelectAllCheckBoxs(event.target.checked);
+  };
+  const handleCheckBoxClick = (event, task) => {
+    if (event?.target.checked && errorMessage) {
+      setErrorMessage(false);
+    }
+    task.checked = event?.target.checked;
+    setTasks(prevState => ({...prevState}));
+  }
+
+  return {
+    checkedItemsCount,
+    tasks,
+    handleCloseTaskUpgrade,
+    handleUpgradeBtnClick,
+    handleAllCheck,
+    handleCheckBoxClick,
+    totalTaskLength,
+    errorMessage
+  };
 };
 
 export default useTaskUpgrade;

@@ -36,7 +36,7 @@ const usePublishDialog = (props) => {
      * Form Validation schema
     */
     let schemaDetails = {
-        releaseNotes: yup.string().required(t("PublishPreliminaryError")).max(1000, t('releaseNotesError')).min(1, t("releaseNotesError")).trim(),
+        releaseNotes: yup.string().required(t("ControlPanel.PublishPreliminaryError")).max(1000, t('ControlPanel.releaseNotesError')).min(1, t("ControlPanel.releaseNotesError")).trim(),
     };
 
     const schema = yup.object().shape(schemaDetails);
@@ -51,7 +51,7 @@ const usePublishDialog = (props) => {
 
     const onPublishCloseClick = () => {
         if (isDirty === true) {
-            displayDefaultConfirmation({ message: "OnCancelConfimationMessage", onSubmitCallBackFn:() => { onConfirmationClick();} })
+            displayDefaultConfirmation({ message: "Global.OnCancelConfimationMessage", onSubmitCallBackFn:() => { onConfirmationClick();} })
         }
         else {
             props.closeDialog();
@@ -97,7 +97,7 @@ const usePublishDialog = (props) => {
           dispatch(setIsPublished(!workSpaceSliceInfo?.isPublished));
           dispatch(updateIsPublished(data?.is_published));
         }, 1000);
-        displaySuccessSnackBar(t("dataPublished"))
+        displaySuccessSnackBar(t("SnackBar.dataPublished"))
         dispatch(setSelectedDropdownVersion(data?.version_num));
     }
 
@@ -116,7 +116,7 @@ const usePublishDialog = (props) => {
            })
           .catch((error) => {
             setReleaseNote("");
-            displayErrorSnackBar(t("FailedToPublish"));
+            displayErrorSnackBar(t("SnackBar.FailedToPublish"));
             dispatch(setPublishDialog(false));
             props?.setLoader(false);
           });

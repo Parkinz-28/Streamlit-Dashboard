@@ -2,28 +2,27 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 import { HvButton }  from "@hitachivantara/uikit-react-core";
-import { makeStyles } from "@mui/styles";
+import { css } from '@emotion/css';
 
 const MmntArresterButtonComp = ({ id, category, disabled, onClick, startIcon, iconSrc, iconAlt, className, label }) => {
 
-  const useStyles = makeStyles((theme) => ({
-    iconStyle: {
-      width: "40px",
-      height: "50px",
-      marginTop: "50px",
-      marginBottom: "30px",
-    },
-  }));
+  const styles = {
+    iconStyle: css({
+      marginBottom: "17px", 
+      width: "32px",
+      padding: "0px 0px 25px 0px",
+    }),
+  };
 
-  const classes = useStyles();
+  const classes = styles;
 
   return (
     <>
       <img alt={iconAlt} src={iconSrc} className={classes.iconStyle} />
       <HvButton
         id={id}
-        category={category}
-        disabled={disabled}
+        variant={category}
+        disabled={Boolean(disabled)}
         onClick={onClick}
         startIcon={startIcon}
         className={className}

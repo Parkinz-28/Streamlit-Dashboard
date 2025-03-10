@@ -3,55 +3,29 @@ import {
     HvTypography, HvDialogContent
 } from "@hitachivantara/uikit-react-core";
 import { useTranslation } from "react-i18next";
-import { makeStyles } from "@mui/styles";
 import { ICONS } from "@assets/icons/icons";
 import { approvalVisibilityActions } from "@core/enums";
 import PropTypes from "prop-types";
-
-const useStyles = makeStyles((theme) => ({
-    approvalProjectName: {
-        margin: "0px 0px -18px 25px",
-        display: "flex"
-    },
-    approvalResourceName: {
-        marginRight: "5px",
-        lineHeight: "21px"
-    },
-    approvalOldState: {
-        color: `${theme.hv.palette.atmosphere.atmo5}`,
-        textDecoration: "line-through",
-        margin: "1px 5px 0px 0px",
-        padding: "2px 4px 2px 4px",
-        backgroundColor: `${theme.hv.palette.atmosphere.atmo3}`
-    },
-    approvalState: {
-        margin: "1px 0px 0px 5px",
-        padding: "2px 4px 2px 4px",
-        backgroundColor: `${theme.hv.palette.atmosphere.atmo3}`
-    },
-    approvalNextStyle: {
-        width: "9px"
-    }
-}));
+import { styles } from "./styles";
 
 const ApprovalVisibilityHistoryView = (props) => {
-    const styling = useStyles();
+    const styling = styles;
     const { t } = useTranslation();
     const { auditTracingData } = props;
     let auditMessage = "";
 
     switch (auditTracingData.action) {
         case approvalVisibilityActions.VISIBILITY_REQUEST_APPROVED:
-            auditMessage = t("ApproveChangeVisibility");
+            auditMessage = t("Projects.ApproveChangeVisibility");
             break;
         case approvalVisibilityActions.VISIBILITY_REQUEST_REJECTED:
-            auditMessage = t("RejectChangeVisibility");
+            auditMessage = t("Projects.RejectChangeVisibility");
             break;
         case approvalVisibilityActions.VISIBILITY_REQUEST_CANCELLED:
-            auditMessage = t("CancelChangeVisibility");
+            auditMessage = t("Projects.CancelChangeVisibility");
             break;
         case approvalVisibilityActions.VISIBILITY_REQUEST_CREATED:
-            auditMessage = t("RequestedChangeVisibility");
+            auditMessage = t("Projects.RequestedChangeVisibility");
             break;
         default:
             auditMessage = "";

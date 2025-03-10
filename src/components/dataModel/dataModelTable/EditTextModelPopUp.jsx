@@ -1,6 +1,5 @@
 import React from "react";
 import PropTypes from "prop-types";
-import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
 import {
   HvTypography,
@@ -8,10 +7,12 @@ import {
   HvDialogTitle,
   HvDialogContent,
   HvDialogActions,
+  theme,
 } from "@hitachivantara/uikit-react-core";
-
+import { css } from '@emotion/css';
 import { taskExecutionStatus } from "@core/enums";
-import { OUTPUT, COMPLEX, OBJECT, EMPTY_VAL, ARCHIVED } from "@core/constants";
+import { OUTPUT, COMPLEX, OBJECT, EMPTY_VAL, ID } from "@core/constants";
+import { useSearchParams } from 'react-router-dom';
 import { getParsedValues } from "@core/utilities/dataModelUtilities";
 import { updateControlPanelValues } from "@pages/workflowManagement/components/store/workspaceSlice";
 import { useDispatch, useSelector } from "react-redux";
@@ -19,9 +20,10 @@ import { getAliasesData } from "@pages/workflowManagement/components/vectorGener
 import { handleOutputValues } from "@core/utilities/misc";
 import { AccessData, AccessType } from "@core/controlAccessIds";
 import { HvTextAreaWrapper, HvButtonWrapper } from "@core/controls/Wrappers";
+import useCanvasLocked from "@customHooks/useCanvasLocked";
 
-const useStyles = makeStyles((theme) => ({
-  dialogPopUp: {
+const styles = {
+  dialogPopUp: css({
     "& .HvDialog-paper": {
       width: "50%",
     },
@@ -38,39 +40,44 @@ const useStyles = makeStyles((theme) => ({
       },
       "& .HvBaseInput-inputRootMultiline": {
         "& .HvBaseInput-input": {
-          border: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
+          border: `1px solid ${theme.colors.atmo4}`,
           padding: "5px 6px",
         },
       },
     },
-  },
-  dialogAction: {
+  }),
+  dialogAction: css({
     justifyContent: "center",
     padding: "6px",
     "& .HvButton-ghostDisabled": {
-      color: theme.hv.palette.accent.acce1,
+      color: theme.colors.secondary,
       pointerEvents: "none"
     }
-  },
-  editTextAreaStyle: {
-    border: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
+  }),
+  editTextAreaStyle: css({
+    border: `1px solid ${theme.colors.atmo4}`,
     wordBreak: "break-all",
-  },
-  bindingFontStyle: {
+  }),
+  bindingFontStyle: css({
     fontWeight: "bold",
-    color: theme.hv.palette.atmosphere.atmo5,
-  },
-}));
+    color: theme.colors.secondary_60,
+  }),
+  contentStyle: css({
+    paddingTop: "10px !important"
+  })
+};
 const EditTextModelPopUp = (props) => {
-  const styling = useStyles();
+  const styling = styles;
   const { t } = useTranslation();
   const dispatch = useDispatch();
+  const { isCanvasLocked } = useCanvasLocked();
+  const [searchParams] = useSearchParams();
+  const taskInstanceId = searchParams?.get(ID);
+
   const nodeStatus = useSelector(
-    (state) => state.workspaceStore.canvas.selectedNode.nodeStatus
+    (state) => state.workspaceStore.nodeStatusObject?.[taskInstanceId]
   );
 
-  const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
-  const workspaceOutdated = useSelector((store) => store.workSpaceSaveInfo.workspaceOutdated);
   const isReadOnly =
     props?.parameterDetails?.value?.isReadOnly ||
     nodeStatus === taskExecutionStatus.Success ||
@@ -81,8 +88,7 @@ const EditTextModelPopUp = (props) => {
     props.type === OUTPUT ||
     props?.isVectorGenerated ||
     !props.isEnabled ||
-    workspaceOutdated === ARCHIVED ||
-    isViewerRole || props.isProjectArchived;
+    isCanvasLocked;
 
   let aliaseData = null;
   if(props?.initInputKeys?.isBinding){
@@ -113,11 +119,11 @@ const EditTextModelPopUp = (props) => {
         }}
       >
         <HvDialogTitle>
-          <HvTypography variant="highlightText" component="h6">
+          <HvTypography variant="label" component="h6">
             {props?.displayName}
           </HvTypography>
         </HvDialogTitle>
-        <HvDialogContent>
+        <HvDialogContent className={styling.contentStyle}>
           <form
             id="dialog-form"
             onSubmit={(evt) => {
@@ -137,30 +143,30 @@ const EditTextModelPopUp = (props) => {
                   updateKey: "value",
                   keyPath: props?.keyPath + '.value.value',
                   value: formValue,
-                  eventType: evt?.type
+                  eventType: evt?.type,
                 })
               );
             }}
           >
             <HvTextAreaWrapper {...AccessData.editInputPopup}
               accessType={AccessType.readOnly}
-              andAccess={isReadOnly || props.isPublished}
+              andAccess={isReadOnly}
               name="body"
               defaultValue={displayDefaultValue}
               rows={6}
             />
           </form>
         </HvDialogContent>
-        {!props.isPublished && !isReadOnly && props?.valueType !== OBJECT ? (
+        {!isReadOnly && props?.valueType !== OBJECT ? (
           <HvDialogActions className={styling.dialogAction}>
             <HvButtonWrapper {...AccessData.editInputPopup}
-              andAccess={isReadOnly || props.isPublished}
+              andAccess={isReadOnly}
               className={styling.okBtnStyle}
               type="submit"
               form="dialog-form"
-              category="ghost"
+              variant="secondaryGhost"
             >
-              {t("OK")}
+              {t("Buttons.OK")}
             </HvButtonWrapper>
           </HvDialogActions>
         ) : (
@@ -174,11 +180,6 @@ EditTextModelPopUp.propTypes = {
   isEnabled: PropTypes.bool,
   keyPath: PropTypes.string,
   parameterDetails: PropTypes.object,
-  isProjectArchived: PropTypes.bool,
   value: PropTypes.string
-};
-EditTextModelPopUp.defaultProps = {
-  isEnabled: false,
-  keyPath: undefined
 };
 export default React.memo(EditTextModelPopUp);

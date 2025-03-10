@@ -3,39 +3,12 @@ import { useTranslation } from "react-i18next";
 import {
     HvTypography, HvDialogContent, HvTooltip, HvOverflowTooltip
 } from "@hitachivantara/uikit-react-core";
-import { makeStyles } from "@mui/styles";
+import { styles } from './styles';
 import PropTypes from "prop-types";
 
-const useStyles = makeStyles((theme) => ({
-    projectNameStyle: {
-        margin: "0px 0px -18px 25px",
-        display: "flex",
-    },
-    stationNameStyle: {
-        margin: "0px 0px 0px 0px",
-        lineHeight: "21px"
-    },
-    stationContentStyle: {
-        margin: "0px 0px 0px 16px",
-        lineHeight: "21px",
-        wordWrap: "break-word",
-    },
-    stateStyle: {
-        margin: "1px 0px 0px 5px",
-        padding: "2px 4px 2px 4px",
-        backgroundColor: `${theme.hv.palette.atmosphere.atmo3}`
-    },
-    oldTitleStyle: {
-        backgroundColor: `${theme.hv.palette.atmosphere.atmo3}`,
-        padding: "2px 4px 2px 4px",
-        marginLeft: "5px",
-        textOverflow: "ellipsis",
-        maxWidth: "200px"
-    }
-}));
 
 const AddedDeletedMemberHistoryView = (props) => {
-    const styling = useStyles();
+    const styling = styles;
     const { t } = useTranslation();
 
     const renderAddedDeletedHistory = (member) => {
@@ -44,7 +17,7 @@ const AddedDeletedMemberHistoryView = (props) => {
                 {member?.role_desc?.length > 0 ?
                     <HvDialogContent className={styling.projectNameStyle}>
                         <HvTypography className={styling.stationContentStyle}>
-                            {t("RoleDescription")}
+                            {t("Projects.RoleDescription")}
                         </HvTypography>
                         <HvTooltip>
                             {member?.role_desc?.length > 30 ?
@@ -54,7 +27,7 @@ const AddedDeletedMemberHistoryView = (props) => {
                     </HvDialogContent> : ""}
                 <HvDialogContent className={styling.projectNameStyle}>
                     <HvTypography className={styling.stationContentStyle}>
-                        {t("ProjectAccessRole")}
+                        {t("Projects.ProjectAccessRole")}
                     </HvTypography>
                     <HvTypography className={styling.stateStyle}>
                         {member?.project_role}
@@ -71,7 +44,7 @@ const AddedDeletedMemberHistoryView = (props) => {
                     <>
                         <HvDialogContent className={styling.projectNameStyle}>
                             <HvTypography className={styling.stationNameStyle}>
-                                {t("AddedMember")}
+                                {t("Projects.AddedMember")}
                             </HvTypography>
                             <HvTypography className={styling.stateStyle}>
                                 {member?.username}
@@ -81,11 +54,11 @@ const AddedDeletedMemberHistoryView = (props) => {
                     </>
                 )
             })}
-            {props?.auditTracingData?.updated_values?.DeletedMembers?.map((member, index) => {
+            {props?.auditTracingData?.updated_values?.DeletedMembers?.map((member) => {
                 return (
                     <HvDialogContent className={styling.projectNameStyle}>
                         <HvTypography className={styling.stationNameStyle}>
-                            {t("DeletedMember")}
+                            {t("Projects.DeletedMember")}
                         </HvTypography>
                         <HvTypography className={styling.stateStyle}>
                             {member?.username}

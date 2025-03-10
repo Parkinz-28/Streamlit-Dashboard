@@ -11,13 +11,13 @@ import PropTypes from "prop-types";
 
 import useDeleteConfirmationModal from "./useDeleteConfirmationModal";
 import { ICONS } from "@assets/icons/icons";
-import useStyles from "@components/confirmationDialog/styles";
+import styles from "@components/confirmationDialog/styles";
 
 const DeleteConfirmationView = (props) => {
   const { t } = useTranslation();
   const { handleClose, deleteRoomHandler } =
     useDeleteConfirmationModal(props);
-  const classes = useStyles();
+  const classes = styles;
   return (
     <HvDialog
       className={classes.dialogStyle}
@@ -32,25 +32,25 @@ const DeleteConfirmationView = (props) => {
         className={classes.titleStyle}
         customIcon={props.customIcon ? props.customIcon : <img alt="dialog-info" src={ICONS.DELETE}></img>} 
       >
-       {props.headingMessage ? props.headingMessage : t("DeleteHallLabel")}
+       {props.headingMessage ? props.headingMessage : t("DeleteConfirmationView.DeleteHallLabel")}
       </HvDialogTitle>
       <HvDialogContent className={classes.contentStyle}>
-        {props.message ? props.message : t("DeleteHallMsg")}
+        {props.message ? props.message : t("DeleteConfirmationView.DeleteHallMsg")}
       </HvDialogContent>
       <HvDialogActions className={classes.actionStyle}>
         <HvButton
           id="confirmation-dialog-cancel"
           onClick={props.onCancelButtonClick ? props.onCancelButtonClick : handleClose}
-          category="ghost"
+          variant="secondaryGhost"
         >
-          {t("Cancel")}
+          {t("Buttons.Cancel")}
         </HvButton>
         <HvButton
           id="confirmation-dialog-delete"
           onClick={deleteRoomHandler}
-          classes={{ primary: classes.deleteButton }}
+          variant="negative"
         >
-          {t("Delete")}
+          {t("Global.Delete")}
         </HvButton>
       </HvDialogActions>
     </HvDialog>

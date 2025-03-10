@@ -1,30 +1,26 @@
-import React from "react";
+import React, { useMemo } from "react";
 import { Handle } from "reactflow";
-import { makeStyles } from "@mui/styles";
 import PropTypes from "prop-types";
 import { useTranslation } from "react-i18next";
-import { CurrentStep } from "@hitachivantara/uikit-react-icons";
-import Popper from "@mui/material/Popper";
-import { HvTypography } from "@hitachivantara/uikit-react-core";
+import { theme } from "@hitachivantara/uikit-react-core";
 import styled, { keyframes } from "styled-components";
-import { useTheme } from "@mui/styles";
-
+import { ICONS } from "@assets/icons/icons";
 import TaskNodeSvg from "../TaskNodeSvg";
 import { taskExecutionStatus } from "@core/enums";
 import { ROWS } from "@core/constants";
 import useTaskNode from "./useTaskNode";
 import {
-  TASK_STATUS_FAILED,
-  MMT_TASKID,
   NO_TAG,
-  ARCHIVED,
   TASK_STATUS_DUPLICATE,
   TASK_STATUS_METADETA
 } from "@core/constants";
-import { arresterTaskIdExists } from "@core/utilities/arresterTableUtilities";
 import adjustCanvasViewport from "@core/utilities/canvasViewPortAdjust";
 import { useSelector } from "react-redux";
 import { AccessData } from "@core/controlAccessIds";
+import { css } from "@emotion/css";
+import BadgeMessageItem from "../BadgeMessageItem";
+import NodeBadge from "../NodeBadge";
+import useCanvasLocked from "@customHooks/useCanvasLocked";
 
 const SpinnerAnimation = keyframes`
   to {
@@ -34,12 +30,12 @@ const SpinnerAnimation = keyframes`
 
   const Spinner = styled.div`
     position: absolute;
-    width: 45px;
-    height: 45px;
+    width: 42px;
+    height: 42px;
     border-radius: 50%;
-    left: 8px;
+    left: 9px;
     top: 5px;
-    border: 2px solid ${props => props.theme.hv.palette.atmosphere.atmo3};
+    border: 2px solid ${props => props.theme.colors.atmo3};
     animation: ${SpinnerAnimation} 0.8s linear infinite;
     &::after {
       content: "";
@@ -47,7 +43,7 @@ const SpinnerAnimation = keyframes`
       position: absolute;
       left: 0;
       top: 0;
-      background: ${props => props.theme.hv.palette.accent.acce1};
+      background: ${props => props.theme.colors.secondary};
       width: 10px;
       height: 10px;
       transform: translate(-50%, 50%);
@@ -57,12 +53,6 @@ const SpinnerAnimation = keyframes`
 
 const TaskNode = (props) => {
   const {
-    statusData,
-    statusLoading,
-    open,
-    anchorEl,
-    handleClickInfoLeave,
-    handleClickInfoEnter,
     disabled,
     border,
     onDoubleClick,
@@ -78,77 +68,83 @@ const TaskNode = (props) => {
     selectedStudyId,
     taskInstanceId,
     findDuplicateORStationTaggingError,
-    getControlPermission
+    getControlPermission,
   } = useTaskNode(props);
-  
-  const Success = statusData?.task_instance_execution[0]?.execution_status  === taskExecutionStatus.Success;
-  const Fail = statusData?.task_instance_execution[0]?.execution_status === taskExecutionStatus.Failed;
-  const isProjectArchived = useSelector((state) => state.workspaceStore.selectedProject?.projectStatus === ARCHIVED);
-  const isPublished = useSelector((state) => state.workspaceStore.isPublished);
-  const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
-  const workspaceOutdated = useSelector((store) => store.workSpaceSaveInfo.workspaceOutdated);
 
+  const nodeExecutionStatus = useSelector((state) => state.workspaceStore.nodeStatusObject[props.id]);
+  const success = nodeExecutionStatus === taskExecutionStatus.Success;
+  const fail = nodeExecutionStatus === taskExecutionStatus.Failed;
+  const queued = nodeExecutionStatus === taskExecutionStatus.Queued;
+  const nodeStatus = nodeExecutionStatus ?? props?.data?.default_status;
 
-  const useStyles = makeStyles((theme) => ({
-    executedStyle: {
+  const { isCanvasLocked } = useCanvasLocked();
+  const nodeData = useSelector(state => state.workspaceStore.nodeMetaStatus[props.id]);
+  const deletedSourceIds = useSelector(state => state.workspaceStore.nodeDeletedSourcesMap[props.id]);
+
+  const isSourceDeleted = useMemo(() => {
+    return deletedSourceIds !== null && deletedSourceIds?.length > 0;
+  }, [deletedSourceIds]);
+
+  const styles = {
+    executedStyle: css({
       position:"relative",
       width: "60px",
       height:"60px",
       textAlign: "center",
-      backgroundColor: `${theme.hv.palette.accent.acce2}`,
+      backgroundColor: theme.colors.primary,
       borderRadius: "10%",
       "&:hover": {
-        backgroundColor: `${theme.hv.palette.shadow.shad2}`,
+        backgroundColor: theme.colors.primary_80,
       },
       "& $labelWrapper": {
         marginTop: "4px",
       },
-    },
-    notExecutedStyle: {
+    }),
+    notExecutedStyle: css({
       position:"relative",
       width: "60px",
       height:"60px",
       textAlign: "center",
-      backgroundColor: `${theme.hv.palette.atmosphere.atom6}`,
-      borderRadius: "10%",
+      backgroundColor: theme.colors.atmo1,
+      borderRadius: "6px",
       "&:hover": {
-        backgroundColor: `${theme.hv.palette.atmosphere.atmo4}`,
+        backgroundColor: theme.colors.atmo4,
       },
       "& $labelWrapper": {
         marginTop: "4px",
       },
-    },
-    uninitializedStyle: {
+    }),
+    uninitializedStyle: css({
       position:"relative",
       width: "60px",
       height:"60px",
       fontSize: "6px",
       textAlign: "center",
       borderRadius: "10%",
-      border: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
+      border: `1px solid ${theme.colors.atmo4}`,
       "&:hover": {
-        backgroundColor: `${theme.hv.palette.atmosphere.atmo4}`,
+        backgroundColor: theme.colors.atmo4,
       },
       "& $labelWrapper": {
         marginTop: "4px",
       },
-    },
-    iconWrapper: {
-      width: "29px",
+    }),
+    iconWrapper: css({
+      width: "62px",
       position:"relative",
-      top:"16px"
-    },
-    rightHandleWrapper: {
+      padding: "6px"
+    }),
+    rightHandleWrapper: css({
       width: "10px",
       height: "10px",
       right: "-7px",
-    },
-    leftHandleWrapper: {
+    }),
+    leftHandleWrapper: css({
       width: "7px",
       height: "14px",
       borderRadius: "inherit",
-    },
-    labelWrapper: {
+    }),
+    labelWrapper: css({
       position: "absolute",
       width: "200%",
       top: "62px",
@@ -163,71 +159,71 @@ const TaskNode = (props) => {
       lineHeight: "16px",
       fontFamily: "unset",
       overflow: "hidden",
-    },
-    selectedNotExecutedNode: {
+    }),
+    selectedNotExecutedNode: css({
       boxShadow: `rgba(0, 0, 0, 0.16) 0px 1px 4px, rgb(65, 65, 65,0.5) 0px 0px 0px 5px`,
       "& $labelWrapper": {
         marginTop: "4px",
       },
-    },
-    selectedExecutedNode: {
+    }),
+    selectedExecutedNode: css({
       boxShadow: `rgba(0, 0, 0, 0.16) 0px 1px 4px, rgb(32, 100, 180,0.5) 0px 0px 0px 5px`,
       "& $labelWrapper": {
         marginTop: "4px",
       },
-    },
-    selectedExecutedMinMaxNode: {
+    }),
+    selectedExecutedMinMaxNode: css({
       boxShadow: `rgba(0, 0, 0, 0.16) 0px 1px 4px, rgb(65, 65, 65,0.5) 0px 0px 0px 5px`,
       "& $labelWrapper": {
         marginTop: "4px",
       },
-    },
-    calculatingNode: {
-      backgroundColor: `${theme.hv.palette.atmosphere.atom6}`,
+    }),
+    calculatingNode: css({
+      backgroundColor: theme.colors.atmo1,
       boxShadow: `rgba(0, 0, 0, 0.16) 0px 1px 4px, rgb(32, 100, 180,0.5) 0px 0px 0px 5px`,
       "& $labelWrapper": {
         marginTop: "4px",
       },
       "&:hover": {
-        backgroundColor: `${theme.hv.palette.atmosphere.atmo4}`,
+        backgroundColor: theme.colors.atmo4,
       },
-    },
-    successfulNode: {
-      backgroundColor: `${theme.hv.palette.accent.acce2}`,
-    },
-    inputBorder: {
-      border: `1px solid${theme.hv.palette.atmosphere.atmo5}`,
-    },
-    borderNone: {
+    }),
+    successfulNode: css({
+      backgroundColor: theme.colors.primary,
+    }),
+    inputBorder: css({
+      border: `1px solid ${theme.colors.secondary_60}`,
+    }),
+    borderNone: css({
       border: "none",
-    },
-    statusIcon: {
+    }),
+    statusIcon: css({
       position: "absolute",
       right: "-15px",
       top: "-15px",
       "& .color0": {
-        fill: theme.hv.palette.accent.acce3,
+        fill: theme.colors.brand,
       },
-    },
-    popperStyle: {
+    }),
+    popperStyle: css({
       boxShadow: "0 2px 12px rgb(65 65 65 / 12%)",
       borderRadius: 4,
       maxWidth: 250,
-      backgroundColor: theme.hv.palette.atmosphere.atmo1,
-    },
-    taskErrorTitle: {
+      backgroundColor: theme.colors.atmo1,
+    }),
+    taskErrorTitle: css({
       padding: 15,
-      borderBottom: `2px solid ${theme.hv.palette.atmosphere.atmo4}`,
-    },
-    taskErrorMsg: {
+      borderBottom: `2px solid ${theme.colors.atmo4}`,
+    }),
+    taskErrorMsg: css({
       padding: 15,
-    },
-    taskNodeDuplicateErrorMsg: {
+    }),
+    taskNodeDuplicateErrorMsg: css({
       maxWidth: "170px",
       height: "22px",
       padding: "4px",
       gap: "4px",
-      backgroundColor: theme.hv.palette.semantic.sema9,
+      backgroundColor: theme.colors.negative_20,
       top: '343px',
       left : '1021px',
       color: "#000000",
@@ -236,179 +232,179 @@ const TaskNode = (props) => {
       size: 10,
       lineHeight: '14px',
       letterSpacing: "0.36px",
-    },
-    nodeWrapper: {
+    }),
+    nodeWrapper: css({
       position: "relative",
-    },
+    }),
 
-    commonTagStyle:{
+    commonTagStyle:css({
       top:"42px",
       position:"absolute",
-      borderRadius:"2px",
+      borderRadius:"4px",
       minWidth:"16px",
       height:"16px",
       textAlign:"center",
       fontSize:"10px",
       left:"2px",
       color: `${
-        Success || Fail
-          ? theme.hv.palette.atmosphere.atom1
-          : theme.hv.palette.accent.acce1
+        success || fail
+          ? theme.colors.atmo1
+          : theme.colors.secondary
       }`,
       backgroundColor: `${
-        Success || Fail
+        success || fail
           ? "rgba(252,252,252,0.2)"
           : "rgba(62,62,62,0.1)"
       }`,
       alignContent:'center'
-    },
-  
-    normalTag:{
+    }),
+    commonTagText:css({
+      top:"-2.5px",
+      position:"absolute",
+      minWidth:"16px",
+      left:"0px",
+    }),
+    TimeIconStyle:css({
       top:"40px",
-    },
-    hiddenTag: {
+      position:"absolute",
+      right:"0px"
+    }),
+    normalTag:css({
+      top:"40px",
+    }),
+    hiddenTag: css({
       visibility:"hidden"
-    },
-    invalidNode:{
-      border: `2px solid ${theme.hv.palette.semantic.sema4}`,
-      lineHeight: "12px"
-    }
-  }));
- 
+    }),
+    invalidNode:css({
+      border: `2px solid ${theme.colors.negative}`,
+      lineHeight: "17px"
+    })
+  };
+
   const { t } = useTranslation();
-  const theme = useTheme();
   const workSpaceSliceInfo = useSelector(
     (workspaceManagementSlice) => workspaceManagementSlice?.workSpaceSaveInfo?.reactFlowInstance
   );
-
-  const classes = useStyles();
+  const classes = styles;
   let reactFlowInstance = workSpaceSliceInfo;
   let className = "";
-  
   switch (true) {
-    case MMT_TASKID?.includes(props?.data?.taskId) &&
-      statusData?.task_instance_execution[0]?.execution_status ===
-        taskExecutionStatus.New:
-      className = `${classes.notExecutedStyle} ${
-        props?.data?.id === taskInstanceId ? classes.selectedNotExecutedNode : ""
-      }`;
+    case nodeStatus === taskExecutionStatus.Uninitialized:
+      className = `${classes.uninitializedStyle} ${props?.data?.id === taskInstanceId ? classes.selectedExecutedMinMaxNode : ""
+        } ${classes.nodeWrapper}`;
       break;
-    case MMT_TASKID?.includes(props?.data?.taskId) &&
-      (statusData?.task_instance_execution[0]?.execution_status ===
-        taskExecutionStatus.Uninitialized ||
-        props?.data?.current_status === taskExecutionStatus.Uninitialized):
-      className = `${classes.uninitializedStyle}  ${
-        props?.data?.id === taskInstanceId ? classes.selectedExecutedMinMaxNode : ""
-      } ${classes.nodeWrapper}`;
+    case nodeStatus === taskExecutionStatus.Draft:
+      className = `${classes.notExecutedStyle} ${props?.data?.id === taskInstanceId ? classes.selectedNotExecutedNode : ""
+        }`;
       break;
-    case MMT_TASKID?.includes(props?.data?.taskId) &&
-      statusData?.task_instance_execution[0]?.execution_status === undefined &&
-      props?.data?.current_status === undefined:
-      className = `${classes.uninitializedStyle} ${
-        props?.data?.id === taskInstanceId ? classes.selectedExecutedMinMaxNode : ""
-      } ${classes.nodeWrapper}`;
+    case nodeStatus === taskExecutionStatus.Calculating:
+      className = `${classes.notExecutedStyle} ${classes.calculatingNode}`;
       break;
-    case statusData?.task_instance_execution[0]?.execution_status ===
-      taskExecutionStatus.Draft &&
-      arresterTaskIdExists(props?.data?.study_resource_group_id):
-      className = `${classes.notExecutedStyle} ${
-        props?.data?.id === taskInstanceId ? classes.selectedNotExecutedNode : ""
-      }`;
-      break;
-    case statusData?.task_instance_execution[0]?.execution_status ===
-      taskExecutionStatus.Calculating:
-      className = `${classes.executedStyle} ${classes.calculatingNode}`;
-      break;
-    case statusData?.task_instance_execution[0]?.execution_status ===
-      taskExecutionStatus.Success ||
-      statusData?.task_instance_execution[0]?.execution_status ===
-        taskExecutionStatus.Failed:
-      className = `${classes.executedStyle} ${classes.successfulNode} ${
-        props?.data?.id === taskInstanceId ? classes.selectedExecutedNode : ""
-      } `;
+    case nodeStatus === taskExecutionStatus.Success ||
+      nodeStatus === taskExecutionStatus.Failed:
+      className = `${classes.executedStyle} ${classes.successfulNode} ${props?.data?.id === taskInstanceId ? classes.selectedExecutedNode : ""
+        } `;
       break;
     default:
-      className = `${classes.notExecutedStyle} ${
-        props?.data?.id === taskInstanceId ? classes.selectedNotExecutedNode : ""
-      }`;
+      className = `${classes.notExecutedStyle} ${props?.data?.id === taskInstanceId ? classes.selectedNotExecutedNode : ""
+        }`;
   }
-  
-  const invalidMetadata = statusData?.task_instance_execution[0]?.invalid?.length > 0 && 
-  findDuplicateORStationTaggingError(statusData?.task_instance_execution[0]?.invalid, TASK_STATUS_METADETA);
 
-  const invalidDuplicateData =  (statusData?.task_instance_execution[0]?.invalid?.length > 0 && findDuplicateORStationTaggingError(statusData?.task_instance_execution[0]?.invalid, TASK_STATUS_DUPLICATE));
+  const invalidMetadata = nodeData?.invalid?.length > 0 &&
+  findDuplicateORStationTaggingError(nodeData?.invalid, TASK_STATUS_METADETA);
+
+  const invalidDuplicateData =  (nodeData?.invalid?.length > 0 && findDuplicateORStationTaggingError(nodeData?.invalid, TASK_STATUS_DUPLICATE));
+
+  const badgeDisplay = () => {
+    const overallData = [];
+    let badgeColor = "";
+    if (nodeData?.isRecalculationNeeded && !queued) {
+      badgeColor = theme.colors.warning_120;
+      overallData.unshift({
+        headingColor: theme.colors.warning_120,
+        heading: t("Global.NewDataAvailable"),
+        text: t("TaskNode.NewDataAvailableForNode"),
+      });
+    }
+    if (invalidDuplicateData) {
+      badgeColor = theme.colors.brand;
+      overallData.unshift({
+        headingColor: "",
+        heading: "",
+        text: t("TaskNode.DuplicateNodeErrorMsg"),
+        backgroundColor: theme.colors.negative_20,
+      });
+    }
+
+    // this will display the red dot on top of node if we node status is failed
+    if (nodeStatus === taskExecutionStatus.Failed) {
+      badgeColor = theme.colors.brand;
+      overallData.unshift({
+        headingColor: theme.colors.brand,
+        heading: t("TaskNode.TaskErrorTitle"),
+        text: t("TaskNode.TaskErrorMessage"),
+      });
+    }
+    //It is generic so it will be display for all node if node came under this scenerio.
+    if (isSourceDeleted) {
+      badgeColor = theme.colors.brand;
+      overallData.unshift({
+        headingColor: theme.colors.brand,
+        heading: t("ControlPanel.SourceNotFound"),
+        text: t("ControlPanel.SourceNotFoundText"),
+      });
+    };
+
+    return (
+      <>
+        {overallData?.length ? (
+          <NodeBadge badgeColor={badgeColor}>
+            {overallData.map((data) => (
+              <BadgeMessageItem
+                key={data?.text}
+                headingColor={data?.headingColor}
+                heading={data?.heading}
+                text={data?.text}
+                backgroundClr={data?.backgroundColor ?? ""}
+              />
+            ))}
+          </NodeBadge>
+        ) : null}
+      </>
+    );
+  };
 
   return (
-    
+
       <div
         className={className}
         onContextMenu={(e) => e.preventDefault()}
       >
       <div className={`${classes.commonTagStyle} ${(props?.data?.station===undefined || props?.data?.station === NO_TAG) ? classes.hiddenTag : "" } ${ invalidMetadata ? classes.invalidNode : "" }`}>
-        {props?.data?.station && props?.data?.station}
+       <span className={classes.commonTagText}>
+        {props?.data?.station}
+      </span> 
       </div>
-        {!statusLoading &&
-          statusData &&
-          statusData?.task_instance_execution?.length > 0 &&
-          (statusData?.task_instance_execution[0]?.execution_status ===
-            TASK_STATUS_FAILED || invalidDuplicateData
-          ) && (
-            <CurrentStep
-              className={classes.statusIcon}
-              onMouseLeave={handleClickInfoLeave}
-              onMouseOver={handleClickInfoEnter}
-            />
+      {nodeStatus === taskExecutionStatus.Queued &&
+        <div >
+          <img className={classes.TimeIconStyle} alt="time-icon" src={ICONS.TIMEICON} />
+        </div>
+      }
+        {nodeStatus && (
+            badgeDisplay()
           )}
-        <Popper
-          open={open}
-          anchorEl={anchorEl}
-          placement="bottom-start"
-          className={classes.popperStyle}
-          modifiers={[
-            {
-              name: "flip",
-              enabled: true,
-              options: {
-                altBoundary: false,
-                rootBoundary: "viewport",
-                padding: 8,
-              },
-            },
-          ]}
-        >
-        {
-          statusData?.task_instance_execution[0]?.execution_status ===
-          TASK_STATUS_FAILED &&
-          <>
-            <HvTypography
-              variant="selectedNavText"
-              className={classes.taskErrorTitle}
-            >
-              {t("TaskErrorTitle")}
-            </HvTypography>
-            <HvTypography variant="normalText" className={classes.taskErrorMsg}>
-              {t("TaskErrorMessage")}
-            </HvTypography>
-          </>
-        }
-        {
-            invalidDuplicateData &&
-            <HvTypography variant="normalText" className={classes.taskNodeDuplicateErrorMsg}>
-              {t("DuplicateNodeErrorMsg")}
-            </HvTypography>
-        }
-        </Popper>
-        {statusData?.task_instance_execution[0]?.execution_status ===
+        {nodeStatus ===
           taskExecutionStatus.Calculating && <Spinner theme={theme}/>}
         <TaskNodeSvg
           className={classes.iconWrapper}
-          taskState={statusData?.task_instance_execution[0]?.execution_status}
+          taskState={nodeStatus}
           size={
-            statusData?.task_instance_execution[0]?.execution_status ===
+            nodeStatus ===
             taskExecutionStatus.Calculating
-              ? 20
-              : 30
+              ? 50
+              : 60
           }
+          nodeIcon={props?.data?.node_icons}
           taskId ={props?.data?.taskId}
           selectedStudyId ={selectedStudyId}
         />
@@ -422,7 +418,7 @@ const TaskNode = (props) => {
           position="right"
           onClick={(e) => e.stopPropagation()}
         />
-        <textarea 
+        <textarea
           className={`${classes.labelWrapper} ${border ? classes.inputBorder : classes.borderNone}`}
           value={text}
           onContextMenu={(event) => {
@@ -432,14 +428,14 @@ const TaskNode = (props) => {
               setCheckRightClick(false);
             }
           }}
-          placeholder={t("EnterLabel")}
+          placeholder={t("Placeholders.EnterLabel")}
           onClick={(e) => onClickEvnt(e)}
           onChange={(e) => {
             setText(e.target.value.replace(/['"]/g, ""));
             adjustCanvasViewport(textareaRef, reactFlowInstance)
           }}
           readOnly={disabled}
-          onDoubleClick={() => isProjectArchived || isPublished || !getControlPermission(AccessData.editInputPopup.accessId) || isViewerRole || workspaceOutdated === ARCHIVED ? null : onDoubleClick()}
+          onDoubleClick={() => !getControlPermission(AccessData.editInputPopup.accessId) || isCanvasLocked ? null : onDoubleClick()}
           onKeyDown={(e) => handleKeyDown(e)}
           maxLength="49"
           onBlur={(e) => {
@@ -465,6 +461,7 @@ const TaskNode = (props) => {
 
 TaskNode.propTypes = {
   data: PropTypes.object,
+  id: PropTypes.number
 };
 
 export default React.memo(TaskNode);

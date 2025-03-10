@@ -3,13 +3,11 @@ import { useMemo } from "react";
 import { useSearchParams } from 'react-router-dom';
 import { closeProjectHistoryDialog, setOpenTaskHistoryView, setOpenProjectHistory, setOpenCanvasHistoryView } from "@components/HistoryDialog/store/projectHistorySlice";
 import { ID, EXPAND } from "@core/constants";
-
 const useHistoryDialog = () => {
     const dispatch = useDispatch();
     const [searchParams, setSearchParams] = useSearchParams();
     const taskInstanceId = searchParams?.get(ID);
     const expandParamLabel = searchParams?.get(EXPAND);
-
     const getHistoryData = useSelector((state) => state.projectHistoryStore);
 
     const {
@@ -21,7 +19,6 @@ const useHistoryDialog = () => {
         auditLastSeen,
         openTaskHistoryView,
         taskData,
-        taskResponse,
         taskInitialData,
         taskLastSeen,
         taskComponentName,
@@ -41,7 +38,6 @@ const useHistoryDialog = () => {
             auditLastSeen: getHistoryData.auditLastSeen,
             openTaskHistoryView: getHistoryData.openTaskHistoryView,
             taskData: getHistoryData.taskData,
-            taskResponse: getHistoryData.taskResponse,
             taskInitialData: getHistoryData.taskInitialData,
             taskLastSeen: getHistoryData.taskLastSeen,
             taskComponentName: getHistoryData.taskComponentName,
@@ -55,8 +51,8 @@ const useHistoryDialog = () => {
     }, [getHistoryData])
 
     const nullUndefinedCheck = (firstParam, secondParam, thirdParam) => {
-        return !firstParam && secondParam  !== undefined && thirdParam !== null
-    }
+        return !firstParam && secondParam !== undefined && thirdParam !== null;
+    };
 
     const closeHistoryViewDialog = () => {
         if (openTaskHistoryView) {
@@ -69,7 +65,7 @@ const useHistoryDialog = () => {
             setSearchParams({});
         }
         dispatch(closeProjectHistoryDialog(false));
-    }
+    };
 
     return {
         isOpenProjectHistoryDialog,
@@ -80,7 +76,6 @@ const useHistoryDialog = () => {
         auditLastSeen,
         openTaskHistoryView,
         taskData,
-        taskResponse,
         taskInitialData,
         taskLastSeen,
         taskComponentName,
@@ -91,8 +86,8 @@ const useHistoryDialog = () => {
         canvasLastSeen,
         historyTitle,
         closeHistoryViewDialog,
-        nullUndefinedCheck,
+        nullUndefinedCheck
     };
-}
+};
 
 export default useHistoryDialog;

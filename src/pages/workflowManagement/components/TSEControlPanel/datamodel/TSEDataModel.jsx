@@ -1,39 +1,48 @@
 
-import React, { useState } from "react";
+import React, { useState,useMemo} from "react";
 import PropTypes from "prop-types";
 import { useDispatch, useSelector } from "react-redux";
-import { HvGrid, HvTypography } from "@hitachivantara/uikit-react-core";
-import { Down } from "@hitachivantara/uikit-react-icons";
-import useStyles from "./groupstyles";
+import { HvGrid, HvEmptyState, HvLoading, HvOverflowTooltip} from "@hitachivantara/uikit-react-core";
+import styles from "./groupstyles";
 
 import { Accordion, AccordionDetails, AccordionSummary } from "@mui/material";
-import { Add, Delete } from "@hitachivantara/uikit-react-icons";
+import { Add, Delete,Info ,Down} from "@hitachivantara/uikit-react-icons";
 import Parameter from "@components/dataModel/dataModelTable/Parameter";
 import {
   addGroup, deleteGroup, addRule, removeRule
 } from "@pages/workflowManagement/components/store/workspaceSlice";
+import { useSearchParams } from "react-router-dom";
 import { getValueByPath } from "@pages/workflowManagement/components/store/store.utils";
-import { MODEL_KEYS, EMPTY_VALUE, OBJECT, DEFAULT_VALUE, TSEMODEL_KEYS, ARCHIVED, MARK_SUCCESS } from "@core/constants";
+import { MODEL_KEYS, EMPTY_VALUE, OBJECT, DEFAULT_VALUE, TSEMODEL_KEYS, MARK_SUCCESS, ID} from "@core/constants";
 import DeleteConfirmatioView from "@components/appBar/component/DeleteConfirmationModal/DeleteConfirmatioView";
 import { HvButtonWrapper } from "@core/controls/Wrappers";
 import { AccessData, AccessType } from "@core/controlAccessIds";
+import { applySearchOnGroups } from "@core/utilities/searchDataModelUtilities";
+import { useTranslation } from "react-i18next";
+import useCanvasLocked from "@customHooks/useCanvasLocked";
 
-function TSEDataModel() {
-  const styling = useStyles();
+function TSEDataModel(props) {
+  const { searchText } = props;
+  const { t } = useTranslation();
+  const styling = styles;
   const dispatch = useDispatch();
   const InputGroups = useSelector((state) => state.workspaceStore.canvas.selectedNode?.Input?.Input_jsonb);
-
-  const isPublished = useSelector((state) => state.workspaceStore.isPublished);
-  const workspaceOutdated = useSelector((store) => store.workSpaceSaveInfo.workspaceOutdated);
-  const isProjectArchived = useSelector((state) => state.workspaceStore.selectedProject?.projectStatus === ARCHIVED);
-  const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
+  const { isCanvasLocked } = useCanvasLocked();
+  const [searchParams] = useSearchParams();
+  const taskInstanceId = searchParams?.get(ID);
+  
   const nodeStatus = useSelector(
-    (state) => state.workspaceStore.canvas.selectedNode.nodeStatus
+    (state) => state.workspaceStore.nodeStatusObject?.[taskInstanceId]
   );
+
   const [deleteGroupData, setDeleteGroupData] = useState({index:-1,keyPath:'',reorderGroups:false});
   const [openDeleteConfirmationModal, setOpenDeleteConfirmationModal] = useState(false);
+
   const makeInActive = nodeStatus === MARK_SUCCESS;
-  const makeHide = (isPublished || workspaceOutdated === ARCHIVED || isProjectArchived || isViewerRole || isProjectArchived) ;
+
+  const filteredGroups = useMemo(() => {
+    return applySearchOnGroups(InputGroups,searchText)
+  }, [InputGroups, props.searchText]);
 
   const getAllSubGroups = (parentObject) => {
     return Object.values(JSON.parse(JSON.stringify(parentObject))).filter((item) => item.type === MODEL_KEYS.Group);
@@ -181,9 +190,16 @@ function TSEDataModel() {
                 <HvGrid container spacing={0}>
                   <HvGrid item md={12} lg={12} xl={12}>
                     <div className={styling.accordionHeaderStyle}>
-                      <HvTypography>{group.displayName}</HvTypography>
+                     <HvOverflowTooltip
+                       tooltipsProps={{
+                          classes:{
+                             tooltip:styling.tooltipMaxHeight,
+                          }
+                        }}
+                        data={group.displayName} 
+                     />
                       <div id="actions" className={styling.accordionActionsStyle}>
-                        {canAddGroup && !makeHide &&
+                        {canAddGroup && !isCanvasLocked &&
                           <HvButtonWrapper {...AccessData.inputPanelAccess}
                             andAccess={!group.actions.add.isEnabled || makeInActive}
                             accessType={AccessType.visibility}
@@ -195,12 +211,13 @@ function TSEDataModel() {
                             {group.actions.add.label}
                           </HvButtonWrapper>
                         }
-                        {canDeleteGroup && groups.length > 1 && !makeHide &&
+                        {canDeleteGroup && groups.length > 1 && !isCanvasLocked &&
                           <HvButtonWrapper {...AccessData.inputPanelAccess}
+                            icon
                             andAccess={makeInActive}
-                            id="delete-group-btn"
-                            endIcon={<Delete semantic="sema4" />}
-                            variant="secondaryGhost"
+                            id={`${keyPath}-delete-group-btn`}
+                            endIcon={<Delete color="negative" />}
+                            variant="negativeGhost"
                             onClick={(evt) =>deleteSubGroup(evt,group.order,keyPath, group?.actions?.delete.reorder_groups)}
                           ></HvButtonWrapper>
                         }
@@ -222,7 +239,9 @@ function TSEDataModel() {
 
   return (
     <>
-      {getAccordion(EMPTY_VALUE, InputGroups, -10)}
+      {Object.keys(filteredGroups)?.length > 0 && getAccordion(EMPTY_VALUE, filteredGroups, -10)}
+      {Object.keys(filteredGroups)?.length === 0 && InputGroups && props.searchText && <HvEmptyState className={styling.searchtext} message={t("ControlPanel.SearchEmptyMessage",{ searchText:props.searchText })} icon={<Info />}/>}
+      {Object.keys(filteredGroups)?.length === 0 && !InputGroups && <HvLoading className={styling.loading} /> }
       {openDeleteConfirmationModal && (
         <DeleteConfirmatioView
           openDeleteConfirmationModal={openDeleteConfirmationModal}
@@ -236,9 +255,7 @@ function TSEDataModel() {
 
 TSEDataModel.propTypes = {
   aggregatorPanel: PropTypes.bool,
-};
-TSEDataModel.defaultProps = {
-  aggregatorPanel: false,
+  searchText: PropTypes.string,
 };
 
 export default React.memo(TSEDataModel);

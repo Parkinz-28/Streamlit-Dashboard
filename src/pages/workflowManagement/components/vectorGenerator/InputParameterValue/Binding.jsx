@@ -1,46 +1,45 @@
 import React from "react";
 import PropTypes from "prop-types";
-import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
 import {
   HvButton,
-  HvTooltip,
-  HvTypography,
+  theme,
 } from "@hitachivantara/uikit-react-core";
 
-import { FLOAT } from "@core/constants";
+import { FLOAT, COMPLEX } from "@core/constants";
 import { ICONS } from "@assets/icons/icons";
 import DataBindingView from "@components/dataModel/dataBinding/DataBindingView";
 import useBinding from "./useBinding";
 import EditDataBindingPopup from "@components/dataModel/dataBinding/EditDataBindingPopup";
-import {replaceNulltoItalic} from "@core/utilities/dataModelUtilities";
+import { css } from "@emotion/css";
+import BoundIcon from "@components/boundIcon/BoundIcon";
 
-const useStyles = makeStyles((theme) => ({
-  bindingStyle: {
+const styles = {
+  bindedBackgroundStyle: css({
     textDecoration: "none",
-    backgroundColor: theme.hv.palette.semantic.sema7,
-  },
-  bindingIconStyles: {
+    backgroundColor: theme.colors.neutral_20,
+  }),
+  bindingIconStyles:css({
     minWidth: 30,
-    alignItems: "center",
-    display: "flex",
-    justifyContent: "center",
-    backgroundColor: theme.hv.palette.semantic.sema7,
-    textDecoration: "none",
     height: "32px",
-  },
-  publishedStyle:{
+    marginRight: "-2px",
+    marginLeft: "-4px",
+  }),
+  publishedStyle:css({
     minWidth: 30,
     height: 32,
+    marginLeft: "-6px",
+    marginRight: "3px",
     "& .HvButton-startIcon": {
       marginLeft: 0,
-    },
-  }
-}));
+      minWidth: 30,
+    }
+  }),
+};
 
 const Binding = (props) => {
   const { t } = useTranslation();
-  const classes = useStyles();
+  const classes = styles;
   const hasBinding = props.hasBinding;
   const parameterValue = props.parameterValue;
   const inputMetaData = props.inputMetaData;
@@ -65,57 +64,47 @@ const Binding = (props) => {
     handleBindingRightClick,
     onEditBindingHandler,
     onDeleteBindingHandler,
-    boundedVectorValue,
     displayErrorToast,
-    availableNodesForBinding,
     displayEdit,
-    isViewerRole,
     label,
-    taskId,
     sourceNodeId,
     setSourceNodeId
   } = useBinding(props);
-  const isEditable = !props.executionStatusFlag && !props.isProjectArchived &&  !props.isPublished && !isViewerRole;
+  const isEditable = !props.executionStatusFlag && !props.isCanvasLocked;
   return (
     <>
       {hasBinding ? (
-        <HvTooltip
-          className={`${classes.bindingStyle} `}
-          title={
-            <HvTypography dangerouslySetInnerHTML={{__html: (replaceNulltoItalic(boundedVectorValue(parameterValue)))}}/>
-          }
+        <HvButton
+          icon
+          data-automation-tag={"binded-ampersand"}
+          variant="primaryGhost"
+          className={`${classes.bindingIconStyles} ${classes.bindedBackgroundStyle}`}
+          onClick={(e) => {
+            handleBindNavigation(e, parameterValue, index);
+          }}
+          onContextMenu={(event) => {
+            if (!props.executionStatusFlag && !props.isCanvasLocked) {
+              handleBindingRightClick(
+                event,
+                parameterName,
+                index,
+                parameterValue
+              );
+            }
+          }}
         >
-          <HvTypography
-            id="binded-ampersand"
-            variant="link"
-            className={classes.bindingIconStyles}
-            onClick={(e) => {
-              handleBindNavigation(e, parameterValue, index);
-            }}
-            onContextMenu={(event) => {
-              if (!isViewerRole && !props.executionStatusFlag && !props.isProjectArchived) {
-                handleBindingRightClick(
-                  event,
-                  parameterName,
-                  index,
-                  parameterValue
-                );
-              }
-            }}
-          >
-            <img alt="binded-value" src={ICONS.AMPERSAND} />
-          </HvTypography>
-        </HvTooltip>
+          <BoundIcon value={parameterValue} inputMetadata={inputMetaData} />
+        </HvButton>
       ) : (
        <HvButton
           id="ampersand-btn"
-          category="ghost"
-          startIcon={!isEditable ?"":<img alt="" src={ICONS.BIND} />}
+          variant="secondaryGhost"
+          startIcon={!isEditable ?"":<img alt="ampersand-btn" src={ICONS.BIND} />}
           onClick={(evt) => {
-            if (paramterType == FLOAT) {
+            if (paramterType == FLOAT || paramterType == COMPLEX) {
               onDataBindingIconClick(evt, parameterName, index);
             } else {
-              displayErrorToast(t("NotSupportedDataBinding"))
+              displayErrorToast(t("SnackBar.NotSupportedDataBinding"))
             }
           }}
           className={isEditable ? classes.publishedStyle: classes.bindingIconStyles}
@@ -126,23 +115,20 @@ const Binding = (props) => {
         <DataBindingView
           sourceNodeId={sourceNodeId}
           setSourceNodeId={setSourceNodeId}
-          isVectorBinding={true}
           setOpenDataBindingDialog={setDataBindingPopup}
           openDataBindingDialog={dataBindingPopup}
           title={selectedParameterName}
           unitValue={unitValue}
           sourceNodeName={sourceNodeName}
           setSourceNodeName={setSourceNodeName}
-          dataBindingNodes={availableNodesForBinding}
           setUnitValue={setUnitValue}
           bindingItemData={bindingItemData}
           setBindingItemData={setBindingItemData}
           boundDataCallBack={boundDataCallBack}
           aliasesData={inputMetaData}
           taskLabel={label}
-          targetTaskId={taskId}
           isVector={true}
-          valueType={FLOAT}
+          valueType={paramterType}
         />
       )}
       <EditDataBindingPopup
@@ -157,11 +143,7 @@ const Binding = (props) => {
 };
 Binding.propTypes = {
   executionStatusFlag: PropTypes.bool,
-  isProjectArchived: PropTypes.bool,
+  isCanvasLocked: PropTypes.bool,
 };
 
-Binding.defaultProps = {
-  executionStatusFlag: false,
-  isProjectArchived: false,
-};
 export default React.memo(Binding);

@@ -2,19 +2,19 @@ import React from "react";
 import { HvDropdown, HvTypography } from "@hitachivantara/uikit-react-core";
 import { AccessType } from "@core/controlAccessIds";
 import useControlPermissionService from "./useControlPermissionService";
-import { makeStyles } from "@mui/styles";
 import PropTypes from "prop-types";
+import { css } from "@emotion/css";
 
-const useStyles = makeStyles((theme) => ({
-    viewOnly: {
+const styles = {
+    viewOnly: css({
         display: "flex",
         flexDirection: "column",
         gap: 11
-    }
-}))
+    })
+};
 
 const HvDropdownLabelWrapper = (inputprops) => {
-    const styling = useStyles();
+    const styling = styles;
     const { accessId, accessType, andAccess, orAccess } = inputprops;
 
     const { getControlPermission } = useControlPermissionService()
@@ -38,7 +38,7 @@ const HvDropdownLabelWrapper = (inputprops) => {
             }
             const value = inputprops?.selectedValue || ''
             return (<div className={styling.viewOnly}>
-                <HvTypography variant="highlightText">{inputprops.label}</HvTypography>
+                <HvTypography variant="label">{inputprops.label}</HvTypography>
                 <HvTypography> {value} </HvTypography>
             </div>)
         }

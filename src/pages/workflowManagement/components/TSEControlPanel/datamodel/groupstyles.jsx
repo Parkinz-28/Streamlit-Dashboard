@@ -1,28 +1,30 @@
-import { makeStyles } from "@mui/styles";
+import { css } from "@emotion/css";
+import { theme } from "@hitachivantara/uikit-react-core";
 
-const useStyles = makeStyles((theme) => ({
-  accordionHeaderStyle: {
+const styles = {
+  accordionHeaderStyle: css({
     display: "flex",
     justifyContent: "space-between",
-    alignItems: "center"
-  },
-  accordionActionsStyle: {
+    alignItems: "center",
+  }),
+  accordionActionsStyle: css({
     display: "flex",
-  },
-  accordionHeader: {
+  }),
+  accordionHeader: css({
     margin: "0 !important",
-  },
-  accordionRoot: {
+  }),
+  accordionRoot: css({
     borderLeft: 0,
-  },
-  accordionContainer: {
+  }),
+  accordionContainer: css({
+    overflow: "hidden",
     width: "100%",
     maxHeight: "32px",
     minHeight: "32px !important",
     margin: "0",
-    backgroundColor: theme.hv.palette.atmosphere.atmo2,
+    backgroundColor: theme.colors.atmo2,
     flexDirection: "row-reverse",
-    border: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
+    border: `1px solid ${theme.colors.atmo4}`,
     "&:hover": {
       "& $rightBase": {
         visibility: "visible",
@@ -34,13 +36,27 @@ const useStyles = makeStyles((theme) => ({
     "& .MuiAccordionSummary-content": {
       marginLeft: theme.spacing(1),
       display: "flow-root",
+      overflow: "hidden"
     },
-  },
-  dataAccordionTable: {
+  }),
+  dataAccordionTable: css({
     padding: "0",
-    borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
-    borderRight: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
-  },
-}));
+    borderLeft: `1px solid ${theme.colors.atmo4}`,
+    borderRight: `1px solid ${theme.colors.atmo4}`,
+  }),
+  loading: css({
+    height: "100%"
+  }),
+  searchtext: css({
+    alignItems:"flex-start",
+    paddingTop:"10px"
+  }),
+  tooltipMaxHeight: css({
+    maxHeight: "200px",
+    "& .HvOverflowTooltip-tooltipData" :{
+       overflowY: "auto !important"
+    }
+  }),
+};
 
-export default useStyles
+export default styles
