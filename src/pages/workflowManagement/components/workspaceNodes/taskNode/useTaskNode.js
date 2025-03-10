@@ -16,6 +16,7 @@ const useTaskNode = (props) => {
   const [initialText, setInitialText] = useState("");
   const [border, showBorder] = useState(false);
   const [text, setText] = useState(props?.data?.label);
+  const [currentNodeId,setCurrentNodeId]= useState("");
   const [checkRightClick, setCheckRightClick] = useState(false);
   const { t } = useTranslation();
   const textareaRef = useRef(null);
@@ -56,10 +57,14 @@ const useTaskNode = (props) => {
     let filteredTaskNodes = getInitalNodes?.filter(
       (node) => node.type !== NODE_TEXT
     );
-    let isDuplicate = filteredTaskNodes?.filter(
-      (node) =>
-        node?.data?.label?.trim().toLowerCase() === trimmedText.trim().toLowerCase()
-    );
+    let isDuplicate = filteredTaskNodes?.filter((node) => {
+      if (node?.data?.id===currentNodeId) {
+        return ; // Exclude self node to prevent duplication when clicking the same node
+      } else { 
+        return node?.data?.label?.trim().toLowerCase() === trimmedText.trim().toLowerCase();
+      }
+    });
+
     //if duplicate text found revert value to initial value
     if (isDuplicate.length > 0) {
       if (initialText.trim().toLowerCase() !== trimmedText.trim().toLowerCase()) {
@@ -110,8 +115,9 @@ const useTaskNode = (props) => {
     setCheckRightClick(false);
   };
 
-  const onClickEvnt = (e) => {
+  const onClickEvnt = (e,id) => {
     e.stopPropagation();
+    setCurrentNodeId(id);  // Set the current node ID on click
     if (props?.data?.setOpenContext) {
       props?.data?.setOpenContext(false);
     }
@@ -165,7 +171,7 @@ const useTaskNode = (props) => {
     textareaRef,
     selectedStudyId,
     taskInstanceId,
-    getControlPermission,
+    getControlPermission
   };
 };
 
