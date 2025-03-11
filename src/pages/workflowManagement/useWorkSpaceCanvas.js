@@ -1394,6 +1394,7 @@ const useWorkSpaceCanvas = () => {
         //for deleting text nodes
         if (item.id === 3) {
             deleteNodes(textNodeId);
+            setShowPaneContext(false);
         }
         //for deleteing task nodes
         if (item.id === 6) {
