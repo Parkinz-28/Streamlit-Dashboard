@@ -53,9 +53,9 @@ const useTaskNode = (props) => {
 
     let isIntegratorDuplicateNode = false;
     let getInitalNodes = workSpaceSliceInfo?.reactFlowInstance?.getNodes();
-    let filteredTaskNodes = getInitalNodes?.filter(
-      (node) => node.type !== NODE_TEXT && node?.data?.id!==props?.data?.id
-    );
+    let filteredTaskNodes = getInitalNodes?.filter((node) => {
+        return  node.type !== NODE_TEXT && node?.data?.id !== props?.data?.id;
+    });
     let isDuplicate = filteredTaskNodes?.filter((node) => {
         return node?.data?.label?.trim().toLowerCase() === trimmedText.trim().toLowerCase();
     });
@@ -110,7 +110,7 @@ const useTaskNode = (props) => {
     setCheckRightClick(false);
   };
 
-  const onClickEvnt = (e,id) => {
+  const onClickEvnt = (e) => {
     e.stopPropagation();
     if (props?.data?.setOpenContext) {
       props?.data?.setOpenContext(false);
