@@ -626,45 +626,6 @@ const useWorkSpaceCanvas = () => {
         studyShortName
     ]);
 
-    useEffect(() => {
-        let selectedNodeData =
-            reactFlowInstance
-                ?.getNodes()
-                ?.find(
-                    (e) =>
-                    parseInt(e?.data?.id) ===
-                    parseInt(taskInstanceId)
-                ) ||
-            currentWorkspace?.workspace_jsonb?.nodes?.find(
-                (e) => parseInt(e?.data?.id) === parseInt(taskInstanceId)
-            );
-
-        if (
-            selectedNodeData === undefined &&
-            currentWorkspace?.workspace_jsonb?.nodes?.length > 0 &&
-            taskInstanceId
-        ) {
-            hideAndResetCPData()
-        }
-        if (
-            selectedNodeData != undefined &&
-            (currentWorkspace?.workspace_jsonb?.nodes?.length > 0 || reactFlowInstance?.getNodes()?.length > 0)
-        ) {
-            if(taskInstanceId){
-                handleOpenPanel();
-                reactFlowInstance?.setViewport({
-                    x: -selectedNodeData.position.x + window.innerWidth / 2,
-                    y: -selectedNodeData.position.y + window.innerHeight / 5,
-                    zoom: 1,
-                });
-            }
-            dispatch(setSelectedNodeDetails(selectedNodeData));
-            handleNodeSelection(selectedNodeData);
-        }
-    }, [
-        currentWorkspace,
-        taskInstanceId
-    ]);
 
     useEffect(() => {
         if (reactFlowInstance && currentWorkspace.workspace_jsonb) {
@@ -713,6 +674,46 @@ const useWorkSpaceCanvas = () => {
     }, [currentWorkspace.workspace_jsonb, reactFlowInstance ]);
 
     useEffect(() => {
+        let selectedNodeData =
+            reactFlowInstance
+                ?.getNodes()
+                ?.find(
+                    (e) =>
+                    parseInt(e?.data?.id) ===
+                    parseInt(taskInstanceId)
+                ) ||
+            currentWorkspace?.workspace_jsonb?.nodes?.find(
+                (e) => parseInt(e?.data?.id) === parseInt(taskInstanceId)
+            );
+
+        if (
+            selectedNodeData === undefined &&
+            currentWorkspace?.workspace_jsonb?.nodes?.length > 0 &&
+            taskInstanceId
+        ) {
+            hideAndResetCPData()
+        }
+        if (
+            selectedNodeData != undefined &&
+            (currentWorkspace?.workspace_jsonb?.nodes?.length > 0 || reactFlowInstance?.getNodes()?.length > 0)
+        ) {
+            if(taskInstanceId){
+                handleOpenPanel();
+                reactFlowInstance?.setViewport({
+                    x: -selectedNodeData.position.x + window.innerWidth / 2,
+                    y: -selectedNodeData.position.y + window.innerHeight / 5,
+                    zoom: 1,
+                });
+            }
+            dispatch(setSelectedNodeDetails(selectedNodeData));
+            handleNodeSelection(selectedNodeData);
+        }
+    }, [
+        currentWorkspace, reactFlowInstance,
+        taskInstanceId
+    ]);
+    
+    useEffect(() => {
         if (textNodeId) {
             setNodes((nds) =>
                 nds.map((node) => {
@@ -734,7 +735,7 @@ const useWorkSpaceCanvas = () => {
             );
         }
     }, [nodeText, textNodeId, fontSize, setNodes]);
-
+    
 
     //useEffect for TASK nodes when task nodes text or id changes
     useEffect(() => {
@@ -768,7 +769,8 @@ const useWorkSpaceCanvas = () => {
             sessionStorage.setItem(SELECTED_VERSION, NO_STORAGE_VERSION);
         }
     }, []);
-
+    
+  
     const onPaneClick = useCallback((event) => {
       removeAllSelection();
 
