@@ -239,6 +239,7 @@ const styles = {
       border: "none",
       borderLeft: `1px solid ${theme.colors.atmo4}`,
       height: "31px",
+      width:"177px"
     },
   }),
   dropDownWithIcon: css({
