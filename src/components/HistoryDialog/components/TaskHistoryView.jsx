@@ -117,15 +117,18 @@ const TaskHistoryView = (props) => {
         const renderAggregatorMessage = isWorkSpaceOrDuplicate ? t("TaskHistory.AggregatorInclude") : t("TaskHistory.GatorTaskCreated");
         return (   
             <div className={styling. TaskHistorySectionStyle}>
-                <div className={styling. taskHistoryContainerStyle}>
+                <div className={ isUserDisplay && styling.taskHistoryContainerStyle}>
                 <HvTypography className={styling.TaskHistoryToolStyle} variant="vizTextDisabled">
                     <img alt="" src={nodeAddedIcon} />
                 </HvTypography>
                 {
-                    !isUserDisplay && renderUserName(task)
+                   !isUserDisplay && renderUserName(task)
                 }
-                <HvDialogContent className={isUserDisplay ? styling. TaskHistoryTaskNameNoUser : styling. TaskHistoryTaskName}>
-                    <HvTypography className={styling.taskCreated}>
+                {
+                   !isUserDisplay && renderTaskDate(task)
+                }        
+                <HvDialogContent className={ isUserDisplay ? styling.TaskHistoryTaskNameNoUser : styling.TaskHistoryTaskName}>
+                    <HvTypography className={ isUserDisplay ? styling.newTaskCreated : styling.taskCreated }>
                         {taskComponentName !== AGGREGATOR[1] ? isTaskInclude : renderAggregatorMessage}
                     </HvTypography>
                     { task?.metadata?.from === COPY_PASTE_NODE && 
@@ -134,10 +137,12 @@ const TaskHistoryView = (props) => {
                         </HvTypography> 
                     }
                 </HvDialogContent>
-                <HvTypography className={isUserDisplay ? styling.timeStyleNoUser : styling.timeStyle} variant="vizTextDisabled">
-                    <TimeAgo className={`${styling.timeStamp} ${isUserDisplay && styling.timeNoUser}`} timestamp={taskDate} id="time-date" />
-                </HvTypography>
-                </div>
+                { isUserDisplay &&
+                    <HvTypography className={ styling.timeStyleNoUser } variant="vizTextDisabled">
+                        <TimeAgo className={styling.timeStamp} timestamp={taskDate} id="time-date" />
+                    </HvTypography> 
+                }
+                 </div>
             </div>
         );
     };

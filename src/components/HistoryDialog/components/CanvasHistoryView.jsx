@@ -94,14 +94,14 @@ const CanvasHistoryView = (props) => {
     const renderWorkSpaceCreated = (canvas) => {
         const isDuplicateProject = canvas?.metadata?.from === DUPLICATEPROJECT;
         return (
-            <div className={styling.createdStyle}>
+            <div className={isDuplicateProject ? styling.taskHistoryContainerStyle : styling.createdStyle}>
                 <HvTypography className={isDuplicateProject ? styling.toolStyleNoUser : styling.toolStyle} variant="vizTextDisabled">
                     <img alt="" src={ICONS.VERSIONFILE} />
                 </HvTypography>
                 {!isDuplicateProject &&
                     renderUserName(canvas, "creator-name")
                 }
-                {renderCanvasDate(canvas, "created-time")}
+                { !isDuplicateProject && renderCanvasDate(canvas, "created-time")}
                 {canvas?.metadata?.from === COPYVERSION ?
                     <HvDialogContent className={styling.taskName}>
                         <HvTypography className={styling.taskCreated}>
@@ -111,6 +111,7 @@ const CanvasHistoryView = (props) => {
                     </HvDialogContent> :
                     duplicateProject(canvas, isDuplicateProject)
                 }
+                { isDuplicateProject && renderCanvasDate(canvas, "created-time")}
                 {canvas?.note !== "" && canvas?.note !== null &&
                     <HvDialogContent className={styling.noteContentStyle}>
                         <HvTypography className={styling.taskCreated}>
@@ -273,7 +274,7 @@ const CanvasHistoryView = (props) => {
                 <HvDialogContent indentContent className={styling.contentStyle}>
                     {canvasData?.filter(canvas => canvasLastSeen < canvas?.audit_id)?.map((canvas) => renderRespectiveTask(canvas))}
                     {canvasData?.filter(canvas => canvasLastSeen < canvas?.audit_id).length > 0 && (
-                        <img alt="" id="canvas-sinceLastActive" src={ICONS.LASTSEEN}></img>
+                        <img alt="" id="canvas-sinceLastActive" className={styling.lastSeenStyle}src={ICONS.LASTSEEN}></img>
                     )}
                     {canvasData?.filter(canvas => canvasLastSeen >= canvas?.audit_id)?.map((canvas) => renderRespectiveTask(canvas))}
                 </HvDialogContent>}
