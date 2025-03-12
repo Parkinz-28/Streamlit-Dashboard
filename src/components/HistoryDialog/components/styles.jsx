@@ -101,7 +101,7 @@ export const styles = {
     margin: "24px 0px -5px 0px",
   }),
   lastSeenStyle: css({
-    margin: "0px 0px 10px 0px",
+    margin: "0 auto 10px auto",
   }),
   borderStyle: css({
     display: "flex",
@@ -137,6 +137,10 @@ export const styles = {
   }),
   taskCreated: css({
     margin: "0px 5px 0px 28px",
+    display: "flex",
+  }),
+  newTaskCreated: css({
+    margin: "0px 5px 0px 0px",
     display: "flex",
   }),
   taskCreatedNoUser: css({
@@ -294,6 +298,7 @@ export const styles = {
   taskHistoryContainerStyle: css({
     display: "flex",
     alignItems: "center",
+    marginTop:"10px"
   }),
   TaskHistoryTaskNameNoUser: css({
     display: "flex",

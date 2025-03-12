@@ -128,7 +128,7 @@ const TaskHistoryView = (props) => {
                    !isUserDisplay && renderTaskDate(task)
                 }        
                 <HvDialogContent className={ isUserDisplay ? styling.TaskHistoryTaskNameNoUser : styling.TaskHistoryTaskName}>
-                    <HvTypography className={styling.taskCreated}>
+                    <HvTypography className={ isUserDisplay ? styling.newTaskCreated : styling.taskCreated }>
                         {taskComponentName !== AGGREGATOR[1] ? isTaskInclude : renderAggregatorMessage}
                     </HvTypography>
                     { task?.metadata?.from === COPY_PASTE_NODE && 
@@ -137,11 +137,11 @@ const TaskHistoryView = (props) => {
                         </HvTypography> 
                     }
                 </HvDialogContent>
-                { isUserDisplay && 
+                { isUserDisplay &&
                     <HvTypography className={ styling.timeStyleNoUser } variant="vizTextDisabled">
-                        <TimeAgo className={ styling.timeStamp } timestamp={taskDate} id="time-date" />
+                        <TimeAgo className={styling.timeStamp} timestamp={taskDate} id="time-date" />
                     </HvTypography> 
-                } 
+                }
                  </div>
             </div>
         );
