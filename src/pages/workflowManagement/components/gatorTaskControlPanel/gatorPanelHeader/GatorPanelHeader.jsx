@@ -382,7 +382,7 @@ function GatorPanelHeader({
       label: t("ControlPanel.TaskHistoryLabel"),
       id: "TaskHistoryLabelBtn",
       name: TASK_HISTORY,
-      icon: <img alt="" src={ICONS.HISTORY}></img>,
+      icon: <div><img alt="" src={ICONS.HISTORY}></img></div>,
     },
   ];
 
