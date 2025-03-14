@@ -281,27 +281,35 @@ const useWorkSpaceCanvas = () => {
       },
       onData: (res) => {
         let progress = res.data.data.fn_batch_upgrade_progress[0].progress;
-        const { cancelled, queued, success, total_count, in_progress } =
-          progress;
-
-        if (cancelled > 0 && isTaskUpgradeInProgress) {
-          displayErrorSnackBar(t("SnackBar.NodeUpgradesCancelled"));
-          dispatch(setIsTaskUpgradeInProgress(false));
-          getWorkspaceDetailsApi();
-        } else if (queued > 0 || in_progress > 0) {
-          dispatch(setIsTaskUpgradeInProgress(true));
-          dispatch(setBatchUpgradeProgress(`${success ?? 0}/${total_count}`));
-        } else if ((success === total_count) && isTaskUpgradeInProgress) {
-              dispatch(setBatchUpgradeProgress(""));
-            displaySuccessSnackBar(t("WorkSpace.NodeUpgradeSuccessfull"));
-            dispatch(setIsTaskUpgradeInProgress(false));
-            getWorkspaceDetailsApi();
+        const { cancelled, queued, success, total_count, in_progress, failed } = progress;
+        
+        if (queued > 0 || in_progress > 0) {
+            dispatch(setIsTaskUpgradeInProgress(true));
+            dispatch(setBatchUpgradeProgress(`${success ?? 0}/${total_count}`));
+        }
+        if (isTaskUpgradeInProgress) {
+            if (cancelled > 0) {
+                resetTaskUpgradeStatus();
+                displayErrorSnackBar(t("SnackBar.NodeUpgradesCancelled"));
+            } else if (failed && queued === null) {
+                resetTaskUpgradeStatus();
+                displaySuccessSnackBar(t("WorkSpace.NodeUpgradePartiallySuccessful"));
+            } else if (success === total_count) {
+                resetTaskUpgradeStatus();
+                displaySuccessSnackBar(t("WorkSpace.NodeUpgradeSuccessfull"));
+            }
         }
       },
     });
     const historyParamId = searchParams?.get(HISTORY);
     const expandParamLabel = searchParams?.get(EXPAND);
     const taskInstanceId = searchParams?.get(ID);
+
+    function resetTaskUpgradeStatus(){
+        dispatch(setBatchUpgradeProgress(""));
+        dispatch(setIsTaskUpgradeInProgress(false));
+        getWorkspaceDetailsApi();
+    }
 
     const hideAndResetCPData = () => {
         setSearchParams({});
