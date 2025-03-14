@@ -155,7 +155,7 @@ export const styles = {
   taskNameNoUser: css({
     display: "flex",
     flexWrap: "wrap",
-    margin: "-15px 0px 0px 0px",
+    margin: "-15px 0px -30px 0px",
   }),
   taskAttempt: css({
     padding: "1px 4px 1px 4px",
