@@ -12,8 +12,6 @@ pool:
   demands: env
 
 parameters:
-
-#adding comment accordingly
 - name: Deploymentype
   displayName: Deploymentype
   default: Standard
@@ -331,7 +329,7 @@ stages:
                          display: 'Deploy WebApp'
                          configuration: '$(Pipeline.Workspace)/s/KubernetesManifest/webapp.yaml'  
               
-        - ${{ elseif and(ne('${{ parameters.Deploymentype }}', 'Standard'),notIn(variables['build.sourceBranch'], 'refs/heads/main','ref/heads/release')) }}:
+        - ${{ elseif and(ne('${{ parameters.Deploymentype }}', 'Standard'),notIn(variables['build.sourceBranch'], 'refs/heads/dev','refs/heads/main','ref/heads/release')) }}:
           - job: Build
             displayName: "${{ parameters.EnvName }}-Build"
             workspace:
