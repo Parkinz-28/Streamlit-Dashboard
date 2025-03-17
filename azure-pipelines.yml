@@ -221,6 +221,10 @@ stages:
       displayName: "Build & Deploy Hitachi ${{ parameters.EnvName }}"
       condition: and(in('${{ parameters.Deploymentype }}','Hitachi','Standard'),notIn('${{ parameters.EnvName }}','dev','api','pg'),in(variables['build.sourceBranch'],'refs/heads/main','refs/heads/release','refs/heads/dev'))
       jobs:
+        - job: NonDependentJob
+          displayName: "NonDependentJob"
+          steps: 
+            - script: echo "This job always runs in the DeployHitachi stage"
         - ${{ if and(eq(variables['build.sourceBranch'],'refs/heads/release'),ne('${{ parameters.Deploymentype }}','Standard')) }}:
           - job: Build
             displayName: "Build-test"
