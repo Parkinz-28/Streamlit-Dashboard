@@ -73,8 +73,8 @@ const styles = {
     marginTop: "20px"
   }),
   contentStyle: css({
-    minHeight: 450,
-    maxHeight: 500,
+    minHeight: 272,
+    maxHeight:"calc(90vh - 200px)",
     padding: "0px 16px 0px 16px",
   }),
   contentStyleNoParam: css({
@@ -102,7 +102,6 @@ const styles = {
     padding: "0px 16px 16px 16px"
   }),
   parameterButtonCenteredContainer: css({
-    height: "250px",
     textAlign: "center",
     marginTop: "50px",
     marginBottom: "70px",

@@ -258,7 +258,9 @@ const getValidatableObj = (selectedNode, parameterKey, propertyKey) => {
   const inputParameterObject = inputValues?.[parameterKey];
   let validatableObj = { ...parameterObj[propertyKey], value: inputParameterObject[propertyKey], isBinding: inputParameterObject.isBinding, isFormulaGenerated: inputParameterObject.isFormulaGenerated }
   if (validatableObj?.isBinding && propertyKey === VALUE) {
-    validatableObj.value = resolve(inputParameterObject?.value);
+    // Check if the value is a string type of "null". If it is, return null; otherwise, return resolvedValue.
+    const resolvedValue = resolve(inputParameterObject?.value);
+    validatableObj.value = resolvedValue == EMPTY_VAL ? null : resolvedValue;
   }
   if (validatableObj?.isFormulaGenerated && propertyKey === VALUE) {
     const parsedValue = parseFloat(selectedNode?.InputMetadata?.formulas[parameterKey]?.value);

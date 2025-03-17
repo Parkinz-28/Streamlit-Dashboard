@@ -379,11 +379,11 @@ const ExportToCSV = (props) => {
           </HvWarningText>
         ) : null}
         {getInputAccordion()}
-        {!(additionalConfigurationDetails?.isOutputPanelHidden) ? (
+        {!(additionalConfigurationDetails?.ExcludeOutputParamsForExport) ? (
           <HvTypography variant="xxsTitle" className={styling.outputParamLabel}>
             {t("Export.OutputParameterLabel")}
           </HvTypography>) : null}
-        {!(additionalConfigurationDetails?.isOutputPanelHidden) && getOutputAccordion()}
+        {!(additionalConfigurationDetails?.ExcludeOutputParamsForExport) && getOutputAccordion()}
       </HvDialogContent>
 
       <HvDialogActions className={styling.dialogAction}>

@@ -79,6 +79,7 @@ export const styles = {
   }),
   timeStyleNoUser: css({
     display: "flex",
+    margin: "0px 20px 0px 0px",
   }),
   toolStyle: css({
     display: "flex",
@@ -100,7 +101,7 @@ export const styles = {
     margin: "24px 0px -5px 0px",
   }),
   lastSeenStyle: css({
-    margin: "0px 0px 10px 0px",
+    margin: "0 auto 10px auto",
   }),
   borderStyle: css({
     display: "flex",
@@ -138,6 +139,10 @@ export const styles = {
     margin: "0px 5px 0px 28px",
     display: "flex",
   }),
+  newTaskCreated: css({
+    margin: "0px 5px 0px 0px",
+    display: "flex",
+  }),
   taskCreatedNoUser: css({
     margin: "0px 5px 0px 0px",
     display: "flex",
@@ -150,7 +155,7 @@ export const styles = {
   taskNameNoUser: css({
     display: "flex",
     flexWrap: "wrap",
-    margin: "-15px 0px 0px 0px",
+    margin: "-15px 0px -30px 0px",
   }),
   taskAttempt: css({
     padding: "1px 4px 1px 4px",
@@ -190,7 +195,7 @@ export const styles = {
     marginLeft: "8px",
   }),
   projectHistoryTimeStyle: css({
-    margin: "-37px 0px 4px 350px",
+    margin: "-37px 0px 4px 470px",
     display: "flex",
   }),
   projectHistoryToolStyle: css({
@@ -293,6 +298,7 @@ export const styles = {
   taskHistoryContainerStyle: css({
     display: "flex",
     alignItems: "center",
+    marginTop:"10px"
   }),
   TaskHistoryTaskNameNoUser: css({
     display: "flex",

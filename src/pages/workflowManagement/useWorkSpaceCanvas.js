@@ -281,27 +281,35 @@ const useWorkSpaceCanvas = () => {
       },
       onData: (res) => {
         let progress = res.data.data.fn_batch_upgrade_progress[0].progress;
-        const { cancelled, queued, success, total_count, in_progress } =
-          progress;
-
-        if (cancelled > 0 && isTaskUpgradeInProgress) {
-          displayErrorSnackBar(t("SnackBar.NodeUpgradesCancelled"));
-          dispatch(setIsTaskUpgradeInProgress(false));
-          getWorkspaceDetailsApi();
-        } else if (queued > 0 || in_progress > 0) {
-          dispatch(setIsTaskUpgradeInProgress(true));
-          dispatch(setBatchUpgradeProgress(`${success ?? 0}/${total_count}`));
-        } else if ((success === total_count) && isTaskUpgradeInProgress) {
-              dispatch(setBatchUpgradeProgress(""));
-            displaySuccessSnackBar(t("WorkSpace.NodeUpgradeSuccessfull"));
-            dispatch(setIsTaskUpgradeInProgress(false));
-            getWorkspaceDetailsApi();
+        const { cancelled, queued, success, total_count, in_progress, failed } = progress;
+        
+        if (queued > 0 || in_progress > 0) {
+            dispatch(setIsTaskUpgradeInProgress(true));
+            dispatch(setBatchUpgradeProgress(`${success ?? 0}/${total_count}`));
+        }
+        if (isTaskUpgradeInProgress) {
+            if (cancelled > 0) {
+                resetTaskUpgradeStatus();
+                displayErrorSnackBar(t("SnackBar.NodeUpgradesCancelled"));
+            } else if (failed && queued === null) {
+                resetTaskUpgradeStatus();
+                displaySuccessSnackBar(t("WorkSpace.NodeUpgradePartiallySuccessful"));
+            } else if (success === total_count) {
+                resetTaskUpgradeStatus();
+                displaySuccessSnackBar(t("WorkSpace.NodeUpgradeSuccessfull"));
+            }
         }
       },
     });
     const historyParamId = searchParams?.get(HISTORY);
     const expandParamLabel = searchParams?.get(EXPAND);
     const taskInstanceId = searchParams?.get(ID);
+
+    function resetTaskUpgradeStatus(){
+        dispatch(setBatchUpgradeProgress(""));
+        dispatch(setIsTaskUpgradeInProgress(false));
+        getWorkspaceDetailsApi();
+    }
 
     const hideAndResetCPData = () => {
         setSearchParams({});
@@ -626,45 +634,6 @@ const useWorkSpaceCanvas = () => {
         studyShortName
     ]);
 
-    useEffect(() => {
-        let selectedNodeData =
-            reactFlowInstance
-                ?.getNodes()
-                ?.find(
-                    (e) =>
-                    parseInt(e?.data?.id) ===
-                    parseInt(taskInstanceId)
-                ) ||
-            currentWorkspace?.workspace_jsonb?.nodes?.find(
-                (e) => parseInt(e?.data?.id) === parseInt(taskInstanceId)
-            );
-
-        if (
-            selectedNodeData === undefined &&
-            currentWorkspace?.workspace_jsonb?.nodes?.length > 0 &&
-            taskInstanceId
-        ) {
-            hideAndResetCPData()
-        }
-        if (
-            selectedNodeData != undefined &&
-            (currentWorkspace?.workspace_jsonb?.nodes?.length > 0 || reactFlowInstance?.getNodes()?.length > 0)
-        ) {
-            if(taskInstanceId){
-                handleOpenPanel();
-                reactFlowInstance?.setViewport({
-                    x: -selectedNodeData.position.x + window.innerWidth / 2,
-                    y: -selectedNodeData.position.y + window.innerHeight / 5,
-                    zoom: 1,
-                });
-            }
-            dispatch(setSelectedNodeDetails(selectedNodeData));
-            handleNodeSelection(selectedNodeData);
-        }
-    }, [
-        currentWorkspace,
-        taskInstanceId
-    ]);
 
     useEffect(() => {
         if (reactFlowInstance && currentWorkspace.workspace_jsonb) {
@@ -713,6 +682,46 @@ const useWorkSpaceCanvas = () => {
     }, [currentWorkspace.workspace_jsonb, reactFlowInstance ]);
 
     useEffect(() => {
+        let selectedNodeData =
+            reactFlowInstance
+                ?.getNodes()
+                ?.find(
+                    (e) =>
+                    parseInt(e?.data?.id) ===
+                    parseInt(taskInstanceId)
+                ) ||
+            currentWorkspace?.workspace_jsonb?.nodes?.find(
+                (e) => parseInt(e?.data?.id) === parseInt(taskInstanceId)
+            );
+
+        if (
+            selectedNodeData === undefined &&
+            currentWorkspace?.workspace_jsonb?.nodes?.length > 0 &&
+            taskInstanceId
+        ) {
+            hideAndResetCPData()
+        }
+        if (
+            selectedNodeData != undefined &&
+            (currentWorkspace?.workspace_jsonb?.nodes?.length > 0 || reactFlowInstance?.getNodes()?.length > 0)
+        ) {
+            if(taskInstanceId){
+                handleOpenPanel();
+                reactFlowInstance?.setViewport({
+                    x: -selectedNodeData.position.x + window.innerWidth / 2,
+                    y: -selectedNodeData.position.y + window.innerHeight / 5,
+                    zoom: 1,
+                });
+            }
+            dispatch(setSelectedNodeDetails(selectedNodeData));
+            handleNodeSelection(selectedNodeData);
+        }
+    }, [
+        currentWorkspace, reactFlowInstance,
+        taskInstanceId
+    ]);
+    
+    useEffect(() => {
         if (textNodeId) {
             setNodes((nds) =>
                 nds.map((node) => {
@@ -734,7 +743,7 @@ const useWorkSpaceCanvas = () => {
             );
         }
     }, [nodeText, textNodeId, fontSize, setNodes]);
-
+    
 
     //useEffect for TASK nodes when task nodes text or id changes
     useEffect(() => {
@@ -768,7 +777,8 @@ const useWorkSpaceCanvas = () => {
             sessionStorage.setItem(SELECTED_VERSION, NO_STORAGE_VERSION);
         }
     }, []);
-
+    
+  
     const onPaneClick = useCallback((event) => {
       removeAllSelection();
 
@@ -1394,6 +1404,7 @@ const useWorkSpaceCanvas = () => {
         //for deleting text nodes
         if (item.id === 3) {
             deleteNodes(textNodeId);
+            setShowPaneContext(false);
         }
         //for deleteing task nodes
         if (item.id === 6) {

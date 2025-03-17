@@ -35,14 +35,9 @@ const styles = {
     position: "absolute",
     top: "16px",
     right: "64px",
-    "& .HvButton-ghostDisabled": {
-      border: `1px solid ${theme.colors.atmo3}`,
-      pointerEvents: "none",
-    },
   }),
   addToProjectButton: css({
     marginLeft: "auto",
-    border: `1px solid ${theme.colors.secondary}`,
   }),
   userIcon: css({
     height: "48px",

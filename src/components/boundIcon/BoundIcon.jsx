@@ -5,26 +5,12 @@ import { sourceNodeDetails, convertBindingValueToString } from '@core/utilities/
 import { getAliasesData } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
 import { replaceNulltoItalic } from "@core/utilities/dataModelUtilities";
 import { useSelector } from "react-redux";
-import { HvTooltip, HvTypography, theme } from '@hitachivantara/uikit-react-core';
-import { css } from '@emotion/react';
+import { HvTooltip, HvTypography } from '@hitachivantara/uikit-react-core';
+import { css } from '@emotion/css';
 import PropTypes from 'prop-types';
 import { useTranslation } from 'react-i18next';
 
 const styling = {
-  bindingBtnStyle: css({
-    textDecoration: "none",
-    height: 30,
-    display: "flex",
-    alignContent: "center",
-    flexWrap: "wrap",
-    marginRight: "4px",
-    fontSize: "large",
-    color: theme.colors.primary,
-    minWidth: "1px",
-    "&:hover": {
-      backgroundColor: "unset"
-    }
-  }),
   tooltipStyle: css({
     maxHeight: 220,
     overflow: "auto !important",
@@ -57,7 +43,7 @@ function BoundIcon({ value, inputMetadata, hideTooltip, tooltipContainerId }) {
     return `${nodeName}.${paramPath}(${resolvedValue} ${unit})`;
   };
 
-  // red or blue "&" ampersand icon based on wheether the binding has some errors or not
+  // red or blue "&" ampersand icon based on whether the binding has some errors or not
   const icon = isSourceNodeDeleted(value) || isSourceParamDeleted(value) ? ICONS.AMPERSAND_RED : ICONS.AMPERSAND;
 
   return (
@@ -66,7 +52,6 @@ function BoundIcon({ value, inputMetadata, hideTooltip, tooltipContainerId }) {
       : <HvTooltip
           placement='right'
           containerId={tooltipContainerId}
-          className={styling.bindingBtnStyle}
           title={
             <HvTypography className={styling.tooltipStyle} dangerouslySetInnerHTML={{ __html: (replaceNulltoItalic(tooltipText())) }} />
           }
