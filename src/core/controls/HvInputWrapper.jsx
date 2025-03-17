@@ -4,7 +4,7 @@ import { AccessType } from "@core/controlAccessIds";
 import useControlPermissionService from "./useControlPermissionService";
 import PropTypes from "prop-types";
 
-const HvInputWrapper = (inputprops) => {
+const HvInputWrapper = React.forwardRef((inputprops,ref) => {
     const { accessId, accessType, orAccess, andAccess } = inputprops;
 
     const disableInjectingGlobalStyles = inputprops.disableInjectingGlobalStyles !== false;
@@ -22,14 +22,14 @@ const HvInputWrapper = (inputprops) => {
     }
 
     if (accessType === AccessType.readOnly) {
-        return <HvInput {...inputprops} readOnly={!hasPermission} disableInjectingGlobalStyles={disableInjectingGlobalStyles} />
+        return <HvInput ref={ref} {...inputprops} readOnly={!hasPermission} disableInjectingGlobalStyles={disableInjectingGlobalStyles} />
     }
 
     if (accessType === AccessType.enablement) {
-        return <HvInput {...inputprops} disabled={!hasPermission} disableInjectingGlobalStyles={disableInjectingGlobalStyles} />
+        return <HvInput ref={ref} {...inputprops} disabled={!hasPermission} disableInjectingGlobalStyles={disableInjectingGlobalStyles} />
     }
-    return (<HvInput {...inputprops} disableInjectingGlobalStyles={disableInjectingGlobalStyles} />)
-} 
+    return (<HvInput ref={ref} {...inputprops} disableInjectingGlobalStyles={disableInjectingGlobalStyles} />)
+}) 
 
 HvInputWrapper.propTypes = {
     accessId: PropTypes.string,
