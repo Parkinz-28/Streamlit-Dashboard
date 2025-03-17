@@ -351,7 +351,7 @@ const ProjectMemberDialog = (props) => {
         return (
             !isLoading && isAddToJoinButtonShow && (<div className={classes.addToProjectButtonWrapper}>
                 <HvButton
-                    variant="secondaryGhost"
+                    variant="secondarySubtle"
                     className={classes.addToProjectButton}
                     disabled={!isAddToJoinReqPending}
                     onClick={openJoinProjectDialogHandler}
