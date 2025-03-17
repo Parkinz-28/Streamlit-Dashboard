@@ -2,6 +2,7 @@ trigger:
   branches:
     include:
       - main
+      - dev
 
   tags:
     include:
@@ -225,38 +226,38 @@ stages:
           displayName: "NonDependentJob"
           steps: 
             - script: echo "This job always runs in the DeployHitachi stage"
-        - ${{ if and(eq(variables['build.sourceBranch'],'refs/heads/release'),ne('${{ parameters.Deploymentype }}','Standard')) }}:
-          - job: Build
-            displayName: "Build-test"
-            workspace:
-              clean: all
-            steps:
-              - template: templates/include_replacetoken.yaml@TemplateRelease
+        - job: Build_Test
+          displayName: "Build-test"
+          workspace:
+            clean: all
+          condition: and(eq(variables['build.sourceBranch'],'refs/heads/release'),ne('${{ parameters.Deploymentype }}','Standard'))
+          steps:
+            - template: templates/include_replacetoken.yaml@TemplateRelease
+              parameters:
+                root: '$(Pipeline.Workspace)'
+                sources: |
+                  **/*.env
+                  **/public/manifest.json
+                  **/nginx.conf
+            - template: templates/include_npm_install.yaml@TemplateRelease
+            - ${{ if ne(parameters.securityScan, true) }}:
+              - template: templates/include_build_image.yaml@TemplateRelease
                 parameters:
-                  root: '$(Pipeline.Workspace)'
-                  sources: |
-                    **/*.env
-                    **/public/manifest.json
-                    **/nginx.conf
-              - template: templates/include_npm_install.yaml@TemplateRelease
-              - ${{ if ne(parameters.securityScan, true) }}:
-                - template: templates/include_build_image.yaml@TemplateRelease
-                  parameters:
-                    dockerFile: 'Dockerfile'
-                    imageName: '$(Build.Repository.Name):$(envName)-$(Build.SourceVersion)' 
-              - ${{ if eq(parameters.securityScan, true) }}:
-                - template: templates/include_blackducksecurity_scan.yaml@TemplateRelease
-              - ${{ if eq(parameters.dockerScan, true) }}:
-                - template: templates/include_dockerimagescan.yaml@TemplateRelease
-              - ${{ if and(ne(parameters.securityScan, true), ne(parameters.dockerScan, true)) }}:
-                - template: templates/include_push_image.yaml@TemplateRelease
-                  parameters:
-                    imageName: '$(Build.Repository.Name):$(envName)-$(Build.SourceVersion)'   
+                  dockerFile: 'Dockerfile'
+                  imageName: '$(Build.Repository.Name):$(envName)-$(Build.SourceVersion)' 
+            - ${{ if eq(parameters.securityScan, true) }}:
+              - template: templates/include_blackducksecurity_scan.yaml@TemplateRelease
+            - ${{ if eq(parameters.dockerScan, true) }}:
+              - template: templates/include_dockerimagescan.yaml@TemplateRelease
+            - ${{ if and(ne(parameters.securityScan, true), ne(parameters.dockerScan, true)) }}:
+              - template: templates/include_push_image.yaml@TemplateRelease
+                parameters:
+                  imageName: '$(Build.Repository.Name):$(envName)-$(Build.SourceVersion)'  
 
-          - deployment: Deploy
+        - ${{ if and(ne(parameters.securityScan, true), ne(parameters.dockerScan, true)) }}:  
+          - deployment: Deploytest
+            dependsOn: Build_Test
             displayName: "Deploy-test"
-            condition: and(ne(parameters.securityScan, true), ne(parameters.dockerScan, true))
-            dependsOn: Build
             environment: Hitachi
             strategy:
                runOnce:
@@ -279,38 +280,39 @@ stages:
                          display: 'Deploy WebApp'
                          configuration: '$(Pipeline.Workspace)/s/KubernetesManifest/webapp.yaml'
 
-        - ${{ elseif and(eq(variables['build.sourceBranch'], 'refs/heads/main'),in('${{ parameters.Deploymentype }}', 'Hitachi','Standard')) }}:
-          - job: Build
-            displayName: "Build-Stage"
-            workspace:
-              clean: all
-            steps:
-              - template: templates/include_replacetoken.yaml@TemplateMain
-                parameters:
-                  root: '$(Pipeline.Workspace)'
-                  sources: |
-                    **/*.env
-                    **/public/manifest.json
-                    **/nginx.conf
-              - template: templates/include_npm_install.yaml@TemplateMain
-              - ${{ if ne(parameters.securityScan, true) }}:
-                - template: templates/include_build_image.yaml@TemplateMain
-                  parameters:
-                    dockerFile: 'Dockerfile'
-                    imageName: '$(Build.Repository.Name):$(envName)-$(Build.SourceVersion)' 
-              - ${{ if eq(parameters.securityScan, true) }}:
-                - template: templates/include_blackducksecurity_scan.yaml@TemplateMain
-              - ${{ if eq(parameters.dockerScan, true) }}:
-                - template: templates/include_dockerimagescan.yaml@TemplateMain
-              - ${{ if and(ne(parameters.securityScan, true), ne(parameters.dockerScan, true)) }}:
-                - template: templates/include_push_image.yaml@TemplateMain
-                  parameters:
-                    imageName: '$(Build.Repository.Name):$(envName)-$(Build.SourceVersion)'
 
-          - deployment: Deploy
+        - job: Build_Stage
+          displayName: "Build-Stage"
+          workspace:
+            clean: all
+          condition: and(eq(variables['build.sourceBranch'], 'refs/heads/main'),in('${{ parameters.Deploymentype }}', 'Hitachi','Standard'))
+          steps:
+            - template: templates/include_replacetoken.yaml@TemplateMain
+              parameters:
+                root: '$(Pipeline.Workspace)'
+                sources: |
+                  **/*.env
+                  **/public/manifest.json
+                  **/nginx.conf
+            - template: templates/include_npm_install.yaml@TemplateMain
+            - ${{ if ne(parameters.securityScan, true) }}:
+              - template: templates/include_build_image.yaml@TemplateMain
+                parameters:
+                  dockerFile: 'Dockerfile'
+                  imageName: '$(Build.Repository.Name):$(envName)-$(Build.SourceVersion)' 
+            - ${{ if eq(parameters.securityScan, true) }}:
+              - template: templates/include_blackducksecurity_scan.yaml@TemplateMain
+            - ${{ if eq(parameters.dockerScan, true) }}:
+              - template: templates/include_dockerimagescan.yaml@TemplateMain
+            - ${{ if and(ne(parameters.securityScan, true), ne(parameters.dockerScan, true)) }}:
+              - template: templates/include_push_image.yaml@TemplateMain
+                parameters:
+                  imageName: '$(Build.Repository.Name):$(envName)-$(Build.SourceVersion)'
+
+        - ${{ if and(ne(parameters.securityScan, true), ne(parameters.dockerScan, true)) }}:  
+          - deployment: Deploystage
+            dependsOn: Build_Stage
             displayName: "Deploy-Stage"
-            condition: and(ne(parameters.securityScan, true), ne(parameters.dockerScan, true))
-            dependsOn: Build
             environment: Hitachi
             strategy:
                runOnce:
@@ -333,33 +335,34 @@ stages:
                          display: 'Deploy WebApp'
                          configuration: '$(Pipeline.Workspace)/s/KubernetesManifest/webapp.yaml'  
               
-        - ${{ elseif and(ne('${{ parameters.Deploymentype }}', 'Standard'),notIn(variables['build.sourceBranch'], 'refs/heads/dev','refs/heads/main','ref/heads/release')) }}:
-          - job: Build
-            displayName: "${{ parameters.EnvName }}-Build"
-            workspace:
-              clean: all
-            steps:
-              - template: templates/include_replacetoken.yaml@Template
+
+        - job: Build
+          displayName: "${{ parameters.EnvName }}-Build"
+          condition: and(ne('${{ parameters.Deploymentype }}', 'Standard'),notIn(variables['build.sourceBranch'], 'refs/heads/dev','refs/heads/main','ref/heads/release'))
+          workspace:
+            clean: all
+          steps:
+            - template: templates/include_replacetoken.yaml@Template
+              parameters:
+                root: '$(Pipeline.Workspace)'
+                sources: |
+                  **/*.env
+                  **/public/manifest.json
+                  **/nginx.conf
+            - template: templates/include_npm_install.yaml@Template
+            - ${{ if ne(parameters.securityScan, true) }}:
+              - template: templates/include_build_image.yaml@Template
                 parameters:
-                  root: '$(Pipeline.Workspace)'
-                  sources: |
-                    **/*.env
-                    **/public/manifest.json
-                    **/nginx.conf
-              - template: templates/include_npm_install.yaml@Template
-              - ${{ if ne(parameters.securityScan, true) }}:
-                - template: templates/include_build_image.yaml@Template
-                  parameters:
-                    dockerFile: 'Dockerfile'
-                    imageName: '$(Build.Repository.Name):$(envName)-$(Build.SourceVersion)' 
-              - ${{ if eq(parameters.securityScan, true) }}:
-                - template: templates/include_blackducksecurity_scan.yaml@Template
-              - ${{ if eq(parameters.dockerScan, true) }}:
-                - template: templates/include_dockerimagescan.yaml@Template
-              - ${{ if and(ne(parameters.securityScan, true), ne(parameters.dockerScan, true)) }}:
-                - template: templates/include_push_image.yaml@Template
-                  parameters:
-                    imageName: '$(Build.Repository.Name):$(envName)-$(Build.SourceVersion)'   
+                  dockerFile: 'Dockerfile'
+                  imageName: '$(Build.Repository.Name):$(envName)-$(Build.SourceVersion)' 
+            - ${{ if eq(parameters.securityScan, true) }}:
+              - template: templates/include_blackducksecurity_scan.yaml@Template
+            - ${{ if eq(parameters.dockerScan, true) }}:
+              - template: templates/include_dockerimagescan.yaml@Template
+            - ${{ if and(ne(parameters.securityScan, true), ne(parameters.dockerScan, true)) }}:
+              - template: templates/include_push_image.yaml@Template
+                parameters:
+                  imageName: '$(Build.Repository.Name):$(envName)-$(Build.SourceVersion)'   
 
         - ${{ if and(ne(parameters.securityScan, true), ne(parameters.dockerScan, true)) }}:
           - deployment: Deploy
