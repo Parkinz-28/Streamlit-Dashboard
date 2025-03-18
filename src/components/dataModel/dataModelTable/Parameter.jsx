@@ -38,12 +38,7 @@ import TaskSelectorDropdown from "./TaskSelectorDropdown";
 import useCanvasLocked from "@customHooks/useCanvasLocked";
 import { useSearchParams } from "react-router-dom";
 import { useReferencedUnmountAction } from "@customHooks/useReferencedUnmountAction";
-
-const ParameterTooltip = ({ title, children }) => (
-      <HvTooltip containerId={CONTROL_PANEL_ID} title={<HvTypography data-automation-tag={"paramter-displayName-tooltip"} >{title}</HvTypography>} placement="top-start">
-        {children}
-  </HvTooltip>
-);
+import ParameterLabel from "./ParameterLabel";
 
 const ParameterCheckBoxControl = ({
   parameterDetails,
@@ -291,21 +286,14 @@ const Parameter = (props) => {
         md={12}
         lg={12}
         xl={12}
-        className={`${styling.rightBase} ${styling.parameterPadding}`}
+        className={styling.rightBase}
         data-error={
-          hasAccessPermission && parameterDetails?.errors && parameterDetails?.errors?.length > 0
-            ? true
-            : false
+          !!(hasAccessPermission && parameterDetails?.errors && parameterDetails?.errors?.length > 0)
         }
         key={parameterKey}
+        id={`${parameterKey}_Input`}
       >
-        <div data-automation-tag="parameter-display-name" className={` ${styling.parameterDisplayName} ${!hasAccessPermission ? styling.cursorInput : ''} `}>
-          <ParameterTooltip title={parameterDetails?.description}>
-            <HvTypography id={`${parameterKey}${"_"}${t("Parameters.INPUT")}`}>
-              {parameterDetails?.displayName}
-            </HvTypography>
-          </ParameterTooltip>
-        </div>
+        <ParameterLabel displayName={parameterDetails?.displayName} description={parameterDetails?.description} />
 
         {parameterDetails[checkBoxPropertyKey]?.ui_type === "Checkbox" &&
           (

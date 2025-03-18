@@ -2,39 +2,12 @@ import { css } from "@emotion/css";
 import { theme } from "@hitachivantara/uikit-react-core";
 
 const styles = {
-  accordionSummaryStyle: css({
-    display: "flex",
-    height: "32px",
-    alignItems: "center",
-    borderBottom: `1px solid ${theme.colors.atmo4}`,
-    "&[data-error='false']": {
-      "&:hover": {
-        cursor: "pointer",
-        background: theme.colors.atmo3,
-      },
-    },
-  }),
-  disableOutput: css({
-    width: 200,
-    marginLeft: 0,
-    paddingRight: 8.5,
-    display: "flex",
-    justifyContent: "flex-end",
-    alignContent: "center",
-    flexWrap: "wrap",
-    height: 32,
-    borderLeft: `1px solid ${theme.colors.atmo4}`,
-  }),
   inputEditIconStyle: css({
     cursor: "pointer",
     opacity: 0,
     "&:hover": {
       opacity: 1,
     },
-  }),
-  calculatedoutputStyle: css({
-    textAlign: "right",
-    color: theme.colors.secondary_60,
   }),
   tableIconStyle: css({
     "&:hover": {
@@ -121,10 +94,6 @@ const styles = {
     width: 209,
     borderLeft: `1px solid ${theme.colors.atmo4}`,
     display: "flex",
-  }),
-  textboxUnitAgg: css({
-    width: 60,
-    border: 0,
   }),
   bindingBackground: css({
     paddingRight:"22px",
@@ -284,14 +253,6 @@ const styles = {
     position: "relative",
     top: 8,
     nowrap: 'true'
-  }),
-  outputAreaToolTip: css({
-   width: 'fit-content'
-  }),
-  outputAreaLabelWrapper: css({
-    flex: "auto",
-    paddingLeft: 23,
-    "& .HvTypography-body": { width: 170}
   }),
   dataAccordionTable: css({
     padding: "0",
@@ -652,40 +613,16 @@ const styles = {
         background: theme.colors.atmo3,
       },
     },
-  }),
-  rightBaseAggInt: css({
-    border: 0,
-    margin: "5px 0",
-    paddingLeft: "10px",
-    "&[data-error='true']": {
-      "& .HvBaseDropdown-header": {
-        backgroundColor: "none",
-      },
+    "& .parameter-description-trigger": {
+      display: "none"
     },
-    "&[data-error='false']": {
-      "&:hover": {
-        cursor: "pointer",
-        background: "none",
-      },
+    "&:hover .parameter-description-trigger": {
+      display: "flex",
+      cursor: "default"
     },
-  }),
-  rightBaseBindingAggInt: css({
-    border: `1px solid ${theme.colors.atmo4}`,
-    paddingLeft: 0,
-    marginLeft: 10,
-    width: 224,
-    borderRadius: 2,
-    "&[data-error='true']": {
-      "& .HvBaseDropdown-header": {
-        backgroundColor: "none",
-      },
-    },
-    "&[data-error='false']": {
-      "&:hover": {
-        cursor: "pointer",
-        background: "none",
-      },
-    },
+    "& > *": {
+      flexShrink: 0,
+    }
   }),
   inputLinkStyle: css({
     textDecoration: "none",
@@ -721,20 +658,12 @@ const styles = {
   }),
   parameterDisplayName: css({
     flex: "auto",
-    paddingLeft: 23,
-    width: "max-content"
-  }),
-  parameterDisplayNameAggre: css({
-    flex: "auto",
-    paddingLeft: "20px",
-    width: 140,
-    minWidth: 138,
-    whiteSpace: "nowrap",
-    overflow: "hidden",
-    textOverflow: "ellipsis",
-    "& .HvTypography-body": {
-      width: "150px",
-    },
+    padding: "0 4px 0 20px",
+    width: "max-content",
+    overflow: 'hidden',
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "space-between",
   }),
   parameterDisplaNameInt: css({
     flex: "auto",
@@ -799,9 +728,6 @@ const styles = {
     "& .HvBaseDropdown-arrow": {
       visibility: "hidden"
     }
-  }),
-  parameterPadding: css({
-    paddingLeft: (parentPaddingLeft) => parentPaddingLeft - 15,
   }),
   inputCursorIconStyle:css({
      cursor: 'default',
