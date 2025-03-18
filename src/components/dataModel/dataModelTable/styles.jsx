@@ -126,7 +126,6 @@ const styles = {
     width: 60,
     border: 0,
   }),
-  // TODO: Remove one of the classes and have a condition just for the background
   bindingBackground: css({
     paddingRight:"22px",
     display: "flex",

@@ -72,7 +72,7 @@ function GatorDataModel(props) {
         />
         <tbody>
           {filteredParams.map((param, paramIndex) => (
-              <tr key={paramIndex} 
+              <tr key={param.key}
               className={styles.tableRow}
               >
                 <GatorDataTableParameterCell
