@@ -16,6 +16,11 @@ import { CONTROL_PANEL_ID } from "@core/constants";
 
 const styles = {
   tableRow: css({
+    // this won't be used by browser, but it's only there to activate the 100% height styles of children. Do not remove. Actual value does't matter"
+    height: "1px",
+  }),
+  tableCell: css({
+    height:"inherit",
     border: `1px solid ${theme.colors.atmo4}`,
     padding: 0,
     width: '243px',
@@ -68,7 +73,9 @@ function GatorDataModel(props) {
         />
         <tbody>
           {filteredParams.map((param, paramIndex) => (
-              <tr key={paramIndex}>
+              <tr key={param.key}
+              className={styles.tableRow}
+              >
                 <GatorDataTableParameterCell
                   param={param}
                   nodeType={nodeType}
@@ -79,7 +86,7 @@ function GatorDataModel(props) {
                   let cellKey = `${column.key}.${param.key}`;
                   return (
                     <td key={cellKey}
-                      className={styles.tableRow}
+                      className={styles.tableCell}
                       id={`cell_${paramIndex}_${index}`}>
                       <GatorTableCell 
                         key={`${column.key}.${param.key}`} 

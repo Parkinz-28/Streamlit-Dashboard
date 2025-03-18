@@ -100,9 +100,8 @@ const styles = {
     display: "flex",
     alignItems: "center",
     width: "209px",
-    height: 31,
     justifyContent: "center",
-    background: theme.colors.neutral_20,
+    borderLeft: `1px solid ${theme.colors.atmo4}`,
   }),
   deletedSourceBackground: css({
     backgroundColor: theme.colors.negative_20,
