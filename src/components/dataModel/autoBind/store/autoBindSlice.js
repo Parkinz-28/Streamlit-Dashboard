@@ -198,6 +198,7 @@ export const autoBindSlice = createSlice({
                         status: node?.source_current_status,
                         columns: node?.columns,
                         groups: node?.groups,
+                        icon: node?.task?.node_icons
                     });
                 }
             });
@@ -232,6 +233,7 @@ export const autoBindSlice = createSlice({
                         nodeId: selectedNode.id,
                         type: selectedNode.type,
                         status: selectedNode.status,
+                        icon: selectedNode.icon,
                         label: selectedNode?.searchValue || "",
                         selected: false,
                         selectedSubValue: '' 

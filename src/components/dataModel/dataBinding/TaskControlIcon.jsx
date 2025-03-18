@@ -1,17 +1,36 @@
   import React, { useEffect } from "react";
   import PropTypes from "prop-types";
-  import { HvTypography, HvTooltip, HvTag,theme } from "@hitachivantara/uikit-react-core";
-  import { MAX_TASK_NAME_LENGTH, NO_TAG, MARK_SUCCESS } from "@core/constants";
+  import { HvTypography, HvTooltip, HvOverflowTooltip, HvTag, theme } from "@hitachivantara/uikit-react-core";
+  import { NO_TAG, MARK_SUCCESS } from "@core/constants";
   import { integratorStatus } from "@core/enums";
   import { getNodeIcon } from "@pages/Utilities/getNodeIcon";
   import styles from "./styles";
+  import { useTranslation } from "react-i18next";
+  import { useSelector } from "react-redux";
 
-  const TaskControlIcon = ({Status, label, type, disabledTask, id, nodeIcon, workSpaceSliceInfo, version = null}) => {
+
+  const TaskControlIcon = ({Status, label, type, disabledTask, id, nodeIcon, workSpaceSliceInfo, station, isCircularReference, version}) => {
+    const nodeStatusInStore = useSelector((state) => state.workspaceStore.nodeStatusObject?.[id]);
+
     const classes = styles;
-    const status = Status;
-    const latestStatusStyle = `${ status === integratorStatus.Latest ? classes.greenNodeStyle : classes.transparentNodeStyle }`;
-    const nodeExcutionStyle = `${ status === integratorStatus.Outdated || status === integratorStatus.Available || status === integratorStatus.NotAvailable ? classes.darkGreyStyle : latestStatusStyle }`;
+    const status = Status || nodeStatusInStore;
+    const { t } = useTranslation();
 
+    const getStatusColor = () => {
+      switch (status) {
+        case MARK_SUCCESS:
+          return theme.colors.primary;
+        case integratorStatus.Outdated:
+        case integratorStatus.Available:
+        case integratorStatus.NotAvailable:
+          return theme.colors.secondary;
+        case integratorStatus.Latest:
+          return theme.colors.positive;
+        default:
+          return theme.colors.atmo2;
+      }
+    }
+    
     useEffect(() => {
       // Setting autocomplete attributes dynamically
       const taskInput = document.getElementById("nodeTask-values-search-input");
@@ -23,14 +42,14 @@
       if (parameterInput) parameterInput.setAttribute("autocomplete", "off");
     }, []);
 
-    const stationShortName = workSpaceSliceInfo?.reactFlowInstance?.getNode(id)?.data?.station;
+    const stationShortName = station || workSpaceSliceInfo?.reactFlowInstance?.getNode(id)?.data?.station;
     return (
-      <div>
-        <div
-          className={`${
-            Status === MARK_SUCCESS ? classes.blueNodeStyle : nodeExcutionStyle
-          } ${disabledTask ? classes.disablingText : ""}`}
-        >
+      <HvTooltip title={isCircularReference ? t("Global.CircularReferenceDetectedTaskInstance") : ""}>
+        <div className={`${classes.taskOptionRow} ${disabledTask && classes.disablingText}`}>
+          <span 
+            className={classes.taskOptoinExecutionStatusBar} 
+            style={{ backgroundColor: getStatusColor() }}
+          />
           <span>
             <img
               alt=""
@@ -45,21 +64,20 @@
               </HvTypography>
             )}
           </span>
-          <HvTooltip
-            title={
-              label?.length >= MAX_TASK_NAME_LENGTH && (
-                <div className={classes.tooltipValue}>
-                  <HvTypography>{label}</HvTypography>
-                </div>
-              )
-            }
-          >
-            <HvTypography className={classes.taskInputLabel}>
-              <span>{label}</span> {version &&  <HvTag className={classes.versionLabel} label={`v ${version}`} color={theme.colors.atmo3} />}
-            </HvTypography>
-          </HvTooltip>
+
+          {
+            // if the task is a circular reference, then instead of normal tooltip we need to let the circular reference message be shown
+            !isCircularReference 
+              ? <HvOverflowTooltip
+                  data={label}
+                  className={classes.taskInputLabel}
+                />
+              : <span className={classes.taskInputLabel}>{label}</span>
+          }
+
+          {version &&  <HvTag className={classes.versionLabel} label={`v ${version}`} color={theme.colors.atmo3} />}
         </div>
-      </div>
+      </HvTooltip>
     );
   };
 
@@ -71,6 +89,8 @@
     id: PropTypes.number,
     nodeIcon: PropTypes.string,
     workSpaceSliceInfo: PropTypes.object,
+    isCircularReference: PropTypes.bool,
+    station: PropTypes.string,
     version: PropTypes.string
   };
 

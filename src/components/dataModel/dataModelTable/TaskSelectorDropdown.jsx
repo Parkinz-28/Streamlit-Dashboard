@@ -1,6 +1,6 @@
 import { HvDropdownWrapper } from "@core/controls/Wrappers";
 import styles from "./styles";
-import TaskControlIcon from "../TaskControlIcon/TaskControlIcon";
+import TaskControlIcon from '@components/dataModel/dataBinding/TaskControlIcon';
 import { useSelector, useDispatch } from "react-redux"
 import { ICONS } from "@assets/icons/icons";
 import { updatedBindingValueInControlPanel, validateBindingValueInControlPanel } from "@pages/workflowManagement/components/store/workspaceSlice";
@@ -161,12 +161,13 @@ function TaskSelectorDropdown({nodeSelectorFilter, parameterKey, groupKey, param
                 id={ option.node_id }
                 station={option.station_name}
                 Status = { option.node_status }
+                isCircularReference = {option.is_circular_ref_node}
                 disabledTask = {option.is_circular_ref_node}
               />
             ),
             selected:
               option.node_id.toString() === selectedNodeId?.toString(),
-              disabled: option.is_circular_ref_node
+            disabled: option.is_circular_ref_node
           };
         })}
         onChange={onTaskNodeSelection}

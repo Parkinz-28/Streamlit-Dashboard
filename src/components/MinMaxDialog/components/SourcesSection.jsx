@@ -9,7 +9,6 @@ import {
   HvDropdown,
   HvTypography,
   theme,
-  HvTooltip,
 } from "@hitachivantara/uikit-react-core";
 import { css } from '@emotion/css';
 import { GET_TASK_LIST } from "@core/services/dataService/workSpace/queries";
@@ -45,10 +44,6 @@ const styling = {
     display: 'flex',
     alignItems: 'center'
   }),
-  labelStyle: css({
-    margin: "6px 0px 0px 0px",
-    height: "30px"
-  })
 };
 
 function SourcesSection({
@@ -143,28 +138,15 @@ function SourcesSection({
       return {
         ...taskInstance,
         label: (
-          <HvTooltip
-            title={
-              <HvTypography>
-                {taskInstance?.isCircularRefNode
-                  ? t("Global.CircularReferenceDetectedTaskInstance")
-                  : taskInstance.taskInstanceName}{" "}
-              </HvTypography>
-            }
-          >
-            <div className={styling.labelStyle}>
-              <TaskControlIcon
-                Status={taskInstance.status}
-                label={taskInstance.taskInstanceName}
-                version={taskInstance.tsversion}
-                type={"task"}
-                disabledTask={false}
-                id={taskInstance.taskInstanceId}
-                nodeIcon={null}
-                workSpaceSliceInfo={workspaceInfo}
-              />
-            </div>
-          </HvTooltip>
+          <TaskControlIcon
+            Status={taskInstance.status}
+            label={taskInstance.taskInstanceName}
+            version={taskInstance.tsversion}
+            id={taskInstance.taskInstanceId}
+            workSpaceSliceInfo={workspaceInfo}
+            isCircularReference={taskInstance.isCircularRefNode}
+            disabledTask={taskInstance.isCircularRefNode}
+          />
         ),
         selected: selectedTaskInstances.some(
           (selectedTaskInstance) =>
