@@ -16,11 +16,9 @@ import { CONTROL_PANEL_ID } from "@core/constants";
 
 const styles = {
   tableRow: css({
-    // backgroundColor:"yellow",
     height: "1px",
   }),
   tableCell: css({
-    // backgroundColor:"red",
     height:"inherit",
     border: `1px solid ${theme.colors.atmo4}`,
     padding: 0,
