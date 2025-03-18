@@ -95,7 +95,7 @@ const styles = {
     padding: "8px 0px 0px 22px",
     backgroundColor: theme.colors.atmo3,
   }),
-  vectoriconAggStyleBgc: css({
+  vectoriconStyleBgc: css({
     background: theme.colors.neutral_20,
   }),
   textboxUnit: css({
@@ -126,7 +126,15 @@ const styles = {
     width: 60,
     border: 0,
   }),
-
+  // TODO: Remove one of the classes and have a condition just for the background
+  bindingBackground: css({
+    paddingRight:"22px",
+    display: "flex",
+    alignItems: "center",
+    width: "209px",
+    justifyContent: "center",
+    borderLeft: `1px solid ${theme.colors.atmo4}`,
+  }),
   deletedSourceBackground: css({
     backgroundColor: theme.colors.negative_20,
     color: theme.colors.negative
@@ -351,6 +359,7 @@ const styles = {
   }),
   outputProperty: css({
     borderLeft: `1px solid ${theme.colors.atmo4}`,
+    width: "200px",
     marginLeft: 0,
     height: "32px",
     paddingRight: "1.5px",
@@ -644,15 +653,6 @@ const styles = {
       },
     },
   }),
-  // TODO: Remove one of the classes and have a condition just for the background
-  bindingBackground: css({
-    paddingRight:"22px",
-    display: "flex",
-    alignItems: "center",
-    minWidth: "209px",
-    justifyContent: "center",
-    borderLeft: `1px solid ${theme.colors.atmo4}`,
-  }),
   rightBaseAggInt: css({
     border: 0,
     margin: "5px 0",
@@ -860,7 +860,7 @@ const styles = {
       fontWeight:600
     },
   }),
-  accordionWarningError: css({
+  accordionError: css({
     backgroundColor: theme.colors.negative_20,
   }),
   tooltipMaxHeight: css({

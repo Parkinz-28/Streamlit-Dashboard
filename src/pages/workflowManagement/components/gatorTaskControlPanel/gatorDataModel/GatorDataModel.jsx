@@ -16,10 +16,20 @@ import { CONTROL_PANEL_ID } from "@core/constants";
 
 const styles = {
   tableRow: css({
+    // backgroundColor:"yellow",
     height: "1px",
+  }),
+  tableCell: css({
+    // backgroundColor:"red",
+    height:"inherit",
+    border: `1px solid ${theme.colors.atmo4}`,
     padding: 0,
     width: '243px',
-    transform: "scale(1)",
+    transform: "scale(0.97)",
+    // Conditional border color when child has errors
+    "&:has(.tableColumnCellError)": {
+      border: `1px solid ${theme.colors.negative}`,
+    },
   }),
   inputOutputContainer: css({
     marginTop: "5px",
@@ -38,14 +48,6 @@ const styles = {
   searchtext: css({
     alignItems:"flex-start",
     paddingTop:"10px"
-  }),
-  tableCell: css({
-    height: "inherit",
-    border: `1px solid ${theme.colors.atmo4}`,
-    // Conditional border color when child has errors
-    "&:has(.tableColumnCellError)": {
-      border: `1px solid ${theme.colors.negative}`,
-    },
   })
 };
 function GatorDataModel(props) {

@@ -35,8 +35,7 @@ const styles = {
   }),
   tableColumnCell: css({
     display: "flex",
-    width: "inherit",
-    height: "100%"
+    height: "100%",
   }),
   tableCellPublished: css({
     display: "flex",
