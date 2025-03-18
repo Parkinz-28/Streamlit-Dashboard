@@ -16,6 +16,7 @@ import { CONTROL_PANEL_ID } from "@core/constants";
 
 const styles = {
   tableRow: css({
+    // this won't be used by browser, but it's only there to activate the 100% height styles of children. Do not remove. Actual value does't matter"
     height: "1px",
   }),
   tableCell: css({
