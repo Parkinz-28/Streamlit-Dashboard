@@ -270,11 +270,7 @@ function ParameterInputDisplay(props) {
     const isDeleted = isSourceNodeDeleted(initInputKeys?.value) || isSourceParamDeleted(initInputKeys?.value);
     return (
       <div
-      className={`${[
-        parameterDetails?.errors?.length? styling.rightBase: styling.bindingBackground,
-      ]}
-      ${!parameterDetails?.value?.isEnabled && styling.disabledBindingBackground}
-      ${isDeleted && styling.deletedSourceBackground}`}
+      className={`${styling.bindingBackground} ${parameterDetails?.errors?.length ? styling.accordionWarningError : styling.vectoriconAggStyleBgc} ${!parameterDetails?.value?.isEnabled && styling.disabledBindingBackground} ${isDeleted && styling.deletedSourceBackground}`}
     >
         {
           <HvButton
