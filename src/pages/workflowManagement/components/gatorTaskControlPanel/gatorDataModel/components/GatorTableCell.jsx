@@ -34,10 +34,13 @@ const styles = {
     width: "100%",
   }),
   tableColumnCell: css({
+    display: "flex",
     width: "inherit",
+    height: "100%"
   }),
   tableCellPublished: css({
     display: "flex",
+    height: "100%",
     color: theme.colors.acce1,
     background: theme.colors.positive_20,
     "& .HvButton-ghostDisabled": {

@@ -16,14 +16,10 @@ import { CONTROL_PANEL_ID } from "@core/constants";
 
 const styles = {
   tableRow: css({
-    border: `1px solid ${theme.colors.atmo4}`,
+    height: "1px",
     padding: 0,
     width: '243px',
-    transform: "scale(0.97)",
-    // Conditional border color when child has errors
-    "&:has(.tableColumnCellError)": {
-      border: `1px solid ${theme.colors.negative}`,
-    },
+    transform: "scale(1)",
   }),
   inputOutputContainer: css({
     marginTop: "5px",
@@ -42,6 +38,14 @@ const styles = {
   searchtext: css({
     alignItems:"flex-start",
     paddingTop:"10px"
+  }),
+  tableCell: css({
+    height: "inherit",
+    border: `1px solid ${theme.colors.atmo4}`,
+    // Conditional border color when child has errors
+    "&:has(.tableColumnCellError)": {
+      border: `1px solid ${theme.colors.negative}`,
+    },
   })
 };
 function GatorDataModel(props) {
@@ -68,7 +72,9 @@ function GatorDataModel(props) {
         />
         <tbody>
           {filteredParams.map((param, paramIndex) => (
-              <tr key={paramIndex}>
+              <tr key={paramIndex} 
+              className={styles.tableRow}
+              >
                 <GatorDataTableParameterCell
                   param={param}
                   nodeType={nodeType}
@@ -79,7 +85,7 @@ function GatorDataModel(props) {
                   let cellKey = `${column.key}.${param.key}`;
                   return (
                     <td key={cellKey}
-                      className={styles.tableRow}
+                      className={styles.tableCell}
                       id={`cell_${paramIndex}_${index}`}>
                       <GatorTableCell 
                         key={`${column.key}.${param.key}`} 
