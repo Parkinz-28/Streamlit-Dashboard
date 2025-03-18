@@ -374,7 +374,8 @@ const styles = {
     },
   }),
   taskIcon: css({
-    flexGrow: 4
+    flexGrow: 4,
+    paddingLeft: "5px"
   }),
   actionBtn: css({
     display: 'flex'

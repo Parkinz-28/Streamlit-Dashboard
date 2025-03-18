@@ -275,7 +275,6 @@ const DataBindingView = (props) => {
                           placeholder={t("Placeholders.Select_Task")}
                           className={classes.drodownBox}
                           id={"nodeTask"}
-                          classes={{ rootList: classes.rootTaskDropdown }}
                           values={suggestionData(suggestionList)}
                           onChange={handleTaskChange}
                           status={parseStatus(name)}

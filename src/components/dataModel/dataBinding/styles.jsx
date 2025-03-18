@@ -60,26 +60,6 @@
       marginTop: 30,
       gap: 5,
     }),
-    // notExecutedNodeStatus
-    transparentNodeStyle: css({
-      borderLeft: `3px solid ${theme.colors.atmo2}`,
-      paddingLeft: 5,
-      display: "flex",
-      height: "20px",
-    }),
-    rootTaskDropdown: css({
-      padding: 5,
-      "& .HvDropdownList-listContainer": {
-        padding: 5,
-      },
-      "& .HvListItem-root": {
-        padding: 5,
-      },
-      "& .inputBorderContainer": {
-        backgroundColor: "none",
-        width: "0px",
-      },
-    }),
     rootParameterDropdown: css({
       padding: 5,
       "& .HvDropdownList-listContainer": {
@@ -177,18 +157,17 @@
       alignItem: "center",
     }),
     allInputIcon: css({
-      width: "22px",
-      paddingBottom: "2px",
+      height: "30px",
     }),
     paraInputIcon: css({
       width: "30px",
       paddingTop: "2px",
     }),
     taskInputLabel: css({
-      padding: "1px 0px 5px 4px",
       overflow: "hidden",
       textOverflow: "ellipsis",
       whiteSpace: "nowrap",
+      flexShrink: "1 !important"
     }),
     versionLabel: css({
       fontSize: ".5rem",
@@ -209,26 +188,18 @@
       padding: "10px",
       borderRadius: "10px",
     }),
-    // latestStatus
-    greenNodeStyle: css({
-      borderLeft: `3px solid ${theme.colors.positive}`,
-      paddingLeft: 5,
+    taskOptionRow: css({
       display: "flex",
-      height: "20px",
+      alignItems: "center",
+      gap: 3,
+      width: "100%",
+      "& > *": {
+        flexShrink: 0
+      }
     }),
-    // NotAvailableStatus
-    darkGreyStyle: css({
-      borderLeft: `3px solid ${theme.colors.secondary}`,
-      paddingLeft: 5,
-      display: "flex",
+    taskOptoinExecutionStatusBar: css({
       height: "20px",
-    }),
-    // excutedNodeStatus
-    blueNodeStyle: css({
-      borderLeft: `3px solid ${theme.colors.primary}`,
-      paddingLeft: 5,
-      display: "flex",
-      height: "20px",
+      width: "3px",
     }),
     loader: css({
       width: 760,
@@ -280,14 +251,12 @@
     stationDisplay: css({
       backgroundColor: theme.colors.atmo3,
       height: "14px",
-      width: "14px",
+      padding: "0 3px",
       lineHeight: "12px",
       fontSize: "8px",
       textAlign:"center",
       border: `1px solid ${theme.colors.atmo3}`,
       borderRadius: 1,
-      marginTop: "5px",
-      marginLeft: "2px"
     }),
     highlightDisplay:css({
       border: "10px",

@@ -4,13 +4,14 @@ import { useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useMutation } from "@apollo/client";
 import { ICONS } from "@assets/icons/icons";
-import { ID, NO_TAG } from "@core/constants";
+import { ID } from "@core/constants";
 import { UPDATE_FILE_SOURCES } from "@core/services/dataService/studyManagement/tasks/mutations";
-import { HvButton, HvCheckBox, HvContainer, HvDialogActions, HvListContainer, HvLoading, HvPanel, HvTooltip, HvTypography } from "@hitachivantara/uikit-react-core";
+import { HvButton, HvCheckBox, HvContainer, HvDialogActions, HvListContainer, HvLoading, HvPanel, HvTypography } from "@hitachivantara/uikit-react-core";
 import { updateTaskDetails } from "@pages/workflowManagement/components/store/workspaceSlice";
 import NoSourcesSection from "./NoSourcesSection";
 import addSourcesDropdownStyles from "../styles/AddSourcesDropdownStyles";
 import PropTypes from "prop-types";
+import TaskControlIcon from '@components/dataModel/dataBinding/TaskControlIcon';
 
 const SourceListDropdownView = ({ closeDropdown }) => {
   // declared all predefined initial here
@@ -77,21 +78,16 @@ const SourceListDropdownView = ({ closeDropdown }) => {
    * To render the label of each checkboxe with node name and tagged station in dialog box.
    */
   const renderCheckboxLabel = (nodeDetails) => {
-    const taggedStation = nodeDetails?.node?.station;
     return (
-      <div>
-        <HvTooltip title={
-          <HvTypography>{nodeDetails?.is_circular_ref_node ? t("Global.CircularReferenceDetectedTaskInstance") : nodeDetails?.node?.label } </HvTypography>
-        }
-        >
-          { taggedStation && taggedStation !== NO_TAG &&
-            <HvTypography variant="xxsStation" className={classes.nodeStationTag}>
-              <span className={classes.stationTextStyles}>{taggedStation}</span>
-            </HvTypography>
-          }
-          <span className={classes.checkboxLabelStyle}>{nodeDetails?.node?.label}</span>
-        </HvTooltip>
-      </div>
+      <TaskControlIcon
+        Status={nodeDetails?.execution_status}
+        label={nodeDetails?.node?.label}
+        isCircularReference={nodeDetails?.is_circular_ref_node}
+        disabledTask={nodeDetails?.is_circular_ref_node}
+        id={nodeDetails?.task_instance_id}
+        nodeIcon={nodeDetails?.task?.node_icons}
+        station={nodeDetails?.node?.station}
+      />
     );
   };
 
