@@ -220,12 +220,8 @@ stages:
       variables:
         - group: hvdc-${{ parameters.EnvName }}
       displayName: "Build & Deploy Hitachi ${{ parameters.EnvName }}"
-      condition: and(in('${{ parameters.Deploymentype }}','Hitachi','Standard'),notIn('${{ parameters.EnvName }}','dev','api','pg'),in(variables['build.sourceBranch'],'refs/heads/main','refs/heads/release','refs/heads/dev'))
+      condition: and(in('${{ parameters.Deploymentype }}','Hitachi','Standard'),notIn('${{ parameters.EnvName }}','api','pg'),in(variables['build.sourceBranch'],'refs/heads/main','refs/heads/release','refs/heads/dev'),ne('${{ parameters.securityScan }}', true),ne('${{ parameters.dockerScan }}', true))
       jobs:
-        - job: NonDependentJob
-          displayName: "NonDependentJob"
-          steps: 
-            - script: echo "This job always runs in the DeployHitachi stage"
         - job: Build_Test
           displayName: "Build-test"
           workspace:
@@ -240,46 +236,37 @@ stages:
                   **/public/manifest.json
                   **/nginx.conf
             - template: templates/include_npm_install.yaml@TemplateRelease
-            - ${{ if ne(parameters.securityScan, true) }}:
-              - template: templates/include_build_image.yaml@TemplateRelease
-                parameters:
-                  dockerFile: 'Dockerfile'
-                  imageName: '$(Build.Repository.Name):$(envName)-$(Build.SourceVersion)' 
-            - ${{ if eq(parameters.securityScan, true) }}:
-              - template: templates/include_blackducksecurity_scan.yaml@TemplateRelease
-            - ${{ if eq(parameters.dockerScan, true) }}:
-              - template: templates/include_dockerimagescan.yaml@TemplateRelease
-            - ${{ if and(ne(parameters.securityScan, true), ne(parameters.dockerScan, true)) }}:
-              - template: templates/include_push_image.yaml@TemplateRelease
-                parameters:
-                  imageName: '$(Build.Repository.Name):$(envName)-$(Build.SourceVersion)'  
-
-        - ${{ if and(ne(parameters.securityScan, true), ne(parameters.dockerScan, true)) }}:  
-          - deployment: Deploytest
-            dependsOn: Build_Test
-            displayName: "Deploy-test"
-            environment: Hitachi
-            strategy:
-               runOnce:
-                 deploy:
-                   steps:
-                     - checkout: self
-                     - checkout: TemplateRelease
-                     - task: Bash@3
-                       inputs:
-                         targetType: 'inline'
-                         script: |
-                           TagName='$(envName)-$(Build.SourceVersion)'
-                           echo "##vso[task.setvariable variable=TagName]$TagName"
-                     - template: templates/include_replacetoken.yaml@TemplateRelease
-                       parameters:
-                         root: '$(Pipeline.Workspace)/s/KubernetesManifest'
-                         sources: '**/*.yaml'
-                     - template: templates/include_yaml_deploy.yaml@TemplateRelease
-                       parameters:
-                         display: 'Deploy WebApp'
-                         configuration: '$(Pipeline.Workspace)/s/KubernetesManifest/webapp.yaml'
-
+            - template: templates/include_build_image.yaml@TemplateRelease
+              parameters:
+                dockerFile: 'Dockerfile'
+                imageName: '$(Build.Repository.Name):$(envName)-$(Build.SourceVersion)' 
+            - template: templates/include_push_image.yaml@TemplateRelease
+              parameters:
+                imageName: '$(Build.Repository.Name):$(envName)-$(Build.SourceVersion)'  
+ 
+        - deployment: Deploytest
+          dependsOn: Build_Test
+          displayName: "Deploy-test"
+          environment: Hitachi
+          strategy:
+             runOnce:
+               deploy:
+                 steps:
+                   - checkout: self
+                   - task: Bash@3
+                     inputs:
+                       targetType: 'inline'
+                       script: |
+                         TagName='$(envName)-$(Build.SourceVersion)'
+                         echo "##vso[task.setvariable variable=TagName]$TagName"
+                   - template: templates/include_replacetoken.yaml@TemplateRelease
+                     parameters:
+                       root: '$(Pipeline.Workspace)/s/KubernetesManifest'
+                       sources: '**/*.yaml'
+                   - template: templates/include_yaml_deploy.yaml@TemplateRelease
+                     parameters:
+                       display: 'Deploy WebApp'
+                       configuration: '$(Pipeline.Workspace)/s/KubernetesManifest/webapp.yaml'
 
         - job: Build_Stage
           displayName: "Build-Stage"
@@ -295,50 +282,41 @@ stages:
                   **/public/manifest.json
                   **/nginx.conf
             - template: templates/include_npm_install.yaml@TemplateMain
-            - ${{ if ne(parameters.securityScan, true) }}:
-              - template: templates/include_build_image.yaml@TemplateMain
-                parameters:
-                  dockerFile: 'Dockerfile'
-                  imageName: '$(Build.Repository.Name):$(envName)-$(Build.SourceVersion)' 
-            - ${{ if eq(parameters.securityScan, true) }}:
-              - template: templates/include_blackducksecurity_scan.yaml@TemplateMain
-            - ${{ if eq(parameters.dockerScan, true) }}:
-              - template: templates/include_dockerimagescan.yaml@TemplateMain
-            - ${{ if and(ne(parameters.securityScan, true), ne(parameters.dockerScan, true)) }}:
-              - template: templates/include_push_image.yaml@TemplateMain
-                parameters:
-                  imageName: '$(Build.Repository.Name):$(envName)-$(Build.SourceVersion)'
-
-        - ${{ if and(ne(parameters.securityScan, true), ne(parameters.dockerScan, true)) }}:  
-          - deployment: Deploystage
-            dependsOn: Build_Stage
-            displayName: "Deploy-Stage"
-            environment: Hitachi
-            strategy:
-               runOnce:
-                 deploy:
-                   steps:
-                     - checkout: self
-                     - checkout: TemplateMain
-                     - task: Bash@3
-                       inputs:
-                         targetType: 'inline'
-                         script: |
-                           TagName='$(envName)-$(Build.SourceVersion)'
-                           echo "##vso[task.setvariable variable=TagName]$TagName"
-                     - template: templates/include_replacetoken.yaml@TemplateMain
-                       parameters:
-                         root: '$(Pipeline.Workspace)/s/KubernetesManifest'
-                         sources: '**/*.yaml'
-                     - template: templates/include_yaml_deploy.yaml@TemplateMain
-                       parameters:
-                         display: 'Deploy WebApp'
-                         configuration: '$(Pipeline.Workspace)/s/KubernetesManifest/webapp.yaml'  
-              
+            - template: templates/include_build_image.yaml@TemplateMain
+              parameters:
+                dockerFile: 'Dockerfile'
+                imageName: '$(Build.Repository.Name):$(envName)-$(Build.SourceVersion)' 
+            - template: templates/include_push_image.yaml@TemplateMain
+              parameters:
+                imageName: '$(Build.Repository.Name):$(envName)-$(Build.SourceVersion)'
+  
+        - deployment: Deploystage
+          dependsOn: Build_Stage
+          displayName: "Deploy-Stage"
+          environment: Hitachi
+          strategy:
+             runOnce:
+               deploy:
+                 steps:
+                   - checkout: self
+                   - task: Bash@3
+                     inputs:
+                       targetType: 'inline'
+                       script: |
+                         TagName='$(envName)-$(Build.SourceVersion)'
+                         echo "##vso[task.setvariable variable=TagName]$TagName"
+                   - template: templates/include_replacetoken.yaml@TemplateMain
+                     parameters:
+                       root: '$(Pipeline.Workspace)/s/KubernetesManifest'
+                       sources: '**/*.yaml'
+                   - template: templates/include_yaml_deploy.yaml@TemplateMain
+                     parameters:
+                       display: 'Deploy WebApp'
+                       configuration: '$(Pipeline.Workspace)/s/KubernetesManifest/webapp.yaml'  
 
         - job: Build
           displayName: "${{ parameters.EnvName }}-Build"
-          condition: and(ne('${{ parameters.Deploymentype }}', 'Standard'),notIn(variables['build.sourceBranch'], 'refs/heads/dev','refs/heads/main','ref/heads/release'))
+          condition: and(ne('${{ parameters.Deploymentype }}', 'Standard'), eq(variables['build.sourceBranch'], 'refs/heads/dev'))
           workspace:
             clean: all
           steps:
@@ -350,44 +328,37 @@ stages:
                   **/public/manifest.json
                   **/nginx.conf
             - template: templates/include_npm_install.yaml@Template
-            - ${{ if ne(parameters.securityScan, true) }}:
-              - template: templates/include_build_image.yaml@Template
-                parameters:
-                  dockerFile: 'Dockerfile'
-                  imageName: '$(Build.Repository.Name):$(envName)-$(Build.SourceVersion)' 
-            - ${{ if eq(parameters.securityScan, true) }}:
-              - template: templates/include_blackducksecurity_scan.yaml@Template
-            - ${{ if eq(parameters.dockerScan, true) }}:
-              - template: templates/include_dockerimagescan.yaml@Template
-            - ${{ if and(ne(parameters.securityScan, true), ne(parameters.dockerScan, true)) }}:
-              - template: templates/include_push_image.yaml@Template
-                parameters:
-                  imageName: '$(Build.Repository.Name):$(envName)-$(Build.SourceVersion)'   
+            - template: templates/include_build_image.yaml@Template
+              parameters:
+                dockerFile: 'Dockerfile'
+                imageName: '$(Build.Repository.Name):$(envName)-$(Build.SourceVersion)' 
+            - template: templates/include_push_image.yaml@Template
+              parameters:
+                imageName: '$(Build.Repository.Name):$(envName)-$(Build.SourceVersion)'   
 
-        - ${{ if and(ne(parameters.securityScan, true), ne(parameters.dockerScan, true)) }}:
-          - deployment: Deploy
-            displayName: "${{ parameters.EnvName }}-Deploy"
-            dependsOn: Build
-            environment: Hitachi
-            strategy:
-               runOnce:
-                 deploy:
-                   steps:
-                     - checkout: self
-                     - task: Bash@3
-                       inputs:
-                         targetType: 'inline'
-                         script: |
-                           TagName='$(envName)-$(Build.SourceVersion)'
-                           echo "##vso[task.setvariable variable=TagName]$TagName"
-                     - template: templates/include_replacetoken.yaml@Template
-                       parameters:
-                         root: '$(Pipeline.Workspace)/s/KubernetesManifest'
-                         sources: '**/*.yaml'
-                     - template: templates/include_yaml_deploy.yaml@Template
-                       parameters:
-                         display: 'Deploy WebApp'
-                         configuration: '$(Pipeline.Workspace)/s/KubernetesManifest/webapp.yaml' 
+        - deployment: Deploy
+          displayName: "${{ parameters.EnvName }}-Deploy"
+          dependsOn: Build
+          environment: Hitachi
+          strategy:
+             runOnce:
+               deploy:
+                 steps:
+                   - checkout: self
+                   - task: Bash@3
+                     inputs:
+                       targetType: 'inline'
+                       script: |
+                         TagName='$(envName)-$(Build.SourceVersion)'
+                         echo "##vso[task.setvariable variable=TagName]$TagName"
+                   - template: templates/include_replacetoken.yaml@Template
+                     parameters:
+                       root: '$(Pipeline.Workspace)/s/KubernetesManifest'
+                       sources: '**/*.yaml'
+                   - template: templates/include_yaml_deploy.yaml@Template
+                     parameters:
+                       display: 'Deploy WebApp'
+                       configuration: '$(Pipeline.Workspace)/s/KubernetesManifest/webapp.yaml' 
 
 #This stage will handle Production Build    
     - stage: Hitachi_ProdBuild
