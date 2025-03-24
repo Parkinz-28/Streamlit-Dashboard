@@ -411,7 +411,6 @@ function GatorPanelHeader({
       blocker.proceed();
     } catch (error) {
       // Added this if the Save fails
-      displayErrorSnackBar(t("SnackBar.failedSaveDraftMessage"));
       throw new Error(error);
     }
   };

@@ -24,7 +24,7 @@ import useDisplayMessage from "@components/dataModel/autoBind/autobind.utils";
 import { displayAutoBind, closeAutoBind, loadTargetDetails } from "@components/dataModel/autoBind/store/autoBindSlice";
 import { setAggregatorPanelDirty, resetAggregatorErrors, setReleaseNotesAndVersion, setIsAddOrDeleteCol, setIsLatestVersionAvailable } from '@pages/workflowManagement/components/gatorTaskControlPanel/store/gatorSlice';
 
-import { setAdditionalConfData, setGatorRenderData, setGatorValuesData, setAggregatorMetaData, updatedBindingValuesinAggIntTable, saveGatorData } from "./store/gatorSlice";
+import { setAdditionalConfData, setGatorRenderData, setGatorValuesData, setAggregatorMetaData, updatedBindingValuesinAggIntTable, saveGatorData, resetGatorState } from "./store/gatorSlice";
 import { returnAliasesData, returnExpressionData, returnExpressionValue, returnVariablesData, clearInputForGatorTable, returnExpressionError } from "./store/gator.utils";
 import { wrapAlias } from "@core/utilities/metaDataUtilities";
 import useCanvasLocked from "@customHooks/useCanvasLocked";
@@ -278,7 +278,13 @@ const useGatorTaskControlPanel = () => {
     // if save already in progress, don't do anything
     if (!saveInProgress) {
       setMarkAsDoneAfterSave(true);
-      return dispatch(saveGatorData(saveRequestWrapper));
+      return dispatch(saveGatorData(saveRequestWrapper))
+        .then((result) => {
+          if (result.error) {
+            displayErrorSnackBar(result.error?.message || t("SnackBar.FailedToSaveData"));
+            throw result.error;
+          }
+        });
     }
   }, [isAggregatorPanelDirty, saveInProgress, saveRequestWrapper])
 
@@ -358,7 +364,7 @@ const useGatorTaskControlPanel = () => {
   // cleanup
   useEffect(() => {
     return () => {
-      dispatch(setAggregatorPanelDirty(false));
+      dispatch(resetGatorState());
     }
   }, []);
   
