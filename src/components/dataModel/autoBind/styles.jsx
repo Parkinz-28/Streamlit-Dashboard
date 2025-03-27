@@ -63,7 +63,8 @@ const styles = {
   }),
   themeContainer:css({
     margin:0,
-    paddingRight: 16
+    paddingRight: 16,
+    maxHeight: "calc(90vh - 200px)",
   })
 };
 

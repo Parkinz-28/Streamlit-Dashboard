@@ -193,6 +193,7 @@
     "newVersion": "New Version",
     "Publish": "Publish",
     "NodeUpgradeSuccessfull": "Node upgrades successful",
+    "NodeUpgradePartiallySuccessful": "Node upgrades partially successful",
     "ResultApprove": "Result Approved",
     "ExportCanvas": "Export Canvas to Excel",
     "SaveTemplate": "Save as Template",

@@ -76,7 +76,7 @@ const createFakeGroup = (group, coalasceParametersBy, valueDictionary) => {
 
     // when there is a match of any of the suffixes in the parameter key,
     // this param should now be part of a coalasced fake parameter
-    let fakeParamKey = removeSuffixesFromString(key, coalasceParametersBy);
+    let fakeParamKey = `fake_${removeSuffixesFromString(key, coalasceParametersBy)}`;
 
     // if the fake parameter hasn't been already aded to the group, we create one
     fakeGroup[fakeParamKey] =

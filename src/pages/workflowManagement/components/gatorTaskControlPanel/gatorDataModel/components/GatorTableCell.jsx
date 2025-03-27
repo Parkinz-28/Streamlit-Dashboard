@@ -35,9 +35,11 @@ const styles = {
   }),
   tableColumnCell: css({
     width: "inherit",
+    height: "100%",
   }),
   tableCellPublished: css({
     display: "flex",
+    height: "100%",
     color: theme.colors.acce1,
     background: theme.colors.positive_20,
     "& .HvButton-ghostDisabled": {
@@ -47,6 +49,7 @@ const styles = {
   }),
   tableCellOutdated:css( {
     display: "flex",
+    height: "100%",
     color: theme.colors.acce1,
     background: theme.colors.warning_20,
   }),

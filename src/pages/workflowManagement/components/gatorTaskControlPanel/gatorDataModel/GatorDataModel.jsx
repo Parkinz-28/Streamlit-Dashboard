@@ -16,6 +16,11 @@ import { CONTROL_PANEL_ID } from "@core/constants";
 
 const styles = {
   tableRow: css({
+    // this won't be used by browser, but it's only there to activate the 100% height styles of children. Do not remove. Actual value does't matter"
+    height: "1px",
+  }),
+  tableCell: css({
+    height:"inherit",
     border: `1px solid ${theme.colors.atmo4}`,
     padding: 0,
     width: '243px',
@@ -57,7 +62,6 @@ function GatorDataModel(props) {
   let { readOnly, pulledStatus, nodeType } = props;
   const classes = styles;
 
-  const parameters = gatorData.parameters;
   const getGatorTable = () => {
 
     return (
@@ -68,7 +72,9 @@ function GatorDataModel(props) {
         />
         <tbody>
           {filteredParams.map((param, paramIndex) => (
-              <tr key={paramIndex}>
+              <tr key={param.key}
+              className={styles.tableRow}
+              >
                 <GatorDataTableParameterCell
                   param={param}
                   nodeType={nodeType}
@@ -79,7 +85,7 @@ function GatorDataModel(props) {
                   let cellKey = `${column.key}.${param.key}`;
                   return (
                     <td key={cellKey}
-                      className={styles.tableRow}
+                      className={styles.tableCell}
                       id={`cell_${paramIndex}_${index}`}>
                       <GatorTableCell 
                         key={`${column.key}.${param.key}`} 
@@ -112,8 +118,8 @@ function GatorDataModel(props) {
             }`}
       </style>
       {filteredParams?.length > 0 && getGatorTable()}
-      {filteredParams?.length === 0 && parameters && props.searchTerm && <HvEmptyState className={classes.searchtext} message={t("ControlPanel.SearchEmptyMessage",{ searchText:props.searchTerm })} icon={<Info />}/>}
-      {filteredParams?.length === 0 && !parameters && <HvLoading className={classes.loading} /> }
+      {filteredParams?.length === 0 && gatorData?.parameters && props.searchTerm && <HvEmptyState className={classes.searchtext} message={t("ControlPanel.SearchEmptyMessage",{ searchText:props.searchTerm })} icon={<Info />}/>}
+      {filteredParams?.length === 0 && !gatorData?.parameters && <HvLoading className={classes.loading} /> }
     </div>
   );
 }

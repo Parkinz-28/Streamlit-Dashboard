@@ -26,7 +26,7 @@ const useGatorDataModel = (props) => {
         }
     },[autoScrollBar])
 
-    const parameters = gatorData.parameters;
+    const parameters = gatorData?.parameters;
     const filteredParams = useMemo(() => {
         return applySearchOnParametersList(parameters, props.searchTerm, props.nodeType)
       }, [parameters, props.searchTerm]);

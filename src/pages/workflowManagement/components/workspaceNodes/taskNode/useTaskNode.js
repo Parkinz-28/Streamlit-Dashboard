@@ -53,13 +53,13 @@ const useTaskNode = (props) => {
 
     let isIntegratorDuplicateNode = false;
     let getInitalNodes = workSpaceSliceInfo?.reactFlowInstance?.getNodes();
-    let filteredTaskNodes = getInitalNodes?.filter(
-      (node) => node.type !== NODE_TEXT
-    );
-    let isDuplicate = filteredTaskNodes?.filter(
-      (node) =>
-        node?.data?.label?.trim().toLowerCase() === trimmedText.trim().toLowerCase()
-    );
+    let filteredTaskNodes = getInitalNodes?.filter((node) => {
+        return  node.type !== NODE_TEXT && node?.data?.id !== props?.data?.id;
+    });
+    let isDuplicate = filteredTaskNodes?.filter((node) => {
+        return node?.data?.label?.trim().toLowerCase() === trimmedText.trim().toLowerCase();
+    });
+
     //if duplicate text found revert value to initial value
     if (isDuplicate.length > 0) {
       if (initialText.trim().toLowerCase() !== trimmedText.trim().toLowerCase()) {
@@ -165,7 +165,7 @@ const useTaskNode = (props) => {
     textareaRef,
     selectedStudyId,
     taskInstanceId,
-    getControlPermission,
+    getControlPermission
   };
 };
 

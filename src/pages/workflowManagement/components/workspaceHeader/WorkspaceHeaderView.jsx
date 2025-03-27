@@ -317,6 +317,7 @@ const WorkspaceHeaderView = (props) => {
     navigateToLandingPage,
     onHomeClick,
     isCanvasLocked,
+    isCanvasLockedExceptPublish,
     isViewerOrOutdated,
     isContextOutdated,
     isPublished,
@@ -548,7 +549,7 @@ const WorkspaceHeaderView = (props) => {
     return item.name
   }
 
-  const isPublishButtonVisible = isEditWorkSpacePriv && (!isCanvasLocked || isPublished) && isWorkSpaceInitialized;
+  const isPublishButtonVisible = isEditWorkSpacePriv && !isCanvasLockedExceptPublish && isWorkSpaceInitialized;
   return (
     <>
       <HvContainer className={classes.appBorder} disableGutters={true}>

@@ -55,7 +55,9 @@ export const saveGatorData = createAsyncThunk(
     const gatorRenderData = state.gatorRenderData;
 
     // don't do anything if there are validation errors as this must not be saved
-    if (isInputsHasAnyValidationErrors) { return; }
+    if (isInputsHasAnyValidationErrors) {
+      throw new Error("Cannot save aggregator table data with validation errors" );
+    }
 
     // the wrapper function must return promise
     await saveRequestWrapper({ gatorDataValues, InputMetadata, gatorRenderData });
@@ -415,6 +417,10 @@ export const gatorSlice = createSlice({
       state.isAddOrDeleteCol = true;
       const hasAnyError = updateErrorsWhileDeletion(state?.gatorDataValues);
       state.isInputsHasAnyValidationErrors = hasAnyError;
+    },
+
+    resetGatorState: () => {
+      return initialState;
     }
   },
 });
@@ -441,7 +447,8 @@ export const {
   setAutoScrollBar,
   createRow,
   deleteRow,
-  setIsLatestVersionAvailable
+  setIsLatestVersionAvailable,
+  resetGatorState
 } = gatorSlice.actions;
 
 

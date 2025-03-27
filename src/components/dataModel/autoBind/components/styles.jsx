@@ -374,7 +374,8 @@ const styles = {
     },
   }),
   taskIcon: css({
-    flexGrow: 4
+    flexGrow: 4,
+    paddingLeft: "5px"
   }),
   actionBtn: css({
     display: 'flex'
@@ -422,8 +423,6 @@ const styles = {
   }),
   dataAccordionTable: css({
     padding: "0",
-    maxHeight: "300px",
-    overflowY: "auto"
   }),
   accordionRoot: css({
     borderLeft: 0,

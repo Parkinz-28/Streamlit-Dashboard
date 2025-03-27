@@ -237,7 +237,7 @@ const useExportToCSV = (props) => {
       if (isSwitchClicked && inputParams.length !== 0) {
         inputParamFilter = inputParams.map((item) => item.path)
       }
-      if (paramValues.length !== 0 && !additionalConfigurationDetails?.isOutputPanelHidden) {
+      if (paramValues.length !== 0 && !additionalConfigurationDetails?.ExcludeOutputParamsForExport) {
         outputParamFilter = Object.values(paramValues).map((item) => item.path)
       }
       const updatedStageName = projectStage?.name;

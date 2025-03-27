@@ -162,6 +162,10 @@ export const GET_TASK_DETAILS = gql`query GetTaskInstanceData($workspace_id: Int
       label
       station
     }
+    task{
+      version
+      node_icons
+    }
   }
   deleted_sources: fn_get_deleted_source_node(args: {p_workspace_id: $workspace_id, p_task_instance_id: $task_instance_id}) {
     source_node_ids
@@ -380,7 +384,8 @@ export const WORKSPACE_BINDING_SOURCES = gql`query get_workspace_binding_sources
     table_id
     aggregator_instance_id
     task {
-      node_icons
+      node_icons,
+      version
     }
   }
 }`
@@ -404,7 +409,11 @@ export const GET_AUTOBIND_SOURCES = gql`query GetAutoBindSources($p_workspace_id
     source_node_id
     source_current_status
     columns
-    groups
+    groups,
+    task{
+      version
+      node_icons
+    }
   }
 }`
 

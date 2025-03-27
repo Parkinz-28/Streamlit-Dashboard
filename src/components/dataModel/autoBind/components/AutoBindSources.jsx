@@ -3,7 +3,7 @@ import { CloseXS } from "@hitachivantara/uikit-react-icons";
 import { ICONS } from "@assets/icons/icons";
 import { useTranslation } from "react-i18next";
 import { HvDropdown, HvLoading, HvTypography, HvWarningText } from "@hitachivantara/uikit-react-core";
-import TaskControlIcon from '../../TaskControlIcon/TaskControlIcon';
+import TaskControlIcon from '@components/dataModel/dataBinding/TaskControlIcon';
 import styles from "./styles";
 import useAutoBindSources from './useAutoBindSources';
 import { taskExecutionStatus, sourceTypes } from '@core/enums';
@@ -57,13 +57,11 @@ const AutoBindSources = (props) => {
                 })
             )
             .map((arr) => {
-                let isDisabled =
-                    arr?.status === taskExecutionStatus.Uninitialized ||
-                        ((arr?.status === taskExecutionStatus.NotSaved ||
-                            arr?.status === undefined)
-                        )
-                        ? true
-                        : false;
+                const isDisabled = 
+                    arr?.status === taskExecutionStatus.Uninitialized 
+                    || arr?.status === taskExecutionStatus.NotSaved 
+                    || arr?.status === undefined;
+
                 return {
                     id: arr.id,
                     stationShortName: arr.id ? getCanvasDetails?.reactFlowInstance?.getNode(arr.id.toString())?.data?.station : null,
@@ -75,6 +73,7 @@ const AutoBindSources = (props) => {
                             id={arr.id}
                             disabledTask={isDisabled}
                             station={getCanvasDetails?.reactFlowInstance?.getNode(arr?.id?.toString())?.data?.station}
+                            taskIcon={arr?.icon}
                         />
                     ),
                     taskName: arr?.label,
@@ -82,6 +81,7 @@ const AutoBindSources = (props) => {
                     searchValue: arr?.label.trim(),
                     type: arr?.type?.toString()?.trim(),
                     disabled: isDisabled,
+                    icon: arr?.icon
                 };
             }) 
             .sort((stationA, stationB) => {
@@ -238,7 +238,6 @@ const AutoBindSources = (props) => {
                                         placeholder={t("Placeholders.Select_Task")}
                                         className={isSingleDropdown ? classes.singleDropdown : classes.drodownBox}
                                         id={"autoBindNodeTask"}
-                                        classes={{ rootList: classes.rootDropdown }}
                                         values={suggestionData()}
                                         onChange={(node) => onSourceChange(node, sourceNode.precedence)}
                                         showSearch
@@ -260,7 +259,7 @@ const AutoBindSources = (props) => {
                                             label={sourceNode.sourceInstance?.label}
                                             id={sourceNode.sourceInstance.nodeId}
                                             station={getCanvasDetails?.reactFlowInstance?.getNode(sourceNode.sourceInstance.nodeId.toString())?.data?.station}
-                                            disabledTask={false}
+                                            taskIcon={sourceNode?.sourceInstance?.icon}
                                         />
                                     </div>
                                     <div className={classes.actionBtn}>

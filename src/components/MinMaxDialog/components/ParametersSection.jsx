@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { useSelector } from "react-redux";
 import { applySearchOnGroups } from '@core/utilities/searchDataModelUtilities';
 import { GET_TASK_DETAILS_OUTPUT } from "@core/services/dataService/workSpace/queries";
-import { PARAMETER,COMPLEX, STRING } from "@core/constants";
+import { PARAMETER, FLOAT } from "@core/constants";
 import {
   HvWarningText,
   HvLoading,
@@ -200,7 +200,7 @@ function ParametersSection({ taskInstances, defaultParamsList, updateSelectedPar
           }
 
           // if key is a parameter key, we want to pass through a modified version of parameter object
-          if (!onlyNumberParametersAllowed || (group[key]?.value?.value_type !== COMPLEX && group[key]?.value?.value_type !== STRING)) {
+          if (!onlyNumberParametersAllowed || (group[key]?.value?.value_type === FLOAT)) {
             processingGroup[`${origin}-${key}`] = {
               key: `${origin}-${key}`,
               finalPath: `${origin}.${groupKey}.${key}`,

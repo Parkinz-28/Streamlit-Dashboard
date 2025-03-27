@@ -6,7 +6,7 @@ import {
   HvTooltip,
   HvTypography,
 } from "@hitachivantara/uikit-react-core";
-import { OUTPUT, EMPTY_VAL, MODEL_KEYS, CONTROL_PANEL_ID, MIN_CHAR_OUTPUT_LIMIT_DMT, VALUE } from "@core/constants";
+import { OUTPUT, EMPTY_VAL, MODEL_KEYS, MIN_CHAR_OUTPUT_LIMIT_DMT, VALUE } from "@core/constants";
 import { useSelector } from "react-redux";
 import PropTypes from "prop-types";
 
@@ -14,10 +14,10 @@ import EditTextModelPopUp from "./EditTextModelPopUp";
 import styles from "./styles";
 import { DropRightXS } from "@hitachivantara/uikit-react-icons";
 import { handleOutputValues } from "@core/utilities/misc";
-
+import ParameterLabel from "./ParameterLabel";
 const ParameterOutputDisplay = (props) => {
   const styling = styles;
-  const { groupKey, parameterKey,parameterDetails, initOutputValue, outputToggle, isIntregrator } = props;
+  const { groupKey, parameterKey,parameterDetails, initOutputValue } = props;
   const [showTextModalForProperty, setShowTextModalForProperty] = useState(null);
   const unitColumnNotRequired = useSelector((state) => state.workspaceStore.canvas.selectedNode.additional_configuration)?.unitColumnNotRequiredForOutputs;
 
@@ -64,8 +64,7 @@ const ParameterOutputDisplay = (props) => {
           className={inputClasses}
           disableClear
           readOnly
-          classes={{ input: outputToggle ? styling.calculatedoutputStyle : styling.outputStyle }}
-          output-toggle={outputToggle}
+          classes={{ input: styling.outputStyle }}
           endAdornment={<DropRightXS className={styling.inputEditIconStyle}  onClick={() => handleEditTextClick(propertyKey)} />}
           disableInjectingGlobalStyles
         />
@@ -90,9 +89,9 @@ const ParameterOutputDisplay = (props) => {
   /* Render unit data */
   const renderGuiUnit = ()=>{
     return (
-      <div className={`${styling.textboxUnit} ${isIntregrator ? styling.textboxUnitAgg : ''}`}>
+      <div className={styling.textboxUnit}>
           <HvTooltip title={renderTooltipContent(initOutputValue?.[parameterKey]?.guiunit)}>
-            {renderHvTypography(`${parameterKey}-guiunit`, !outputToggle ? 'disabledText' : '', styling.outputArea, (initOutputValue?.[parameterKey]?.value !== '') ? initOutputValue?.[parameterKey]?.guiunit : '')}
+            {renderHvTypography(`${parameterKey}-guiunit`, 'disabledText', styling.outputArea, (initOutputValue?.[parameterKey]?.value !== '') ? initOutputValue?.[parameterKey]?.guiunit : '')}
           </HvTooltip>
       </div>
     )
@@ -106,22 +105,12 @@ const ParameterOutputDisplay = (props) => {
         lg={12}
         xl={12}
         spacing={0}
-        className={styling.accordionSummaryStyle}
+        className={styling.rightBase}
+        data-error={false}
+        id={`${parameterKey}_OUTPUT`}
       >
-        <div className={styling.outputAreaLabelWrapper}>
-          <HvTooltip
-            title={renderTooltipContent(parameterDetails?.description)}
-            placement="top-start"
-            containerId={CONTROL_PANEL_ID}
-          >
-            {renderHvTypography(
-              `${parameterKey}_OUTPUT`,
-              outputToggle ? "disabledText" : "",
-              styling.outputAreaToolTip,
-              parameterDetails?.displayName
-            )}
-          </HvTooltip>
-        </div>
+        <ParameterLabel displayName={parameterDetails?.displayName} description={parameterDetails?.description} />
+
         {
           // rendering the output controls by using the property array
           propertiesWithoutGUnit.map((propertyKey) => {
@@ -163,8 +152,6 @@ ParameterOutputDisplay.propTypes = {
   parameterKey: PropTypes.string.isRequired,
   parameterDetails: PropTypes.object,
   initOutputValue: PropTypes.object.isRequired,
-  outputToggle: PropTypes.bool,
-  isIntregrator: PropTypes.bool,
 };
 
 export default React.memo(ParameterOutputDisplay);
