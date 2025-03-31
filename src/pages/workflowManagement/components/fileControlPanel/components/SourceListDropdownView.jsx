@@ -4,7 +4,7 @@ import { useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useMutation } from "@apollo/client";
 import { ICONS } from "@assets/icons/icons";
-import { ID } from "@core/constants";
+import { ID, ERROR_CIRCULAR_CONNECTION } from "@core/constants";
 import { UPDATE_FILE_SOURCES } from "@core/services/dataService/studyManagement/tasks/mutations";
 import { HvButton, HvCheckBox, HvContainer, HvDialogActions, HvListContainer, HvLoading, HvPanel, HvTypography } from "@hitachivantara/uikit-react-core";
 import { updateTaskDetails } from "@pages/workflowManagement/components/store/workspaceSlice";
@@ -12,6 +12,7 @@ import NoSourcesSection from "./NoSourcesSection";
 import addSourcesDropdownStyles from "../styles/AddSourcesDropdownStyles";
 import PropTypes from "prop-types";
 import TaskControlIcon from '@components/dataModel/dataBinding/TaskControlIcon';
+import useSnackBarService from "@core/utilities/useSnackBarService";
 
 const SourceListDropdownView = ({ closeDropdown }) => {
   // declared all predefined initial here
@@ -27,14 +28,19 @@ const SourceListDropdownView = ({ closeDropdown }) => {
   const initiallySelectedSources = useSelector((store) => store.workspaceStore.canvas.selectedNode?.InputMetadata?.sources);
   const [selectedSourcesMap, setSelectedSourcesMap]= useState(() => Object.fromEntries((initiallySelectedSources || []).map(source => [source.node_id, true])));
   const possibleSources = useSelector((state) => state.workspaceStore.canvas.selectedNode.possibleSources);
-
+  const { displayErrorSnackBar } = useSnackBarService();
   const [updateFileSources, { loading }] = useMutation(UPDATE_FILE_SOURCES, {
     fetchPolicy: "no-cache",
     onCompleted: (data) => {
       const updateDataModelRes = data?.fn_update_file_sources[0];
       dispatch(updateTaskDetails(JSON.parse(JSON.stringify(updateDataModelRes))));
       closeDropdown();
-    }
+    },
+    onError: (errorRes) => {
+      if (errorRes?.message === ERROR_CIRCULAR_CONNECTION) {
+        displayErrorSnackBar(t("SnackBar.CircularReferenceDetected"));
+      }
+     }
   });
 
   //declared all dependent initial here
@@ -82,8 +88,6 @@ const SourceListDropdownView = ({ closeDropdown }) => {
       <TaskControlIcon
         Status={nodeDetails?.execution_status}
         label={nodeDetails?.node?.label}
-        isCircularReference={nodeDetails?.is_circular_ref_node}
-        disabledTask={nodeDetails?.is_circular_ref_node}
         id={nodeDetails?.task_instance_id}
         nodeIcon={nodeDetails?.task?.node_icons}
         station={nodeDetails?.node?.station}
@@ -104,7 +108,7 @@ const SourceListDropdownView = ({ closeDropdown }) => {
             key={source?.task_instance_id}
             onChange={() => onSourceCheckboxChange(source?.task_instance_id)}
             checked={!!selectedSourcesMap[source?.task_instance_id]}
-            disabled={loading || source?.is_circular_ref_node}
+            disabled={loading}
           />
         )) : <NoSourcesSection height="230px" />
       }
